@@ -1,0 +1,14 @@
+task_aware_grasp:
+  block_size_m: 0.05
+  # Unknown until the stock finger contact center is verified on hardware.
+  # The 29 mm collision extent below is a fingertip bound, not a grip center.
+  tcp_to_grasp_center_m: null
+  grasp_center_verified: false
+  # Nominal stock-finger collision extent beyond hand_tcp; verify against hardware.
+  fingertip_beyond_tcp_m: 0.029
+  pregrasp_offset_m: 0.08
+  lift_m: 0.12
+  opening_margin_m: 0.005
+  table_clearance_m: 0.005
+  max_yaw_uncertainty_deg: 8.0
+  reorientation_tolerance_deg: 5.0

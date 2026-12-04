@@ -1,0 +1,20 @@
+# Stage 1 only. No robot commands are issued by the reference recorder.
+stage: reference_establishment
+grasp_strategy: stock_gripper_vertical_side_pinch
+grasp_feasibility: operator_verified_on_50mm_cube
+servo_axes: [base_x, base_y]
+orientation_policy: hold_taught_orientation
+automatic_yaw_enabled: false
+robot_model: generated/v10_bimanual_stock_gravity.urdf
+camera_serial: '216322071123'
+width: 640
+height: 480
+fps: 30
+state_file: /tmp/openarm_right_arm_live_state.yaml
+max_state_age_s: 0.3
+max_capture_joint_range_deg: 0.15
+max_restore_joint_difference_deg: 0.5
+max_gripper_difference_deg: 1.0
+automatic_motion_enabled: false
+automatic_descent_enabled: false
+automatic_gripper_enabled: false

@@ -1,0 +1,48 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 42; 42; 42
+    Fixed Frame: preview/openarm_body_link0
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.1
+      Plane Cell Count: 20
+    - Class: rviz_default_plugins/RobotModel
+      Name: Preview Robot
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /top_down_air_preview/robot_description
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+      TF Prefix: preview
+      Visual Enabled: true
+      Collision Enabled: false
+      Alpha: 0.8
+    - Class: rviz_default_plugins/Marker
+      Name: Preview Path
+      Enabled: true
+      Marker Topic:
+        Value: /top_down_air_preview/markers
+        Depth: 10
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.6
+      Focal Point:
+        X: 0.05
+        Y: -0.10
+        Z: 0.35
+      Pitch: 0.35
+      Yaw: 0.7
+Window Geometry:
+  Width: 1100
+  Height: 800

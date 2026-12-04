@@ -1,0 +1,70 @@
+joint_response_compensation:
+  enabled: false
+  arm_side: right
+  source_logs:
+  - logs/joint_breakaway_right_latest.json
+  - logs/joint_breakaway_right_joint4_extended.json
+  - logs/joint_breakaway_right_joint6_positive_extended.json
+  detection_threshold_rad: 0.0003
+  jump_threshold_rad: 0.002
+  model_usable_for_cartesian_servo: false
+  reason: At least one measured direction is unresolved or discontinuous.
+  joints:
+    '1':
+      directions:
+        negative:
+          status: quantized_small_response
+          largest_tested_command_rad: 0.006
+          largest_measured_delta_rad: 0.0003814755474174092
+          identified_breakaway_command_rad: 0.006
+          measured_delta_at_breakaway_rad: 0.0003814755474174092
+          command_to_response_ratio: 15.728400000000056
+        positive:
+          status: quantized_small_response
+          largest_tested_command_rad: 0.006
+          largest_measured_delta_rad: 0.0003814755474174092
+          identified_breakaway_command_rad: 0.006
+          measured_delta_at_breakaway_rad: 0.0003814755474174092
+          command_to_response_ratio: 15.728400000000056
+    '4':
+      directions:
+        negative:
+          status: unresolved
+          largest_tested_command_rad: 0.01
+          largest_measured_delta_rad: 0.0
+        positive:
+          status: unresolved
+          largest_tested_command_rad: 0.01
+          largest_measured_delta_rad: 0.0
+    '6':
+      directions:
+        negative:
+          status: discontinuous_jump
+          largest_tested_command_rad: 0.006
+          largest_measured_delta_rad: 0.0034332799267566827
+          identified_breakaway_command_rad: 0.006
+          measured_delta_at_breakaway_rad: 0.0034332799267566827
+          command_to_response_ratio: 1.7476000000000063
+        positive:
+          status: quantized_small_response
+          largest_tested_command_rad: 0.01
+          largest_measured_delta_rad: 0.0003814755474174092
+          identified_breakaway_command_rad: 0.008
+          measured_delta_at_breakaway_rad: 0.0003814755474174092
+          command_to_response_ratio: 20.971200000000074
+    '7':
+      directions:
+        negative:
+          status: quantized_small_response
+          largest_tested_command_rad: 0.006
+          largest_measured_delta_rad: 0.0003814755474174092
+          identified_breakaway_command_rad: 0.006
+          measured_delta_at_breakaway_rad: 0.0003814755474174092
+          command_to_response_ratio: 15.728400000000056
+        positive:
+          status: quantized_small_response
+          largest_tested_command_rad: 0.006
+          largest_measured_delta_rad: 0.0003814755474174092
+          identified_breakaway_command_rad: 0.006
+          measured_delta_at_breakaway_rad: 0.0003814755474174092
+          command_to_response_ratio: 15.728400000000056

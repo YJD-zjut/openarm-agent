@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openarm-codex-mcp"
+version = "0.1.0"
+description = "Read-only OpenArm MCP adapter: observations and evidence-bound skill proposals"
+requires-python = ">=3.10"
+dependencies = ["mcp==2.3.0", "jsonschema>=4,<5", "anyio>=4.9,<5", "Pillow>=12,<13", "tomli>=2,<3; python_version < '3.11'"]
+
+[project.optional-dependencies]
+geometry = ["numpy>=2,<3", "opencv-python-headless>=4.10,<5", "scipy>=1.14,<2", "urdf-parser-py==0.0.4", "PyYAML>=6,<7"]
+replay = ["numpy>=2,<3"]
+test = ["pytest>=8,<10", "numpy>=2,<3"]
+
+[project.scripts]
+openarm-mcp = "openarm_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

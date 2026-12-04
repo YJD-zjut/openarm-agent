@@ -1,0 +1,109 @@
+air_bimanual_assembly:
+  enabled: true
+  frame_id: openarm_body_link0
+
+  objects:
+    red_block:
+      role: source
+      nominal_size_xyz_m: [0.020, 0.020, 0.020]
+      connector:
+        type: peg
+        local_xyz_m: [0.0, 0.0, 0.010]
+        axis_local: [0.0, 0.0, 1.0]
+      grasp_template:
+        arm: right
+        pointcloud_skill: pointcloud_guided_grasp
+        gripper_to_block_xyz_m: [0.0, 0.0, 0.0]
+        gripper_to_block_rpy_rad: [0.0, 0.0, 0.0]
+
+    blue_block:
+      role: target_fixture
+      nominal_size_xyz_m: [0.020, 0.020, 0.020]
+      connector:
+        type: hole
+        local_xyz_m: [0.0, 0.0, 0.010]
+        axis_local: [0.0, 0.0, 1.0]
+      grasp_template:
+        arm: left
+        pointcloud_skill: pointcloud_guided_grasp
+        gripper_to_block_xyz_m: [0.0, 0.0, 0.0]
+        gripper_to_block_rpy_rad: [0.0, 0.0, 0.0]
+
+  fixture:
+    fixed_arm: left
+    moving_arm: right
+    target_clearance_point: left_clearance_high
+    source_clearance_point: clearance_high
+    target_fixture_point: left_fixture_pose
+    source_pre_insert_point: right_pre_insert_pose
+    source_insert_point: right_insert_pose
+    retreat_points:
+      left: left_retreat
+      right: right_retreat
+
+  trajectory_execution:
+    script: scripts/send_trajectory_joint_target.py
+    default_start_hold_sec: 2.0
+    default_steps: 1
+    points:
+      left_clearance_high:
+        duration_sec: 25.0
+        steps: 1
+      left_fixture_pose:
+        duration_sec: 24.0
+        steps: 1
+      left_retreat:
+        duration_sec: 18.0
+        steps: 1
+      clearance_high:
+        duration_sec: 18.0
+        steps: 1
+      right_pre_insert_pose:
+        duration_sec: 16.0
+        steps: 1
+      right_insert_pose:
+        duration_sec: 8.0
+        steps: 1
+      right_retreat:
+        duration_sec: 16.0
+        steps: 1
+
+  coarse_alignment:
+    use_relative_tcp_template: true
+    source_to_target_connector_xyz_m: [0.0, 0.0, 0.025]
+    source_to_target_connector_rpy_rad: [0.0, 0.0, 0.0]
+    approach_axis_target_frame: [0.0, 0.0, -1.0]
+
+  local_insert_search:
+    enabled: true
+    max_attempts: 9
+    step_xy_m: 0.002
+    step_yaw_rad: 0.05236
+    approach_step_m: 0.002
+    max_insert_depth_m: 0.012
+    retreat_step_m: 0.003
+    move_duration_sec: 4.0
+    settle_time_sec: 1.0
+    search_order:
+      - [0, 0, 0]
+      - [1, 0, 0]
+      - [-1, 0, 0]
+      - [0, 1, 0]
+      - [0, -1, 0]
+      - [1, 1, 0]
+      - [1, -1, 0]
+      - [-1, 1, 0]
+      - [-1, -1, 0]
+
+  safety:
+    min_distance_between_tcp_m: 0.060
+    max_relative_motion_per_step_m: 0.005
+    stop_on_motor_overheat: true
+    require_operator_success_label: true
+
+  evaluator:
+    initial_mode: operator_label
+    future_modes:
+      - external_camera_connection_check
+      - vlm_connection_judge
+      - lift_after_release_stability_check

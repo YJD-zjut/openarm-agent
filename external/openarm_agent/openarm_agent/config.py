@@ -1,0 +1,4 @@
+MODEL = "qwen3-vl:8b"
+ENDPOINT = "http://127.0.0.1:11434"
+MAX_STEPS = 14
+MAX_FAILURES = 3

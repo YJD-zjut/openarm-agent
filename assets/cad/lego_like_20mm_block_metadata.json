@@ -1,0 +1,75 @@
+{
+  "name": "lego_like_20mm_block",
+  "unit": "meter",
+  "assumptions": [
+    "Approximate CAD for perception/registration, not a manufacturing-accurate mesh.",
+    "Block body is modeled as a 20 mm cube.",
+    "Peg face is +Z. Peg is modeled as a 7 mm diameter, 4 mm high cylinder.",
+    "Other five faces have approximate 7 mm circular holes.",
+    "The -Z face includes an approximate cross recess."
+  ],
+  "size_xyz_m": [
+    0.02,
+    0.02,
+    0.02
+  ],
+  "connectors": {
+    "peg_top": {
+      "type": "peg",
+      "face": "+z",
+      "position_m": [
+        0.0,
+        0.0,
+        0.012
+      ],
+      "tip_position_m": [
+        0.0,
+        0.0,
+        0.014
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.007,
+      "height_m": 0.004
+    },
+    "holes": [
+      {
+        "type": "hole",
+        "face": "-z",
+        "diameter_m": 0.007,
+        "approximate_depth_m": 0.002
+      },
+      {
+        "type": "hole",
+        "face": "+x",
+        "diameter_m": 0.007,
+        "approximate_depth_m": 0.002
+      },
+      {
+        "type": "hole",
+        "face": "-x",
+        "diameter_m": 0.007,
+        "approximate_depth_m": 0.002
+      },
+      {
+        "type": "hole",
+        "face": "+y",
+        "diameter_m": 0.007,
+        "approximate_depth_m": 0.002
+      },
+      {
+        "type": "hole",
+        "face": "-y",
+        "diameter_m": 0.007,
+        "approximate_depth_m": 0.002
+      }
+    ]
+  },
+  "num_points": 10604,
+  "mesh_obj": "assets/cad/lego_like_20mm_block_mesh.obj",
+  "num_mesh_vertices": 17269,
+  "num_mesh_faces": 9306
+}

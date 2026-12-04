@@ -1,0 +1,10 @@
+# Adapter-local settings only. This file is NOT a Codex profile.
+[adapter]
+transport = "stdio"
+read_only = true
+log_level = "INFO"
+
+# Explicit opt-in. Only fixed GET requests to 127.0.0.1:18765 become available.
+# No bridge is started and no ROS/robot execution interface is exposed.
+[bridge]
+enabled = false

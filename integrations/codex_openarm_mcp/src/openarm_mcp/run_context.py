@@ -1,0 +1,72 @@
+"""Small per-server reference resolver; no scheduler, model calls or robot I/O."""
+from copy import deepcopy
+from .errors import AdapterError
+
+
+class RunContext:
+    def __init__(self,store):
+        self.store=store;self.task_goal=None;self.prepared={};self.prepared_snapshots={}
+
+    def resolve(self,name,arguments):
+        args=deepcopy(arguments)
+        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution')
+        if name in references and 'snapshot_id' not in args:args['snapshot_id']=self.store.latest_id()
+        if name=='get_available_skills':
+            if args.get('task_goal'):self.task_goal=args['task_goal']
+            elif 'target_assessment' in args and self.task_goal:args['task_goal']=self.task_goal
+            if 'target_assessment' in args:
+                assessment=args['target_assessment'];snap=self.store.get(args['snapshot_id'])
+                camera=assessment.get('camera_name')
+                if camera in snap['frames']:assessment.setdefault('revision',snap['frames'][camera].get('revision'))
+        if name=='prepare_skill_execution':
+            if 'preview_id' not in args:
+                ids=args.get('candidate_ids',[args.get('candidate_id')])
+                prefixes={c.rsplit(':',1)[0] for c in ids if isinstance(c,str) and ':' in c}
+                if len(prefixes)==1 and all(isinstance(c,str) and ':' in c for c in ids):args['preview_id']=next(iter(prefixes))
+            if type(args.get('assessment')) is not dict:raise AdapterError('invalid_arguments','A visual assessment is required.')
+            snap=self.store.get(args['snapshot_id']);args['assessment'].setdefault('revisions',
+                {c:f.get('revision') for c,f in snap['frames'].items()})
+        if name=='validate_skill_proposal':
+            snap=self.store.get(args['snapshot_id'])
+            args.setdefault('revisions',{c:f.get('revision') for c,f in snap['frames'].items()})
+            sources={f.get('source') for f in snap['frames'].values()}
+            if len(sources)==1:args.setdefault('source',next(iter(sources)))
+        if name=='execute_skill' and 'bundle_id' not in args:
+            bundle=self.prepared.get(args.get('skill'))
+            if not bundle:raise AdapterError('prepared_bundle_required','Prepare this skill in the current MCP session first.')
+            args['bundle_id']=bundle
+        return args
+
+    def record(self,name,args,body):
+        if name=='prepare_skill_execution' and body.get('status')=='prepared':
+            result=body['result'];self.prepared[result['skill']]=result['bundle_id']
+            self.prepared_snapshots[result['skill']]=args['snapshot_id']
+        if name=='execute_skill':self.prepared.pop(args.get('skill'),None)
+
+
+class ToolTiming:
+    """One JSONL per MCP process, not an API billing/monitoring system."""
+    def __init__(self):
+        import time
+        from uuid import uuid4
+        from pathlib import Path
+        self.task_id=uuid4().hex;self.started_ns=time.time_ns();self.counts={}
+        self.path=Path(__file__).resolve().parents[2]/'runtime/task_logs'/(self.task_id+'.jsonl')
+
+    def record(self,name,args,start,end,result):
+        import json,time
+        key=json.dumps({'tool':name,'args':args},sort_keys=True)
+        repeated=self.counts.get(key,0);self.counts[key]=repeated+1
+        body=result.structured_content or {}
+        row={'task_id':self.task_id,'task_process_started_unix_ns':self.started_ns,
+            'tool':name,'start_monotonic_s':start,'end_monotonic_s':end,'elapsed_s':end-start,
+            'recorded_unix_ns':time.time_ns(),'repeat_identical_call_count':repeated,
+            'status':body.get('status'),'error':body.get('error'),'producer_seconds':body.get('seconds'),
+            'snapshot_id':body.get('snapshot_id'),'reused_preview':body.get('reused_preview',False),
+            'structured_text_bytes':len(json.dumps(body,ensure_ascii=False).encode()),
+            'content_text_bytes':sum(len(c.text.encode()) for c in result.content if getattr(c,'type',None)=='text'),
+            'image_content_count':sum(getattr(c,'type',None)=='image' for c in result.content),
+            'api_request_seconds':None,'api_request_count':None,
+            'api_metrics_scope':'not observed by MCP; do not infer from tool count'}
+        self.path.parent.mkdir(parents=True,exist_ok=True)
+        with self.path.open('a') as stream:stream.write(json.dumps(row)+'\n')

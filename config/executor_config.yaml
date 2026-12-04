@@ -1,0 +1,113 @@
+executors:
+  scripted_executor:
+    enabled: true
+  replay_executor:
+    enabled: false
+    dataset_root: /home/yjd/openarm_ws/src/lerobot/outputs2/openarm_dataset
+  act_executor:
+    enabled: false
+    model_path: /home/yjd/openarm_ws/src/lerobot/model/100000/pretrained_model
+  pointcloud_guided_grasp:
+    enabled: true
+    python_bin: /home/yjd/miniforge3/envs/lerobot-py312/bin/python
+    execution_mode: stream
+    max_xy_offset: 0.07
+    max_z_offset: 0.02
+    verify_joint_tolerance_deg: 8.0
+    target_bias_x: 0.0
+    target_bias_y: 0.0
+    target_bias_z: 0.0
+    skip_table_scene: true
+    redetect_after_high: false
+    align_high_xy_to_pregrasp: true
+    trial_note: stage4_skill_graph_pointcloud_grasp
+
+  detect_blocks:
+    active: yolo_detector
+    candidates:
+      - yolo_detector
+      - color_detector
+      - vlm_scene_parser
+
+  move_to_target_block_for_stabilization:
+    active: scripted_left_stabilization_move
+
+  stabilize_target_block:
+    active: scripted_left_stabilize
+
+  release_target_block:
+    active: scripted_left_release
+
+  move_to_source_block:
+    active: scripted_move
+
+  grasp_block:
+    active: pointcloud_guided_grasp
+    candidates:
+      - pointcloud_guided_grasp
+      - vision_guided_scripted_grasp
+      - replay_grasp
+      - act_grasp
+
+  grasp_target_block:
+    active: scripted_air_target_grasp
+    candidates:
+      - scripted_air_target_grasp
+      - pointcloud_guided_grasp
+
+  lift_block:
+    active: scripted_lift
+
+  move_to_target_block:
+    active: scripted_move
+
+  align_and_press:
+    active: scripted_align_press
+    candidates:
+      - scripted_align_press
+      - scripted_air_align_insert
+      - replay_align_press
+      - act_align_and_press
+
+  align_and_insert:
+    active: scripted_air_align_insert
+    candidates:
+      - scripted_air_align_insert
+      - act_align_and_press
+
+  observe_connectors:
+    active: manual_connector_observer
+    candidates:
+      - manual_connector_observer
+
+  align_connectors:
+    active: local_visual_servo_align
+    candidates:
+      - local_visual_servo_align
+
+  guarded_insert:
+    active: guarded_incremental_insert
+    candidates:
+      - guarded_incremental_insert
+
+  move_target_to_fixture:
+    active: scripted_air_fixture_move
+    candidates:
+      - scripted_air_fixture_move
+
+  move_source_to_pre_insert:
+    active: scripted_air_pre_insert_move
+    candidates:
+      - scripted_air_pre_insert_move
+
+  verify_air_connection:
+    active: operator_or_vlm_connection_judge
+    candidates:
+      - operator_or_vlm_connection_judge
+      - vlm_connection_judge
+
+  release_block:
+    active: scripted_release
+
+  verify_connection:
+    active: vlm_connection_judge

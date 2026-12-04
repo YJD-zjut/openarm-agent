@@ -1,0 +1,37 @@
+cartesian_servo:
+  enabled: false
+  controller_suffix: cartesian_servo_controller
+  urdf_path: /home/yjd/openarm_ws/generated/v10_bimanual.urdf
+  base_frame: openarm_body_link0
+  publish_rate_hz: 15.0
+  command_horizon_sec: 0.12
+  watchdog_stop_sec: 0.30
+  timeout_sec: 6.0
+  stable_cycles: 4
+  linear_gain: 2.0
+  angular_gain: 1.5
+  max_linear_speed_mps: 0.004
+  max_angular_speed_radps: 0.08
+  max_joint_speed_radps: 0.05
+  damping: 0.03
+  position_tolerance_m: 0.0005
+  orientation_tolerance_rad: 0.01
+  minimum_singular_value: 0.0001
+  breakaway_position_lead_rad: 0.006
+  breakaway_error_threshold_m: 0.0007
+  max_translation_m: 0.010
+  max_rotation_rad: 0.05236
+  max_actual_travel_m: 0.015
+  minimum_tcp_z_m: 0.050
+  joint_limit_margin_rad: 0.02
+  real_robot_validation:
+    completed: true
+    success: false
+    command: right_arm_base_frame_plus_z_2mm
+    first_attempt_final_position_error_m: 0.0019846
+    breakaway_attempt_actual_delta_m:
+    - -0.0017283
+    - -0.0004281
+    - 0.0003218
+    breakaway_attempt_final_position_error_m: 0.0024468
+    reason: Unequal real joint breakaway response caused cross-axis TCP motion.

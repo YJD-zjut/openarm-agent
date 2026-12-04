@@ -1,0 +1,89 @@
+pixel_tcp_mapping:
+  valid: true
+  calibrated_at: '2026-07-29T15:04:14'
+  source: online_wrist_pixel_tcp_calibration.py
+  arm_side: right
+  camera_serial: '236422071100'
+  delta_mm: 5.0
+  J_px_per_m:
+  - - -8030.460549587229
+    - -8065.85195210501
+  - - -4702.744209650516
+    - -8250.478178982772
+  J_pinv_m_per_px:
+  - - -0.0002912944338461498
+    - 0.00028477595200002967
+  - - 0.00016603682627305648
+    - -0.00028352641005400045
+  calibration_samples:
+  - lateral_motion_m:
+    - -0.0008347724104617316
+    - 0.0012030479815048345
+    error_delta_px:
+    - -3.0
+    - -6.0
+    from: initial
+    to: +base_x
+    commanded_motion_m:
+    - 0.005
+    - 0.0
+  - lateral_motion_m:
+    - -0.00713243576369299
+    - 0.006853181083788129
+    error_delta_px:
+    - 2.0
+    - -23.0
+    from: initial
+    to: +base_y
+    commanded_motion_m:
+    - 0.0
+    - 0.005
+  condition_number: 7.626839502747419
+  pre_insert_pose_name: right_wrist_block_view_pose
+alignment:
+  enabled: false
+  pixel_error_threshold: 4.0
+  gain: 0.5
+  max_step_m: 0.0008
+  max_total_offset_m: 0.004
+  max_iterations: 8
+  settle_time_sec: 0.5
+  disabled_reason: Cartesian/JTC/forward-position streaming did not achieve repeatable stable sub-millimeter tracking on the real robot on 2026-07-29.
+  diagnostic_log: logs/tcp_delta_tracking_latest.json
+  followup_diagnostic_logs:
+  - logs/forward_position_tcp_delta_feedback_latest.json
+  - logs/jtc_stream_hold_20hz_latest.json
+  - logs/jtc_stream_plus_x_3mm_latest.json
+  - logs/jtc_stream_hold_settled_latest.json
+  bottom_layer_status: cartesian_impedance_real_nonzero_rejected_joint_deadband_quantization
+  diagnostic_summary:
+    plus_x_10mm_actual_mm:
+    - 3.16
+    - -1.14
+    - -3.7
+    minus_x_10mm_actual_mm:
+    - -13.85
+    - -0.08
+    - -6.56
+    plus_y_10mm_actual_mm:
+    - -1.02
+    - 1.26
+    - -5.99
+    minus_y_10mm_actual_mm:
+    - -7.09
+    - -10.7
+    - -9.17
+orientation_alignment:
+  enabled: false
+  max_yaw_step_deg: 1.0
+  max_total_yaw_deg: 5.0
+guarded_insert:
+  insert_step_m: 0.0005
+  settle_time_sec: 0.5
+  max_insert_depth_m: 0.01
+  retreat_on_failure_m: 0.003
+  max_duration_sec: 20.0
+  require_alignment_success: true
+  use_joint_tracking_error: true
+  use_joint_effort_proxy: false
+  manual_success_confirmation: true

@@ -1,0 +1,75 @@
+teleop:
+  dry_run: true
+  translation_only: false
+  control_rate_hz: 30.0
+  state_timeout_sec: 0.25
+  can_interfaces:
+    leader: can1
+    follower: can0
+  orientation_enabled: true
+  mapping_matrix:
+    - [1.0, 0.0, 0.0]
+    - [0.0, -1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+  translation_scale_normal: 1.0
+  translation_scale_fine: 0.4
+  # Rotation is mapped in the leader TCP local frame.  The first value is
+  # local roll, the second local pitch, and the third local yaw.
+  rotation_scale_normal: 1.0
+  rotation_scale_fine: 0.30
+  orientation_mapping:
+    axis_signs: [1.0, 1.0, 1.0]
+    enabled_axes: [true, true, true]
+  translation_deadband_m: 0.0004
+  rotation_deadband_deg: 0.3
+  target_smoothing_alpha: 0.55
+  max_translation_step_m: 0.008
+  max_rotation_step_deg: 3.0
+  workspace_bounds:
+    # Bringup/startup validation phase: do not reject the natural hanging pose.
+    # Collision/table clearance is handled separately after teleop motion is verified.
+    min: [-1.00, -1.00, -1.00]
+    max: [1.00, 1.00, 1.50]
+  joint_delta_limit_rad: 0.18
+  max_tracking_error_m: 0.150
+  tracking_error_grace_cycles: 30
+  tracking_error_stall_cycles: 15
+  max_consecutive_blocked_cycles: 8
+  servo_linear_gain: 2.5
+  servo_angular_gain: 1.0
+  servo_max_linear_speed_mps: 0.180
+  servo_max_angular_speed_radps: 0.25
+  servo_angular_task_weight: 2.0
+  servo_max_joint_speed_radps: 0.60
+  servo_damping: 0.04
+  servo_position_tolerance_m: 0.0008
+  servo_orientation_tolerance_rad: 0.015
+  servo_minimum_singular_value: 0.0001
+  servo_command_horizon_sec: 0.04
+  servo_watchdog_stop_sec: 0.08
+  servo_update_period_sec: 0.0333
+  servo_velocity_smoothing: 0.75
+  # Current MIT driver consumes position targets plus optional velocity feedforward.
+  teleop_controller: right_forward_position_controller
+  servo_command_timeout_sec: 0.20
+  servo_max_joint_acceleration_radps2: 2.0
+  servo_max_command_lead_m: 0.06
+  servo_hard_deviation_m: 0.20
+  servo_hard_joint_deviation_rad: 0.55
+  servo_lead_slowdown_fraction: 0.4
+  servo_feedback_stall_timeout_sec: 3.0
+  joint_limit_margin_rad: 0.02
+  servo_joint_limit_influence_rad: 0.15
+  controller_stopped_velocity_tolerance_radps: 0.06
+  record_rate_hz: 20.0
+  right_wrist_camera:
+    serial: "236422071100"
+    width: 640
+    height: 480
+    fps: 30
+  record_output_dir: /home/yjd/openarm_skill_graph_demo/datasets/local_attach_teleop_raw
+  task: local magnetic cube attachment
+  goal:
+    target_cell: [0, 0, 0]
+    attachment_direction: unknown
+    target_context_size: 1

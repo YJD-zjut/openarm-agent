@@ -1,0 +1,28 @@
+#!/bin/bash
+# Native interactive Codex only. This launcher never starts ROS or hardware.
+set -euo pipefail
+root=/home/yjd/openarm_skill_graph_demo
+session=openarm-aplus
+if [[ ${1:-} != --confirmed ]]; then
+  echo '现场确认并完成原硬件启动检查后使用: integrations/codex_openarm_mcp/bin/openarm-experiment --confirmed'
+  echo '默认 codex / codex --profile openarm 配置不变。本命令不启动机器人。'
+  exit 2
+fi
+shift
+arrival_options=()
+arrival_flag=
+if [[ ${1:-} == --arrival-5mm-approved ]]; then
+  arrival_flag=--arrival-5mm-approved
+  arrival_options=(-c 'mcp_servers.openarm_readonly.env.OPENARM_APPROVED_POSITION_TOLERANCE_MM="5"')
+  shift
+fi
+if [[ -z ${TMUX:-} ]]; then
+  exec /home/yjd/.local/bin/openarm-session new-session -A -s "$session" "$0 --confirmed ${arrival_flag}"
+fi
+cd "$root"
+exec /home/yjd/.npm-global/bin/codex --profile openarm --disable shell_tool \
+ -c 'mcp_servers.openarm_readonly.args=["-I","-B","-m","openarm_mcp.server","--bridge","--skills","--grasp-preview","--skill-execution","--arm-skill-execution"]' \
+ -c 'mcp_servers.openarm_readonly.enabled_tools=["get_adapter_status","get_adapter_capabilities","get_camera_image","get_camera_depth","get_camera_intrinsics","get_robot_state","get_robot_snapshot","get_available_skills","validate_skill_proposal","prepare_grasp_preview","check_grasp_plan","prepare_skill_execution","execute_skill"]' \
+ -c 'mcp_servers.openarm_readonly.tools.execute_skill.approval_mode="approve"' \
+ -c 'mcp_servers.openarm_readonly.tools.prepare_skill_execution.approval_mode="approve"' \
+ -c 'mcp_servers.openarm_readonly.tool_timeout_sec=240' "${arrival_options[@]}" "$@"

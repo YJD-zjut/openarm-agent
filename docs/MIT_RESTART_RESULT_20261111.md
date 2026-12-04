@@ -1,0 +1,9 @@
+# 今日启动完成
+
+用户说明已重新上电并在安全下垂位置，授权重启。只初始化CAN，不运行写电机参数的初始化脚本。发现接口枚举逆序：原右臂USB1-1.1成为can1，左臂USB1-1.2成为can0；双总线只读位置和state0确认后，恢复右can0/左can1命名并再次只读核实。首次读取的encoding结果来自映射前左臂，已另存left_ranges_before_mapping.json；真正右臂encoding_ranges.json在映射完成后生成，全8模式和范围匹配。
+
+全部电机新鲜state0/静止后启动既有encoder_observer overlay，PID6172。原启动14秒保持及独立10秒保持均通过：七关节state1、参考固定、实际跨度至多一码。右7+夹爪使能，左臂unconfigured，原三控制器与J2/J3增益控制器active。原Kp/Kd、前馈和模式保持，没有任务轨迹或增益变化。
+
+今天实际低位与昨日不同。新鲜3秒捕获后重新绑定56秒进入+12秒保持方案，并完成限位、参考动态、实际偏置包络和重力帽检查；未执行。旧高位/低位捕获和昨日PID均不得作为当前状态。
+
+证据：results/mit_diagnosis_20261111/下dual_bus_readonly.json、bus_feedback_after_mapping.json、can_mapping_audit.json、encoding_ranges.json、startup_hold.json、current_startup_state.json、entry_plan/plan.json。原启动检查logs/stage3_recovery_hold_20261111_102500。checker的rollback标签沿用历史字符串，实际库以PID映射为准。

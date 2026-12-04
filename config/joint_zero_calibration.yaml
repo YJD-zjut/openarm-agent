@@ -1,0 +1,38 @@
+joint_zero_calibration:
+  model: openarm_v10_stock_gripper
+  arm_side: right_arm
+  can_interface: can0
+  gravity_urdf: generated/v10_bimanual_stock_gravity.urdf
+  default_joints: [J5]
+  control_rate_hz: 50
+  feedback_timeout_sec: 0.20
+  stationary_joint_tolerance_deg: 2.0
+  temperature_abort_c: 65
+  hold_kp: [60, 60, 20, 20, 10, 10, 10]
+  hold_kd: [1.5, 1.5, 0.5, 0.5, 0.2, 0.2, 0.2]
+  gravity_torque_limit_nm: [8, 8, 4, 4, 2, 2, 2]
+  search_kp: 12.0
+  search_kd: 0.2
+  move_kp: 24.0
+  move_kd: 0.4
+  defaults:
+    speed_deg_s: 5.0
+    timeout_sec: 60
+    max_zero_error_deg: 15
+    max_command_lead_deg: 2.0
+    backoff_deg: 3.0
+    contact_torque_nm: 0.20
+    torque_abort_nm: 2.5
+    contact_confirm_sec: 0.40
+    contact_velocity_deg_s: 1.0
+    repeat_tolerance_deg: 0.30
+    span_tolerance_deg: 3.0
+    settle_tolerance_deg: 0.15
+  joints:
+    J1: {enabled: false, reference_lower_deg: -80, reference_upper_deg: 200, reason: 'Base reference and collision-free homing setup not verified'}
+    J2: {enabled: false, reference_lower_deg: -100, reference_upper_deg: 100, reason: 'Legacy reference conflicts with model; requires physical specification'}
+    J3: {enabled: false, reference_lower_deg: -90, reference_upper_deg: 90, reason: 'Full-arm homing setup not verified'}
+    J4: {enabled: false, reference_lower_deg: 0, reference_upper_deg: 140, move_kp: 60.0, move_kd: 1.5, search_kp: 60.0, search_kd: 1.5, reason: 'Zero lies at a hard stop; separate one-sided procedure required'}
+    J5: {enabled: true, reference_lower_deg: -90, reference_upper_deg: 90}
+    J6: {enabled: true, reference_lower_deg: -45, reference_upper_deg: 45, search_kp: 24.0, search_kd: 0.4}
+    J7: {enabled: true, reference_lower_deg: -90, reference_upper_deg: 90}

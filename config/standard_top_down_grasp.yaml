@@ -1,0 +1,33 @@
+# New commissioning template; never changes robot zeros, URDF or global TCP.
+schema_version: 1
+base_frame: openarm_body_link0
+tcp_link: openarm_right_hand_tcp
+robot_model: generated/v10_bimanual_stock_gravity.urdf
+block_size_m: 0.05
+# Required manual measurements, in robot base coordinates.
+table_z_m: null
+block_center_xy_m: null
+table_bounds_xy_m: null # [[xmin, xmax], [ymin, ymax]]; include actual tabletop extent
+table_thickness_m: null
+# Local TCP -> actual jaw contact center; measured for the chosen jaw opening.
+tcp_to_contact_center_m: null
+contact_center_measurement_note: null
+# Nominal stock model directions. Physical confirmation is a separate gate.
+approach_axis_tcp: [0, 0, 1]
+closing_axis_tcp: [0, 1, 0]
+# Cube edges assumed aligned with BASE X/Y, not camera image axes.
+# 0: close along base X, contact planes parallel to base YZ.
+# 90: close along base Y, contact planes parallel to base XZ.
+# Establish this orientation at safe height, then hold it throughout descent.
+closing_axis_base_yaw_deg: 0
+# Measured open-gripper + camera + bracket bounding box in TCP coordinates.
+# Conservative full tool envelope, not merely the TCP or finger tips.
+tool_bounds_tcp_m: null # [[xmin,xmax], [ymin,ymax], [zmin,zmax]]
+observation_contact_height_above_table_m: 0.20
+pregrasp_contact_height_above_table_m: 0.10
+lift_contact_height_above_table_m: 0.15
+descent_waypoint_spacing_m: 0.005
+minimum_table_clearance_m: 0.005
+workspace_bounds_base_m: null # [[xmin,xmax], [ymin,ymax], [zmin,zmax]]
+# Session-specific physical approvals are logged later, never assumed here.
+automatic_execution_enabled: false

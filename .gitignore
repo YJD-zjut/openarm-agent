@@ -1,0 +1,61 @@
+# Secrets and local credentials
+.codex/
+.env
+.env.*
+*.pem
+*.key
+*token*
+*secret*
+
+# Python and local environments
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ROS/build outputs
+build/
+install/
+log/
+logs/
+**/build/
+**/install/
+**/log/
+**/logs/
+
+# Large experiment data and generated runtime artifacts
+raw_data/
+datasets/
+runs/
+results/
+backups/
+baselines/
+generated/
+models/
+openarm_diagnosis_package/
+openarm_full_model_reference/
+openarm_fusion360_reference/
+*.zip
+*.tar.gz
+*.pt
+*.pth
+
+# Runtime/acceptance data; source and tests remain tracked
+integrations/codex_openarm_mcp/runtime/
+integrations/codex_openarm_mcp/acceptance/
+integrations/codex_openarm_mcp/.venv/
+integrations/codex_openarm_mcp/experiments/
+
+# Local editor and OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Local generated caches
+.codex-cache/
+# Preserve lightweight source manifests inside otherwise generated trees only when explicitly added

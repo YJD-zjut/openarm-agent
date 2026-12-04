@@ -1,0 +1,29 @@
+cartesian_impedance:
+  enabled: false
+  controller_suffix: cartesian_impedance_controller
+  urdf_path: /home/yjd/openarm_ws/generated/v10_bimanual.urdf
+  base_frame: openarm_body_link0
+  publish_rate_hz: 50.0
+  command_duration_sec: 0.60
+  watchdog_observation_sec: 1.40
+  max_translation_m: 0.002
+  max_rotation_rad: 0.02618
+  minimum_tcp_z_m: 0.050
+  zero_effort_tolerance_nm: 0.002
+  real_robot_validation:
+    completed: true
+    zero_delta_completed: true
+    nonzero_motion_completed: true
+    nonzero_motion_success: false
+    arm_side: right
+    zero_delta_log: logs/cartesian_impedance_right_zero_delta_deadband_real.json
+    final_zero_delta_log: logs/cartesian_impedance_right_zero_delta_joint_limited_real.json
+    final_nonzero_log: logs/cartesian_impedance_right_minus_x_0p5mm_joint_limited_real.json
+    maximum_reported_effort_nm: 0.0063432121941998845
+    final_reported_effort_nm: 0.0
+    tcp_displacement_m: 0.000068686
+    watchdog_cleared: true
+    final_nonzero_command_m: -0.0005
+    final_nonzero_peak_projected_motion_m: 0.00008661725818298605
+    final_nonzero_maximum_effort_nm: 0.4713961653091726
+    reason: Nonzero hybrid impedance was rejected because direction-dependent joint deadband and quantized jumps dominated Cartesian motion.

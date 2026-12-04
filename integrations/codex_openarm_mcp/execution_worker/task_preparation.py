@@ -1,0 +1,102 @@
+"""Deterministic entry points for the existing MCP tool, not a task scheduler.
+
+Codex selects each skill. No model calls or automatic motion in this module.
+"""
+import json,sys,time
+from pathlib import Path
+from uuid import uuid4
+ROOT=Path(__file__).resolve().parents[3];A=ROOT/'integrations/codex_openarm_mcp'
+BASE=A/'runtime/skills'
+
+
+def candidate_recovery(preview,requested,report,previously_checked=()):
+    """Expose search coverage, not a new decider or motion admission."""
+    from collections import Counter
+    requested_ids={c['candidate_id'] for c in report.get('candidates',[]) if c.get('candidate_id')}
+    if not requested_ids:requested_ids={c['candidate_id'] for c in requested if c.get('candidate_id')}
+    requested_ids.update(previously_checked)
+    remaining=[{k:c.get(k) for k in ('candidate_id','strategy','pose_estimate_kind','approach_tilt_deg','approach_azimuth_deg','tool_roll_deg','yaw_variant_deg')}
+               for c in preview.get('candidates',[]) if c.get('candidate_id') not in requested_ids]
+    rows=report.get('candidates',[])
+    return {'task_terminal':False,'search_exhausted':not remaining,
+            'checked_count':len(rows),'unsubmitted_count':len(remaining),'unsubmitted_candidates':remaining,
+            'cumulative_submitted_count':len(requested_ids),
+            'available_rgbd_cameras':preview.get('available_rgbd_cameras',[]),
+            'deferred_candidates':report.get('search',{}).get('deferred',[]),
+            'failure_counts':dict(Counter(r.get('result',{}).get('error','unknown') for r in rows)),
+            'failed_stage_counts':dict(Counter(r.get('result',{}).get('failed_stage','unknown') for r in rows)),
+            'meaning':'Only submitted candidates were checked; no global infeasibility proof. Model chooses recovery; no motion is authorized.',
+            'next_step':'Use this coverage and the current evidence to choose unsubmitted candidates in a batch, another usable camera/strategy or a justified new observation. Do not repeat failed candidate IDs on unchanged inputs. Stop only with a concrete exhausted/blocked reason; do not demand user coordinates or treat unverified calibration as newly measured accuracy.'}
+
+
+def prepare(payload):
+    # Bootstrap ROS before this function's imports: main applies an existing
+    # parent's verified environment or the original fixed ROS setup subprocess.
+    import rclpy
+    from controllers.serial_chain_kinematics import SerialChainKinematics
+    from task_runtime.runtime_reader import PassiveRuntimeReader
+    from task_runtime.moveit_port import MoveItPlanningPort
+    from scene.ros_backend import MoveItSceneBackend
+    from scene.manager import SceneManager
+    from openarm_mcp.stage_evidence import StageEvidence
+    from openarm_mcp.task_evidence import bind
+    from observation_pose import prepare_bundle
+    if not payload.get('allow_scene_update'):raise ValueError('armed_preparation_required_for_production_scene_checks')
+    skill=payload['skill'];snap=payload['snapshot'];stage=StageEvidence().current(snap)
+    if skill not in ('move_to_observation_pose','approach'):raise ValueError('unsupported_task_preparation')
+    if payload['assessment'].get('target_still_applicable') is not True:raise ValueError('target_review_required')
+    if payload['assessment'].get('revisions')!={c:f.get('revision') for c,f in snap['frames'].items()}:raise ValueError('assessment_revision_mismatch')
+    if skill=='move_to_observation_pose' and stage['phase']!='global':raise ValueError('observation_recovery_not_admitted_by_existing_graph')
+    out=A/'runtime/preparation'/('task_'+uuid4().hex);out.mkdir(parents=True)
+    (out/'input.json').write_text(json.dumps(payload,indent=2));start=time.monotonic()
+    if skill=='approach':
+        preview=payload['preview'];candidate=payload['candidate']
+        for name,data in [('snapshot',{'snapshot':snap}),('preview',preview),('local_task_context',payload['catalog']),
+                ('proposal_parameters',{'strategy':candidate['strategy'],'search_mode':payload.get('search_mode','representative')}),('selection',{'requested':payload.get('candidates',[candidate])})]:
+            (out/(name+'.json')).write_text(json.dumps(data,indent=2))
+        from grasp_preparation import prepare as original_prepare
+        report=original_prepare(out)
+        if not report.get('success'):return {'status':'rejected','failure_reason':report.get('error') or 'candidate_preparation_failed',
+            'recovery':candidate_recovery(preview,payload.get('candidates',[candidate]),report),
+            'search':report.get('search'),
+            'checked_candidate_ids':[c.get('candidate_id') for c in report.get('candidates',[])],
+            'candidate_results':[{k:c[k] for k in ('candidate_index','selection_role','pose_estimate_kind','result')} for c in report.get('candidates',[])],
+            'artifacts':str(out),'next_step':'Continue this task using recovery coverage; a failed submitted batch is not all-candidate failure. No motion was sent.',
+            'seconds':time.monotonic()-start,'hardware_commands':0}
+        directory=BASE/report['bundle_id'];bind(directory,payload['snapshot_reference'],preview)
+        manifest=json.loads((directory/'bundle.json').read_text())
+        return {'status':'prepared','result':{'bundle_id':directory.name,'skill':skill,'phase':'prepared',
+            'source_phase':stage['phase'],'stage_token':stage['stage_token'],'evidence':manifest['evidence'],'executed':False},
+            'artifacts':str(out),'seconds':time.monotonic()-start,'hardware_commands':0,
+            'next_step':'execute_skill with this bundle, then use the returned post-motion observation; do not ask for another user instruction.'}
+    model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right');rclpy.init();node=rclpy.create_node('codex_task_pose_preparation');reader=None
+    try:
+        reader=PassiveRuntimeReader(node,model,ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json',root=ROOT,bus='can0',read_timeout_s=4.)
+        current=reader();backend=MoveItSceneBackend(node,timeout_sec=4.)
+        protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected'];scene=backend.read()
+        ids={o['id'] for o in scene['world']['collision_objects']}|{a['object']['id'] for a in scene['robot_state']['attached_collision_objects']}
+        diff={'is_diff':True,'robot_state':{'is_diff':True,'attached_collision_objects':[]},'world':{'collision_objects':[]}}
+        for oid,item in protected.items():
+            if oid not in ids:
+                diff['world']['collision_objects' ].append(item['value']) if item['location']=='world' else diff['robot_state']['attached_collision_objects'].append(item['value'])
+        if diff['world']['collision_objects'] or diff['robot_state']['attached_collision_objects']:
+            if not backend.apply(diff):raise ValueError('protected_scene_restore_failed')
+        SceneManager(backend,out/'scene_state.json',protected)._check_protected(backend.read())
+        settings=dict(motion_seconds=8,opening_target_m=.044,opening_samples=33,joint_goal_tolerance_rad=.00001,
+            allowed_planning_time_s=10.,planning_attempts=10,velocity_scaling=.15,acceleration_scaling=.1,
+            collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20)
+        port=MoveItPlanningPort(node,model,out/'plans',settings)
+        catalog=payload['catalog']
+        # Recovery is not admitted by the existing graph. Never relabel a
+        # physically approached arm as global to obtain an observation motion.
+        if stage['phase']!='global':raise ValueError('observation_recovery_not_admitted_by_existing_graph')
+        bundle=BASE/('observation_pose_'+uuid4().hex)
+        result=prepare_bundle(bundle,catalog=catalog,state={'robot':current},port=port)
+        if result.get('status')!='succeeded':return {**result,'status':'rejected','hardware_commands':0,'seconds':time.monotonic()-start,'artifacts':str(out)}
+        bind(bundle,payload['snapshot_reference'])
+        return {'status':'prepared','result':{**result,'phase':stage['phase'],'stage_token':stage['stage_token'],'evidence':{'global_target_visible':True}},
+                'seconds':time.monotonic()-start,'hardware_commands':0,'artifacts':str(out),
+                'next_step':'execute_skill for the prepared observation pose; after arrival use the new local snapshot and prepare a grasp.'}
+    finally:
+        if reader:reader.close()
+        node.destroy_node();rclpy.shutdown()

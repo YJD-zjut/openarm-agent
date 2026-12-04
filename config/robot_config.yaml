@@ -1,0 +1,107 @@
+robot:
+  mode: mock
+  openarm_ws: /home/yjd/openarm_ws
+  robot_ws: /home/yjd/robot_ws
+  lerobot_repo: /home/yjd/openarm_ws/src/lerobot
+  arm_side: right
+  execute_commands: false
+  manual_confirm: true
+  arm_motion_mode: moveit_script
+  moveit_ready_via_side: false
+  moveit_ready_strategy: direct
+  moveit_ready_lift_target_z: 0.43
+  moveit_ready_side: right
+  moveit_ready_manage_front_table: true
+  observe_is_startup_pose: true
+  observe_pose_name: observe
+  moveit_pose_frame: openarm_body_link0
+  moveit_orientation_mode: preserve-current
+  moveit_target_link: openarm_right_hand_tcp
+  moveit_position_tolerance: 0.015
+  moveit_orientation_tolerance: 0.08
+  moveit_yaw_tolerance: 0.20
+  moveit_orientation_weight: 1.0
+  grasp_center_compensation:
+    enabled: true
+    # Offset from the MoveIt TCP link to the physical center between gripper fingers,
+    # expressed in the TCP frame. Tune this after observing systematic grasp bias.
+    offset_in_tcp:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+  wrist_acquisition:
+    right:
+      reference_teaching_point: right_wrist_block_view_pose
+      reference_block_pose_source: results/cad_pose_input/20260729_143002_879380/grasp_faces_C_right.json
+      tcp_offset_from_block_base_xyz:
+        x: -0.14779925537629684
+        y: -0.19352163538865224
+        z: 0.08241862286439975
+      tcp_quaternion_xyzw:
+        x: 0.7938624530999103
+        y: 0.08660050094526307
+        z: 0.5518242144231809
+        w: -0.24035972035776246
+      notes:
+      - Recorded from a user-positioned MoveIt pose where the right wrist D435 can see the block.
+      - Use this as the wrist acquisition pose before local pixel-to-TCP visual servo.
+  teaching_points_file: /home/yjd/openarm_skill_graph_demo/config/teaching_points.yaml
+  teaching_joint_publish_hz: 50.0
+  teaching_joint_move_duration: 8.0
+  teaching_joint_settle_time: 1.5
+  safety:
+    require_ready_pose: true
+    ready_pose_name: right_outward_clearance_high
+    ready_joint_tolerance: 0.12
+  safe_motion:
+    enabled: true
+    pre_hold_duration: 1.0
+    post_hold_duration: 2.0
+    publish_hz: 50.0
+  gripper_open: 0.04
+  gripper_closed: 0.0
+  gripper_effort: 20.0
+  gripper_duration: 0.8
+  gripper_steps: 16
+  approach_z: 0.18
+  grasp_z: 0.14
+  lift_z: 0.22
+  descend_speed: 0.05
+  lift_speed: 0.08
+  require_partial_stop_before_full_execute: true
+  workspace_bounds:
+    x_min: 0.18
+    x_max: 0.5
+    y_min: -0.3
+    y_max: 0.3
+    z_min: 0.08
+    z_max: 0.5
+  gripper_action_names:
+    left: /left_gripper_controller/gripper_cmd
+    right: /right_gripper_controller/gripper_cmd
+  default_orientation:
+    roll: 0.0
+    pitch: 0.0
+    yaw: 0.0
+  scene:
+    notes:
+    - manual calibrated poses for phase-1 scripted demo
+    - update these values to match the real tabletop before using --execute-real
+    - first tests should stop after move_to_object or grasp_object
+    - current values are air-motion placeholders for an empty table with no real object
+    place_clearance_z: 0.08
+    hover_offset_z: 0.12
+    grasp_offset_z: 0.04
+    lift_delta_z: 0.12
+    grasp_at_hover_height: false
+    place_at_clearance_height: true
+    objects:
+      red_block:
+        x: 0.24
+        y: 0.08
+        z: 0.1
+    targets:
+      blue_box:
+        x: 0.32
+        y: -0.05
+        z: 0.12

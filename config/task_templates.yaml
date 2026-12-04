@@ -1,0 +1,19 @@
+task_templates:
+  pick_and_lift:
+    required_slots: [object_name]
+    skill_sequence:
+      - detect_object
+      - move_to_object
+      - grasp_object
+      - lift_object
+      - verify_success
+  put_object_into_container:
+    required_slots: [object_name, target_name]
+    skill_sequence:
+      - detect_object
+      - move_to_object
+      - grasp_object
+      - lift_object
+      - move_to_target
+      - place_object
+      - verify_success

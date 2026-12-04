@@ -1,0 +1,110 @@
+calibration:
+  type: eye_to_hand
+  camera_name: chest_d415
+  camera_frame: d415_color_optical_frame
+  robot_base_frame: openarm_body_link0
+  ee_frame: openarm_right_hand
+  T_base_camera:
+    translation:
+    - 0.0551218720947096
+    - 0.04575259399204449
+    - 0.7951256093594725
+    quaternion:
+    - 0.6987066327550686
+    - -0.6660718637266868
+    - 0.20762718444732142
+    - -0.15826643982288027
+    matrix:
+    - - 0.02647844926
+      - -0.865056827569
+      - 0.500974626904
+      - 0.055121872095
+    - - -0.996498488741
+      - -0.062600012755
+      - -0.055425628917
+      - 0.045752593992
+    - - 0.079307336751
+      - -0.497752873904
+      - -0.863685372609
+      - 0.795125609359
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+  T_ee_target:
+    translation:
+    - 0.0736670149592128
+    - 0.026236651578818788
+    - 0.08684079149372953
+    quaternion:
+    - -0.015482478255601846
+    - 0.6936280709829178
+    - 0.7194124063766004
+    - -0.03295726874318036
+    matrix:
+    - - -0.997348222608
+      - 0.025941572975
+      - -0.067996747363
+      - 0.073667014959
+    - - -0.068897899081
+      - -0.035587835163
+      - 0.996988758959
+      - 0.026236651579
+    - - 0.023443599609
+      - 0.999029799746
+      - 0.037280784023
+      - 0.086840791494
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+quality:
+  num_samples_used: 30
+  reprojection_error_px: null
+  validation_error_m: 0.012908244093988592
+  mean_rotation_error_deg: 2.38763931461415
+  max_translation_error_m: 0.025620566793765388
+  max_rotation_error_deg: 4.893822856855644
+  solved_at: '2026-10-08T08:31:46.339531+00:00'
+depth:
+  align_depth_to_color: true
+  depth_window_size: 7
+  invalid_depth_policy: median_or_fail
+runtime:
+  use_depth_for_xyz: true
+  fallback_to_table_height: false
+  solved_at: '2026-10-08T08:31:46.339531+00:00'
+camera:
+  type: eye_to_hand
+  camera_name: chest_d415
+  camera_serial: 035622061159
+  camera_frame: d415_color_optical_frame
+  base_frame: openarm_body_link0
+  ee_frame: openarm_right_hand
+  target_type: charuco
+  created_at: '2026-10-08T08:21:30.325642+00:00'
+  num_samples: 30
+  collected_samples: 30
+camera_intrinsics:
+  camera_matrix:
+  - - 612.2686767578125
+    - 0.0
+    - 323.82354736328125
+  - - 0.0
+    - 611.9234008789062
+    - 252.36981201171875
+  - - 0.0
+    - 0.0
+    - 1.0
+  dist_coeffs:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  width: 640
+  height: 480
+  fx: 612.2686767578125
+  fy: 611.9234008789062
+  ppx: 323.82354736328125
+  ppy: 252.36981201171875

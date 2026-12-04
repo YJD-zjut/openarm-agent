@@ -1,0 +1,91 @@
+skill_evaluators:
+  detect_blocks:
+    control_evaluator: false
+    vision_evaluator: true
+    vlm_evaluator: false
+    decision_rule: all_required
+  move_to_target_block_for_stabilization:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  stabilize_target_block:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: true
+    decision_rule: control_and_any_perception
+  move_to_source_block:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  grasp_block:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: true
+    decision_rule: control_and_any_perception
+  grasp_target_block:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: false
+    decision_rule: control_and_any_perception
+  lift_block:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  move_to_target_block:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  align_and_press:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: true
+    decision_rule: control_and_any_perception
+  move_target_to_fixture:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  move_source_to_pre_insert:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  align_and_insert:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: false
+    decision_rule: control_and_any_perception
+  observe_connectors:
+    control_evaluator: false
+    vision_evaluator: true
+    vlm_evaluator: false
+    decision_rule: all_required
+  align_connectors:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: false
+    decision_rule: control_and_any_perception
+  guarded_insert:
+    control_evaluator: true
+    vision_evaluator: true
+    vlm_evaluator: false
+    decision_rule: control_and_any_perception
+  release_block:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: true
+    decision_rule: control_and_any_perception
+  release_target_block:
+    control_evaluator: true
+    vision_evaluator: false
+    vlm_evaluator: false
+    decision_rule: all_required
+  verify_connection:
+    control_evaluator: false
+    vision_evaluator: false
+    vlm_evaluator: true
+    decision_rule: vlm_only

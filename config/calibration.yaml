@@ -1,0 +1,34 @@
+workspace:
+  image_width: 640
+  image_height: 480
+  world_frame: openarm_body_link0
+eye_to_hand:
+  enabled: true
+  calibration_file: config/calibration/chest_d415_eye_to_hand_20261008_session004_candidate.yaml
+  workspace_plane_z_m: 0.3048140915509465
+  workspace_plane:
+    enabled: true
+    normal:
+    - -0.04260771366444524
+    - 0.0825753649984397
+    - 0.9956735869910697
+    offset_d: -0.28552579644078874
+    source: diagnose_cube50_table.py:logs/cube50_table_diagnostic_20261009_grasp_retry.json
+    num_points: 8
+    rms_error_m: 0.0016067197234469247
+    centroid:
+    - 0.2907544252959724
+    - -0.0673718932127914
+    - 0.3048140915509465
+homography:
+  enabled: false
+  matrix:
+  - - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.0

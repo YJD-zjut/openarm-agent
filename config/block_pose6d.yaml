@@ -1,0 +1,47 @@
+block_pose6d:
+  enabled: true
+  frame_id: openarm_body_link0
+  method: yolo_depth_cuboid_fit
+  cad_pose_backend:
+    active: cad_icp
+    supported:
+      - cad_icp
+      - foundationpose_external
+      - megapose_external
+    external_contract:
+      input_package_json: /tmp/openarm_cad_pose_input/package.json
+      output_pose_json: /tmp/openarm_cad_pose_result.json
+      required_output_fields:
+        - T_camera_block
+      note: >
+        FoundationPose/MegaPose should consume RGB, depth, mask, intrinsics,
+        and mesh from the input package, then write a 4x4 T_camera_block.
+
+  camera:
+    width: 640
+    height: 480
+    fps: 30
+
+  pointcloud:
+    stride: 2
+    bbox_margin_ratio: 0.12
+    min_height_above_plane_m: 0.004
+    max_height_above_plane_m: 0.070
+    min_object_points: 40
+
+  fitting:
+    nominal_size_m: 0.020
+    plane_axis_is_block_z: true
+    yaw_from_planar_pca: true
+    yaw_ambiguity_deg: 90.0
+    min_planar_extent_m: 0.010
+    max_planar_extent_m: 0.035
+
+  quality:
+    max_center_std_m: 0.003
+    max_size_error_m: 0.012
+    warn_on_yaw_ambiguity: true
+
+  outputs:
+    default_json: /tmp/openarm_block_pose6d.json
+    default_debug_image: /tmp/openarm_block_pose6d_debug.png

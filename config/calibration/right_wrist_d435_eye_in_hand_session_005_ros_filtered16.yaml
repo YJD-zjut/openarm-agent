@@ -1,0 +1,112 @@
+calibration:
+  type: eye_in_hand
+  camera_name: right_wrist_d435
+  camera_serial: '236422071100'
+  camera_frame: d435_color_optical_frame
+  robot_base_frame: openarm_body_link0
+  ee_frame: openarm_right_hand_tcp
+  T_ee_camera:
+    translation:
+    - 0.08861022776273254
+    - -0.0394577513339973
+    - -0.07682381235587972
+    quaternion:
+    - -0.22726339875273152
+    - -0.24137441065393508
+    - 0.6603193653082581
+    - 0.6738457369960292
+    matrix:
+    - - 0.011433459361
+      - -0.780195640863
+      - -0.625431081723
+      - 0.088610227763
+    - - 0.999617916612
+      - 0.024659366773
+      - -0.01248745044
+      - -0.039457751334
+    - - 0.025165388834
+      - -0.625049340139
+      - 0.780179482938
+      - -0.076823812356
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+  T_base_target:
+    translation:
+    - 0.4886859144862747
+    - -0.14995725078012054
+    - 0.05000306375746971
+    quaternion:
+    - -0.047563362013784645
+    - 0.024398999512742128
+    - 0.6872302304246053
+    - 0.7244701690251069
+    matrix:
+    - - 0.054238598427
+      - -0.998076599283
+      - -0.030021265871
+      - 0.488685914486
+    - - 0.993434605497
+      - 0.050904673969
+      - 0.10245193395
+      - -0.14995725078
+    - - -0.100726655075
+      - -0.035381013721
+      - 0.994284830833
+      - 0.050003063757
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+quality:
+  num_samples_used: 16
+  validation_error_m: 0.010587118238590112
+  mean_rotation_error_deg: 2.996335337230371
+  max_translation_error_m: 0.01648899447165064
+  max_rotation_error_deg: 5.049512247170465
+  solved_at: '2026-07-27T07:17:00.260400+00:00'
+depth:
+  align_depth_to_color: true
+  depth_window_size: 7
+  invalid_depth_policy: median_or_fail
+runtime:
+  use_depth_for_xyz: true
+  fallback_to_table_height: false
+  solved_at: '2026-07-27T07:17:00.260400+00:00'
+  filter: session_005_ros residual-trimmed candidate filtered16; kept sample_ids [7,
+    9, 10, 13, 18, 19, 20, 21, 22, 25, 26, 29, 31, 32, 33, 34]
+camera:
+  type: eye_in_hand
+  camera_name: right_wrist_d435
+  camera_serial: '236422071100'
+  camera_frame: d435_color_optical_frame
+  base_frame: openarm_body_link0
+  ee_frame: openarm_right_hand_tcp
+  target_type: charuco
+  created_at: '2026-07-27T06:54:21.380883+00:00'
+  num_samples: 40
+  collected_samples: 40
+camera_intrinsics:
+  camera_matrix:
+  - - 606.9909057617188
+    - 0.0
+    - 317.5234375
+  - - 0.0
+    - 606.2921142578125
+    - 251.5023651123047
+  - - 0.0
+    - 0.0
+    - 1.0
+  dist_coeffs:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  width: 640
+  height: 480
+  fx: 606.9909057617188
+  fy: 606.2921142578125
+  ppx: 317.5234375
+  ppy: 251.5023651123047

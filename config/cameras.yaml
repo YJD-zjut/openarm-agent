@@ -1,0 +1,68 @@
+cameras:
+  chest:
+    role: chest_global
+    name: chest_d415
+    model: Intel RealSense D415
+    serial: "035622061159"
+    product_line: D400
+    usb_type_observed: "2.1"
+    resolution:
+      width: 640
+      height: 480
+      fps: 30
+    calibration:
+      type: eye_to_hand
+      status: calibrated_candidate_global
+      output: config/calibration/chest_d415_eye_to_hand.yaml
+    notes:
+      - Active extrinsics are config/calibration/chest_d415_eye_to_hand.yaml.
+      - 2026-07-29 click validation showed stable workspace plane projection at z=0.2582m.
+      - Raw RealSense depth on the white tabletop can vary by several centimeters, especially near/right-side views; use the fitted workspace plane for tabletop projection.
+      - USB currently enumerates as 2.1; prefer USB3 for stable RGB-D.
+
+  left_wrist:
+    role: left_wrist_local
+    name: left_wrist_d435
+    model: Intel RealSense D435
+    serial: "216322071123"
+    product_line: D400
+    usb_type_observed: "2.1"
+    resolution:
+      width: 640
+      height: 480
+      fps: 30
+    calibration:
+      type: eye_in_hand
+      status: needs_calibration
+      output: config/calibration/left_wrist_d435_eye_in_hand.yaml
+    notes:
+      - Role assignment should be verified visually before calibration.
+      - Hardware role confirmed by user as wrist D435; left/right serial assignment still needs visual confirmation.
+
+  right_wrist:
+    role: right_wrist_local
+    name: right_wrist_d435
+    model: Intel RealSense D435
+    serial: "236422071100"
+    product_line: D400
+    usb_type_observed: "2.1"
+    resolution:
+      width: 640
+      height: 480
+      fps: 30
+    calibration:
+      type: eye_in_hand
+      status: calibrated_candidate_near_field
+      output: config/calibration/right_wrist_d435_eye_in_hand.yaml
+    notes:
+      - This serial was previously used as the wrist D435 preview camera.
+      - Hardware role confirmed by user as right wrist D435.
+      - 2026-07-27 session_005_ros filtered20 is the active default: 20 samples, mean translation residual about 13.7mm, max about 23.4mm.
+      - Live validation still shows pose-dependent error: many poses around 20mm, some poses 30-40mm. Use for near-field wrist observation and Local VLA input, not for final millimeter-level 3D connector pose.
+
+defaults:
+  chest_camera: chest
+  local_connector_camera: right_wrist
+  wrist_cameras:
+    left: left_wrist
+    right: right_wrist

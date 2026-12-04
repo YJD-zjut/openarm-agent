@@ -1,0 +1,25 @@
+block_cad_models:
+  unit: meter
+  default_model: lego_like_20mm_block
+
+  models:
+    lego_like_20mm_block:
+      description: Simplified 20 mm assembly block model for RGB-D 6D pose and connector pose estimation.
+      pointcloud_ply: assets/cad/lego_like_20mm_block_points.ply
+      mesh_obj: assets/cad/lego_like_20mm_block_mesh.obj
+      metadata_json: assets/cad/lego_like_20mm_block_metadata.json
+      size_xyz_m: [0.020, 0.020, 0.020]
+      peg:
+        face: +z
+        diameter_m: 0.007
+        height_m: 0.004
+        local_position_m: [0.0, 0.0, 0.012]
+        local_axis: [0.0, 0.0, 1.0]
+      holes:
+        diameter_m: 0.007
+        approximate_recess_depth_m: 0.002
+        faces: [-z, +x, -x, +y, -y]
+      special_features:
+        - name: cross_recess
+          face: -z
+          approximate_depth_m: 0.0015

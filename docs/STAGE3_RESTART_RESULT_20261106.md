@@ -1,0 +1,11 @@
+# 2026-11-06 CAN及右臂重启
+
+用户明确授权重新启动。CAN0/1均已恢复FD、1Mbps/5Mbps、队列32。原transport repair覆盖层及manifest库散列一致，驱动PID7580，保持运行。
+
+右臂七轴和夹爪均捕获各一帧enable且最终反馈state1。左臂保持unconfigured。joint_state_broadcaster、right_forward_position_controller及right_gripper_controller已激活；未启用JTC或发送A/B轨迹。14秒启动保持通过，随后独立10秒被动窗口七轴状态均1，参考不变，位置跨度最大一个编码刻度，最大反馈间隔12.35ms。实际CAN Kp/Kd编码与原基线一致，目标速度码均2047。
+
+首次检查未发送enable：旧检查器拒绝任何夹爪报文，但原驱动在inactive持续写入夹爪固定目标。原始失败记录保留于logs/stage3_recovery_hold_20261106_102259。随后仅新增scripts/validate_stage3_inactive_startup_20261106.py，要求已处于inactive、固定夹爪报文严格匹配7fff7ff0f56667ff、新鲜disabled反馈、位置跨度<0.001rad且接近原闭合目标；所有原七轴检查保留。未修改驱动、参数或原检查器。
+
+成功记录：logs/stage3_recovery_hold_20261106_102413。原检查器输出中的“未激活夹爪”及camera标记不能当作实测事实：该驱动activate会同时使能夹爪，抓包已确认；本次未检测相机是否安装。日志有配置期间INVALID PARAM DATA及累计一次CAN_TX_HEALTH发送失败，后续保持通过不消除该问题，不宣称通信零故障。
+
+当前为今天低位原位启动状态，显著不同于昨日A起点/部分返回状态。不得回放旧恢复计划。状态与实际增益见results/mit_round1_20261105/restart_current_state_20261106.json；被动原始记录见restart_hold_20261106.json。没有改增益、重置既有运行参考或执行任务轨迹；冷启动按已有流程以实际位置建立保持参考。新轨迹仍需离线设计和用户确认。

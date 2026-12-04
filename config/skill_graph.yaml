@@ -1,0 +1,43 @@
+skills:
+  detect_object:
+    executor: scripted_executor
+    evaluator: visibility_evaluator
+    preconditions: []
+    postconditions: [object_visible, target_visible]
+    next: [move_to_object]
+  move_to_object:
+    executor: scripted_executor
+    evaluator: pose_evaluator
+    preconditions: [object_visible]
+    postconditions: [end_effector_near_object]
+    next: [grasp_object]
+  grasp_object:
+    executor: scripted_executor
+    evaluator: grasp_evaluator
+    preconditions: [end_effector_near_object]
+    postconditions: [object_grasped]
+    next: [lift_object]
+  lift_object:
+    executor: scripted_executor
+    evaluator: pose_evaluator
+    preconditions: [object_grasped]
+    postconditions: [object_lifted]
+    next: [move_to_target]
+  move_to_target:
+    executor: scripted_executor
+    evaluator: pose_evaluator
+    preconditions: [object_lifted, target_visible]
+    postconditions: [end_effector_above_target]
+    next: [place_object]
+  place_object:
+    executor: scripted_executor
+    evaluator: place_evaluator
+    preconditions: [end_effector_above_target]
+    postconditions: [object_released]
+    next: [verify_success]
+  verify_success:
+    executor: scripted_executor
+    evaluator: success_evaluator
+    preconditions: []
+    postconditions: [task_success]
+    next: []

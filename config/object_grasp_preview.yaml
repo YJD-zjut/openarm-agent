@@ -1,0 +1,23 @@
+# Opt-in offline/Mock profile. Does not change live robot or controller settings.
+base_frame: openarm_body_link0
+perception_profile: red_cube_50mm
+profile_target_ids: [red_block]
+object_height_m: 0.05
+object_dimensions_m: [0.05, 0.05, 0.05]
+contact_depth_below_top_m: 0.025
+pregrasp_clearance_above_top_m: 0.03
+lift_distance_m: 0.105
+approach_axis_tcp: [0, 0, 1]
+closing_axis_tcp: [0, 1, 0]
+contact_center:
+  translation_tcp_m: [0, 0, 0.0134202646484]
+  source: urdf_derived
+  verified: false
+  evidence: historical nominal offset used in 2026-11-29 previews; not independently measured
+# Historical 95mm full-open measurement is NOT a current opening measurement.
+measured_full_open_inner_gap_m: 0.095
+actual_inner_opening_m: null
+physical_jaw_geometry_verified: false
+horizontal_placement_uncertainty_m: null
+minimum_jaw_clearance_m: 0.003
+# No execution permission or new hardware thresholds are configured here.

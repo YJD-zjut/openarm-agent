@@ -1,0 +1,22 @@
+leader_follower:
+  enabled: true
+  controller_suffix: cartesian_servo_controller
+  urdf_path: /home/yjd/openarm_ws/generated/v10_bimanual.urdf
+  base_frame: openarm_body_link0
+  publish_rate_hz: 15.0
+  command_horizon_sec: 0.12
+  watchdog_stop_sec: 0.30
+  state_timeout_sec: 0.25
+  linear_gain: 1.5
+  angular_gain: 1.0
+  max_linear_speed_mps: 0.015
+  max_angular_speed_radps: 0.12
+  max_joint_speed_radps: 0.08
+  damping: 0.04
+  minimum_singular_value: 0.0001
+  minimum_tcp_z_m: 0.10
+  joint_limit_margin_rad: 0.005
+  reflection_matrix:
+  - [1.0, 0.0, 0.0]
+  - [0.0, -1.0, 0.0]
+  - [0.0, 0.0, 1.0]

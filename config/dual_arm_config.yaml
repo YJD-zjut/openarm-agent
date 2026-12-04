@@ -1,0 +1,30 @@
+arms:
+  active_manipulation_arm: right
+  stabilization_arm: left
+
+assembly_strategy:
+  active: air_bimanual
+  candidates:
+    - table_stabilized
+    - air_bimanual
+
+  right:
+    role: manipulator
+    ready_pose_name: clearance_high
+    retreat_pose_name: right_retreat
+
+  left:
+    role: stabilizer
+    ready_pose_name: left_clearance_high
+    retreat_pose_name: left_retreat
+
+stabilization:
+  enabled: true
+  target_block_side: left_side
+  contact_mode: gentle_hold
+  use_gripper_hold: true
+  max_hold_force: null
+  approach_offset_xy: [-0.03, 0.04]
+  contact_offset_xy: [-0.01, 0.02]
+  stabilization_z: 0.16
+  retreat_z: 0.22
