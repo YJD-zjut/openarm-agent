@@ -1,0 +1,37 @@
+from openarm_mcp.continuous_attempt import run_attempt
+
+
+def test_attempt_stops_at_first_semantic_gate():
+    executed = []
+    out = run_attempt(
+        start_bundle="approach_bundle",
+        prepare=lambda *args: "next_bundle",
+        execute=lambda skill, bundle: executed.append((skill, bundle)) or
+            {"status": "succeeded", "skill": skill},
+        assess=lambda skill, receipt: {"auto": False, "reason": "fresh_visual_review"},
+    )
+    assert out["status"] == "needs_agent_decision"
+    assert executed == [("approach", "approach_bundle")]
+
+
+def test_attempt_advances_only_when_gate_is_explicitly_true():
+    executed = []
+    out = run_attempt(
+        start_bundle="a",
+        prepare=lambda skill, parent, receipt: {"visual_align": "v", "grasp": "g", "lift": "l"}[skill],
+        execute=lambda skill, bundle: executed.append(skill) or {"status": "succeeded", "skill": skill},
+        assess=lambda skill, receipt: {"auto": True},
+    )
+    assert out["status"] == "needs_agent_decision"
+    assert executed == ["approach", "visual_align", "grasp", "lift"]
+
+
+def test_unknown_receipt_is_stopped_without_retry():
+    calls = []
+    out = run_attempt(
+        start_bundle="a", prepare=lambda *args: "b",
+        execute=lambda skill, bundle: calls.append(skill) or {"status": "unknown", "skill": skill},
+        assess=lambda *args: {"auto": True},
+    )
+    assert out["status"] == "stopped"
+    assert calls == ["approach"]
