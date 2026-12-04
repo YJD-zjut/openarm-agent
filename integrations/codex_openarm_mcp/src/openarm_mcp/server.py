@@ -129,11 +129,17 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 input_schema=schema(name), annotations=types.ToolAnnotations(read_only_hint=True,destructive_hint=False)) for name in TOOLS)
         if skill_execution is not None:
             from .skill_execution import schema as execution_schema
+            from .skill_execution import continuous_schema
             tools.append(types.Tool(name='execute_skill',
                 description='Invoke the existing guarded pose executor for a program-prepared current-state bundle: move_to_observation_pose, approach, visual_align (final approach), grasp (closure), lift, or retreat_for_observation (open-gripper recovery). Continuations require a NEW program bundle from prepare_skill_execution and the matching current executor receipt. Contact_candidate is not grasp confirmation; lift never reuses the old table waiver. Observation motion does not open/close the gripper; successful verified arrival records the local observation stage, and a NEW wrist image must establish target visibility before prepare_grasp. Approach requires that original local preparation stage; diagnostic geometry previews alone do not admit execution. An approach bundle may include original opening preparation, measured feedback and path revalidation. Never supply coordinates, paths, opening values or shell commands. Default validates only; live operation requires the separately confirmed session launch. No automatic retry. Motion completion is not grasp success. passive guard CAN_sends=0 is NOT an actuator count; inspect motion_evidence for interrupted publications. Only reconciled interrupted visual_align can be freshly prepared for continuation; never replay a consumed failed bundle.',
                 input_schema=execution_schema(),annotations=types.ToolAnnotations(
                     read_only_hint=not skill_execution.armed,destructive_hint=skill_execution.armed,
                     idempotent_hint=not skill_execution.armed,open_world_hint=False)))
+            tools.append(types.Tool(name='execute_grasp_attempt',
+                description='Execute an ordered set of already prepared approach, visual_align, grasp and lift bundles through the same guarded worker. No retry or alternate bundle selection is performed; failure or unknown state stops the attempt.',
+                input_schema=continuous_schema(), annotations=types.ToolAnnotations(
+                    read_only_hint=not skill_execution.armed, destructive_hint=skill_execution.armed,
+                    idempotent_hint=False, open_world_hint=False)))
         if preparation is not None:
             from .skill_preparation import schema as preparation_schema
             tools.append(types.Tool(name='prepare_skill_execution',
@@ -174,6 +180,14 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 return _result({'status':'rejected','error':{'code':error.code,'message':error.message}},error=True)
             except Exception:
                 return _result({'status':'rejected','error':{'code':'preparation_failed','message':'No execution requested.'}},error=True)
+        if skill_execution is not None and params.name == 'execute_grasp_attempt':
+            try:
+                body = await anyio.to_thread.run_sync(partial(skill_execution.call_continuous, resolved_arguments), limiter=limiter)
+                return _result(body, error=body.get('status') == 'stopped')
+            except AdapterError as error:
+                return _result({'status':'rejected','error':{'code':error.code,'message':error.message}},error=True)
+            except Exception:
+                return _result({'status':'stopped','error':{'code':'execution_failed','message':'Attempt stopped; inspect preserved receipts and do not retry automatically.'}},error=True)
         if skill_execution is not None and params.name == 'execute_skill':
             try:
                 lift_before=None
