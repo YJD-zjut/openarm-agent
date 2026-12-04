@@ -183,6 +183,11 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                         try:lift_before=observations.store.get(sid)
                         except AdapterError:pass
                 body = await anyio.to_thread.run_sync(partial(skill_execution.call, resolved_arguments), limiter=limiter)
+                # V2 exposes a compact continuation decision while preserving
+                # the original executor receipt and status unchanged.
+                from .attempt_result import classify as classify_attempt_result
+                body['attempt_decision'] = classify_attempt_result(
+                    body, completed_skills=[])
                 if run_context:run_context.record(params.name,resolved_arguments,body)
                 extra=[]
                 if body.get('status')=='succeeded' and skill_execution.armed and observations is not None:
