@@ -329,9 +329,9 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             if skill_execution is not None:
                 body['execution_armed']=skill_execution.armed
                 if params.name == 'get_adapter_capabilities':
-                    body['tools'].append('execute_skill')
+                    body['tools'] += ['execute_skill','execute_grasp_attempt']
                     if preparation is not None:body['tools'].append('prepare_skill_execution')
-                    body['supported'].append('existing_guarded_approach_bundle_execution')
+                    body['supported'] += ['existing_guarded_approach_bundle_execution','single_call_stage_prepare_execute']
                     if skill_execution.armed:
                         body['denied']=[x for x in body['denied'] if x not in ('robot_motion','trajectory_execution','skill_execution')]
             return _result(body)
