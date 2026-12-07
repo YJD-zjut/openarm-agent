@@ -36,7 +36,7 @@ def test_combined_preparation_execution_preserves_fresh_observation(monkeypatch)
         assert body['status']=='needs_agent_decision'
         assert body['completed_skills']==['approach','visual_align']
         assert body['stage_result']['post_motion_observation']['snapshot_id']
-        assert prepare.call_count==2
+        assert prepare.call_count==1
         execution.call.assert_called_once_with({'skill':'visual_align','bundle_id':'new_bundle'})
         assert 'revisions' in prepare.call_args.args[0]['assessment']
     asyncio.run(run())
