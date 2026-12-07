@@ -35,3 +35,23 @@ def test_unknown_receipt_is_stopped_without_retry():
     )
     assert out["status"] == "stopped"
     assert calls == ["approach"]
+
+
+def test_rejected_approach_never_prepares_or_executes_next_stage():
+    calls = []
+    def forbidden(*args):
+        raise AssertionError('failed stage must end this attempt')
+    result = run_attempt(start_bundle='a', prepare=forbidden, assess=forbidden,
+        execute=lambda skill, bundle: calls.append(skill) or
+            {'status': 'rejected', 'skill': skill, 'failure_reason': 'collision'})
+    assert result['status'] == 'needs_agent_decision'
+    assert result['completed_skills'] == []
+    assert calls == ['approach']
+
+
+def test_missing_gate_is_unknown_not_permission():
+    result = run_attempt(start_bundle='a', prepare=lambda *args: 'b',
+        execute=lambda skill, bundle: {'status': 'succeeded', 'skill': skill},
+        assess=lambda *args: None)
+    assert result['status'] == 'needs_agent_decision'
+    assert result['completed_skills'] == ['approach']

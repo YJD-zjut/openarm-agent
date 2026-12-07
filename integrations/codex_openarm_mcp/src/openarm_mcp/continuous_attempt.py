@@ -29,13 +29,11 @@ def run_attempt(*, start_bundle, prepare, execute, assess, completed_skills=()):
     timings = []
     start = monotonic()
     for skill in STAGES:
-        if skill == "approach" and parent != start_bundle:
-            continue
         if skill != "approach":
             gate = assess(skill, receipts[-1] if receipts else None)
             if not isinstance(gate, dict) or gate.get("auto") is not True:
                 return {"status": "needs_agent_decision", "failed_skill": skill,
-                        "failure_type": (gate or {}).get("reason", "evidence_review_required"),
+                        "failure_type": gate.get("reason", "evidence_review_required") if isinstance(gate, dict) else "evidence_review_required",
                         "completed_skills": completed, "receipts": receipts,
                         "elapsed_s": monotonic() - start}
         stage_start = monotonic()
@@ -51,7 +49,7 @@ def run_attempt(*, start_bundle, prepare, execute, assess, completed_skills=()):
         timings.append({"skill": skill, "elapsed_s": monotonic() - stage_start})
         decision = classify(receipt, completed_skills=completed)
         completed = decision["completed_skills"]
-        if decision["status"] == "stopped":
+        if receipt.get('status') != 'succeeded':
             decision.update(receipts=receipts, timings=timings, elapsed_s=monotonic() - start)
             return decision
         parent = bundle

@@ -58,6 +58,19 @@ class SkillExecution:
         steps=arguments['steps']
         if type(steps) is not list or not 1 <= len(steps) <= 4:
             raise AdapterError('invalid_arguments','One to four registered steps are required.')
+        # Validate the entire request before the first possible physical effect.
+        order=('approach','visual_align','grasp','lift')
+        previous=-1
+        seen=set()
+        for step in steps:
+            if (type(step) is not dict or set(step) != {'skill','bundle_id'}
+                or step['skill'] not in order or type(step['bundle_id']) is not str
+                or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',step['bundle_id'])):
+                raise AdapterError('invalid_arguments','Each step must select a registered bundle.')
+            index=order.index(step['skill'])
+            if (previous >= 0 and index != previous+1) or step['bundle_id'] in seen:
+                raise AdapterError('invalid_arguments','Steps must be consecutive and bundles unique.')
+            previous=index;seen.add(step['bundle_id'])
         if not self.lock.acquire(blocking=False):
             raise AdapterError('skill_busy','A skill call is still in progress; do not repeat it.')
         results=[]

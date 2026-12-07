@@ -229,7 +229,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                         body['next_step']='Acquire a new observation; do not retry the consumed motion bundle.'
                 if body.get('status')=='succeeded':
                     # Full execution evidence remains in the immutable bundle.
-                    keep=('skill','bundle_id','status','motion_completed','object_grasp_confirmed','task_success',
+                    keep=('attempt_decision','skill','bundle_id','status','motion_completed','object_grasp_confirmed','task_success',
                           'evidence','artifacts','elapsed_seconds','mcp_execution_armed','observation_stage_receipt',
                           'post_motion_observation','next_skill_context','lift_verification_evidence','verification_required','next_step')
                     body={k:v for k,v in body.items() if k in keep}
