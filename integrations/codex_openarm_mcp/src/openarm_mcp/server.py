@@ -135,30 +135,32 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 input_schema=execution_schema(),annotations=types.ToolAnnotations(
                     read_only_hint=not skill_execution.armed,destructive_hint=skill_execution.armed,
                     idempotent_hint=not skill_execution.armed,open_world_hint=False)))
-            tools.append(types.Tool(name='execute_grasp_attempt',
-                description='Execute an ordered set of already prepared approach, visual_align, grasp and lift bundles through the same guarded worker. No retry or alternate bundle selection is performed; failure or unknown state stops the attempt.',
-                input_schema=continuous_schema(), annotations=types.ToolAnnotations(
-                    read_only_hint=not skill_execution.armed, destructive_hint=skill_execution.armed,
-                    idempotent_hint=False, open_world_hint=False)))
         if preparation is not None:
             from .skill_preparation import schema as preparation_schema
+            attempt_schema=preparation_schema()
+            attempt_schema['properties']['skill']['enum']=['approach','visual_align','grasp','lift']
+            tools.append(types.Tool(name='execute_grasp_attempt',
+                description='Prepare and execute the selected current stage in one call using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
+                input_schema=attempt_schema, annotations=types.ToolAnnotations(
+                    read_only_hint=not skill_execution.armed, destructive_hint=skill_execution.armed,
+                    idempotent_hint=False, open_world_hint=False)))
             tools.append(types.Tool(name='prepare_skill_execution',
                 description='retreat_for_observation recovers from approached/aligned with an open gripper after target displacement or occlusion. Supply retreat_mode support_normal or reverse_approach; no coordinates or distance. It accepts target_still_applicable=false/null because the OLD target is invalid; this never authorizes closure. Current feedback and fresh RGB-D occupancy plus original planner/collision checks are mandatory. Successful executed retreat records a local observation stage, then use NEW images and NEW preview for grasp. A new skill selection is required; no automatic movement from review. Within this same Codex task, prepare move_to_observation_pose, approach, visual_align, grasp or lift; continue after each confirmed receipt without waiting for another user instruction within the authorized task. Observation and approach preparation reuse original program planners; approach requires preview_id plus a generated candidate_id or an ordered candidate_ids list from the SAME snapshot; the program applies original full checks in that chosen order and stops at the first valid bundle, avoiding a GPT roundtrip for each deterministic failure. All candidates still need independent original checks. Use the SAME snapshot and current wrist target assessment. User-approved recovery permits replacement preparation from confirmed approached state while preserving physical_phase and binding the current receipt; it never resets to global/local or automatically returns to observation pose. A new candidate/path must pass original complete preparation. parent_bundle_id can be omitted to resolve the actual current receipt. target_still_applicable=null performs a no-motion evidence review and is not task termination or execution permission. Never set it true merely to pass a gate. Prepare visual_align (final approach), grasp (closure) or lift from the current parent execution receipt and a NEW live dual-camera snapshot. Program derives poses from the admitted parent candidate; never supply coordinates. assessment.revisions must match the snapshot. Original guards and graph are reused. Grasp needs evidence-supported jaw placement, NOT both fingers visible in RGB. The open right finger is normally hidden by viewpoint. Use snapshot closure_geometry_review: measured slide, paired FK, two predicted envelopes and dual RGB-D target relations. Do not retreat or reject solely for hidden-right-finger visibility; retain prediction/observation distinction and all original checks; contact candidate is not grasp success. Lift needs a carried-object scene. User-approved candidate-carry attachment requires an actual closed/contact_candidate receipt plus current candidate_carry_supported evidence; it remains a planning hypothesis and never sets grasp_confirmed. Preserve the existing approved, narrowly scoped initial cube/table support-departure handling; all other original collisions remain blocking. Do not extend its scope. This reads hardware feedback and checks paths but sends NO motion. Only in an armed session, lift preparation can reuse existing SceneManager under the existing approved grasp-confirmed or candidate-carry semantics (cube and two opposing fingers only), without additional touch links or exemptions; the transaction is read back and retained even if later path checks reject. A returned bundle still requires separately armed execute_skill. Rejection is not execution.',
                 input_schema=preparation_schema(),annotations=types.ToolAnnotations(read_only_hint=not skill_execution.armed,destructive_hint=skill_execution.armed)))
         for tool in tools:
             schema=tool.input_schema
-            if tool.name in ('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution'):
+            if tool.name in ('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt'):
                 schema['required']=[k for k in schema.get('required',[]) if k!='snapshot_id']
             if tool.name=='get_available_skills':
                 schema['properties']['target_assessment']['required']=[k for k in schema['properties']['target_assessment']['required'] if k!='revision']
-            if tool.name=='prepare_skill_execution':
+            if tool.name in ('prepare_skill_execution','execute_grasp_attempt'):
                 schema['properties']['assessment']['required']=[k for k in schema['properties']['assessment']['required'] if k!='revisions']
                 schema['allOf']=[{'if':{'properties':{'skill':{'const':'grasp'}}},'then':{'properties':{'assessment':{'required':['grasp_ready','two_jaw_geometry_verified','concrete_blockers']}}}}]
             if tool.name=='validate_skill_proposal':schema['required']=['skill','parameters']
             if tool.name=='execute_skill':schema['required']=['skill']
             if tool.name in ('get_available_skills','prepare_grasp_preview','prepare_skill_execution','execute_skill'):
                 tool.description+=' A+ references: omit snapshot_id to use the latest captured snapshot without refreshing it; omit assessment revisions to bind that snapshot exactly. execute_skill may omit bundle_id only for the last prepared same-skill bundle in this MCP process. Never default a physical readiness/confirmation flag. Reuse valid post_motion_observation. Prefer ordered candidate_ids for alternatives. Private check_grasp_plan is diagnostic, not required before production preparation.'
-            if tool.name=='prepare_skill_execution':
+            if tool.name in ('prepare_skill_execution','execute_grasp_attempt'):
                 tool.description+=' EXACT INPUT CONTRACT: {"skill":"move_to_observation_pose","assessment":{"target_still_applicable":true,"reason":"your current evidence"}}. true is ONLY your evidence-based judgement; null requests review. For approach additionally supply candidate_ids from preview. For grasp additionally place grasp_ready, two_jaw_geometry_verified, concrete_blockers INSIDE assessment. Allowed assessment fields: revisions,target_still_applicable,reason,grasp_ready,two_jaw_geometry_verified,concrete_blockers,grasp_confirmed,candidate_carry_supported. Do NOT pass task_goal, pose_id, parameters, target_assessment, visual_assessment, camera_name, target_visible or grasp_candidate to this tool. Those belong to different tools or are unregistered. A schema error requires correcting these fields, not new images.'
         return types.ListToolsResult(tools=tools)
 
@@ -180,14 +182,31 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 return _result({'status':'rejected','error':{'code':error.code,'message':error.message}},error=True)
             except Exception:
                 return _result({'status':'rejected','error':{'code':'preparation_failed','message':'No execution requested.'}},error=True)
-        if skill_execution is not None and params.name == 'execute_grasp_attempt':
-            try:
-                body = await anyio.to_thread.run_sync(partial(skill_execution.call_continuous, resolved_arguments), limiter=limiter)
-                return _result(body, error=body.get('status') == 'stopped')
-            except AdapterError as error:
-                return _result({'status':'rejected','error':{'code':error.code,'message':error.message}},error=True)
-            except Exception:
-                return _result({'status':'stopped','error':{'code':'execution_failed','message':'Attempt stopped; inspect preserved receipts and do not retry automatically.'}},error=True)
+        if preparation is not None and params.name == 'execute_grasp_attempt':
+            if resolved_arguments.get('skill') not in ('approach','visual_align','grasp','lift'):
+                return _result({'status':'stopped','failure_type':'invalid_attempt_skill'},error=True)
+            # Reuse exactly the existing preparation and execution handlers,
+            # including reference binding, post-motion images and lift evidence.
+            prepared=await call_tool_impl(context,params.model_copy(update={
+                'name':'prepare_skill_execution','arguments':resolved_arguments}))
+            preparation_body=prepared.structured_content or {}
+            if preparation_body.get('status') != 'prepared':
+                return _result({'status':'needs_agent_decision','failed_skill':resolved_arguments.get('skill'),
+                    'completed_skills':[], 'preparation':preparation_body,
+                    'failure_type':preparation_body.get('failure_reason','preparation_not_admitted')},
+                    extra=[c for c in prepared.content if getattr(c,'type',None)=='image'])
+            bundle=preparation_body['result']['bundle_id']
+            executed=await call_tool_impl(context,params.model_copy(update={'name':'execute_skill',
+                'arguments':{'skill':resolved_arguments['skill'],'bundle_id':bundle}}))
+            body=executed.structured_content or {}
+            from .attempt_result import classify
+            decision=classify(body)
+            return _result({'status':decision['status'],'completed_skills':decision['completed_skills'],
+                'failed_skill':decision.get('failed_skill'),'failure_type':decision.get('failure_type'),
+                'stage_result':body,'preparation':preparation_body,
+                'next_step':'Review returned fresh dual-camera evidence for the next stage; no readiness flag was inferred.'},
+                extra=[c for c in executed.content if getattr(c,'type',None)=='image'],
+                error=decision['status']=='stopped')
         if skill_execution is not None and params.name == 'execute_skill':
             try:
                 lift_before=None

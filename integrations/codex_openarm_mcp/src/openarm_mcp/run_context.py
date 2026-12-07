@@ -9,7 +9,7 @@ class RunContext:
 
     def resolve(self,name,arguments):
         args=deepcopy(arguments)
-        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution')
+        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt')
         if name in references and 'snapshot_id' not in args:args['snapshot_id']=self.store.latest_id()
         if name=='get_available_skills':
             if args.get('task_goal'):self.task_goal=args['task_goal']
@@ -18,7 +18,7 @@ class RunContext:
                 assessment=args['target_assessment'];snap=self.store.get(args['snapshot_id'])
                 camera=assessment.get('camera_name')
                 if camera in snap['frames']:assessment.setdefault('revision',snap['frames'][camera].get('revision'))
-        if name=='prepare_skill_execution':
+        if name in ('prepare_skill_execution','execute_grasp_attempt'):
             if 'preview_id' not in args:
                 ids=args.get('candidate_ids',[args.get('candidate_id')])
                 prefixes={c.rsplit(':',1)[0] for c in ids if isinstance(c,str) and ':' in c}
