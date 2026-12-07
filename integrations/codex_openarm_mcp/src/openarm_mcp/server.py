@@ -261,10 +261,26 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             async def run_callbacks():
                 def prepare_cb(*args):return anyio.from_thread.run(prepare_stage,*args)
                 def execute_cb(*args):return anyio.from_thread.run(execute_stage,*args)
-                # Admission remains the original preparation's responsibility.
-                # No physical readiness flag is copied between observations.
+                def assess_stage(next_skill, receipt):
+                    if not isinstance(receipt, dict) or receipt.get('status') != 'succeeded':
+                        return {'auto': False, 'reason': 'previous_stage_not_succeeded'}
+                    post = receipt.get('post_motion_observation')
+                    if not isinstance(post, dict) or post.get('valid') is False:
+                        return {'auto': False, 'reason': 'fresh_post_motion_state_required'}
+                    if next_skill == 'visual_align':
+                        return {'auto': bool(post.get('snapshot_id')), 'reason': 'post_motion_state_available'}
+                    if next_skill == 'grasp':
+                        evidence = receipt.get('closure_geometry_review') or receipt.get('evidence', {}).get('closure_geometry_review')
+                        ready = isinstance(evidence, dict) and evidence.get('two_jaw_geometry_verified') is True
+                        return {'auto': ready, 'reason': 'two_jaw_geometry_evidence_required'}
+                    if next_skill == 'lift':
+                        evidence = receipt.get('evidence', {})
+                        contact = evidence.get('outcome', {}).get('state') == 'contact_candidate'
+                        carry = receipt.get('candidate_carry_supported') is True or evidence.get('candidate_carry_supported') is True
+                        return {'auto': contact and carry, 'reason': 'contact_and_candidate_carry_evidence_required'}
+                    return {'auto': False, 'reason': 'visual_verification_required'}
                 return await anyio.to_thread.run_sync(partial(run_attempt,start_bundle=first,
-                    prepare=prepare_cb,execute=execute_cb,assess=lambda *args:{'auto':True},
+                    prepare=prepare_cb,execute=execute_cb,assess=assess_stage,
                     completed_skills=completed),limiter=limiter)
             body=await run_callbacks()
             body['stage_result']=latest['receipt']
