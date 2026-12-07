@@ -80,6 +80,10 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
     from .run_context import RunContext,ToolTiming
     run_context=RunContext(observations.store) if observations is not None else None
     timing=ToolTiming()
+    from contextvars import ContextVar
+    from .attempt_jobs import AttemptJobs
+    jobs=AttemptJobs(Path(__file__).resolve().parents[2]/'runtime/attempts')
+    internal_attempt=ContextVar('internal_attempt',default=False)
     preparation=None
     if skill_execution is not None and observations is not None:
         from .skill_preparation import SkillPreparation
@@ -138,9 +142,12 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if preparation is not None:
             from .skill_preparation import schema as preparation_schema
             attempt_schema=preparation_schema()
+            attempt_schema['properties']['attempt_id']={'type':'string','pattern':'^[0-9a-f]{32}$'}
+            attempt_schema['required'].append('attempt_id')
+            tools.append(types.Tool(name='get_grasp_attempt_status',description='Read saved attempt status and final images. Never dispatches motion. After interruption query the same identity; unknown ownership forbids replay.',input_schema={'type':'object','properties':{'attempt_id':{'type':'string','pattern':'^[0-9a-f]{32}$'}},'required':['attempt_id'],'additionalProperties':False}))
             attempt_schema['properties']['skill']['enum']=['approach','visual_align','grasp','lift']
             tools.append(types.Tool(name='execute_grasp_attempt',
-                description='Prepare and execute the selected current stage in one call using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
+                description='Start a persisted continuous attempt using a unique 32-character hexadecimal attempt_id; poll get_grasp_attempt_status. Prepare and execute admitted stages using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
                 input_schema=attempt_schema, annotations=types.ToolAnnotations(
                     read_only_hint=not skill_execution.armed, destructive_hint=skill_execution.armed,
                     idempotent_hint=False, open_world_hint=False)))
@@ -165,6 +172,28 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         return types.ListToolsResult(tools=tools)
 
     async def call_tool_impl(context, params):
+        if params.name=='get_grasp_attempt_status':
+            try:
+                body=jobs.status((params.arguments or {}).get('attempt_id',''))
+                if body.get('status')=='finished':
+                    return types.CallToolResult.model_validate(body['result'])
+                return _result(body)
+            except AdapterError as error:
+                return _result({'status':'stopped','failure_type':error.code},error=True)
+        if params.name=='execute_grasp_attempt' and not internal_attempt.get():
+            args=dict(params.arguments or {})
+            identity=args.pop('attempt_id','')
+            async def operation():
+                token=internal_attempt.set(True)
+                try:
+                    return await call_tool_impl(context,params.model_copy(update={'arguments':args}))
+                finally:internal_attempt.reset(token)
+            try:return _result(jobs.start(identity,operation))
+            except AdapterError as error:
+                return _result({'status':'stopped','failure_type':error.code},error=True)
+        if (not internal_attempt.get() and params.name in ('execute_skill','prepare_skill_execution')
+                and (jobs.directory/'active.json').exists()):
+            return _result({'status':'stopped','failure_type':'attempt_busy'},error=True)
         try:
             resolved_arguments=run_context.resolve(params.name,params.arguments or {}) if run_context else params.arguments or {}
         except AdapterError as error:
@@ -185,28 +214,62 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if preparation is not None and params.name == 'execute_grasp_attempt':
             if resolved_arguments.get('skill') not in ('approach','visual_align','grasp','lift'):
                 return _result({'status':'stopped','failure_type':'invalid_attempt_skill'},error=True)
-            # Reuse exactly the existing preparation and execution handlers,
-            # including reference binding, post-motion images and lift evidence.
-            prepared=await call_tool_impl(context,params.model_copy(update={
-                'name':'prepare_skill_execution','arguments':resolved_arguments}))
-            preparation_body=prepared.structured_content or {}
-            if preparation_body.get('status') != 'prepared':
-                return _result({'status':'needs_agent_decision','failed_skill':resolved_arguments.get('skill'),
-                    'completed_skills':[], 'preparation':preparation_body,
-                    'failure_type':preparation_body.get('failure_reason','preparation_not_admitted')},
-                    extra=[c for c in prepared.content if getattr(c,'type',None)=='image'])
-            bundle=preparation_body['result']['bundle_id']
-            executed=await call_tool_impl(context,params.model_copy(update={'name':'execute_skill',
-                'arguments':{'skill':resolved_arguments['skill'],'bundle_id':bundle}}))
-            body=executed.structured_content or {}
-            from .attempt_result import classify
-            decision=classify(body)
-            return _result({'status':decision['status'],'completed_skills':decision['completed_skills'],
-                'failed_skill':decision.get('failed_skill'),'failure_type':decision.get('failure_type'),
-                'stage_result':body,'preparation':preparation_body,
-                'next_step':'Review returned fresh dual-camera evidence for the next stage; no readiness flag was inferred.'},
-                extra=[c for c in executed.content if getattr(c,'type',None)=='image'],
-                error=decision['status']=='stopped')
+            from .continuous_attempt import run_attempt, STAGES
+            # StageEvidence independently verifies hashes, driver identity and
+            # the unchanged retained reference before any stage is skipped.
+            completed=[]
+            if skill_reader is None:
+                return _result({'status':'stopped','failure_type':'stage_evidence_required'})
+            if skill_reader is not None:
+                stage=skill_reader.stage_evidence.current(observations.store.get(resolved_arguments['snapshot_id']))
+                phase=stage.get('phase')
+                counts={'local':0,'approached':1,'aligned':2,'closed':3,'lifted':4}
+                if phase not in counts:
+                    return _result({'status':'stopped','failure_type':'actual_stage_unconfirmed'})
+                completed=list(STAGES[:counts[phase]])
+                if len(completed)==4 or STAGES[len(completed)]!=resolved_arguments['skill']:
+                    return _result({'status':'stopped','failure_type':'requested_stage_mismatch',
+                                    'completed_skills':completed})
+            latest={'images':[], 'receipt':None}
+            async def invoke(name,arguments):
+                result=await call_tool_impl(context,params.model_copy(update={'name':name,'arguments':arguments}))
+                images=[c for c in result.content if getattr(c,'type',None)=='image']
+                if images:latest['images']=images
+                return result.structured_content or {}
+            async def prepare_stage(skill,parent,receipt):
+                if receipt is None:
+                    args=dict(resolved_arguments)
+                else:
+                    post=receipt.get('post_motion_observation') or {}
+                    if not post.get('snapshot_id'):
+                        return {'status':'stopped','failure_type':'fresh_observation_missing'}
+                    # A previous visual judgement never certifies a new image.
+                    args={'skill':skill,'snapshot_id':post['snapshot_id'],'parent_bundle_id':parent,
+                          'assessment':{'target_still_applicable':None,
+                                        'reason':'Post-motion evidence requires current applicability review.'}}
+                body=await invoke('prepare_skill_execution',args)
+                if body.get('status')=='prepared':return body['result']['bundle_id']
+                return {'status':'needs_agent_decision','failed_skill':skill,
+                        'failure_type':body.get('failure_reason','current_evidence_review_required'),
+                        'preparation':body}
+            first=await prepare_stage(resolved_arguments['skill'],None,None)
+            if not isinstance(first,str):return _result(first)
+            async def execute_stage(skill,bundle):
+                receipt=await invoke('execute_skill',{'skill':skill,'bundle_id':bundle})
+                latest['receipt']=receipt
+                return receipt
+            async def run_callbacks():
+                def prepare_cb(*args):return anyio.from_thread.run(prepare_stage,*args)
+                def execute_cb(*args):return anyio.from_thread.run(execute_stage,*args)
+                # Admission remains the original preparation's responsibility.
+                # No physical readiness flag is copied between observations.
+                return await anyio.to_thread.run_sync(partial(run_attempt,start_bundle=first,
+                    prepare=prepare_cb,execute=execute_cb,assess=lambda *args:{'auto':True},
+                    completed_skills=completed),limiter=limiter)
+            body=await run_callbacks()
+            body['stage_result']=latest['receipt']
+            body.pop('receipts',None)
+            return _result(body,extra=latest['images'],error=body.get('status')=='stopped')
         if skill_execution is not None and params.name == 'execute_skill':
             try:
                 lift_before=None

@@ -55,3 +55,18 @@ def test_missing_gate_is_unknown_not_permission():
         assess=lambda *args: None)
     assert result['status'] == 'needs_agent_decision'
     assert result['completed_skills'] == ['approach']
+
+
+def test_resume_skips_completed_motion():
+    calls=[]
+    result=run_attempt(start_bundle='fresh_grasp',completed_skills=['approach','visual_align'],
+        prepare=lambda *args:'fresh_lift',
+        execute=lambda skill,bundle:calls.append((skill,bundle)) or {'status':'succeeded','skill':skill},
+        assess=lambda *args:{'auto':True})
+    assert calls==[('grasp','fresh_grasp'),('lift','fresh_lift')]
+    assert result['completed_skills']==['approach','visual_align','grasp','lift']
+
+
+def test_resume_rejects_nonconsecutive_history():
+    result=run_attempt(start_bundle='x',completed_skills=['grasp'],prepare=None,execute=None,assess=None)
+    assert result['status']=='stopped'

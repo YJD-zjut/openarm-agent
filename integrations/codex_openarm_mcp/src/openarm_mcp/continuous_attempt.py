@@ -28,8 +28,11 @@ def run_attempt(*, start_bundle, prepare, execute, assess, completed_skills=()):
     receipts = []
     timings = []
     start = monotonic()
-    for skill in STAGES:
-        if skill != "approach":
+    if completed != list(STAGES[:len(completed)]):
+        return {"status": "stopped", "failure_type": "nonconsecutive_completed_stages", "completed_skills": completed}
+    remaining = STAGES[len(completed):]
+    for index, skill in enumerate(remaining):
+        if index > 0:
             gate = assess(skill, receipts[-1] if receipts else None)
             if not isinstance(gate, dict) or gate.get("auto") is not True:
                 return {"status": "needs_agent_decision", "failed_skill": skill,
@@ -37,7 +40,7 @@ def run_attempt(*, start_bundle, prepare, execute, assess, completed_skills=()):
                         "completed_skills": completed, "receipts": receipts,
                         "elapsed_s": monotonic() - start}
         stage_start = monotonic()
-        bundle = parent if skill == "approach" else prepare(skill, parent, receipts[-1])
+        bundle = parent if index == 0 else prepare(skill, parent, receipts[-1] if receipts else None)
         if not isinstance(bundle, str):
             result = bundle if isinstance(bundle, dict) else {"status": "stopped", "failure_type": "invalid_preparation"}
             result.setdefault("completed_skills", completed)
