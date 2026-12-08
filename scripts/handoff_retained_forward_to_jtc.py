@@ -6,7 +6,20 @@ import argparse,json,sys,time
 from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1];sys.path[:0]=[str(ROOT/'src'),str(ROOT/'scripts')]
-from execution.retained_handoff import require_continuity
+from execution.retained_handoff import require_continuity, vector
+
+
+def verify_retained_command(before, after, source, result):
+ try:
+  require_continuity(before, after)
+ except ValueError:
+  comparison = {'source': source, 'observed_rad': list(map(float, after))}
+  try:
+   comparison['delta_rad'] = (vector(after) - vector(before)).tolist()
+  except ValueError:
+   pass
+  result['failed_continuity_check'] = comparison
+  raise
 
 EXPECTED_CONTROLLERS = {
  'right_forward_position_controller': 'active',
@@ -73,8 +86,10 @@ def main():
   while time.monotonic()<deadline:
    nspin=time.monotonic();rclpy.spin_once(n,timeout_sec=.01);snap=rx.snapshot();ok,after=check_snapshot(snap,time.monotonic())
    if not ok:raise RuntimeError('post_switch_feedback_invalid')
-   require_continuity(wire,after)
-   if refs and time.monotonic()-refs[-1][0]<.5:require_continuity(wire,refs[-1][1]);verified+=1
+   verify_retained_command(wire,after,'can_wire_command',result)
+   if refs and time.monotonic()-refs[-1][0]<.5:
+    verify_retained_command(wire,refs[-1][1],'jtc_reference',result)
+    verified+=1
   if not verified:raise RuntimeError('new_controller_reference_not_verified')
   result.update(success=True,verified_samples=verified,trajectory_started=False)
  except Exception as e:result['error']=str(e)
