@@ -64,6 +64,74 @@ class HardwareHooks:
         self.out.mkdir(parents=True, exist_ok=True)
         self.end_ns = None
 
+    def planning_scene_signature(self):
+        """One scene read, not another trajectory check."""
+        import rclpy
+        from scene.ros_backend import MoveItSceneBackend
+        own=not rclpy.ok()
+        if own:rclpy.init()
+        node=rclpy.create_node('prepared_correction_scene_identity')
+        try:scene=MoveItSceneBackend(node,timeout_sec=4.).read(planning_context=True)
+        finally:
+            node.destroy_node()
+            if own:rclpy.shutdown()
+        joint=scene.get('robot_state',{}).get('joint_state',{})
+        other={n:p for n,p in zip(joint.get('name',[]),joint.get('position',[])) if n not in self.model.joint_names}
+        scene.get('robot_state',{}).pop('joint_state',None)
+        def canonical(v):
+            if isinstance(v,dict):return {k:canonical(x) for k,x in v.items() if k!='stamp'}
+            if isinstance(v,list):return [canonical(x) for x in v]
+            return v
+        return hashlib.sha256(json.dumps(canonical({'scene':scene,'other_joints':other}),sort_keys=True).encode()).hexdigest()
+
+    def preparation_sources(self):
+        paths=[Path(__file__),ROOT/'scripts/prepare_fixed_pose_reference.py',
+            ROOT/'src/planning/compensation_aware_reference.py',ROOT/'scripts/mit_operating_monitor.py',
+            ROOT/'integrations/codex_openarm_mcp/execution_worker/support_departure.py',self.a.config,self.a.binary]
+        return {str(p):digest(p) for p in paths}
+
+    def export_prepared(self, directory):
+        """Immutable files in this new bundle, not a global trajectory cache."""
+        import shutil
+        directory=Path(directory);directory.mkdir();files={}
+        for name in ('reference.csv','bound.yaml','correction_binding.json','runtime_correction_corridor.json'):
+            shutil.copyfile(self.out/name,directory/name);files[name]=digest(directory/name)
+        save(directory/'prepared.json',{'files':files,'source_hashes':self.preparation_sources(),
+            'scene_signature':self.preparation_scene,'duration_s':self.duration,
+            'motion_seconds':self.a.motion_seconds,'driver_pid':self.a.driver_pid,
+            'goal':self.goal.tolist(),'adaptive_timing':getattr(self.a,'adaptive_timing',False)})
+
+    def reuse_prepared(self, directory, current):
+        """Reuse the checked nominal path; validate the new actual sample."""
+        import shutil
+        directory=Path(directory);start=time.monotonic()
+        try:
+            data=read(directory/'prepared.json')
+            if data['driver_pid']!=current['driver_pid'] or data['goal']!=self.goal.tolist():raise ValueError('identity_or_goal_changed')
+            if data['source_hashes']!=self.preparation_sources():raise ValueError('preparation_source_changed')
+            for name,sha in data['files'].items():
+                if name not in ('reference.csv','bound.yaml','correction_binding.json','runtime_correction_corridor.json') or digest(directory/name)!=sha:raise ValueError('prepared_artifact_changed')
+            binding=read(directory/'correction_binding.json')
+            if np.max(abs(np.array(current['actual_q'])-binding['actual_rad']))>=.003:raise ValueError('actual_anchor_changed')
+            from j4_terminal_test import position_codes
+            if not np.array_equal(position_codes(current['wire_q']),position_codes(binding['wire_rad'])):raise ValueError('holding_command_changed')
+            if data['scene_signature']!=self.planning_scene_signature():raise ValueError('collision_context_changed')
+            reference=np.loadtxt(directory/'reference.csv',delimiter=',',skiprows=1)
+            nominal=reference[:,1:];seed=np.array(binding['wire_rad'])-binding['actual_rad']
+            self._current_sample_only=True
+            try:self.check_live_correction_corridor(nominal,nominal+seed)
+            finally:self._current_sample_only=False
+            shutil.copyfile(directory/'reference.csv',self.out/'reference.csv')
+            config=yaml.safe_load((directory/'bound.yaml').read_text())
+            config['cartesian_position_outer_loop']['ros__parameters'].update(reference_csv=str(self.out/'reference.csv'),log=str(self.out/'motion.csv'))
+            (self.out/'bound.yaml').write_text(yaml.safe_dump(config));save(self.out/'correction_binding.json',binding)
+            self.duration=data['duration_s'];self.a.motion_seconds=data['motion_seconds']
+            save(self.out/'preparation_reuse.json',{'reused':True,'full_prepare_count':0,'current_sample_rechecked':True,'elapsed_s':time.monotonic()-start})
+            return True
+        except (OSError,ValueError,KeyError,RuntimeError) as error:
+            save(self.out/'preparation_reuse.json',{'reused':False,'reason':str(error),'elapsed_s':time.monotonic()-start})
+            return False
+
     def command(self, argv, name, timeout=45):
         with (self.out/(name+'.log')).open('w') as f:
             subprocess.run(list(map(str, argv)), cwd=ROOT, stdout=f, stderr=subprocess.STDOUT,
@@ -117,12 +185,15 @@ class HardwareHooks:
     def prepare(self, goal):
         from run_right_pose6d_steps import capture
         from prepare_fixed_pose_reference import plan
+        began=time.monotonic()
+        self.preparation_scene=self.planning_scene_signature() if getattr(self.a,'check_live_corridor',False) else None
         actual,wire=capture(self.out/'anchor_receiver',self.retained)
         t=self.model.forward(actual)
-        fixed_ik_failure=None
+        fixed_ik_failure=None;generation={}
         try:
             reference=plan(self.model,actual,goal[:3,3]-t[:3,3],anchor=t[:3,3],
-                           motion_seconds=self.a.motion_seconds,goal_rotation=goal[:3,:3])
+                           motion_seconds=self.a.motion_seconds,goal_rotation=goal[:3,:3],
+                           outbound_only=True,diagnostics=generation)
         except RuntimeError as error:
             if not str(error).startswith('Fixed pose IK failed'):raise
             fixed_ik_failure=str(error)
@@ -134,6 +205,7 @@ class HardwareHooks:
                 raise RuntimeError('bounded_reference_requires_live_collision_review')
         # Keep outbound and hold ONLY. The old generator also contains a return.
         reference=reference[reference[:,0] <= 8+self.a.motion_seconds+1e-9]
+        save(self.out/'reference_generation.json',generation)
         seed=np.array(wire)-actual
         seeded=reference[:,1:]+seed
         nominal=reference[:,1:]
@@ -154,6 +226,7 @@ class HardwareHooks:
             raise RuntimeError('handoff_command_discontinuity')
         if getattr(self.a, 'check_live_corridor', False):
             self.check_live_correction_corridor(reference[:,1:], seeded)
+            if self.preparation_scene!=self.planning_scene_signature():raise RuntimeError('scene_changed_during_preparation')
         np.savetxt(self.out/'reference.csv',reference,delimiter=',',header='time_s,q1,q2,q3,q4,q5,q6,q7',comments='')
         config=yaml.safe_load(self.a.config.read_text());p=config['cartesian_position_outer_loop']['ros__parameters']
         p.update(execute=False,reference_csv=str(self.out/'reference.csv'),log=str(self.out/'motion.csv'),
@@ -167,6 +240,7 @@ class HardwareHooks:
         save(self.out/'correction_binding.json',{'actual_rad':actual.tolist(),'wire_rad':np.asarray(wire,dtype=float).tolist(),
               'goal_tcp_matrix':goal.tolist(),'first_command_continuity_rad':float(np.max(abs(reference[0,1:]+seed-wire)))})
         self.duration=float(reference[-1,0])
+        save(self.out/'preparation_timing.json',{'full_prepare_count':1,'elapsed_s':time.monotonic()-began})
         return {'goal_tcp_matrix':goal.tolist()}
 
     def check_live_correction_corridor(self, nominal, seeded):
@@ -190,7 +264,7 @@ class HardwareHooks:
             from copy import deepcopy
             complete_state=deepcopy(states[-1])
             actual=[complete_state.position[list(complete_state.name).index(name)] for name in names]
-            vectors=physical_reference_samples(nominal,seeded,actual)
+            vectors=np.asarray(actual)[None,:] if getattr(self,'_current_sample_only',False) else physical_reference_samples(nominal,seeded,actual)
             result.update(policy='measured_actual_and_nominal_physical_reference',
                 seeded_commands_are_physical_configurations=False,
                 command_bounds_checked_separately=True,actual_joint_positions_rad=actual)

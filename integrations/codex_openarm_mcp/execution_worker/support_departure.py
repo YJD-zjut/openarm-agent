@@ -90,7 +90,8 @@ def install_for_lift(hooks_class):
             if not states or not set(names).issubset(states[-1].name):raise RuntimeError('collision_check_complete_right_state_missing')
             complete_state=deepcopy(states[-1]);actual=[complete_state.position[list(complete_state.name).index(name)] for name in names]
             result.update(physical_reference_policy='measured_actual_and_nominal_physical_reference',seeded_commands_are_physical_configurations=False)
-            for q in physical_reference_samples(nominal,seeded,actual):
+            samples=np.asarray(actual)[None,:] if getattr(self,'_current_sample_only',False) else physical_reference_samples(nominal,seeded,actual)
+            for q in samples:
                 req=GetStateValidity.Request();req.group_name='right_arm';req.robot_state.is_diff=True;req.robot_state.joint_state=deepcopy(complete_state)
                 positions=list(req.robot_state.joint_state.position)
                 for name,value in zip(names,q):positions[list(req.robot_state.joint_state.name).index(name)]=float(value)

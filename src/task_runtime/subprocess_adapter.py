@@ -170,9 +170,12 @@ class ExistingFrozenCorrection:
             motion_seconds=prepared['motion_seconds'],position_tolerance_mm=self.acceptance['position_tolerance_mm'],
             orientation_tolerance_deg=self.acceptance['orientation_tolerance_deg'],
             config=self.config,binary=self.binary,check_live_corridor=True,driver_pid=current['driver_pid'])
+        args.adaptive_timing=prepared.get('adaptive_timing',False)
         h=HardwareHooks(args,np.array(prepared['goal']));h.model=self.model;h.retained=current['wire_q']
         try:
-            h.prepare(h.goal)  # unchanged actual-bound corridor check before motion
+            cached=ctx.get('prepared_correction')
+            if cached is None or not h.reuse_prepared(cached,current):
+                h.prepare(h.goal)
             result=h.correct()
             if result['guard_fault'] is not None:return {'status':'aborted','evidence':result}
             if not result['completed']:return {'status':'unknown','evidence':result}

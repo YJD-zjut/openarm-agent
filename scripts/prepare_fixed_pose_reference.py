@@ -2,6 +2,7 @@
 import argparse
 import json
 import logging
+import time
 from pathlib import Path
 
 import numpy as np
@@ -10,19 +11,23 @@ from scipy.spatial.transform import Rotation
 from local_x5_reference import ROOT, SerialChainKinematics
 
 
-def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotation=None):
+def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotation=None,
+         *, outbound_only=False, start_hold=2., end_hold=6., diagnostics=None):
+    began=time.perf_counter();iterations=0
     target = model.forward(start)
     if goal_rotation is not None:
         rotation_delta = Rotation.from_matrix(goal_rotation @ target[:3, :3].T).as_rotvec()
     origin = target[:3, 3] if anchor is None else np.asarray(anchor, dtype=float)
     return_start = 8 + motion_seconds
-    duration = 14 + 2 * motion_seconds
+    if not outbound_only and (start_hold!=2. or end_hold!=6.):
+        raise ValueError('custom_holds_require_outbound_only')
+    duration = start_hold + motion_seconds + end_hold if outbound_only else 14 + 2 * motion_seconds
     times = np.linspace(0, duration, round(duration / .02) + 1)
     arm = np.empty((len(times), 7))
     q = start.copy()
     for i, t in enumerate(times):
-        u = np.clip((t - 2) / motion_seconds, 0, 1)
-        v = np.clip((t - return_start) / motion_seconds, 0, 1)
+        u = np.clip((t - start_hold) / motion_seconds, 0, 1)
+        v = 0. if outbound_only else np.clip((t - return_start) / motion_seconds, 0, 1)
         blend = lambda x: x**3 * (10 + x * (-15 + 6*x))
         position = (target[:3, 3] + (origin - target[:3, 3]) * blend(u)
                     + displacement * (blend(u) - blend(v)))
@@ -37,6 +42,7 @@ def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotatio
             return np.r_[position - actual[:3, 3], .08 * rotation.as_rotvec()]
 
         for _ in range(12):
+            iterations+=1
             residual = error(q)
             if np.linalg.norm(residual) <= 2e-8:
                 break
@@ -56,6 +62,9 @@ def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotatio
     logging.getLogger(__name__).info(
         'Reference peak joint velocity=%.6f rad/s, acceleration=%.6f rad/s^2',
         float(np.max(abs(velocity))), float(np.max(abs(acceleration))))
+    if diagnostics is not None:
+        diagnostics.update(samples=len(times),ik_iterations=iterations,
+                           generation_s=time.perf_counter()-began,outbound_only=outbound_only)
     return np.c_[times, arm]
 
 

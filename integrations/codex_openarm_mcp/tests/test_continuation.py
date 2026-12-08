@@ -117,7 +117,7 @@ def test_real_stdio_discovers_preparation_and_continuations_but_rejects_replay()
         async with stdio_client(p) as io:
             async with ClientSession(*io) as s:
                 await s.initialize();tools=(await s.list_tools()).tools
-                assert len(tools)==14
+                assert len(tools)==16
                 assert next(t for t in tools if t.name=='prepare_skill_execution').annotations.read_only_hint
                 e=next(t for t in tools if t.name=='execute_skill')
                 assert set(e.input_schema['properties']['skill']['enum'])=={'move_to_observation_pose','approach','visual_align','grasp','lift','retreat_for_observation'}

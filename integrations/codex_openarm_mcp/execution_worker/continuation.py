@@ -112,6 +112,9 @@ def load(directory,skill):
         or manifest.get('source')!='current_robot_planning' or manifest.get('replay') is not False):raise ValueError('invalid_continuation_manifest')
     for n in ('continuation','ros_environment'):
         if digest(directory/(n+'.json'))!=manifest['sha256'][n]:raise ValueError('continuation_hash_mismatch')
+    if 'prepared_correction' in manifest['sha256']:
+        path=directory/'prepared_correction/prepared.json'
+        if path.is_symlink() or digest(path)!=manifest['sha256']['prepared_correction']:raise ValueError('prepared_correction_hash_mismatch')
     spec=read(directory/'continuation.json')
     require_face_aligned_candidate(spec['candidate'])
     if (spec.get('skill')!=skill or spec.get('driver_pid')!=manifest.get('driver_pid')
@@ -128,7 +131,8 @@ def dispatch(skill,spec,manifest,*,reader,actuators,context,carried_scene_check)
     actual=reader()
     if actual['driver_pid']!=manifest['driver_pid']:return {'status':'failed','error':'current_driver_identity_mismatch'}
     if skill=='visual_align':
-        return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['grasp'],'motion_seconds':spec.get('motion_seconds',8)}},context)
+        return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['grasp'],'motion_seconds':spec.get('motion_seconds',8),
+            'adaptive_timing':True}},context)
     if skill=='grasp':
         context['request']['parameters']={'grasp_ready':spec['assessment'].get('grasp_ready'),
             'concrete_blockers':spec['assessment'].get('concrete_blockers')}
@@ -138,7 +142,8 @@ def dispatch(skill,spec,manifest,*,reader,actuators,context,carried_scene_check)
     # not authorize lying to SceneManager.attach(grasp_confirmed=True). If the
     # existing scene cannot represent the carried object, return the reason.
     carried_scene_check(actual,spec)
-    return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['lift'],'motion_seconds':24}},context)
+    return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['lift'],'motion_seconds':spec.get('motion_seconds',24),
+        'adaptive_timing':True}},context)
 
 
 def hardware(skill,spec,manifest,out):
@@ -165,6 +170,8 @@ def hardware(skill,spec,manifest,out):
             require_carried_scene(scene)
         context={'request':{'request_id':out.parent.name,'parameters':{}},'results':[],
                  'state':{'robot':reader()}}
+        if 'prepared_correction' in manifest['sha256']:
+            context['prepared_correction']=BASE/out.parent.name/'prepared_correction'
         return dispatch(skill,spec,manifest,reader=reader,actuators=actuators,context=context,carried_scene_check=carried)
     finally:
         if reader:reader.close()
@@ -286,6 +293,10 @@ def prepare_live(payload):
                     'two_jaw_geometry_verified':assessment.get('two_jaw_geometry_verified') is True,
                     'ready_to_close':assessment.get('grasp_ready') is True})
         result=prepare_bundle(out,skill=skill,parent_bundle_id=pid,snapshot=snapshot,assessment=assessment,facts=facts)
+        if skill in ('visual_align','lift'):
+            h.export_prepared(out/'prepared_correction')
+            manifest=read(out/'bundle.json');manifest['sha256']['prepared_correction']=digest(out/'prepared_correction/prepared.json')
+            (out/'bundle.json').write_text(json.dumps(manifest,indent=2))
         timings['bundle_and_remaining_s']=time.monotonic()-timing_start-sum(timings.values())
         result['preparation_timings_s']=timings
         (diagnostic/'timings.json').write_text(json.dumps(timings,indent=2))

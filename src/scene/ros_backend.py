@@ -34,12 +34,17 @@ class MoveItSceneBackend:
             raise RuntimeError('scene_service_outcome_unknown')
         return future.result()
 
-    def read(self):
+    def read(self, *, planning_context=False):
         from moveit_msgs.msg import PlanningSceneComponents
         from rosidl_runtime_py.convert import message_to_ordereddict
         request = self.Get.Request()
         request.components.components = (PlanningSceneComponents.WORLD_OBJECT_GEOMETRY
             | PlanningSceneComponents.ROBOT_STATE_ATTACHED_OBJECTS)
+        if planning_context:
+            request.components.components |= (PlanningSceneComponents.ROBOT_STATE
+                | PlanningSceneComponents.TRANSFORMS | PlanningSceneComponents.ALLOWED_COLLISION_MATRIX
+                | PlanningSceneComponents.LINK_PADDING_AND_SCALING | PlanningSceneComponents.OCTOMAP
+                | PlanningSceneComponents.SCENE_SETTINGS)
         return deepcopy(dict(message_to_ordereddict(self._call(self.get_client, request).scene)))
 
     def apply(self, diff):
