@@ -55,7 +55,7 @@ def validate_reference(manifest,paths):
         raise ValueError('observation_motion_must_not_open_gripper')
 
 
-def prepare_bundle(directory,*,catalog,state,port):
+def prepare_bundle(directory,*,catalog,state,port,initialization=False):
     """Program planning entry; caller supplies actual current reader and catalog.
 
     Uses the historical observation only as the GOAL. Original port recomputes
@@ -73,7 +73,11 @@ def prepare_bundle(directory,*,catalog,state,port):
     facts=(catalog.get('task_context') or {}).get('evidence',{})
     if StageEvidence().current()['phase']!='global':
         raise ValueError('current_stage_no_longer_global')
-    if (catalog.get('source')!='robot_bridge' or catalog.get('phase')!='global'
+    if initialization:
+        if catalog.get('source')!='robot_bridge' or catalog.get('phase')!='global':
+            raise ValueError('fresh_global_initialization_required')
+        facts={'operator_requested_observation_initialization':True}
+    elif (catalog.get('source')!='robot_bridge' or catalog.get('phase')!='global'
         or not any(s.get('name')=='move_to_observation_pose' and s.get('available') is True for s in catalog.get('skills',[]))
         or 'move_to_observation_pose' not in [s.value for s in grasp_cycle_choices('global',facts)]):
         raise ValueError('original_observation_pose_graph_rejected')

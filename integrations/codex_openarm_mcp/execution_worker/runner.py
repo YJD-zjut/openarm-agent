@@ -24,7 +24,9 @@ def load_bundle(bundle_id,skill):
     if skill not in ('approach','move_to_observation_pose','retreat_for_observation') or manifest.get('skill')!=skill:raise ValueError('skill_not_connected')
     if manifest.get('source')!='current_robot_planning' or manifest.get('replay') is not False:
         raise ValueError('live_execution_bundle_required')
-    if skill not in [s.value for s in grasp_cycle_choices(manifest['phase'],manifest['evidence'])]:
+    initialization = (skill == 'move_to_observation_pose' and manifest.get('phase') == 'global'
+        and manifest.get('evidence') == {'operator_requested_observation_initialization': True})
+    if not initialization and skill not in [s.value for s in grasp_cycle_choices(manifest['phase'],manifest['evidence'])]:
         raise ValueError('original_skill_graph_rejected')
     paths={}
     for field in ('plan','goal','review'):
