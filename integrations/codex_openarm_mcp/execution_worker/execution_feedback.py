@@ -6,7 +6,9 @@ MARKER=ROOT/'integrations/codex_openarm_mcp/runtime/interrupted_motion.json'
 
 
 def motion_evidence(directory):
-    files=list((Path(directory)/'execution').glob('*/motion.csv'))
+    execution = Path(directory) / 'execution'
+    direct = execution / 'motion.csv'
+    files = [direct] if direct.is_file() else list(execution.glob('*/motion.csv'))
     if not files:return {'motion_started':None,'reason':'no_controller_motion_record','passive_CAN_sends_is_not_actuator_count':True}
     path=files[-1]
     if path.stat().st_size>16*1024*1024:raise ValueError('motion_record_too_large')
@@ -14,7 +16,13 @@ def motion_evidence(directory):
     if not rows:return {'motion_started':None,'reason':'empty_controller_motion_record','passive_CAN_sends_is_not_actuator_count':True}
     published=[[float(r['q_published'+str(j)]) for r in rows] for j in range(1,8)]
     spans=[max(x)-min(x) for x in published];a,b=rows[0],rows[-1]
-    return {'motion_started':any(span>0 for span in spans),'controller_rows':len(rows),
+    moveit_path = execution / 'moveit' / 'execution.json'
+    moveit_completed = False
+    if moveit_path.is_file():
+        moveit = json.loads(moveit_path.read_text())
+        moveit_completed = moveit.get('arm_goal_submitted') is True and moveit.get('success') is True
+    return {'motion_started':moveit_completed or any(span>0 for span in spans),
+        'moveit_completed_before_correction':moveit_completed,'controller_rows':len(rows),
         'elapsed_s':float(b['elapsed_s']),'last_wall_ns':int(b['wall_ns']),
         'published_joint_spans_rad':spans,
         'encoder_FK_displacement_mm':{axis:(float(b['p'+axis+'_actual'])-float(a['p'+axis+'_actual']))*1000 for axis in 'xyz'},

@@ -24,6 +24,15 @@ class StageEvidence:
         unavailable={'phase':'global','evidence':{},'stage_token':None,
                      'stage_origin':'no_confirmed_current_observation_pose_execution'}
         try:
+            if INTERRUPTED.exists():
+                marker = bounded_json(INTERRUPTED)
+                if marker.get('skill') == 'move_to_observation_pose':
+                    retained = bounded_json(RETAINED)
+                    if marker.get('driver_pid') == retained.get('driver_pid'):
+                        return {**unavailable, 'phase':'unknown',
+                                'stage_origin':'observation_pose_interrupted',
+                                'requires_reference_reconciliation':True,
+                                'interrupted_motion':marker}
             receipt=bounded_json(RECEIPT)
             reassessed=receipt.get('source')=='original_guarded_executor_arrival_reassessment'
             if receipt['skill'] not in ('move_to_observation_pose','approach','visual_align','grasp','lift','retreat_for_observation') or receipt['source'] not in ('original_guarded_executor','original_guarded_executor_arrival_reassessment'):

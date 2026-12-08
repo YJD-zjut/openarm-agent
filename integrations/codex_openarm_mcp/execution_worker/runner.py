@@ -199,7 +199,10 @@ def run(bundle_id,skill,*,execute=False,command=subprocess.run):
             exit_code=completed.returncode,execution_feedback=actual,
             motion_completed=bool(completed.returncode==0 and actual and actual.get('success') is True),
             artifacts={'execution_directory':str(output)},failure_reason=None if actual and actual.get('success') else (actual or {}).get('error','executor_result_missing'))
-        if actual and actual.get('success') is False:result['status']='aborted'
+        if actual and actual.get('success') is False:
+            result['status']='aborted'
+            from execution_feedback import register_interruption
+            result['motion_evidence']=register_interruption(directory,manifest,result)
         if actual and actual.get('error')=='actual_goal_not_reached' and skill=='approach':
             from execute_moveit_then_pose6d import HardwareHooks
             from controllers.serial_chain_kinematics import SerialChainKinematics
