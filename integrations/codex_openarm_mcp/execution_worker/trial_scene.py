@@ -18,7 +18,36 @@ def reconcile_previous_target(manager, obj, *, revision, current, stage, prepara
     for path in preparation_root.glob('continuation_*/scene_state.json'):
         try:
             record=json.loads(path.read_text()).get(oid,{})
-            manifest=json.loads((bundle_root/path.parent.name/'bundle.json').read_text())
+            bundle_manifest=bundle_root/path.parent.name/'bundle.json'
+            if bundle_manifest.exists():
+                manifest=json.loads(bundle_manifest.read_text())
+            else:
+                # Attachment is committed before Lift planning. A rejected Lift
+                # therefore has no bundle, but its revision is preserved in the
+                # original hashed snapshot artifacts.
+                from openarm_mcp.task_evidence import load
+                owners=set()
+                revision=record.get('grasp_evidence_revision')
+                for reference_path in bundle_root.glob('*/decision_evidence_reference.json'):
+                    reference=json.loads(reference_path.read_text())
+                    if reference.get('revision')!=revision:continue
+                    snapshot,_=load(reference['snapshot_reference'])
+                    if any(frame.get('revision')==revision for frame in snapshot['frames'].values()):
+                        parent_manifest=json.loads((reference_path.parent/'bundle.json').read_text())
+                        owners.add(parent_manifest['driver_pid'])
+                for snapshot_path in (preparation_root.parent/'evidence').glob('*/snapshot.json'):
+                    snapshot=json.loads(snapshot_path.read_text())
+                    if not any(frame.get('revision')==revision for frame in snapshot.get('frames',{}).values()):continue
+                    folder=snapshot_path.parent
+                    from openarm_mcp.task_evidence import sha
+                    snapshot,_=load({'snapshot_id':folder.name,'directory':str(folder),
+                                     'manifest_sha256':sha(folder/'manifest.json')})
+                    reference=(snapshot.get('decision_evidence') or {}).get('reference') or {}
+                    if reference.get('source')=='recorded_current_task_observation' and reference.get('replay') is False:
+                        owners.add(reference['driver_pid'])
+                if len(owners)!=1:continue
+                manifest={'driver_pid':owners.pop()}
+
             if (record.get('state')=='ATTACHED' and 'attachment' in record
                     and equivalent(attachment_geometry(record['attachment']),attachment_geometry(attached[oid]))):
                 matches.append((path,record,manifest['driver_pid']))
