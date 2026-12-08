@@ -13,7 +13,9 @@ from mit_position_window_review import JointWindowReview,interval_review
 class OperatingPolicy:
     reported_speed_stop_rad_s: float=.25
     window_review_rad_s: float=.12
-    window_stop_upper_rad_s: float=.18
+    # Operator approved 2026-12-08: only the position-window stop upper
+    # bound changes; diagnostic review, sample window and raw-speed gates stay.
+    window_stop_upper_rad_s: float=.20
     window_sec: float=.10
     endpoint_tolerance_sec: float=.02
     maximum_window_gap_sec: float=.025

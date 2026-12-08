@@ -164,9 +164,9 @@ def main():
         result['operating_policy']=OperatingPolicy().to_dict()
         result['execution_guardrails'].pop('max_position_window_velocity_rad_s',None)
         result['execution_guardrails']['position_window_review_rad_s']=.12
-        result['execution_guardrails']['position_window_stop_upper_rad_s']=.18
+        result['execution_guardrails']['position_window_stop_upper_rad_s']=result['operating_policy']['window_stop_upper_rad_s']
         result['execution_guardrails']['model_z_floor_basis']='captured actual-joint FK, not retained-reference FK'
-        result['supervision_change_note']='NEW PROPOSAL, not deployed: per-joint receive-time monitor; 0.12 diagnostic review events do not halt under explicitly approved operating policy; upper quantization band reaching 0.18 or raw reported speed >0.25 halts. Original other guards remain. Requires new user confirmation.'
+        result['supervision_change_note']='Position-window stop upper bound 0.20 rad/s approved by operator 2026-12-08. Per-joint receive-time monitor retains 0.12 diagnostic review and raw reported speed >0.25 stop. Original other guards remain; this plan does not itself authorize execution.'
         paths=['scripts/mit_operating_monitor.py','scripts/mit_position_window_review.py',
                'scripts/position_code_math.py','scripts/prepare_mit_a_reentry.py',
                'scripts/analyze_mit_tracking_offline.py','scripts/evaluate_mit_fixed_trial.py',

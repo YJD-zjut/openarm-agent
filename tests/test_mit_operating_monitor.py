@@ -22,8 +22,9 @@ def test_fixed_policy_distinguishes_diagnostic_review_and_operating_stop():
     assert ramp(.05)['decision']=='within_operating_policy'
     assert ramp(.122)['decision']=='record_review'
     assert ramp(.15)['decision']=='record_review'
-    # Stop conservatively when the upper quantization band reaches 0.18.
-    assert ramp(.178)['decision']=='halt'
+    # Approved 0.20 stop bound retains quantization-band conservatism.
+    assert ramp(.178)['decision']=='record_review'
+    assert ramp(.198)['decision']=='halt'
     assert ramp(.20)['decision']=='halt'
     m=OperatingMonitor()
     assert m.observe(1,0,0,.26,1,'motion',0)['decision']=='halt'
