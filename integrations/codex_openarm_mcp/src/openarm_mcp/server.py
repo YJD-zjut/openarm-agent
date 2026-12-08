@@ -1,5 +1,6 @@
 """Official SDK stdio server; self-inspection plus opt-in fixed-GET observations."""
 import argparse
+import hashlib
 from contextlib import redirect_stdout
 from functools import partial
 import json
@@ -20,6 +21,11 @@ from .errors import AdapterError, BoundaryViolation, ConfigError
 from .tools import robot, skills
 
 LOGGER = logging.getLogger("openarm_mcp")
+# Captured once when the server module is loaded, for fixed-version trials.
+LOADED_SOURCE_SHA256 = {
+    name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+    for name in ('server.py', 'continuation_review.py', 'continuous_attempt.py', 'skill_preparation.py')
+}
 
 
 class _StderrParser(argparse.ArgumentParser):
@@ -147,7 +153,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             tools.append(types.Tool(name='get_grasp_attempt_status',description='Read saved attempt status and final images. Never dispatches motion. After interruption query the same identity; unknown ownership forbids replay.',input_schema={'type':'object','properties':{'attempt_id':{'type':'string','pattern':'^[0-9a-f]{32}$'}},'required':['attempt_id'],'additionalProperties':False}))
             attempt_schema['properties']['skill']['enum']=['approach','visual_align','grasp','lift']
             tools.append(types.Tool(name='execute_grasp_attempt',
-                description='Start a persisted continuous attempt using a unique 32-character hexadecimal attempt_id; poll get_grasp_attempt_status. Prepare and execute admitted stages using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
+                description='V2 NORMAL GRASP ENTRY. Supports ONLY approach, visual_align, grasp, lift. Observation pose uses prepare_skill_execution and execute_skill first, followed by a new local assessment and preview. After that prefer this tool over individual prepare/execute. Resume at the next actual incomplete stage after needs_agent_decision. Start a persisted continuous attempt using a unique 32-character hexadecimal attempt_id; poll get_grasp_attempt_status. Prepare and execute admitted stages using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
                 input_schema=attempt_schema, annotations=types.ToolAnnotations(
                     read_only_hint=not skill_execution.armed, destructive_hint=skill_execution.armed,
                     idempotent_hint=False, open_world_hint=False)))
@@ -213,7 +219,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 return _result({'status':'rejected','error':{'code':'preparation_failed','message':'No execution requested.'}},error=True)
         if preparation is not None and params.name == 'execute_grasp_attempt':
             if resolved_arguments.get('skill') not in ('approach','visual_align','grasp','lift'):
-                return _result({'status':'stopped','failure_type':'invalid_attempt_skill'},error=True)
+                return _result({'status':'stopped','failure_type':'invalid_attempt_skill',
+                    'next_step':'For move_to_observation_pose use prepare_skill_execution then execute_skill. Start this tool with approach only after the observation-pose receipt, current local target assessment and geometry preview.'},error=True)
             from .continuous_attempt import run_attempt, STAGES
             # StageEvidence independently verifies hashes, driver identity and
             # the unchanged retained reference before any stage is skipped.
@@ -225,12 +232,13 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 phase=stage.get('phase')
                 counts={'local':0,'approached':1,'aligned':2,'closed':3,'lifted':4}
                 if phase not in counts:
-                    return _result({'status':'stopped','failure_type':'actual_stage_unconfirmed'})
+                    return _result({'status':'stopped','failure_type':'actual_stage_unconfirmed',
+                        'stage':stage,'next_step':'Read current stage evidence. From global, establish D415 target visibility with get_available_skills, then prepare/execute move_to_observation_pose. Unknown/interrupted execution requires original reference reconciliation; do not replay.'})
                 completed=list(STAGES[:counts[phase]])
                 if len(completed)==4 or STAGES[len(completed)]!=resolved_arguments['skill']:
                     return _result({'status':'stopped','failure_type':'requested_stage_mismatch',
                                     'completed_skills':completed})
-            latest={'images':[], 'receipt':None}
+            latest={'images':[], 'receipt':None, 'transition':None}
             async def invoke(name,arguments):
                 result=await call_tool_impl(context,params.model_copy(update={'name':name,'arguments':arguments}))
                 images=[c for c in result.content if getattr(c,'type',None)=='image']
@@ -243,16 +251,21 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                     post=receipt.get('post_motion_observation') or {}
                     if not post.get('snapshot_id'):
                         return {'status':'stopped','failure_type':'fresh_observation_missing'}
-                    # A previous visual judgement never certifies a new image.
+                    gate = latest.get('transition') or {}
+                    if (gate.get('auto') is not True or gate.get('next_skill') != skill
+                            or gate.get('snapshot_id') != post['snapshot_id']
+                            or gate.get('parent_bundle_id') != parent):
+                        return {'status':'needs_agent_decision','failure_type':'current_transition_assessment_required'}
                     args={'skill':skill,'snapshot_id':post['snapshot_id'],'parent_bundle_id':parent,
-                          'assessment':{'target_still_applicable':None,
-                                        'reason':'Post-motion evidence requires current applicability review.'}}
+                          'assessment':gate['assessment']}
                 body=await invoke('prepare_skill_execution',args)
                 if body.get('status')=='prepared':return body['result']['bundle_id']
                 return {'status':'needs_agent_decision','failed_skill':skill,
                         'failure_type':body.get('failure_reason','current_evidence_review_required'),
                         'preparation':body}
+            first_prepare_start=time.monotonic()
             first=await prepare_stage(resolved_arguments['skill'],None,None)
+            first_prepare_s=time.monotonic()-first_prepare_start
             if not isinstance(first,str):return _result(first)
             async def execute_stage(skill,bundle):
                 receipt=await invoke('execute_skill',{'skill':skill,'bundle_id':bundle})
@@ -263,12 +276,15 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 def execute_cb(*args):return anyio.from_thread.run(execute_stage,*args)
                 def assess_stage(next_skill, receipt):
                     from .continuation_review import review_transition
-                    return review_transition(next_skill, receipt, observations.store,
+                    gate = review_transition(next_skill, receipt, observations.store,
                                              skill_reader.stage_evidence, preparation)
+                    latest['transition'] = gate
+                    return gate
                 return await anyio.to_thread.run_sync(partial(run_attempt,start_bundle=first,
                     prepare=prepare_cb,execute=execute_cb,assess=assess_stage,
                     completed_skills=completed),limiter=limiter)
             body=await run_callbacks()
+            body['initial_preparation_s']=first_prepare_s
             body['stage_result']=latest['receipt']
             body.pop('receipts',None)
             return _result(body,extra=latest['images'],error=body.get('status')=='stopped')
@@ -291,7 +307,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 if body.get('status')=='succeeded' and skill_execution.armed and observations is not None:
                     try:
                         post,extra=await anyio.to_thread.run_sync(
-                            partial(observations.call,'get_robot_snapshot',{'detail':'decision'}),limiter=limiter)
+                            partial(observations.call,'get_robot_snapshot',{'detail':'decision',
+                                    'reference_bundle_id':resolved_arguments['bundle_id']}),limiter=limiter)
                         body['post_motion_observation']=post
                         if skill_reader is not None:
                             body['next_skill_context']=await anyio.to_thread.run_sync(
@@ -368,7 +385,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             body = result.structured_content
             body["stage"] = "3.5" if grasp_preview is not None else "3.4" if skill_reader is not None else "3.2"
             if params.name == "get_adapter_status":
-                body.update(bridge_enabled=True, robot_connected=None, robot_data_available=None,
+                body.update(loaded_source_sha256=LOADED_SOURCE_SHA256,
+                            bridge_enabled=True, robot_connected=None, robot_data_available=None,
                             robot_state="not_queried_by_status_tool",
                             last_read_had_valid_components=observations.last_read_succeeded,
                             connection_status="not_checked" if observations.last_read_succeeded is None
@@ -394,9 +412,9 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             if skill_execution is not None:
                 body['execution_armed']=skill_execution.armed
                 if params.name == 'get_adapter_capabilities':
-                    body['tools'] += ['execute_skill','execute_grasp_attempt']
+                    body['tools'] += ['execute_skill','execute_grasp_attempt','get_grasp_attempt_status']
                     if preparation is not None:body['tools'].append('prepare_skill_execution')
-                    body['supported'] += ['existing_guarded_approach_bundle_execution','single_call_stage_prepare_execute']
+                    body['supported'] += ['existing_guarded_approach_bundle_execution','persisted_continuous_grasp_attempt_with_current_evidence']
                     if skill_execution.armed:
                         body['denied']=[x for x in body['denied'] if x not in ('robot_motion','trajectory_execution','skill_execution')]
             return _result(body)

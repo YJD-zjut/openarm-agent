@@ -223,6 +223,7 @@ def prepare_live(payload):
     from openarm_mcp.stage_evidence import StageEvidence
     from runner import apply_environment
     if type(payload) is not dict or set(payload)!={'skill','parent_bundle_id','snapshot','assessment','allow_scene_update'}:raise ValueError('invalid_preparation_fields')
+    timing_start=time.monotonic();timings={}
     skill=payload['skill'];pid=payload['parent_bundle_id'];snapshot=payload['snapshot'];assessment=payload['assessment']
     if skill not in SKILLS or type(pid) is not str or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',pid):raise ValueError('invalid_preparation_identity')
     parent=(BASE/pid).resolve()
@@ -249,10 +250,12 @@ def prepare_live(payload):
     out=BASE/('continuation_'+uuid4().hex);diagnostic=ROOT/'integrations/codex_openarm_mcp/runtime/preparation'/out.name
     diagnostic.mkdir(parents=True)
     rclpy.init();node=rclpy.create_node('codex_continuation_preparation');reader=None
+    timings['entry_environment_imports_ros_init_s']=time.monotonic()-timing_start
     try:
         model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right')
         reader=PassiveRuntimeReader(node,model,ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json',root=ROOT,bus='can0',read_timeout_s=4.)
         actual=reader()
+        timings['model_and_current_state_s']=time.monotonic()-timing_start-sum(timings.values())
         if actual['driver_pid']!=pm['driver_pid']:raise ValueError('current_driver_changed')
         facts={'actual_state_fresh':True}
         if skill in ('visual_align','lift'):
@@ -266,6 +269,7 @@ def prepare_live(payload):
                     if payload.get('allow_scene_update') is not True:raise ValueError('attachment_update_requires_armed_session')
                     confirm_attachment(scene_backend,actual,assessment,diagnostic)
                 require_carried_scene(scene_backend.read())
+            timings['scene_checks_and_update_s']=time.monotonic()-timing_start-sum(timings.values())
             goal=np.array(candidate['key_tcp_poses']['grasp' if skill=='visual_align' else 'lift'])
             args=SimpleNamespace(output=diagnostic,bridge='http://127.0.0.1:18765',motion_seconds=(alignment_motion_seconds(stage) if skill=='visual_align' else 24),
                 position_tolerance_mm=arrival_position_tolerance_mm(),orientation_tolerance_deg=1.,config=ROOT/'config/moveit_pose6d_frozen.yaml',
@@ -274,6 +278,7 @@ def prepare_live(payload):
                 from support_departure import install_for_lift
                 install_for_lift(HardwareHooks)
             h=HardwareHooks(args,goal);h.model=model;h.retained=actual['wire_q'];h.prepare(goal)
+            timings['original_correction_preparation_s']=time.monotonic()-timing_start-sum(timings.values())
             facts.update(correction_target_reviewed=True,lift_path_reviewed=skill=='lift',grasp_candidate=stage['evidence'].get('grasp_candidate',False))
         else:
             facts.update(physical_jaw_placement_supported=assessment.get('grasp_ready') is True,
@@ -281,6 +286,9 @@ def prepare_live(payload):
                     'two_jaw_geometry_verified':assessment.get('two_jaw_geometry_verified') is True,
                     'ready_to_close':assessment.get('grasp_ready') is True})
         result=prepare_bundle(out,skill=skill,parent_bundle_id=pid,snapshot=snapshot,assessment=assessment,facts=facts)
+        timings['bundle_and_remaining_s']=time.monotonic()-timing_start-sum(timings.values())
+        result['preparation_timings_s']=timings
+        (diagnostic/'timings.json').write_text(json.dumps(timings,indent=2))
         (diagnostic/'result.json').write_text(json.dumps(result,indent=2));return result
     except Exception as error:
         # Preserve the original rejection, but expose its actual program evidence
