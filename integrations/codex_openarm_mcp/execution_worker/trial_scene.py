@@ -27,17 +27,19 @@ def reconcile_previous_target(manager, obj, *, revision, current, stage, prepara
                 # original hashed snapshot artifacts.
                 from openarm_mcp.task_evidence import load
                 owners=set()
-                revision=record.get('grasp_evidence_revision')
+                grasp_revision=record.get('grasp_evidence_revision')
+                if not grasp_revision:
+                    continue
                 for reference_path in bundle_root.glob('*/decision_evidence_reference.json'):
                     reference=json.loads(reference_path.read_text())
-                    if reference.get('revision')!=revision:continue
+                    if reference.get('revision')!=grasp_revision:continue
                     snapshot,_=load(reference['snapshot_reference'])
-                    if any(frame.get('revision')==revision for frame in snapshot['frames'].values()):
+                    if any(frame.get('revision')==grasp_revision for frame in snapshot['frames'].values()):
                         parent_manifest=json.loads((reference_path.parent/'bundle.json').read_text())
                         owners.add(parent_manifest['driver_pid'])
                 for snapshot_path in (preparation_root.parent/'evidence').glob('*/snapshot.json'):
                     snapshot=json.loads(snapshot_path.read_text())
-                    if not any(frame.get('revision')==revision for frame in snapshot.get('frames',{}).values()):continue
+                    if not any(frame.get('revision')==grasp_revision for frame in snapshot.get('frames',{}).values()):continue
                     folder=snapshot_path.parent
                     from openarm_mcp.task_evidence import sha
                     snapshot,_=load({'snapshot_id':folder.name,'directory':str(folder),
