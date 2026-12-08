@@ -87,6 +87,14 @@ class SkillPreparation:
             if self.skill_reader is None:raise AdapterError('skill_reader_required','Original graph projection is required.')
             catalog=self.skill_reader.call('get_available_skills',{'snapshot_id':args['snapshot_id']})
             payload['catalog']=catalog
+            if args['skill']=='move_to_observation_pose' and not any(
+                    row.get('name')=='move_to_observation_pose' and row.get('available') is True
+                    for row in catalog.get('skills',[])):
+                return {'status':'rejected','execution_prepared':False,'hardware_commands':0,
+                    'failure_reason':'observation_pose_visual_context_required',
+                    'snapshot_id':args['snapshot_id'],
+                    'physical_phase':catalog.get('physical_phase',catalog.get('phase')),
+                    'next_step':'Call get_available_skills with this snapshot_id, task_goal and target_assessment containing camera_name=d415, target_visible and reason based on the current D415 image. Then prepare move_to_observation_pose using the same snapshot. This does not certify motion or scene validity.'}
             required_phase='local' if args['skill']=='approach' else 'global'
             if catalog.get('physical_phase',catalog.get('phase')) not in ((required_phase,'approached') if args['skill']=='approach' else (required_phase,)):
                 return {'status':'recovery_required','execution_prepared':False,'hardware_commands':0,
