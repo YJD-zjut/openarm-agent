@@ -6,6 +6,10 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 PAIR=frozenset(('front_table','current_target_red_cube'))
+# Permanently approved by the operator on 2026-12-08. Applies only to
+# measured physical samples relative to the initial nominal support contact.
+# Nominal departure must still never deepen or re-enter the support surface.
+INITIAL_SUPPORT_EXTRA_PENETRATION_M=0.00010
 
 
 def numerically_below(value, floor):
@@ -35,6 +39,12 @@ def review_clearances(clearances):
 
 def contacts_eligible(contacts):
     return bool(contacts) and all(frozenset(pair)==PAIR for pair in contacts)
+
+
+def support_contact_allowed(contacts, gap, initial_clearance):
+    if not np.isfinite([gap,initial_clearance]).all():return False
+    if not contacts_eligible(contacts) or initial_clearance>0 or gap>0:return False
+    return not numerically_below(gap,initial_clearance-INITIAL_SUPPORT_EXTRA_PENETRATION_M)
 
 
 def install_for_lift(hooks_class):
@@ -70,6 +80,9 @@ def install_for_lift(hooks_class):
             for path in (nominal,):reviews.append(review_clearances([clearance(q) for q in path]))
             result['path_support_reviews']=reviews
             floor=min(r['initial_signed_clearance_m'] for r in reviews)
+            result.update(initial_support_reference_clearance_m=floor,
+                initial_support_extra_penetration_allowance_m=INITIAL_SUPPORT_EXTRA_PENETRATION_M,
+                physical_sample_minimum_clearance_m=floor-INITIAL_SUPPORT_EXTRA_PENETRATION_M)
             if not client.wait_for_service(timeout_sec=4):raise RuntimeError('collision_service_missing')
             deadline=time.monotonic()+3
             names=list(self.model.joint_names)
@@ -87,10 +100,12 @@ def install_for_lift(hooks_class):
                 response=future.result();result['checked']+=1
                 if not response.valid:
                     contacts=[(c.contact_body_1,c.contact_body_2) for c in response.contacts];gap=clearance(q)
-                    if not contacts_eligible(contacts) or numerically_below(gap, floor) or gap>0:
+                    if not support_contact_allowed(contacts,gap,floor):
                         result.update(contacts=contacts,rejected_q=q.tolist(),signed_clearance_m=gap)
                         raise RuntimeError('actual_bound_correction_corridor_collision')
-                    result['accepted_support_samples'].append({'q':q.tolist(),'contacts':contacts,'signed_clearance_m':gap,'contact_depths_m':[float(c.depth) for c in response.contacts]})
+                    result['accepted_support_samples'].append({'q':q.tolist(),'contacts':contacts,'signed_clearance_m':gap,
+                        'additional_penetration_from_initial_m':max(0.,floor-gap),
+                        'contact_depths_m':[float(c.depth) for c in response.contacts]})
             result['passed']=True
         finally:
             (self.out/'runtime_correction_corridor.json').write_text(json.dumps(result,indent=2));node.destroy_node()

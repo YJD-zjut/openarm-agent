@@ -33,3 +33,30 @@ def test_real_additional_penetration_remains_rejected():
  assert m.numerically_below(initial-1e-8,initial)
  with pytest.raises(ValueError,match='support_penetration_increases'):
   m.review_clearances([initial,initial-1e-8,.1])
+
+
+def test_approved_physical_sample_margin_covers_recorded_lift_rejection():
+ initial=-0.008069957420368099
+ measured=-0.008123334501058295
+ assert m.support_contact_allowed([['front_table','current_target_red_cube']],measured,initial)
+ assert measured<initial  # This is an explicit allowance, not floating-point equivalence.
+ assert m.INITIAL_SUPPORT_EXTRA_PENETRATION_M==.0001
+
+
+def test_support_margin_is_total_from_initial_not_per_sample():
+ pair=[['front_table','current_target_red_cube']];initial=-.008
+ assert m.support_contact_allowed(pair,initial-.0001,initial)
+ assert not m.support_contact_allowed(pair,initial-.00010001,initial)
+ assert not m.support_contact_allowed(pair,initial-.0002,initial)
+
+
+@pytest.mark.parametrize('contacts,gap,initial',[
+ ([['front_table','openarm_right_right_finger']],-.00805,-.008),
+ ([['front_table','current_target_red_cube'],['current_target_red_cube','right_d435_bracket_envelope']],-.00805,-.008),
+ ([], -.00805,-.008),
+ ([['front_table','current_target_red_cube']],-.00001,.00001),
+ ([['front_table','current_target_red_cube']],.00001,-.008),
+ ([['front_table','current_target_red_cube']],float('nan'),-.008),
+])
+def test_support_margin_cannot_allow_other_collisions_or_new_support_contact(contacts,gap,initial):
+ assert not m.support_contact_allowed(contacts,gap,initial)
