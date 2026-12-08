@@ -8,6 +8,26 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1];sys.path[:0]=[str(ROOT/'src'),str(ROOT/'scripts')]
 from execution.retained_handoff import require_continuity
 
+EXPECTED_CONTROLLERS = {
+ 'right_forward_position_controller': 'active',
+ 'right_joint_trajectory_controller': 'inactive',
+}
+
+
+def check_controllers(read_states, result):
+ # Discovery can expose a partial controller list during driver startup.
+ # Re-read once only when the list is incomplete. Explicit conflicts fail.
+ samples = result['controller_state_reads'] = []
+ for _ in range(2):
+  states = read_states()
+  samples.append(states)
+  if any(name in states and states[name] != expected
+         for name, expected in EXPECTED_CONTROLLERS.items()):
+   break
+  if EXPECTED_CONTROLLERS.keys() <= states.keys():
+   return
+ raise RuntimeError('unexpected_controllers')
+
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True);p.add_argument('--execute',action='store_true');a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
  import rclpy
@@ -31,8 +51,8 @@ def main():
   return f.result()
  rx=None;result={'switch_requested':False,'success':False,'gripper_commands':0}
  try:
-  c=n.create_client(ListControllers,'/controller_manager/list_controllers');states={x.name:x.state for x in call(c,ListControllers.Request()).controller}
-  if states.get('right_forward_position_controller')!='active' or states.get('right_joint_trajectory_controller')!='inactive':raise RuntimeError('unexpected_controllers')
+  c=n.create_client(ListControllers,'/controller_manager/list_controllers')
+  check_controllers(lambda: {x.name:x.state for x in call(c,ListControllers.Request()).controller},result)
   c=n.create_client(GetParameters,'/right_joint_trajectory_controller/get_parameters');req=GetParameters.Request();req.names=['set_last_command_interface_value_as_state_on_activation','open_loop_control'];values=call(c,req).values
   if len(values)!=2 or any(v.type!=1 or not v.bool_value for v in values):raise RuntimeError('retained_activation_and_command_interpolation_not_configured')
   rx=Receiver(a.output/'receiver',bus='can0');deadline=time.monotonic()+3;wire=None
