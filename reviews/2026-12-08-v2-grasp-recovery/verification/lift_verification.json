@@ -1,0 +1,219 @@
+{
+  "result": "uncertain",
+  "scope": "RGB-D evidence for native Codex final verification",
+  "before_snapshot_id": "8fdaa33c05fb40d09366cc99bf5e8b3f",
+  "after_snapshot_id": "ae171b0b4f6a4e12a6f548d1aeddc22f",
+  "cross_camera_synchronized": false,
+  "hardware_commands": 0,
+  "missing": [],
+  "limitations": [
+    "Feature tracks may include depth edges; inspect forward/backward errors and displacement consistency.",
+    "Fixed-camera depth evidence concerns visible surfaces; hidden bottom clearance is an inference.",
+    "Wrist camera moves with the arm; its raw depth change is not world motion.",
+    "FK rise and gripper stall are not object lift evidence."
+  ],
+  "d415_before": {
+    "source": "robot_bridge",
+    "revision": "global:1796725041820440091:1796725041785263460",
+    "timestamps": {
+      "encoding": "jpeg",
+      "camera_id": "d415",
+      "role": "global",
+      "camera_serial": "035622061159",
+      "camera_timestamp_ms": 1796725041787.561,
+      "camera_timestamp_domain": "timestamp_domain.global_time",
+      "received_unix_ns": 1796725041820440091,
+      "width": 640,
+      "height": 480
+    },
+    "red_pixels": 1264,
+    "valid_red_depth_points": 599,
+    "raw_depth_xyz_percentiles_m": [
+      [
+        0.14689588903339115,
+        -0.022015354813309764,
+        0.4159720564826807
+      ],
+      [
+        0.16220790307885516,
+        -0.014098059078577476,
+        0.5270029437804694
+      ],
+      [
+        0.17231179775906058,
+        -0.0028634627697050954,
+        0.5329987686890172
+      ]
+    ]
+  },
+  "d415_after": {
+    "source": "robot_bridge",
+    "revision": "global:1796725164181277845:1796725164145279447",
+    "timestamps": {
+      "encoding": "jpeg",
+      "camera_id": "d415",
+      "role": "global",
+      "camera_serial": "035622061159",
+      "camera_timestamp_ms": 1796725164148.4297,
+      "camera_timestamp_domain": "timestamp_domain.global_time",
+      "received_unix_ns": 1796725164181277845,
+      "width": 640,
+      "height": 480
+    },
+    "red_pixels": 1355,
+    "valid_red_depth_points": 605,
+    "raw_depth_xyz_percentiles_m": [
+      [
+        0.14533923986401434,
+        -0.09252049219719785,
+        0.3332690856300303
+      ],
+      [
+        0.15681735444351746,
+        -0.08369622125733245,
+        0.4410985378332622
+      ],
+      [
+        0.16583774886248448,
+        -0.06389423526436656,
+        0.4491024810767509
+      ]
+    ]
+  },
+  "d435_before": {
+    "source": "robot_bridge",
+    "revision": "local:1796725041871878760:1796725041835278892",
+    "timestamps": {
+      "encoding": "jpeg",
+      "camera_id": "d435",
+      "role": "wrist",
+      "camera_serial": "216322071123",
+      "camera_timestamp_ms": 1796725041839.0393,
+      "camera_timestamp_domain": "timestamp_domain.global_time",
+      "received_unix_ns": 1796725041871878760,
+      "width": 640,
+      "height": 480
+    },
+    "red_pixels": 81662,
+    "valid_red_depth_points": 1100,
+    "raw_depth_xyz_percentiles_m": [
+      [
+        0.024067106339188092,
+        -0.467945765734812,
+        0.1751607403387191
+      ],
+      [
+        0.09304910717182438,
+        -0.05813195452342612,
+        0.23509783632791084
+      ],
+      [
+        0.6550040413863677,
+        -0.010933615064783523,
+        2.188525746691394
+      ]
+    ]
+  },
+  "d435_after": {
+    "source": "robot_bridge",
+    "revision": "local:1796725164192236550:1796725164155239866",
+    "timestamps": {
+      "encoding": "jpeg",
+      "camera_id": "d435",
+      "role": "wrist",
+      "camera_serial": "216322071123",
+      "camera_timestamp_ms": 1796725164159.552,
+      "camera_timestamp_domain": "timestamp_domain.global_time",
+      "received_unix_ns": 1796725164192236550,
+      "width": 640,
+      "height": 480
+    },
+    "red_pixels": 73327,
+    "valid_red_depth_points": 1701,
+    "raw_depth_xyz_percentiles_m": [
+      [
+        0.025899956633202572,
+        -0.1578609862769628,
+        0.16613551602602097
+      ],
+      [
+        0.12089318468530279,
+        -0.06572241516357356,
+        0.3110583648907938
+      ],
+      [
+        0.3772547930386949,
+        0.03182975672334607,
+        1.464747371396443
+      ]
+    ]
+  },
+  "fixed_D415_table_reference": {
+    "before": {
+      "table_point_camera_m": [
+        -0.15103259237314037,
+        -0.012533933509047841,
+        0.5901535467257686
+      ],
+      "table_normal_camera": [
+        0.016634470970542953,
+        -0.4883573979147155,
+        -0.8724851553336014
+      ],
+      "fit": {
+        "support_points": 3309,
+        "sample_points": 5000,
+        "rms_mm": 1.026274761041295,
+        "fit_rule": "RANSAC 2mm residual,192 samples; analytic filter only, not execution gate"
+      },
+      "table_median_residual_against_before_plane_mm": 0.5976311139663607
+    },
+    "after": {
+      "table_point_camera_m": [
+        -0.15170260304226638,
+        -0.01956843781044728,
+        0.5934276541712983
+      ],
+      "table_normal_camera": [
+        -0.00362911749796395,
+        -0.48275591809385276,
+        -0.8757474253753461
+      ],
+      "fit": {
+        "support_points": 3423,
+        "sample_points": 5000,
+        "rms_mm": 1.0692153813797263,
+        "fit_rule": "RANSAC 2mm residual,192 samples; analytic filter only, not execution gate"
+      },
+      "table_median_residual_against_before_plane_mm": 0.7617368916147983
+    }
+  },
+  "D415_red_feature_tracks": {
+    "candidate_features": 19,
+    "tracks": [
+      {
+        "before_uv": [
+          517.0,
+          255.0
+        ],
+        "after_uv": [
+          553.6184692382812,
+          152.8113250732422
+        ],
+        "forward_backward_error_px": 31.099214553833008
+      },
+      {
+        "before_uv": [
+          514.0,
+          254.0
+        ],
+        "after_uv": [
+          549.435546875,
+          151.94256591796875
+        ],
+        "forward_backward_error_px": 27.680377960205078
+      }
+    ]
+  },
+  "verification_instruction": "Native Codex must return grasp_confirmed, grasp_failed or uncertain with cited evidence. Inspect matching quality, 3D direction consistency, table stability, current/earlier images and actual robot feedback. No RGB gap requirement if depth independently supports lift. No automatic success from track counts or FK alone."
+}

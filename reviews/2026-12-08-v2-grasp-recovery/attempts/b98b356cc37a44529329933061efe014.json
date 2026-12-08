@@ -1,0 +1,64 @@
+{
+  "status": "finished",
+  "attempt_id": "b98b356cc37a44529329933061efe014",
+  "result": {
+    "meta": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"needs_agent_decision\",\"valid\":null,\"error\":null,\"data_location\":\"structuredContent\"}",
+        "annotations": null,
+        "meta": null
+      }
+    ],
+    "structured_content": {
+      "status": "needs_agent_decision",
+      "failed_skill": "lift",
+      "failure_type": "actual_bound_correction_corridor_collision",
+      "preparation": {
+        "status": "rejected",
+        "failure_reason": "actual_bound_correction_corridor_collision",
+        "hardware_commands": 0,
+        "artifacts": "<LOCAL_HOME>/openarm_skill_graph_demo/integrations/codex_openarm_mcp/runtime/preparation/continuation_645e55e7eb2942afb2a75d20269eda8c",
+        "task_terminal": false,
+        "collision_evidence": {
+          "passed": false,
+          "checked": 1,
+          "motion_commands": 0,
+          "policy": "current_cube_initial_support_departure_only",
+          "accepted_support_samples": [],
+          "path_support_reviews": [
+            {
+              "initial_signed_clearance_m": -0.008069957420368099,
+              "final_signed_clearance_m": 0.09373066325248722,
+              "initial_model_overlap_m": 0.008069957420368099,
+              "never_deeper": true,
+              "clears_support": true
+            }
+          ],
+          "physical_reference_policy": "measured_actual_and_nominal_physical_reference",
+          "seeded_commands_are_physical_configurations": false,
+          "contacts": [
+            [
+              "front_table",
+              "current_target_red_cube"
+            ]
+          ],
+          "rejected_q": [
+            -0.024223697261005483,
+            0.3149080643930713,
+            -0.4709315632867934,
+            1.5760662241550314,
+            0.3110933089188972,
+            -0.5643930724040587,
+            -0.4484245059891663
+          ],
+          "signed_clearance_m": -0.008123334501058295
+        },
+        "next_step": "Do not repeat observations to fix a deterministic path collision. Use this contact evidence to choose an alternative candidate/strategy through existing recovery preparation, or report the concrete blocker. No collision waiver or consumed-bundle replay."
+      }
+    },
+    "is_error": false,
+    "result_type": "complete"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "fault": {
+    "joint": 4,
+    "phase": "preflight",
+    "current": {
+      "t": 26102.584248569,
+      "q": 1.8488212405584807,
+      "phase": "preflight",
+      "row_index": 13599,
+      "reported_velocity": -0.1684981684981679
+    },
+    "runtime_action": "evaluate only; caller must record event before acting",
+    "previous": {
+      "t": 26102.483665445,
+      "q": 1.866750591287099,
+      "phase": "preflight",
+      "row_index": 13439,
+      "reported_velocity": -0.1391941391941387
+    },
+    "dt_sec": 0.10058312399996794,
+    "dq_rad": -0.017929350728618232,
+    "max_gap_sec": 0.01105008599915891,
+    "classification": "above_quantization_band",
+    "signed_velocity_rad_s": -0.17825406505194596,
+    "abs_velocity_rad_s": 0.17825406505194596,
+    "interval_lower_rad_s": 0.17446142536998965,
+    "interval_upper_rad_s": 0.18204670473390225,
+    "position_code_step_rad": 0.00038147554741741054,
+    "limit_rad_s": 0.12,
+    "endpoint_time_uncertainty_sec": 0.0,
+    "policy": {
+      "reported_speed_stop_rad_s": 0.35,
+      "window_review_rad_s": 0.12,
+      "window_stop_upper_rad_s": 0.18,
+      "window_sec": 0.1,
+      "endpoint_tolerance_sec": 0.02,
+      "maximum_window_gap_sec": 0.025
+    },
+    "operating_stop_interval": {
+      "classification": "boundary_uncertain",
+      "signed_velocity_rad_s": -0.17825406505194596,
+      "abs_velocity_rad_s": 0.17825406505194596,
+      "interval_lower_rad_s": 0.17446142536998965,
+      "interval_upper_rad_s": 0.18204670473390225,
+      "position_code_step_rad": 0.00038147554741741054,
+      "limit_rad_s": 0.18,
+      "endpoint_time_uncertainty_sec": 0.0
+    },
+    "decision": "halt",
+    "reason": "Position-window upper band reaches operating stop limit",
+    "speed_policy_proposal": {
+      "immediate_rad_s": 0.35,
+      "sustained_rad_s": 0.25,
+      "sustained_duration_sec": 0.03,
+      "consecutive_received_samples_only": true,
+      "observed_sustained_sec": 0.0
+    }
+  },
+  "CAN_sends": 0,
+  "source_sha256": "a9840720e89f891c1b447bda673eb597fc28ebd90261b376559a8098f2652226",
+  "note": "Passive monitor count is not an actuator-motion count."
+}

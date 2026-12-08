@@ -1,0 +1,1908 @@
+{
+  "snapshot_id": "5829794004c14192b9278f3173c9c9cc",
+  "cache_age_seconds": 282.3136252769982,
+  "cache_expired": false,
+  "age_exceeds_advisory_window": true,
+  "analysis_usable": true,
+  "requires_execution_revalidation": true,
+  "evidence_scope": "captured_observation_not_current_execution_state",
+  "frames": {
+    "d415": {
+      "camera_name": "d415",
+      "source": "robot_bridge",
+      "route": "/observation/global_rgbd",
+      "revision": "global:1796720499276525618:1796720499245243200",
+      "revision_origin": "bridge",
+      "verified": false,
+      "freshness": "aged",
+      "valid": true,
+      "status": "complete",
+      "components": {
+        "image": {
+          "encoding": "jpeg",
+          "camera_id": "d415",
+          "role": "global",
+          "camera_serial": "035622061159",
+          "camera_timestamp_ms": 1796720499243.788,
+          "camera_timestamp_domain": "timestamp_domain.global_time",
+          "received_unix_ns": 1796720499276525618,
+          "width": 640,
+          "height": 480
+        },
+        "joint_state": {
+          "name": [
+            "openarm_right_joint1",
+            "openarm_right_joint2",
+            "openarm_right_joint3",
+            "openarm_right_joint4",
+            "openarm_right_joint5",
+            "openarm_right_joint6",
+            "openarm_right_joint7"
+          ],
+          "position": [
+            -0.1573586633096813,
+            0.3812848096437005,
+            -0.5018310826276036,
+            1.837758449683374,
+            0.2325093461509109,
+            -0.6689173723964306,
+            -0.5506599526970319
+          ],
+          "velocity": [
+            -0.010989010989007397,
+            -0.010989010989007397,
+            -0.0024420024420024333,
+            -0.0024420024420024333,
+            -0.0073260073260073,
+            -0.0073260073260073,
+            -0.0073260073260073
+          ],
+          "effort": [
+            3.5208791208791226,
+            0.14505494505494454,
+            1.9897435897435898,
+            3.5487179487179503,
+            -0.34920634920634974,
+            0.0659340659340657,
+            0.778998778998778
+          ],
+          "stamp_ns": 1796720499245243200,
+          "received_unix_ns": 1796720499246678549,
+          "source_topic": "/joint_states"
+        },
+        "intrinsics": {
+          "width": 640,
+          "height": 480,
+          "fx": 612.2686767578125,
+          "fy": 611.9234008789062,
+          "ppx": 323.82354736328125,
+          "ppy": 252.36981201171875,
+          "model": "distortion.inverse_brown_conrady",
+          "coeffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "rgbd_metadata": {
+          "intrinsics": {
+            "width": 640,
+            "height": 480,
+            "fx": 612.2686767578125,
+            "fy": 611.9234008789062,
+            "ppx": 323.82354736328125,
+            "ppy": 252.36981201171875,
+            "model": "distortion.inverse_brown_conrady",
+            "coeffs": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "depth_from_color": {
+            "z_row": [
+              -0.0012065458577126265,
+              0.0016923964722082019,
+              0.9999978542327881
+            ],
+            "z_translation_m": 0.0002282998466398567
+          },
+          "received_unix_ns": 1796720499276525618,
+          "color_timestamp_ms": 1796720499243.788,
+          "color_timestamp_domain": "timestamp_domain.global_time",
+          "depth_timestamp_ms": 1796720499243.4512,
+          "depth_timestamp_domain": "timestamp_domain.global_time"
+        }
+      },
+      "errors": {},
+      "pairing": "legacy_rgbd_joint_timestamp_checked",
+      "extrinsics": null,
+      "extrinsics_verified": false,
+      "joint_rgb_skew_ms": 1.455078125,
+      "attempts": [],
+      "robot_evidence": {
+        "tcp_pose": {
+          "T_base_tcp": [
+            [
+              0.5560648445112639,
+              -0.10866227286110354,
+              0.8240050965590706,
+              0.2885378518769931
+            ],
+            [
+              -0.017712742973956124,
+              -0.9927409824836065,
+              -0.11896049946861656,
+              -0.14101390217526902
+            ],
+            [
+              0.8309501473825025,
+              0.0515543611554179,
+              -0.5539530669748605,
+              0.3905338539487255
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "base_frame": "openarm_body_link0",
+          "tcp_frame": "openarm_right_hand_tcp",
+          "source": "encoder_FK_from_snapshot_joint_state",
+          "ros_stamp_ns": 1796720499245243200,
+          "revision": "global:1796720499276525618:1796720499245243200",
+          "external_measurement": false,
+          "absolute_accuracy_verified": false
+        },
+        "gripper": {
+          "source": "readonly_joint_states_subscription",
+          "source_topic": "/joint_states",
+          "joint_names": [
+            "openarm_right_finger_joint1"
+          ],
+          "positions": [
+            0.043845645376484305
+          ],
+          "position_unit": "m",
+          "ros_stamp_ns": 1796720499245243200,
+          "received_unix_ns": 1796720499245582482,
+          "revision": "global:1796720499276525618:1796720499245243200",
+          "pairing": "exact_ros_stamp_and_seven_positions",
+          "verified": false,
+          "freshness": "unknown",
+          "interpretation": "Measured finger slide; not jaw gap or force."
+        },
+        "errors": [],
+        "external_measurement": false,
+        "absolute_accuracy_verified": false
+      },
+      "calibration_reference": {
+        "source": "sealed_baseline_calibration_reference",
+        "camera_serial_matches": true,
+        "expected_camera_serial": "035622061159",
+        "actual_camera_serial": "035622061159",
+        "source_files_sha256": {
+          "generated/v10_bimanual_stock_gravity.urdf": "792f11cfb03ac051ff2c7478d10e4445e093cf9d0798f7d746d5f0f732c1034e",
+          "results/EASG-E03/new_handeye_20261127/candidate_hand.yaml": "a17ba4cc92a78a5f84bbda3b2f04cbca63c8c611e5ce28689ffb230a1bfb8e96",
+          "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/result.json": "0c479b0bc9f096b1b039d0ae0193340bb2f43bccb2f0ed7c19ed383d8a0339a8",
+          "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/pair_0/d435.json": "a24cfbb8185f0944f4dae853c5188531e22dddbe1a32c0d63d32f60fa0c41d93"
+        },
+        "base_frame": "openarm_body_link0",
+        "tcp_frame": "openarm_right_hand_tcp",
+        "hand_eye_convention": "T_base_camera = FK(snapshot q) @ TransZ(-0.067m) @ T_ee_camera for D435",
+        "d415_convention": "Historical fixed camera chain derived from common-board row0; not current calibration verification",
+        "extrinsics_independently_verified": false,
+        "current_mount_unchanged_verified": false,
+        "usable_as_current_verified_extrinsics": false,
+        "scene_reference": {
+          "source": "sealed historical scene_before.txt; not a read of current production scene",
+          "path": "<LOCAL_HOME>/openarm_skill_graph_demo/baselines/20261130_agent_grasp_lift_v1/snapshot/project/results/agent_restart_20261130_1796009473715929446/scene_before.txt",
+          "sha256": "975e4853f7bd392c36fba9efe80938e563a8e288faf231cce32b945985aeadf1",
+          "preserved_object_ids": [
+            "front_table",
+            "right_d435_bracket_envelope"
+          ],
+          "current_scene_verified": false
+        },
+        "ready_for_execution": false
+      }
+    },
+    "d435": {
+      "camera_name": "d435",
+      "source": "robot_bridge",
+      "route": "/observation/local_rgbd",
+      "revision": "local:1796720499330767981:1796720499295243119",
+      "revision_origin": "bridge",
+      "verified": false,
+      "freshness": "aged",
+      "valid": true,
+      "status": "complete",
+      "components": {
+        "image": {
+          "encoding": "jpeg",
+          "camera_id": "d435",
+          "role": "wrist",
+          "camera_serial": "216322071123",
+          "camera_timestamp_ms": 1796720499298.0261,
+          "camera_timestamp_domain": "timestamp_domain.global_time",
+          "received_unix_ns": 1796720499330767981,
+          "width": 640,
+          "height": 480
+        },
+        "joint_state": {
+          "name": [
+            "openarm_right_joint1",
+            "openarm_right_joint2",
+            "openarm_right_joint3",
+            "openarm_right_joint4",
+            "openarm_right_joint5",
+            "openarm_right_joint6",
+            "openarm_right_joint7"
+          ],
+          "position": [
+            -0.1573586633096813,
+            0.3812848096437005,
+            -0.5018310826276036,
+            1.837758449683374,
+            0.2325093461509109,
+            -0.6689173723964306,
+            -0.5510414282444493
+          ],
+          "velocity": [
+            -0.010989010989007397,
+            -0.010989010989007397,
+            -0.0024420024420024333,
+            -0.0073260073260073,
+            -0.0073260073260073,
+            -0.0073260073260073,
+            -0.0073260073260073
+          ],
+          "effort": [
+            3.5208791208791226,
+            0.14505494505494454,
+            2.0034188034188034,
+            3.5487179487179503,
+            -0.34920634920634974,
+            0.0659340659340657,
+            0.778998778998778
+          ],
+          "stamp_ns": 1796720499295243119,
+          "received_unix_ns": 1796720499295626731,
+          "source_topic": "/joint_states"
+        },
+        "intrinsics": {
+          "width": 640,
+          "height": 480,
+          "fx": 607.5394287109375,
+          "fy": 606.1837158203125,
+          "ppx": 325.5246276855469,
+          "ppy": 243.88833618164062,
+          "model": "distortion.inverse_brown_conrady",
+          "coeffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "rgbd_metadata": {
+          "intrinsics": {
+            "width": 640,
+            "height": 480,
+            "fx": 607.5394287109375,
+            "fy": 606.1837158203125,
+            "ppx": 325.5246276855469,
+            "ppy": 243.88833618164062,
+            "model": "distortion.inverse_brown_conrady",
+            "coeffs": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "depth_from_color": {
+            "z_row": [
+              0.0015171474078670144,
+              0.0007437113090418279,
+              0.9999985694885254
+            ],
+            "z_translation_m": -0.00019015946600120515
+          },
+          "received_unix_ns": 1796720499330767981,
+          "color_timestamp_ms": 1796720499298.0261,
+          "color_timestamp_domain": "timestamp_domain.global_time",
+          "depth_timestamp_ms": 1796720499298.0093,
+          "depth_timestamp_domain": "timestamp_domain.global_time"
+        }
+      },
+      "errors": {},
+      "pairing": "legacy_rgbd_joint_timestamp_checked",
+      "extrinsics": null,
+      "extrinsics_verified": false,
+      "joint_rgb_skew_ms": 2.783203125,
+      "attempts": [],
+      "robot_evidence": {
+        "tcp_pose": {
+          "T_base_tcp": [
+            [
+              0.5563791418386479,
+              -0.10866227286110353,
+              0.8237929114671654,
+              0.28850239574813574
+            ],
+            [
+              -0.017758122205700312,
+              -0.9927409824836064,
+              -0.11895373383467862,
+              -0.141012771637838
+            ],
+            [
+              0.830738767376735,
+              0.051554361155417894,
+              -0.5542700138229016,
+              0.39048089213041776
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "base_frame": "openarm_body_link0",
+          "tcp_frame": "openarm_right_hand_tcp",
+          "source": "encoder_FK_from_snapshot_joint_state",
+          "ros_stamp_ns": 1796720499295243119,
+          "revision": "local:1796720499330767981:1796720499295243119",
+          "external_measurement": false,
+          "absolute_accuracy_verified": false
+        },
+        "gripper": {
+          "source": "readonly_joint_states_subscription",
+          "source_topic": "/joint_states",
+          "joint_names": [
+            "openarm_right_finger_joint1"
+          ],
+          "positions": [
+            0.043845645376484305
+          ],
+          "position_unit": "m",
+          "ros_stamp_ns": 1796720499295243119,
+          "received_unix_ns": 1796720499295624272,
+          "revision": "local:1796720499330767981:1796720499295243119",
+          "pairing": "exact_ros_stamp_and_seven_positions",
+          "verified": false,
+          "freshness": "unknown",
+          "interpretation": "Measured finger slide; not jaw gap or force."
+        },
+        "errors": [],
+        "external_measurement": false,
+        "absolute_accuracy_verified": false
+      },
+      "calibration_reference": {
+        "source": "sealed_baseline_calibration_reference",
+        "camera_serial_matches": true,
+        "expected_camera_serial": "216322071123",
+        "actual_camera_serial": "216322071123",
+        "source_files_sha256": {
+          "generated/v10_bimanual_stock_gravity.urdf": "792f11cfb03ac051ff2c7478d10e4445e093cf9d0798f7d746d5f0f732c1034e",
+          "results/EASG-E03/new_handeye_20261127/candidate_hand.yaml": "a17ba4cc92a78a5f84bbda3b2f04cbca63c8c611e5ce28689ffb230a1bfb8e96",
+          "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/result.json": "0c479b0bc9f096b1b039d0ae0193340bb2f43bccb2f0ed7c19ed383d8a0339a8",
+          "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/pair_0/d435.json": "a24cfbb8185f0944f4dae853c5188531e22dddbe1a32c0d63d32f60fa0c41d93"
+        },
+        "base_frame": "openarm_body_link0",
+        "tcp_frame": "openarm_right_hand_tcp",
+        "hand_eye_convention": "T_base_camera = FK(snapshot q) @ TransZ(-0.067m) @ T_ee_camera for D435",
+        "d415_convention": "Historical fixed camera chain derived from common-board row0; not current calibration verification",
+        "extrinsics_independently_verified": false,
+        "current_mount_unchanged_verified": false,
+        "usable_as_current_verified_extrinsics": false,
+        "scene_reference": {
+          "source": "sealed historical scene_before.txt; not a read of current production scene",
+          "path": "<LOCAL_HOME>/openarm_skill_graph_demo/baselines/20261130_agent_grasp_lift_v1/snapshot/project/results/agent_restart_20261130_1796009473715929446/scene_before.txt",
+          "sha256": "975e4853f7bd392c36fba9efe80938e563a8e288faf231cce32b945985aeadf1",
+          "preserved_object_ids": [
+            "front_table",
+            "right_d435_bracket_envelope"
+          ],
+          "current_scene_verified": false
+        },
+        "ready_for_execution": false
+      }
+    }
+  },
+  "cross_camera_synchronized": false,
+  "synchronization": "Each camera retains its own response, revision and original timestamps.",
+  "decision_evidence": {
+    "camera_roles": {
+      "d415": "fixed global target/table and before/after context",
+      "d435": "wrist local target/pad relationship and depth availability"
+    },
+    "decision_summary": {
+      "d415": {
+        "camera_name": "d415",
+        "valid": true,
+        "revision": "global:1796720499276525618:1796720499245243200",
+        "missing_reason": null,
+        "jaw_geometry": {
+          "available": true,
+          "finger_slide_m": 0.043845645376484305,
+          "joint_stamp_ns": 1796720499245243200,
+          "revision": "global:1796720499276525618:1796720499245243200",
+          "nominal_envelopes": [
+            {
+              "side": "right",
+              "tcp_bounds_m": [
+                [
+                  -0.03046506500244141,
+                  -0.07690707726124997,
+                  -0.06650051171875013
+                ],
+                [
+                  0.030500972747802745,
+                  -0.04208445686940424,
+                  0.02842026464843744
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            },
+            {
+              "side": "left",
+              "tcp_bounds_m": [
+                [
+                  -0.030465065002441387,
+                  0.04208445686940424,
+                  -0.06650051171875004
+                ],
+                [
+                  0.03050097274780276,
+                  0.07690707726124998,
+                  0.028420264648437527
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            }
+          ],
+          "mesh_sha256": "8e96e1314618cf434908f70df78f68dd2b049c03538964e8d41fc99abe41564d",
+          "verified": false,
+          "interpretation": "Predicted geometry, not observed finger contact, jaw gap or force."
+        },
+        "full_frame_valid_depth_fraction": 0.808857421875,
+        "red_surface": {
+          "segmentation": "baseline HSV largest red component, eroded3x3; not a verified object ID",
+          "pixels": 2917,
+          "valid_depth_pixels": 990,
+          "valid_depth_fraction": 0.3393897840246829,
+          "bbox_xywh_px": [
+            492,
+            217,
+            75,
+            71
+          ],
+          "touches_image_border": false,
+          "raw_depth_percentiles_m": [
+            0.3700000047683716,
+            0.5139999985694885,
+            0.5700000524520874
+          ],
+          "corrected_optical_xyz_percentiles_m": [
+            [
+              0.13012358102064667,
+              -0.0050543567635195005,
+              0.3699333341712173
+            ],
+            [
+              0.16041839059981572,
+              0.003888931890376141,
+              0.513944121670933
+            ],
+            [
+              0.17350301984159264,
+              0.01754333673390281,
+              0.5699642711856967
+            ]
+          ],
+          "base_xyz_percentiles_m": [
+            [
+              0.25046245686605645,
+              -0.14392584933129812,
+              0.3292458998651916
+            ],
+            [
+              0.3156373537465149,
+              -0.13113880818133106,
+              0.3769978081768053
+            ],
+            [
+              0.35091468587513713,
+              -0.10117020799888901,
+              0.5049870717643536
+            ]
+          ],
+          "tcp_xyz_percentiles_m": [
+            [
+              -0.014501007432439955,
+              -0.029666803683989326,
+              -0.09755185645288743
+            ],
+            [
+              0.006307661231338241,
+              -0.013659199529715223,
+              0.030052286262856377
+            ],
+            [
+              0.07435695696375898,
+              -0.0009966621779528037,
+              0.08401312626223854
+            ]
+          ],
+          "complete_target_geometry_established": false,
+          "rigid_correspondences_established": false,
+          "transform_scope": "historical unverified camera chain + this camera paired encoder FK; NOT independently measured object pose",
+          "outliers_not_removed": true
+        }
+      },
+      "d435": {
+        "camera_name": "d435",
+        "valid": true,
+        "revision": "local:1796720499330767981:1796720499295243119",
+        "missing_reason": null,
+        "jaw_geometry": {
+          "available": true,
+          "finger_slide_m": 0.043845645376484305,
+          "joint_stamp_ns": 1796720499295243119,
+          "revision": "local:1796720499330767981:1796720499295243119",
+          "nominal_envelopes": [
+            {
+              "side": "right",
+              "tcp_bounds_m": [
+                [
+                  -0.03046506500244138,
+                  -0.07690707726124997,
+                  -0.06650051171874999
+                ],
+                [
+                  0.030500972747802783,
+                  -0.042084456869404256,
+                  0.028420264648437582
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            },
+            {
+              "side": "left",
+              "tcp_bounds_m": [
+                [
+                  -0.030465065002441456,
+                  0.04208445686940424,
+                  -0.06650051171875007
+                ],
+                [
+                  0.0305009727478027,
+                  0.07690707726124997,
+                  0.028420264648437537
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            }
+          ],
+          "mesh_sha256": "8e96e1314618cf434908f70df78f68dd2b049c03538964e8d41fc99abe41564d",
+          "verified": false,
+          "interpretation": "Predicted geometry, not observed finger contact, jaw gap or force."
+        },
+        "full_frame_valid_depth_fraction": 0.51974609375,
+        "red_surface": {
+          "segmentation": "baseline HSV largest red component, eroded3x3; not a verified object ID",
+          "pixels": 55258,
+          "valid_depth_pixels": 9270,
+          "valid_depth_fraction": 0.1677585146042202,
+          "bbox_xywh_px": [
+            381,
+            0,
+            241,
+            274
+          ],
+          "touches_image_border": true,
+          "raw_depth_percentiles_m": [
+            0.17800000309944153,
+            0.18000000715255737,
+            0.19300000369548798
+          ],
+          "corrected_optical_xyz_percentiles_m": [
+            [
+              0.02267782512617126,
+              -0.07373238824039977,
+              0.17812088279061328
+            ],
+            [
+              0.04436479882247692,
+              -0.003512477150631366,
+              0.18014730898379994
+            ],
+            [
+              0.08575057401164093,
+              0.005647775938329091,
+              0.19312217439225948
+            ]
+          ],
+          "base_xyz_percentiles_m": [
+            [
+              0.31017781839619074,
+              -0.2070631001016032,
+              0.33706717436408284
+            ],
+            [
+              0.3195901564568605,
+              -0.15752629676176483,
+              0.3382969505300406
+            ],
+            [
+              0.38435454430535626,
+              -0.13614631824696782,
+              0.34354457570908215
+            ]
+          ],
+          "tcp_xyz_percentiles_m": [
+            [
+              -0.03185606930848378,
+              -0.011002936479203257,
+              0.04882054474851617
+            ],
+            [
+              -0.026075255170303742,
+              0.010699645149202335,
+              0.0559784497778161
+            ],
+            [
+              0.014385231334233995,
+              0.05471153662346058,
+              0.11113611621851513
+            ]
+          ],
+          "complete_target_geometry_established": false,
+          "rigid_correspondences_established": false,
+          "transform_scope": "historical unverified camera chain + this camera paired encoder FK; NOT independently measured object pose",
+          "outliers_not_removed": true
+        }
+      }
+    },
+    "camera_evidence": {
+      "d415": {
+        "source": "robot_bridge",
+        "revision": "global:1796720499276525618:1796720499245243200",
+        "camera_name": "d415",
+        "pairing": "legacy_rgbd_joint_timestamp_checked",
+        "timestamps": {
+          "encoding": "jpeg",
+          "camera_id": "d415",
+          "role": "global",
+          "camera_serial": "035622061159",
+          "camera_timestamp_ms": 1796720499243.788,
+          "camera_timestamp_domain": "timestamp_domain.global_time",
+          "received_unix_ns": 1796720499276525618,
+          "width": 640,
+          "height": 480
+        },
+        "robot_evidence": {
+          "tcp_pose": {
+            "T_base_tcp": [
+              [
+                0.5560648445112639,
+                -0.10866227286110354,
+                0.8240050965590706,
+                0.2885378518769931
+              ],
+              [
+                -0.017712742973956124,
+                -0.9927409824836065,
+                -0.11896049946861656,
+                -0.14101390217526902
+              ],
+              [
+                0.8309501473825025,
+                0.0515543611554179,
+                -0.5539530669748605,
+                0.3905338539487255
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "base_frame": "openarm_body_link0",
+            "tcp_frame": "openarm_right_hand_tcp",
+            "source": "encoder_FK_from_snapshot_joint_state",
+            "ros_stamp_ns": 1796720499245243200,
+            "revision": "global:1796720499276525618:1796720499245243200",
+            "external_measurement": false,
+            "absolute_accuracy_verified": false
+          },
+          "gripper": {
+            "source": "readonly_joint_states_subscription",
+            "source_topic": "/joint_states",
+            "joint_names": [
+              "openarm_right_finger_joint1"
+            ],
+            "positions": [
+              0.043845645376484305
+            ],
+            "position_unit": "m",
+            "ros_stamp_ns": 1796720499245243200,
+            "received_unix_ns": 1796720499245582482,
+            "revision": "global:1796720499276525618:1796720499245243200",
+            "pairing": "exact_ros_stamp_and_seven_positions",
+            "verified": false,
+            "freshness": "unknown",
+            "interpretation": "Measured finger slide; not jaw gap or force."
+          },
+          "errors": [],
+          "external_measurement": false,
+          "absolute_accuracy_verified": false
+        },
+        "valid": true,
+        "verified": false,
+        "raw_depth_semantics": "Original aligned depth, not fully corrected color-camera Z",
+        "calibration_reference": {
+          "source": "sealed_baseline_calibration_reference",
+          "camera_serial_matches": true,
+          "expected_camera_serial": "035622061159",
+          "actual_camera_serial": "035622061159",
+          "source_files_sha256": {
+            "generated/v10_bimanual_stock_gravity.urdf": "792f11cfb03ac051ff2c7478d10e4445e093cf9d0798f7d746d5f0f732c1034e",
+            "results/EASG-E03/new_handeye_20261127/candidate_hand.yaml": "a17ba4cc92a78a5f84bbda3b2f04cbca63c8c611e5ce28689ffb230a1bfb8e96",
+            "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/result.json": "0c479b0bc9f096b1b039d0ae0193340bb2f43bccb2f0ed7c19ed383d8a0339a8",
+            "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/pair_0/d435.json": "a24cfbb8185f0944f4dae853c5188531e22dddbe1a32c0d63d32f60fa0c41d93"
+          },
+          "base_frame": "openarm_body_link0",
+          "tcp_frame": "openarm_right_hand_tcp",
+          "hand_eye_convention": "T_base_camera = FK(snapshot q) @ TransZ(-0.067m) @ T_ee_camera for D435",
+          "d415_convention": "Historical fixed camera chain derived from common-board row0; not current calibration verification",
+          "extrinsics_independently_verified": false,
+          "current_mount_unchanged_verified": false,
+          "usable_as_current_verified_extrinsics": false,
+          "scene_reference": {
+            "source": "sealed historical scene_before.txt; not a read of current production scene",
+            "path": "<LOCAL_HOME>/openarm_skill_graph_demo/baselines/20261130_agent_grasp_lift_v1/snapshot/project/results/agent_restart_20261130_1796009473715929446/scene_before.txt",
+            "sha256": "975e4853f7bd392c36fba9efe80938e563a8e288faf231cce32b945985aeadf1",
+            "preserved_object_ids": [
+              "front_table",
+              "right_d435_bracket_envelope"
+            ],
+            "current_scene_verified": false
+          },
+          "ready_for_execution": false
+        },
+        "intrinsics": {
+          "width": 640,
+          "height": 480,
+          "fx": 612.2686767578125,
+          "fy": 611.9234008789062,
+          "ppx": 323.82354736328125,
+          "ppy": 252.36981201171875,
+          "model": "distortion.inverse_brown_conrady",
+          "coeffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "rgbd_metadata": {
+          "intrinsics": {
+            "width": 640,
+            "height": 480,
+            "fx": 612.2686767578125,
+            "fy": 611.9234008789062,
+            "ppx": 323.82354736328125,
+            "ppy": 252.36981201171875,
+            "model": "distortion.inverse_brown_conrady",
+            "coeffs": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "depth_from_color": {
+            "z_row": [
+              -0.0012065458577126265,
+              0.0016923964722082019,
+              0.9999978542327881
+            ],
+            "z_translation_m": 0.0002282998466398567
+          },
+          "received_unix_ns": 1796720499276525618,
+          "color_timestamp_ms": 1796720499243.788,
+          "color_timestamp_domain": "timestamp_domain.global_time",
+          "depth_timestamp_ms": 1796720499243.4512,
+          "depth_timestamp_domain": "timestamp_domain.global_time"
+        },
+        "full_frame_depth": {
+          "pixels": 307200,
+          "valid_pixels": 248481,
+          "valid_fraction": 0.808857421875,
+          "raw_depth_percentiles_m": [
+            0.3580000102519989,
+            0.5840000510215759,
+            1.1759999990463257
+          ]
+        },
+        "visible_red_surface": {
+          "segmentation": "baseline HSV largest red component, eroded3x3; not a verified object ID",
+          "pixels": 2917,
+          "valid_depth_pixels": 990,
+          "valid_fraction": 0.3393897840246829,
+          "bbox_xywh_px": [
+            492,
+            217,
+            75,
+            71
+          ],
+          "raw_depth_percentiles_m": [
+            0.3700000047683716,
+            0.5139999985694885,
+            0.5700000524520874
+          ],
+          "touches_image_border": false,
+          "complete_target_geometry_established": false,
+          "corrected_optical_points": 990,
+          "corrected_optical_xyz_percentiles_m": [
+            [
+              0.13012358102064667,
+              -0.0050543567635195005,
+              0.3699333341712173
+            ],
+            [
+              0.16041839059981572,
+              0.003888931890376141,
+              0.513944121670933
+            ],
+            [
+              0.17350301984159264,
+              0.01754333673390281,
+              0.5699642711856967
+            ]
+          ],
+          "base_xyz_bounds_m": [
+            [
+              0.24447970296404384,
+              -0.14696939262198455,
+              0.32656415397002164
+            ],
+            [
+              0.3619121105374177,
+              -0.09402240800492352,
+              0.5068398019582734
+            ]
+          ],
+          "base_xyz_samples_m": [
+            [
+              0.254649342626989,
+              -0.09454071351439693,
+              0.5056246293251057
+            ],
+            [
+              0.25406955661062514,
+              -0.1103275425057621,
+              0.5028962109798714
+            ],
+            [
+              0.3297068915008317,
+              -0.13253002226423394,
+              0.3791548091292258
+            ],
+            [
+              0.3289884062516378,
+              -0.1324897313418689,
+              0.3787121672111265
+            ],
+            [
+              0.3270975393335312,
+              -0.13518645517566805,
+              0.37989247997308273
+            ],
+            [
+              0.32628207130538306,
+              -0.13766777215232934,
+              0.3793865665333959
+            ],
+            [
+              0.3253335680510155,
+              -0.14351112948123862,
+              0.37879399612264514
+            ],
+            [
+              0.3543751136194992,
+              -0.1317197088479658,
+              0.32975322905350424
+            ],
+            [
+              0.32429814101360693,
+              -0.12856759096728554,
+              0.37700227486895027
+            ],
+            [
+              0.3223586649119998,
+              -0.13294939525947258,
+              0.3781503578596086
+            ],
+            [
+              0.32086948243415264,
+              -0.1392918375698957,
+              0.3783985189588188
+            ],
+            [
+              0.24755424161006642,
+              -0.1178710557333291,
+              0.49887125316987435
+            ],
+            [
+              0.3190621687004957,
+              -0.13079985208292877,
+              0.3772967718914932
+            ],
+            [
+              0.3175472286160063,
+              -0.1379683392442542,
+              0.3775279108122875
+            ],
+            [
+              0.3175085128480265,
+              -0.14696939262198455,
+              0.3751423698419066
+            ],
+            [
+              0.3162438285499169,
+              -0.12980277723089428,
+              0.37556162820432676
+            ],
+            [
+              0.31503379905766166,
+              -0.14232067339940196,
+              0.37479861285213656
+            ],
+            [
+              0.31403896907409756,
+              -0.1313571886139762,
+              0.3742009267616103
+            ],
+            [
+              0.31286203554150244,
+              -0.14303785809183076,
+              0.3734594707362429
+            ],
+            [
+              0.3122593848727566,
+              -0.1349049808376524,
+              0.3719249126203976
+            ],
+            [
+              0.3114861410936124,
+              -0.13094163502600004,
+              0.3702793604115423
+            ],
+            [
+              0.30995507042454246,
+              -0.1333826313987207,
+              0.3693325812278499
+            ],
+            [
+              0.2527314615095005,
+              -0.11834850433823543,
+              0.4609501057205242
+            ],
+            [
+              0.24807611583421343,
+              -0.1214151278570447,
+              0.45807741759364756
+            ]
+          ],
+          "tcp_xyz_samples_m": [
+            [
+              0.07596732048861736,
+              -0.03652000513194921,
+              -0.09720766607204973
+            ],
+            [
+              0.07365737028578245,
+              -0.020925434007202752,
+              -0.09429598793227578
+            ],
+            [
+              0.013286963862986433,
+              -0.013482456081417207,
+              0.039217708655843106
+            ],
+            [
+              0.01251891244477546,
+              -0.013467202412384678,
+              0.03886608296855892
+            ],
+            [
+              0.012496015265611842,
+              -0.010523737976726379,
+              0.0369749647308466
+            ],
+            [
+              0.01166612424590971,
+              -0.00799790435826125,
+              0.036878445927993456
+            ],
+            [
+              0.01074980034757546,
+              -0.0021244471320871943,
+              0.0371202593151463
+            ],
+            [
+              -0.014060508158347435,
+              -0.019514259402131886,
+              0.08681421091230103
+            ],
+            [
+              0.008420513676370938,
+              -0.016939369427546758,
+              0.035481900837406544
+            ],
+            [
+              0.008373652702982038,
+              -0.012319436162972899,
+              0.03376904017838322
+            ],
+            [
+              0.00786412223242405,
+              -0.005848422012696654,
+              0.033158976730018136
+            ],
+            [
+              0.06682350968855003,
+              -0.012936214466494966,
+              -0.09653762287383218
+            ],
+            [
+              0.005793225357893345,
+              -0.014139177076403298,
+              0.031269846334369376
+            ],
+            [
+              0.0052698589262683915,
+              -0.006846193036719264,
+              0.030746254682842873
+            ],
+            [
+              0.0034254981728161485,
+              0.001970743439482341,
+              0.03310660023520548
+            ],
+            [
+              0.002766566647121246,
+              -0.014912221122468833,
+              0.029790095331197673
+            ],
+            [
+              0.0016814103437061822,
+              -0.002393044795693266,
+              0.030704834737589195
+            ],
+            [
+              0.0004373796304660947,
+              -0.013199658290465033,
+              0.028911958177866997
+            ],
+            [
+              -0.000626288028668223,
+              -0.001514116016007834,
+              0.029742429063190017
+            ],
+            [
+              -0.0023805977360496357,
+              -0.009601584343650512,
+              0.029128423875148385
+            ],
+            [
+              -0.004248144994021405,
+              -0.013536973124990468,
+              0.028931344155892585
+            ],
+            [
+              -0.0058430091284310615,
+              -0.01099613696485524,
+              0.028484587501641147
+            ],
+            [
+              0.03820025352940031,
+              -0.014979800681780715,
+              -0.0712082338334078
+            ],
+            [
+              0.03327883715210009,
+              -0.011577676995959749,
+              -0.07308812093226323
+            ]
+          ],
+          "base_xyz_percentiles_m": [
+            [
+              0.25046245686605645,
+              -0.14392584933129812,
+              0.3292458998651916
+            ],
+            [
+              0.3156373537465149,
+              -0.13113880818133106,
+              0.3769978081768053
+            ],
+            [
+              0.35091468587513713,
+              -0.10117020799888901,
+              0.5049870717643536
+            ]
+          ],
+          "tcp_xyz_percentiles_m": [
+            [
+              -0.014501007432439955,
+              -0.029666803683989326,
+              -0.09755185645288743
+            ],
+            [
+              0.006307661231338241,
+              -0.013659199529715223,
+              0.030052286262856377
+            ],
+            [
+              0.07435695696375898,
+              -0.0009966621779528037,
+              0.08401312626223854
+            ]
+          ],
+          "transform_scope": "historical unverified camera chain + this camera paired encoder FK; NOT independently measured object pose",
+          "rigid_correspondences_established": false,
+          "outliers_not_removed": true,
+          "is_full_object_pose_estimate": false
+        },
+        "depth_interpretation": "Depth availability statistics do not measure contact, pad clearance or whole-object pose.",
+        "depth_visualization": {
+          "encoding": "png",
+          "scale_raw_depth_m": [
+            0.3050000071525574,
+            2.063000202178955
+          ],
+          "invalid_color": "grey",
+          "scale_scope": "per camera/frame; do not compare colors across cameras as world motion"
+        },
+        "nominal_finger_geometry": {
+          "available": true,
+          "finger_slide_m": 0.043845645376484305,
+          "joint_stamp_ns": 1796720499245243200,
+          "revision": "global:1796720499276525618:1796720499245243200",
+          "nominal_envelopes": [
+            {
+              "side": "right",
+              "tcp_bounds_m": [
+                [
+                  -0.03046506500244141,
+                  -0.07690707726124997,
+                  -0.06650051171875013
+                ],
+                [
+                  0.030500972747802745,
+                  -0.04208445686940424,
+                  0.02842026464843744
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            },
+            {
+              "side": "left",
+              "tcp_bounds_m": [
+                [
+                  -0.030465065002441387,
+                  0.04208445686940424,
+                  -0.06650051171875004
+                ],
+                [
+                  0.03050097274780276,
+                  0.07690707726124998,
+                  0.028420264648437527
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            }
+          ],
+          "mesh_sha256": "8e96e1314618cf434908f70df78f68dd2b049c03538964e8d41fc99abe41564d",
+          "verified": false,
+          "interpretation": "Predicted geometry, not observed finger contact, jaw gap or force."
+        }
+      },
+      "d435": {
+        "source": "robot_bridge",
+        "revision": "local:1796720499330767981:1796720499295243119",
+        "camera_name": "d435",
+        "pairing": "legacy_rgbd_joint_timestamp_checked",
+        "timestamps": {
+          "encoding": "jpeg",
+          "camera_id": "d435",
+          "role": "wrist",
+          "camera_serial": "216322071123",
+          "camera_timestamp_ms": 1796720499298.0261,
+          "camera_timestamp_domain": "timestamp_domain.global_time",
+          "received_unix_ns": 1796720499330767981,
+          "width": 640,
+          "height": 480
+        },
+        "robot_evidence": {
+          "tcp_pose": {
+            "T_base_tcp": [
+              [
+                0.5563791418386479,
+                -0.10866227286110353,
+                0.8237929114671654,
+                0.28850239574813574
+              ],
+              [
+                -0.017758122205700312,
+                -0.9927409824836064,
+                -0.11895373383467862,
+                -0.141012771637838
+              ],
+              [
+                0.830738767376735,
+                0.051554361155417894,
+                -0.5542700138229016,
+                0.39048089213041776
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "base_frame": "openarm_body_link0",
+            "tcp_frame": "openarm_right_hand_tcp",
+            "source": "encoder_FK_from_snapshot_joint_state",
+            "ros_stamp_ns": 1796720499295243119,
+            "revision": "local:1796720499330767981:1796720499295243119",
+            "external_measurement": false,
+            "absolute_accuracy_verified": false
+          },
+          "gripper": {
+            "source": "readonly_joint_states_subscription",
+            "source_topic": "/joint_states",
+            "joint_names": [
+              "openarm_right_finger_joint1"
+            ],
+            "positions": [
+              0.043845645376484305
+            ],
+            "position_unit": "m",
+            "ros_stamp_ns": 1796720499295243119,
+            "received_unix_ns": 1796720499295624272,
+            "revision": "local:1796720499330767981:1796720499295243119",
+            "pairing": "exact_ros_stamp_and_seven_positions",
+            "verified": false,
+            "freshness": "unknown",
+            "interpretation": "Measured finger slide; not jaw gap or force."
+          },
+          "errors": [],
+          "external_measurement": false,
+          "absolute_accuracy_verified": false
+        },
+        "valid": true,
+        "verified": false,
+        "raw_depth_semantics": "Original aligned depth, not fully corrected color-camera Z",
+        "calibration_reference": {
+          "source": "sealed_baseline_calibration_reference",
+          "camera_serial_matches": true,
+          "expected_camera_serial": "216322071123",
+          "actual_camera_serial": "216322071123",
+          "source_files_sha256": {
+            "generated/v10_bimanual_stock_gravity.urdf": "792f11cfb03ac051ff2c7478d10e4445e093cf9d0798f7d746d5f0f732c1034e",
+            "results/EASG-E03/new_handeye_20261127/candidate_hand.yaml": "a17ba4cc92a78a5f84bbda3b2f04cbca63c8c611e5ce28689ffb230a1bfb8e96",
+            "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/result.json": "0c479b0bc9f096b1b039d0ae0193340bb2f43bccb2f0ed7c19ed383d8a0339a8",
+            "results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933/pair_0/d435.json": "a24cfbb8185f0944f4dae853c5188531e22dddbe1a32c0d63d32f60fa0c41d93"
+          },
+          "base_frame": "openarm_body_link0",
+          "tcp_frame": "openarm_right_hand_tcp",
+          "hand_eye_convention": "T_base_camera = FK(snapshot q) @ TransZ(-0.067m) @ T_ee_camera for D435",
+          "d415_convention": "Historical fixed camera chain derived from common-board row0; not current calibration verification",
+          "extrinsics_independently_verified": false,
+          "current_mount_unchanged_verified": false,
+          "usable_as_current_verified_extrinsics": false,
+          "scene_reference": {
+            "source": "sealed historical scene_before.txt; not a read of current production scene",
+            "path": "<LOCAL_HOME>/openarm_skill_graph_demo/baselines/20261130_agent_grasp_lift_v1/snapshot/project/results/agent_restart_20261130_1796009473715929446/scene_before.txt",
+            "sha256": "975e4853f7bd392c36fba9efe80938e563a8e288faf231cce32b945985aeadf1",
+            "preserved_object_ids": [
+              "front_table",
+              "right_d435_bracket_envelope"
+            ],
+            "current_scene_verified": false
+          },
+          "ready_for_execution": false
+        },
+        "intrinsics": {
+          "width": 640,
+          "height": 480,
+          "fx": 607.5394287109375,
+          "fy": 606.1837158203125,
+          "ppx": 325.5246276855469,
+          "ppy": 243.88833618164062,
+          "model": "distortion.inverse_brown_conrady",
+          "coeffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "rgbd_metadata": {
+          "intrinsics": {
+            "width": 640,
+            "height": 480,
+            "fx": 607.5394287109375,
+            "fy": 606.1837158203125,
+            "ppx": 325.5246276855469,
+            "ppy": 243.88833618164062,
+            "model": "distortion.inverse_brown_conrady",
+            "coeffs": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "depth_from_color": {
+            "z_row": [
+              0.0015171474078670144,
+              0.0007437113090418279,
+              0.9999985694885254
+            ],
+            "z_translation_m": -0.00019015946600120515
+          },
+          "received_unix_ns": 1796720499330767981,
+          "color_timestamp_ms": 1796720499298.0261,
+          "color_timestamp_domain": "timestamp_domain.global_time",
+          "depth_timestamp_ms": 1796720499298.0093,
+          "depth_timestamp_domain": "timestamp_domain.global_time"
+        },
+        "full_frame_depth": {
+          "pixels": 307200,
+          "valid_pixels": 159666,
+          "valid_fraction": 0.51974609375,
+          "raw_depth_percentiles_m": [
+            0.1680000126361847,
+            0.17800000309944153,
+            0.1980000138282776
+          ]
+        },
+        "visible_red_surface": {
+          "segmentation": "baseline HSV largest red component, eroded3x3; not a verified object ID",
+          "pixels": 55258,
+          "valid_depth_pixels": 9270,
+          "valid_fraction": 0.1677585146042202,
+          "bbox_xywh_px": [
+            381,
+            0,
+            241,
+            274
+          ],
+          "raw_depth_percentiles_m": [
+            0.17800000309944153,
+            0.18000000715255737,
+            0.19300000369548798
+          ],
+          "touches_image_border": true,
+          "complete_target_geometry_established": false,
+          "corrected_optical_points": 9270,
+          "corrected_optical_xyz_percentiles_m": [
+            [
+              0.02267782512617126,
+              -0.07373238824039977,
+              0.17812088279061328
+            ],
+            [
+              0.04436479882247692,
+              -0.003512477150631366,
+              0.18014730898379994
+            ],
+            [
+              0.08575057401164093,
+              0.005647775938329091,
+              0.19312217439225948
+            ]
+          ],
+          "base_xyz_bounds_m": [
+            [
+              0.3074820810937049,
+              -0.253929534029428,
+              0.04302498510143876
+            ],
+            [
+              0.5560289732508252,
+              -0.13057792115939282,
+              0.34503994470384464
+            ]
+          ],
+          "base_xyz_samples_m": [
+            [
+              0.3969073090026332,
+              -0.16184599687142015,
+              0.3425033552241016
+            ],
+            [
+              0.38195250020576843,
+              -0.20825511088426324,
+              0.3438940931865468
+            ],
+            [
+              0.37401243114262384,
+              -0.20570572034903814,
+              0.34367515522259723
+            ],
+            [
+              0.5511545877112454,
+              -0.2523298577327028,
+              0.043496605562584556
+            ],
+            [
+              0.3538938188441423,
+              -0.2033202030033584,
+              0.34213563733462926
+            ],
+            [
+              0.3412881889377221,
+              -0.2030262491183047,
+              0.3406817441288139
+            ],
+            [
+              0.3431946365080761,
+              -0.14605325883910908,
+              0.3425941326557509
+            ],
+            [
+              0.33018182096615883,
+              -0.2000404692478992,
+              0.34060348883484504
+            ],
+            [
+              0.3243757391642542,
+              -0.1547195061623239,
+              0.3386383967514246
+            ],
+            [
+              0.3203584787107959,
+              -0.16460348313348566,
+              0.3378171093482141
+            ],
+            [
+              0.3184800645903739,
+              -0.1670169817670405,
+              0.3384045390246411
+            ],
+            [
+              0.31892733175692556,
+              -0.1592740895976098,
+              0.3382935095412095
+            ],
+            [
+              0.320369194937562,
+              -0.14568673827456194,
+              0.3382822593533114
+            ],
+            [
+              0.314955167012765,
+              -0.17239847597628533,
+              0.33862235196117985
+            ],
+            [
+              0.31891025195818967,
+              -0.14573206909538103,
+              0.3378759620493414
+            ],
+            [
+              0.3143449668697026,
+              -0.1675057826519442,
+              0.3383027066172948
+            ],
+            [
+              0.3174016128795938,
+              -0.14606958327369535,
+              0.33746468399089713
+            ],
+            [
+              0.31205426915877243,
+              -0.17248814808693486,
+              0.3378144742542448
+            ],
+            [
+              0.31348719225960686,
+              -0.15897960384513596,
+              0.33780312802085327
+            ],
+            [
+              0.31348680283657915,
+              -0.15389368666717265,
+              0.33764799518101496
+            ],
+            [
+              0.3115586793199206,
+              -0.1601374062050116,
+              0.3372995259437702
+            ],
+            [
+              0.31077690019634124,
+              -0.1564760629580904,
+              0.3380082258260658
+            ],
+            [
+              0.30982588130158334,
+              -0.15363195009034147,
+              0.337655786810592
+            ],
+            [
+              0.3078584249606119,
+              -0.15001463700942663,
+              0.33699575213993493
+            ]
+          ],
+          "tcp_xyz_samples_m": [
+            [
+              0.02082739169594229,
+              0.006429020958128515,
+              0.11837389908087405
+            ],
+            [
+              0.01448632666994571,
+              0.05419797252069107,
+              0.11080392664778849
+            ],
+            [
+              0.009841485215475707,
+              0.05251858680022863,
+              0.10408104526214709
+            ],
+            [
+              -0.14014231493752774,
+              0.0640800960413928,
+              0.421935582263386
+            ],
+            [
+              -0.002673390531291265,
+              0.05225715124470968,
+              0.08807701746775048
+            ],
+            [
+              -0.010899925599670993,
+              0.053260133037120086,
+              0.07846347140134498
+            ],
+            [
+              -0.00926225597270617,
+              -0.003407856264975529,
+              0.0721968598591891
+            ],
+            [
+              -0.017197308630904004,
+              0.0514988357804282,
+              0.06900232909310189
+            ],
+            [
+              -0.02286498481740884,
+              0.007036451337791063,
+              0.059917413897522254
+            ],
+            [
+              -0.025606859155119233,
+              0.017242864051137816,
+              0.05823897415863168
+            ],
+            [
+              -0.026121109782463743,
+              0.01987324036522726,
+              0.056653049940621245
+            ],
+            [
+              -0.026101995381743903,
+              0.01213222886470063,
+              0.0561619998410418
+            ],
+            [
+              -0.025550404595126357,
+              -0.0015137477637044959,
+              0.05573976597755729
+            ],
+            [
+              -0.027805778389527008,
+              0.025609922802923034,
+              0.054268685952992474
+            ],
+            [
+              -0.026698851969213802,
+              -0.0013311603379397604,
+              0.054768489775597465
+            ],
+            [
+              -0.028497707846419345,
+              0.020802572248070687,
+              0.05336117309029664
+            ],
+            [
+              -0.027873898294403652,
+              -0.0008533672073108816,
+              0.05379379126355941
+            ],
+            [
+              -0.03008932037024395,
+              0.025972512517230616,
+              0.05233739608415578
+            ],
+            [
+              -0.029541383980489958,
+              0.012405737405918044,
+              0.051917225078006585
+            ],
+            [
+              -0.029760791850261203,
+              0.007348783530975706,
+              0.05139790091706569
+            ],
+            [
+              -0.03101216972786495,
+              0.013738728974090626,
+              0.05074538623259621
+            ],
+            [
+              -0.030923409439906954,
+              0.010225449948058532,
+              0.04927302058863059
+            ],
+            [
+              -0.031795827373607186,
+              0.007487152651784435,
+              0.048346606497370104
+            ],
+            [
+              -0.03350303212067661,
+              0.004075858321865031,
+              0.04666137443866153
+            ]
+          ],
+          "base_xyz_percentiles_m": [
+            [
+              0.31017781839619074,
+              -0.2070631001016032,
+              0.33706717436408284
+            ],
+            [
+              0.3195901564568605,
+              -0.15752629676176483,
+              0.3382969505300406
+            ],
+            [
+              0.38435454430535626,
+              -0.13614631824696782,
+              0.34354457570908215
+            ]
+          ],
+          "tcp_xyz_percentiles_m": [
+            [
+              -0.03185606930848378,
+              -0.011002936479203257,
+              0.04882054474851617
+            ],
+            [
+              -0.026075255170303742,
+              0.010699645149202335,
+              0.0559784497778161
+            ],
+            [
+              0.014385231334233995,
+              0.05471153662346058,
+              0.11113611621851513
+            ]
+          ],
+          "transform_scope": "historical unverified camera chain + this camera paired encoder FK; NOT independently measured object pose",
+          "rigid_correspondences_established": false,
+          "outliers_not_removed": true,
+          "is_full_object_pose_estimate": false
+        },
+        "depth_interpretation": "Depth availability statistics do not measure contact, pad clearance or whole-object pose.",
+        "depth_visualization": {
+          "encoding": "png",
+          "scale_raw_depth_m": [
+            0.16600000858306885,
+            0.1990000158548355
+          ],
+          "invalid_color": "grey",
+          "scale_scope": "per camera/frame; do not compare colors across cameras as world motion"
+        },
+        "nominal_finger_geometry": {
+          "available": true,
+          "finger_slide_m": 0.043845645376484305,
+          "joint_stamp_ns": 1796720499295243119,
+          "revision": "local:1796720499330767981:1796720499295243119",
+          "nominal_envelopes": [
+            {
+              "side": "right",
+              "tcp_bounds_m": [
+                [
+                  -0.03046506500244138,
+                  -0.07690707726124997,
+                  -0.06650051171874999
+                ],
+                [
+                  0.030500972747802783,
+                  -0.042084456869404256,
+                  0.028420264648437582
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            },
+            {
+              "side": "left",
+              "tcp_bounds_m": [
+                [
+                  -0.030465065002441456,
+                  0.04208445686940424,
+                  -0.06650051171875007
+                ],
+                [
+                  0.0305009727478027,
+                  0.07690707726124997,
+                  0.028420264648437537
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            }
+          ],
+          "mesh_sha256": "8e96e1314618cf434908f70df78f68dd2b049c03538964e8d41fc99abe41564d",
+          "verified": false,
+          "interpretation": "Predicted geometry, not observed finger contact, jaw gap or force."
+        }
+      }
+    },
+    "cross_camera_synchronized": false,
+    "point_cloud_fusion_performed": false,
+    "execution_authorized": false,
+    "stationarity_verified": false,
+    "stationarity_status": "not_assessed_by_this_summary",
+    "reference": null,
+    "interpretation_rules": [
+      "Use BOTH cameras RGB and numeric depth evidence; missing depth is uncertainty, not automatically an obstacle.",
+      "verified=false/unknown in this summary means not assessed, not contradicted and not a rigid-correspondence execution requirement. Use prepare_skill_execution with assessment.target_still_applicable=null for no-motion evidence review before deciding to stop.",
+      "A failed fresh full-box fit is missing a replacement measurement, not proof the earlier target moved.",
+      "Judge earlier geometry applicability from paired before/after views; state assumptions and conflicts.",
+      "The open right finger is normally outside/occluded in the wrist-camera view. Its invisibility alone is NOT a closure blocker and does NOT require retreat. Evaluate both nominal finger envelopes from measured slide and paired FK with dual RGB-D target evidence. Label the hidden finger model-predicted, never visually observed.",
+      "Depth quantiles are not corresponding material-point motion or pad contact.",
+      "Original collision/seeded-reference failure remains blocking; this evidence never overrides it."
+    ],
+    "reference_error": "matching_prior_task_evidence_unavailable_or_invalid",
+    "closure_geometry_review": {
+      "right_open_finger_visibility_required": false,
+      "hidden_right_finger_evidence_type": "model_prediction_from_measured_slide_and_paired_encoder_FK",
+      "camera_evidence": {
+        "d415": {
+          "revision": "global:1796720499276525618:1796720499245243200",
+          "measured_slide_m": 0.043845645376484305,
+          "joint_stamp_ns": 1796720499245243200,
+          "two_finger_model_available": true,
+          "finger_envelopes": [
+            {
+              "side": "right",
+              "tcp_bounds_m": [
+                [
+                  -0.03046506500244141,
+                  -0.07690707726124997,
+                  -0.06650051171875013
+                ],
+                [
+                  0.030500972747802745,
+                  -0.04208445686940424,
+                  0.02842026464843744
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            },
+            {
+              "side": "left",
+              "tcp_bounds_m": [
+                [
+                  -0.030465065002441387,
+                  0.04208445686940424,
+                  -0.06650051171875004
+                ],
+                [
+                  0.03050097274780276,
+                  0.07690707726124998,
+                  0.028420264648437527
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            }
+          ],
+          "target_comparison_if_unchanged": null,
+          "target_relation_condition": null,
+          "missing_evidence": [
+            "applicable_target_to_jaw_geometry"
+          ]
+        },
+        "d435": {
+          "revision": "local:1796720499330767981:1796720499295243119",
+          "measured_slide_m": 0.043845645376484305,
+          "joint_stamp_ns": 1796720499295243119,
+          "two_finger_model_available": true,
+          "finger_envelopes": [
+            {
+              "side": "right",
+              "tcp_bounds_m": [
+                [
+                  -0.03046506500244138,
+                  -0.07690707726124997,
+                  -0.06650051171874999
+                ],
+                [
+                  0.030500972747802783,
+                  -0.042084456869404256,
+                  0.028420264648437582
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            },
+            {
+              "side": "left",
+              "tcp_bounds_m": [
+                [
+                  -0.030465065002441456,
+                  0.04208445686940424,
+                  -0.06650051171875007
+                ],
+                [
+                  0.0305009727478027,
+                  0.07690707726124997,
+                  0.028420264648437537
+                ]
+              ],
+              "observed_in_image": null,
+              "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+            }
+          ],
+          "target_comparison_if_unchanged": null,
+          "target_relation_condition": null,
+          "missing_evidence": [
+            "applicable_target_to_jaw_geometry"
+          ]
+        }
+      },
+      "grasp_ready": null,
+      "two_jaw_geometry_verified": null,
+      "execution_authorized": false,
+      "decision_rule": "Do not reject or retreat solely because the open right finger is invisible. Review predicted BOTH jaws against dual RGB-D target evidence and applicable prior geometry. A visible conflict, missing measured opening/FK, invalid target applicability or failed original checks remains blocking. The Agent must cite actual evidence; no automatic true.",
+      "limitations": "Nominal collision meshes are not independently measured pad/contact/force geometry. Conditional target relations require confirming that the target remained applicable."
+    }
+  }
+}

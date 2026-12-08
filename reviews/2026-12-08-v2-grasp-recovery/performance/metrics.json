@@ -1,0 +1,155 @@
+{
+  "scope": "Native session 16:46:48 to 18:20:45 CST; includes interrupted motion, external reconciliation, code changes, long operator/development pause.",
+  "task_starts": [
+    {
+      "timestamp": "2026-12-08T08:46:48.696Z",
+      "turn_id": "01a254d5-836e-7b71-a1e3-274c6947f78c"
+    },
+    {
+      "timestamp": "2026-12-08T09:01:24.297Z",
+      "turn_id": "01a254e2-dfc4-7d30-9969-71018c5f8f24"
+    },
+    {
+      "timestamp": "2026-12-08T10:17:09.000Z",
+      "turn_id": "01a25528-3881-7992-9a7d-ab103f958b13"
+    }
+  ],
+  "task_ends": [
+    {
+      "timestamp": "2026-12-08T09:01:24.287Z",
+      "type": "turn_aborted",
+      "duration_ms": 875594
+    },
+    {
+      "timestamp": "2026-12-08T09:09:27.319Z",
+      "type": "task_complete",
+      "duration_ms": 483022
+    },
+    {
+      "timestamp": "2026-12-08T10:20:45.854Z",
+      "type": "task_complete",
+      "duration_ms": 216855
+    }
+  ],
+  "wall_seconds": 5637.157999992371,
+  "active_recorded_turn_seconds": 1575.471,
+  "mcp_calls": 29,
+  "codex_mcp_events": 29,
+  "mcp_elapsed_seconds": 46.11212708799576,
+  "model_usage_events": 40,
+  "token_totals": {
+    "input_tokens": 7840506,
+    "cached_input_tokens": 5974656,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 4741,
+    "reasoning_output_tokens": 350,
+    "total_tokens": 7845247
+  },
+  "http_api_requests": null,
+  "pure_model_inference_seconds": null,
+  "motion_csv_spans": [
+    {
+      "file": "execution/new_hanging_opening_1796719924409639312/execution/motion.csv",
+      "rows": 800,
+      "first_elapsed_s": "0",
+      "last_elapsed_s": "15.980234829",
+      "first_wall_ns": "1796719960328555737",
+      "last_wall_ns": "1796719976308751623"
+    },
+    {
+      "file": "execution/continuation_6ec24bff716c4316b3a7f45ed3f7fe13/execution/continuation_6ec24bff716c4316b3a7f45ed3f7fe13-correction-0/motion.csv",
+      "rows": 310,
+      "first_elapsed_s": "0",
+      "last_elapsed_s": "6.1801272540000003",
+      "first_wall_ns": "1796720007540564663",
+      "last_wall_ns": "1796720013720777291"
+    },
+    {
+      "file": "execution/continuation_1256d03553174b36ae0b848a1b1c77bd/execution/continuation_1256d03553174b36ae0b848a1b1c77bd-correction-0/motion.csv",
+      "rows": 801,
+      "first_elapsed_s": "0",
+      "last_elapsed_s": "15.999995123",
+      "first_wall_ns": "1796720819947505750",
+      "last_wall_ns": "1796720835947468803"
+    },
+    {
+      "file": "execution/continuation_568a774b1ac84e5f8506dbc26a4ad7c6/execution/continuation_568a774b1ac84e5f8506dbc26a4ad7c6-correction-0/motion.csv",
+      "rows": 1601,
+      "first_elapsed_s": "0",
+      "last_elapsed_s": "31.999720263",
+      "first_wall_ns": "1796725126238822735",
+      "last_wall_ns": "1796725158238448912"
+    }
+  ],
+  "execution_receipts": [
+    {
+      "bundle_id": "new_hanging_opening_1796719924409639312",
+      "status": true,
+      "arrival": {
+        "position_error_mm": 1.3600633057948102,
+        "orientation_error_deg": 0.29036933940597637,
+        "arrived": true,
+        "evidence": "actual joint-feedback FK; not independent physical TCP metrology"
+      },
+      "outcome": null
+    },
+    {
+      "bundle_id": "continuation_6ec24bff716c4316b3a7f45ed3f7fe13",
+      "status": "aborted",
+      "arrival": null,
+      "outcome": null
+    },
+    {
+      "bundle_id": "continuation_1256d03553174b36ae0b848a1b1c77bd",
+      "status": "succeeded",
+      "arrival": {
+        "position_error_mm": 1.6179510958622378,
+        "orientation_error_deg": 0.3404244022905949,
+        "arrived": true,
+        "evidence": "actual joint-feedback FK; not independent physical TCP metrology"
+      },
+      "outcome": null
+    },
+    {
+      "bundle_id": "continuation_8b9f1d90106c42c89af1b7352bc99aa0",
+      "status": "succeeded",
+      "arrival": null,
+      "outcome": {
+        "state": "contact_candidate",
+        "retained_target_replaced": true,
+        "grasp_confirmed": false,
+        "force_limited": false
+      }
+    },
+    {
+      "bundle_id": "continuation_568a774b1ac84e5f8506dbc26a4ad7c6",
+      "status": "succeeded",
+      "arrival": {
+        "position_error_mm": 1.8378652268999904,
+        "orientation_error_deg": 0.3894249009867211,
+        "arrived": true,
+        "evidence": "actual joint-feedback FK; not independent physical TCP metrology"
+      },
+      "outcome": null
+    }
+  ],
+  "final_lift_attempt": {
+    "attempt_id": "ea7ce76d1c494c24822fdad572910001",
+    "initial_preparation_s": 24.657922013000643,
+    "orchestration_elapsed_s": 66.37856844500129,
+    "timings": [
+      {
+        "skill": "lift",
+        "elapsed_s": 66.3671561839983,
+        "preparation_s": 3.0199953471310437e-07,
+        "execution_s": 66.36715592499968
+      }
+    ]
+  },
+  "notes": [
+    "MCP timing for async attempt submission/polling excludes background preparation/execution; do not compare its sum directly with V1 synchronous sums.",
+    "Motion CSV span is recorded controller time, not independent physical motion timing.",
+    "Cached input tokens are a subset of input tokens. No gateway billing or per-HTTP latency data is available.",
+    "No uninterrupted single-instruction benchmark: developer intervention and code changes occurred."
+  ]
+}

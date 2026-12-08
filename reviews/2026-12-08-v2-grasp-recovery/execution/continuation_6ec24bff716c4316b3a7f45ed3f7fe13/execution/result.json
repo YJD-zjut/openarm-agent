@@ -1,0 +1,629 @@
+{
+  "status": "aborted",
+  "error": "Command '['<LOCAL_HOME>/openarm_skill_graph_demo/generated/pose6d_runtime/build/cartesian_outer_loop', '--ros-args', '--params-file', '<LOCAL_HOME>/openarm_skill_graph_demo/integrations/codex_openarm_mcp/runtime/skills/continuation_6ec24bff716c4316b3a7f45ed3f7fe13/execution/continuation_6ec24bff716c4316b3a7f45ed3f7fe13-correction-0/bound.yaml', '-p', 'execute:=true']' returned non-zero exit status 1.",
+  "evidence": {
+    "fault": {
+      "joint": 4,
+      "phase": "preflight",
+      "current": {
+        "t": 26102.584248569,
+        "q": 1.8488212405584807,
+        "phase": "preflight",
+        "row_index": 13599,
+        "reported_velocity": -0.1684981684981679
+      },
+      "runtime_action": "evaluate only; caller must record event before acting",
+      "previous": {
+        "t": 26102.483665445,
+        "q": 1.866750591287099,
+        "phase": "preflight",
+        "row_index": 13439,
+        "reported_velocity": -0.1391941391941387
+      },
+      "dt_sec": 0.10058312399996794,
+      "dq_rad": -0.017929350728618232,
+      "max_gap_sec": 0.01105008599915891,
+      "classification": "above_quantization_band",
+      "signed_velocity_rad_s": -0.17825406505194596,
+      "abs_velocity_rad_s": 0.17825406505194596,
+      "interval_lower_rad_s": 0.17446142536998965,
+      "interval_upper_rad_s": 0.18204670473390225,
+      "position_code_step_rad": 0.00038147554741741054,
+      "limit_rad_s": 0.12,
+      "endpoint_time_uncertainty_sec": 0.0,
+      "policy": {
+        "reported_speed_stop_rad_s": 0.35,
+        "window_review_rad_s": 0.12,
+        "window_stop_upper_rad_s": 0.18,
+        "window_sec": 0.1,
+        "endpoint_tolerance_sec": 0.02,
+        "maximum_window_gap_sec": 0.025
+      },
+      "operating_stop_interval": {
+        "classification": "boundary_uncertain",
+        "signed_velocity_rad_s": -0.17825406505194596,
+        "abs_velocity_rad_s": 0.17825406505194596,
+        "interval_lower_rad_s": 0.17446142536998965,
+        "interval_upper_rad_s": 0.18204670473390225,
+        "position_code_step_rad": 0.00038147554741741054,
+        "limit_rad_s": 0.18,
+        "endpoint_time_uncertainty_sec": 0.0
+      },
+      "decision": "halt",
+      "reason": "Position-window upper band reaches operating stop limit",
+      "speed_policy_proposal": {
+        "immediate_rad_s": 0.35,
+        "sustained_rad_s": 0.25,
+        "sustained_duration_sec": 0.03,
+        "consecutive_received_samples_only": true,
+        "observed_sustained_sec": 0.0
+      }
+    },
+    "CAN_sends": 0,
+    "side": "right",
+    "raw_can": "<LOCAL_HOME>/openarm_skill_graph_demo/integrations/codex_openarm_mcp/runtime/skills/continuation_6ec24bff716c4316b3a7f45ed3f7fe13/execution/continuation_6ec24bff716c4316b3a7f45ed3f7fe13-correction-0/guard/receiver/raw_can.jsonl",
+    "final_snapshot": {
+      "snapshot_t": 26102.746210894,
+      "latest": {
+        "actual_5": [
+          26102.743812708,
+          {
+            "q": 0.2321278706034935,
+            "v": -0.0219780219780219,
+            "effort": -0.33943833943834,
+            "state": 1,
+            "mos": 31,
+            "rotor": 30
+          }
+        ],
+        "command_5": [
+          26102.743910814,
+          {
+            "q": 0.2367055771725024,
+            "v": -0.0073260073260073,
+            "kp": 13.186813186813186,
+            "kd": 0.7997557997557998,
+            "ff": -0.39316239316239354,
+            "v_code": 2047,
+            "ff_code": 1967,
+            "kp_code": 108,
+            "kd_code": 655
+          }
+        ],
+        "actual_6": [
+          26102.744545629,
+          {
+            "q": -0.6689173723964288,
+            "v": 0.0073260073260073,
+            "effort": 0.0659340659340657,
+            "state": 1,
+            "mos": 30,
+            "rotor": 29
+          }
+        ],
+        "command_6": [
+          26102.734772711,
+          {
+            "q": -0.6635767147325851,
+            "v": -0.0073260073260073,
+            "kp": 19.902319902319903,
+            "kd": 0.6996336996336996,
+            "ff": -0.03174603174603163,
+            "v_code": 2047,
+            "ff_code": 2041,
+            "kp_code": 163,
+            "kd_code": 573
+          }
+        ],
+        "actual_7": [
+          26102.73526936,
+          {
+            "q": -0.554474708171206,
+            "v": 0.1245421245421241,
+            "effort": 0.76923076923077,
+            "state": 1,
+            "mos": 31,
+            "rotor": 32
+          }
+        ],
+        "command_7": [
+          26102.735451983,
+          {
+            "q": -0.5315861753261615,
+            "v": -0.0073260073260073,
+            "kp": 13.186813186813186,
+            "kd": 0.5995115995115995,
+            "ff": 0.5347985347985347,
+            "v_code": 2047,
+            "ff_code": 2157,
+            "kp_code": 108,
+            "kd_code": 491
+          }
+        ],
+        "actual_1": [
+          26102.741277005,
+          {
+            "q": -0.15697718776226388,
+            "v": -0.010989010989014503,
+            "effort": 3.5208791208791226,
+            "state": 1,
+            "mos": 31,
+            "rotor": 31
+          }
+        ],
+        "command_1": [
+          26102.741394544,
+          {
+            "q": -0.13637750820172378,
+            "v": -0.010989010989014503,
+            "kp": 65.93406593406593,
+            "kd": 2.7997557997557996,
+            "ff": 2.2021978021978015,
+            "v_code": 2047,
+            "ff_code": 2131,
+            "kp_code": 540,
+            "kd_code": 2293
+          }
+        ],
+        "actual_2": [
+          26102.741861467,
+          {
+            "q": 0.38128480964370226,
+            "v": -0.0329670329670364,
+            "effort": 0.14505494505494454,
+            "state": 1,
+            "mos": 39,
+            "rotor": 41
+          }
+        ],
+        "command_2": [
+          26102.741976725,
+          {
+            "q": 0.37670710307469335,
+            "v": -0.010989010989014503,
+            "kp": 65.93406593406593,
+            "kd": 2.5995115995115996,
+            "ff": 0.5142857142857125,
+            "v_code": 2047,
+            "ff_code": 2067,
+            "kp_code": 540,
+            "kd_code": 2129
+          }
+        ],
+        "actual_3": [
+          26102.742475149,
+          {
+            "q": -0.5018310826276036,
+            "v": -0.0024420024420024333,
+            "effort": 2.0034188034188034,
+            "state": 1,
+            "mos": 37,
+            "rotor": 36
+          }
+        ],
+        "command_3": [
+          26102.742680048,
+          {
+            "q": -0.4835202563515679,
+            "v": -0.0024420024420024333,
+            "kp": 60.43956043956044,
+            "kd": 2.0,
+            "ff": 0.9094017094017097,
+            "v_code": 2047,
+            "ff_code": 2114,
+            "kp_code": 495,
+            "kd_code": 1638
+          }
+        ],
+        "actual_4": [
+          26102.743229649,
+          {
+            "q": 1.8377584496833759,
+            "v": -0.0073260073260073,
+            "effort": 3.562393162393164,
+            "state": 1,
+            "mos": 30,
+            "rotor": 32
+          }
+        ],
+        "command_4": [
+          26102.743327104,
+          {
+            "q": 1.8442435339894718,
+            "v": -0.0024420024420024333,
+            "kp": 57.997557997558,
+            "kd": 1.7997557997557998,
+            "ff": 3.206837606837606,
+            "v_code": 2047,
+            "ff_code": 2282,
+            "kp_code": 475,
+            "kd_code": 1474
+          }
+        ]
+      },
+      "window_phase": "preflight",
+      "windows": {
+        "1": {
+          "span": 0.150301365682461,
+          "duration": 8.649823203999404,
+          "n": 866,
+          "end": -0.15697718776226388
+        },
+        "2": {
+          "span": 0.07171740291447293,
+          "duration": 8.649893585999962,
+          "n": 866,
+          "end": 0.38128480964370226
+        },
+        "3": {
+          "span": 0.03395132372014942,
+          "duration": 8.649820260001434,
+          "n": 866,
+          "end": -0.5018310826276036
+        },
+        "4": {
+          "span": 0.22621499961852365,
+          "duration": 8.649946674999228,
+          "n": 866,
+          "end": 1.8377584496833759
+        },
+        "5": {
+          "span": 0.09613183794918712,
+          "duration": 8.660055016000115,
+          "n": 867,
+          "end": 0.2321278706034935
+        },
+        "6": {
+          "span": 0.09918364232852817,
+          "duration": 8.660068075001618,
+          "n": 867,
+          "end": -0.6689173723964288
+        },
+        "7": {
+          "span": 0.10109102006561344,
+          "duration": 8.650088405000133,
+          "n": 866,
+          "end": -0.554474708171206
+        }
+      },
+      "fault": {
+        "joint": 4,
+        "phase": "preflight",
+        "current": {
+          "t": 26102.584248569,
+          "q": 1.8488212405584807,
+          "phase": "preflight",
+          "row_index": 13599,
+          "reported_velocity": -0.1684981684981679
+        },
+        "runtime_action": "evaluate only; caller must record event before acting",
+        "previous": {
+          "t": 26102.483665445,
+          "q": 1.866750591287099,
+          "phase": "preflight",
+          "row_index": 13439,
+          "reported_velocity": -0.1391941391941387
+        },
+        "dt_sec": 0.10058312399996794,
+        "dq_rad": -0.017929350728618232,
+        "max_gap_sec": 0.01105008599915891,
+        "classification": "above_quantization_band",
+        "signed_velocity_rad_s": -0.17825406505194596,
+        "abs_velocity_rad_s": 0.17825406505194596,
+        "interval_lower_rad_s": 0.17446142536998965,
+        "interval_upper_rad_s": 0.18204670473390225,
+        "position_code_step_rad": 0.00038147554741741054,
+        "limit_rad_s": 0.12,
+        "endpoint_time_uncertainty_sec": 0.0,
+        "policy": {
+          "reported_speed_stop_rad_s": 0.35,
+          "window_review_rad_s": 0.12,
+          "window_stop_upper_rad_s": 0.18,
+          "window_sec": 0.1,
+          "endpoint_tolerance_sec": 0.02,
+          "maximum_window_gap_sec": 0.025
+        },
+        "operating_stop_interval": {
+          "classification": "boundary_uncertain",
+          "signed_velocity_rad_s": -0.17825406505194596,
+          "abs_velocity_rad_s": 0.17825406505194596,
+          "interval_lower_rad_s": 0.17446142536998965,
+          "interval_upper_rad_s": 0.18204670473390225,
+          "position_code_step_rad": 0.00038147554741741054,
+          "limit_rad_s": 0.18,
+          "endpoint_time_uncertainty_sec": 0.0
+        },
+        "decision": "halt",
+        "reason": "Position-window upper band reaches operating stop limit",
+        "speed_policy_proposal": {
+          "immediate_rad_s": 0.35,
+          "sustained_rad_s": 0.25,
+          "sustained_duration_sec": 0.03,
+          "consecutive_received_samples_only": true,
+          "observed_sustained_sec": 0.0
+        }
+      },
+      "frames": 13859
+    },
+    "receiver_separate_process": true
+  },
+  "robot": {
+    "driver_pid": 42650,
+    "library": "<LOCAL_HOME>/openarm_skill_graph_demo/generated/stage3_gripper_measured_start_v2_20261130/install/openarm_hardware/lib/libopenarm_hardware.so",
+    "library_sha256": "c07c6ece31f08d390fc290e1a166445e36c4ddeefa246fb3eb3915bc05255385",
+    "expected_library_sha256": "c07c6ece31f08d390fc290e1a166445e36c4ddeefa246fb3eb3915bc05255385",
+    "full_joint_state": {
+      "header": {
+        "stamp": {
+          "sec": 1796719994,
+          "nanosec": 55241207
+        },
+        "frame_id": "base_link"
+      },
+      "name": [
+        "openarm_right_joint1",
+        "openarm_right_joint4",
+        "openarm_right_joint5",
+        "openarm_right_joint6",
+        "openarm_right_joint7",
+        "openarm_right_finger_joint1",
+        "openarm_right_joint3",
+        "openarm_right_joint2"
+      ],
+      "position": [
+        -0.3072785534447249,
+        2.0639734493019013,
+        0.1367589837491412,
+        -0.7677195391775395,
+        -0.6555657282368212,
+        0.043845645376484305,
+        -0.535782406347753,
+        0.45300221255817696
+      ],
+      "velocity": [
+        -0.010989010989007397,
+        -0.0024420024420024333,
+        -0.0073260073260073,
+        -0.0073260073260073,
+        -0.0073260073260073,
+        0.0,
+        -0.0024420024420024333,
+        -0.010989010989007397
+      ],
+      "effort": [
+        2.4923076923076977,
+        6.119658119658119,
+        -0.7252747252747245,
+        -0.2222222222222232,
+        0.7545787545787537,
+        0.0,
+        1.4974358974358992,
+        -0.01318681318681314
+      ]
+    },
+    "actual_q": [
+      -0.1573586633096813,
+      0.38128480964370226,
+      -0.5018310826276036,
+      1.8377584496833759,
+      0.2325093461509109,
+      -0.6689173723964288,
+      -0.5506599526970319
+    ],
+    "wire_q": [
+      -0.13637750820172378,
+      0.37670710307469335,
+      -0.4835202563515679,
+      1.8442435339894718,
+      0.2367055771725024,
+      -0.6635767147325851,
+      -0.5315861753261615
+    ],
+    "controllers": {
+      "joint_state_broadcaster": "active",
+      "right_forward_position_controller": "active",
+      "right_gripper_controller": "active",
+      "right_joint_trajectory_controller": "inactive"
+    },
+    "T_base_tcp": [
+      [
+        0.5560648445112626,
+        -0.10866227286110108,
+        0.8240050965590713,
+        0.28853785187699316
+      ],
+      [
+        -0.017712742973954202,
+        -0.9927409824836062,
+        -0.11896049946861494,
+        -0.14101390217526905
+      ],
+      [
+        0.830950147382503,
+        0.05155436115541845,
+        -0.5539530669748591,
+        0.390533853948726
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "motor_feedback": {
+      "1": {
+        "received_ns": 1796720014246101050,
+        "q": -0.1573586633096813,
+        "v": -0.010989010989014503,
+        "effort": 3.5208791208791226,
+        "state": 1,
+        "mos": 31,
+        "rotor": 31
+      },
+      "2": {
+        "received_ns": 1796720014246454091,
+        "q": 0.38128480964370226,
+        "v": -0.010989010989014503,
+        "effort": 0.14505494505494454,
+        "state": 1,
+        "mos": 39,
+        "rotor": 41
+      },
+      "3": {
+        "received_ns": 1796720014247161496,
+        "q": -0.5018310826276036,
+        "v": 0.0024420024420024333,
+        "effort": 1.9897435897435898,
+        "state": 1,
+        "mos": 37,
+        "rotor": 36
+      },
+      "4": {
+        "received_ns": 1796720014237738534,
+        "q": 1.8377584496833759,
+        "v": -0.0024420024420024333,
+        "effort": 3.5487179487179503,
+        "state": 1,
+        "mos": 30,
+        "rotor": 32
+      },
+      "5": {
+        "received_ns": 1796720014238327950,
+        "q": 0.2325093461509109,
+        "v": -0.0219780219780219,
+        "effort": -0.34920634920634974,
+        "state": 1,
+        "mos": 31,
+        "rotor": 30
+      },
+      "6": {
+        "received_ns": 1796720014239007971,
+        "q": -0.6689173723964288,
+        "v": -0.0073260073260073,
+        "effort": 0.06105006105006083,
+        "state": 1,
+        "mos": 30,
+        "rotor": 29
+      },
+      "7": {
+        "received_ns": 1796720014239627158,
+        "q": -0.5506599526970319,
+        "v": -0.0073260073260073,
+        "effort": 0.7789987789987798,
+        "state": 1,
+        "mos": 32,
+        "rotor": 32
+      },
+      "8": {
+        "received_ns": 1796720014240232715,
+        "q": -1.0435263599603264,
+        "v": -0.0073260073260073,
+        "effort": -0.14407814407814357,
+        "state": 1,
+        "mos": 30,
+        "rotor": 28
+      }
+    },
+    "wire_feedback": {
+      "1": {
+        "received_ns": 1796720014246112380,
+        "q": -0.13637750820172378,
+        "v": -0.010989010989014503,
+        "kp": 65.93406593406593,
+        "kd": 2.7997557997557996,
+        "ff": 2.2021978021978015,
+        "v_code": 2047,
+        "ff_code": 2131,
+        "kp_code": 540,
+        "kd_code": 2293
+      },
+      "2": {
+        "received_ns": 1796720014246642907,
+        "q": 0.37670710307469335,
+        "v": -0.010989010989014503,
+        "kp": 65.93406593406593,
+        "kd": 2.5995115995115996,
+        "ff": 0.5142857142857125,
+        "v_code": 2047,
+        "ff_code": 2067,
+        "kp_code": 540,
+        "kd_code": 2129
+      },
+      "3": {
+        "received_ns": 1796720014247324685,
+        "q": -0.4835202563515679,
+        "v": -0.0024420024420024333,
+        "kp": 60.43956043956044,
+        "kd": 2.0,
+        "ff": 0.9094017094017097,
+        "v_code": 2047,
+        "ff_code": 2114,
+        "kp_code": 495,
+        "kd_code": 1638
+      },
+      "4": {
+        "received_ns": 1796720014237846138,
+        "q": 1.8442435339894718,
+        "v": -0.0024420024420024333,
+        "kp": 57.997557997558,
+        "kd": 1.7997557997557998,
+        "ff": 3.206837606837606,
+        "v_code": 2047,
+        "ff_code": 2282,
+        "kp_code": 475,
+        "kd_code": 1474
+      },
+      "5": {
+        "received_ns": 1796720014238530684,
+        "q": 0.2367055771725024,
+        "v": -0.0073260073260073,
+        "kp": 13.186813186813186,
+        "kd": 0.7997557997557998,
+        "ff": -0.39316239316239354,
+        "v_code": 2047,
+        "ff_code": 1967,
+        "kp_code": 108,
+        "kd_code": 655
+      },
+      "6": {
+        "received_ns": 1796720014239132530,
+        "q": -0.6635767147325851,
+        "v": -0.0073260073260073,
+        "kp": 19.902319902319903,
+        "kd": 0.6996336996336996,
+        "ff": -0.03174603174603163,
+        "v_code": 2047,
+        "ff_code": 2041,
+        "kp_code": 163,
+        "kd_code": 573
+      },
+      "7": {
+        "received_ns": 1796720014239754019,
+        "q": -0.5315861753261615,
+        "v": -0.0073260073260073,
+        "kp": 13.186813186813186,
+        "kd": 0.5995115995115995,
+        "ff": 0.5347985347985347,
+        "v_code": 2047,
+        "ff_code": 2157,
+        "kp_code": 108,
+        "kd_code": 491
+      },
+      "8": {
+        "received_ns": 1796720014240345147,
+        "q": -1.0473411154345005,
+        "v": -0.0073260073260073,
+        "kp": 29.914529914529915,
+        "kd": 2.0,
+        "ff": -0.0024420024420024333,
+        "v_code": 2047,
+        "ff_code": 2047,
+        "kp_code": 245,
+        "kd_code": 1638
+      }
+    },
+    "CAN_sends": 0,
+    "feedback_source": "passive_CAN_plus_ROS_not_model_assumption"
+  }
+}

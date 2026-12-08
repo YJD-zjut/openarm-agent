@@ -1,0 +1,182 @@
+{
+  "skill": "grasp",
+  "candidate": {
+    "strategy": "oblique",
+    "approach_tilt_deg": 60.0,
+    "approach_azimuth_deg": 180.0,
+    "tool_roll_deg": 180.0,
+    "approach_axis_base": [
+      0.8102183914646721,
+      -0.12029532811203476,
+      -0.5736507580111938
+    ],
+    "rotation_base_tcp": [
+      [
+        0.575832887189513,
+        -0.10937387331254636,
+        0.8102183914646721
+      ],
+      [
+        -0.019265453141727243,
+        -0.9925511958330724,
+        -0.12029532811203476
+      ],
+      [
+        0.8173403993112256,
+        0.05366078164683451,
+        -0.5736507580111938
+      ]
+    ],
+    "contact_centers_base_m": {
+      "pregrasp": [
+        0.25762483129335606,
+        -0.13888598936025637,
+        0.40375503104033594
+      ],
+      "grasp": [
+        0.3324075663235542,
+        -0.1499891854149775,
+        0.35080736521572725
+      ],
+      "lift": [
+        0.3422331211789279,
+        -0.1454255397318919,
+        0.45524697269231296
+      ]
+    },
+    "key_tcp_poses": {
+      "pregrasp": [
+        [
+          0.575832887189513,
+          -0.10937387331254636,
+          0.8102183914646721,
+          0.2467514860568992
+        ],
+        [
+          -0.019265453141727243,
+          -0.9925511958330724,
+          -0.12029532811203476,
+          -0.13727159422102675
+        ],
+        [
+          0.8173403993112256,
+          0.05366078164683451,
+          -0.5736507580111938,
+          0.41145357602860144
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "grasp": [
+        [
+          0.575832887189513,
+          -0.10937387331254636,
+          0.8102183914646721,
+          0.3215342210870974
+        ],
+        [
+          -0.019265453141727243,
+          -0.9925511958330724,
+          -0.12029532811203476,
+          -0.14837479027574788
+        ],
+        [
+          0.8173403993112256,
+          0.05366078164683451,
+          -0.5736507580111938,
+          0.35850591020399275
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "lift": [
+        [
+          0.575832887189513,
+          -0.10937387331254636,
+          0.8102183914646721,
+          0.33135977594247107
+        ],
+        [
+          -0.019265453141727243,
+          -0.9925511958330724,
+          -0.12029532811203476,
+          -0.14381114459266228
+        ],
+        [
+          0.8173403993112256,
+          0.05366078164683451,
+          -0.5736507580111938,
+          0.46294551768057846
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "object_width_m": 0.053749579488351545,
+    "jaw_clearance_per_side_m": null,
+    "opening_check": "unknown",
+    "rotation_change_rad": 1.2221697309970085,
+    "path_status": "not_checked",
+    "execution_authorized": false,
+    "face_alignment": {
+      "policy": "opposing_box_faces_v2",
+      "selected_face_pair_axis": "minor",
+      "closing_axis_base": [
+        -0.10937387331254636,
+        -0.9925511958330724,
+        0.05366078164683451
+      ],
+      "selected_face_normal_base": [
+        -0.10937387331254624,
+        -0.9925511958330724,
+        0.05366078164683449
+      ],
+      "parallelism_error_deg": 7.20645828013152e-15,
+      "physical_pad_geometry_verified": false,
+      "meaning": "Configured tool closing axis is the nominal pad normal; observed box axes are estimates, not independent contact metrology."
+    },
+    "geometry_assumptions": [
+      "opposing side faces inferred from declared box dimensions",
+      "contact height below observed top uses configured contact depth"
+    ],
+    "required_checks": [
+      "IK for all stages",
+      "table and full tool swept volume",
+      "opposing contact region evidence",
+      "actual opening"
+    ]
+  },
+  "parent_bundle_id": "continuation_1256d03553174b36ae0b848a1b1c77bd",
+  "parent_manifest_sha256": "53fd7fddf61313ed75813b0e923168e0aea6cb12b50a186b595d0db5348e2702",
+  "stage_token": "f34b32de6d64ebdc1ccf367dbcc3f4ed7e0dd001e25122b8ab67ff9da520a6e6",
+  "assessment": {
+    "target_still_applicable": true,
+    "grasp_ready": true,
+    "two_jaw_geometry_verified": true,
+    "concrete_blockers": [],
+    "reason": "D415 visible cube edges remain at the same table location and median red depth 0.525m matches baseline 0.526m with arm occlusion. D435 visible pad is alongside the cube, crop and sparse depth limit its fit. Measured open slide 43.85mm and paired FK predict opposing envelopes with ~15mm clearance each side and 52mm longitudinal overlap in both comparisons. Hidden right pad is model-predicted. No visible placement conflict.",
+    "revisions": {
+      "d415": "global:1796720841730872342:1796720841695255054",
+      "d435": "local:1796720841773293627:1796720841745239520"
+    }
+  },
+  "revisions": {
+    "d415": "global:1796720841730872342:1796720841695255054",
+    "d435": "local:1796720841773293627:1796720841745239520"
+  },
+  "driver_pid": 42650,
+  "decided_unix_ns": 1796720870077037529,
+  "motion_seconds": 24
+}
