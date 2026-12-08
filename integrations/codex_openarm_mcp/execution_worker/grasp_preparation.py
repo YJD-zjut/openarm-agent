@@ -137,6 +137,9 @@ def prepare(directory):
    obj={'id':'current_target_red_cube','header':{'frame_id':'world'},'pose':pose(t),'primitives':[{'type':1,'dimensions':[.05]*3}],
         'primitive_poses':[pose(np.eye(4))],'operation':0}
    if obj!=last_object:
+    from trial_scene import reconcile_previous_target
+    reconcile_previous_target(scenes,obj,revision=preview['revision'],current=current,stage=stage,
+        preparation_root=ADAPTER/'runtime/preparation',bundle_root=ADAPTER/'runtime/skills')
     scenes.update_world(obj,revision=preview['revision']);last_object=obj
    # Scope repeated validity queries to this exact scene geometry and fixed
    # actual joint/gripper snapshot. No cache survives this preparation call.
