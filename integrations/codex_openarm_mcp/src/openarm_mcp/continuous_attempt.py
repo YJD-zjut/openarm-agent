@@ -38,6 +38,7 @@ def run_attempt(*, start_bundle, prepare, execute, assess, completed_skills=()):
                 return {"status": "needs_agent_decision", "failed_skill": skill,
                         "failure_type": gate.get("reason", "evidence_review_required") if isinstance(gate, dict) else "evidence_review_required",
                         "completed_skills": completed, "receipts": receipts,
+                        "transition_review": gate, "timings": timings,
                         "elapsed_s": monotonic() - start}
         stage_start = monotonic()
         bundle = parent if index == 0 else prepare(skill, parent, receipts[-1] if receipts else None)
