@@ -8,6 +8,12 @@ from scipy.spatial.transform import Rotation
 PAIR=frozenset(('front_table','current_target_red_cube'))
 
 
+def numerically_below(value, floor):
+    # SceneManager.equivalent uses this same numeric representation tolerance.
+    # This only reconciles floating-point geometry, not physical clearance.
+    return value < floor and not np.isclose(value, floor, rtol=1e-10, atol=1e-12)
+
+
 def matrix(p):
     t=np.eye(4);t[:3,3]=[p['position'][k] for k in 'xyz']
     t[:3,:3]=Rotation.from_quat([p['orientation'][k] for k in 'xyzw']).as_matrix();return t
@@ -20,7 +26,7 @@ def review_clearances(clearances):
     # No numeric collision tolerance: no increase beyond the measured initial
     # model overlap, and no re-entry after the first positive clearance.
     initial=min(0.,float(values[0]))
-    if np.min(values)<initial:raise ValueError('support_penetration_increases')
+    if numerically_below(float(np.min(values)), initial):raise ValueError('support_penetration_increases')
     positive=np.where(values>0)[0]
     if len(positive) and np.any(values[positive[0]:]<=0):raise ValueError('support_contact_reentry')
     return {'initial_signed_clearance_m':float(values[0]),'final_signed_clearance_m':float(values[-1]),
@@ -81,7 +87,7 @@ def install_for_lift(hooks_class):
                 response=future.result();result['checked']+=1
                 if not response.valid:
                     contacts=[(c.contact_body_1,c.contact_body_2) for c in response.contacts];gap=clearance(q)
-                    if not contacts_eligible(contacts) or gap<floor or gap>0:
+                    if not contacts_eligible(contacts) or numerically_below(gap, floor) or gap>0:
                         result.update(contacts=contacts,rejected_q=q.tolist(),signed_clearance_m=gap)
                         raise RuntimeError('actual_bound_correction_corridor_collision')
                     result['accepted_support_samples'].append({'q':q.tolist(),'contacts':contacts,'signed_clearance_m':gap,'contact_depths_m':[float(c.depth) for c in response.contacts]})

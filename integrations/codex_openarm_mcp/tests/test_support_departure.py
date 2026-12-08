@@ -19,3 +19,17 @@ def test_only_exact_object_table_pair_eligible():
  assert m.contacts_eligible([['current_target_red_cube','front_table']])
  for pairs in ([],[['front_table','openarm_right_right_finger']], [['front_table','current_target_red_cube'],['current_target_red_cube','right_d435_bracket_envelope']]):
   assert not m.contacts_eligible(pairs)
+
+
+def test_actual_lift_roundoff_is_numerically_same_initial_contact():
+ initial=-0.006381126306833874
+ repeated=-0.006381126306833932
+ assert not m.numerically_below(repeated,initial)
+ assert m.review_clearances([initial,repeated,.09966081311999422])['clears_support']
+
+
+def test_real_additional_penetration_remains_rejected():
+ initial=-0.006381126306833874
+ assert m.numerically_below(initial-1e-8,initial)
+ with pytest.raises(ValueError,match='support_penetration_increases'):
+  m.review_clearances([initial,initial-1e-8,.1])
