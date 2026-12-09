@@ -170,3 +170,23 @@ def test_verification_lift_prefers_cartesian_when_nominal_cannot_be_reused(tmp_p
     assert data['nominal_reference_reused'] is (nominal_matches is True)
     assert cartesian.call_count==(0 if nominal_matches is True else 1)
     h.check_live_correction_corridor.assert_called_once()
+
+
+def test_recorded_lift_keeps_continuous_ik_and_bounded_retiming():
+    from prepare_fixed_pose_reference import SerialChainKinematics
+    from planning.compensation_aware_reference import retime_outbound
+
+    sample=json.loads((ROOT/'tests/fixtures/openarm_lift_20261209_anchor.json').read_text())
+    model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right')
+    actual=np.asarray(sample['actual'])
+    goal=np.asarray(sample['goal'])
+    reference=plan(model,actual,goal[:3,3]-model.forward(actual)[:3,3],
+                   motion_seconds=24,goal_rotation=goal[:3,:3],outbound_only=True,
+                   start_hold=0,end_hold=6)
+    # Regression for the recorded 0.04846 rad discontinuity. Test-only bounds.
+    assert np.max(np.abs(np.diff(reference[:,1:],axis=0))) < .002
+    retimed,info=retime_outbound(model,reference,24,json.loads((ROOT/'config/pose6d_timing_envelope.json').read_text()))
+    assert info['motion_seconds']==pytest.approx(18.16,abs=.12)
+    assert len(retimed)<1300
+    command=retimed[:,1:]+np.asarray(sample['wire'])-actual
+    assert np.all(command>=model.lower_bounds) and np.all(command<=model.upper_bounds)

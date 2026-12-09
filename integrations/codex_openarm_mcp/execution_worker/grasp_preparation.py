@@ -180,17 +180,10 @@ def prepare(directory):
      goal[:3,3]+=distance*normal
      candidate={**candidate,'verification_lift_goal':goal.tolist()}
     lift_goal=candidate.get('verification_lift_goal',candidate['key_tcp_poses']['lift'])
-    from prepare_fixed_pose_reference import plan
-    target=np.asarray(lift_goal)
-    try:
-     nominal_lift=plan(model,anchor,target[:3,3]-model.forward(anchor)[:3,3],
-         motion_seconds=24.,goal_rotation=target[:3,:3],outbound_only=True,start_hold=0.,end_hold=0.)
-    except RuntimeError as error:
-     if not str(error).startswith('Fixed pose IK failed'):raise
-     nominal_lift,_=bounded_reference(model,anchor,anchor,target,motion_seconds=24.,start_hold=0.,end_hold=0.)
-    path=directory/'nominal_lift_reference.csv';np.savetxt(path,nominal_lift,delimiter=',')
-    candidate={**candidate,'nominal_lift_hint':{'status':'endpoint_reachable','endpoint_rad':nominal_lift[-1,1:].tolist(),
-       'goal':lift_goal,'reference_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'reference_path':str(path),
+    _,hint=bounded_reference(model,anchor,anchor,np.asarray(lift_goal),
+        motion_seconds=.02,start_hold=0.,end_hold=0.)
+    candidate={**candidate,'nominal_lift_hint':{'status':'endpoint_reachable',
+       'endpoint_rad':hint['endpoint_nominal_rad'],'goal':lift_goal,
        'carried_collision_validated':False,'execution_authorized':False,'elapsed_s':time.monotonic()-began}}
    except (ValueError,KeyError) as error:
     candidate={**candidate,'nominal_lift_hint':{'status':'not_validated','reason':str(error),'execution_authorized':False,'elapsed_s':time.monotonic()-began}}

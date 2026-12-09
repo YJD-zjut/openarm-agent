@@ -39,6 +39,18 @@ def capture(directory, predicted):
                 samples.append([snapshot['latest'][f'actual_{j}'][1]['q'] for j in range(1, 8)])
                 if len(samples) >= 30:
                     if np.ptp(samples, axis=0).max() <= 2 * 25 / 65535:
+                        try:
+                            evidence = {
+                                'clock': 'host_monotonic_seconds',
+                                'snapshot_t': snapshot['snapshot_t'],
+                                'selected_at_monotonic_ns': time.monotonic_ns(),
+                                'selected_at_unix_ns': time.time_ns(),
+                                'latest': {f'{kind}_{j}': snapshot['latest'][f'{kind}_{j}']
+                                           for kind in ('actual', 'command') for j in range(1, 8)},
+                            }
+                            (Path(directory)/'selected_anchor.json').write_text(json.dumps(evidence, indent=2))
+                        except OSError:
+                            pass  # Diagnostics must not change the capture result.
                         return np.asarray(samples[-1]), wire
                     samples.pop(0)
             time.sleep(.05)

@@ -61,7 +61,11 @@ def install_for_lift(hooks_class):
         own=not rclpy.ok()
         if own:rclpy.init()
         node=Node('candidate_support_departure_check');states=[]
-        node.create_subscription(JointState,'/joint_states',states.append,10)
+        receipt_times=[]
+        def receive_state(msg):
+            states.append(msg)
+            receipt_times.append((time.monotonic_ns(),time.time_ns()))
+        node.create_subscription(JointState,'/joint_states',receive_state,10)
         client=node.create_client(GetStateValidity,'/check_state_validity')
         result={'passed':False,'checked':0,'motion_commands':0,'policy':'current_cube_initial_support_departure_only','accepted_support_samples':[]}
         try:
@@ -89,6 +93,20 @@ def install_for_lift(hooks_class):
             while (not states or not set(names).issubset(states[-1].name)) and time.monotonic()<deadline:rclpy.spin_once(node,timeout_sec=.05)
             if not states or not set(names).issubset(states[-1].name):raise RuntimeError('collision_check_complete_right_state_missing')
             complete_state=deepcopy(states[-1]);actual=[complete_state.position[list(complete_state.name).index(name)] for name in names]
+            mono,unix=receipt_times[-1]
+            result['collision_joint_state_timing']={
+                'ros_header_stamp_ns':complete_state.header.stamp.sec*10**9+complete_state.header.stamp.nanosec,
+                'ros_clock_domain':'publisher_clock_unspecified',
+                'received_monotonic_ns':mono,'received_unix_ns':unix,
+                'joint_names':list(complete_state.name),'positions_rad':list(complete_state.position)}
+            anchor=self.out/'anchor_receiver/selected_anchor.json'
+            try:
+                captured=json.loads(anchor.read_text())
+                result['prior_can_anchor']=captured
+                result['ros_receive_minus_can_snapshot_s']=mono/1e9-captured['snapshot_t']
+            except (OSError,ValueError,KeyError):
+                result['prior_can_anchor']=None
+            result['can_at_collision_sample']='not_sampled_by_existing_capture; prior CAN anchor is separately timestamped'
             result.update(physical_reference_policy='measured_actual_and_nominal_physical_reference',seeded_commands_are_physical_configurations=False)
             other={name:float(value) for name,value in zip(complete_state.name,complete_state.position) if name not in names}
             sample_only=(getattr(self,'_current_sample_only',False)
