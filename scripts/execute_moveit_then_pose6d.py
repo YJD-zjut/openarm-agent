@@ -233,34 +233,26 @@ class HardwareHooks:
         holds={'start_hold':0. if adaptive else 2.,'end_hold':6.}
         nominal_path=getattr(self.a,'nominal_reference_path',None)
         reference=None
+        outbound_seed=None
         if nominal_path:
             candidate_reference=np.loadtxt(nominal_path,delimiter=',')
             from scipy.spatial.transform import Rotation
             endpoint=self.model.forward(candidate_reference[-1,1:])
-            matches=(np.array_equal(candidate_reference[0,1:],actual)
-                and np.linalg.norm(endpoint[:3,3]-goal[:3,3])<=.0001
+            endpoint_matches=(np.linalg.norm(endpoint[:3,3]-goal[:3,3])<=.0001
                 and Rotation.from_matrix(endpoint[:3,:3].T@goal[:3,:3]).magnitude()<=np.deg2rad(.1))
-            if matches:
+            if endpoint_matches:
+                outbound_seed=candidate_reference
+            if endpoint_matches and np.array_equal(candidate_reference[0,1:],actual):
                 reference=candidate_reference
                 # Restore the existing finite settling tail; never truncate motion.
                 tail=np.arange(reference[-1,0]+.02,reference[-1,0]+6.01,.02)
                 reference=np.vstack([reference,np.c_[tail,np.tile(reference[-1,1:],(len(tail),1))]])
                 generation.update(nominal_reference_reused=True,ik_iterations=0)
-        if reference is None and getattr(self.a,'verification_lift',False):
-            if not getattr(self.a,'check_live_corridor',False):
-                raise RuntimeError('bounded_reference_requires_live_collision_review')
-            from planning.compensation_aware_reference import bounded_reference
-            reference,evidence=bounded_reference(self.model,actual,wire,goal,
-                motion_seconds=self.a.motion_seconds,endpoint_hint=getattr(self.a,'endpoint_hint',None),**holds)
-            save(self.out/'compensation_aware_reference.json',evidence)
-            generation.update(nominal_reference_reused=False,
-                ik_iterations=sum(x['evaluations'] for x in evidence['solver_attempts']),
-                method='existing_bounded_endpoint_and_reference')
         if reference is None:
             try:
                 reference=plan(self.model,actual,goal[:3,3]-t[:3,3],anchor=t[:3,3],
                                motion_seconds=self.a.motion_seconds,goal_rotation=goal[:3,:3],
-                               outbound_only=True,diagnostics=generation,**holds)
+                               outbound_only=True,diagnostics=generation,outbound_seed=outbound_seed,**holds)
             except RuntimeError as error:
                 if not str(error).startswith('Fixed pose IK failed'):raise
                 fixed_ik_failure=str(error)
@@ -271,6 +263,7 @@ class HardwareHooks:
                 save(self.out/'compensation_aware_reference.json',evidence)
                 if not getattr(self.a,'check_live_corridor',False):
                     raise RuntimeError('bounded_reference_requires_live_collision_review')
+        generation.setdefault('nominal_reference_reused', False)
         # Keep outbound and hold ONLY. The old generator also contains a return.
         reference=reference[reference[:,0] <= 8+self.a.motion_seconds+1e-9]
         save(self.out/'reference_generation.json',generation)

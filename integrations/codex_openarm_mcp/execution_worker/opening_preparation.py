@@ -68,14 +68,15 @@ def opening_stage(spec, *, port, runtime_reader, backend, context):
     if before['driver_pid'] != spec['driver_pid']:
         return {'status': 'failed', 'error': 'current_driver_identity_mismatch'}
     state = {'robot': before, 'observation': {'revision': spec['revision']}}
-    prepared = port.prepare_grasp_candidate(state, spec['candidate'], spec['candidate_index'])
-    if prepared.get('status') != 'succeeded':
-        return {'status': 'failed', 'error': 'original_grasp_preparation_failed',
-                'preparation': prepared}
-    bundle = prepared['bundle']
-    # Validate the actual pregrasp artifact which the outer worker will execute,
-    # rather than replacing it with a newly planned trajectory silently.
-    bundle['pregrasp'] = deepcopy(context['admitted_pregrasp'])
+    sweep = port.check_opening_sweep(state)
+    if sweep.get('status') != 'succeeded':
+        return {'status':'failed','error':'opening_sweep_failed','validation':sweep}
+    settings=spec['planning_settings']
+    bundle={'requires_open':True,'open':{'target_position':settings['opening_target_m'],
+        'duration':settings['opening_duration_s'],'steps':settings['opening_steps']},
+        'pregrasp':deepcopy(context['admitted_pregrasp']),
+        'final_approach':{'goal':spec['candidate']['key_tcp_poses']['grasp']},
+        'source_revision':spec['revision'],'candidate_id':spec['candidate_index']}
     checked = port.validate_grasp(bundle, state)
     if checked.get('status') != 'succeeded':
         return {'status': 'failed', 'error': 'original_prepared_bundle_invalid',
@@ -91,13 +92,17 @@ def opening_stage(spec, *, port, runtime_reader, backend, context):
     if after['driver_pid'] != spec['driver_pid']:
         return {'status': 'unknown', 'error': 'current_driver_identity_mismatch',
                 'opening': opened}
-    validated = port.revalidate_motion(bundle['pregrasp'], {'robot': after})
-    if validated.get('status')=='succeeded':
-        refreshed=port.refresh_motion_start(bundle['pregrasp'],{'robot':after})
+    after_state={'robot':after}
+    validated=(port.revalidate_motion(bundle['pregrasp'],after_state)
+               if port.motion_start_matches(bundle['pregrasp'],after_state)
+               else {'status':'failed','error':'post_opening_start_changed'})
+    if validated.get('status')!='succeeded':
+        refreshed=port.refresh_motion_start(bundle['pregrasp'],after_state)
         if refreshed.get('status')!='succeeded':
             return {'status':'failed','error':'post_opening_motion_preparation_failed',
                     'opening':opened,'preparation':refreshed,'arm_trajectory_sent_by_opening_stage':False}
-        validated={**validated,'post_opening_plan':refreshed['bundle']}
+        validated={'status':'succeeded','post_opening_plan':refreshed['bundle'],
+                   'replaced_path_reason':validated.get('error')}
     return {'status': 'succeeded' if validated.get('status') == 'succeeded' else 'failed',
             'opening': opened, 'robot_before': before, 'robot_after': after,
             'actual_opening_path_validation': validated,

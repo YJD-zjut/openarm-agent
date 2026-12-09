@@ -12,7 +12,7 @@ from local_x5_reference import ROOT, SerialChainKinematics
 
 
 def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotation=None,
-         *, outbound_only=False, start_hold=2., end_hold=6., diagnostics=None):
+         *, outbound_only=False, start_hold=2., end_hold=6., diagnostics=None, outbound_seed=None):
     began=time.perf_counter();iterations=0
     target = model.forward(start)
     if goal_rotation is not None:
@@ -25,6 +25,13 @@ def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotatio
     times = np.linspace(0, duration, round(duration / .02) + 1)
     arm = np.empty((len(times), 7))
     q = start.copy()
+    hints = None
+    if outbound_only and outbound_seed is not None:
+        hints = np.column_stack([
+            np.interp(np.clip(times-start_hold,0,motion_seconds),outbound_seed[:,0],column)
+            for column in outbound_seed[:,1:].T
+        ])
+    reused_seeds = 0
     for i, t in enumerate(times):
         u = np.clip((t - start_hold) / motion_seconds, 0, 1)
         v = 0. if outbound_only else np.clip((t - return_start) / motion_seconds, 0, 1)
@@ -41,6 +48,9 @@ def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotatio
             rotation = Rotation.from_matrix(orientation @ actual[:3, :3].T)
             return np.r_[position - actual[:3, 3], .08 * rotation.as_rotvec()]
 
+        if i and hints is not None and np.linalg.norm(error(hints[i])) < np.linalg.norm(error(q)):
+            q = hints[i].copy()
+            reused_seeds += 1
         for _ in range(12):
             iterations+=1
             residual = error(q)
@@ -64,7 +74,8 @@ def plan(model, start, displacement, anchor=None, motion_seconds=4, goal_rotatio
         float(np.max(abs(velocity))), float(np.max(abs(acceleration))))
     if diagnostics is not None:
         diagnostics.update(samples=len(times),ik_iterations=iterations,
-                           generation_s=time.perf_counter()-began,outbound_only=outbound_only)
+                           generation_s=time.perf_counter()-began,outbound_only=outbound_only,
+                           reused_ik_seeds=reused_seeds)
     return np.c_[times, arm]
 
 

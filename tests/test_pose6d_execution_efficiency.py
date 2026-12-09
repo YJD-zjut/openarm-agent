@@ -139,7 +139,7 @@ def test_collision_context_separates_feedback_but_preserves_real_changes():
 
 
 @pytest.mark.parametrize("nominal_matches",[None,True,False])
-def test_verification_lift_uses_existing_endpoint_solver_without_dense_ik(tmp_path,monkeypatch,nominal_matches):
+def test_verification_lift_prefers_cartesian_when_nominal_cannot_be_reused(tmp_path,monkeypatch,nominal_matches):
     from execute_moveit_then_pose6d import HardwareHooks
     from unittest.mock import Mock
     import sys
@@ -163,11 +163,10 @@ def test_verification_lift_uses_existing_endpoint_solver_without_dense_ik(tmp_pa
     h.planning_scene_signature=lambda:'scene'
     h.check_live_correction_corridor=Mock()
     import prepare_fixed_pose_reference
-    monkeypatch.setattr(prepare_fixed_pose_reference,'plan',Mock(side_effect=AssertionError('dense IK should be skipped')))
+    cartesian=Mock(wraps=prepare_fixed_pose_reference.plan)
+    monkeypatch.setattr(prepare_fixed_pose_reference,'plan',cartesian)
     h.prepare(goal)
     data=json.loads((h.out/'reference_generation.json').read_text())
-    assert data['ik_iterations']==0
     assert data['nominal_reference_reused'] is (nominal_matches is True)
-    if nominal_matches is not True:
-        assert data['method']=='existing_bounded_endpoint_and_reference'
+    assert cartesian.call_count==(0 if nominal_matches is True else 1)
     h.check_live_correction_corridor.assert_called_once()

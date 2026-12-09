@@ -141,6 +141,19 @@ class MoveItPlanningPort:
                     return {'status':'failed','error':label+'_collision','evidence':valid,'planning_attempts':attempts}
         return {**check,'planning_attempts':attempts}
 
+    def check_opening_sweep(self,state):
+        msg,actual,_=self._q(state)
+        s=self.settings
+        fingers=[n for n in msg.name if n.startswith('openarm_right_finger_joint')]
+        if not fingers:return {'status':'failed','error':'measured_finger_state_missing'}
+        for u in np.linspace(0,1,s['opening_samples']):
+            test=deepcopy(msg);p=list(msg.position)
+            for name in fingers:
+                j=list(msg.name).index(name);p[j]=(1-u)*msg.position[j]+u*s['opening_target_m']
+            test.position=p;r=self._valid(actual,test)
+            if not r['valid']:return {'status':'failed','error':'opening_sweep_collision','evidence':r}
+        return {'status':'succeeded'}
+
     def prepare_grasp_candidate(self,state,candidate,index):
         try:
             msg,actual,wire=self._q(state);opened=deepcopy(msg);positions=list(msg.position);s=self.settings
@@ -149,12 +162,8 @@ class MoveItPlanningPort:
             # Existing pure endpoint solves first: reject unreachable geometry
             # before repeating opening-sweep validity services. No motion.
             goals=candidate['key_tcp_poses'];pre=self._solve(actual,wire,goals['pregrasp']);end=self._solve(np.array(pre),np.array(pre),goals['grasp'])
-            for u in np.linspace(0,1,s['opening_samples']):
-                test=deepcopy(msg);p=list(msg.position)
-                for name in fingers:
-                    j=list(msg.name).index(name);p[j]=(1-u)*msg.position[j]+u*s['opening_target_m']
-                test.position=p;r=self._valid(actual,test)
-                if not r['valid']:return {'status':'failed','error':'opening_sweep_collision','evidence':r}
+            sweep=self.check_opening_sweep(state)
+            if sweep['status']!='succeeded':return sweep
             for name in fingers:positions[list(msg.name).index(name)]=s['opening_target_m']
             opened.position=positions
             plan=self._plan(opened,wire,pre)
@@ -195,6 +204,16 @@ class MoveItPlanningPort:
     def revalidate_motion(self,bundle,state):
         msg,_,_=self._q(state);plan=json.loads(Path(bundle['plan']).read_text())
         return self._check_path([p['positions'] for p in plan['points']],msg)
+
+    def motion_start_matches(self,bundle,state):
+        from execute_moveit_then_pose6d import TRAJECTORY_START_TOLERANCE_RAD
+        _,actual,wire=self._q(state)
+        plan=json.loads(Path(bundle['plan']).read_text())
+        first=np.asarray(plan['points'][0]['positions'])
+        start=np.asarray(plan.get('command_continuity',{}).get('actual_start',first))
+        from j4_terminal_test import position_codes
+        return (np.max(abs(actual-start))<TRAJECTORY_START_TOLERANCE_RAD
+                and np.array_equal(position_codes(wire),position_codes(first)))
 
     def refresh_motion_start(self,bundle,state):
         """Replan the same goal from measured post-opening actual/held state."""

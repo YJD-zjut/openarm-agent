@@ -20,13 +20,14 @@ def fixtures():
     after={'driver_pid':12,'full_joint_state':{'position':[.0438]}}
     bundle={'pregrasp':{},'requires_open':True,'open':{'target_position':.044,'duration':3.,'steps':20}}
     port=Mock()
-    port.prepare_grasp_candidate.return_value={'status':'succeeded','bundle':bundle}
+    port.check_opening_sweep.return_value={'status':'succeeded'}
+    port.motion_start_matches.return_value=True
     port.validate_grasp.return_value={'status':'succeeded'}
     port.revalidate_motion.return_value={'status':'succeeded'}
     port.refresh_motion_start.return_value={'status':'succeeded','bundle':{'plan':'fresh'}}
     backend=Mock();backend.open_prepared.return_value={'status':'succeeded'}
     reader=Mock(side_effect=[before,after])
-    spec={'driver_pid':12,'revision':'r','candidate':{'key_tcp_poses':{}},'candidate_index':0}
+    spec={'driver_pid':12,'revision':'r','candidate':{'key_tcp_poses':{'grasp':[]}},'candidate_index':0,'planning_settings':{'opening_target_m':.044,'opening_duration_s':3.,'opening_steps':20}}
     ctx={'admitted_pregrasp':{'plan':'admitted'},'results':[]}
     return spec,port,reader,backend,ctx
 
@@ -41,7 +42,8 @@ def test_actual_post_open_feedback_revalidates_the_admitted_path():
     assert result['status']=='succeeded'
     assert not result['arm_trajectory_sent_by_opening_stage']
     assert port.revalidate_motion.call_args.args==({'plan':'admitted'},{'robot':result['robot_after']})
-    port.refresh_motion_start.assert_called_once_with({'plan':'admitted'},{'robot':result['robot_after']})
+    port.refresh_motion_start.assert_not_called()
+    port.prepare_grasp_candidate.assert_not_called()
     assert result['robot_after']['full_joint_state']['position']==[.0438]
     assert ctx['state']['artifacts']['grasp_bundle']['pregrasp']=={'plan':'admitted'}
     backend.open_prepared.assert_called_once_with(ctx)
@@ -51,10 +53,12 @@ def test_actual_post_open_feedback_revalidates_the_admitted_path():
 def test_failure_never_advances_to_the_next_operation(stage):
     spec,port,reader,backend,ctx=fixtures()
     if stage=='driver':spec['driver_pid']=99
-    if stage=='prepare':port.prepare_grasp_candidate.return_value={'status':'failed','error':'opening_sweep_collision'}
+    if stage=='prepare':port.check_opening_sweep.return_value={'status':'failed','error':'opening_sweep_collision'}
     if stage=='validate':port.validate_grasp.return_value={'status':'failed'}
     if stage=='open':backend.open_prepared.return_value={'status':'unknown'}
-    if stage=='revalidate':port.revalidate_motion.return_value={'status':'failed','error':'path_collision'}
+    if stage=='revalidate':
+        port.revalidate_motion.return_value={'status':'failed','error':'path_collision'}
+        port.refresh_motion_start.return_value={'status':'failed'}
     result=invoke(spec,port,reader,backend,ctx)
     assert result['status']!='succeeded'
     if stage in ('driver','prepare','validate'):backend.open_prepared.assert_not_called()
@@ -158,3 +162,13 @@ def test_new_plan_reuses_original_active_controller_semantics(jtc,forward,expect
 def test_unsupported_controller_pair_is_not_silently_admitted(controllers):
     with pytest.raises(ValueError,match='existing_retained_handoff_startup_not_ready'):
         module('opening_preparation').retained_handoff_required({'controllers':controllers})
+
+
+def test_changed_start_skips_old_path_scan_and_plans_once():
+    spec,port,reader,backend,ctx=fixtures()
+    port.motion_start_matches.return_value=False
+    result=invoke(spec,port,reader,backend,ctx)
+    assert result['status']=='succeeded'
+    port.revalidate_motion.assert_not_called()
+    port.prepare_grasp_candidate.assert_not_called()
+    port.refresh_motion_start.assert_called_once_with({'plan':'admitted'},{'robot':result['robot_after']})
