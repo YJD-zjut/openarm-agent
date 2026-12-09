@@ -55,7 +55,18 @@ def validate_reference(manifest,paths):
         raise ValueError('observation_motion_must_not_open_gripper')
 
 
-def prepare_bundle(directory,*,catalog,state,port,initialization=False):
+def require_operator_return_stage(stage, expected_token=None):
+    # This explicit operator route is for empty/preclosure return only.
+    # Carrying needs its own attached-object task planning; never auto-release.
+    if (stage.get('phase') not in ('global','local','approached','aligned')
+        or stage.get('snapshot_incompatible')):
+        raise ValueError('observation_return_requires_known_preclosure_state')
+    if expected_token is not None and stage.get('stage_token')!=expected_token:
+        raise ValueError('observation_return_stage_changed')
+    return stage
+
+
+def prepare_bundle(directory,*,catalog,state,port,initialization=False,operator_return=False):
     """Program planning entry; caller supplies actual current reader and catalog.
 
     Uses the historical observation only as the GOAL. Original port recomputes
@@ -71,9 +82,15 @@ def prepare_bundle(directory,*,catalog,state,port,initialization=False):
         raise ValueError('new_program_bundle_directory_required')
     from opening_preparation import retained_handoff_required
     facts=(catalog.get('task_context') or {}).get('evidence',{})
-    if StageEvidence().current()['phase']!='global':
+    stage=StageEvidence().current()
+    if operator_return:
+        require_operator_return_stage(stage)
+        facts={'operator_requested_observation_return':True}
+    elif stage['phase']!='global':
         raise ValueError('current_stage_no_longer_global')
-    if initialization:
+    if operator_return:
+        pass
+    elif initialization:
         if catalog.get('source')!='robot_bridge' or catalog.get('phase')!='global':
             raise ValueError('fresh_global_initialization_required')
         facts={'operator_requested_observation_initialization':True}
@@ -97,7 +114,8 @@ def prepare_bundle(directory,*,catalog,state,port,initialization=False):
              'ROS_LOCALHOST_ONLY','RMW_IMPLEMENTATION'}
     (directory/'ros_environment.json').write_text(json.dumps({k:v for k,v in os.environ.items() if k in allowed},indent=2))
     manifest={'skill':'move_to_observation_pose','pose_id':POSE_ID,'pose_reference':reference,
-              'source':'current_robot_planning','replay':False,'phase':'global','evidence':facts,
+              'source':'current_robot_planning','replay':False,'phase':stage['phase'] if operator_return else 'global','evidence':facts,
+              'return_stage_token':stage.get('stage_token') if operator_return else None,
               'driver_pid':state['robot']['driver_pid'],'revision':revision,'goal_key':'target',
               'requires_retained_jtc_handoff':retained_handoff_required(state['robot']),
               'task':'move to observation pose; no gripper motion, closure, grasp or lift',

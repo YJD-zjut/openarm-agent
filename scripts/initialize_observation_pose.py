@@ -14,6 +14,8 @@ sys.path[:0]=[str(ROOT/'src'),str(ADAPTER/'src'),str(ADAPTER/'execution_worker')
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--return-to-observation',action='store_true',
+        help='Explicit operator-requested return from known preclosure stage; fresh planning, no gripper commands')
     args=parser.parse_args()
     import rclpy
     from controllers.serial_chain_kinematics import SerialChainKinematics
@@ -39,7 +41,7 @@ def main():
         port=MoveItPlanningPort(node,model,out/'plans',settings)
         revision='observation_initialization:'+str(time.time_ns())
         bundle=ADAPTER/'runtime/skills'/('observation_init_'+str(time.time_ns()))
-        result=prepare_bundle(bundle,catalog={'source':'robot_bridge','phase':'global','revisions':{'d415':revision}},state={'robot':actual},port=port,initialization=True)
+        result=prepare_bundle(bundle,catalog={'source':'robot_bridge','phase':'global','revisions':{'d415':revision}},state={'robot':actual},port=port,initialization=not args.return_to_observation,operator_return=args.return_to_observation)
         (out/'preparation.json').write_text(json.dumps(result,indent=2))
         if result.get('status')=='succeeded' and args.execute:
             result=run(bundle.name,'move_to_observation_pose',execute=True)

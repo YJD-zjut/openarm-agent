@@ -26,7 +26,15 @@ def load_bundle(bundle_id,skill):
         raise ValueError('live_execution_bundle_required')
     initialization = (skill == 'move_to_observation_pose' and manifest.get('phase') == 'global'
         and manifest.get('evidence') == {'operator_requested_observation_initialization': True})
-    if not initialization and skill not in [s.value for s in grasp_cycle_choices(manifest['phase'],manifest['evidence'])]:
+    operator_return=(skill=='move_to_observation_pose'
+        and manifest.get('evidence')=={'operator_requested_observation_return':True})
+    if operator_return:
+        from observation_pose import require_operator_return_stage
+        from openarm_mcp.stage_evidence import StageEvidence
+        stage=StageEvidence().current()
+        require_operator_return_stage(stage,manifest.get('return_stage_token'))
+        if stage['phase']!=manifest['phase']:raise ValueError('observation_return_stage_changed')
+    if not initialization and not operator_return and skill not in [s.value for s in grasp_cycle_choices(manifest['phase'],manifest['evidence'])]:
         raise ValueError('original_skill_graph_rejected')
     paths={}
     for field in ('plan','goal','review'):
