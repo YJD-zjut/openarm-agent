@@ -276,7 +276,7 @@ def prepare_live(payload):
                     ensure_finger_touch_links(scene_backend,attached,diagnostic)
                 except ValueError:
                     if payload.get('allow_scene_update') is not True:raise ValueError('attachment_update_requires_armed_session')
-                    confirm_attachment(scene_backend,actual,assessment,diagnostic)
+                    confirm_attachment(scene_backend,actual,assessment,diagnostic,candidate=candidate)
                 require_carried_scene(scene_backend.read())
             timings['scene_checks_and_update_s']=time.monotonic()-timing_start-sum(timings.values())
             goal=np.array(candidate['key_tcp_poses']['grasp' if skill=='visual_align' else 'lift'])
@@ -325,7 +325,7 @@ def require_carried_scene(scene):
     return attached[0]
 
 
-def confirm_attachment(backend,actual,assessment,out):
+def confirm_attachment(backend,actual,assessment,out,*,candidate=None):
     """Reuse the existing SceneManager lifecycle, never contact=>confirmed.
 
     Invoked only by the explicitly armed preparation session. No new touch-link
@@ -354,6 +354,19 @@ def confirm_attachment(backend,actual,assessment,out):
     if len(objects)!=1:raise ValueError('current_world_target_geometry_missing_or_duplicate')
     obj=objects[0];p=obj['pose'];t=np.eye(4)
     t[:3,3]=[p['position'][a] for a in 'xyz'];t[:3,:3]=Rotation.from_quat([p['orientation'][a] for a in 'xyzw']).as_matrix()
+    support=(candidate or {}).get('carry_support_geometry')
+    if support:
+        # Collision geometry only. Existing grasp and alignment goals stay bound
+        # to the original selected candidate, never to the planning table.
+        from copy import deepcopy
+        from scene.manager import pose
+        surface=support['surface']
+        normal=np.asarray(surface['normal_base'],float)
+        major=np.asarray(surface['major_axis_base'],float)
+        t[:3,:3]=np.c_[major,np.cross(normal,major),normal]
+        t[:3,3]=np.asarray(surface['top_center_base_m'])-.025*normal
+        obj=deepcopy(obj);obj['pose']=pose(t)
+        (out/'carry_support_geometry.json').write_text(json.dumps(support,indent=2))
     revision=assessment['revisions']['d435']
     manager.update_world(obj,revision=revision)
     manager.grasp_candidate(obj['id'],actual['T_base_tcp'],t,evidence_revision=revision)

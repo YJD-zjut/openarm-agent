@@ -196,6 +196,13 @@ class MoveItPlanningPort:
         msg,_,_=self._q(state);plan=json.loads(Path(bundle['plan']).read_text())
         return self._check_path([p['positions'] for p in plan['points']],msg)
 
+    def refresh_motion_start(self,bundle,state):
+        """Replan the same goal from measured post-opening actual/held state."""
+        from scene.manager import transform
+        goal=json.loads(Path(bundle['goal']).read_text())['key_tcp_poses'][bundle.get('goal_key','target')]
+        revision=json.loads(Path(bundle['plan']).read_text())['target_revision']
+        return self._prepare_pose(state,transform(goal),revision)
+
     def prepare_transport(self,state,preview):
         return self._prepare_pose(state,preview['preplace_base_tcp'],preview['revision'])
 

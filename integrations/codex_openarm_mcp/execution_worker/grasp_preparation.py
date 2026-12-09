@@ -37,7 +37,13 @@ def selected_candidates(geometry, preview, config, tcp, selection):
   candidates=generated[key]
   matches=[c for c in candidates if all(c.get(k)==requested.get(k) for k in keys)]
   if len(matches)!=1:raise ValueError('model_selected_direction_not_uniquely_recovered')
-  rows.append((role,kind,surface,matches[0]))
+  candidate=dict(matches[0])
+  support=preview.get('support_comparison',{})
+  if support.get('accepted') is True and support.get('support_surface'):
+   candidate['carry_support_geometry']={'surface':support['support_surface'],
+       'revision':preview['revision'],'source':'same_frame_observed_support',
+       'metrics':support.get('metrics',{}),'original_surface':surface}
+  rows.append((role,kind,surface,candidate))
  return rows
 
 

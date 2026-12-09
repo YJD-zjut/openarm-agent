@@ -23,6 +23,7 @@ def fixtures():
     port.prepare_grasp_candidate.return_value={'status':'succeeded','bundle':bundle}
     port.validate_grasp.return_value={'status':'succeeded'}
     port.revalidate_motion.return_value={'status':'succeeded'}
+    port.refresh_motion_start.return_value={'status':'succeeded','bundle':{'plan':'fresh'}}
     backend=Mock();backend.open_prepared.return_value={'status':'succeeded'}
     reader=Mock(side_effect=[before,after])
     spec={'driver_pid':12,'revision':'r','candidate':{'key_tcp_poses':{}},'candidate_index':0}
@@ -40,6 +41,7 @@ def test_actual_post_open_feedback_revalidates_the_admitted_path():
     assert result['status']=='succeeded'
     assert not result['arm_trajectory_sent_by_opening_stage']
     assert port.revalidate_motion.call_args.args==({'plan':'admitted'},{'robot':result['robot_after']})
+    port.refresh_motion_start.assert_called_once_with({'plan':'admitted'},{'robot':result['robot_after']})
     assert result['robot_after']['full_joint_state']['position']==[.0438]
     assert ctx['state']['artifacts']['grasp_bundle']['pregrasp']=={'plan':'admitted'}
     backend.open_prepared.assert_called_once_with(ctx)

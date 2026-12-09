@@ -92,6 +92,12 @@ def opening_stage(spec, *, port, runtime_reader, backend, context):
         return {'status': 'unknown', 'error': 'current_driver_identity_mismatch',
                 'opening': opened}
     validated = port.revalidate_motion(bundle['pregrasp'], {'robot': after})
+    if validated.get('status')=='succeeded':
+        refreshed=port.refresh_motion_start(bundle['pregrasp'],{'robot':after})
+        if refreshed.get('status')!='succeeded':
+            return {'status':'failed','error':'post_opening_motion_preparation_failed',
+                    'opening':opened,'preparation':refreshed,'arm_trajectory_sent_by_opening_stage':False}
+        validated={**validated,'post_opening_plan':refreshed['bundle']}
     return {'status': 'succeeded' if validated.get('status') == 'succeeded' else 'failed',
             'opening': opened, 'robot_before': before, 'robot_after': after,
             'actual_opening_path_validation': validated,
@@ -124,6 +130,23 @@ def run(spec, directory, paths, manifest):
                    'admitted_pregrasp': {**{k: str(v) for k, v in paths.items()},
                        'goal_key': manifest.get('goal_key', 'pregrasp')}}
         result = opening_stage(spec, port=port, runtime_reader=reader, backend=backend, context=context)
+        refreshed=result.get('actual_opening_path_validation',{}).get('post_opening_plan')
+        if result.get('status')=='succeeded' and refreshed:
+            import shutil
+            # Keep the original bundle and review as evidence, replace only the
+            # unexecuted arm plan with a fully checked same-goal post-open plan.
+            archive=directory/'pre_opening_plan';archive.mkdir()
+            updated=json.loads(paths['review'].read_text())
+            for key in ('plan','review'):
+                shutil.copy2(paths[key],archive/(key+'.json'))
+            shutil.copy2(refreshed['plan'],paths['plan'])
+            updated['plan_sha256']=hashlib.sha256(paths['plan'].read_bytes()).hexdigest()
+            paths['review'].write_text(json.dumps(updated,indent=2))
+            bundle_path=paths['plan'].parent/'bundle.json'
+            current_manifest=json.loads(bundle_path.read_text())
+            for key in ('plan','review'):
+                current_manifest['sha256'][key]=hashlib.sha256(paths[key].read_bytes()).hexdigest()
+            bundle_path.write_text(json.dumps(current_manifest,indent=2))
         (directory/'opening_result.json').write_text(json.dumps(result, indent=2))
         return result
     finally:
