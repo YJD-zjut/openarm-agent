@@ -172,10 +172,18 @@ def prepare(directory):
    began=time.monotonic()
    try:
     anchor=np.array(prepared['nominal_grasp_endpoint_rad'])
-    nominal_lift,hint=bounded_reference(model,anchor,anchor,np.array(candidate['key_tcp_poses']['lift']),motion_seconds=24.,start_hold=0.,end_hold=0.)
+    support=candidate.get('carry_support_geometry')
+    if support:
+     normal=np.asarray(support['surface']['normal_base'],float)
+     goal=np.array(candidate['key_tcp_poses']['grasp'])
+     distance=np.linalg.norm(np.array(candidate['key_tcp_poses']['lift'])[:3,3]-goal[:3,3])
+     goal[:3,3]+=distance*normal
+     candidate={**candidate,'verification_lift_goal':goal.tolist()}
+    lift_goal=candidate.get('verification_lift_goal',candidate['key_tcp_poses']['lift'])
+    nominal_lift,hint=bounded_reference(model,anchor,anchor,np.array(lift_goal),motion_seconds=24.,start_hold=0.,end_hold=0.)
     path=directory/'nominal_lift_reference.csv';np.savetxt(path,nominal_lift,delimiter=',')
     candidate={**candidate,'nominal_lift_hint':{'status':'endpoint_reachable','endpoint_rad':nominal_lift[-1,1:].tolist(),
-       'goal':candidate['key_tcp_poses']['lift'],'reference_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+       'goal':lift_goal,'reference_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'reference_path':str(path),
        'carried_collision_validated':False,'execution_authorized':False,'elapsed_s':time.monotonic()-began}}
    except (ValueError,KeyError) as error:
     candidate={**candidate,'nominal_lift_hint':{'status':'not_validated','reason':str(error),'execution_authorized':False,'elapsed_s':time.monotonic()-began}}

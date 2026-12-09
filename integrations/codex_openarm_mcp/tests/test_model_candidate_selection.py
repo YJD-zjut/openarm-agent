@@ -41,3 +41,20 @@ def test_ordered_model_alternatives_keep_exact_direction_and_order():
  rows=m.selected_candidates(geometry,{'geometry_evidence':{'surface':{}}},{},None,selection)
  assert [r[3]['yaw_variant_deg'] for r in rows]==[90,0]
  assert [r[0] for r in rows]==['requested_0','requested_1']
+
+
+@pytest.mark.parametrize('accepted',[True,False])
+def test_support_is_separate_carry_geometry_and_does_not_retarget_grasp(accepted):
+ m=planner();surface={'source':'free'};support={'source':'observed_support'}
+ wanted={'strategy':'top_down','yaw_variant_deg':90,'approach_tilt_deg':0.,
+         'key_tcp_poses':{'grasp':'original_grasp','pregrasp':'original_pregrasp'}}
+ geometry=SimpleNamespace(make_candidates=lambda *args:([wanted],{}))
+ preview={'revision':'current-camera-frame','geometry_evidence':{'surface':surface},
+          'support_comparison':{'accepted':accepted,'support_surface':support}}
+ result=m.selected_candidates(geometry,preview,{},None,{'preferred':{**wanted,'pose_estimate_kind':'raw'}})[0][3]
+ assert result['key_tcp_poses']==wanted['key_tcp_poses']
+ assert 'carry_support_geometry' not in wanted
+ if accepted:
+  assert result['carry_support_geometry']['surface']==support
+  assert result['carry_support_geometry']['revision']==preview['revision']
+ else:assert 'carry_support_geometry' not in result

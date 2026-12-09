@@ -143,8 +143,8 @@ def dispatch(skill,spec,manifest,*,reader,actuators,context,carried_scene_check)
     # not authorize lying to SceneManager.attach(grasp_confirmed=True). If the
     # existing scene cannot represent the carried object, return the reason.
     carried_scene_check(actual,spec)
-    return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['lift'],'motion_seconds':spec.get('reference_motion_seconds_seed',spec.get('motion_seconds',24)),
-        'adaptive_timing':True,'endpoint_hint':spec['candidate'].get('nominal_lift_hint',{}).get('endpoint_rad')}},context)
+    return actuators.final_approach({'final_approach':{'goal':spec['candidate'].get('verification_lift_goal',spec['candidate']['key_tcp_poses']['lift']),'motion_seconds':spec.get('reference_motion_seconds_seed',spec.get('motion_seconds',24)),
+        'adaptive_timing':True,'verification_lift':True,'endpoint_hint':spec['candidate'].get('nominal_lift_hint',{}).get('endpoint_rad')}},context)
 
 
 def hardware(skill,spec,manifest,out):
@@ -270,21 +270,25 @@ def prepare_live(payload):
         if skill in ('visual_align','lift'):
             if skill=='lift':
                 scene_backend=MoveItSceneBackend(node,timeout_sec=4.)
-                try:
-                    attached=require_carried_scene(scene_backend.read())
-                    if payload.get('allow_scene_update') is not True:raise ValueError('attachment_update_requires_armed_session')
-                    ensure_finger_touch_links(scene_backend,attached,diagnostic)
-                except ValueError:
-                    if payload.get('allow_scene_update') is not True:raise ValueError('attachment_update_requires_armed_session')
-                    confirm_attachment(scene_backend,actual,assessment,diagnostic,candidate=candidate)
+                if payload.get('allow_scene_update') is not True:
+                    raise ValueError('attachment_update_requires_armed_session')
+                confirm_attachment(scene_backend,actual,assessment,diagnostic,candidate=candidate)
+                attached=require_carried_scene(scene_backend.read())
+                ensure_finger_touch_links(scene_backend,attached,diagnostic)
                 require_carried_scene(scene_backend.read())
             timings['scene_checks_and_update_s']=time.monotonic()-timing_start-sum(timings.values())
-            goal=np.array(candidate['key_tcp_poses']['grasp' if skill=='visual_align' else 'lift'])
+            goal=np.array(candidate['key_tcp_poses']['grasp'] if skill=='visual_align' else candidate.get('verification_lift_goal',candidate['key_tcp_poses']['lift']))
             args=SimpleNamespace(output=diagnostic,bridge='http://127.0.0.1:18765',motion_seconds=(alignment_motion_seconds(stage) if skill=='visual_align' else 24),
                 position_tolerance_mm=arrival_position_tolerance_mm(),orientation_tolerance_deg=1.,config=ROOT/'config/moveit_pose6d_frozen.yaml',
                 binary=ROOT/'generated/pose6d_runtime/build/cartesian_outer_loop',check_live_corridor=True,driver_pid=actual['driver_pid'])
             args.adaptive_timing=True
-            if skill=='lift':args.endpoint_hint=candidate.get('nominal_lift_hint',{}).get('endpoint_rad')
+            if skill=='lift':
+                hint=candidate.get('nominal_lift_hint',{})
+                args.endpoint_hint=hint.get('endpoint_rad')
+                args.verification_lift=True
+                path=hint.get('reference_path')
+                if path and digest(path)==hint.get('reference_sha256'):
+                    args.nominal_reference_path=path
             if skill=='lift':
                 from support_departure import install_for_lift
                 install_for_lift(HardwareHooks)
@@ -332,8 +336,12 @@ def confirm_attachment(backend,actual,assessment,out,*,candidate=None):
     allowance is supplied. Current world geometry and actual TCP are retained.
     """
     scene=backend.read()
-    try:return require_carried_scene(scene)
-    except ValueError:pass
+    try:
+        existing=require_carried_scene(scene)
+    except ValueError:
+        existing=None
+    if existing and not (candidate or {}).get('carry_support_geometry'):
+        return existing
     confirmed=assessment.get('grasp_confirmed') is True
     candidate_supported=assessment.get('candidate_carry_supported') is True
     if not confirmed:
@@ -351,14 +359,24 @@ def confirm_attachment(backend,actual,assessment,out,*,candidate=None):
     protected=read(ROOT/'config/scene/measured_20261130.json')['protected']
     manager=SceneManager(backend,out/'scene_state.json',protected)
     objects=[o for o in scene['world']['collision_objects'] if o['id']=='current_target_red_cube']
-    if len(objects)!=1:raise ValueError('current_world_target_geometry_missing_or_duplicate')
-    obj=objects[0];p=obj['pose'];t=np.eye(4)
+    if existing:
+        from scene.manager import pose
+        obj=deepcopy(existing['object'])
+        local=np.eye(4);p=obj['pose']
+        local[:3,3]=[p['position'][a] for a in 'xyz']
+        local[:3,:3]=Rotation.from_quat([p['orientation'][a] for a in 'xyzw']).as_matrix()
+        world_pose=np.asarray(actual['T_base_tcp'])@local
+        obj['header']={'frame_id':'world'};obj['pose']=pose(world_pose)
+    elif len(objects)==1:
+        obj=objects[0]
+    else:
+        raise ValueError('current_world_target_geometry_missing_or_duplicate')
+    p=obj['pose'];t=np.eye(4)
     t[:3,3]=[p['position'][a] for a in 'xyz'];t[:3,:3]=Rotation.from_quat([p['orientation'][a] for a in 'xyzw']).as_matrix()
     support=(candidate or {}).get('carry_support_geometry')
     if support:
         # Collision geometry only. Existing grasp and alignment goals stay bound
         # to the original selected candidate, never to the planning table.
-        from copy import deepcopy
         from scene.manager import pose
         surface=support['surface']
         normal=np.asarray(surface['normal_base'],float)
@@ -368,6 +386,23 @@ def confirm_attachment(backend,actual,assessment,out,*,candidate=None):
         obj=deepcopy(obj);obj['pose']=pose(t)
         (out/'carry_support_geometry.json').write_text(json.dumps(support,indent=2))
     revision=assessment['revisions']['d435']
+    if existing:
+        from scene.manager import pose
+        updated=deepcopy(existing)
+        updated['object']['pose']=pose(np.linalg.inv(np.asarray(actual['T_base_tcp']))@t)
+        updated['object']['operation']=0
+        record={'state':'ATTACHED','object':obj,'attachment':updated,
+                'revision':revision,'grasp_evidence_revision':revision,'grasp_confirmed':confirmed,
+                'attachment_evidence_status':'candidate_planning_hypothesis',
+                'tcp_object':(np.linalg.inv(np.asarray(actual['T_base_tcp']))@t).tolist()}
+        result=manager._commit(obj['id'],{'is_diff':True,
+            'robot_state':{'is_diff':True,'attached_collision_objects':[updated]}},
+            'attached',updated,record)
+        (out/'attachment_assumption.json').write_text(json.dumps({
+            'source':'same_frame_observed_support_candidate_rebind','assessment':assessment,
+            'actual_tcp':actual['T_base_tcp'],'world_object':obj,'transaction':result,
+            'previous_attachment':existing,'attachment_is_planning_hypothesis':True},indent=2))
+        return result
     manager.update_world(obj,revision=revision)
     manager.grasp_candidate(obj['id'],actual['T_base_tcp'],t,evidence_revision=revision)
     if confirmed:

@@ -173,6 +173,7 @@ class ExistingFrozenCorrection:
             config=self.config,binary=self.binary,check_live_corridor=True,driver_pid=current['driver_pid'])
         args.adaptive_timing=prepared.get('adaptive_timing',False)
         args.endpoint_hint=prepared.get('endpoint_hint')
+        args.verification_lift=prepared.get('verification_lift',False)
         args.prior_stage_completed_unix_ns=ctx['request'].get('prior_stage_completed_unix_ns')
         h=HardwareHooks(args,np.array(prepared['goal']));h.model=self.model;h.retained=current['wire_q']
         try:

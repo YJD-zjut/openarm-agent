@@ -77,7 +77,8 @@ def test_contact_candidate_cannot_be_promoted_to_scene_attachment(tmp_path):
     b.apply.assert_not_called()
 
 
-def test_visual_confirmation_uses_original_scene_transaction_and_same_identity(tmp_path):
+@pytest.mark.parametrize("use_support",[False,True])
+def test_visual_confirmation_uses_original_scene_transaction_and_same_identity(tmp_path,use_support):
     from copy import deepcopy
     import numpy as np
     protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected']
@@ -100,9 +101,15 @@ def test_visual_confirmation_uses_original_scene_transaction_and_same_identity(t
                     operation=value.get('operation',0) if section=='world' else value['object'].get('operation',0)
                     if operation!=1:items.append(deepcopy(value))
             return True
-    b=Backend();r=worker().confirm_attachment(b,{'T_base_tcp':np.eye(4).tolist()},
-        {'grasp_confirmed':True,'revisions':{'d435':'new-wrist'},'reason':'Mock visual evidence'},tmp_path)
-    assert r['state']=='ATTACHED' and not r['attachment']['touch_links']
+    b=Backend()
+    candidate=({'carry_support_geometry':{'surface':{'normal_base':[0.,0.,1.],
+        'major_axis_base':[1.,0.,0.],'top_center_base_m':[.2,0.,.375]},
+        'revision':'support-frame','source':'same_frame_observed_support'}} if use_support else {})
+    for iteration in range(2):
+        r=worker().confirm_attachment(b,{'T_base_tcp':np.eye(4).tolist()},
+            {'grasp_confirmed':True,'revisions':{'d435':'new-wrist'},'reason':'Mock visual evidence'},tmp_path,candidate=candidate)
+        if iteration==0:
+            assert r['state']=='ATTACHED' and not r['attachment']['touch_links']
     assert not any(x['id']=='current_target_red_cube' for x in b.read()['world']['collision_objects'])
     assert len([x for x in b.read()['robot_state']['attached_collision_objects'] if x['object']['id']=='current_target_red_cube'])==1
     assert all('allowed_collision_matrix' not in d for d in b.diffs)

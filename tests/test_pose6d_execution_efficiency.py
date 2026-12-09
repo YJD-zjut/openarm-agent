@@ -136,3 +136,38 @@ def test_collision_context_separates_feedback_but_preserves_real_changes():
         assert collision_scene_context(scene)!=collision_scene_context(changed)
     changed=deepcopy(scene);changed['robot_state']['attached_collision_objects']=[{'id':'cube'}]
     assert collision_scene_context(scene)!=collision_scene_context(changed)
+
+
+@pytest.mark.parametrize("nominal_matches",[None,True,False])
+def test_verification_lift_uses_existing_endpoint_solver_without_dense_ik(tmp_path,monkeypatch,nominal_matches):
+    from execute_moveit_then_pose6d import HardwareHooks
+    from unittest.mock import Mock
+    import sys
+    monkeypatch.setitem(sys.modules,"run_right_pose6d_steps",SimpleNamespace(capture=lambda *a:(np.zeros(7),np.zeros(7))))
+    model=LinearModel()
+    model.within_limits=lambda q:bool(np.all(abs(q)<=3))
+    goal=np.eye(4);goal[2,3]=.01
+    config=tmp_path/'config.yaml'
+    config.write_text((ROOT/'config/moveit_pose6d_frozen.yaml').read_text())
+    args=SimpleNamespace(output=tmp_path/'output',driver_pid=7,motion_seconds=8,
+        adaptive_timing=True,verification_lift=True,endpoint_hint=[0,0,.01,0,0,0,0],
+        config=config,check_live_corridor=True,position_tolerance_mm=3,orientation_tolerance_deg=1)
+    if nominal_matches is not None:
+        from planning.compensation_aware_reference import bounded_reference
+        start=np.zeros(7)
+        if not nominal_matches:start[0]=.001
+        reference,_=bounded_reference(model,start,start,goal,motion_seconds=8,start_hold=0,end_hold=0)
+        args.nominal_reference_path=tmp_path/'nominal.csv'
+        np.savetxt(args.nominal_reference_path,reference,delimiter=',')
+    h=HardwareHooks(args,goal);h.model=model;h.retained=np.zeros(7)
+    h.planning_scene_signature=lambda:'scene'
+    h.check_live_correction_corridor=Mock()
+    import prepare_fixed_pose_reference
+    monkeypatch.setattr(prepare_fixed_pose_reference,'plan',Mock(side_effect=AssertionError('dense IK should be skipped')))
+    h.prepare(goal)
+    data=json.loads((h.out/'reference_generation.json').read_text())
+    assert data['ik_iterations']==0
+    assert data['nominal_reference_reused'] is (nominal_matches is True)
+    if nominal_matches is not True:
+        assert data['method']=='existing_bounded_endpoint_and_reference'
+    h.check_live_correction_corridor.assert_called_once()
