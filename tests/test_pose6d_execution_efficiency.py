@@ -66,3 +66,49 @@ def test_preparation_reuse_invalidates_affected_inputs(tmp_path,change):
     if change=='driver':current['driver_pid']=8
     assert not e.reuse_prepared(path,current)
     assert checks==[]
+
+
+def test_adaptive_timing_preserves_endpoints_and_reference_limits():
+    from planning.compensation_aware_reference import retime_outbound,reference_peaks
+    model=LinearModel();r=plan(model,np.zeros(7),np.array([.001,0,0]),motion_seconds=8,
+                             outbound_only=True,start_hold=0.)
+    envelope=json.loads((ROOT/'config/pose6d_timing_envelope.json').read_text())
+    new,e=retime_outbound(model,r,8,envelope)
+    assert .04<=e['motion_seconds']<8.
+    np.testing.assert_allclose(new[0,1:],r[0,1:],atol=1e-12)
+    np.testing.assert_allclose(new[-1,1:],r[-1,1:],atol=1e-12)
+    assert e['after']['joint_velocity_rad_s']<=envelope['joint_reference_speed_rad_s']+1e-10
+    assert e['after']['joint_acceleration_rad_s2']<=envelope['joint_reference_acceleration_rad_s2']+1e-10
+    assert e['after']['linear_velocity_m_s']<=envelope['cartesian_reference_speed_m_s']+1e-10
+    assert new[-1,0]==pytest.approx(e['motion_seconds']+6.)
+
+
+@pytest.mark.parametrize('valid',[True,False])
+def test_real_execution_adapter_reuses_or_rebuilds_once(tmp_path,monkeypatch,valid):
+    from unittest.mock import Mock
+    from task_runtime.subprocess_adapter import ExistingFrozenCorrection
+    hooks=Mock();hooks.goal=np.eye(4);hooks.reuse_prepared.return_value=valid
+    hooks.correct.return_value={'completed':True,'guard_fault':None}
+    hooks.assess.return_value={'arrived':True}
+    monkeypatch.setattr('execute_moveit_then_pose6d.HardwareHooks',Mock(return_value=hooks))
+    correction=ExistingFrozenCorrection(ROOT,tmp_path,None,lambda:{'driver_pid':1,'wire_q':[0.]*7},
+        config=Path('config'),binary=Path('binary'),acceptance={'position_tolerance_mm':3.,'orientation_tolerance_deg':1.})
+    result=correction({'goal':np.eye(4).tolist(),'motion_seconds':8,'adaptive_timing':True},
+        {'request':{'request_id':'fixture'},'results':[],'prepared_correction':tmp_path/'cached'})
+    assert result['status']=='succeeded'
+    assert hooks.prepare.call_count==(0 if valid else 1)
+    hooks.correct.assert_called_once()
+
+
+def test_nominal_endpoint_hint_is_independently_checked_before_reuse():
+    from planning.compensation_aware_reference import bounded_reference
+    model=LinearModel();model.within_limits=lambda q:bool(np.all(abs(q)<=3))
+    goal=np.eye(4);goal[:3,3]=[.01,.02,.03]
+    endpoint=np.r_[goal[:3,3],np.zeros(4)]
+    r,e=bounded_reference(model,np.zeros(7),np.zeros(7),goal,endpoint_hint=endpoint)
+    assert e['solver_attempts'][0]['initialization']=='prepared_endpoint'
+    assert e['solver_attempts'][0]['evaluations']==0
+    np.testing.assert_allclose(model.forward(r[-1,1:]),goal,atol=1e-10)
+    invalid=np.full(7,.5)
+    r,e=bounded_reference(model,np.zeros(7),np.zeros(7),goal,endpoint_hint=invalid)
+    assert e['solver_attempts'][0]['evaluations']>0

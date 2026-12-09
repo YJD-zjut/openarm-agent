@@ -87,7 +87,9 @@ class HardwareHooks:
     def preparation_sources(self):
         paths=[Path(__file__),ROOT/'scripts/prepare_fixed_pose_reference.py',
             ROOT/'src/planning/compensation_aware_reference.py',ROOT/'scripts/mit_operating_monitor.py',
-            ROOT/'integrations/codex_openarm_mcp/execution_worker/support_departure.py',self.a.config,self.a.binary]
+            ROOT/'scripts/cartesian_outer_passive_guard.py',
+            ROOT/'integrations/codex_openarm_mcp/execution_worker/support_departure.py',
+            ROOT/'config/pose6d_timing_envelope.json',ROOT/'generated/v10_bimanual_stock_gravity.urdf',self.a.config,self.a.binary]
         return {str(p):digest(p) for p in paths}
 
     def export_prepared(self, directory):
@@ -121,6 +123,7 @@ class HardwareHooks:
             self._current_sample_only=True
             try:self.check_live_correction_corridor(nominal,nominal+seed)
             finally:self._current_sample_only=False
+            if data['scene_signature']!=self.planning_scene_signature():raise ValueError('collision_context_changed_during_reuse')
             shutil.copyfile(directory/'reference.csv',self.out/'reference.csv')
             config=yaml.safe_load((directory/'bound.yaml').read_text())
             config['cartesian_position_outer_loop']['ros__parameters'].update(reference_csv=str(self.out/'reference.csv'),log=str(self.out/'motion.csv'))
@@ -190,15 +193,18 @@ class HardwareHooks:
         actual,wire=capture(self.out/'anchor_receiver',self.retained)
         t=self.model.forward(actual)
         fixed_ik_failure=None;generation={}
+        adaptive=getattr(self.a,'adaptive_timing',False)
+        holds={'start_hold':0. if adaptive else 2.,'end_hold':6.}
         try:
             reference=plan(self.model,actual,goal[:3,3]-t[:3,3],anchor=t[:3,3],
                            motion_seconds=self.a.motion_seconds,goal_rotation=goal[:3,:3],
-                           outbound_only=True,diagnostics=generation)
+                           outbound_only=True,diagnostics=generation,**holds)
         except RuntimeError as error:
             if not str(error).startswith('Fixed pose IK failed'):raise
             fixed_ik_failure=str(error)
             from planning.compensation_aware_reference import bounded_reference
-            reference,evidence=bounded_reference(self.model,actual,wire,goal,motion_seconds=self.a.motion_seconds)
+            reference,evidence=bounded_reference(self.model,actual,wire,goal,motion_seconds=self.a.motion_seconds,
+                                                endpoint_hint=getattr(self.a,'endpoint_hint',None),**holds)
             evidence['original_reference_failure']=fixed_ik_failure
             save(self.out/'compensation_aware_reference.json',evidence)
             if not getattr(self.a,'check_live_corridor',False):
@@ -216,12 +222,18 @@ class HardwareHooks:
         if nominal_touches_limit or np.any(seeded<self.model.lower_bounds) or np.any(seeded>self.model.upper_bounds):
             from planning.compensation_aware_reference import bounded_reference
             reference,evidence=bounded_reference(self.model,actual,wire,goal,
-                                                 motion_seconds=self.a.motion_seconds)
+                                                 motion_seconds=self.a.motion_seconds,endpoint_hint=getattr(self.a,'endpoint_hint',None),**holds)
             seeded=reference[:,1:]+seed
             save(self.out/'compensation_aware_reference.json',evidence)
             # A changed joint path always requires a new live collision review.
             if not getattr(self.a,'check_live_corridor',False):
                 raise RuntimeError('bounded_reference_requires_live_collision_review')
+        if adaptive:
+            from planning.compensation_aware_reference import retime_outbound
+            reference,timing=retime_outbound(self.model,reference,self.a.motion_seconds,read(ROOT/'config/pose6d_timing_envelope.json'))
+            self.a.motion_seconds=timing['motion_seconds'];seeded=reference[:,1:]+seed
+            if np.any(seeded<self.model.lower_bounds) or np.any(seeded>self.model.upper_bounds):raise RuntimeError('retimed_command_joint_bounds')
+            save(self.out/'adaptive_timing.json',timing)
         if not np.allclose(reference[0,1:]+seed,wire,atol=1e-12):
             raise RuntimeError('handoff_command_discontinuity')
         if getattr(self.a, 'check_live_corridor', False):
@@ -232,6 +244,10 @@ class HardwareHooks:
         p.update(execute=False,reference_csv=str(self.out/'reference.csv'),log=str(self.out/'motion.csv'),
                  expected_initial_actual=actual.tolist(),expected_retained_reference=np.asarray(wire,dtype=float).tolist(),
                  initial_correction_rad=seed.tolist(),initial_filtered_velocity_rad_s=[0.]*7)
+        if adaptive:
+            p.update(terminal_settle_after_s=self.a.motion_seconds,
+                terminal_position_tolerance_mm=self.a.position_tolerance_mm,
+                terminal_orientation_tolerance_deg=self.a.orientation_tolerance_deg)
         # Frozen production configuration, no gain or gate changes.
         if p.get('task_space')!='pose6d' or p.get('mode')!='closed' or not p.get('seed_first_command'):
             raise RuntimeError('frozen_pose6d_configuration_required')
@@ -297,15 +313,18 @@ class HardwareHooks:
             if own_context:rclpy.shutdown()
 
     def correct(self):
-        failure=None
+        failure=None;began=time.monotonic();started_unix_ns=time.time_ns();guard_ready_s=None
         with (self.out/'guard.log').open('w') as f:
             guard=subprocess.Popen([sys.executable,str(ROOT/'scripts/cartesian_outer_passive_guard.py'),'--side','right','--output',str(self.out/'guard')],cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
             try:
-                time.sleep(2)
+                deadline=time.monotonic()+5.
+                while not (self.out/'guard/ready.json').exists():
+                    if guard.poll() is not None or time.monotonic()>=deadline:raise RuntimeError('passive_guard_not_ready')
+                    time.sleep(.01)
+                guard_ready_s=time.monotonic()-began
                 if guard.poll() is not None or (self.out/'guard/critical_events.jsonl').stat().st_size:
                     raise RuntimeError('passive_guard_preflight_failed')
                 self.command([self.a.binary,'--ros-args','--params-file',self.out/'bound.yaml','-p','execute:=true'],'pose6d',self.duration+20)
-                time.sleep(3)
             except Exception as error:
                 failure=error
             finally:
@@ -315,6 +334,9 @@ class HardwareHooks:
         if (self.out/'motion.csv').exists():
             with (self.out/'motion.csv').open() as f: rows=list(csv.DictReader(f))
         completed=bool(rows and float(rows[-1]['elapsed_s'])>=self.duration-.1)
+        completion=self.out/'motion.csv.completion.json'
+        if getattr(self.a,'adaptive_timing',False):
+            completed=completion.exists() and read(completion).get('settled') is True
         self.end_ns=time.time_ns()
         # Preserve the last published command, correction and filter state even if
         # admission fails later. Never reset to an old pre-MoveIt state file.
@@ -339,8 +361,24 @@ class HardwareHooks:
                 destination=ROOT/'generated/j4_terminal_test/last_cartesian_state.json'
                 if destination.exists(): (self.out/'prior_cartesian_state_ARCHIVE.json').write_bytes(destination.read_bytes())
                 save(destination,state)
+        from j4_terminal_test import position_codes
+        binding=read(self.out/'correction_binding.json')
+        first_motion=next((row for row in rows if not np.array_equal(
+            position_codes([float(row[f'q_published{j}']) for j in range(1,8)]),position_codes(binding['wire_rad']))),None)
+        reuse=self.out/'preparation_reuse.json'
+        timing={'started_unix_ns':started_unix_ns,'finished_unix_ns':time.time_ns(),
+            'correct_elapsed_s':time.monotonic()-began,'guard_ready_s':guard_ready_s,
+            'first_motion_command_wall_ns':int(first_motion['wall_ns']) if first_motion else None,
+            'last_command_wall_ns':int(rows[-1]['wall_ns']) if rows else None,
+            'reference_window_s':self.duration,'motion_seconds':self.a.motion_seconds,
+            'terminal_settle':read(completion) if completion.exists() else None,
+            'execution_full_prepare_count':0 if reuse.exists() and read(reuse).get('reused') else 1}
+        prior=getattr(self.a,'prior_stage_completed_unix_ns',None)
+        timing['prior_stage_completed_unix_ns']=prior
+        timing['prior_receipt_to_first_command_s']=(int(first_motion['wall_ns'])-prior)/1e9 if first_motion and prior else None
+        save(self.out/'execution_timing.json',timing)
         if failure is not None: raise failure
-        return {'completed':completed,'guard_fault':guard_result['fault']}
+        return {'completed':completed,'guard_fault':guard_result['fault'],'timing':timing}
 
     def observe(self):
         deadline=time.monotonic()+5
@@ -368,6 +406,7 @@ def main():
     p.add_argument('--goal-key',default='pregrasp')
     p.add_argument('--driver-pid',type=int,help='Current verified session driver identity for result metadata; no control-policy change')
     p.add_argument('--execute',action='store_true')
+    p.add_argument('--adaptive-timing',action='store_true',help='Production outbound retiming and stable-endpoint completion; legacy experiments stay opt-in')
     p.add_argument('--bridge',default='http://127.0.0.1:18765')
     p.add_argument('--motion-seconds',type=int,default=8)
     p.add_argument('--position-tolerance-mm',type=float,default=3.)

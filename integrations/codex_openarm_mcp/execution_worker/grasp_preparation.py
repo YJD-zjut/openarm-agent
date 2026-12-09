@@ -155,6 +155,19 @@ def prepare(directory):
    (OUT/'report.json').write_text(json.dumps(report,indent=2));print(index,candidate.get('strategy'),result.get('status'),result.get('error'),flush=True)
    if result.get('status')!='succeeded':continue
    prepared=result['bundle'];bundle_id='new_hanging_opening_'+str(time.time_ns());directory=ADAPTER/'runtime/skills'/bundle_id;directory.mkdir()
+   shutil.copyfile(prepared['nominal_final_approach_reference'],directory/'nominal_final_approach.csv')
+   # Look ahead only for the selected candidate; no scene attachment or motion.
+   from planning.compensation_aware_reference import bounded_reference
+   began=time.monotonic()
+   try:
+    anchor=np.array(prepared['nominal_grasp_endpoint_rad'])
+    nominal_lift,hint=bounded_reference(model,anchor,anchor,np.array(candidate['key_tcp_poses']['lift']),motion_seconds=24.,start_hold=0.,end_hold=0.)
+    path=directory/'nominal_lift_reference.csv';np.savetxt(path,nominal_lift,delimiter=',')
+    candidate={**candidate,'nominal_lift_hint':{'status':'endpoint_reachable','endpoint_rad':nominal_lift[-1,1:].tolist(),
+       'goal':candidate['key_tcp_poses']['lift'],'reference_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+       'carried_collision_validated':False,'execution_authorized':False,'elapsed_s':time.monotonic()-began}}
+   except (ValueError,KeyError) as error:
+    candidate={**candidate,'nominal_lift_hint':{'status':'not_validated','reason':str(error),'execution_authorized':False,'elapsed_s':time.monotonic()-began}}
    for key in ('plan','goal','review'):shutil.copyfile(prepared['pregrasp'][key],directory/(key+'.json'))
    review=json.loads((directory/'review.json').read_text());review.update(request_id=bundle_id,trajectory_and_correction_authorized=True,authorization_source='current user continued supervised trial; original actual-bound checks remain')
    (directory/'review.json').write_text(json.dumps(review,indent=2))

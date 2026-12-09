@@ -1,5 +1,5 @@
 """File replay and stubbed CAN anchor only. No ROS node, socket or motor calls."""
-import copy,importlib.util,json
+import copy,importlib.util,json,sys
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -43,7 +43,9 @@ def test_successful_historical_seed_and_no_return(tmp_path):
     actual=np.array(anchor['actual_rad']);wire=np.array(anchor['wire_reference_rad']);h.retained=wire.tolist()
     # Reproduce the previously executed six-dimensional endpoint, not a synthetic direction.
     goal=np.array(json.loads((ROOT/'logs/pose6d_full_target_20261129/plan_review.json').read_text())['goal_tcp_base_m'])
-    with patch('run_right_pose6d_steps.capture',return_value=(actual,wire)):
+    # Stub the passive capture module itself: importing its ROS adapter is not
+    # part of this offline test and must not require a sourced robot runtime.
+    with patch.dict(sys.modules,{'run_right_pose6d_steps':SimpleNamespace(capture=lambda *args:(actual,wire))}):
         h.prepare(goal)
     rows=np.loadtxt(tmp_path/'reference.csv',delimiter=',',skiprows=1)
     assert rows[-1,0]==16 and np.allclose(rows[0,1:]+wire-actual,wire,atol=1e-12)

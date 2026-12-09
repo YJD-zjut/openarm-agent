@@ -167,10 +167,15 @@ class MoveItPlanningPort:
             final=self._check_path(reference[:,1:].tolist(),opened)
             if final['status']!='succeeded':return final
             source=state['observation']['revision'];artifact=self._artifact(plan['plan'],goals['pregrasp'],source,actual)
+            artifact['adaptive_timing']=True
+            final_path=Path(artifact['plan']).parent/'nominal_final_approach.csv'
+            np.savetxt(final_path,reference,delimiter=',')
             bundle={'candidate_id':str(index),'ranking_cost':float(np.linalg.norm(np.array(pre)-actual)),
                 'requires_open':any(msg.position[list(msg.name).index(n)]!=s['opening_target_m'] for n in fingers),
                 'open':{'target_position':s['opening_target_m'],'duration':s['opening_duration_s'],'steps':s['opening_steps']},
                 'pregrasp':artifact,'final_approach':{'goal':goals['grasp'],'motion_seconds':s['motion_seconds']},
+                'nominal_grasp_endpoint_rad':reference[-1,1:].tolist(),
+                'nominal_final_approach_reference':str(final_path),
                 'source_revision':source,'planning_fingers_are_explicit_hypothesis':True,
                 'evidence':{'pregrasp_path':check,'final_approach':final},'close':{}}
             return {'status':'succeeded','bundle':bundle}

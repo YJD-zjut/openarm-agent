@@ -36,6 +36,10 @@ class Node:public rclcpp::Node {
  std::vector<double> actual_base_xyz_floor_m;
  bool return_gate_passed=false;
  double return_orientation_ok_since=-1.;
+ double terminal_settle_after_s=-1.,terminal_position_tolerance_m=.003,terminal_orientation_tolerance_rad=.017453292519943295;
+ struct TerminalSample { double t;Eigen::Vector3d actual;bool within; };
+ std::deque<TerminalSample> terminal_samples;
+ std::string completion_path;
  bool seed_first_command=false,shared_clock_enabled=false;cart::SharedClock shared_clock;cart::Q preview_wire=cart::Q::Zero();
  rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr ff_pub;
  void publish_ff(double value){if(ff_pub){std_msgs::msg::Float64MultiArray m;m.data={value};ff_pub->publish(m);}}
@@ -137,6 +141,18 @@ class Node:public rclcpp::Node {
   if(execute)pub=create_publisher<std_msgs::msg::Float64MultiArray>(topic,1);
   if(execute&&j4ff_enabled)ff_pub=create_publisher<std_msgs::msg::Float64MultiArray>("/right_j4_start_effort_controller/commands",1);
   auto path=declare_parameter<std::string>("log","/tmp/openarm_cartesian_outer_loop.csv");
+  terminal_settle_after_s=declare_parameter<double>("terminal_settle_after_s",-1.);
+  terminal_position_tolerance_m=declare_parameter<double>("terminal_position_tolerance_mm",3.)/1000.;
+  terminal_orientation_tolerance_rad=declare_parameter<double>("terminal_orientation_tolerance_deg",1.)*M_PI/180.;
+  if(!std::isfinite(terminal_settle_after_s)||!std::isfinite(terminal_position_tolerance_m)||!std::isfinite(terminal_orientation_tolerance_rad)
+      ||terminal_position_tolerance_m<=0.||terminal_orientation_tolerance_rad<=0.)throw std::runtime_error("Invalid terminal timing binding");
+  if(terminal_settle_after_s>=0.){
+   if(shared_clock_enabled||terminal_settle_after_s>=rows.back().t)throw std::runtime_error("Terminal settle requires a finite outbound reference");
+   const auto held=reference(terminal_settle_after_s);
+   for(const auto& row:rows)if(row.t>=terminal_settle_after_s&&(row.q-held).norm()>1e-8)
+    throw std::runtime_error("Terminal hold contains changing nominal reference");
+  }
+  completion_path=path+".completion.json";
   if(std::ifstream(path).good()){throw std::runtime_error("Log exists; choose a new path");}
   log.open(path);if(!log)throw std::runtime_error("Cannot create log");log.precision(17);
   log<<"elapsed_s,wall_ns,state_stamp_ns,mode,px_ref,py_ref,pz_ref,px_actual,py_actual,pz_actual,ex,ey,ez,orientation_rad,saturated";
@@ -196,7 +212,9 @@ class Node:public rclcpp::Node {
    if(execute)for(int i=0;i<7;++i){if(!std::isfinite(expected_actual[i])||!std::isfinite(expected_reference[i])||std::abs(q[i]-expected_actual[i])>=.003||cart::position_code(wire_ref[i])!=cart::position_code(expected_reference[i])||cart::position_code(rows.front().q[i]+loop.corr[i]+(j4hold_enabled&&i==3?j4hold->correction:0.)-(closed?loop.c.damping*loop.filtered[i]:0.))!=cart::position_code(expected_reference[i]))throw std::runtime_error("Initial actual/retained reference does not match reviewed plan");}
    start=last_tick=now;started=true;
   }double t=std::chrono::duration<double>(now-start).count();double dt=t==0?.02:std::chrono::duration<double>(now-last_tick).count();last_tick=now;
-  if((shared_clock_enabled?shared_clock.tau:t)>rows.back().t+extra_hold){if(!ended){log.flush();RCLCPP_INFO(get_logger(),"Finite run complete; last command retained by controller.");ended=true;}begin_stop("");return;}
+  if((shared_clock_enabled?shared_clock.tau:t)>rows.back().t+extra_hold){
+   if(terminal_settle_after_s>=0.){begin_stop("Terminal hold did not settle within reference window");return;}
+   if(!ended){log.flush();RCLCPP_INFO(get_logger(),"Finite run complete; last command retained by controller.");ended=true;}begin_stop("");return;}
   if(shared_clock_enabled&&t>0.)shared_clock.advance(q,execute?wire_ref:preview_wire,model->jac(q),dt,rows.back().t+extra_hold+.1);
   const double reference_time=shared_clock_enabled?shared_clock.tau:t;
   if(return_gate_s>=0.&&!return_gate_passed&&t>=return_gate_s-.55){
@@ -259,6 +277,24 @@ class Node:public rclcpp::Node {
   for(int i=0;i<3;++i)log<<','<<r.rotation_error_base[i];
   log<<','<<(loop.c.pose6d?"pose6d":"xyz")<<'\n';
   if(execute){std_msgs::msg::Float64MultiArray m;m.data.assign(published.data(),published.data()+7);pub->publish(m);publish_ff(extra_ff);}
+  if(terminal_settle_after_s>=0.&&reference_time>=terminal_settle_after_s){
+   const auto final_pose=model->fk(rows.back().q);const auto actual=model->fk(q);
+   const double position_error=(actual.block<3,1>(0,3)-final_pose.block<3,1>(0,3)).norm();
+   const double angle=cart::rotation_error(final_pose.block<3,3>(0,0),actual.block<3,3>(0,0)).norm();
+   const bool within=position_error<=terminal_position_tolerance_m&&angle<=terminal_orientation_tolerance_rad
+      &&dq.cwiseAbs().maxCoeff()<=.12;
+   terminal_samples.push_back({t,actual.block<3,1>(0,3),within});
+   while(!terminal_samples.empty()&&terminal_samples.front().t<t-.5)terminal_samples.pop_front();
+   bool settled=t-terminal_samples.front().t>=.47;
+   for(const auto& sample:terminal_samples)settled=settled&&sample.within&&(sample.actual-actual.block<3,1>(0,3)).norm()<=.0005;
+   if(settled){
+    log.flush();std::ofstream completion(completion_path);
+    completion.precision(17);completion<<"{\"settled\":true,\"elapsed_s\":"<<t
+      <<",\"motion_end_s\":"<<terminal_settle_after_s<<",\"position_error_m\":"<<position_error
+      <<",\"orientation_error_rad\":"<<angle<<",\"stable_window_s\":"<<t-terminal_samples.front().t<<"}";
+    completion.close();begin_stop("");
+   }
+  }
  }
 };
 int main(int argc,char**argv){rclcpp::init(argc,argv,rclcpp::InitOptions(),rclcpp::SignalHandlerOptions::None);std::signal(SIGINT,request_signal_stop);std::signal(SIGTERM,request_signal_stop);bool failed=false;try{auto node=std::make_shared<Node>();rclcpp::spin(node);failed=node->failed;}catch(const std::exception&e){fprintf(stderr,"%s\n",e.what());rclcpp::shutdown();return 1;}if(rclcpp::ok())rclcpp::shutdown();return failed?1:0;}

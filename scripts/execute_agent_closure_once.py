@@ -15,6 +15,7 @@ class GuardedClosure(SlowGripperAction):
     def __init__(self,receiver,expected):
         super().__init__('right',.012,3.,6.,32,.03,True,.0005,3)
         self.continuation=False;self.armed=False;self.expected=expected;self.receiver=receiver;self.anchor=None;self.fault=None;self.last_tick=time.monotonic();self.goal=None;self.cancel_sent=False;self.events=[];self.recovery=False
+        self.first_goal_issued_unix_ns=None
         self.timer=self.create_timer(.01,self.check)
     def check(self):
         now=time.monotonic()
@@ -38,6 +39,7 @@ class GuardedClosure(SlowGripperAction):
     def send_goal(self,position):
         if self.fault and not self.recovery:return GripperStepResult(ok=False)
         goal=GripperCommand.Goal();goal.command.position=float(position);goal.command.max_effort=self.max_effort
+        if self.first_goal_issued_unix_ns is None:self.first_goal_issued_unix_ns=time.time_ns()
         future=self.client.send_goal_async(goal)
         rclpy.spin_until_future_complete(self,future,timeout_sec=2.)
         if not future.done() or future.result() is None or not future.result().accepted:return GripperStepResult(ok=False)
@@ -118,6 +120,9 @@ def main():
         node.last_tick=time.monotonic();ok=node.run_once()
     finally:
         report={'ok':ok,'outcome':node.last_outcome,'guard_fault':node.fault,'arm_commands':0,'automatic_retry':False,'events':node.events,'anchor':node.anchor,'finger_final_m':node.current_position}
+        prior=d.get('original_task_request',{}).get('prior_stage_completed_unix_ns')
+        report['timing']={'first_goal_issued_unix_ns':node.first_goal_issued_unix_ns,'finished_unix_ns':time.time_ns(),
+            'prior_stage_completed_unix_ns':prior,'prior_receipt_to_first_closure_goal_s':(node.first_goal_issued_unix_ns-prior)/1e9 if prior and node.first_goal_issued_unix_ns else None}
         (a.output/'outcome.json').write_text(json.dumps(report,indent=2));receiver.close();node.destroy_node();rclpy.shutdown();print(json.dumps(report,indent=2))
     if not ok:raise SystemExit(1)
 if __name__=='__main__':main()

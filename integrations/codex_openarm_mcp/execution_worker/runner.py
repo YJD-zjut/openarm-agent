@@ -188,6 +188,7 @@ def run(bundle_id,skill,*,execute=False,command=subprocess.run):
         tolerance=arrival_position_tolerance_mm()
         (output/'arrival_policy.json').write_text(json.dumps({'position_tolerance_mm':tolerance,'orientation_tolerance_deg':1.}))
         argv=[sys.executable,str(ROOT/'scripts/execute_moveit_then_pose6d.py')]
+        if skill=='approach':argv.append('--adaptive-timing')
         for field,path in paths.items():argv+=['--'+field,str(path)]
         argv+=['--goal-key',goal_key,'--output',str(output),
                '--driver-pid',str(manifest['driver_pid']),'--position-tolerance-mm',str(tolerance),'--execute']

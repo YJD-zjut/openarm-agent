@@ -86,6 +86,7 @@ def prepare_bundle(directory,*,skill,parent_bundle_id,snapshot,assessment,facts)
           'parent_manifest_sha256':digest(parent/'bundle.json'),'stage_token':stage['stage_token'],
           'assessment':deepcopy(assessment),'revisions':revisions,
           'driver_pid':manifest['driver_pid'],'decided_unix_ns':time.time_ns(),
+          'prior_stage_completed_unix_ns':stage.get('receipt',{}).get('completed_unix_ns'),
           'motion_seconds':alignment_motion_seconds(stage) if skill=='visual_align' else 24}
     directory.mkdir()
     (directory/'continuation.json').write_text(json.dumps(spec,indent=2))
@@ -131,7 +132,7 @@ def dispatch(skill,spec,manifest,*,reader,actuators,context,carried_scene_check)
     actual=reader()
     if actual['driver_pid']!=manifest['driver_pid']:return {'status':'failed','error':'current_driver_identity_mismatch'}
     if skill=='visual_align':
-        return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['grasp'],'motion_seconds':spec.get('motion_seconds',8),
+        return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['grasp'],'motion_seconds':spec.get('reference_motion_seconds_seed',spec.get('motion_seconds',8)),
             'adaptive_timing':True}},context)
     if skill=='grasp':
         context['request']['parameters']={'grasp_ready':spec['assessment'].get('grasp_ready'),
@@ -142,8 +143,8 @@ def dispatch(skill,spec,manifest,*,reader,actuators,context,carried_scene_check)
     # not authorize lying to SceneManager.attach(grasp_confirmed=True). If the
     # existing scene cannot represent the carried object, return the reason.
     carried_scene_check(actual,spec)
-    return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['lift'],'motion_seconds':spec.get('motion_seconds',24),
-        'adaptive_timing':True}},context)
+    return actuators.final_approach({'final_approach':{'goal':spec['candidate']['key_tcp_poses']['lift'],'motion_seconds':spec.get('reference_motion_seconds_seed',spec.get('motion_seconds',24)),
+        'adaptive_timing':True,'endpoint_hint':spec['candidate'].get('nominal_lift_hint',{}).get('endpoint_rad')}},context)
 
 
 def hardware(skill,spec,manifest,out):
@@ -168,7 +169,8 @@ def hardware(skill,spec,manifest,out):
         def carried(actual,spec):
             scene=MoveItSceneBackend(node,timeout_sec=4.).read()
             require_carried_scene(scene)
-        context={'request':{'request_id':out.parent.name,'parameters':{}},'results':[],
+        context={'request':{'request_id':out.parent.name,'parameters':{},
+                 'prior_stage_completed_unix_ns':spec.get('prior_stage_completed_unix_ns')},'results':[],
                  'state':{'robot':reader()}}
         if 'prepared_correction' in manifest['sha256']:
             context['prepared_correction']=BASE/out.parent.name/'prepared_correction'
@@ -281,6 +283,8 @@ def prepare_live(payload):
             args=SimpleNamespace(output=diagnostic,bridge='http://127.0.0.1:18765',motion_seconds=(alignment_motion_seconds(stage) if skill=='visual_align' else 24),
                 position_tolerance_mm=arrival_position_tolerance_mm(),orientation_tolerance_deg=1.,config=ROOT/'config/moveit_pose6d_frozen.yaml',
                 binary=ROOT/'generated/pose6d_runtime/build/cartesian_outer_loop',check_live_corridor=True,driver_pid=actual['driver_pid'])
+            args.adaptive_timing=True
+            if skill=='lift':args.endpoint_hint=candidate.get('nominal_lift_hint',{}).get('endpoint_rad')
             if skill=='lift':
                 from support_departure import install_for_lift
                 install_for_lift(HardwareHooks)
@@ -295,7 +299,10 @@ def prepare_live(payload):
         result=prepare_bundle(out,skill=skill,parent_bundle_id=pid,snapshot=snapshot,assessment=assessment,facts=facts)
         if skill in ('visual_align','lift'):
             h.export_prepared(out/'prepared_correction')
-            manifest=read(out/'bundle.json');manifest['sha256']['prepared_correction']=digest(out/'prepared_correction/prepared.json')
+            spec=read(out/'continuation.json');spec['reference_motion_seconds_seed']=spec['motion_seconds'];spec['motion_seconds']=h.a.motion_seconds
+            (out/'continuation.json').write_text(json.dumps(spec,indent=2))
+            manifest=read(out/'bundle.json');manifest['sha256']['continuation']=digest(out/'continuation.json')
+            manifest['sha256']['prepared_correction']=digest(out/'prepared_correction/prepared.json')
             (out/'bundle.json').write_text(json.dumps(manifest,indent=2))
         timings['bundle_and_remaining_s']=time.monotonic()-timing_start-sum(timings.values())
         result['preparation_timings_s']=timings

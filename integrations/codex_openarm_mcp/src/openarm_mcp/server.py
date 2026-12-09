@@ -150,7 +150,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             attempt_schema=preparation_schema()
             attempt_schema['properties']['attempt_id']={'type':'string','pattern':'^[0-9a-f]{32}$'}
             attempt_schema['required'].append('attempt_id')
-            tools.append(types.Tool(name='get_grasp_attempt_status',description='Read saved attempt status and final images. Never dispatches motion. After interruption query the same identity; unknown ownership forbids replay.',input_schema={'type':'object','properties':{'attempt_id':{'type':'string','pattern':'^[0-9a-f]{32}$'}},'required':['attempt_id'],'additionalProperties':False}))
+            tools.append(types.Tool(name='get_grasp_attempt_status',description='Wait up to 60 seconds by default for final result, decision or stop; optional wait_seconds=0..120. Query never dispatches or cancels motion. After interruption query the same identity; unknown ownership forbids replay.',input_schema={'type':'object','properties':{'attempt_id':{'type':'string','pattern':'^[0-9a-f]{32}$'},'wait_seconds':{'type':'number','minimum':0,'maximum':120,'default':60}},'required':['attempt_id'],'additionalProperties':False}))
             attempt_schema['properties']['skill']['enum']=['approach','visual_align','grasp','lift']
             tools.append(types.Tool(name='execute_grasp_attempt',
                 description='V2 NORMAL GRASP ENTRY. Supports ONLY approach, visual_align, grasp, lift. Observation pose uses prepare_skill_execution and execute_skill first, followed by a new local assessment and preview. After that prefer this tool over individual prepare/execute. Resume at the next actual incomplete stage after needs_agent_decision. Start a persisted continuous attempt using a unique 32-character hexadecimal attempt_id; poll get_grasp_attempt_status. Prepare and execute admitted stages using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
@@ -180,7 +180,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
     async def call_tool_impl(context, params):
         if params.name=='get_grasp_attempt_status':
             try:
-                body=jobs.status((params.arguments or {}).get('attempt_id',''))
+                args=params.arguments or {}
+                body=await jobs.wait(args.get('attempt_id',''),args.get('wait_seconds',60))
                 if body.get('status')=='finished':
                     return types.CallToolResult.model_validate(body['result'])
                 return _result(body)

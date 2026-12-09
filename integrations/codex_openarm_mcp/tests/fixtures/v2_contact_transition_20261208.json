@@ -1,0 +1,831 @@
+{
+  "source": "Recorded real post-closure snapshot and actual MCP receipt from 2026-12-08; offline replay only",
+  "snapshot": {
+    "snapshot_id": "fc9bafa3228b42fb81130c4d24834c04",
+    "frames": {
+      "d415": {
+        "source": "robot_bridge",
+        "valid": true,
+        "revision": "global:1796720878385202836:1796720878355242910",
+        "components": {
+          "image": {
+            "encoding": "jpeg",
+            "camera_id": "d415",
+            "role": "global",
+            "camera_serial": "035622061159",
+            "camera_timestamp_ms": 1796720878352.4495,
+            "camera_timestamp_domain": "timestamp_domain.global_time",
+            "received_unix_ns": 1796720878385202836,
+            "width": 640,
+            "height": 480
+          },
+          "joint_state": {
+            "name": [
+              "openarm_right_joint1",
+              "openarm_right_joint2",
+              "openarm_right_joint3",
+              "openarm_right_joint4",
+              "openarm_right_joint5",
+              "openarm_right_joint6",
+              "openarm_right_joint7"
+            ],
+            "position": [
+              -0.024605172808422893,
+              0.3152895399404887,
+              -0.4709315632867934,
+              1.5760662241550314,
+              0.3110933089188972,
+              -0.5643930724040587,
+              -0.4484245059891663
+            ],
+            "velocity": [
+              -0.010989010989007397,
+              -0.010989010989007397,
+              -0.0024420024420024333,
+              -0.0024420024420024333,
+              -0.0073260073260073,
+              -0.0073260073260073,
+              -0.0219780219780219
+            ],
+            "effort": [
+              4.707692307692305,
+              0.01318681318681314,
+              1.470085470085472,
+              2.687179487179492,
+              -0.24664224664224754,
+              0.14407814407814357,
+              0.7301587301587293
+            ],
+            "stamp_ns": 1796720878355242910,
+            "received_unix_ns": 1796720878355572285,
+            "source_topic": "/joint_states"
+          },
+          "intrinsics": {
+            "width": 640,
+            "height": 480,
+            "fx": 612.2686767578125,
+            "fy": 611.9234008789062,
+            "ppx": 323.82354736328125,
+            "ppy": 252.36981201171875,
+            "model": "distortion.inverse_brown_conrady",
+            "coeffs": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rgbd_metadata": {
+            "intrinsics": {
+              "width": 640,
+              "height": 480,
+              "fx": 612.2686767578125,
+              "fy": 611.9234008789062,
+              "ppx": 323.82354736328125,
+              "ppy": 252.36981201171875,
+              "model": "distortion.inverse_brown_conrady",
+              "coeffs": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "depth_from_color": {
+              "z_row": [
+                -0.0012065458577126265,
+                0.0016923964722082019,
+                0.9999978542327881
+              ],
+              "z_translation_m": 0.0002282998466398567
+            },
+            "received_unix_ns": 1796720878385202836,
+            "color_timestamp_ms": 1796720878352.4495,
+            "color_timestamp_domain": "timestamp_domain.global_time",
+            "depth_timestamp_ms": 1796720878352.1123,
+            "depth_timestamp_domain": "timestamp_domain.global_time"
+          }
+        },
+        "robot_evidence": {
+          "tcp_pose": {
+            "T_base_tcp": [
+              [
+                0.5684620409257376,
+                -0.10927173355184137,
+                0.8154205027304134,
+                0.32281654324222014
+              ],
+              [
+                -0.019919433075721322,
+                -0.9926777796390157,
+                -0.11913875102961205,
+                -0.1481037893456412
+              ],
+              [
+                0.8224683119807636,
+                0.05148314343092704,
+                -0.5664762675787783,
+                0.36021528032956435
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "base_frame": "openarm_body_link0",
+            "tcp_frame": "openarm_right_hand_tcp",
+            "source": "encoder_FK_from_snapshot_joint_state",
+            "ros_stamp_ns": 1796720878355242910,
+            "revision": "global:1796720878385202836:1796720878355242910",
+            "external_measurement": false,
+            "absolute_accuracy_verified": false
+          },
+          "gripper": {
+            "source": "readonly_joint_states_subscription",
+            "source_topic": "/joint_states",
+            "joint_names": [
+              "openarm_right_finger_joint1"
+            ],
+            "positions": [
+              0.02645484836186712
+            ],
+            "position_unit": "m",
+            "ros_stamp_ns": 1796720878355242910,
+            "received_unix_ns": 1796720878355568678,
+            "revision": "global:1796720878385202836:1796720878355242910",
+            "pairing": "exact_ros_stamp_and_seven_positions",
+            "verified": false,
+            "freshness": "unknown",
+            "interpretation": "Measured finger slide; not jaw gap or force."
+          },
+          "errors": [],
+          "external_measurement": false,
+          "absolute_accuracy_verified": false
+        }
+      },
+      "d435": {
+        "source": "robot_bridge",
+        "valid": true,
+        "revision": "local:1796720878399171426:1796720878365233019",
+        "components": {
+          "image": {
+            "encoding": "jpeg",
+            "camera_id": "d435",
+            "role": "wrist",
+            "camera_serial": "216322071123",
+            "camera_timestamp_ms": 1796720878366.4077,
+            "camera_timestamp_domain": "timestamp_domain.global_time",
+            "received_unix_ns": 1796720878399171426,
+            "width": 640,
+            "height": 480
+          },
+          "joint_state": {
+            "name": [
+              "openarm_right_joint1",
+              "openarm_right_joint2",
+              "openarm_right_joint3",
+              "openarm_right_joint4",
+              "openarm_right_joint5",
+              "openarm_right_joint6",
+              "openarm_right_joint7"
+            ],
+            "position": [
+              -0.024605172808422893,
+              0.3152895399404887,
+              -0.4709315632867934,
+              1.5760662241550314,
+              0.3110933089188972,
+              -0.5643930724040587,
+              -0.4484245059891663
+            ],
+            "velocity": [
+              -0.0329670329670364,
+              0.010989010989007397,
+              -0.0024420024420024333,
+              -0.0073260073260073,
+              -0.0219780219780219,
+              -0.0073260073260073,
+              -0.0219780219780219
+            ],
+            "effort": [
+              4.707692307692305,
+              0.01318681318681314,
+              1.470085470085472,
+              2.673504273504278,
+              -0.24664224664224754,
+              0.14407814407814357,
+              0.7350427350427342
+            ],
+            "stamp_ns": 1796720878365233019,
+            "received_unix_ns": 1796720878365489848,
+            "source_topic": "/joint_states"
+          },
+          "intrinsics": {
+            "width": 640,
+            "height": 480,
+            "fx": 607.5394287109375,
+            "fy": 606.1837158203125,
+            "ppx": 325.5246276855469,
+            "ppy": 243.88833618164062,
+            "model": "distortion.inverse_brown_conrady",
+            "coeffs": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rgbd_metadata": {
+            "intrinsics": {
+              "width": 640,
+              "height": 480,
+              "fx": 607.5394287109375,
+              "fy": 606.1837158203125,
+              "ppx": 325.5246276855469,
+              "ppy": 243.88833618164062,
+              "model": "distortion.inverse_brown_conrady",
+              "coeffs": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "depth_from_color": {
+              "z_row": [
+                0.0015171474078670144,
+                0.0007437113090418279,
+                0.9999985694885254
+              ],
+              "z_translation_m": -0.00019015946600120515
+            },
+            "received_unix_ns": 1796720878399171426,
+            "color_timestamp_ms": 1796720878366.4077,
+            "color_timestamp_domain": "timestamp_domain.global_time",
+            "depth_timestamp_ms": 1796720878366.3909,
+            "depth_timestamp_domain": "timestamp_domain.global_time"
+          }
+        },
+        "robot_evidence": {
+          "tcp_pose": {
+            "T_base_tcp": [
+              [
+                0.5684620409257376,
+                -0.10927173355184137,
+                0.8154205027304134,
+                0.32281654324222014
+              ],
+              [
+                -0.019919433075721322,
+                -0.9926777796390157,
+                -0.11913875102961205,
+                -0.1481037893456412
+              ],
+              [
+                0.8224683119807636,
+                0.05148314343092704,
+                -0.5664762675787783,
+                0.36021528032956435
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "base_frame": "openarm_body_link0",
+            "tcp_frame": "openarm_right_hand_tcp",
+            "source": "encoder_FK_from_snapshot_joint_state",
+            "ros_stamp_ns": 1796720878365233019,
+            "revision": "local:1796720878399171426:1796720878365233019",
+            "external_measurement": false,
+            "absolute_accuracy_verified": false
+          },
+          "gripper": {
+            "source": "readonly_joint_states_subscription",
+            "source_topic": "/joint_states",
+            "joint_names": [
+              "openarm_right_finger_joint1"
+            ],
+            "positions": [
+              0.02645484836186712
+            ],
+            "position_unit": "m",
+            "ros_stamp_ns": 1796720878365233019,
+            "received_unix_ns": 1796720878365471607,
+            "revision": "local:1796720878399171426:1796720878365233019",
+            "pairing": "exact_ros_stamp_and_seven_positions",
+            "verified": false,
+            "freshness": "unknown",
+            "interpretation": "Measured finger slide; not jaw gap or force."
+          },
+          "errors": [],
+          "external_measurement": false,
+          "absolute_accuracy_verified": false
+        }
+      }
+    },
+    "decision_evidence": {
+      "reference": {
+        "source": "recorded_current_task_observation",
+        "replay": false,
+        "bundle_id": "continuation_8b9f1d90106c42c89af1b7352bc99aa0",
+        "geometry": {
+          "target_id": "red_cube"
+        },
+        "frame_metadata": {
+          "d415": {
+            "components": {
+              "joint_state": {
+                "name": [
+                  "openarm_right_joint1",
+                  "openarm_right_joint2",
+                  "openarm_right_joint3",
+                  "openarm_right_joint4",
+                  "openarm_right_joint5",
+                  "openarm_right_joint6",
+                  "openarm_right_joint7"
+                ],
+                "position": [
+                  -0.024605172808422893,
+                  0.3152895399404887,
+                  -0.4709315632867934,
+                  1.5760662241550314,
+                  0.3110933089188972,
+                  -0.5643930724040587,
+                  -0.45185778591592296
+                ],
+                "velocity": [
+                  -0.010989010989007397,
+                  -0.010989010989007397,
+                  0.0024420024420024333,
+                  -0.0024420024420024333,
+                  -0.0073260073260073,
+                  -0.0073260073260073,
+                  -0.0073260073260073
+                ],
+                "effort": [
+                  4.707692307692305,
+                  0.01318681318681314,
+                  1.470085470085472,
+                  2.687179487179492,
+                  -0.24664224664224754,
+                  0.14407814407814357,
+                  0.778998778998778
+                ],
+                "stamp_ns": 1796720841695255054,
+                "received_unix_ns": 1796720841695505917,
+                "source_topic": "/joint_states"
+              }
+            }
+          },
+          "d435": {
+            "components": {
+              "joint_state": {
+                "name": [
+                  "openarm_right_joint1",
+                  "openarm_right_joint2",
+                  "openarm_right_joint3",
+                  "openarm_right_joint4",
+                  "openarm_right_joint5",
+                  "openarm_right_joint6",
+                  "openarm_right_joint7"
+                ],
+                "position": [
+                  -0.024605172808422893,
+                  0.3149080643930713,
+                  -0.4709315632867934,
+                  1.5760662241550314,
+                  0.3110933089188972,
+                  -0.5643930724040587,
+                  -0.45185778591592296
+                ],
+                "velocity": [
+                  -0.010989010989007397,
+                  -0.010989010989007397,
+                  -0.0024420024420024333,
+                  -0.0024420024420024333,
+                  0.0073260073260073,
+                  0.0073260073260073,
+                  0.0073260073260073
+                ],
+                "effort": [
+                  4.7340659340659315,
+                  0.01318681318681314,
+                  1.470085470085472,
+                  2.687179487179492,
+                  -0.24664224664224754,
+                  0.14407814407814357,
+                  0.7838827838827829
+                ],
+                "stamp_ns": 1796720841745239520,
+                "received_unix_ns": 1796720841745540403,
+                "source_topic": "/joint_states"
+              }
+            }
+          }
+        },
+        "conditional_current_tcp_relations": {
+          "d415": {
+            "paired_revision": "global:1796720878385202836:1796720878355242910",
+            "target_center_tcp_m_if_object_unchanged": [
+              -0.0022480234867305075,
+              0.000339214022024124,
+              0.013374701234961718
+            ],
+            "target_bounds_tcp_m_if_object_unchanged": [
+              [
+                -0.03815302676636646,
+                -0.026598363029122406,
+                -0.023894282004585623
+              ],
+              [
+                0.03365697979290541,
+                0.027276791073170662,
+                0.05064368447450909
+              ]
+            ],
+            "contact_center_error_tcp_mm_if_object_unchanged": [
+              -2.2480234867305073,
+              0.33921402202412404,
+              -0.045563413438282074
+            ],
+            "condition": "ONLY IF same target remained stationary; uses earlier geometry and unverified transforms",
+            "conditional_nominal_jaw_comparison": {
+              "closing_axis": "TCP Y",
+              "nominal_inner_envelope_y_m": [
+                -0.024693659854787067,
+                0.02469365985478704
+              ],
+              "negative_side_clearance_mm": -1.9047031743353384,
+              "positive_side_clearance_mm": -2.5831312183836226,
+              "pad_xz_interval_overlaps_m": [
+                {
+                  "side": "right",
+                  "x_overlap": 0.06096603775024416,
+                  "z_overlap": 0.052314546653023236
+                },
+                {
+                  "side": "left",
+                  "x_overlap": 0.06096603775024416,
+                  "z_overlap": 0.052314546653023146
+                }
+              ],
+              "meaning": "Conditional nominal intervals only; NOT contact, physical opening measurement, closing-sweep certificate or execution admission."
+            }
+          },
+          "d435": {
+            "paired_revision": "local:1796720878399171426:1796720878365233019",
+            "target_center_tcp_m_if_object_unchanged": [
+              -0.0022480234867305075,
+              0.000339214022024124,
+              0.013374701234961718
+            ],
+            "target_bounds_tcp_m_if_object_unchanged": [
+              [
+                -0.03815302676636646,
+                -0.026598363029122406,
+                -0.023894282004585623
+              ],
+              [
+                0.03365697979290541,
+                0.027276791073170662,
+                0.05064368447450909
+              ]
+            ],
+            "contact_center_error_tcp_mm_if_object_unchanged": [
+              -2.2480234867305073,
+              0.33921402202412404,
+              -0.045563413438282074
+            ],
+            "condition": "ONLY IF same target remained stationary; uses earlier geometry and unverified transforms",
+            "conditional_nominal_jaw_comparison": {
+              "closing_axis": "TCP Y",
+              "nominal_inner_envelope_y_m": [
+                -0.024693659854787067,
+                0.02469365985478704
+              ],
+              "negative_side_clearance_mm": -1.9047031743353384,
+              "positive_side_clearance_mm": -2.5831312183836226,
+              "pad_xz_interval_overlaps_m": [
+                {
+                  "side": "right",
+                  "x_overlap": 0.06096603775024416,
+                  "z_overlap": 0.052314546653023236
+                },
+                {
+                  "side": "left",
+                  "x_overlap": 0.06096603775024416,
+                  "z_overlap": 0.052314546653023146
+                }
+              ],
+              "meaning": "Conditional nominal intervals only; NOT contact, physical opening measurement, closing-sweep certificate or execution admission."
+            }
+          }
+        }
+      },
+      "decision_summary": {
+        "d415": {
+          "camera_name": "d415",
+          "valid": true,
+          "revision": "global:1796720878385202836:1796720878355242910",
+          "missing_reason": null,
+          "jaw_geometry": {
+            "available": true,
+            "finger_slide_m": 0.02645484836186712,
+            "joint_stamp_ns": 1796720878355242910,
+            "revision": "global:1796720878385202836:1796720878355242910",
+            "nominal_envelopes": [
+              {
+                "side": "right",
+                "tcp_bounds_m": [
+                  [
+                    -0.03046506500244136,
+                    -0.05951628024663278,
+                    -0.06650051171874996
+                  ],
+                  [
+                    0.030500972747802797,
+                    -0.024693659854787067,
+                    0.028420264648437613
+                  ]
+                ],
+                "observed_in_image": null,
+                "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+              },
+              {
+                "side": "left",
+                "tcp_bounds_m": [
+                  [
+                    -0.030465065002441425,
+                    0.02469365985478704,
+                    -0.06650051171875
+                  ],
+                  [
+                    0.03050097274780273,
+                    0.05951628024663275,
+                    0.028420264648437523
+                  ]
+                ],
+                "observed_in_image": null,
+                "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+              }
+            ],
+            "mesh_sha256": "8e96e1314618cf434908f70df78f68dd2b049c03538964e8d41fc99abe41564d",
+            "verified": false,
+            "interpretation": "Predicted geometry, not observed finger contact, jaw gap or force."
+          },
+          "full_frame_valid_depth_fraction": 0.8195052083333333,
+          "red_surface": {
+            "segmentation": "baseline HSV largest red component, eroded3x3; not a verified object ID",
+            "pixels": 1271,
+            "valid_depth_pixels": 615,
+            "valid_depth_fraction": 0.4838709677419355,
+            "bbox_xywh_px": [
+              497,
+              216,
+              55,
+              41
+            ],
+            "touches_image_border": false,
+            "raw_depth_percentiles_m": [
+              0.4150000214576721,
+              0.5270000100135803,
+              0.5330000519752502
+            ],
+            "corrected_optical_xyz_percentiles_m": [
+              [
+                0.14858819964340642,
+                -0.021503561922957305,
+                0.4149871209376368
+              ],
+              [
+                0.16207360369940516,
+                -0.013311816990670187,
+                0.5270008658371279
+              ],
+              [
+                0.17277045142615138,
+                -0.0028469455246333997,
+                0.5329990212420681
+              ]
+            ],
+            "base_xyz_percentiles_m": [
+              [
+                0.2870840083676012,
+                -0.1443479145414391,
+                0.37107028355209404
+              ],
+              [
+                0.34028391315993123,
+                -0.13349977334811314,
+                0.37487902123480366
+              ],
+              [
+                0.351527867678431,
+                -0.1202064795964087,
+                0.4714937151211492
+              ]
+            ],
+            "tcp_xyz_percentiles_m": [
+              [
+                0.016450831381930996,
+                -0.023723096409208933,
+                -0.09580785706683728
+              ],
+              [
+                0.022827685135705652,
+                -0.01489522980336635,
+                0.005009876823584812
+              ],
+              [
+                0.07122942227631718,
+                -0.005317751411823549,
+                0.014078703239675012
+              ]
+            ],
+            "complete_target_geometry_established": false,
+            "rigid_correspondences_established": false,
+            "transform_scope": "historical unverified camera chain + this camera paired encoder FK; NOT independently measured object pose",
+            "outliers_not_removed": true
+          }
+        },
+        "d435": {
+          "camera_name": "d435",
+          "valid": true,
+          "revision": "local:1796720878399171426:1796720878365233019",
+          "missing_reason": null,
+          "jaw_geometry": {
+            "available": true,
+            "finger_slide_m": 0.02645484836186712,
+            "joint_stamp_ns": 1796720878365233019,
+            "revision": "local:1796720878399171426:1796720878365233019",
+            "nominal_envelopes": [
+              {
+                "side": "right",
+                "tcp_bounds_m": [
+                  [
+                    -0.03046506500244136,
+                    -0.05951628024663278,
+                    -0.06650051171874996
+                  ],
+                  [
+                    0.030500972747802797,
+                    -0.024693659854787067,
+                    0.028420264648437613
+                  ]
+                ],
+                "observed_in_image": null,
+                "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+              },
+              {
+                "side": "left",
+                "tcp_bounds_m": [
+                  [
+                    -0.030465065002441425,
+                    0.02469365985478704,
+                    -0.06650051171875
+                  ],
+                  [
+                    0.03050097274780273,
+                    0.05951628024663275,
+                    0.028420264648437523
+                  ]
+                ],
+                "observed_in_image": null,
+                "source": "sealed nominal collision mesh + paired measured mirrored finger1 slide"
+              }
+            ],
+            "mesh_sha256": "8e96e1314618cf434908f70df78f68dd2b049c03538964e8d41fc99abe41564d",
+            "verified": false,
+            "interpretation": "Predicted geometry, not observed finger contact, jaw gap or force."
+          },
+          "full_frame_valid_depth_fraction": 0.14635091145833334,
+          "red_surface": {
+            "segmentation": "baseline HSV largest red component, eroded3x3; not a verified object ID",
+            "pixels": 81105,
+            "valid_depth_pixels": 1546,
+            "valid_depth_fraction": 0.019061710128845322,
+            "bbox_xywh_px": [
+              379,
+              45,
+              261,
+              347
+            ],
+            "touches_image_border": true,
+            "raw_depth_percentiles_m": [
+              0.16700001060962677,
+              0.25600001215934753,
+              2.2200000286102295
+            ],
+            "corrected_optical_xyz_percentiles_m": [
+              [
+                0.018635446389896462,
+                -0.48217810845612086,
+                0.1671710260925569
+              ],
+              [
+                0.10386406754505603,
+                -0.056580054178784964,
+                0.25601473431496236
+              ],
+              [
+                0.6701581553828736,
+                0.026997143898355086,
+                2.219529256304785
+              ]
+            ],
+            "base_xyz_percentiles_m": [
+              [
+                0.3327007815712326,
+                -0.9185053804063416,
+                -1.550574578425889
+              ],
+              [
+                0.40876272859004653,
+                -0.22253787151472038,
+                0.2275648922743522
+              ],
+              [
+                1.229305435548946,
+                -0.14070352703189948,
+                0.32271732432361466
+              ]
+            ],
+            "tcp_xyz_percentiles_m": [
+              [
+                -1.0407885222008753,
+                -0.013565717044890829,
+                0.053946596390904746
+              ],
+              [
+                -0.03979471590682612,
+                0.06391715792199382,
+                0.1308999507145386
+              ],
+              [
+                0.005616608932804249,
+                0.564642999673358,
+                1.9191144040387529
+              ]
+            ],
+            "complete_target_geometry_established": false,
+            "rigid_correspondences_established": false,
+            "transform_scope": "historical unverified camera chain + this camera paired encoder FK; NOT independently measured object pose",
+            "outliers_not_removed": true
+          }
+        }
+      }
+    }
+  },
+  "receipt": {
+    "status": "succeeded",
+    "skill": "grasp",
+    "bundle_id": "continuation_8b9f1d90106c42c89af1b7352bc99aa0",
+    "attempt_decision": {
+      "skill_receipt": {
+        "execution_feedback": {
+          "evidence": {
+            "outcome": {
+              "state": "contact_candidate",
+              "retained_target_replaced": true,
+              "grasp_confirmed": false,
+              "force_limited": false
+            }
+          }
+        }
+      }
+    },
+    "post_motion_observation": {
+      "snapshot_id": "fc9bafa3228b42fb81130c4d24834c04"
+    }
+  },
+  "stage": {
+    "phase": "closed",
+    "evidence": {
+      "observation_pose_arrived": true,
+      "observation_recovery_arrived": false,
+      "approach_arrived": true,
+      "grasp_candidate": true
+    },
+    "stage_token": "e0561ad2eb7221428e9c95f18afc32fb428a39e486227dabd1e3130b3359c6bb",
+    "stage_origin": "confirmed_original_executor_and_unchanged_retained_reference",
+    "receipt": {
+      "skill": "grasp",
+      "source": "original_guarded_executor",
+      "bundle_id": "continuation_8b9f1d90106c42c89af1b7352bc99aa0",
+      "driver_pid": 42650,
+      "completed_unix_ns": 1796720878242396377,
+      "result_sha256": "9d1be243496ae3eb5d75df4bbc5b1a4462ef8edcd39cc7cfa498f2668928c1dd",
+      "retained_sha256": "f178c5ad241e1aec419dcb9a8f738c4205ebb5223e785034c041704797005202"
+    },
+    "current_pose_independently_measured": false
+  }
+}

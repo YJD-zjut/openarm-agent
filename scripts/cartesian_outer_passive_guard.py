@@ -67,6 +67,10 @@ def main():
                 print(json.dumps({'guard_fault': fault}), flush=True)
                 reported = True
             publisher.publish(Float64MultiArray(data=[float(ok and not fault), now, *references]))
+            if ok and not fault and not (args.output/'ready.json').exists():
+                ready=args.output/'ready.pending'
+                ready.write_text(json.dumps({'ready_unix_ns':time.time_ns(),'snapshot_t':final_snapshot['snapshot_t']}))
+                ready.replace(args.output/'ready.json')
             rclpy.spin_once(node, timeout_sec=0)
             time.sleep(.01)
     except KeyboardInterrupt:

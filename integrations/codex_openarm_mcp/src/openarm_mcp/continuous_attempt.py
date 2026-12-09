@@ -6,7 +6,7 @@ it only prevents the high-level caller from having to dispatch deterministic
 stage transitions one at a time.
 """
 
-from time import monotonic
+from time import monotonic,time_ns
 
 from .attempt_result import classify
 
@@ -53,10 +53,12 @@ def run_attempt(*, start_bundle, prepare, execute, assess, completed_skills=()):
             return result
         preparation_seconds = monotonic() - stage_start
         execution_start = monotonic()
+        execute_start_ns=time_ns()
         receipt = execute(skill, bundle)
         receipts.append(receipt)
         timings.append({"skill": skill, "elapsed_s": monotonic() - stage_start,
                         "preparation_s": preparation_seconds, "execution_s": monotonic() - execution_start})
+        timings[-1].update(execute_started_unix_ns=execute_start_ns,receipt_returned_unix_ns=time_ns())
         decision = classify(receipt, completed_skills=completed)
         completed = decision["completed_skills"]
         if receipt.get('status') != 'succeeded':

@@ -2,7 +2,27 @@
 import math
 
 
-def target_assessment(snapshot, receipt):
+def execution_evidence(receipt):
+    """Both actual MCP receipt shape and original executor result shape."""
+    feedback=receipt.get('execution_feedback') or receipt.get('attempt_decision',{}).get('skill_receipt',{}).get('execution_feedback')
+    return (feedback or receipt).get('evidence',{})
+
+
+def closure_pose_unchanged(snapshot,reference):
+    """Use the approved 0.01 rad measured trajectory-start bound, not stationarity."""
+    try:
+        for camera in ('d415','d435'):
+            before=reference['frame_metadata'][camera]['components']['joint_state']
+            after=snapshot['frames'][camera]['components']['joint_state']
+            old=dict(zip(before['name'],before['position']));new=dict(zip(after['name'],after['position']))
+            for j in range(1,8):
+                name=f'openarm_right_joint{j}'
+                if not math.isfinite(old[name]) or not math.isfinite(new[name]) or abs(new[name]-old[name])>=.01:return False
+        return True
+    except (KeyError,TypeError):return False
+
+
+def target_assessment(snapshot, receipt, *, contact_candidate=False):
     """Conservative occupancy check using existing baseline red-depth summaries.
 
     This supports only a planning hypothesis after actual closure. It does not
@@ -26,8 +46,8 @@ def target_assessment(snapshot, receipt):
             return None
         revisions[camera] = frame['revision']
     # Use the fixed camera for occupancy, since closure can occlude the wrist.
-    row = report.get('camera_evidence', {}).get('d415') or {}
-    surface = row.get('visible_red_surface') or {}
+    row = (report.get('camera_evidence') or report.get('decision_summary') or {}).get('d415') or {}
+    surface = row.get('visible_red_surface') or row.get('red_surface') or {}
     relation = reference.get('conditional_current_tcp_relations', {}).get('d415') or {}
     bounds = relation.get('target_bounds_tcp_m_if_object_unchanged')
     points = surface.get('tcp_xyz_percentiles_m')
@@ -41,13 +61,23 @@ def target_assessment(snapshot, receipt):
             return None
         if not all(math.isfinite(v) for p in bounds + points for v in p):
             return None
-        if not all(bounds[0][axis] <= points[0][axis] <= points[1][axis]
-                   <= points[2][axis] <= bounds[1][axis] for axis in range(3)):
+        if contact_candidate:
+            # Closure may occlude edges and introduce red/depth outliers. The
+            # median must still occupy the selected volume, with a real contact
+            # receipt and unchanged arm pose since admitted closure. This only
+            # supports a verification lift, not proof of object attachment.
+            if execution_evidence(receipt).get('outcome',{}).get('state')!='contact_candidate' or not closure_pose_unchanged(snapshot,reference):return None
+            supported=all(bounds[0][axis]<=points[1][axis]<=bounds[1][axis] for axis in range(3))
+        else:
+            supported=all(bounds[0][axis] <= points[0][axis] <= points[1][axis]
+                         <= points[2][axis] <= bounds[1][axis] for axis in range(3))
+        if not supported:
             return None
     except (TypeError, ValueError):
         return None
     return {'revisions': revisions, 'target_still_applicable': True,
-            'reason': 'Confirmed stage receipt and paired current FK/gripper; fixed-camera red-depth 5/50/95 percentiles lie within the selected original target volume in current TCP coordinates. This is a conservative target-volume consistency check for existing preparation, not an independent full-object pose measurement. Historical transforms and predicted hidden geometry retain their original uncertainty.'}
+            'reason': ('Actual contact-candidate closure receipt, arm pose within the original startup bound since admitted closure, and current fixed-camera median red-depth point in the selected target volume. Supports only candidate verification lift, not grasp confirmation.' if contact_candidate else
+            'Confirmed stage receipt and paired current FK/gripper; fixed-camera red-depth 5/50/95 percentiles lie within the selected original target volume in current TCP coordinates. This supports existing preparation, not independent object-pose verification.')}
 
 
 
@@ -66,6 +96,8 @@ def review_transition(next_skill, receipt, store, stage_evidence, preparation):
         return {'auto': False, 'reason': 'current_stage_receipt_mismatch',
                 'stage': stage}
     assessment = target_assessment(snapshot, receipt)
+    if assessment is None and next_skill=='lift':
+        assessment=target_assessment(snapshot,receipt,contact_candidate=True)
     report = snapshot.get('decision_evidence') or {}
     if assessment is not None:
         if next_skill == 'grasp':
@@ -87,7 +119,7 @@ def review_transition(next_skill, receipt, store, stage_evidence, preparation):
             else:
                 assessment.update(grasp_ready=True, two_jaw_geometry_verified=True, concrete_blockers=[])
         if next_skill == 'lift':
-            if receipt.get('evidence', {}).get('outcome', {}).get('state') != 'contact_candidate':
+            if execution_evidence(receipt).get('outcome', {}).get('state') != 'contact_candidate':
                 assessment = None
             else:
                 assessment.update(grasp_confirmed=False, candidate_carry_supported=True)

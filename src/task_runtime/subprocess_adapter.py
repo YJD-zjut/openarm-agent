@@ -42,6 +42,7 @@ class ExistingCommand:
             '--plan',prepared['plan'],'--goal',prepared['goal'],'--review',admitted,
             '--goal-key',prepared['goal_key'],'--output',out,'--execute']
         if prepared.get('motion_seconds') is not None:argv += ['--motion-seconds',str(prepared['motion_seconds'])]
+        if prepared.get('adaptive_timing') is True:argv.append('--adaptive-timing')
         identity=context.get('runtime_identity',context.get('state',{}).get('robot',{}))
         if identity.get('driver_pid') is not None:argv += ['--driver-pid',str(identity['driver_pid'])]
         result=self.run(argv,out/'result.json',context=context)
@@ -171,6 +172,8 @@ class ExistingFrozenCorrection:
             orientation_tolerance_deg=self.acceptance['orientation_tolerance_deg'],
             config=self.config,binary=self.binary,check_live_corridor=True,driver_pid=current['driver_pid'])
         args.adaptive_timing=prepared.get('adaptive_timing',False)
+        args.endpoint_hint=prepared.get('endpoint_hint')
+        args.prior_stage_completed_unix_ns=ctx['request'].get('prior_stage_completed_unix_ns')
         h=HardwareHooks(args,np.array(prepared['goal']));h.model=self.model;h.retained=current['wire_q']
         try:
             cached=ctx.get('prepared_correction')

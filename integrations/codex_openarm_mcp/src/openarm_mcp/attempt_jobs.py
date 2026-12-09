@@ -2,6 +2,7 @@
 import asyncio
 from pathlib import Path
 import json
+import math
 
 from .errors import AdapterError
 
@@ -60,3 +61,13 @@ class AttemptJobs:
         if body['status'] == 'running' and identity not in self.tasks:
             return {**body, 'status': 'stopped', 'failure_type': 'owner_unavailable_no_replay'}
         return body
+
+    async def wait(self, identity, seconds=60):
+        """Bounded result wait; cancelling the query never cancels the motion."""
+        if type(seconds) not in (int,float) or not math.isfinite(seconds) or not 0<=seconds<=120:
+            raise AdapterError('invalid_wait_seconds','wait_seconds must be between 0 and 120.')
+        body=self.status(identity)
+        task=self.tasks.get(identity)
+        if body['status']=='running' and task is not None and seconds:
+            await asyncio.wait({task},timeout=seconds)
+        return self.status(identity)
