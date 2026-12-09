@@ -38,11 +38,12 @@ def cached_hooks(tmp_path):
     np.savetxt(h.out/'reference.csv',np.c_[[0.,16.],np.zeros((2,7))],delimiter=',',header='time_s,q1,q2,q3,q4,q5,q6,q7',comments='')
     (h.out/'bound.yaml').write_text(yaml.safe_dump({'cartesian_position_outer_loop':{'ros__parameters':{}}}))
     (h.out/'correction_binding.json').write_text(json.dumps({'actual_rad':[0.]*7,'wire_rad':[0.]*7}))
-    (h.out/'runtime_correction_corridor.json').write_text('{"passed":true}')
+    (h.out/'runtime_correction_corridor.json').write_text('{"passed":true,"other_joint_positions":{"finger":0.044}}')
     (tmp_path/'bundle').mkdir()
     h.export_prepared(tmp_path/'bundle/prepared_correction')
     args.output=tmp_path/'execute';e=HardwareHooks(args,np.eye(4))
     e.preparation_sources=h.preparation_sources;e.planning_scene_signature=lambda:'scene'
+    e.current_other_joint_positions=lambda:{'finger':.044}
     checks=[]
     e.check_live_correction_corridor=lambda n,s:checks.append(e._current_sample_only)
     return e,tmp_path/'bundle/prepared_correction',checks
@@ -112,3 +113,26 @@ def test_nominal_endpoint_hint_is_independently_checked_before_reuse():
     invalid=np.full(7,.5)
     r,e=bounded_reference(model,np.zeros(7),np.zeros(7),goal,endpoint_hint=invalid)
     assert e['solver_attempts'][0]['evaluations']>0
+
+
+def test_changed_finger_rechecks_entire_path_not_false_scene_change(tmp_path):
+    e,path,checks=cached_hooks(tmp_path)
+    e.current_other_joint_positions=lambda:{'finger':.044016}
+    assert e.reuse_prepared(path,{'driver_pid':7,'actual_q':[0.]*7,'wire_q':[0.]*7})
+    assert checks==[False]
+
+
+def test_collision_context_separates_feedback_but_preserves_real_changes():
+    from copy import deepcopy
+    from execute_moveit_then_pose6d import collision_scene_context
+    scene={'robot_state':{'joint_state':{'name':['finger'],'position':[.04382961699213903]},
+                          'attached_collision_objects':[]},
+           'world':{'collision_objects':[{'id':'front_table','pose':[1,2,3]}]},
+           'allowed_collision_matrix':{'entry_values':[]},'transforms':[]}
+    tick=deepcopy(scene);tick['robot_state']['joint_state']['position']=[.043845645376484305]
+    assert collision_scene_context(scene)==collision_scene_context(tick)
+    for key in ('world','allowed_collision_matrix','transforms'):
+        changed=deepcopy(scene);changed[key]={'changed':True}
+        assert collision_scene_context(scene)!=collision_scene_context(changed)
+    changed=deepcopy(scene);changed['robot_state']['attached_collision_objects']=[{'id':'cube'}]
+    assert collision_scene_context(scene)!=collision_scene_context(changed)

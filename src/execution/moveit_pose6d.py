@@ -51,11 +51,15 @@ def run_chain(hooks, goal, output, request_id, registry=None):
         if executed.get('success') is not True or executed.get('moveit_error_code') != 1:
             raise RuntimeError('moveit_execution_failed_or_unknown')
         # This hook checks fresh feedback before any controller handoff.
-        stage('post_moveit_feedback', hooks.feedback)
-        stage('retained_reference_handoff', hooks.handoff)
+        result['moveit_execution']={k:executed[k] for k in ('success','action_status','moveit_error_code','arm_goal_submitted') if k in executed}
+        result['partial_motion_possible']=True
+        feedback=stage('post_moveit_feedback', hooks.feedback)
+        result['post_moveit_feedback']={k:feedback[k] for k in ('revision','joint_state') if isinstance(feedback,dict) and k in feedback}
+        result['retained_reference_handoff']=stage('retained_reference_handoff', hooks.handoff)
         correction = stage('prepare_pose6d', lambda: hooks.prepare(goal.copy()))
         if not np.array_equal(pose_matrix(correction['goal_tcp_matrix']), goal):
             raise RuntimeError('correction_goal_changed')
+        result['pose6d_started']=True
         corrected = stage('pose6d', hooks.correct)
         if corrected.get('completed') is not True or corrected.get('guard_fault') is not None:
             raise RuntimeError('pose6d_failed_or_unknown')

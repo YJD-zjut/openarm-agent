@@ -83,3 +83,16 @@ def test_collision_after_trajectory_blocks_handoff(tmp_path):
 @pytest.mark.parametrize('bad',[np.zeros((4,4)),np.full((4,4),np.nan),np.eye(3)])
 def test_bad_goal_rejected(bad):
     with pytest.raises(ValueError):pose_matrix(bad)
+
+
+def test_prepare_failure_preserves_partial_motion_and_handoff(tmp_path):
+    h=Hooks('prepare')
+    h.feedback=lambda:{'joint_state':{'position':[.1]*7},'image':{'data_base64':'do_not_duplicate'}}
+    h.handoff=lambda:{'switch_ok':True,'retained_reference_rad':[.2]*7}
+    r=run_chain(h,np.eye(4),tmp_path/'run','partial')
+    assert not r['success'] and r['partial_motion_possible']
+    assert r['moveit_execution']['success']
+    assert r['retained_reference_handoff']['retained_reference_rad']==[.2]*7
+    assert 'pose6d_started' not in r
+    assert 'image' not in r['post_moveit_feedback']
+    assert r['active_stage']=='prepare_pose6d'

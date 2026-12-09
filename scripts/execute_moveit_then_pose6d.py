@@ -19,6 +19,18 @@ def save(path, data): Path(path).write_text(json.dumps(data, indent=2))
 def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def collision_scene_context(scene):
+    """Immutable collision context; measured joints are checked separately."""
+    from copy import deepcopy
+    scene=deepcopy(scene)
+    scene.get('robot_state',{}).pop('joint_state',None)
+    def canonical(v):
+        if isinstance(v,dict):return {k:canonical(x) for k,x in v.items() if k!='stamp'}
+        if isinstance(v,list):return [canonical(x) for x in v]
+        return v
+    return canonical(scene)
+
+
 def physical_reference_samples(nominal,seeded,actual):
     """Check measured joints and desired physical reference, not MIT setpoints.
 
@@ -75,14 +87,30 @@ class HardwareHooks:
         finally:
             node.destroy_node()
             if own:rclpy.shutdown()
-        joint=scene.get('robot_state',{}).get('joint_state',{})
-        other={n:p for n,p in zip(joint.get('name',[]),joint.get('position',[])) if n not in self.model.joint_names}
-        scene.get('robot_state',{}).pop('joint_state',None)
-        def canonical(v):
-            if isinstance(v,dict):return {k:canonical(x) for k,x in v.items() if k!='stamp'}
-            if isinstance(v,list):return [canonical(x) for x in v]
-            return v
-        return hashlib.sha256(json.dumps(canonical({'scene':scene,'other_joints':other}),sort_keys=True).encode()).hexdigest()
+        # Robot feedback is checked through the measured collision state below.
+        # It is not immutable world geometry (one encoder tick must not look like
+        # a moved table). Keep attachments, ACM and transforms in this identity.
+        context=collision_scene_context(scene)
+        signature=hashlib.sha256(json.dumps(context,sort_keys=True).encode()).hexdigest()
+        save(self.out/('scene_context_'+signature+'.json'),context)
+        return signature
+
+    def current_other_joint_positions(self):
+        import rclpy
+        from sensor_msgs.msg import JointState
+        own=not rclpy.ok()
+        if own:rclpy.init()
+        node=rclpy.create_node('prepared_correction_joint_context');states=[]
+        sub=node.create_subscription(JointState,'/joint_states',states.append,10)
+        try:
+            deadline=time.monotonic()+3
+            while not states and time.monotonic()<deadline:rclpy.spin_once(node,timeout_sec=.05)
+            if not states:raise RuntimeError('collision_joint_state_missing')
+            return {n:float(p) for n,p in zip(states[-1].name,states[-1].position)
+                    if n not in self.model.joint_names}
+        finally:
+            node.destroy_node()
+            if own:rclpy.shutdown()
 
     def preparation_sources(self):
         paths=[Path(__file__),ROOT/'scripts/prepare_fixed_pose_reference.py',
@@ -120,9 +148,16 @@ class HardwareHooks:
             if data['scene_signature']!=self.planning_scene_signature():raise ValueError('collision_context_changed')
             reference=np.loadtxt(directory/'reference.csv',delimiter=',',skiprows=1)
             nominal=reference[:,1:];seed=np.array(binding['wire_rad'])-binding['actual_rad']
-            self._current_sample_only=True
+            reviewed=read(directory/'runtime_correction_corridor.json')
+            # Any changed non-arm joint requires the WHOLE path to be checked
+            # with its current measurement, without a new tolerance or waiver.
+            self._current_sample_only=(reviewed.get('other_joint_positions') is not None
+                and reviewed['other_joint_positions']==self.current_other_joint_positions())
+            self._reviewed_other_joint_positions=reviewed.get('other_joint_positions')
             try:self.check_live_correction_corridor(nominal,nominal+seed)
-            finally:self._current_sample_only=False
+            finally:
+                self._current_sample_only=False
+                self._reviewed_other_joint_positions=None
             if data['scene_signature']!=self.planning_scene_signature():raise ValueError('collision_context_changed_during_reuse')
             shutil.copyfile(directory/'reference.csv',self.out/'reference.csv')
             config=yaml.safe_load((directory/'bound.yaml').read_text())
@@ -184,6 +219,7 @@ class HardwareHooks:
         h=read(self.out/'handoff/handoff_result.json')
         if h.get('switch_ok') is not True: raise RuntimeError('handoff_failed')
         self.retained=h['retained_reference_rad']
+        return h
 
     def prepare(self, goal):
         from run_right_pose6d_steps import capture
@@ -238,7 +274,10 @@ class HardwareHooks:
             raise RuntimeError('handoff_command_discontinuity')
         if getattr(self.a, 'check_live_corridor', False):
             self.check_live_correction_corridor(reference[:,1:], seeded)
-            if self.preparation_scene!=self.planning_scene_signature():raise RuntimeError('scene_changed_during_preparation')
+            after_scene=self.planning_scene_signature()
+            if self.preparation_scene!=after_scene:
+                save(self.out/'scene_change.json',{'before':self.preparation_scene,'after':after_scene})
+                raise RuntimeError('scene_changed_during_preparation')
         np.savetxt(self.out/'reference.csv',reference,delimiter=',',header='time_s,q1,q2,q3,q4,q5,q6,q7',comments='')
         config=yaml.safe_load(self.a.config.read_text());p=config['cartesian_position_outer_loop']['ros__parameters']
         p.update(execute=False,reference_csv=str(self.out/'reference.csv'),log=str(self.out/'motion.csv'),
@@ -280,7 +319,12 @@ class HardwareHooks:
             from copy import deepcopy
             complete_state=deepcopy(states[-1])
             actual=[complete_state.position[list(complete_state.name).index(name)] for name in names]
-            vectors=np.asarray(actual)[None,:] if getattr(self,'_current_sample_only',False) else physical_reference_samples(nominal,seeded,actual)
+            other={name:float(value) for name,value in zip(complete_state.name,complete_state.position) if name not in names}
+            sample_only=(getattr(self,'_current_sample_only',False)
+                and getattr(self,'_reviewed_other_joint_positions',None)==other)
+            vectors=np.asarray(actual)[None,:] if sample_only else physical_reference_samples(nominal,seeded,actual)
+            result['other_joint_positions']=other
+            result['full_path_rechecked']=not sample_only
             result.update(policy='measured_actual_and_nominal_physical_reference',
                 seeded_commands_are_physical_configurations=False,
                 command_bounds_checked_separately=True,actual_joint_positions_rad=actual)
