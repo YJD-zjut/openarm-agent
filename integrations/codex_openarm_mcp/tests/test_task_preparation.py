@@ -249,3 +249,27 @@ def test_approved_interrupted_recovery_only_readmits_remaining_alignment():
     for skill in ('grasp','lift','approach','move_to_observation_pose'):
         assert admission_phase(stage,skill)=='interrupted'
     assert admission_phase({**stage,'reference_reconciled':False},'visual_align')=='interrupted'
+
+
+def test_same_strategy_search_and_other_camera_stay_local():
+    store=Mock();store.get.return_value=snapshot();reader=Mock();reader.prepared_contexts={}
+    reader.stage_evidence.current.return_value={'phase':'local','stage_token':'t'}
+    reader.call.return_value={'phase':'local','physical_phase':'local','task_context':{'phase':'local','stage_token':'t','visual_assessment':{'camera_name':'d435','target_visible':True},'evidence':{'local_target_visible':True}}}
+    primary={'snapshot_id':'a'*32,'preview_id':'p','candidates':[
+        {'candidate_id':'p:0','strategy':'oblique'}, {'candidate_id':'p:1','strategy':'oblique'},
+        {'candidate_id':'p:2','strategy':'top_down'}],
+        'dual_camera_evidence':{'per_camera':{'d415':{'preview_id':'other','candidate_generated':True}}}}
+    other={'snapshot_id':'a'*32,'preview_id':'other','candidates':[
+        {'candidate_id':'other:0','strategy':'oblique'},{'candidate_id':'other:1','strategy':'top_down'}]}
+    preview=SimpleNamespace(previews={'p':(primary,[]),'other':(other,[])})
+    failures={'status':'rejected','candidate_results':[{'result':{'error':'compensated_goal_not_reachable'}}]}
+    success={'status':'prepared','result':{'skill':'approach','bundle_id':'fresh'}}
+    with patch('openarm_mcp.skill_preparation.subprocess.run',side_effect=[
+        SimpleNamespace(returncode=0,stdout=json.dumps(failures)),
+        SimpleNamespace(returncode=0,stdout=json.dumps(success))]) as worker:
+        result=SkillPreparation(store,reader,armed=True,grasp_preview=preview).call(
+            request(skill='approach',parent_bundle_id='parent',preview_id='p',candidate_ids=['p:0']))
+    bodies=[json.loads(c.kwargs['input']) for c in worker.call_args_list]
+    assert [[c['candidate_id'] for c in p['candidates']] for p in bodies]==[['p:0','p:1'],['other:0']]
+    assert all('--execute' not in c.args[0] for c in worker.call_args_list)
+    assert result['status']=='prepared' and len(result['local_search_attempts'])==2

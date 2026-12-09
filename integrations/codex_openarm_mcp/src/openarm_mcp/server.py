@@ -171,10 +171,17 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 schema['allOf']=[{'if':{'properties':{'skill':{'const':'grasp'}}},'then':{'properties':{'assessment':{'required':['grasp_ready','two_jaw_geometry_verified','concrete_blockers']}}}}]
             if tool.name=='validate_skill_proposal':schema['required']=['skill','parameters']
             if tool.name=='execute_skill':schema['required']=['skill']
+            if tool.name=='prepare_grasp_preview':
+                tool.description='Read-only RGB-D grasp geometry. Choose object_id=red_cube, strategy and image ROI bbox_1000; never guess TCP coordinates. For dual camera use camera_name=auto and independently assessed camera_regions. Both geometries remain referenced for local production search; disagreement is reported without forced fusion. Historical calibration is unverified, never execution clearance. Same-input previews are reused. Candidate generation, geometry validity, motion planning and execution readiness are separate results.'
+            if tool.name=='check_grasp_plan':
+                tool.description='Optional private-domain three-stage planning diagnostic from preview_id and candidate_id. Not required before production prepare_skill_execution/execute_grasp_attempt. isolated_moveit_unavailable means the diagnostic host is missing, not that production planning failed. Never executes or authorizes motion.'
             if tool.name in ('get_available_skills','prepare_grasp_preview','prepare_skill_execution','execute_skill'):
                 tool.description+=' A+ references: omit snapshot_id to use the latest captured snapshot without refreshing it; omit assessment revisions to bind that snapshot exactly. execute_skill may omit bundle_id only for the last prepared same-skill bundle in this MCP process. Never default a physical readiness/confirmation flag. Reuse valid post_motion_observation. Prefer ordered candidate_ids for alternatives. Private check_grasp_plan is diagnostic, not required before production preparation.'
             if tool.name in ('prepare_skill_execution','execute_grasp_attempt'):
                 tool.description+=' EXACT INPUT CONTRACT: {"skill":"move_to_observation_pose","assessment":{"target_still_applicable":true,"reason":"your current evidence"}}. true is ONLY your evidence-based judgement; null requests review. For approach additionally supply candidate_ids from preview. For grasp additionally place grasp_ready, two_jaw_geometry_verified, concrete_blockers INSIDE assessment. Allowed assessment fields: revisions,target_still_applicable,reason,grasp_ready,two_jaw_geometry_verified,concrete_blockers,grasp_confirmed,candidate_carry_supported. Do NOT pass task_goal, pose_id, parameters, target_assessment, visual_assessment, camera_name, target_visible or grasp_candidate to this tool. Those belong to different tools or are unregistered. A schema error requires correcting these fields, not new images.'
+            if tool.name=='execute_grasp_attempt':
+                tool.description=tool.description.replace('EXACT INPUT CONTRACT: {\"skill\":\"move_to_observation_pose\"', 'EXACT INPUT CONTRACT: {\"skill\":\"approach\"')
+                tool.description+=' Representative preparation covers remaining directions of your selected strategies and can try another valid same-snapshot camera geometry locally; no new observation, strategy or motion permission is inferred. Exhaustive preserves exactly your submitted IDs.'
         return types.ListToolsResult(tools=tools)
 
     async def call_tool_impl(context, params):
@@ -288,7 +295,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             body['initial_preparation_s']=first_prepare_s
             body['stage_result']=latest['receipt']
             body.pop('receipts',None)
-            return _result(body,extra=latest['images'],error=body.get('status')=='stopped')
+            # A completed robot stop is domain data, not an MCP transport failure.
+            return _result(body,extra=latest['images'])
         if skill_execution is not None and params.name == 'execute_skill':
             try:
                 lift_before=None
@@ -335,7 +343,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                           'evidence','artifacts','elapsed_seconds','mcp_execution_armed','observation_stage_receipt',
                           'post_motion_observation','next_skill_context','lift_verification_evidence','verification_required','next_step')
                     body={k:v for k,v in body.items() if k in keep}
-                return _result(body,extra=extra,error=body.get('status') not in ('succeeded','validated_not_executed'))
+                return _result(body,extra=extra,error=body.get('status')=='rejected')
             except AdapterError as error:
                 return _result({'status':'rejected','error':{'code':error.code,'message':error.message}},error=True)
             except Exception:
@@ -376,6 +384,11 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if grasp_preview is not None and params.name in ("prepare_grasp_preview", "check_grasp_plan"):
             try:
                 body = await anyio.to_thread.run_sync(partial(grasp_preview.call, params.name, resolved_arguments), limiter=limiter)
+                if params.name=='prepare_grasp_preview' and body.get('candidates'):
+                    # Full poses stay in GraspPreview.previews and are persisted
+                    # by production preparation; the model chooses semantics.
+                    body={**body,'candidates':[{k:v for k,v in c.items() if k not in ('key_tcp_poses','rotation_base_tcp')} for c in body['candidates']],
+                          'candidate_geometry_location':'Full six-dimensional poses retained under preview_id; production preparation uses originals.'}
                 return _result(body, error=not body["valid"])
             except AdapterError as error:
                 return _result({"valid":False,"error":{"code":error.code,"message":error.message}},error=True)

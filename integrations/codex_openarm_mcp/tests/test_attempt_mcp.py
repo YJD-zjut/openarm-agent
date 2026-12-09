@@ -142,3 +142,30 @@ def test_real_mcp_entry_runs_grasp_then_lift_with_current_evidence(monkeypatch,t
         assert body['completed_skills']==['approach','visual_align','grasp','lift']
         assert body['decision_reason']=='visual_verification_required'
     asyncio.run(run())
+
+
+def test_controller_stop_is_delivered_as_domain_result(monkeypatch,tmp_path):
+    from openarm_mcp.attempt_jobs import AttemptJobs
+    observations=ObservationTools(reader=MockReader());post,_=observations.call('get_robot_snapshot',{'detail':'decision'})
+    old=AttemptJobs.__init__
+    monkeypatch.setattr(AttemptJobs,'__init__',lambda self,path:old(self,tmp_path))
+    monkeypatch.setattr('openarm_mcp.skill_preparation.SkillPreparation.call',lambda *a:{'status':'prepared','result':{'bundle_id':'fresh','skill':'approach'}})
+    feedback={'failure_type':'feedback_stale','error':'Feedback older than 100ms','moveit_execution':{'success':True},'pose6d_started':True}
+    execution=SimpleNamespace(armed=True,call=Mock(return_value={'skill':'approach','bundle_id':'fresh','status':'aborted',
+        'failure_reason':'feedback_stale: Feedback older than 100ms','execution_feedback':feedback}))
+    reader=SimpleNamespace(stage_evidence=SimpleNamespace(current=lambda snap:{'phase':'local'}),call=lambda *a:{})
+    server=create_server(observations,skill_reader=reader,skill_execution=execution)
+    async def run():
+        handler=server.get_request_handler('tools/call').handler
+        await handler(None,types.CallToolRequestParams(name='execute_grasp_attempt',arguments={
+            'attempt_id':'f'*32,'skill':'approach','snapshot_id':post['snapshot_id'],
+            'assessment':{'target_still_applicable':True,'reason':'fixture'}}))
+        for _ in range(200):
+            await asyncio.sleep(.01)
+            result=await handler(None,types.CallToolRequestParams(name='get_grasp_attempt_status',arguments={'attempt_id':'f'*32}))
+            if result.structured_content.get('status')!='running':break
+        assert not result.is_error
+        body=result.structured_content
+        assert body['status']=='stopped' and 'feedback_stale' in body['failure_type'],body
+        assert body['skill_receipt']['execution_feedback']['moveit_execution']['success']
+    asyncio.run(run())

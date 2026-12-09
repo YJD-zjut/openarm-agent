@@ -96,3 +96,13 @@ def test_prepare_failure_preserves_partial_motion_and_handoff(tmp_path):
     assert 'pose6d_started' not in r
     assert 'image' not in r['post_moveit_feedback']
     assert r['active_stage']=='prepare_pose6d'
+
+
+def test_specific_controller_failure_reaches_original_receipt(tmp_path):
+    out=tmp_path/'run';out.mkdir()
+    detail={'failure_type':'feedback_stale','error':'Feedback older than 100ms','feedback_age_s':.12}
+    (out/'controller_failure.json').write_text(json.dumps(detail))
+    r=run_chain(Hooks('correct'),np.eye(4),out,'feedback')
+    assert r['failure_type']=='feedback_stale' and r['controller_failure']==detail
+    assert 'moveit' in r['completed_execution_stages'] and r['remaining_execution_stage']=='pose6d'
+    assert not r['success']

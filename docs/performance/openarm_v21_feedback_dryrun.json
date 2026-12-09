@@ -1,0 +1,48 @@
+[
+  {
+    "scenario": "stable",
+    "synthetic_feedback_disturbed": false,
+    "exit_code": 0,
+    "completion": {
+      "settled": true,
+      "elapsed_s": 0.580006056,
+      "motion_end_s": 0.1,
+      "position_error_m": 0,
+      "orientation_error_rad": 1.734723475976807e-18,
+      "stable_window_s": 0.479986987
+    },
+    "execute": false,
+    "ros_domain_id": 176,
+    "robot_commands": 0
+  },
+  {
+    "scenario": "disturbed",
+    "synthetic_feedback_disturbed": true,
+    "exit_code": 1,
+    "completion": null,
+    "execute": false,
+    "ros_domain_id": 176,
+    "robot_commands": 0
+  },
+  {
+    "scenario": "feedback_gap",
+    "synthetic_feedback_disturbed": false,
+    "exit_code": 1,
+    "completion": null,
+    "execute": false,
+    "ros_domain_id": 176,
+    "robot_commands": 0,
+    "failure": {
+      "failure_type": "feedback_stale",
+      "error": "Feedback older than 100ms",
+      "feedback_received": true,
+      "feedback_age_s": 0.113662873,
+      "latest_ingress_age_s": 0.113662873,
+      "source_stamp_ns": 1796789242552442110,
+      "accepted_messages": 28,
+      "rejected_messages": 0,
+      "previous_tick_runtime_s": 9.2416e-05,
+      "control_started": true
+    }
+  }
+]

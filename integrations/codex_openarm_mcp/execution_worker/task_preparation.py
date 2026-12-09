@@ -60,7 +60,9 @@ def prepare(payload):
             'recovery':candidate_recovery(preview,payload.get('candidates',[candidate]),report),
             'search':report.get('search'),
             'checked_candidate_ids':[c.get('candidate_id') for c in report.get('candidates',[])],
-            'candidate_results':[{k:c[k] for k in ('candidate_index','selection_role','pose_estimate_kind','result')} for c in report.get('candidates',[])],
+            'candidate_results':[{'candidate_index':c['candidate_index'],'pose_estimate_kind':c['pose_estimate_kind'],
+                'result':{k:c['result'].get(k) for k in ('status','error','failed_stage','preparation_seconds')},
+                'contacts':c['result'].get('evidence',{}).get('contacts',[])} for c in report.get('candidates',[])],
             'artifacts':str(out),'next_step':'Continue this task using recovery coverage; a failed submitted batch is not all-candidate failure. No motion was sent.',
             'seconds':time.monotonic()-start,'hardware_commands':0}
         directory=BASE/report['bundle_id'];bind(directory,payload['snapshot_reference'],preview)

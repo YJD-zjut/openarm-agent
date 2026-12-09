@@ -12,12 +12,21 @@ static void request_signal_stop(int){stop_signal=1;}
 #include <sstream>
 #include <chrono>
 #include <deque>
+#include <mutex>
+#include <iomanip>
 using Clock=std::chrono::steady_clock;
 struct Row{double t;cart::Q q;};
 class Node:public rclcpp::Node {
  std::unique_ptr<cart::Model> model;cart::Loop loop;std::vector<Row> rows;
  cart::Q q,dq;bool received=false,execute=false,closed=false,started=false,ended=false;
  Clock::time_point last_state,start,last_tick,guard_received,waiting=Clock::now();double extra_hold;
+ // Ingress callbacks never run IK, logging or graph queries. The control timer
+ // consumes one coherent sample; neither callback writes control-loop state.
+ std::mutex ingress_mutex;
+ struct Ingress { cart::Q q,dq,wire;int64_t stamp=0;Clock::time_point state_time{},guard_time{};bool received=false,guard_ok=false;uint64_t accepted=0,rejected=0; } ingress;
+ rclcpp::CallbackGroup::SharedPtr feedback_group;
+ std::string failure_path;
+ double previous_tick_runtime_s=0.;
  bool guard_ok=false;cart::Q wire_ref;std::vector<double> expected_actual,expected_reference;
  rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr guard_sub;
  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr sub;
@@ -43,7 +52,17 @@ class Node:public rclcpp::Node {
  bool seed_first_command=false,shared_clock_enabled=false;cart::SharedClock shared_clock;cart::Q preview_wire=cart::Q::Zero();
  rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr ff_pub;
  void publish_ff(double value){if(ff_pub){std_msgs::msg::Float64MultiArray m;m.data={value};ff_pub->publish(m);}}
- void begin_stop(const std::string& why){if(stopping)return;stopping=true;stop_started=Clock::now();j4ff.cancel();publish_ff(0.);if(!why.empty()){failed=true;RCLCPP_ERROR(get_logger(),"Stopped positions: %s; removing additional J4 FF, native gravity/position retained.",why.c_str());}log.flush();}
+ void begin_stop(const std::string& why){if(stopping)return;stopping=true;stop_started=Clock::now();j4ff.cancel();publish_ff(0.);if(!why.empty()){
+   failed=true;
+   std::lock_guard<std::mutex> lock(ingress_mutex);
+   std::ofstream diagnostic(failure_path);diagnostic.precision(17);
+   diagnostic<<"{\"failure_type\":"<<std::quoted(why=="Feedback older than 100ms"?"feedback_stale":"controller_stopped")
+    <<",\"error\":"<<std::quoted(why)<<",\"feedback_received\":"<<(received?"true":"false")
+    <<",\"feedback_age_s\":"<<(received?std::chrono::duration<double>(stop_started-last_state).count():-1.)
+    <<",\"latest_ingress_age_s\":"<<(ingress.received?std::chrono::duration<double>(stop_started-ingress.state_time).count():-1.)
+    <<",\"source_stamp_ns\":"<<stamp<<",\"accepted_messages\":"<<ingress.accepted<<",\"rejected_messages\":"<<ingress.rejected
+    <<",\"previous_tick_runtime_s\":"<<previous_tick_runtime_s<<",\"control_started\":"<<(started?"true":"false")<<"}";
+   RCLCPP_ERROR(get_logger(),"Stopped positions: %s; removing additional J4 FF, native gravity/position retained.",why.c_str());}log.flush();}
  public:bool failed=false;
  Node():rclcpp::Node("cartesian_position_outer_loop"){
   auto side=declare_parameter<std::string>("side","right");if(side!="right"&&side!="left")throw std::runtime_error("side must be left or right");
@@ -153,23 +172,29 @@ class Node:public rclcpp::Node {
     throw std::runtime_error("Terminal hold contains changing nominal reference");
   }
   completion_path=path+".completion.json";
+  failure_path=path+".failure.json";
   if(std::ifstream(path).good()){throw std::runtime_error("Log exists; choose a new path");}
   log.open(path);if(!log)throw std::runtime_error("Cannot create log");log.precision(17);
   log<<"elapsed_s,wall_ns,state_stamp_ns,mode,px_ref,py_ref,pz_ref,px_actual,py_actual,pz_actual,ex,ey,ez,orientation_rad,saturated";
   for(auto group:{"q_ref","q_cmd","q_actual","dq_actual","correction","dq_filtered","damping","q_published"})for(int i=1;i<=7;++i)log<<','<<group<<i;
   log<<",j4_start_ff_nm,nominal_dq4,j4_ff_active,j4_hold_correction_rad,j4_hold_active,j4_hold_limited,j4_withdraw_active,j4_withdraw_duration_s,reference_time_s,trajectory_rate,requested_trajectory_rate,increment_lag_impact_mm,clock_phase,shared_clock_enabled,rotation_error_x_rad,rotation_error_y_rad,rotation_error_z_rad,task_space\n";
-  sub=create_subscription<sensor_msgs::msg::JointState>("/joint_states",rclcpp::SensorDataQoS(),[this](sensor_msgs::msg::JointState::SharedPtr msg){
+  feedback_group=create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+  rclcpp::SubscriptionOptions ingress_options;ingress_options.callback_group=feedback_group;
+  sub=create_subscription<sensor_msgs::msg::JointState>("/joint_states",rclcpp::SensorDataQoS().keep_last(1),[this](sensor_msgs::msg::JointState::SharedPtr msg){
+   std::lock_guard<std::mutex> lock(ingress_mutex);
+   ++ingress.rejected;
    cart::Q nq,nd;for(int j=0;j<7;++j){auto it=std::find(msg->name.begin(),msg->name.end(),model->names[j]);if(it==msg->name.end())return;auto i=std::distance(msg->name.begin(),it);if(size_t(i)>=msg->position.size()||size_t(i)>=msg->velocity.size())return;nq[j]=msg->position[i];nd[j]=msg->velocity[i];}
    if(!nq.allFinite()||!nd.allFinite()){return;}
-   q=nq;dq=nd;stamp=rclcpp::Time(msg->header.stamp).nanoseconds();last_state=Clock::now();received=true;
-  });
+   ingress.q=nq;ingress.dq=nd;ingress.stamp=rclcpp::Time(msg->header.stamp).nanoseconds();ingress.state_time=Clock::now();ingress.received=true;++ingress.accepted;--ingress.rejected;
+  },ingress_options);
   guard_sub=create_subscription<std_msgs::msg::Float64MultiArray>("/"+side+"_cartesian_passive_guard",1,[this](std_msgs::msg::Float64MultiArray::SharedPtr msg){
-   if(msg->data.size()!=9){guard_ok=false;return;}
+   std::lock_guard<std::mutex> lock(ingress_mutex);
+   if(msg->data.size()!=9){ingress.guard_ok=false;return;}
    const double host=std::chrono::duration<double>(Clock::now().time_since_epoch()).count();
-   guard_ok=msg->data[0]==1. && host-msg->data[1]>=0 && host-msg->data[1]<.06;
-   for(int i=0;i<7;++i)wire_ref[i]=msg->data[i+2];
-   guard_received=Clock::now();
-  });
+   ingress.guard_ok=msg->data[0]==1. && host-msg->data[1]>=0 && host-msg->data[1]<.06;
+   for(int i=0;i<7;++i)ingress.wire[i]=msg->data[i+2];
+   ingress.guard_time=Clock::now();
+  },ingress_options);
   timer=create_wall_timer(std::chrono::milliseconds(20),[this](){try{tick();}catch(const std::exception& e){begin_stop(e.what());}});
   RCLCPP_INFO(get_logger(),"mode=%s execute=%d limiter=%s gravity=%s (unchanged), topic=%s",mode.c_str(),execute,limiter.c_str(),gravity.c_str(),topic.c_str());
  }
@@ -182,10 +207,14 @@ class Node:public rclcpp::Node {
  }
  void tick(){
   auto now=Clock::now();
+  {std::lock_guard<std::mutex> lock(ingress_mutex);
+   if(ingress.received){q=ingress.q;dq=ingress.dq;stamp=ingress.stamp;last_state=ingress.state_time;received=true;}
+   if(ingress.guard_time!=Clock::time_point{}){guard_ok=ingress.guard_ok;guard_received=ingress.guard_time;wire_ref=ingress.wire;}}
+  struct TickTiming { Clock::time_point began;double& destination;~TickTiming(){destination=std::chrono::duration<double>(Clock::now()-began).count();} } timing{now,previous_tick_runtime_s};
   if(stop_signal&&!stopping)begin_stop("Operator stop signal");
   if(stopping){publish_ff(0.);if(!j4ff_enabled||std::chrono::duration<double>(now-stop_started).count()>=.2){timer->cancel();rclcpp::shutdown();}return;}
   if(!received){if(std::chrono::duration<double>(now-waiting).count()>5)throw std::runtime_error("No complete joint feedback");return;}
-  if(std::chrono::duration<double>(now-last_state).count()>.1)throw std::runtime_error("Feedback older than 100ms");
+
   if(!actual_base_xyz_floor_m.empty()){
    const Eigen::Vector3d xyz=model->fk(q).block<3,1>(0,3);
    for(int axis=0;axis<3;++axis){
@@ -265,6 +294,7 @@ class Node:public rclcpp::Node {
    r.cmd[3]=j4hold->step(ref[3],q[3],lever,dt,hold,model->low[3],model->high[3]);
    r.corr[3]=j4hold->correction;r.saturated=r.saturated||j4hold->limited;
   }
+  if(std::chrono::duration<double>(Clock::now()-last_state).count()>.1)throw std::runtime_error("Feedback older than 100ms");
   cart::Q published;for(int i=0;i<7;++i)published[i]=cart::stable_position(r.cmd[i]);
   preview_wire=published;
   // Existing experiment reference-error and instantaneous-speed gates retained.
@@ -297,4 +327,4 @@ class Node:public rclcpp::Node {
   }
  }
 };
-int main(int argc,char**argv){rclcpp::init(argc,argv,rclcpp::InitOptions(),rclcpp::SignalHandlerOptions::None);std::signal(SIGINT,request_signal_stop);std::signal(SIGTERM,request_signal_stop);bool failed=false;try{auto node=std::make_shared<Node>();rclcpp::spin(node);failed=node->failed;}catch(const std::exception&e){fprintf(stderr,"%s\n",e.what());rclcpp::shutdown();return 1;}if(rclcpp::ok())rclcpp::shutdown();return failed?1:0;}
+int main(int argc,char**argv){rclcpp::init(argc,argv,rclcpp::InitOptions(),rclcpp::SignalHandlerOptions::None);std::signal(SIGINT,request_signal_stop);std::signal(SIGTERM,request_signal_stop);bool failed=false;try{auto node=std::make_shared<Node>();rclcpp::executors::MultiThreadedExecutor executor(rclcpp::ExecutorOptions(),2);executor.add_node(node);executor.spin();failed=node->failed;}catch(const std::exception&e){fprintf(stderr,"%s\n",e.what());rclcpp::shutdown();return 1;}if(rclcpp::ok())rclcpp::shutdown();return failed?1:0;}

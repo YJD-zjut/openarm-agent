@@ -1,7 +1,7 @@
 """One approved pose: trajectory, feedback-bound 6D correction, new observation.
 Hardware operations are injected; importing this module performs no I/O.
 """
-import hashlib, json
+import hashlib, json, time
 from pathlib import Path
 import numpy as np
 
@@ -42,17 +42,22 @@ def run_chain(hooks, goal, output, request_id, registry=None):
     def stage(name, operation):
         assert_no_incident(output)
         result['active_stage'] = name
-        value = operation()
-        result['stages'].append(name)
-        return value
+        began=time.monotonic();wall=time.time_ns()
+        try:
+            value = operation()
+            result['stages'].append(name)
+            return value
+        finally:
+            result.setdefault('stage_timings',[]).append({'stage':name,'started_unix_ns':wall,
+                'finished_unix_ns':time.time_ns(),'elapsed_s':time.monotonic()-began})
     try:
         stage('preflight', hooks.preflight)
         executed = stage('moveit', hooks.moveit)
+        result['moveit_execution']={k:executed[k] for k in ('success','action_status','moveit_error_code','arm_goal_submitted') if k in executed}
+        result['partial_motion_possible']=executed.get('arm_goal_submitted',executed.get('success')) is True
         if executed.get('success') is not True or executed.get('moveit_error_code') != 1:
             raise RuntimeError('moveit_execution_failed_or_unknown')
         # This hook checks fresh feedback before any controller handoff.
-        result['moveit_execution']={k:executed[k] for k in ('success','action_status','moveit_error_code','arm_goal_submitted') if k in executed}
-        result['partial_motion_possible']=True
         feedback=stage('post_moveit_feedback', hooks.feedback)
         result['post_moveit_feedback']={k:feedback[k] for k in ('revision','joint_state') if isinstance(feedback,dict) and k in feedback}
         result['retained_reference_handoff']=stage('retained_reference_handoff', hooks.handoff)
@@ -73,6 +78,15 @@ def run_chain(hooks, goal, output, request_id, registry=None):
                       observation_revision=observed.get('revision'))
     except Exception as error:
         result.update(error=str(error), next_skill='stop', requires_review=True)
+        diagnostic=output/'controller_failure.json'
+        if not diagnostic.exists():diagnostic=output/'motion.csv.failure.json'
+        if diagnostic.exists():
+            result['controller_failure']=json.loads(diagnostic.read_text())
+            result['failure_type']=result['controller_failure'].get('failure_type','controller_stopped')
+            result['execution_exception']=result['error']
+            result['error']=result['failure_type']+': '+result['controller_failure'].get('error','controller stopped')
+        result['completed_execution_stages']=list(result['stages'])
+        result['remaining_execution_stage']=result.get('active_stage')
     finally:
         (output / 'result.json').write_text(json.dumps(result, indent=2))
     return result

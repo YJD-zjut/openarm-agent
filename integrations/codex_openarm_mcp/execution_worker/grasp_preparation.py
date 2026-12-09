@@ -121,16 +121,21 @@ def prepare(directory):
    surface=preview['geometry_evidence']['surface']
    generated,_=g.make_candidates(surface,cfg,model.forward(current['actual_q']),parameters['strategy'])
    candidates=[('original_prefix','raw',surface,c) for c in generated[:4]]
-  from candidate_search import ordered_indices,defer_family
+  from candidate_search import ordered_indices,defer_family,duplicate_of
   requested=selection.get('requested',[]) if 'selection' in locals() else []
   descriptors=[{**c,'pose_estimate_kind':kind} for _,kind,_,c in candidates]
   ordering=ordered_indices(descriptors) if parameters.get('search_mode','representative')!='exhaustive' else list(range(len(candidates)))
   report['search']={'mode':parameters.get('search_mode','representative'),'total_candidates':len(candidates),'deferred':[],'order':ordering}
-  search_history=[];last_object=None;search_started=time.monotonic()
+  search_history=[];evaluated_poses=[];last_object=None;search_started=time.monotonic()
   for index in ordering:
    role,kind,surface,candidate=candidates[index]
    if parameters.get('search_mode','representative')!='exhaustive' and defer_family(descriptors[index],search_history):
     report['search']['deferred'].append(requested[index].get('candidate_id') if requested else index);continue
+   search_pose={**candidate,'_search_surface':surface}
+   duplicate=(duplicate_of(search_pose,evaluated_poses) if parameters.get('search_mode','representative')!='exhaustive' else None)
+   if duplicate is not None:
+    report['search'].setdefault('duplicates',[]).append({'index':index,'equivalent_checked_index':duplicate});continue
+   evaluated_poses.append((index,search_pose))
    trace=[];trace_path=OUT/f'planning_trace_{index}.json'
    n=np.array(surface['normal_base']);x=np.array(surface['major_axis_base']);t=np.eye(4)
    t[:3,:3]=np.c_[x,np.cross(n,x),n];t[:3,3]=np.array(surface['top_center_base_m'])-.025*n

@@ -45,3 +45,13 @@ def defer_family(candidate,history):
     directions={(r['candidate'].get('approach_azimuth_deg'),r['candidate'].get('yaw_variant_deg')) for r in rows}
     signatures=[failure_signature(r['result']) for r in rows]
     return len(directions)>=2 and bool(signatures) and signatures[0] is not None and all(s==signatures[0] for s in signatures)
+
+
+def duplicate_of(candidate, evaluated):
+    """Only identical full key poses are redundant; no proximity cutoff."""
+    poses=candidate.get('key_tcp_poses')
+    if not poses:return None
+    for index,other in evaluated:
+        if (other.get('key_tcp_poses')==poses
+            and other.get('_search_surface')==candidate.get('_search_surface')):return index
+    return None

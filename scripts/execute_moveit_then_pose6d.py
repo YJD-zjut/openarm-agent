@@ -421,7 +421,12 @@ class HardwareHooks:
         timing['prior_stage_completed_unix_ns']=prior
         timing['prior_receipt_to_first_command_s']=(int(first_motion['wall_ns'])-prior)/1e9 if first_motion and prior else None
         save(self.out/'execution_timing.json',timing)
-        if failure is not None: raise failure
+        if failure is not None:
+            diagnostic=self.out/'motion.csv.failure.json'
+            if diagnostic.exists():
+                detail=read(diagnostic);save(self.out/'controller_failure.json',detail)
+                raise RuntimeError(detail.get('failure_type','controller_stopped')+': '+detail.get('error',str(failure)))
+            raise failure
         return {'completed':completed,'guard_fault':guard_result['fault'],'timing':timing}
 
     def observe(self):

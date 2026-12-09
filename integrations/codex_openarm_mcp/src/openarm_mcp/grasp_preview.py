@@ -293,7 +293,7 @@ class GraspPreview:
             request.update(region,camera_name=camera)
             result=self.call('prepare_grasp_preview',request);results[camera]=result
             geometries[camera]=result.get('geometry_evidence',{})
-            evidence[camera].update(candidate_generated=result['candidate_generated'],
+            evidence[camera].update(candidate_generated=result['candidate_generated'],preview_id=result.get('preview_id'),
                 failure_type=result.get('failure_type'),blockers=result.get('blockers',[]),
                 geometry=deepcopy(result.get('geometry_evidence')),
                 support_comparison=deepcopy(result.get('support_comparison')),

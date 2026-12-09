@@ -116,18 +116,60 @@ class SkillPreparation:
                 catalog_by_id={c['candidate_id']:c for c in preview['candidates']}
                 if any(cid not in catalog_by_id for cid in ids):raise AdapterError('candidate_required','Every selected ID must belong to this generated preview.')
                 candidates=[catalog_by_id[cid] for cid in ids]
+                # Model chooses strategies; deterministic representative search
+                # covers their remaining directions without repeated GPT batches.
+                if args.get('search_mode','representative')=='representative':
+                    strategies={c['strategy'] for c in candidates if c.get('strategy')}
+                    candidates += [c for c in preview['candidates'] if c.get('strategy') in strategies and c['candidate_id'] not in ids]
+                if args.get('search_mode','representative')=='representative':
+                    seen=self.failed_candidates.get((args['snapshot_id'],args['preview_id']),set())
+                    candidates=[c for c in candidates if c['candidate_id'] not in seen]
+                if not candidates:
+                    return {'status':'rejected','failure_reason':'submitted_strategy_already_checked','hardware_commands':0,
+                        'next_step':'Use another valid same-snapshot geometry or a genuinely different strategy; do not repeat these candidates unchanged.'}
                 payload.update(preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'))
         from .task_evidence import persist
         payload['snapshot_reference']=persist(snap)
-        raw=json.dumps(payload)
-        if len(raw.encode())>2*1024*1024:raise AdapterError('preparation_too_large','Observation metadata exceeds producer limit.')
         argv=['/usr/bin/python3',str(RUNNER),'--skill',args['skill'],'--bundle-id',parent,'--prepare']
-        with execution_process_scope(tuple(argv)):
-            result=subprocess.run(argv,input=raw,cwd=ROOT,capture_output=True,text=True,check=False)
-        if result.returncode:raise AdapterError('preparation_failed','Fixed producer failed; no execution requested.')
-        body=json.loads(result.stdout)
+        def produce(data):
+            raw=json.dumps(data)
+            if len(raw.encode())>2*1024*1024:raise AdapterError('preparation_too_large','Observation metadata exceeds producer limit.')
+            with execution_process_scope(tuple(argv)):
+                result=subprocess.run(argv,input=raw,cwd=ROOT,capture_output=True,text=True,check=False)
+            if result.returncode:raise AdapterError('preparation_failed','Fixed producer failed; no execution requested.')
+            output=json.loads(result.stdout)
+            if data.get('preview'):
+                pid=data['preview'].get('preview_id');output['search_preview_id']=pid
+                if output.get('status')=='rejected' and output.get('checked_candidate_ids'):
+                    self.failed_candidates.setdefault((args['snapshot_id'],pid),set()).update(output['checked_candidate_ids'])
+            return output
+        body=produce(payload)
+        if (args['skill']=='approach' and args.get('search_mode','representative')=='representative'
+                and body.get('status')=='rejected' and body.get('candidate_results')):
+            # Only reuse another independently generated geometry from the SAME
+            # dual-camera snapshot and the SAME model-selected strategies.
+            from copy import deepcopy
+            strategies={c['strategy'] for c in payload['candidates']}
+            alternatives=payload['preview'].get('dual_camera_evidence',{}).get('per_camera',{})
+            attempts=[{'preview_id':payload['preview'].get('preview_id'),'status':body['status'],
+                       'artifacts':body.get('artifacts'),'search':body.get('search')}]
+            for camera,evidence in alternatives.items():
+                pid=evidence.get('preview_id')
+                saved=self.grasp_preview.previews.get(pid)
+                if not evidence.get('candidate_generated') or not saved or pid==payload['preview']['preview_id']:continue
+                other=saved[0]
+                if other.get('snapshot_id')!=snap['snapshot_id']:continue
+                choices=[c for c in other.get('candidates',[]) if c.get('strategy') in strategies
+                         and c['candidate_id'] not in self.failed_candidates.get((args['snapshot_id'],pid),set())]
+                if not choices:continue
+                alternate=deepcopy(payload);alternate.update(preview=other,candidate=choices[0],candidates=choices)
+                body=produce(alternate)
+                attempts.append({'camera':camera,'preview_id':pid,'status':body.get('status'),
+                                 'artifacts':body.get('artifacts'),'search':body.get('search')})
+                if body.get('status')=='prepared':break
+            body['local_search_attempts']=attempts
         if args['skill']=='approach' and body.get('status')=='rejected' and body.get('candidate_results') is not None:
-            key=(args['snapshot_id'],args['preview_id'])
+            key=(args['snapshot_id'],body.get('search_preview_id',args['preview_id']))
             seen=self.failed_candidates.setdefault(key,set())
             seen.update(c for c in body.get('checked_candidate_ids',args.get('candidate_ids',[args.get('candidate_id')])) if c)
             if len(self.failed_candidates)>8:self.failed_candidates.pop(next(iter(self.failed_candidates)))

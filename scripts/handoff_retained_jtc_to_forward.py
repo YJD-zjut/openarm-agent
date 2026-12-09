@@ -14,7 +14,7 @@ def cs(m):
 def js(m):
  if all(k in m.name for k in names):samples.append({'stamp_ns':m.header.stamp.sec*10**9+m.header.stamp.nanosec,'q':[m.position[m.name.index(k)] for k in names]})
 n.create_subscription(JointTrajectoryControllerState,'/right_joint_trajectory_controller/controller_state',cs,10);n.create_subscription(JointState,'/joint_states',js,10);pub=n.create_publisher(Float64MultiArray,'/right_forward_position_controller/commands',10);end=time.monotonic()+1
-while time.monotonic()<end:rclpy.spin_once(n,timeout_sec=.02)
+while (not refs or not samples) and time.monotonic()<end:rclpy.spin_once(n,timeout_sec=.02)
 if not refs or not samples:raise RuntimeError('Missing live reference or state')
 if not 0<=time.time_ns()-samples[-1]['stamp_ns']<500_000_000 or time.monotonic()-reference_received[0]>.5:raise RuntimeError('Stale handoff reference or actual state')
 if not np.isfinite(refs[-1]).all() or not np.isfinite(samples[-1]['q']).all():raise RuntimeError('Invalid handoff reference or actual state')
@@ -30,6 +30,12 @@ with claim.open('x') as f:json.dump({'retained_reference':ref,'before':before,'a
 cycle(.3);client=n.create_client(SwitchController,'/controller_manager/switch_controller');assert client.wait_for_service(timeout_sec=3);req=SwitchController.Request();req.activate_controllers=['right_forward_position_controller'];req.deactivate_controllers=['right_joint_trajectory_controller'];req.strictness=2;req.activate_asap=True;req.timeout.sec=5;f=client.call_async(req);deadline=time.monotonic()+6
 while not f.done() and time.monotonic()<deadline:cycle(.02)
 ok=f.done() and f.result() is not None and f.result().ok
-if ok:cycle(2.)
+if ok:
+ # Switch response establishes ownership; wait for a real post-switch state,
+ # not another unconditional two-second hold. Later passive capture retains
+ # the original stable actual/wire binding before any correction starts.
+ switched_ns=time.time_ns();deadline=time.monotonic()+2.
+ while (not samples or samples[-1]['stamp_ns']<=switched_ns) and time.monotonic()<deadline:cycle(.02)
+ if not samples or samples[-1]['stamp_ns']<=switched_ns:raise RuntimeError('Post-switch feedback missing')
 future=lc.call_async(ListControllers.Request());rclpy.spin_until_future_complete(n,future,timeout_sec=3);afterstates={c.name:c.state for c in future.result().controller} if future.done() and future.result() else None
 out={'switch_ok':bool(ok),'retained_reference_rad':ref,'before':before,'after':samples[-1] if samples else None,'controllers_after':afterstates,'published_target_constant':True,'cartesian_correction_started':False,'gripper_commands':0,'automatic_retry':False};(p/'handoff_result.json').write_text(json.dumps(out,indent=2));print(out);n.destroy_node();rclpy.shutdown()

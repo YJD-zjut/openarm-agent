@@ -54,3 +54,11 @@ def test_arrival_recheck_preserves_original_and_never_commands(tmp_path,monkeypa
     assert (base/'observation_stage.json').exists()
     original['error']='guard_fault'
     assert runner.reassess_completed_arrival(bundle,{'skill':'approach','driver_pid':123},original,h,None,3.) is None
+
+
+def test_only_identical_path_and_geometry_are_duplicate():
+    m=module()
+    a={'key_tcp_poses':{'pregrasp':[[1,2,3]]},'_search_surface':{'normal':[0,0,1]}}
+    assert m.duplicate_of(dict(a),[(7,a)])==7
+    assert m.duplicate_of({**a,'key_tcp_poses':{'pregrasp':[[1,2,3.001]]}},[(7,a)]) is None
+    assert m.duplicate_of({**a,'_search_surface':{'normal':[0,1,0]}},[(7,a)]) is None
