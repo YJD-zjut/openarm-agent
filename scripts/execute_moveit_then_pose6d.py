@@ -233,15 +233,12 @@ class HardwareHooks:
         holds={'start_hold':0. if adaptive else 2.,'end_hold':6.}
         nominal_path=getattr(self.a,'nominal_reference_path',None)
         reference=None
-        outbound_seed=None
         if nominal_path:
             candidate_reference=np.loadtxt(nominal_path,delimiter=',')
             from scipy.spatial.transform import Rotation
             endpoint=self.model.forward(candidate_reference[-1,1:])
             endpoint_matches=(np.linalg.norm(endpoint[:3,3]-goal[:3,3])<=.0001
                 and Rotation.from_matrix(endpoint[:3,:3].T@goal[:3,:3]).magnitude()<=np.deg2rad(.1))
-            if endpoint_matches:
-                outbound_seed=candidate_reference
             if endpoint_matches and np.array_equal(candidate_reference[0,1:],actual):
                 reference=candidate_reference
                 # Restore the existing finite settling tail; never truncate motion.
@@ -252,7 +249,7 @@ class HardwareHooks:
             try:
                 reference=plan(self.model,actual,goal[:3,3]-t[:3,3],anchor=t[:3,3],
                                motion_seconds=self.a.motion_seconds,goal_rotation=goal[:3,:3],
-                               outbound_only=True,diagnostics=generation,outbound_seed=outbound_seed,**holds)
+                               outbound_only=True,diagnostics=generation,**holds)
             except RuntimeError as error:
                 if not str(error).startswith('Fixed pose IK failed'):raise
                 fixed_ik_failure=str(error)
