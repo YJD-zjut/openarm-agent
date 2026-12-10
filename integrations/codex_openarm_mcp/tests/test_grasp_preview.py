@@ -176,7 +176,7 @@ def test_live_diagnostic_requires_explicit_mode_and_same_message_gripper(geometr
     frame['components']['image']['camera_serial'] = '035622061159'
     sid = g.store.put({'d415': frame})
     args = request({'snapshot_id':sid}, 'top_down')
-    assert not g.call('prepare_grasp_preview', args)['candidate_generated']
+    assert not g.call('prepare_grasp_preview', {**args, 'calibration_mode':'sealed_replay'})['candidate_generated']
     r = g.call('prepare_grasp_preview', {**args, 'calibration_mode':'historical_reference_diagnostic'})
     assert 'same_message_gripper_evidence_missing' in r['blockers']
     frame['robot_evidence'] = {'gripper': {'source':'synthetic_test_fixture'}}
@@ -189,3 +189,50 @@ def test_live_diagnostic_requires_explicit_mode_and_same_message_gripper(geometr
     all_families = g.call('prepare_grasp_preview', {**request({'snapshot_id':sid},'auto'), 'calibration_mode':'historical_reference_diagnostic'})
     assert all('approach_azimuth_deg' in c and 'tool_roll_deg' in c
                for c in all_families['candidates'] if c['strategy'] in ('oblique','side'))
+
+
+def test_approved_working_live_default_and_mismatch(geometry):
+    g, snapshot = geometry
+    frame = deepcopy(g.store.get(snapshot['snapshot_id'])['frames']['d415'])
+    frame['source'] = 'robot_bridge'
+    frame['components']['image']['camera_serial'] = '035622061159'
+    frame['robot_evidence'] = {'gripper': {'source':'synthetic_test_fixture'}}
+    sid = g.store.put({'d415':frame})
+    result = g.call('prepare_grasp_preview', request({'snapshot_id':sid}))
+    assert result['candidate_generated']
+    assert result['artifact_kind'] == 'current_observation_experiment_working_calibration'
+    assert result['calibration_reference']['approved_for_experiment']
+    assert not result['calibration_reference']['extrinsics_independently_verified']
+    assert not result['ready_for_execution']
+    frame['components']['image']['camera_serial'] = 'different_device'
+    sid = g.store.put({'d415':frame})
+    assert 'camera_serial_mismatch' in g.call('prepare_grasp_preview', request({'snapshot_id':sid}))['blockers']
+    with patch.object(Path, 'read_text', side_effect=FileNotFoundError):
+        reference, error = g.working_calibration(frame)
+    assert reference is None and error == 'working_calibration_missing_or_invalid'
+
+
+def test_working_dual_live_preserves_per_camera_transforms(geometry):
+    g, snapshot = geometry
+    snapshot, _ = ReplayReader(g.store).call({'case_id':'target_identified'})
+    original = g.store.get(snapshot['snapshot_id'])['frames']['d415']
+    frames = {}
+    for camera, serial in [('d415','035622061159'),('d435','216322071123')]:
+        frame = deepcopy(original)
+        frame.update(camera_name=camera, source='robot_bridge')
+        frame['components']['image']['camera_serial'] = serial
+        frame['robot_evidence'] = {'gripper':{'source':'synthetic_test_fixture'}}
+        frames[camera] = frame
+    sid = g.store.put(frames)
+    # Same sealed pixels deliberately test routing only, not real dual-camera accuracy.
+    result = g.call('prepare_grasp_preview', dict(snapshot_id=sid, camera_name='auto',
+        object_id='red_cube', strategy='auto', camera_regions={
+            c:{'bbox_1000':[500,500,780,800]} for c in frames}))
+    evidence = result['dual_camera_evidence']['per_camera']
+    assert evidence['d415']['provenance']['T_base_camera'] != evidence['d435']['provenance']['T_base_camera']
+    assert not result['execution_authorized']
+    config = json.loads((ROOT/'integrations/codex_openarm_mcp/working_calibration.json').read_text())
+    config['source_files_sha256'] = {}
+    with patch.object(Path, 'read_text', return_value=json.dumps(config)):
+        reference, error = g.working_calibration(frames['d415'])
+    assert reference is None and error == 'working_calibration_source_mismatch'

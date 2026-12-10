@@ -70,7 +70,7 @@ def schema(name):
         p['preferred_camera']={'type':'string','enum':['d415','d435'],
             'description':'Optional Agent preference; used only if that camera passes original geometry checks. No forced fusion or new disagreement threshold.'}
         p['calibration_mode'] = {'type': 'string', 'enum': ['sealed_replay', 'historical_reference_diagnostic'],
-            'description': 'Live diagnostic only: explicitly acknowledge historical unverified camera chain; never execution clearance.'}
+            'description': 'Normally omit: live uses operator-approved working calibration; replay keeps sealed transforms. Explicit historical diagnostic remains available. No mode grants execution clearance.'}
         p['support_region_1000'] = {'type': 'array', 'minItems': 4, 'maxItems': 4,
             'items': {'type': 'number', 'minimum': 0, 'maximum': 1000},
             'description': 'Separate visible flat supporting tabletop patch [xmin,ymin,xmax,ymax], same image.'}
@@ -124,12 +124,32 @@ class GraspPreview:
                 'current_scene_verified': False},
             'ready_for_execution': False}
 
+    def working_calibration(self, frame):
+        """Approved experimental use is distinct from independent accuracy validation."""
+        path = ROOT/'integrations/codex_openarm_mcp/working_calibration.json'
+        try:
+            config = json.loads(path.read_text())
+            if config.get('experiment_use_approved') is not True:
+                return None, 'working_calibration_not_approved'
+            reference = self.calibration_reference(frame)
+            if config.get('source_files_sha256') != reference['source_files_sha256']:
+                return None, 'working_calibration_source_mismatch'
+            if not reference['camera_serial_matches']:
+                return None, 'camera_serial_mismatch'
+            return {**reference, 'working_configuration': config,
+                    'approved_for_experiment': True,
+                    'mount_confirmation': config['mount_confirmation']}, None
+        except (OSError, ValueError, KeyError):
+            return None, 'working_calibration_missing_or_invalid'
+
     def call(self,name,args):
         if name!='prepare_grasp_preview':return self._call(name,args)
         if not hasattr(self,'request_cache'):return self._call(name,args)
         if type(args) is not dict or set(schema(name)['required'])-set(args) or set(args)-set(schema(name)['properties']):
             return self._call(name,args)
-        key=json.dumps({'arguments':args,'generator_sha256':hashlib.sha256((ROOT/'src/planning/grasp_frames.py').read_bytes()).hexdigest()},sort_keys=True)
+        configuration=ROOT/'integrations/codex_openarm_mcp/working_calibration.json'
+        configuration_hash=hashlib.sha256(configuration.read_bytes()).hexdigest() if configuration.exists() else None
+        key=json.dumps({'arguments':args,'working_calibration_sha256':configuration_hash,'generator_sha256':hashlib.sha256((ROOT/'src/planning/grasp_frames.py').read_bytes()).hexdigest()},sort_keys=True)
         saved=self.request_cache.get(key)
         if saved and saved.get('preview_id') in self.previews:
             self.store.get(args['snapshot_id'])
@@ -177,11 +197,15 @@ class GraspPreview:
         if not frame.get('depth_bytes') or not parts.get('rgbd_metadata'):body['blockers'].append('rgbd_missing')
         if not parts.get('joint_state'):body['blockers'].append('robot_state_missing')
         if frame.get('pairing')!='legacy_rgbd_joint_timestamp_checked':body['blockers'].append('rgbd_robot_pairing_unverified')
-        # No independently reviewed live transform registry exists in this adapter.
-        # Never apply historical calibration to current live frames implicitly.
+        # Default live geometry uses the pinned operator-approved working configuration.
+        # Explicit replay and historical diagnostics preserve their original semantics.
         live_diagnostic = frame.get('source') == 'robot_bridge' and args.get('calibration_mode') == 'historical_reference_diagnostic'
-        if frame.get('source')!='replay' and not live_diagnostic:
-            body['blockers'].append('current_camera_extrinsics_missing')
+        working = None
+        working_error = None
+        if frame.get('source') == 'robot_bridge' and 'calibration_mode' not in args:
+            working, working_error = self.working_calibration(frame)
+        if frame.get('source')!='replay' and not live_diagnostic and not working:
+            body['blockers'].append(working_error or 'current_camera_extrinsics_missing')
             reference=self.calibration_reference(frame)
             body['calibration_options']={
                 'current_verified_registry_available':False,
@@ -190,7 +214,7 @@ class GraspPreview:
                 'reference':reference,
                 'meaning':'Default live call does not implicitly apply historical extrinsics. The existing explicit historical_reference_diagnostic mode can calculate an unverified geometry hypothesis from this same snapshot when that historical calibration is within the supervised experiment scope. It is not a replacement calibration, does not mark extrinsics verified and does not grant execution permission. Original complete program preparation and all runtime checks remain required.',
                 'next_step':'Evaluate the reference provenance and experiment scope. If applicable, explicitly select the existing mode with your current ROI/strategy; otherwise report the specific calibration gap. Changing cameras alone cannot repair this mode-selection rejection.'}
-        if live_diagnostic:
+        if live_diagnostic or working:
             reference = self.calibration_reference(frame)
             if not reference['camera_serial_matches']:body['blockers'].append('camera_serial_mismatch')
             if not frame.get('robot_evidence', {}).get('gripper'):body['blockers'].append('same_message_gripper_evidence_missing')
@@ -242,8 +266,8 @@ class GraspPreview:
             replay_case_id=frame.get('replay_case_id'),
             observation_received_unix_ns=parts['image'].get('received_unix_ns'),
             available_planning_scenarios=['recorded_scene','post_open_feedback'] if frame.get('replay_case_id')=='post_open_observation' else ['recorded_scene'],
-            artifact_kind='current_observation_unverified_calibration_diagnostic' if live_diagnostic else 'immutable_replay_geometry_preview',
-            calibration_reference=self.calibration_reference(frame) if live_diagnostic else None,
+            artifact_kind=('current_observation_experiment_working_calibration' if working else 'current_observation_unverified_calibration_diagnostic' if live_diagnostic else 'immutable_replay_geometry_preview'),
+            calibration_reference=working or (self.calibration_reference(frame) if live_diagnostic else None),
             provenance={'base_frame':'openarm_body_link0','tcp_frame':'openarm_right_hand_tcp',
               'grasp_geometry_policy':('opposing_box_faces_v2' if result['candidates'] and all(
                   c.get('face_alignment',{}).get('policy')=='opposing_box_faces_v2' for c in result['candidates'])
@@ -258,7 +282,7 @@ class GraspPreview:
               'observation_source_files':frame.get('sealed_source_files',{})})
         if len(self.previews)>=8:self.previews.pop(next(iter(self.previews)))
         self.previews[pid]=(deepcopy(body),q)
-        if live_diagnostic:
+        if live_diagnostic or working:
             # Keep exact matrices in the immutable private artifact. Sending
             # the same 72 candidates twice inflated the model context and aged
             # the snapshot before the next call. This is serialization only.
@@ -362,7 +386,7 @@ class GraspPreview:
               'execution_authorized':False,'hardware_actions':0,'production_scene_writes':0}
         base.update(snapshot_cache_expired=snap['cache_expired'],snapshot_cache_age_seconds=snap['cache_age_seconds'],
                     evidence_validity='immutable_replay_artifact_not_current_robot_state')
-        live = preview.get('source') == 'robot_bridge' and preview.get('artifact_kind') == 'current_observation_unverified_calibration_diagnostic'
+        live = preview.get('source') == 'robot_bridge' and preview.get('artifact_kind') in ('current_observation_unverified_calibration_diagnostic', 'current_observation_experiment_working_calibration')
         base.update(analysis_usable=True,requires_execution_revalidation=True,
                     age_exceeds_advisory_window=snap.get('age_exceeds_advisory_window',False))
         if not live and (preview.get('source')!='replay' or preview.get('artifact_kind')!='immutable_replay_geometry_preview'):

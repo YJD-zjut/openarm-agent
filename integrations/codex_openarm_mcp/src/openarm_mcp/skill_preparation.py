@@ -120,7 +120,7 @@ class SkillPreparation:
                 preparation_context(self.skill_reader.stage_evidence.current(snap),catalog.get('task_context') or {},snap['snapshot_id'])
                 if self.grasp_preview is None:raise AdapterError('preview_required','Current generated grasp preview is required.')
                 saved=self.grasp_preview.previews.get(args.get('preview_id'))
-                if saved is None:raise AdapterError('preview_required','Unknown preview reference.')
+                if saved is None:raise AdapterError('preview_required','Generate a current prepare_grasp_preview first with visually selected bbox_1000 or per-camera camera_regions; then retry. A unique same-snapshot preview is automatically bound; no target ROI is inferred.')
                 preview,_=saved
                 if preview.get('snapshot_id')!=snap['snapshot_id']:raise AdapterError('preview_snapshot_mismatch','Generate a preview for this snapshot.')
                 if 'candidate_ids' in args and 'candidate_id' in args:raise AdapterError('invalid_arguments','Use candidate_id or ordered candidate_ids, not both.')
