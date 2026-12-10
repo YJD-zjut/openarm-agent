@@ -456,6 +456,12 @@ def alignment_motion_seconds(stage):
 def preparation_rejection(diagnostic,error):
     failure={'status':'rejected','failure_reason':str(error),'hardware_commands':0,
              'artifacts':str(diagnostic),'task_terminal':False}
+    if str(error)=='visual_grasp_confirmation_or_receipt_bound_candidate_carry_required':
+        failure['next_step']=('Review current visual/model evidence and actual contact_candidate receipt. '
+            'If supported, submit assessment.candidate_carry_supported=true with assessment.reason; '
+            'this is a candidate hypothesis, not grasp_confirmed. Otherwise report missing evidence. '
+            'Original attachment geometry, support-departure and collision checks still apply.')
+        failure['assessment_field']='candidate_carry_supported'
     if getattr(error,'solver_attempts',None):
         failure['solver_attempts']=error.solver_attempts
         failure['failure_scope']='finite_numerical_search_failed_not_global_unreachability_proof'

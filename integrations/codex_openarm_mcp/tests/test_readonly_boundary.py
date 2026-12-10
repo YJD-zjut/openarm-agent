@@ -47,7 +47,7 @@ def test_app_source_has_no_execution_or_transport_imports():
     scoped = {
         "lift_verification.py": {"cv2","numpy","baseline_rgbd_math"},
         "run_context.py": {"copy","time","uuid","jsonschema"},
-            "server.py": {"time","hashlib"},
+            "server.py": {"time","hashlib","jsonschema"},
             "continuation_review.py": {"math"},
             "attempt_result.py": {"copy"},
             "attempt_jobs.py": {"asyncio","math","uuid"},

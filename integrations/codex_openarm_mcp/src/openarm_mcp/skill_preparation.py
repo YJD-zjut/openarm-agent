@@ -61,7 +61,7 @@ class SkillPreparation:
             elif error.validator=='additionalProperties' and isinstance(error.instance,dict):
                 detail='unexpected fields: '+', '.join(sorted(set(error.instance)-set(error.schema.get('properties',{}))))
             else:detail='constraint: '+str(error.validator)
-            raise AdapterError('invalid_arguments',path+'; '+detail+'; correct parameters without recapturing observations.') from error
+            raise AdapterError('invalid_arguments',path+'; '+detail+'; correct parameters without recapturing observations.'+(' For lift candidate carry use assessment.candidate_carry_supported only when current visual/model evidence and the real contact_candidate receipt support it; not grasp_confirmed.' if args.get('skill')=='lift' else '')) from error
         snap=self.store.get(args['snapshot_id'])
         if not snap['frames'] or any(f.get('source')!='robot_bridge' for f in snap['frames'].values()):
             raise AdapterError('live_snapshot_required','Replay cannot prepare a physical continuation.')

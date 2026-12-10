@@ -1,0 +1,10 @@
+{
+  "source_sha256": "f7099a49d4c26f02355caa95ca5762465f085aafd19d0ddcb5fd7135a8bdd049",
+  "timestamp": "2026-12-10T07:21:15.750Z",
+  "model": "gpt-6.2-sol",
+  "excerpts": [
+    "mcp__openarm_readonly__execute_grasp_attempt`\nMature approach→visual_align→grasp→lift capability; observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={\"face_pairs\":[\"major\",\"minor\"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.\n\nexec tool declaration:\n```ts\ndeclare const tools: { mcp__openarm_readonly__execute_grasp_attempt(args: unknown): Promise<CallToolResult>; };\n```\n\n",
+    "mcp__openarm_readonly__prepare_skill_execution`\nPrepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Candidate carry is not grasp success.\n\nexec tool declaration:\n```ts\ndeclare const tools: { mcp__openarm_readonly__prepare_skill_execution(args: unknown): Promise<CallToolResult>; };\n```\n\n"
+  ],
+  "candidate_carry_supported_present": false
+}

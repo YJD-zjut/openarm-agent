@@ -1,0 +1,549 @@
+{
+  "transport": "real SDK stdio tools/list; readonly server process, no execution",
+  "source_sha256": "1666bfd6dcbba57a0e6d6ddc412403a19c29b07e374a3ed84246ba0b63214543",
+  "tools": [
+    {
+      "name": "execute_grasp_attempt",
+      "title": null,
+      "description": "Mature approach→visual_align→grasp→lift capability. Required skill=approach|visual_align|grasp|lift (not start_skill); assessment={target_still_applicable,reason}. For lift, evidence-supported assessment.candidate_carry_supported is distinct from grasp_confirmed. Observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={\"face_pairs\":[\"major\",\"minor\"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.",
+      "input_schema": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "approach",
+              "visual_align",
+              "grasp",
+              "lift"
+            ]
+          },
+          "parent_bundle_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "snapshot_id": {
+            "type": "string"
+          },
+          "retreat_mode": {
+            "type": "string",
+            "enum": [
+              "support_normal",
+              "reverse_approach"
+            ],
+            "default": "support_normal",
+            "description": "Program computes distance from existing pregrasp clearance and current FK; never supply coordinates."
+          },
+          "search_mode": {
+            "type": "string",
+            "enum": [
+              "representative",
+              "exhaustive"
+            ],
+            "default": "representative",
+            "description": "Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof."
+          },
+          "search_scope": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "task"
+            ],
+            "default": "selected",
+            "description": "selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences."
+          },
+          "task_constraints": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "face_pairs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "major",
+                    "minor"
+                  ]
+                }
+              },
+              "strategies": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "top_down",
+                    "side",
+                    "oblique"
+                  ]
+                }
+              },
+              "minimum_tilt_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+              },
+              "maximum_tilt_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+              },
+              "pose_estimates": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "raw",
+                    "support_constrained"
+                  ]
+                }
+              }
+            }
+          },
+          "search_budget_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 600,
+            "default": 90
+          },
+          "preview_id": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "candidate_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional ordered alternatives from the SAME preview instead of candidate_id. Program runs original preparation in your priority order and returns the first fully passing candidate, with exact failures for earlier candidates. No extra model loop or generated coordinates."
+          },
+          "assessment": {
+            "type": "object",
+            "required": [
+              "target_still_applicable",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "revisions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "target_still_applicable": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "true=verified from cited evidence, false=contradicted, null=unknown; unknown returns no-motion review, never grants execution."
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "grasp_confirmed": {
+                "type": "boolean",
+                "description": "Visual evidence for existing SceneManager attachment; never infer from gripper stall alone."
+              },
+              "candidate_carry_supported": {
+                "type": "boolean",
+                "description": "Current visual/model evidence supports a candidate carried-object hypothesis after an actual contact_candidate receipt. Not grasp confirmation; original lift collision checks still required."
+              },
+              "grasp_ready": {
+                "type": "boolean"
+              },
+              "concrete_blockers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "two_jaw_geometry_verified": {
+                "type": "boolean",
+                "description": "Original prerequisite: evidence supports BOTH jaw geometry, not simultaneous image visibility of both fingers. The open right finger is normally hidden; use measured slide, paired FK, nominal two-finger envelopes and dual RGB-D target evidence. Prediction is not observed contact. Never set true solely to pass."
+              }
+            }
+          },
+          "attempt_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "after_operation": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Explicitly start the next operation after this returned operation_number. Repeats return the same successor."
+          },
+          "task_observation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_goal",
+              "target_assessments"
+            ],
+            "properties": {
+              "task_goal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "target_assessments": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "d415": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "target_visible",
+                      "reason"
+                    ],
+                    "properties": {
+                      "target_visible": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      }
+                    }
+                  },
+                  "d435": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "target_visible",
+                      "reason"
+                    ],
+                    "properties": {
+                      "target_visible": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "skill",
+          "assessment"
+        ],
+        "type": "object",
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "skill": {
+                  "const": "grasp"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "assessment": {
+                  "required": [
+                    "grasp_ready",
+                    "two_jaw_geometry_verified",
+                    "concrete_blockers"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "execution": null,
+      "output_schema": null,
+      "icons": null,
+      "annotations": {
+        "title": null,
+        "read_only_hint": true,
+        "destructive_hint": false,
+        "idempotent_hint": false,
+        "open_world_hint": false
+      },
+      "meta": null
+    },
+    {
+      "name": "prepare_skill_execution",
+      "title": null,
+      "description": "Prepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Lift: when current evidence and a real contact_candidate receipt support candidate carry, explicitly supply assessment.candidate_carry_supported=true and assessment.reason. This is not grasp_confirmed; original carry/path checks remain.",
+      "input_schema": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "move_to_observation_pose",
+              "approach",
+              "visual_align",
+              "grasp",
+              "lift",
+              "retreat_for_observation"
+            ]
+          },
+          "parent_bundle_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "snapshot_id": {
+            "type": "string"
+          },
+          "retreat_mode": {
+            "type": "string",
+            "enum": [
+              "support_normal",
+              "reverse_approach"
+            ],
+            "default": "support_normal",
+            "description": "Program computes distance from existing pregrasp clearance and current FK; never supply coordinates."
+          },
+          "search_mode": {
+            "type": "string",
+            "enum": [
+              "representative",
+              "exhaustive"
+            ],
+            "default": "representative",
+            "description": "Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof."
+          },
+          "search_scope": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "task"
+            ],
+            "default": "selected",
+            "description": "selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences."
+          },
+          "task_constraints": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "face_pairs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "major",
+                    "minor"
+                  ]
+                }
+              },
+              "strategies": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "top_down",
+                    "side",
+                    "oblique"
+                  ]
+                }
+              },
+              "minimum_tilt_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+              },
+              "maximum_tilt_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+              },
+              "pose_estimates": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "raw",
+                    "support_constrained"
+                  ]
+                }
+              }
+            }
+          },
+          "search_budget_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 600,
+            "default": 90
+          },
+          "preview_id": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "candidate_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional ordered alternatives from the SAME preview instead of candidate_id. Program runs original preparation in your priority order and returns the first fully passing candidate, with exact failures for earlier candidates. No extra model loop or generated coordinates."
+          },
+          "assessment": {
+            "type": "object",
+            "required": [
+              "target_still_applicable",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "revisions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "target_still_applicable": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "true=verified from cited evidence, false=contradicted, null=unknown; unknown returns no-motion review, never grants execution."
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "grasp_confirmed": {
+                "type": "boolean",
+                "description": "Visual evidence for existing SceneManager attachment; never infer from gripper stall alone."
+              },
+              "candidate_carry_supported": {
+                "type": "boolean",
+                "description": "Current visual/model evidence supports a candidate carried-object hypothesis after an actual contact_candidate receipt. Not grasp confirmation; original lift collision checks still required."
+              },
+              "grasp_ready": {
+                "type": "boolean"
+              },
+              "concrete_blockers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "two_jaw_geometry_verified": {
+                "type": "boolean",
+                "description": "Original prerequisite: evidence supports BOTH jaw geometry, not simultaneous image visibility of both fingers. The open right finger is normally hidden; use measured slide, paired FK, nominal two-finger envelopes and dual RGB-D target evidence. Prediction is not observed contact. Never set true solely to pass."
+              }
+            }
+          },
+          "task_observation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_goal",
+              "target_assessments"
+            ],
+            "properties": {
+              "task_goal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "target_assessments": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "d415": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "target_visible",
+                      "reason"
+                    ],
+                    "properties": {
+                      "target_visible": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      }
+                    }
+                  },
+                  "d435": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "target_visible",
+                      "reason"
+                    ],
+                    "properties": {
+                      "target_visible": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "skill",
+          "assessment"
+        ],
+        "type": "object",
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "skill": {
+                  "const": "grasp"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "assessment": {
+                  "required": [
+                    "grasp_ready",
+                    "two_jaw_geometry_verified",
+                    "concrete_blockers"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "execution": null,
+      "output_schema": null,
+      "icons": null,
+      "annotations": {
+        "title": null,
+        "read_only_hint": true,
+        "destructive_hint": false,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "meta": null
+    }
+  ]
+}

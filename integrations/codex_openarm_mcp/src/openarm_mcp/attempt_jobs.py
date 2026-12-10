@@ -61,7 +61,13 @@ class AttemptJobs:
         if current.get('status')!='finished':
             return current
         result=current.get('result',{}).get('structured_content') or {}
-        if result.get('status') in ('stopped','unknown'):
+        # Legacy invalid_attempt_skill is an early server guard, before prepare.
+        # All other stopped/unknown results retain the original no-replay policy.
+        legacy_parameter_rejection=(result.get('failure_type')=='invalid_attempt_skill'
+            and not result.get('motion_attempted') and not result.get('receipts')
+            and not result.get('stage_result'))
+        if result.get('status') in ('stopped','unknown') and not (
+                result.get('status')=='stopped' and legacy_parameter_rejection):
             return current
         return self.start(uuid4().hex,operation,after_operation=after_operation)
 

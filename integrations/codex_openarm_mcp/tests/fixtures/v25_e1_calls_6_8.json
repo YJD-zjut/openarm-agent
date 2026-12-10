@@ -1,0 +1,49 @@
+{
+  "source_data_commit": "c887257193a5ee4747f053dbc69615affad77eb8",
+  "calls": [
+    {
+      "number": 6,
+      "tool": "execute_grasp_attempt",
+      "arguments": {
+        "start_skill": "approach",
+        "search_scope": "task",
+        "task_constraints": {
+          "face_pairs": [
+            "major",
+            "minor"
+          ]
+        },
+        "assessment": {
+          "target_still_applicable": true,
+          "reason": "双相机均看到桌面同一红方块，D415提供完整顶面深度几何，D435保留局部目标与夹指关系。"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "tool": "get_grasp_attempt_status",
+      "arguments": {
+        "wait_seconds": 60
+      }
+    },
+    {
+      "number": 8,
+      "tool": "execute_grasp_attempt",
+      "arguments": {
+        "skill": "approach",
+        "after_operation": 1,
+        "search_scope": "task",
+        "task_constraints": {
+          "face_pairs": [
+            "major",
+            "minor"
+          ]
+        },
+        "assessment": {
+          "target_still_applicable": true,
+          "reason": "当前已具备真实观察位到达回执、D435目标可见判断和D415几何预览，红色方块仍在桌面。"
+        }
+      }
+    }
+  ]
+}

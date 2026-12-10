@@ -34,9 +34,9 @@ TOOL_DESCRIPTIONS = {
     'get_replay_observation':'Read explicitly historical sealed RGB-D; never current robot state or motion authority. Forward ImageContent with image(block).',
     'prepare_grasp_preview':'Read-only red_cube geometry. Single camera: bbox_1000. auto: independent camera_regions.<camera>.bbox_1000 and optional per-camera support patches. Never share pixel ROIs across cameras. Historical diagnostic calibration must be explicit. No motion.',
     'check_grasp_plan':'Optional private three-stage diagnostic from preview/candidate. isolated_moveit_unavailable is not production IK failure. Never authorizes motion.',
-    'prepare_skill_execution':'Prepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Candidate carry is not grasp success.',
+    'prepare_skill_execution':'Prepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Lift: when current evidence and a real contact_candidate receipt support candidate carry, explicitly supply assessment.candidate_carry_supported=true and assessment.reason. This is not grasp_confirmed; original carry/path checks remain.',
     'execute_skill':'Execute a fresh prepared bundle with original guards. Omit bundle_id only for the latest same-skill preparation. No consumed-bundle replay. Returns new dual-camera observation; motion completion is not object success.',
-    'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability; observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={"face_pairs":["major","minor"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
+    'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability. Required skill=approach|visual_align|grasp|lift (not start_skill); assessment={target_still_applicable,reason}. For lift, evidence-supported assessment.candidate_carry_supported is distinct from grasp_confirmed. Observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={"face_pairs":["major","minor"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
     'get_grasp_attempt_status':'Wait for current operation by default (0..120s, default60); explicit attempt_id queries history. Query never starts/cancels motion. Unknown owner/result requires reconciliation, not replay.',
     'execute_robot_action':'Right-arm basic actions, independent of grasp stages; implemented offline, first robot validation pending. move_relative: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper: original guarded open/close/release. Provide current holding assessment; carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use current status query and after_operation for an explicit next action.',
 }
@@ -209,6 +209,20 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if params.name in ('execute_grasp_attempt','execute_robot_action') and not internal_attempt.get():
             if params.name=='execute_robot_action' and robot_actions is None:return _result({'status':'rejected','failure_type':'basic_actions_not_enabled'},error=True)
             args=dict(params.arguments or {})
+            # Validate the actual advertised contract before allocating a job/lock.
+            # No observation resolution, preparation or hardware call occurs here.
+            from jsonschema import validate, ValidationError
+            advertised=await list_tools(context, None)
+            contract=next(t.input_schema for t in advertised.tools if t.name==params.name)
+            try:validate(args,contract)
+            except ValidationError as error:
+                hint=('Use skill=approach|visual_align|grasp|lift, not start_skill. '
+                      if params.name=='execute_grasp_attempt' else '')
+                if args.get('skill')=='lift':
+                    hint+='For evidence-supported candidate carry use assessment.candidate_carry_supported with assessment.reason, not grasp_confirmed. '
+                return _result({'status':'rejected','failure_type':'invalid_arguments',
+                    'motion_attempted':False,'dispatch_state':'not_dispatched',
+                    'next_step':hint+error.message},error=True)
             identity=args.pop('attempt_id',None)
             after=args.pop('after_operation',None)
             async def operation():
