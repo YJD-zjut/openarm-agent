@@ -308,3 +308,21 @@ def test_new_task_identity_cannot_bypass_existing_unknown_stage(tmp_path,monkeyp
     result=perform(motion(),**kw)
     assert result['failure_type']=='actual_stage_unconfirmed' and not result['motion_attempted']
     kw['port']._prepare_pose.assert_not_called();kw['actuators'].transport.assert_not_called()
+
+
+def test_handoff_and_pose_logs_are_distinct_with_same_stage_index(tmp_path,monkeypatch):
+    from task_runtime.subprocess_adapter import ExistingCommand
+    command=ExistingCommand(tmp_path,tmp_path/'logs')
+    calls=[]
+    def run(argv,**kw):
+        calls.append(argv)
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr('task_runtime.subprocess_adapter.subprocess.run',run)
+    context={'request':{'request_id':'fixture'},'results':[]}
+    for stage in ('handoff','pose'):
+        result=tmp_path/stage/'result.json';result.parent.mkdir();result.write_text('{"success":true}')
+        assert command.run(['fixture'],result,context=context)['status']=='succeeded'
+    assert len(list((tmp_path/'logs').glob('*.log')))==2 and len(calls)==2
+    with pytest.raises(FileExistsError):
+        command.run(['fixture'],result,context=context)
+    assert len(calls)==2

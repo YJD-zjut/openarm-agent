@@ -17,7 +17,7 @@ class ExistingCommand:
     def run(self, argv, result_path, *, context):
         # No subprocess timeout that could silently abandon a still-running motor
         # skill. The existing skill owns its finite execution/stop rules.
-        name=context['request']['request_id']+'-'+str(len(context['results']))
+        name=context['request']['request_id']+'-'+str(len(context['results']))+'-'+Path(result_path).parent.name
         with (self.directory/(name+'.log')).open('x') as stream:
             completed=subprocess.run([str(x) for x in argv],cwd=self.root,
                 stdout=stream,stderr=subprocess.STDOUT,check=False)
