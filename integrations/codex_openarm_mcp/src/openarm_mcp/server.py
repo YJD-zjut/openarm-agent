@@ -21,6 +21,24 @@ from .errors import AdapterError, BoundaryViolation, ConfigError
 from .tools import robot, skills
 
 LOGGER = logging.getLogger("openarm_mcp")
+TOOL_DESCRIPTIONS = {
+    'get_adapter_status':'Adapter status and loaded code hashes; does not query robot readiness.',
+    'get_adapter_capabilities':'Registered capabilities; registration is not proof that hardware services are online.',
+    'get_camera_image':'Read one current or explicitly cached RGB image. Forward ImageContent with image(block), not Base64 text.',
+    'get_camera_depth':'Read depth metadata/resource link from one current or cached frame; depth is metres, not an object-motion verdict.',
+    'get_camera_intrinsics':'Read camera intrinsics and calibration provenance; historical extrinsics remain explicitly unverified.',
+    'get_robot_state':'Read actual joint/gripper feedback and encoder FK when available; cached state is not execution clearance.',
+    'get_robot_snapshot':'Dual RGB-D and robot evidence, decision detail by default. full retains detailed/historical evidence. Reuse post_motion_observation. Use image(block) for ImageContent; print structuredContent once.',
+    'get_available_skills':'Read actual stage and skill contracts, or bind your current target_assessment/task_goal. Optional proposal validates in the same observation. Graph availability never authorizes motion.',
+    'validate_skill_proposal':'Validate an evidence-bound proposal without executing. Internal revisions/state_version are inferred when unique.',
+    'get_replay_observation':'Read explicitly historical sealed RGB-D; never current robot state or motion authority. Forward ImageContent with image(block).',
+    'prepare_grasp_preview':'Read-only red_cube geometry. Single camera: bbox_1000. auto: independent camera_regions.<camera>.bbox_1000 and optional per-camera support patches. Never share pixel ROIs across cameras. Historical diagnostic calibration must be explicit. No motion.',
+    'check_grasp_plan':'Optional private three-stage diagnostic from preview/candidate. isolated_moveit_unavailable is not production IK failure. Never authorizes motion.',
+    'prepare_skill_execution':'Prepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Candidate carry is not grasp success.',
+    'execute_skill':'Execute a fresh prepared bundle with original guards. Omit bundle_id only for the latest same-skill preparation. No consumed-bundle replay. Returns new dual-camera observation; motion completion is not object success.',
+    'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability; observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={"face_pairs":["major","minor"]}. Model supplies current assessment, ROI/strategy and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
+    'get_grasp_attempt_status':'Wait for current operation by default (0..120s, default60); explicit attempt_id queries history. Query never starts/cancels motion. Unknown owner/result requires reconciliation, not replay.',
+}
 # Captured once when the server module is loaded, for fixed-version trials.
 LOADED_SOURCE_SHA256 = {
     name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
@@ -94,13 +112,17 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
     if skill_execution is not None and observations is not None:
         from .skill_preparation import SkillPreparation
         preparation=SkillPreparation(observations.store,skill_reader,armed=skill_execution.armed,grasp_preview=grasp_preview)
+    def job_result(body):
+        if body.get('status')!='finished':return _result(body)
+        result=types.CallToolResult.model_validate(body['result'])
+        result.structured_content={**(result.structured_content or {}),
+            **{k:body[k] for k in ('attempt_id','operation_number') if k in body}}
+        return result
     async def list_tools(context, params):
         tools = [
             types.Tool(
                 name=name,
-                description=("Read the adapter's own status; no robot data."
-                             if name == "get_adapter_status"
-                             else "Read the adapter's fixed capabilities and denied operations."),
+                description=(""),
                 input_schema={"type": "object", "properties": {}, "additionalProperties": False},
                 annotations=types.ToolAnnotations(read_only_hint=True, destructive_hint=False,
                                                   idempotent_hint=True, open_world_hint=False),
@@ -108,40 +130,29 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if observations is not None:
             from .observation_tools import tool_schema
             tools.extend(types.Tool(name=name, description=(
-                "Read one captured RobotBridge observation. Optional snapshot_id reuses cached evidence; "
-                "timestamps and per-camera revisions are retained. Never executes robot actions. "
-                "get_robot_snapshot with both cameras returns decision_evidence: numeric depth analysis from EACH camera, "
-                "including decision_summary with separate full-frame and target-region depth statistics for each camera, "
-                "depth visualizations, paired FK/gripper and nominal jaw envelopes; when available it also includes earlier "
-                "same-task dual RGB, depth-supported target geometry and completed execution feedback. Read decision_image_order "
-                "and compare earlier/current evidence. A failed fresh fit does not automatically invalidate prior geometry; "
-                "its continued applicability is unknown and must be assessed, never assumed. This is not point-cloud fusion "
-                "or permission to override original collision checks. "
-                "Image-returning tools provide ImageContent. When called via functions.exec, forward each image block "
-                "with image(block), and print structuredContent ONCE; do not also print its duplicate text content. text(result) alone does "
-                "not display the images to the model and serializes binary Base64 as text."),
+                ""),
                 input_schema=tool_schema(name),
                 annotations=types.ToolAnnotations(read_only_hint=True, destructive_hint=False,
                                                   idempotent_hint=False, open_world_hint=False))
                          for name in OBSERVATION_TOOL_NAMES)
         if skill_reader is not None:
             from .skill_reader import SKILL_TOOLS, tool_schema as skill_schema
-            tools.extend(types.Tool(name=name, description="Query or validate an evidence-bound skill proposal, never execute it. get_available_skills optionally accepts proposal={skill,parameters} and returns proposal_validation from the SAME original validator in one call, avoiding an extra model roundtrip without refreshing captured timestamps. Captured evidence remains analyzable after the advisory age window; execution always requires current feedback and original guards. Workflow: D415 global target assessment -> move_to_observation_pose(pose_id=e08_right_observation) -> confirmed execution and NEW D435 target assessment -> prepare_grasp. observe_global/observe_local READ cameras; they never reposition the arm. Phase advances only from current-driver executor receipt, never model claims or image visibility alone. Registered, graph-admitted, proposal-available and execution-ready are different.",
+            tools.extend(types.Tool(name=name, description="",
                 input_schema=skill_schema(name), annotations=types.ToolAnnotations(read_only_hint=True, destructive_hint=False))
                 for name in SKILL_TOOLS)
         if replay_reader is not None:
             from .replay_reader import tool_schema as replay_schema
-            tools.append(types.Tool(name="get_replay_observation", description="Read fixed sealed historical RGB-D evidence and task context, explicitly replay; never current robot state. When using functions.exec, forward each ImageContent using image(block); text only structuredContent metadata, not the entire result.",
+            tools.append(types.Tool(name="get_replay_observation", description="",
                 input_schema=replay_schema(), annotations=types.ToolAnnotations(read_only_hint=True, destructive_hint=False)))
         if grasp_preview is not None:
             from .grasp_preview import TOOLS, schema
-            tools.extend(types.Tool(name=name, description="Read-only existing grasp geometry or private-domain MoveIt feasibility. No execution permission. Uses snapshot/preview references, never model-guessed TCP coordinates. prepare_grasp_preview requires object_id='red_cube', snapshot_id, camera_name, strategy and bbox_1000; check_grasp_plan requires preview_id and candidate_id. Geometry supports D415, D435, or camera_name=auto with camera_regions for each assessed camera. In auto mode provide per-camera target ROIs, optional per-camera support patches and optional preferred_camera; bbox_1000 remains required for backward compatibility but each camera uses its own region. Both cameras are independently evaluated with existing geometry functions; unusable geometry does not invalidate the other camera. Original camera_evidence selects usable primary geometry and reports base-frame disagreement without averaging, forced point-cloud fusion, synchronization claims or new thresholds. Use both cameras for visual decisions; ROI/face localization uses the existing program recovery, not guessed precise corners. A perception/depth rejection happens before strategy generation, so changing strategy alone cannot repair missing depth. isolated_moveit_unavailable means the optional private diagnostic host is unavailable, NOT that IK or collision checks rejected a candidate. Semantic candidates may still be handed to the separately connected original program-side production preparation; they remain unvalidated until that original checker passes. Never execute an unvalidated candidate or confuse the diagnostic host with the production MoveIt service. check_grasp_plan may optionally choose an available planning_scenario shown by the preview; logged opening is not same-frame/live measurement. Replay previews are immutable artifacts, never fresh robot state. Full-chain results are in planning.segments, including a hypothetical carried-object check with no new collision exemptions.",
+            tools.extend(types.Tool(name=name, description="",
                 input_schema=schema(name), annotations=types.ToolAnnotations(read_only_hint=True,destructive_hint=False)) for name in TOOLS)
         if skill_execution is not None:
             from .skill_execution import schema as execution_schema
             from .skill_execution import continuous_schema
             tools.append(types.Tool(name='execute_skill',
-                description='Invoke the existing guarded pose executor for a program-prepared current-state bundle: move_to_observation_pose, approach, visual_align (final approach), grasp (closure), lift, or retreat_for_observation (open-gripper recovery). Continuations require a NEW program bundle from prepare_skill_execution and the matching current executor receipt. Contact_candidate is not grasp confirmation; lift never reuses the old table waiver. Observation motion does not open/close the gripper; successful verified arrival records the local observation stage, and a NEW wrist image must establish target visibility before prepare_grasp. Approach requires that original local preparation stage; diagnostic geometry previews alone do not admit execution. An approach bundle may include original opening preparation, measured feedback and path revalidation. Never supply coordinates, paths, opening values or shell commands. Default validates only; live operation requires the separately confirmed session launch. No automatic retry. Motion completion is not grasp success. passive guard CAN_sends=0 is NOT an actuator count; inspect motion_evidence for interrupted publications. Only reconciled interrupted visual_align can be freshly prepared for continuation; never replay a consumed failed bundle.',
+                description="",
                 input_schema=execution_schema(),annotations=types.ToolAnnotations(
                     read_only_hint=not skill_execution.armed,destructive_hint=skill_execution.armed,
                     idempotent_hint=not skill_execution.armed,open_world_hint=False)))
@@ -149,60 +160,55 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             from .skill_preparation import schema as preparation_schema
             attempt_schema=preparation_schema()
             attempt_schema['properties']['attempt_id']={'type':'string','pattern':'^[0-9a-f]{32}$'}
-            attempt_schema['required'].append('attempt_id')
-            tools.append(types.Tool(name='get_grasp_attempt_status',description='Wait up to 60 seconds by default for final result, decision or stop; optional wait_seconds=0..120. Query never dispatches or cancels motion. After interruption query the same identity; unknown ownership forbids replay.',input_schema={'type':'object','properties':{'attempt_id':{'type':'string','pattern':'^[0-9a-f]{32}$'},'wait_seconds':{'type':'number','minimum':0,'maximum':120,'default':60}},'required':['attempt_id'],'additionalProperties':False}))
+            attempt_schema['properties']['after_operation']={'type':'integer','minimum':1,'description':'Explicitly start the next operation after this returned operation_number. Repeats return the same successor.'}
+            tools.append(types.Tool(name='get_grasp_attempt_status',description='',input_schema={
+                'type':'object','properties':{'attempt_id':{'type':'string','pattern':'^[0-9a-f]{32}$'},
+                'wait_seconds':{'type':'number','minimum':0,'maximum':120,'default':60}},
+                'required':[],'additionalProperties':False}))
             attempt_schema['properties']['skill']['enum']=['approach','visual_align','grasp','lift']
             tools.append(types.Tool(name='execute_grasp_attempt',
-                description='V2 NORMAL GRASP ENTRY. For ordinary cube pick explicitly use search_scope=task and permit major/minor faces unless the task forbids a face; candidate IDs are optional preferences within coverage. Use selected for deliberate exact-ID operations. Supports ONLY approach, visual_align, grasp, lift. Observation pose uses prepare_skill_execution and execute_skill first, followed by a new local assessment and preview. After that prefer this tool over individual prepare/execute. Resume at the next actual incomplete stage after needs_agent_decision. Start a persisted continuous attempt using a unique 32-character hexadecimal attempt_id; poll get_grasp_attempt_status. Prepare and execute admitted stages using the original producer and guarded executor. Uses the same fresh snapshot assessment as prepare_skill_execution; never submit prebuilt future bundles. Returns new dual-camera evidence and needs_agent_decision when the next transition requires visual judgement. Does not infer readiness, retry or replay.',
+                description="",
                 input_schema=attempt_schema, annotations=types.ToolAnnotations(
                     read_only_hint=not skill_execution.armed, destructive_hint=skill_execution.armed,
                     idempotent_hint=False, open_world_hint=False)))
             tools.append(types.Tool(name='prepare_skill_execution',
-                description='retreat_for_observation recovers from approached/aligned with an open gripper after target displacement or occlusion. Supply retreat_mode support_normal or reverse_approach; no coordinates or distance. It accepts target_still_applicable=false/null because the OLD target is invalid; this never authorizes closure. Current feedback and fresh RGB-D occupancy plus original planner/collision checks are mandatory. Successful executed retreat records a local observation stage, then use NEW images and NEW preview for grasp. A new skill selection is required; no automatic movement from review. Within this same Codex task, prepare move_to_observation_pose, approach, visual_align, grasp or lift; continue after each confirmed receipt without waiting for another user instruction within the authorized task. Observation and approach preparation reuse original program planners; approach requires preview_id plus a generated candidate_id or an ordered candidate_ids list from the SAME snapshot; the program applies original full checks in that chosen order and stops at the first valid bundle, avoiding a GPT roundtrip for each deterministic failure. All candidates still need independent original checks. Use the SAME snapshot and current wrist target assessment. User-approved recovery permits replacement preparation from confirmed approached state while preserving physical_phase and binding the current receipt; it never resets to global/local or automatically returns to observation pose. A new candidate/path must pass original complete preparation. parent_bundle_id can be omitted to resolve the actual current receipt. target_still_applicable=null performs a no-motion evidence review and is not task termination or execution permission. Never set it true merely to pass a gate. Prepare visual_align (final approach), grasp (closure) or lift from the current parent execution receipt and a NEW live dual-camera snapshot. Program derives poses from the admitted parent candidate; never supply coordinates. assessment.revisions must match the snapshot. Original guards and graph are reused. Grasp needs evidence-supported jaw placement, NOT both fingers visible in RGB. The open right finger is normally hidden by viewpoint. Use snapshot closure_geometry_review: measured slide, paired FK, two predicted envelopes and dual RGB-D target relations. Do not retreat or reject solely for hidden-right-finger visibility; retain prediction/observation distinction and all original checks; contact candidate is not grasp success. Lift needs a carried-object scene. User-approved candidate-carry attachment requires an actual closed/contact_candidate receipt plus current candidate_carry_supported evidence; it remains a planning hypothesis and never sets grasp_confirmed. Preserve the existing approved, narrowly scoped initial cube/table support-departure handling; all other original collisions remain blocking. Do not extend its scope. This reads hardware feedback and checks paths but sends NO motion. Only in an armed session, lift preparation can reuse existing SceneManager under the existing approved grasp-confirmed or candidate-carry semantics (cube and two opposing fingers only), without additional touch links or exemptions; the transaction is read back and retained even if later path checks reject. A returned bundle still requires separately armed execute_skill. Rejection is not execution.',
+                description="",
                 input_schema=preparation_schema(),annotations=types.ToolAnnotations(read_only_hint=not skill_execution.armed,destructive_hint=skill_execution.armed)))
         for tool in tools:
+            tool.description=TOOL_DESCRIPTIONS[tool.name]
             schema=tool.input_schema
             if tool.name in ('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt'):
                 schema['required']=[k for k in schema.get('required',[]) if k!='snapshot_id']
             if tool.name=='get_available_skills':
                 schema['properties']['target_assessment']['required']=[k for k in schema['properties']['target_assessment']['required'] if k!='revision']
+            if tool.name in ('prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt'):
+                from .run_context import task_observation_schema
+                schema['properties']['task_observation']=task_observation_schema()
             if tool.name in ('prepare_skill_execution','execute_grasp_attempt'):
                 schema['properties']['assessment']['required']=[k for k in schema['properties']['assessment']['required'] if k!='revisions']
                 schema['allOf']=[{'if':{'properties':{'skill':{'const':'grasp'}}},'then':{'properties':{'assessment':{'required':['grasp_ready','two_jaw_geometry_verified','concrete_blockers']}}}}]
             if tool.name=='validate_skill_proposal':schema['required']=['skill','parameters']
             if tool.name=='execute_skill':schema['required']=['skill']
-            if tool.name=='prepare_grasp_preview':
-                tool.description='Read-only RGB-D grasp geometry. Choose object_id=red_cube and strategy; never guess TCP coordinates. Single-camera requires bbox_1000. For dual camera use camera_name=auto and camera_regions={"d415":{"bbox_1000":[xmin,ymin,xmax,ymax]},"d435":{"bbox_1000":[xmin,ymin,xmax,ymax]}} with independently assessed ROIs. No top-level bbox is needed in auto mode; support_region_1000/support_reason must also be inside each camera region. Both geometries remain referenced for local production search; disagreement is reported without forced fusion. Historical calibration is unverified, never execution clearance. Same-input previews are reused. Candidate generation, geometry validity, motion planning and execution readiness are separate results.'
-            if tool.name=='check_grasp_plan':
-                tool.description='Optional private-domain three-stage planning diagnostic from preview_id and candidate_id. Not required before production prepare_skill_execution/execute_grasp_attempt. isolated_moveit_unavailable means the diagnostic host is missing, not that production planning failed. Never executes or authorizes motion.'
-            if tool.name in ('get_available_skills','prepare_grasp_preview','prepare_skill_execution','execute_skill'):
-                tool.description+=' A+ references: omit snapshot_id to use the latest captured snapshot without refreshing it; omit assessment revisions to bind that snapshot exactly. execute_skill may omit bundle_id only for the last prepared same-skill bundle in this MCP process. Never default a physical readiness/confirmation flag. Reuse valid post_motion_observation. Prefer ordered candidate_ids for alternatives. Private check_grasp_plan is diagnostic, not required before production preparation.'
-            if tool.name in ('prepare_skill_execution','execute_grasp_attempt'):
-                tool.description+=' EXACT INPUT CONTRACT: {"skill":"move_to_observation_pose","assessment":{"target_still_applicable":true,"reason":"your current evidence"}}. true is ONLY your evidence-based judgement; null requests review. For ordinary unconstrained cube pick ALWAYS explicitly set search_scope=task and allow both major/minor faces; selected is reserved for deliberate exact-ID operations. For normal approach use search_scope=task with task_constraints={"face_pairs":["major","minor"]} (field name is face_pairs, NOT permitted_face_pairs), optional strategies/pose_estimates and optional candidate_ids as preferences. search_scope=selected confines search to explicit IDs. Task scope covers both allowed faces through two discrete levels under search_budget_seconds (default90); budget exhaustion is recoverable. Supplemental pose generation is offline-only until full validation. For grasp additionally place grasp_ready, two_jaw_geometry_verified, concrete_blockers INSIDE assessment. Allowed assessment fields: revisions,target_still_applicable,reason,grasp_ready,two_jaw_geometry_verified,concrete_blockers,grasp_confirmed,candidate_carry_supported. Do NOT pass task_goal, pose_id, parameters, target_assessment, visual_assessment, camera_name, target_visible or grasp_candidate to this tool. Those belong to different tools or are unregistered. A schema error requires correcting these fields, not new images.'
-            if tool.name=='execute_grasp_attempt':
-                tool.description=tool.description.replace('EXACT INPUT CONTRACT: {\"skill\":\"move_to_observation_pose\"', 'EXACT INPUT CONTRACT: {\"skill\":\"approach\"')
-                tool.description+=' Representative preparation covers remaining directions of your selected strategies and can try another valid same-snapshot camera geometry locally; no new observation, strategy or motion permission is inferred. Exhaustive preserves exactly your submitted IDs.'
         return types.ListToolsResult(tools=tools)
 
     async def call_tool_impl(context, params):
         if params.name=='get_grasp_attempt_status':
             try:
                 args=params.arguments or {}
-                body=await jobs.wait(args.get('attempt_id',''),args.get('wait_seconds',60))
-                if body.get('status')=='finished':
-                    return types.CallToolResult.model_validate(body['result'])
-                return _result(body)
+                body=await jobs.wait(args.get('attempt_id'),args.get('wait_seconds',60))
+                return job_result(body)
             except AdapterError as error:
                 return _result({'status':'stopped','failure_type':error.code},error=True)
         if params.name=='execute_grasp_attempt' and not internal_attempt.get():
             args=dict(params.arguments or {})
-            identity=args.pop('attempt_id','')
+            identity=args.pop('attempt_id',None)
+            after=args.pop('after_operation',None)
             async def operation():
                 token=internal_attempt.set(True)
                 try:
                     return await call_tool_impl(context,params.model_copy(update={'arguments':args}))
                 finally:internal_attempt.reset(token)
-            try:return _result(jobs.start(identity,operation))
+            try:return job_result(jobs.submit(identity,operation,after))
             except AdapterError as error:
                 return _result({'status':'stopped','failure_type':error.code},error=True)
         if (not internal_attempt.get() and params.name in ('execute_skill','prepare_skill_execution')
@@ -210,6 +216,10 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             return _result({'status':'stopped','failure_type':'attempt_busy'},error=True)
         try:
             resolved_arguments=run_context.resolve(params.name,params.arguments or {}) if run_context else params.arguments or {}
+            if run_context:
+                run_context.bind_observation(resolved_arguments,skill_reader)
+                if params.name in ('prepare_skill_execution','execute_grasp_attempt'):
+                    run_context.bind_preview(resolved_arguments)
         except AdapterError as error:
             return _result({'error':{'code':error.code,'message':error.message}},error=True)
         # Task-augmented execution/input continuations are not adapter features.
@@ -388,6 +398,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if grasp_preview is not None and params.name in ("prepare_grasp_preview", "check_grasp_plan"):
             try:
                 body = await anyio.to_thread.run_sync(partial(grasp_preview.call, params.name, resolved_arguments), limiter=limiter)
+                if run_context:run_context.record(params.name,resolved_arguments,body)
                 if params.name=='prepare_grasp_preview' and body.get('candidates'):
                     # Full poses stay in GraspPreview.previews and are persisted
                     # by production preparation; the model chooses semantics.

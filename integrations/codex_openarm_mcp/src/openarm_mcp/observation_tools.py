@@ -25,7 +25,7 @@ def decision_metadata(value):
 def tool_schema(name):
     props = {"snapshot_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"}}
     if name == "get_robot_snapshot":
-        props['detail']={'type':'string','enum':['full','decision'],'default':'full',
+        props['detail']={'type':'string','enum':['full','decision'],'default':'decision',
             'description':'decision retains both current RGB images, depth resource links, timestamps and essential evidence. Reuse execute_skill post_motion_observation; full data remains readable by snapshot_id.'}
         props['reference_bundle_id'] = {'type':'string','pattern':'^[a-zA-Z0-9_-]{1,80}$',
             'description':'Optional earlier completed same-driver task bundle for conditional temporal evidence. Default uses current retained-state execution source; never replays robot actions.'}
@@ -91,6 +91,7 @@ class ObservationTools:
         return self.store.get(self.store.put(frames)), cameras
 
     def call(self, name, arguments):
+        if name=='get_robot_snapshot':arguments={'detail':'decision',**arguments}
         snap, cameras = self._get(name, arguments)
         sid = snap["snapshot_id"]
         public = public_snapshot(snap)

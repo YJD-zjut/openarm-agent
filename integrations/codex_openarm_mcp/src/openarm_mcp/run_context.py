@@ -6,6 +6,31 @@ from .errors import AdapterError
 class RunContext:
     def __init__(self,store):
         self.store=store;self.task_goal=None;self.prepared={};self.prepared_snapshots={}
+        self.previews={}
+
+    def bind_observation(self,args,reader):
+        """Agent supplies semantics; the existing reader binds exact revisions.
+
+        Never reuse a previous image's visibility or closure assessment.
+        """
+        observation=args.pop('task_observation',None)
+        if observation is None:return
+        from jsonschema import validate,ValidationError
+        try:validate(observation,task_observation_schema())
+        except ValidationError as error:raise AdapterError('invalid_task_assessment','Use task_observation.task_goal and per-camera target_assessments with target_visible/reason.') from error
+        if reader is None:raise AdapterError('skill_reader_required','Current visual task binding is unavailable.')
+        for camera,assessment in observation['target_assessments'].items():
+            reader.call('get_available_skills',{'snapshot_id':args['snapshot_id'],
+                'task_goal':observation['task_goal'],'target_assessment':{
+                    'camera_name':camera,'revision':self.store.get(args['snapshot_id'])['frames'].get(camera,{}).get('revision'),
+                    **assessment}})
+        self.task_goal=observation['task_goal']
+
+    def bind_preview(self,args):
+        if 'preview_id' in args or args.get('skill')!='approach':return
+        choices=self.previews.get(args['snapshot_id'],set())
+        if len(choices)==1:args['preview_id']=next(iter(choices))
+        elif len(choices)>1:raise AdapterError('preview_selection_required','Multiple target/strategy previews exist for this snapshot; select preview_id explicitly.')
 
     def resolve(self,name,arguments):
         args=deepcopy(arguments)
@@ -38,10 +63,22 @@ class RunContext:
         return args
 
     def record(self,name,args,body):
+        if name=='prepare_grasp_preview' and body.get('candidate_generated') and body.get('preview_id'):
+            self.previews.setdefault(args['snapshot_id'],set()).add(body['preview_id'])
+            if len(self.previews)>8:self.previews.pop(next(iter(self.previews)))
         if name=='prepare_skill_execution' and body.get('status')=='prepared':
             result=body['result'];self.prepared[result['skill']]=result['bundle_id']
             self.prepared_snapshots[result['skill']]=args['snapshot_id']
         if name=='execute_skill':self.prepared.pop(args.get('skill'),None)
+
+
+def task_observation_schema():
+    assessment={'type':'object','additionalProperties':False,'required':['target_visible','reason'],
+        'properties':{'target_visible':{'type':'boolean'},'reason':{'type':'string','minLength':1,'maxLength':2048}}}
+    return {'type':'object','additionalProperties':False,'required':['task_goal','target_assessments'],
+        'properties':{'task_goal':{'type':'string','minLength':1,'maxLength':2048},
+            'target_assessments':{'type':'object','minProperties':1,'additionalProperties':False,
+                'properties':{'d415':deepcopy(assessment),'d435':deepcopy(assessment)}}}}
 
 
 class ToolTiming:

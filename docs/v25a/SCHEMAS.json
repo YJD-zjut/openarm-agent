@@ -1,0 +1,1124 @@
+[
+  {
+    "name": "get_adapter_status",
+    "description": "Adapter status and loaded code hashes; does not query robot readiness.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_adapter_capabilities",
+    "description": "Registered capabilities; registration is not proof that hardware services are online.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_camera_image",
+    "description": "Read one current or explicitly cached RGB image. Forward ImageContent with image(block), not Base64 text.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "camera_name": {
+          "type": "string",
+          "enum": [
+            "D415",
+            "D435",
+            "d415",
+            "d435"
+          ]
+        }
+      },
+      "required": [
+        "camera_name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_camera_depth",
+    "description": "Read depth metadata/resource link from one current or cached frame; depth is metres, not an object-motion verdict.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "camera_name": {
+          "type": "string",
+          "enum": [
+            "D415",
+            "D435",
+            "d415",
+            "d435"
+          ]
+        }
+      },
+      "required": [
+        "camera_name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_camera_intrinsics",
+    "description": "Read camera intrinsics and calibration provenance; historical extrinsics remain explicitly unverified.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "camera_name": {
+          "type": "string",
+          "enum": [
+            "D415",
+            "D435",
+            "d415",
+            "d435"
+          ]
+        }
+      },
+      "required": [
+        "camera_name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_robot_state",
+    "description": "Read actual joint/gripper feedback and encoder FK when available; cached state is not execution clearance.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "camera_name": {
+          "type": "string",
+          "enum": [
+            "D415",
+            "D435",
+            "d415",
+            "d435"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_robot_snapshot",
+    "description": "Dual RGB-D and robot evidence, decision detail by default. full retains detailed/historical evidence. Reuse post_motion_observation. Use image(block) for ImageContent; print structuredContent once.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "detail": {
+          "type": "string",
+          "enum": [
+            "full",
+            "decision"
+          ],
+          "default": "decision",
+          "description": "decision retains both current RGB images, depth resource links, timestamps and essential evidence. Reuse execute_skill post_motion_observation; full data remains readable by snapshot_id."
+        },
+        "reference_bundle_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "description": "Optional earlier completed same-driver task bundle for conditional temporal evidence. Default uses current retained-state execution source; never replays robot actions."
+        },
+        "camera_names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "D415",
+              "D435",
+              "d415",
+              "d435"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_available_skills",
+    "description": "Read actual stage and skill contracts, or bind your current target_assessment/task_goal. Optional proposal validates in the same observation. Graph availability never authorizes motion.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string"
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skill",
+            "parameters"
+          ],
+          "properties": {
+            "skill": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "object"
+            }
+          },
+          "description": "Optional Agent-selected proposal. Query and run the ORIGINAL proposal validator in one call, with the same snapshot TTL and inferred source/revisions/state version; no execution."
+        },
+        "task_goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "target_assessment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "camera_name",
+            "target_visible",
+            "reason"
+          ],
+          "properties": {
+            "camera_name": {
+              "type": "string",
+              "enum": [
+                "d415",
+                "d435"
+              ]
+            },
+            "revision": {
+              "type": "string"
+            },
+            "target_visible": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "validate_skill_proposal",
+    "description": "Validate an evidence-bound proposal without executing. Internal revisions/state_version are inferred when unique.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string"
+        },
+        "skill": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "revisions": {
+          "type": "object"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "robot_bridge",
+            "replay"
+          ]
+        },
+        "state_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "parameters"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "prepare_grasp_preview",
+    "description": "Read-only red_cube geometry. Single camera: bbox_1000. auto: independent camera_regions.<camera>.bbox_1000 and optional per-camera support patches. Never share pixel ROIs across cameras. Historical diagnostic calibration must be explicit. No motion.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string"
+        },
+        "camera_name": {
+          "type": "string",
+          "enum": [
+            "d415",
+            "d435",
+            "auto"
+          ]
+        },
+        "object_id": {
+          "type": "string",
+          "enum": [
+            "red_cube"
+          ]
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "top_down",
+            "side",
+            "oblique",
+            "auto"
+          ]
+        },
+        "bbox_1000": {
+          "type": "array",
+          "description": "Ordered [x_min, y_min, x_max, y_max], normalized to 0..1000 using image width and height; select the full visible target object. x_min < x_max and y_min < y_max.",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "camera_regions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "d415": {
+              "type": "object",
+              "required": [
+                "bbox_1000"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "bbox_1000": {
+                  "type": "array",
+                  "description": "Ordered [x_min, y_min, x_max, y_max], normalized to 0..1000 using image width and height; select the full visible target object. x_min < x_max and y_min < y_max.",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "support_region_1000": {
+                  "type": "array",
+                  "description": "Ordered [x_min, y_min, x_max, y_max], normalized to 0..1000 using image width and height; select the full visible target object. x_min < x_max and y_min < y_max.",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "support_reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              }
+            },
+            "d435": {
+              "type": "object",
+              "required": [
+                "bbox_1000"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "bbox_1000": {
+                  "type": "array",
+                  "description": "Ordered [x_min, y_min, x_max, y_max], normalized to 0..1000 using image width and height; select the full visible target object. x_min < x_max and y_min < y_max.",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "support_region_1000": {
+                  "type": "array",
+                  "description": "Ordered [x_min, y_min, x_max, y_max], normalized to 0..1000 using image width and height; select the full visible target object. x_min < x_max and y_min < y_max.",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "support_reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              }
+            }
+          },
+          "description": "Per-camera target regions from this snapshot. Required for auto; never reuse pixel coordinates across cameras. An omitted camera remains explicitly unassessed."
+        },
+        "preferred_camera": {
+          "type": "string",
+          "enum": [
+            "d415",
+            "d435"
+          ],
+          "description": "Optional Agent preference; used only if that camera passes original geometry checks. No forced fusion or new disagreement threshold."
+        },
+        "calibration_mode": {
+          "type": "string",
+          "enum": [
+            "sealed_replay",
+            "historical_reference_diagnostic"
+          ],
+          "description": "Live diagnostic only: explicitly acknowledge historical unverified camera chain; never execution clearance."
+        },
+        "support_region_1000": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "description": "Separate visible flat supporting tabletop patch [xmin,ymin,xmax,ymax], same image."
+        },
+        "support_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Visual evidence that the complete cube rests flat on the selected table. Omit when uncertain."
+        },
+        "task_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_goal",
+            "target_assessments"
+          ],
+          "properties": {
+            "task_goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "target_assessments": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "d415": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_visible",
+                    "reason"
+                  ],
+                  "properties": {
+                    "target_visible": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  }
+                },
+                "d435": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_visible",
+                    "reason"
+                  ],
+                  "properties": {
+                    "target_visible": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "camera_name",
+        "object_id",
+        "strategy"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "camera_name": {
+                "const": "auto"
+              }
+            },
+            "required": [
+              "camera_name"
+            ]
+          },
+          "then": {
+            "required": [
+              "camera_regions"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "support_region_1000"
+                  ]
+                },
+                {
+                  "required": [
+                    "support_reason"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "bbox_1000"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "check_grasp_plan",
+    "description": "Optional private three-stage diagnostic from preview/candidate. isolated_moveit_unavailable is not production IK failure. Never authorizes motion.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "preview_id": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "planning_scenario": {
+          "type": "string",
+          "enum": [
+            "recorded_scene",
+            "post_open_feedback"
+          ],
+          "default": "recorded_scene",
+          "description": "post_open_feedback is allowed only for post_open_observation replay and uses the explicitly logged, rounded historical gripper position, not current or same-frame measurement."
+        }
+      },
+      "required": [
+        "preview_id",
+        "candidate_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "execute_skill",
+    "description": "Execute a fresh prepared bundle with original guards. Omit bundle_id only for the latest same-skill preparation. No consumed-bundle replay. Returns new dual-camera observation; motion completion is not object success.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "skill": {
+          "type": "string",
+          "enum": [
+            "move_to_observation_pose",
+            "approach",
+            "visual_align",
+            "grasp",
+            "lift",
+            "retreat_for_observation"
+          ]
+        },
+        "bundle_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+        }
+      },
+      "required": [
+        "skill"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_grasp_attempt_status",
+    "description": "Wait for current operation by default (0..120s, default60); explicit attempt_id queries history. Query never starts/cancels motion. Unknown owner/result requires reconciliation, not replay.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "wait_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120,
+          "default": 60
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "execute_grasp_attempt",
+    "description": "Mature approach→visual_align→grasp→lift capability; observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={\"face_pairs\":[\"major\",\"minor\"]}. Model supplies current assessment, ROI/strategy and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "skill",
+        "assessment"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "skill": {
+          "type": "string",
+          "enum": [
+            "approach",
+            "visual_align",
+            "grasp",
+            "lift"
+          ]
+        },
+        "parent_bundle_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "retreat_mode": {
+          "type": "string",
+          "enum": [
+            "support_normal",
+            "reverse_approach"
+          ],
+          "default": "support_normal",
+          "description": "Program computes distance from existing pregrasp clearance and current FK; never supply coordinates."
+        },
+        "search_mode": {
+          "type": "string",
+          "enum": [
+            "representative",
+            "exhaustive"
+          ],
+          "default": "representative",
+          "description": "Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof."
+        },
+        "search_scope": {
+          "type": "string",
+          "enum": [
+            "selected",
+            "task"
+          ],
+          "default": "selected",
+          "description": "selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences."
+        },
+        "task_constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "face_pairs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "major",
+                  "minor"
+                ]
+              }
+            },
+            "strategies": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "top_down",
+                  "side",
+                  "oblique"
+                ]
+              }
+            },
+            "minimum_tilt_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "maximum_tilt_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "pose_estimates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "raw",
+                  "support_constrained"
+                ]
+              }
+            }
+          }
+        },
+        "search_budget_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "default": 90
+        },
+        "preview_id": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "candidate_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional ordered alternatives from the SAME preview instead of candidate_id. Program runs original preparation in your priority order and returns the first fully passing candidate, with exact failures for earlier candidates. No extra model loop or generated coordinates."
+        },
+        "assessment": {
+          "type": "object",
+          "required": [
+            "target_still_applicable",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "revisions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "target_still_applicable": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "true=verified from cited evidence, false=contradicted, null=unknown; unknown returns no-motion review, never grants execution."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "grasp_confirmed": {
+              "type": "boolean",
+              "description": "Visual evidence for existing SceneManager attachment; never infer from gripper stall alone."
+            },
+            "candidate_carry_supported": {
+              "type": "boolean",
+              "description": "Current visual/model evidence supports a candidate carried-object hypothesis after an actual contact_candidate receipt. Not grasp confirmation; original lift collision checks still required."
+            },
+            "grasp_ready": {
+              "type": "boolean"
+            },
+            "concrete_blockers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "two_jaw_geometry_verified": {
+              "type": "boolean",
+              "description": "Original prerequisite: evidence supports BOTH jaw geometry, not simultaneous image visibility of both fingers. The open right finger is normally hidden; use measured slide, paired FK, nominal two-finger envelopes and dual RGB-D target evidence. Prediction is not observed contact. Never set true solely to pass."
+            }
+          }
+        },
+        "attempt_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "after_operation": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Explicitly start the next operation after this returned operation_number. Repeats return the same successor."
+        },
+        "task_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_goal",
+            "target_assessments"
+          ],
+          "properties": {
+            "task_goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "target_assessments": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "d415": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_visible",
+                    "reason"
+                  ],
+                  "properties": {
+                    "target_visible": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  }
+                },
+                "d435": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_visible",
+                    "reason"
+                  ],
+                  "properties": {
+                    "target_visible": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "skill": {
+                "const": "grasp"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assessment": {
+                "required": [
+                  "grasp_ready",
+                  "two_jaw_geometry_verified",
+                  "concrete_blockers"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "prepare_skill_execution",
+    "description": "Prepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Candidate carry is not grasp success.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "skill",
+        "assessment"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "skill": {
+          "type": "string",
+          "enum": [
+            "move_to_observation_pose",
+            "approach",
+            "visual_align",
+            "grasp",
+            "lift",
+            "retreat_for_observation"
+          ]
+        },
+        "parent_bundle_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "retreat_mode": {
+          "type": "string",
+          "enum": [
+            "support_normal",
+            "reverse_approach"
+          ],
+          "default": "support_normal",
+          "description": "Program computes distance from existing pregrasp clearance and current FK; never supply coordinates."
+        },
+        "search_mode": {
+          "type": "string",
+          "enum": [
+            "representative",
+            "exhaustive"
+          ],
+          "default": "representative",
+          "description": "Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof."
+        },
+        "search_scope": {
+          "type": "string",
+          "enum": [
+            "selected",
+            "task"
+          ],
+          "default": "selected",
+          "description": "selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences."
+        },
+        "task_constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "face_pairs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "major",
+                  "minor"
+                ]
+              }
+            },
+            "strategies": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "top_down",
+                  "side",
+                  "oblique"
+                ]
+              }
+            },
+            "minimum_tilt_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "maximum_tilt_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "pose_estimates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "raw",
+                  "support_constrained"
+                ]
+              }
+            }
+          }
+        },
+        "search_budget_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "default": 90
+        },
+        "preview_id": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "candidate_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional ordered alternatives from the SAME preview instead of candidate_id. Program runs original preparation in your priority order and returns the first fully passing candidate, with exact failures for earlier candidates. No extra model loop or generated coordinates."
+        },
+        "assessment": {
+          "type": "object",
+          "required": [
+            "target_still_applicable",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "revisions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "target_still_applicable": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "true=verified from cited evidence, false=contradicted, null=unknown; unknown returns no-motion review, never grants execution."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "grasp_confirmed": {
+              "type": "boolean",
+              "description": "Visual evidence for existing SceneManager attachment; never infer from gripper stall alone."
+            },
+            "candidate_carry_supported": {
+              "type": "boolean",
+              "description": "Current visual/model evidence supports a candidate carried-object hypothesis after an actual contact_candidate receipt. Not grasp confirmation; original lift collision checks still required."
+            },
+            "grasp_ready": {
+              "type": "boolean"
+            },
+            "concrete_blockers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "two_jaw_geometry_verified": {
+              "type": "boolean",
+              "description": "Original prerequisite: evidence supports BOTH jaw geometry, not simultaneous image visibility of both fingers. The open right finger is normally hidden; use measured slide, paired FK, nominal two-finger envelopes and dual RGB-D target evidence. Prediction is not observed contact. Never set true solely to pass."
+            }
+          }
+        },
+        "task_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_goal",
+            "target_assessments"
+          ],
+          "properties": {
+            "task_goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "target_assessments": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "d415": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_visible",
+                    "reason"
+                  ],
+                  "properties": {
+                    "target_visible": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  }
+                },
+                "d435": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_visible",
+                    "reason"
+                  ],
+                  "properties": {
+                    "target_visible": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "skill": {
+                "const": "grasp"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assessment": {
+                "required": [
+                  "grasp_ready",
+                  "two_jaw_geometry_verified",
+                  "concrete_blockers"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]
