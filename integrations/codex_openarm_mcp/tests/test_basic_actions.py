@@ -144,10 +144,12 @@ def test_real_mcp_basic_tool_no_graph_phase_and_no_duplicate(monkeypatch,tmp_pat
     server=create_server(obs,skill_execution=SimpleNamespace(armed=True),robot_actions=action)
     async def run():
         tools=(await server.get_request_handler('tools/list').handler(None,None)).tools
-        assert 'execute_robot_action' in [t.name for t in tools]
+        assert {'execute_robot_action','get_operation_status','get_grasp_attempt_status'}.issubset(t.name for t in tools)
         handler=server.get_request_handler('tools/call').handler
         await handler(None,types.CallToolRequestParams(name='execute_robot_action',arguments=motion()))
         final=await handler(None,types.CallToolRequestParams(name='get_grasp_attempt_status',arguments={}))
+        neutral=await handler(None,types.CallToolRequestParams(name='get_operation_status',arguments={}))
+        assert neutral.structured_content['attempt_id']==final.structured_content['attempt_id']
         assert final.structured_content['operation_number']==1
         assert final.structured_content['post_motion_observation']['snapshot_id']
         assert sum(c.type=='image' for c in final.content)==2
@@ -337,3 +339,77 @@ def test_partial_execution_error_is_not_lost_in_basic_action_result(tmp_path,mon
     assert out['failure_type']=='correction_collision_check_timeout'
     assert out['status']=='unknown' and out['motion_attempted'] and not out['motion_completed']
     assert out['execution_feedback']['evidence']['completed_execution_stages']==['moveit','retained_reference_handoff']
+
+
+def test_flat_model_contract_keeps_strict_action_validation_before_job(tmp_path,monkeypatch):
+    from openarm_mcp.robot_actions import model_schema
+    from openarm_mcp.server import create_server
+    from openarm_mcp.attempt_jobs import AttemptJobs
+    from openarm_mcp.observation_tools import ObservationTools
+    from test_observation_tools import MockReader
+    from mcp import types
+    exposed=model_schema()
+    assert 'allOf' not in exposed
+    assert exposed['properties']['action']['type']=='string'
+    assert exposed['properties']['translation_m']['items']['type']=='number'
+    assert 'metres' in exposed['properties']['translation_m']['description']
+    assert 'radians' in exposed['properties']['rotation_vector_rad']['description']
+    original=AttemptJobs.__init__
+    monkeypatch.setattr(AttemptJobs,'__init__',lambda self,path:original(self,tmp_path))
+    obs=ObservationTools(reader=MockReader());obs.call('get_robot_snapshot',{})
+    action=SimpleNamespace(armed=True,call=Mock())
+    server=create_server(obs,skill_execution=SimpleNamespace(armed=True),robot_actions=action)
+    async def check():
+        handler=server.get_request_handler('tools/call').handler
+        for change in ('missing_frame','mixed_gripper'):
+            request=motion()
+            if change=='missing_frame':request.pop('frame')
+            else:request['gripper_command']='open'
+            r=await handler(None,types.CallToolRequestParams(name='execute_robot_action',arguments=request))
+            assert r.structured_content['dispatch_state']=='not_dispatched'
+        action.call.assert_not_called()
+        assert not (tmp_path/'active.json').exists()
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize('outcome,expected',[('contact_or_empty_close_unconfirmed','succeeded'),('contact_candidate','needs_agent_decision')])
+def test_unconfirmed_empty_close_is_not_unknown_motion_but_candidate_is_not_overridden(tmp_path,monkeypatch,outcome,expected):
+    kw=fixture(tmp_path,monkeypatch)
+    marker={'status':'succeeded','driver_pid':99,'started_unix_ns':1,'completed_unix_ns':2}
+    monkeypatch.setattr('openarm_mcp.stage_evidence.StageEvidence.general_record',lambda self,*a:(marker,{'gripper_outcome':outcome}))
+    monkeypatch.setattr('openarm_mcp.stage_evidence.StageEvidence.current',lambda self:{'phase':'general','receipt':marker})
+    snapshot={'frames':{c:{'source':'robot_bridge','components':{'image':{'received_unix_ns':3}}} for c in ('d415','d435')}}
+    out=perform(motion(),snapshot=snapshot,**kw)
+    assert out['status']==expected
+    if outcome=='contact_candidate':
+        assert out['failure_type']=='carried_geometry_missing';kw['actuators'].transport.assert_not_called()
+    else:kw['actuators'].transport.assert_called_once()
+
+
+def test_graph_only_stop_reports_independent_actions_without_authorizing_them(tmp_path,monkeypatch):
+    from mcp import types
+    from openarm_mcp.server import create_server
+    from openarm_mcp.attempt_jobs import AttemptJobs
+    from openarm_mcp.observation_tools import ObservationTools
+    from openarm_mcp.skill_reader import SkillReader
+    from test_observation_tools import MockReader
+    original=AttemptJobs.__init__
+    monkeypatch.setattr(AttemptJobs,'__init__',lambda self,path:original(self,tmp_path))
+    obs=ObservationTools(reader=MockReader());snapshot,_=obs.call('get_robot_snapshot',{})
+    frames=obs.store.get(snapshot['snapshot_id'])['frames']
+    for frame in frames.values():frame['source']='robot_bridge'  # Isolated fixture, no hardware reader.
+    snapshot['snapshot_id']=obs.store.put(frames)
+    stage=SimpleNamespace(current=lambda *a:{'phase':'general','evidence':{'general_action_completed':True},'stage_token':'fixture','stage_origin':'guarded_general_action_not_a_grasp_stage'})
+    reader=SkillReader(obs.store,stage_evidence=stage)
+    action=SimpleNamespace(armed=True,call=Mock())
+    server=create_server(obs,skill_reader=reader,skill_execution=SimpleNamespace(armed=True),robot_actions=action)
+    async def check():
+        handler=server.get_request_handler('tools/call').handler
+        r=await handler(None,types.CallToolRequestParams(name='get_available_skills',arguments={'snapshot_id':snapshot['snapshot_id']}))
+        b=r.structured_content
+        assert b['capability_scope']=='grasp_skill_graph_only_not_global_robot_state_machine'
+        assert not next(s for s in b['skills'] if s['name']=='move_to_observation_pose')['available']
+        assert b['independent_actions']['registered'] and not b['independent_actions']['graph_phase_required']
+        assert b['independent_actions']['admission']=='not_checked_by_this_graph_query'
+        assert not b['execution_authorized'];action.call.assert_not_called()
+    asyncio.run(check())

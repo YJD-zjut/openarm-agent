@@ -122,6 +122,7 @@ class ObservationTools:
             if arguments.get('detail')=='decision':
                 report=body.get('decision_evidence',{})
                 report.pop('camera_evidence',None)
+                report.pop('grasp_specific_guidance',None)  # Full snapshot retains optional grasp instructions; measured jaw evidence stays.
                 # Raw RGB-D and all historical evidence stay in SnapshotStore.
                 # Decision mode sends only the two current RGB images.
                 body['decision_image_order']=body['image_content_order']

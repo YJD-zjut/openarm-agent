@@ -249,14 +249,16 @@ class DecisionEvidence:
             'd435':'wrist local target/pad relationship and depth availability'},
             'decision_summary':{},'camera_evidence':{},'cross_camera_synchronized':False,'point_cloud_fusion_performed':False,
             'execution_authorized':False,'stationarity_verified':False,'stationarity_status':'not_assessed_by_this_summary','reference':None,
+            'interpretation_scope':'Observation evidence, not a grasp workflow or generic-motion admission check.',
             'interpretation_rules':[
-              'Use BOTH cameras RGB and numeric depth evidence; missing depth is uncertainty, not automatically an obstacle.',
-              'verified=false/unknown in this summary means not assessed, not contradicted and not a rigid-correspondence execution requirement. Use prepare_skill_execution with assessment.target_still_applicable=null for no-motion evidence review before deciding to stop.',
-              'A failed fresh full-box fit is missing a replacement measurement, not proof the earlier target moved.',
-              'Judge earlier geometry applicability from paired before/after views; state assumptions and conflicts.',
-              'The open right finger is normally outside/occluded in the wrist-camera view. Its invisibility alone is NOT a closure blocker and does NOT require retreat. Evaluate both nominal finger envelopes from measured slide and paired FK with dual RGB-D target evidence. Label the hidden finger model-predicted, never visually observed.',
-              'Depth quantiles are not corresponding material-point motion or pad contact.',
-              'Original collision/seeded-reference failure remains blocking; this evidence never overrides it.']}
+              'Use both RGB views, visible target coverage, valid depth counts AND fractions, depth distribution and geometry-fit evidence. Depth missingness alone does not establish occlusion or an obstacle.',
+              'verified=false/unknown here means unassessed evidence, not a global prohibition on robot actions. Actual unknown execution, collision failures and physical guards remain binding.',
+              'Depth quantiles are not tracked material-point motion or observed contact. Encoder FK is not external object motion.'],
+            'grasp_specific_guidance':[
+              'For an ongoing grasp, review current target applicability from paired before/after views; a missing fresh full-box fit is not proof the target moved.',
+              'prepare_skill_execution with target_still_applicable=null can review grasp evidence without motion; it is not required for generic actions.',
+              'The hidden open right finger is model-predicted from measured slide and paired FK, never observed contact. Invisibility alone is not a closure blocker. Preserve the original two-jaw and closing checks.']}
+
         images=[]
         for camera in ('d415','d435'):
             if camera not in frames:

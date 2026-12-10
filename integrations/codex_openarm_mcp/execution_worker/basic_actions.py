@@ -191,7 +191,10 @@ def run(bundle_id,payload,*,execute=False):
         'execution_summary':{k:evidence[k] for k in ('stages','active_stage','error','guard_fault','arrival',
             'controller_failure','partial_motion_possible','completed_execution_stages') if k in evidence},
         'attached_object_ids':[a['object']['id'] for a in result.get('attached_objects_after',[])],
-        'artifacts':str(directory),'validation_status':'offline_implementation_first_robot_validation_pending'}
+        'artifacts':str(directory),'validation_status':'supervised_E2_004_005_examples_workspace_wide_reliability_unverified',
+        'state_interpretation':{'execution_status':result.get('status'),
+            'gripper_outcome':result.get('gripper_outcome'),
+            'meaning':'contact_or_empty_close_unconfirmed does not establish object contact/holding or unknown arm motion. Reassess holding from current dual images, feedback and scene; contact_candidate, attachments, release_pending and actual unknown execution remain binding.'}}
 
 
 def hardware(request,directory,mark,snapshot):

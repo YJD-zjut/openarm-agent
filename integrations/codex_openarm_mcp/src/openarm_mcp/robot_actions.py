@@ -15,13 +15,13 @@ def schema():
     vector={'type':'array','minItems':3,'maxItems':3,'items':{'type':'number'}}
     return {'type':'object','additionalProperties':False,
         'required':['action','assessment'],'properties':{
-            'action':{'enum':['move_relative','gripper']},'arm':{'enum':['right'],'default':'right'},
+            'action':{'type':'string','enum':['move_relative','gripper']},'arm':{'type':'string','enum':['right'],'default':'right'},
             'snapshot_id':{'type':'string'},
-            'frame':{'enum':['base','tcp'],'description':'base translation is in openarm_body_link0; rotation premultiplies orientation about CURRENT TCP. tcp translation/rotation use current TCP axes; rotation postmultiplies.'},
-            'translation_m':vector,'rotation_vector_rad':vector,
-            'gripper_command':{'enum':['open','close','release'],'description':'Original measured slide targets: open/release .044m, guarded close .012m. Slide is not inner jaw opening or grasp proof. Original force/speed/steps unchanged.'},
+            'frame':{'type':'string','enum':['base','tcp'],'description':'base translation is in openarm_body_link0; rotation premultiplies orientation about CURRENT TCP. tcp translation/rotation use current TCP axes; rotation postmultiplies.'},
+            'translation_m':dict(vector),'rotation_vector_rad':dict(vector),
+            'gripper_command':{'type':'string','enum':['open','close','release'],'description':'Original measured slide targets: open/release .044m, guarded close .012m. Slide is not inner jaw opening or grasp proof. Original force/speed/steps unchanged.'},
             'assessment':{'type':'object','additionalProperties':False,'required':['holding_state','reason'],
-                'properties':{'holding_state':{'enum':['empty','candidate','holding','unknown']},
+                'properties':{'holding_state':{'type':'string','enum':['empty','candidate','holding','unknown']},
                     'reason':{'type':'string','minLength':1,'maxLength':2048},
                     'ready_to_close':{'type':'boolean'},'concrete_blockers':{'type':'array','items':{'type':'string'}}}}},
         'allOf':[{'if':{'properties':{'action':{'const':'move_relative'}}},
@@ -30,6 +30,21 @@ def schema():
             'else':{'required':['gripper_command'],'not':{'anyOf':[{'required':['frame']},{'required':['translation_m']},{'required':['rotation_vector_rad']}]}}},
             {'if':{'properties':{'action':{'const':'gripper'},'gripper_command':{'const':'close'}},'required':['action','gripper_command']},
              'then':{'properties':{'assessment':{'required':['ready_to_close','concrete_blockers']}}}}]}
+
+
+def model_schema():
+    """Flat tool discovery contract; original action-dependent validation stays below.
+
+    Native tool conversion erased the conditional allOf into unknown & unknown.
+    Expose named fields while validating the unchanged strict schema BEFORE jobs.
+    """
+    result=schema();result.pop('allOf')
+    result['properties']['action']['description']='move_relative requires frame, translation_m and rotation_vector_rad; gripper requires gripper_command. Do not mix motion and gripper fields.'
+    result['properties']['translation_m']['description']='Required for move_relative: relative translation in metres, three components.'
+    result['properties']['rotation_vector_rad']['description']='Required for move_relative: rotation vector in radians, three components; use zeros for no rotation.'
+    result['properties']['assessment']['properties']['ready_to_close']['description']='Required only for close; evidence-supported closing readiness, not grasp success.'
+    result['properties']['assessment']['properties']['holding_state']['description']='Your latest evidence-based object assessment. An unconfirmed empty-close outcome is not unknown robot motion; actual contact_candidate/attachments/release_pending still apply.'
+    return result
 
 
 class RobotActions:
