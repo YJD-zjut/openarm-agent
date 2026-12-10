@@ -478,6 +478,9 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 body["supported"] += ["pure_geometry_preview","private_domain_moveit_check"]
             if skill_execution is not None:
                 body['execution_armed']=skill_execution.armed
+                body['read_only']=not skill_execution.armed
+                body['adapter_mode']='guarded_execution_enabled' if skill_execution.armed else 'readonly_observation'
+                body['read_only_observation_transport']=True
                 body['execution_authorization_scope']='This read-only status/capability call grants no motion permission; execution_armed describes the loaded guarded executor. Snapshot freshness/verified metadata is not runtime admission; the worker re-reads and validates actual state/scene before commands.'
                 body['skill_graph_scope']='Skill Graph query wiring describes grasp skills; registered basic actions are independent of grasp phases.'
                 if params.name == 'get_adapter_capabilities':
@@ -488,6 +491,11 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                         body['denied']=[x for x in body['denied'] if x not in ('robot_motion','trajectory_execution','skill_execution')]
             if robot_actions is not None and params.name=='get_adapter_capabilities':
                 body['tools'].append('execute_robot_action')
+                body['basic_actions_armed']=robot_actions.armed
+                body['basic_action_admission']='Registered guarded worker checks actual feedback, controller ownership, retained reference and scene; no grasp-phase or target-identification requirement.'
+                if robot_actions.armed:
+                    body['denied']=[x for x in body['denied'] if x!='gripper_control']
+                body['raw_transport_scope']='Arbitrary ROS action/service, CAN/MIT and bridge submit remain denied; registered guarded actions are the only motion route.'
                 body['supported'].append('right_relative_motion_and_independent_gripper_offline_implemented_first_robot_validation_pending')
             return _result(body)
         return result
