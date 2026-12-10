@@ -48,3 +48,40 @@ def test_reconciled_reference_is_not_action_success_and_hash_is_required(tmp_pat
     assert m['status']=='reconciled_no_target_motion' and r['status']=='unknown'
     a.write_text('{}')
     with pytest.raises(ValueError):stage.StageEvidence().general_record(99)
+
+
+def test_partial_moveit_uses_different_evidence_not_no_motion_recovery(tmp_path):
+    directory,result,h=fixture(tmp_path)
+    p=directory/'execution/general_fixture-pose-0/result.json';p.parent.mkdir()
+    data={'error':'correction_collision_check_timeout','active_stage':'prepare_pose6d',
+          'moveit_execution':{'success':True,'arm_goal_submitted':True},
+          'post_moveit_feedback':{'joint_state':{'position':[0.]*7}},'gripper_commands':0,
+          'retained_reference_handoff':{'switch_ok':True,'published_target_constant':True,
+              'cartesian_correction_started':False,'retained_reference_rad':[0.]*7}}
+    p.write_text(json.dumps(data))
+    with pytest.raises(ValueError):loader().inspect_failure(directory,result)
+    assert loader().inspect_post_moveit_failure(directory,result)[0]==p
+    data['retained_reference_handoff']['cartesian_correction_started']=True
+    p.write_text(json.dumps(data))
+    with pytest.raises(ValueError):loader().inspect_post_moveit_failure(directory,result)
+
+
+def test_partial_reconciliation_cannot_claim_no_target_motion(tmp_path,monkeypatch):
+    import openarm_mcp.stage_evidence as stage
+    base=tmp_path/'skills';directory=base/'general_fixture';directory.mkdir(parents=True)
+    result=directory/'result.json';result.write_text('{"status":"unknown","motion_attempted":true}')
+    sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+    a=directory/'handoff_reconciliation/assessment.json';a.parent.mkdir()
+    assessment={'source':'operator_authorized_verified_post_moveit_reference_reconciliation',
+        'original_result_sha256':sha(result),'retained_sha256':'retained','driver_pid':99,
+        'target_trajectory_started':True,'state_reconciled':True}
+    a.write_text(json.dumps(assessment))
+    marker=tmp_path/'general.json'
+    data={'status':'reconciled_partial_motion','bundle_id':'general_fixture','driver_pid':99,
+          'result_sha256':sha(result),'retained_sha256':'retained','reconciliation_sha256':sha(a)}
+    marker.write_text(json.dumps(data));monkeypatch.setattr(stage,'GENERAL',marker);monkeypatch.setattr(stage,'BASE',base)
+    m,r=stage.StageEvidence().general_record(99)
+    assert m['status']=='reconciled_partial_motion' and r['status']=='unknown'
+    assessment['target_trajectory_started']=False;a.write_text(json.dumps(assessment))
+    data['reconciliation_sha256']=sha(a);marker.write_text(json.dumps(data))
+    with pytest.raises(ValueError):stage.StageEvidence().general_record(99)

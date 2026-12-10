@@ -8,7 +8,8 @@ import numpy as np
 import pytest
 
 
-def test_corridor_keeps_complete_joint_message_and_returns_contact_location(tmp_path,monkeypatch):
+@pytest.mark.parametrize("timeout",[False,True])
+def test_corridor_keeps_complete_joint_message_and_returns_contact_location(tmp_path,monkeypatch,timeout):
     path=Path(__file__).resolve().parents[1]/'scripts/execute_moveit_then_pose6d.py'
     spec=importlib.util.spec_from_file_location('corridor_test_script',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
     names=[f'openarm_right_joint{i}' for i in range(1,8)]
@@ -19,7 +20,7 @@ def test_corridor_keeps_complete_joint_message_and_returns_contact_location(tmp_
     client=Mock();client.wait_for_service.return_value=True
     def call(req):
         requests.append(req);reply=S(valid=len(requests)==1,contacts=[] if len(requests)==1 else [contact])
-        return S(done=lambda:True,result=lambda:reply)
+        return S(done=lambda:not timeout,result=lambda:None if timeout else reply)
     client.call_async.side_effect=call;node.create_client.return_value=client
     ros=ModuleType('rclpy');ros.ok=lambda:True
     ros.spin_until_future_complete=lambda *a,**k:callback[0](partial)
@@ -28,10 +29,17 @@ def test_corridor_keeps_complete_joint_message_and_returns_contact_location(tmp_
     sensor=ModuleType('sensor_msgs.msg');sensor.JointState=object
     for name,value in [('rclpy',ros),('rclpy.node',rosnode),('moveit_msgs.srv',srv),('sensor_msgs.msg',sensor)]:monkeypatch.setitem(sys.modules,name,value)
     h=object.__new__(m.HardwareHooks);h.out=tmp_path
-    with pytest.raises(RuntimeError,match='corridor_collision'):h.check_live_correction_corridor(np.array([[0.]*7,[.01]*7]),np.array([[0.]*7,[.01]*7]))
+    with pytest.raises(RuntimeError,match='check_timeout' if timeout else 'corridor_collision'):h.check_live_correction_corridor(np.array([[0.]*7,[.01]*7]),np.array([[0.]*7,[.01]*7]))
     import json
     result=json.loads((tmp_path/'runtime_correction_corridor.json').read_text())
     assert all(req.robot_state.joint_state.name==names for req in requests)
+    assert result['unique_physical_sample_count']==2
+    assert result['request_timeout_s']==3
+    if timeout:
+        assert result['checked']==0 and len(result['requests'])==1
+        assert result['requests'][0]['response_received'] is False
+        assert result['collision_result']=='not_completed_no_collision_verdict'
+        return
     assert result['contact_details'][0]['depth_m']==.0002
     assert result['failed_sample_matches']=={'nominal':[1],'seeded_command':[1]}
     assert result['motion_commands']==0

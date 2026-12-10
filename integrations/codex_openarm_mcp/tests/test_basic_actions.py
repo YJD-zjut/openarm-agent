@@ -326,3 +326,14 @@ def test_handoff_and_pose_logs_are_distinct_with_same_stage_index(tmp_path,monke
     with pytest.raises(FileExistsError):
         command.run(['fixture'],result,context=context)
     assert len(calls)==2
+
+
+def test_partial_execution_error_is_not_lost_in_basic_action_result(tmp_path,monkeypatch):
+    kw=fixture(tmp_path,monkeypatch)
+    kw['actuators'].transport.return_value={'status':'unknown','evidence':{
+        'error':'correction_collision_check_timeout','active_stage':'prepare_pose6d',
+        'partial_motion_possible':True,'completed_execution_stages':['moveit','retained_reference_handoff']}}
+    out=perform(motion(),**kw)
+    assert out['failure_type']=='correction_collision_check_timeout'
+    assert out['status']=='unknown' and out['motion_attempted'] and not out['motion_completed']
+    assert out['execution_feedback']['evidence']['completed_execution_stages']==['moveit','retained_reference_handoff']

@@ -325,9 +325,13 @@ class HardwareHooks:
         n=Node('pose6d_runtime_corridor_check');states=[]
         sub=n.create_subscription(JointState,'/joint_states',states.append,10)
         client=n.create_client(GetStateValidity,'/check_state_validity')
-        result={'passed':False,'checked':0,'motion_commands':0}
+        result={'passed':False,'checked':0,'motion_commands':0,'request_timeout_s':3.,
+                'service_discovery_timeout_s':4.,'state_timeout_s':3.,'requests':[]}
+        check_began=time.monotonic();discovery_began=check_began
         try:
-            if not client.wait_for_service(timeout_sec=4):raise RuntimeError('collision_service_missing')
+            available=client.wait_for_service(timeout_sec=4)
+            result['service_discovery_s']=time.monotonic()-discovery_began
+            if not available:raise RuntimeError('collision_service_missing')
             names=[f'openarm_right_joint{i}' for i in range(1,8)]
             end=time.monotonic()+3
             while (not states or not set(names).issubset(states[-1].name)) and time.monotonic()<end:rclpy.spin_once(n,timeout_sec=.05)
@@ -344,14 +348,24 @@ class HardwareHooks:
             result.update(policy='measured_actual_and_nominal_physical_reference',
                 seeded_commands_are_physical_configurations=False,
                 command_bounds_checked_separately=True,actual_joint_positions_rad=actual)
-            for q in vectors:
+            result.update(nominal_sample_count=len(nominal),unique_physical_sample_count=len(vectors),
+                          state_header={'sec':complete_state.header.stamp.sec,'nanosec':complete_state.header.stamp.nanosec}
+                          if hasattr(complete_state,'header') else None)
+            for index,q in enumerate(vectors):
                 req=GetStateValidity.Request();req.group_name='right_arm'
                 req.robot_state.joint_state=deepcopy(complete_state);req.robot_state.is_diff=True
                 positions=list(req.robot_state.joint_state.position)
                 for name,value in zip(names,q):positions[list(req.robot_state.joint_state.name).index(name)]=float(value)
                 req.robot_state.joint_state.position=positions
+                request_began=time.monotonic()
+                timing={'sample_index':index,'sent_unix_ns':time.time_ns()}
+                result['requests'].append(timing)
                 f=client.call_async(req);rclpy.spin_until_future_complete(n,f,timeout_sec=3)
-                if not f.done() or f.result() is None:raise RuntimeError('correction_collision_check_timeout')
+                timing.update(elapsed_s=time.monotonic()-request_began,response_received=f.done() and f.result() is not None)
+                if not timing['response_received']:
+                    result.update(failure_type='correction_collision_check_timeout',failed_joint_positions_rad=q.tolist(),
+                                  collision_result='not_completed_no_collision_verdict')
+                    raise RuntimeError('correction_collision_check_timeout')
                 result['checked']+=1
                 if not f.result().valid:
                     result['contacts']=[(x.contact_body_1,x.contact_body_2) for x in f.result().contacts]
@@ -369,6 +383,7 @@ class HardwareHooks:
                     raise RuntimeError('actual_bound_correction_corridor_collision')
             result['passed']=True
         finally:
+            result['elapsed_s']=time.monotonic()-check_began
             save(self.out/'runtime_correction_corridor.json',result);n.destroy_node()
             if own_context:rclpy.shutdown()
 

@@ -35,15 +35,16 @@ class StageEvidence:
             raise ValueError('general_result_changed')
         recorded=json.loads(result.read_text())
         if type(recorded) is not dict:raise ValueError('invalid_general_result')
-        if marker.get('status')=='reconciled_no_target_motion':
+        if marker.get('status') in ('reconciled_no_target_motion','reconciled_partial_motion'):
+            partial=marker['status']=='reconciled_partial_motion'
             path=directory/'handoff_reconciliation/assessment.json'
             reconciliation=bounded_json(path)
             if (hashlib.sha256(path.read_bytes()).hexdigest()!=marker.get('reconciliation_sha256')
-                or reconciliation.get('source')!='operator_authorized_verified_pretrajectory_handoff_reconciliation'
+                or reconciliation.get('source')!=('operator_authorized_verified_post_moveit_reference_reconciliation' if partial else 'operator_authorized_verified_pretrajectory_handoff_reconciliation')
                 or reconciliation.get('original_result_sha256')!=marker['result_sha256']
                 or reconciliation.get('retained_sha256')!=marker['retained_sha256']
                 or reconciliation.get('driver_pid')!=marker['driver_pid']
-                or reconciliation.get('target_trajectory_started') is not False
+                or reconciliation.get('target_trajectory_started') is not partial
                 or reconciliation.get('state_reconciled') is not True):
                 raise ValueError('general_reconciliation_invalid')
             return marker,recorded
@@ -54,7 +55,7 @@ class StageEvidence:
         marker,recorded=self.general_record(driver_pid)
         if marker and (marker.get('release_pending') or (recorded or {}).get('release_pending')):
             raise ValueError('release_scene_reconciliation_required')
-        if marker and marker.get('status') not in ('succeeded','reconciled_no_target_motion'):
+        if marker and marker.get('status') not in ('succeeded','reconciled_no_target_motion','reconciled_partial_motion'):
             raise ValueError('general_operation_unconfirmed')
 
     def general(self,snapshot=None):
@@ -73,12 +74,12 @@ class StageEvidence:
                         'stage_origin':'release_scene_reconciliation_required','general_operation':marker}
             previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
             if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
-            if marker.get('status') not in ('succeeded','reconciled_no_target_motion'):return {**unknown,'general_operation':marker}
+            if marker.get('status') not in ('succeeded','reconciled_no_target_motion','reconciled_partial_motion'):return {**unknown,'general_operation':marker}
             if hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']:raise ValueError('general_reference_changed')
             library=bounded_json(ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json')['library']
             if library not in (Path('/proc')/str(marker['driver_pid'])/'maps').read_text():return None
             incompatible=bool(snapshot and any(f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=marker['completed_unix_ns'] for f in snapshot['frames'].values()))
-            return {'phase':'general','evidence':{'general_action_completed':marker.get('status')=='succeeded','previous_action_reconciled_without_target_motion':marker.get('status')=='reconciled_no_target_motion'},
+            return {'phase':'general','evidence':{'general_action_completed':marker.get('status')=='succeeded','previous_action_reconciled_without_target_motion':marker.get('status')=='reconciled_no_target_motion','previous_partial_motion_reconciled':marker.get('status')=='reconciled_partial_motion'},
                 'stage_token':hashlib.sha256(GENERAL.read_bytes()).hexdigest(),
                 'stage_origin':'guarded_general_action_not_a_grasp_stage','snapshot_incompatible':incompatible,
                 'receipt':marker,'release_pending':marker.get('release_pending',False)}
