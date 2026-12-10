@@ -277,3 +277,25 @@ def test_actual_runner_routes_basic_action_without_graph(monkeypatch,capsys):
     assert json.loads(capsys.readouterr().out)['status']=='validated_fixture'
     worker.assert_called_once()
     assert worker.call_args.kwargs=={'execute':True}
+
+
+@pytest.mark.parametrize('action',['move_relative','open','release'])
+def test_fixed_camera_bracket_is_not_payload_and_stays_in_scene(tmp_path,monkeypatch,action):
+    root=Path(__file__).resolve().parents[3]
+    bracket=json.loads((root/'config/scene/measured_20261130.json').read_text())['protected']['right_d435_bracket_envelope']['value']
+    kw=fixture(tmp_path,monkeypatch,[bracket])
+    req=motion() if action=='move_relative' else {'action':'gripper','gripper_command':action,
+        'assessment':{'holding_state':'empty','reason':'empty jaws with fixed wrist camera'}}
+    out=perform(req,**kw)
+    assert out['status']=='succeeded' and not out['release_pending']
+    assert out['attached_object_ids_before']==[]
+    assert kw['mark'].call_args.args[1]['robot_state']['attached_collision_objects']==[bracket]
+    assert kw['backend'].read()['robot_state']['attached_collision_objects']==[bracket]
+
+
+def test_bracket_does_not_supply_missing_payload_geometry(tmp_path,monkeypatch):
+    bracket={'link_name':'openarm_right_hand','object':{'id':'right_d435_bracket_envelope'}}
+    kw=fixture(tmp_path,monkeypatch,[bracket]);req=motion();req['assessment']['holding_state']='candidate'
+    out=perform(req,**kw)
+    assert out['failure_type']=='carried_geometry_missing'
+    kw['actuators'].transport.assert_not_called()

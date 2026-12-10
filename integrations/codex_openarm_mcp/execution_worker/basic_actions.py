@@ -26,8 +26,12 @@ def relative_goal(current,translation,rotation,frame):
 
 
 def attached_right(scene):
+    # Protected robot-mounted accessories are collision geometry, not payload.
+    protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected']
+    fixed={name for name,item in protected.items() if item.get('location')=='attached'}
     return [a for a in scene.get('robot_state',{}).get('attached_collision_objects',[])
-            if a.get('link_name','').startswith('openarm_right_')]
+            if a.get('link_name','').startswith('openarm_right_')
+            and a.get('object',{}).get('id') not in fixed]
 
 
 def perform(request,*,reader,port,actuators,backend,directory,mark,snapshot=None):
