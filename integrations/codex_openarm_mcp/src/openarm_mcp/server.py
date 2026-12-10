@@ -38,7 +38,7 @@ TOOL_DESCRIPTIONS = {
     'execute_skill':'Execute a fresh prepared bundle with original guards. Omit bundle_id only for the latest same-skill preparation. No consumed-bundle replay. Returns new dual-camera observation; motion completion is not object success.',
     'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability. Required skill=approach|visual_align|grasp|lift (not start_skill); assessment={target_still_applicable,reason}. For lift, evidence-supported assessment.candidate_carry_supported is distinct from grasp_confirmed. Observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={"face_pairs":["major","minor"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
     'get_grasp_attempt_status':'Wait for current operation by default (0..120s, default60); explicit attempt_id queries history. Query never starts/cancels motion. Unknown owner/result requires reconciliation, not replay.',
-    'execute_robot_action':'Right-arm basic actions, independent of grasp stages; implemented offline, first robot validation pending. move_relative: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper: original guarded open/close/release. Provide current holding assessment; carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use current status query and after_operation for an explicit next action.',
+    'execute_robot_action':'Right-arm basic actions, independent of grasp stages; implemented offline, first robot validation pending. move_relative: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper: original guarded open/close/release. Required assessment={holding_state:"empty"|"candidate"|"holding"|"unknown",reason:"current evidence"}; do not use holding:boolean. close additionally requires assessment.ready_to_close and concrete_blockers. Carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use current status query and after_operation for an explicit next action.',
 }
 # Captured once when the server module is loaded, for fixed-version trials.
 LOADED_SOURCE_SHA256 = {
@@ -217,7 +217,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             try:validate(args,contract)
             except ValidationError as error:
                 hint=('Use skill=approach|visual_align|grasp|lift, not start_skill. '
-                      if params.name=='execute_grasp_attempt' else '')
+                      if params.name=='execute_grasp_attempt' else 'Use assessment.holding_state=empty|candidate|holding|unknown and assessment.reason; not holding:boolean. ')
                 if args.get('skill')=='lift':
                     hint+='For evidence-supported candidate carry use assessment.candidate_carry_supported with assessment.reason, not grasp_confirmed. '
                 return _result({'status':'rejected','failure_type':'invalid_arguments',
@@ -478,6 +478,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 body["supported"] += ["pure_geometry_preview","private_domain_moveit_check"]
             if skill_execution is not None:
                 body['execution_armed']=skill_execution.armed
+                body['execution_authorization_scope']='This read-only status/capability call grants no motion permission; execution_armed describes the loaded guarded executor. Snapshot freshness/verified metadata is not runtime admission; the worker re-reads and validates actual state/scene before commands.'
+                body['skill_graph_scope']='Skill Graph query wiring describes grasp skills; registered basic actions are independent of grasp phases.'
                 if params.name == 'get_adapter_capabilities':
                     body['tools'] += ['execute_skill','execute_grasp_attempt','get_grasp_attempt_status']
                     if preparation is not None:body['tools'].append('prepare_skill_execution')

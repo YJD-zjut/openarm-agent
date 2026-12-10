@@ -40,7 +40,7 @@ class RobotActions:
         try:
             validate(arguments,schema())
             json.dumps(arguments,allow_nan=False)
-        except (ValidationError,ValueError) as error:raise AdapterError('invalid_arguments','Use finite right move_relative vectors with frame/metres/rotation-vector radians, or gripper_command, and a current holding assessment.') from error
+        except (ValidationError,ValueError) as error:raise AdapterError('invalid_arguments','Use finite right move_relative vectors with frame/metres/rotation-vector radians, or gripper_command, and assessment={holding_state: empty|candidate|holding|unknown, reason: current evidence}; holding:boolean is not accepted. close additionally needs ready_to_close and concrete_blockers.') from error
         if not self.armed:return {'status':'rejected','failure_type':'execution_not_armed','motion_attempted':False}
         args=dict(arguments);sid=args.pop('snapshot_id',None) or self.store.latest_id()
         snap=self.store.get(sid)
