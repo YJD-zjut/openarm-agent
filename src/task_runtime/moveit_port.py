@@ -64,7 +64,10 @@ class MoveItPlanningPort:
 
     def _solve(self,actual,wire,goal):
         _,e=bounded_reference(self.model,actual,wire,np.array(goal),motion_seconds=self.settings['motion_seconds'])
-        target=e['endpoint_nominal_rad']
+        return self._validated_endpoint(e,goal)
+
+    def _validated_endpoint(self,evidence,goal):
+        target=evidence['endpoint_nominal_rad']
         # Match the existing executor admission before generating/claiming a
         # bundle. The geometry solver's looser convergence is not admission.
         from scipy.spatial.transform import Rotation
@@ -73,6 +76,12 @@ class MoveItPlanningPort:
             Rotation.from_matrix(endpoint[:3,:3].T@goal[:3,:3]).magnitude()>.0011):
             raise ValueError('moveit_and_pose6d_goal_mismatch')
         return target
+
+    def _solve_final_approach(self,pregrasp,goal):
+        reference,evidence=bounded_reference(self.model,pregrasp,pregrasp,np.asarray(goal),
+                                             motion_seconds=self.settings['motion_seconds'])
+        self._validated_endpoint(evidence,goal)
+        return reference
 
     def _plan(self,msg,wire,target):
         from rclpy.action import ActionClient
@@ -161,7 +170,8 @@ class MoveItPlanningPort:
             if not fingers:return {'status':'failed','error':'measured_finger_state_missing'}
             # Existing pure endpoint solves first: reject unreachable geometry
             # before repeating opening-sweep validity services. No motion.
-            goals=candidate['key_tcp_poses'];pre=self._solve(actual,wire,goals['pregrasp']);end=self._solve(np.array(pre),np.array(pre),goals['grasp'])
+            goals=candidate['key_tcp_poses'];pre=self._solve(actual,wire,goals['pregrasp'])
+            reference=self._solve_final_approach(pre,goals['grasp'])
             sweep=self.check_opening_sweep(state)
             if sweep['status']!='succeeded':return sweep
             for name in fingers:positions[list(msg.name).index(name)]=s['opening_target_m']
@@ -172,7 +182,6 @@ class MoveItPlanningPort:
             if check['status']!='succeeded':return check
             # Final actual-bound correction is rebuilt by the existing executor.
             # Preview the same object/robot trajectory now, including measured bias.
-            reference,_=bounded_reference(self.model,np.array(pre),np.array(pre),np.array(goals['grasp']),motion_seconds=s['motion_seconds'])
             final=self._check_path(reference[:,1:].tolist(),opened)
             if final['status']!='succeeded':return final
             source=state['observation']['revision'];artifact=self._artifact(plan['plan'],goals['pregrasp'],source,actual)
@@ -188,7 +197,11 @@ class MoveItPlanningPort:
                 'source_revision':source,'planning_fingers_are_explicit_hypothesis':True,
                 'evidence':{'pregrasp_path':check,'final_approach':final},'close':{}}
             return {'status':'succeeded','bundle':bundle}
-        except Exception as exc:return {'status':'failed','error':str(exc)}
+        except Exception as exc:
+            failure={'status':'failed','error':str(exc)}
+            if hasattr(exc,'solver_attempts'):
+                failure['solver_attempts']=exc.solver_attempts
+            return failure
 
     def validate_grasp(self,bundle,state):
         try:

@@ -90,11 +90,10 @@ def prepare(directory):
    if key not in cache:cache[key]=original_valid(q,msg)
    return cache[key]
   port._valid=cached_valid
-  def traced_solve(*values):
-   phase='pregrasp_reference_solve' if sum(r['stage'].endswith('reference_solve') for r in trace)==0 else 'grasp_reference_solve'
+  def trace_solve(solve,phase,*values):
    began=time.monotonic()
    try:
-    result=original_solve(*values);trace.append({'stage':phase,'status':'succeeded','seconds':time.monotonic()-began})
+    result=solve(*values);trace.append({'stage':phase,'status':'succeeded','seconds':time.monotonic()-began})
     trace_path.write_text(json.dumps(trace,indent=2));return result
    except Exception as error:
     trace.append({'stage':phase,'status':'failed','seconds':time.monotonic()-began,'error':str(error)})
@@ -106,7 +105,10 @@ def prepare(directory):
    phase='to_pregrasp_dense_check' if sum(r['stage'].endswith('dense_check') for r in trace)==0 else 'final_approach_dense_check'
    began=time.monotonic();result=original_check(*values);trace.append({'stage':phase,'seconds':time.monotonic()-began,'result':result})
    trace_path.write_text(json.dumps(trace,indent=2));return result
-  port._plan=traced_plan;port._check_path=traced_check;port._solve=traced_solve
+  original_final=port._solve_final_approach
+  port._plan=traced_plan;port._check_path=traced_check
+  port._solve=lambda *values:trace_solve(original_solve,'pregrasp_reference_solve',*values)
+  port._solve_final_approach=lambda *values:trace_solve(original_final,'grasp_reference_solve',*values)
   backend=MoveItSceneBackend(node,timeout_sec=4.)
   protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected']
   before=backend.read();(OUT/'scene_before.json').write_text(json.dumps(before,indent=2))

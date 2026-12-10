@@ -317,7 +317,7 @@ def test_original_closing_admission_can_return_boundary_without_repeating_motion
     assert sim.calls.count('open')==sim.calls.count('pregrasp')==sim.calls.count('final_approach')==1
 
 
-def test_complete_planning_port_creates_nonexecuting_bundles(tmp_path):
+def test_complete_planning_port_creates_nonexecuting_bundles(tmp_path, monkeypatch):
     pytest.importorskip('urdf_parser_py')
     from types import SimpleNamespace
     import numpy as np
@@ -339,10 +339,15 @@ def test_complete_planning_port_creates_nonexecuting_bundles(tmp_path):
     settings=dict(motion_seconds=8,opening_target_m=.044,opening_samples=3,joint_goal_tolerance_rad=1e-5,
         allowed_planning_time_s=10.,planning_attempts=1,velocity_scaling=.15,acceleration_scaling=.1,
         collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20)
+    from unittest.mock import Mock
+    from task_runtime import moveit_port
+    solve = Mock(wraps=moveit_port.bounded_reference)
+    monkeypatch.setattr(moveit_port, 'bounded_reference', solve)
     port=Port(None,model,tmp_path,settings);t=model.forward(actual).tolist()
     result=port.prepare_grasp_candidate({'observation':{'revision':'fixture'}},
         {'key_tcp_poses':{'pregrasp':t,'grasp':t}},0)
     assert result['status']=='succeeded'
+    assert solve.call_count == 2
     bundle=result['bundle'];review=json.load(open(bundle['pregrasp']['review']))
     assert review['trajectory_and_correction_authorized'] is False
     assert bundle['final_approach']['goal']==t
