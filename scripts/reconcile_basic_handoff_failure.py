@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Reconcile ONLY the verified pre-trajectory log collision after retained JTC handoff.
+
+No motion, control switch, target command, release or result rewriting. Original
+unknown result/lock retained as evidence; lock is archived only after all checks.
+"""
+import argparse,hashlib,json,sys,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/'src'),str(ROOT/'integrations/codex_openarm_mcp/src')]
+RUNTIME=ROOT/'integrations/codex_openarm_mcp/runtime'
+def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.loads(p.read_text())
+def inspect_failure(directory,result):
+    if result.get('status')!='unknown' or not result.get('motion_attempted'):raise ValueError('not_expected_unknown_action')
+    if not str(result.get('failure_type','')).startswith('[Errno 17] File exists:'):raise ValueError('not_log_collision')
+    execution=directory/'execution'
+    expected=execution/(directory.name+'-0.log')
+    if str(expected) not in result['failure_type']:raise ValueError('unexpected_collision_file')
+    if any(execution.glob('*-pose-*')):raise ValueError('pose_execution_artifacts_present_no_reconciliation')
+    handoff=execution/(directory.name+'-handoff-0')/'result.json'
+    record=read(handoff)
+    if record.get('success') is not True or record.get('trajectory_started') is not False or record.get('gripper_commands')!=0:
+        raise ValueError('handoff_not_confirmed_no_trajectory')
+    return handoff,record
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--apply',action='store_true');args=ap.parse_args()
+    from openarm_mcp.stage_evidence import GENERAL,RETAINED,BASE,StageEvidence
+    marker,record=StageEvidence().general_record();directory=BASE/marker['bundle_id'];result=directory/'result.json'
+    handoff,h=inspect_failure(directory,record)
+    lock=RUNTIME/'attempts/active.json';identity=read(lock)['attempt_id'];job=RUNTIME/'attempts'/(identity+'.json');jobdata=read(job)
+    body=jobdata.get('result',{}).get('structured_content') or {}
+    if jobdata.get('status')!='finished' or body.get('bundle_id')!=directory.name or body.get('status')!='unknown':raise ValueError('operation_not_finished_with_same_unknown_result')
+    # Existing receipt, controller source and result identities remain immutable.
+    retained=read(RETAINED)
+    if retained['driver_pid']!=marker['driver_pid'] or digest(RETAINED)!=marker['retained_sha256']:raise ValueError('retained_reference_changed')
+    import numpy as np,rclpy
+    from controllers.serial_chain_kinematics import SerialChainKinematics
+    from task_runtime.runtime_reader import PassiveRuntimeReader
+    from task_runtime.moveit_port import MoveItPlanningPort
+    from scene.ros_backend import MoveItSceneBackend
+    from scene.manager import SceneManager
+    from position_code_math import intended_position_code as position_code
+    out=directory/'handoff_reconciliation';out.mkdir(exist_ok=True)
+    rclpy.init();node=rclpy.create_node('reconcile_known_basic_handoff');reader=None
+    try:
+        model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right')
+        reader=PassiveRuntimeReader(node,model,ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json',root=ROOT,bus='can0',read_timeout_s=4.)
+        actual=reader();(out/'actual.json').write_text(json.dumps(actual,indent=2))
+        if actual['driver_pid']!=marker['driver_pid']:raise ValueError('driver_changed')
+        if actual['controllers'].get('right_joint_trajectory_controller')!='active' or actual['controllers'].get('right_forward_position_controller')!='inactive':raise ValueError('controller_ownership_not_retained_jtc')
+        if actual['library_sha256']!=actual['expected_library_sha256']:raise ValueError('hardware_library_changed')
+        now=time.time_ns()
+        for j in range(1,8):
+            fb=actual['motor_feedback'][str(j)];wire=actual['wire_feedback'][str(j)]
+            if not 0<=now-fb['received_ns']<100_000_000 or not 0<=now-wire['received_ns']<100_000_000:raise ValueError('feedback_not_current')
+            if fb.get('state')!=1:raise ValueError('motor_fault')
+            if position_code(wire['q'])!=position_code(h['retained_wire_rad'][j-1]):raise ValueError('wire_not_same_retained_handoff')
+        backend=MoveItSceneBackend(node,timeout_sec=4.);scene=backend.read(planning_context=True)
+        protected=read(ROOT/'config/scene/measured_20261130.json')['protected'];SceneManager(backend,out/'scene_state.json',protected)._check_protected(scene)
+        (out/'scene.json').write_text(json.dumps(scene,indent=2))
+        port=MoveItPlanningPort(node,model,out/'planning',dict(motion_seconds=8,opening_target_m=.044,opening_samples=33,joint_goal_tolerance_rad=.00001,allowed_planning_time_s=10.,planning_attempts=10,velocity_scaling=.15,acceleration_scaling=.1,collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20))
+        msg,q,_=port._q({'robot':actual});valid=port._valid(q,msg)
+        (out/'current_validity.json').write_text(json.dumps(valid,indent=2))
+        if not valid.get('valid'):raise ValueError('current_scene_state_invalid')
+        assessment={'source':'operator_authorized_verified_pretrajectory_handoff_reconciliation','bundle_id':directory.name,
+            'driver_pid':actual['driver_pid'],'original_result_sha256':digest(result),'handoff_sha256':digest(handoff),
+            'retained_sha256':digest(RETAINED),'actual_sha256':digest(out/'actual.json'),'scene_sha256':digest(out/'scene.json'),
+            'current_validity_sha256':digest(out/'current_validity.json'),'target_trajectory_started':False,
+            'original_action_completed':False,'state_reconciled':True,'applied_unix_ns':time.time_ns()}
+        (out/'assessment.json').write_text(json.dumps(assessment,indent=2))
+        if args.apply:
+            update={**marker,'status':'reconciled_no_target_motion','reconciliation_sha256':digest(out/'assessment.json'),
+                'completed_unix_ns':assessment['applied_unix_ns']}
+            # Original marker and job/result remain unmodified in archive.
+            (out/'original_general_operation.json').write_bytes(GENERAL.read_bytes())
+            temp=GENERAL.with_suffix('.tmp');temp.write_text(json.dumps(update));temp.replace(GENERAL)
+            lock.rename(out/'original_active_lock.json')
+        print(json.dumps({'status':'reconciled_no_target_motion' if args.apply else 'review_only','artifacts':str(out),'motion_commands':0}))
+    finally:
+        if reader:reader.close()
+        node.destroy_node();rclpy.shutdown()
+if __name__=='__main__':main()

@@ -65,7 +65,7 @@ def receipts(tmp_path,monkeypatch):
  r={'skill':'move_to_observation_pose','source':'original_guarded_executor','bundle_id':'sample','driver_pid':123,'completed_unix_ns':10,
     'result_sha256':hashlib.sha256(result.read_bytes()).hexdigest(),'retained_sha256':hashlib.sha256(retained.read_bytes()).hexdigest()}
  receipt.write_text(json.dumps(r))
- for k,v in [('ROOT',tmp_path),('BASE',base),('RECEIPT',receipt),('RETAINED',retained)]:monkeypatch.setattr(se,k,v)
+ for k,v in [('GENERAL',tmp_path/'general_operation.json'),('ROOT',tmp_path),('BASE',base),('RECEIPT',receipt),('RETAINED',retained)]:monkeypatch.setattr(se,k,v)
  original=Path.read_text
  def read(path,*args,**kwargs):
   if str(path)=='/proc/123/maps':return '/fixture.so'

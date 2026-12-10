@@ -70,7 +70,7 @@ def perform(request,*,reader,port,actuators,backend,directory,mark,snapshot=None
         if previous.get('release_pending') or (recorded or {}).get('release_pending'):
             return {'status':'needs_agent_decision','failure_type':'release_scene_reconciliation_required',
                 'motion_attempted':False,'next_step':'Reobserve the released object and reconcile the existing scene; attachment was not silently deleted.'}
-        if relevant and previous.get('status') not in ('succeeded',):
+        if relevant and previous.get('status') not in ('succeeded','reconciled_no_target_motion'):
             return {'status':'stopped','failure_type':'previous_basic_motion_unknown_no_replay','motion_attempted':False}
     context={'request':{'request_id':directory.name,'parameters':{
         'grasp_ready':assessment.get('ready_to_close'),'concrete_blockers':assessment.get('concrete_blockers')}},
