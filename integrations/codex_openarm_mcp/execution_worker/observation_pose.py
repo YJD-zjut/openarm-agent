@@ -86,7 +86,7 @@ def prepare_bundle(directory,*,catalog,state,port,initialization=False,operator_
     if operator_return:
         require_operator_return_stage(stage)
         facts={'operator_requested_observation_return':True}
-    elif stage['phase']!='global':
+    elif stage['phase']!='global' and not (initialization and stage['phase']=='general'):
         raise ValueError('current_stage_no_longer_global')
     if operator_return:
         pass

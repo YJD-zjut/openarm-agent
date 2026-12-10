@@ -172,10 +172,10 @@ def test_cached_decision_context_and_image_order_not_refetched():
             return {'camera_evidence':{c:{'revision':f['revision']} for c,f in frames.items()}},[
                 {'label':'earlier_d415_rgb','mime_type':'image/jpeg','bytes':frames['d415']['image_bytes']}]
     reader=MockReader();service=ObservationTools(reader=reader);builder=Builder();service.decision_evidence=builder
-    first,blocks=service.call('get_robot_snapshot',{})
+    first,blocks=service.call('get_robot_snapshot',{'detail':'full'})
     assert first['decision_image_order']==['current_d415_rgb','current_d435_rgb','earlier_d415_rgb']
     assert len([b for b in blocks if b.type=='image'])==3
-    again,_=service.call('get_robot_snapshot',{'snapshot_id':first['snapshot_id']})
+    again,_=service.call('get_robot_snapshot',{'snapshot_id':first['snapshot_id'],'detail':'full'})
     assert builder.calls==1 and len(reader.calls)==2
     assert again['decision_evidence']['camera_evidence']==first['decision_evidence']['camera_evidence']
     with pytest.raises(AdapterError):service.call('get_robot_snapshot',{'snapshot_id':first['snapshot_id'],'reference_bundle_id':'other'})

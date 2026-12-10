@@ -146,7 +146,7 @@ class GraspPreview:
         expected=set(schema(name)['properties'])
         missing=set(schema(name)['required'])-set(args)
         if missing:
-            raise AdapterError('invalid_arguments','Missing required fields: '+', '.join(sorted(missing)))
+            raise AdapterError('invalid_arguments','Missing required fields: '+', '.join(sorted(missing))+('. Single camera additionally needs bbox_1000; auto needs camera_regions.' if name=='prepare_grasp_preview' else ''))
         if set(args)-expected:
             raise AdapterError('invalid_arguments','Unexpected grasp preview arguments.')
         if name=='check_grasp_plan':return self.check(args)

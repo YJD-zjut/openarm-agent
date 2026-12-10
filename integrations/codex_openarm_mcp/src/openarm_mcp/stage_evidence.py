@@ -9,6 +9,7 @@ RECEIPT=ROOT/'integrations/codex_openarm_mcp/runtime/observation_stage.json'
 RETAINED=ROOT/'generated/j4_terminal_test/last_cartesian_state.json'
 INTERRUPTED=ROOT/'integrations/codex_openarm_mcp/runtime/interrupted_motion.json'
 RECONCILIATION=ROOT/'integrations/codex_openarm_mcp/runtime/reference_reconciliation.json'
+GENERAL=ROOT/'integrations/codex_openarm_mcp/runtime/general_operation.json'
 
 
 def bounded_json(path):
@@ -20,7 +21,35 @@ def bounded_json(path):
 
 
 class StageEvidence:
+    def general(self,snapshot=None):
+        """A basic action invalidates grasp bindings, never fabricates a stage."""
+        if not GENERAL.exists():return None
+        unknown={'phase':'unknown','evidence':{},'stage_token':None,
+                 'stage_origin':'general_action_state_unconfirmed'}
+        try:
+            marker=bounded_json(GENERAL)
+            previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
+            if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
+            retained=bounded_json(RETAINED)
+            if marker['driver_pid']!=retained.get('driver_pid'):return None
+            if marker.get('status')!='succeeded':return {**unknown,'general_operation':marker}
+            directory=(BASE/marker['bundle_id']).resolve()
+            if directory.parent!=BASE.resolve():raise ValueError('invalid_general_bundle')
+            result=directory/'result.json'
+            if (hashlib.sha256(result.read_bytes()).hexdigest()!=marker['result_sha256']
+                or hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']):raise ValueError('general_reference_changed')
+            library=bounded_json(ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json')['library']
+            if library not in (Path('/proc')/str(marker['driver_pid'])/'maps').read_text():return None
+            incompatible=bool(snapshot and any(f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=marker['completed_unix_ns'] for f in snapshot['frames'].values()))
+            return {'phase':'general','evidence':{'general_action_completed':True},
+                'stage_token':hashlib.sha256(GENERAL.read_bytes()).hexdigest(),
+                'stage_origin':'guarded_general_action_not_a_grasp_stage','snapshot_incompatible':incompatible,
+                'receipt':marker,'release_pending':marker.get('release_pending',False)}
+        except (OSError,ValueError,KeyError,TypeError):return unknown
+
     def current(self,snapshot=None):
+        general=self.general(snapshot)
+        if general is not None:return general
         unavailable={'phase':'global','evidence':{},'stage_token':None,
                      'stage_origin':'no_confirmed_current_observation_pose_execution'}
         try:

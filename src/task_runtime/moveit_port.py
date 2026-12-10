@@ -197,6 +197,15 @@ class MoveItPlanningPort:
         return {**check,'planning_attempts':attempts}
 
     def check_opening_sweep(self,state):
+        return self.check_gripper_sweep(state,self.settings['opening_target_m'])
+
+    def check_gripper_sweep(self,state,target_position):
+        """Reuse the same measured two-finger sweep, including existing ACM.
+
+        No target-object exemption is created for a generic close.
+        """
+        if not np.isfinite(target_position) or not 0<=target_position<=.044:
+            raise ValueError('gripper_target_outside_existing_slide_range')
         msg,actual,_=self._q(state)
         s=self.settings
         fingers=[n for n in msg.name if n.startswith('openarm_right_finger_joint')]
@@ -204,9 +213,9 @@ class MoveItPlanningPort:
         for u in np.linspace(0,1,s['opening_samples']):
             test=deepcopy(msg);p=list(msg.position)
             for name in fingers:
-                j=list(msg.name).index(name);p[j]=(1-u)*msg.position[j]+u*s['opening_target_m']
+                j=list(msg.name).index(name);p[j]=(1-u)*msg.position[j]+u*target_position
             test.position=p;r=self._valid(actual,test)
-            if not r['valid']:return {'status':'failed','error':'opening_sweep_collision','evidence':r}
+            if not r['valid']:return {'status':'failed','error':'opening_sweep_collision' if target_position==s['opening_target_m'] else 'closing_sweep_collision','evidence':r}
         return {'status':'succeeded'}
 
     def prepare_grasp_candidate(self,state,candidate,index):

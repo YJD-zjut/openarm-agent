@@ -245,9 +245,17 @@ def preparation_environment():
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--skill',choices=['approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation'],required=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--skill',choices=['approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation','robot_action'],required=True)
     parser.add_argument('--bundle-id',required=True);parser.add_argument('--execute',action='store_true');parser.add_argument('--prepare',action='store_true')
     args=parser.parse_args()
+    if args.skill=='robot_action':
+        if args.prepare:raise ValueError('basic_action_uses_current_state_atomic_prepare_execute')
+        if args.execute:preparation_environment()
+        from basic_actions import run as run_basic
+        from contextlib import redirect_stdout
+        payload=json.loads(sys.stdin.read(2*1024*1024+1))
+        with redirect_stdout(sys.stderr):result=run_basic(args.bundle_id,payload,execute=args.execute)
+        print(json.dumps(result,allow_nan=False));return
     if args.prepare:
         if args.execute:raise ValueError('preparation_cannot_execute')
         from continuation import prepare_live,read

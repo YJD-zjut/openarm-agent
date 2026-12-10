@@ -35,7 +35,7 @@ class AttemptJobs:
             if path.exists():return json.loads(path.read_text())['attempt_id']
         raise AdapterError('attempt_not_found','No current operation; submit an action first.')
 
-    def submit(self, identity, operation, after_operation=None):
+    def start_or_get(self, identity, operation, after_operation=None):
         """Omitted identity means get-or-start, NEVER infer a new physical action.
 
         A new action explicitly names the preceding integer operation number.
@@ -96,7 +96,11 @@ class AttemptJobs:
                 result = await operation()
                 self.save(identity, {'status': 'finished', 'attempt_id': identity,
                                      'result': result.model_dump(mode='json')})
-                lock.unlink()
+                body=result.structured_content or {}
+                uncertain=(body.get('status')=='unknown' or
+                    body.get('status')=='stopped' and (body.get('motion_attempted') or
+                        (body.get('stage_result') or {}).get('status')=='unknown'))
+                if not uncertain:lock.unlink()
             except BaseException:
                 self.save(identity, {'status': 'stopped', 'attempt_id': identity,
                                      'failure_type': 'execution_state_unknown_no_replay'})

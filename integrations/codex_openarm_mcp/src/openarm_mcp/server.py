@@ -38,11 +38,12 @@ TOOL_DESCRIPTIONS = {
     'execute_skill':'Execute a fresh prepared bundle with original guards. Omit bundle_id only for the latest same-skill preparation. No consumed-bundle replay. Returns new dual-camera observation; motion completion is not object success.',
     'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability; observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={"face_pairs":["major","minor"]}. Model supplies current assessment, ROI/strategy and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
     'get_grasp_attempt_status':'Wait for current operation by default (0..120s, default60); explicit attempt_id queries history. Query never starts/cancels motion. Unknown owner/result requires reconciliation, not replay.',
+    'execute_robot_action':'Right-arm basic actions, independent of grasp stages; implemented offline, first robot validation pending. move_relative: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper: original guarded open/close/release. Provide current holding assessment; carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use current status query and after_operation for an explicit next action.',
 }
 # Captured once when the server module is loaded, for fixed-version trials.
 LOADED_SOURCE_SHA256 = {
     name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-    for name in ('server.py', 'continuation_review.py', 'continuous_attempt.py', 'skill_preparation.py')
+    for name in ('server.py', 'continuation_review.py', 'continuous_attempt.py', 'skill_preparation.py','robot_actions.py','attempt_jobs.py','run_context.py')
 }
 
 
@@ -100,7 +101,7 @@ def dispatch_tool(name, arguments):
         return _result({"error": {"code": "internal_error", "message": "Adapter tool failed."}}, error=True)
 
 
-def create_server(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None):
+def create_server(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None,robot_actions=None):
     from .run_context import RunContext,ToolTiming
     run_context=RunContext(observations.store) if observations is not None else None
     timing=ToolTiming()
@@ -174,6 +175,12 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             tools.append(types.Tool(name='prepare_skill_execution',
                 description="",
                 input_schema=preparation_schema(),annotations=types.ToolAnnotations(read_only_hint=not skill_execution.armed,destructive_hint=skill_execution.armed)))
+        if robot_actions is not None:
+            from .robot_actions import schema as robot_action_schema
+            action_schema=robot_action_schema()
+            action_schema['properties'].update(attempt_id={'type':'string','pattern':'^[0-9a-f]{32}$'},after_operation={'type':'integer','minimum':1})
+            tools.append(types.Tool(name='execute_robot_action',description='',input_schema=action_schema,
+                annotations=types.ToolAnnotations(read_only_hint=not robot_actions.armed,destructive_hint=robot_actions.armed,idempotent_hint=False)))
         for tool in tools:
             tool.description=TOOL_DESCRIPTIONS[tool.name]
             schema=tool.input_schema
@@ -199,7 +206,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 return job_result(body)
             except AdapterError as error:
                 return _result({'status':'stopped','failure_type':error.code},error=True)
-        if params.name=='execute_grasp_attempt' and not internal_attempt.get():
+        if params.name in ('execute_grasp_attempt','execute_robot_action') and not internal_attempt.get():
+            if params.name=='execute_robot_action' and robot_actions is None:return _result({'status':'rejected','failure_type':'basic_actions_not_enabled'},error=True)
             args=dict(params.arguments or {})
             identity=args.pop('attempt_id',None)
             after=args.pop('after_operation',None)
@@ -208,7 +216,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 try:
                     return await call_tool_impl(context,params.model_copy(update={'arguments':args}))
                 finally:internal_attempt.reset(token)
-            try:return job_result(jobs.submit(identity,operation,after))
+            try:return job_result(jobs.start_or_get(identity,operation,after))
             except AdapterError as error:
                 return _result({'status':'stopped','failure_type':error.code},error=True)
         if (not internal_attempt.get() and params.name in ('execute_skill','prepare_skill_execution')
@@ -226,6 +234,22 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if params.task is not None or params.input_responses is not None or params.request_state is not None:
             return _result({"error": {"code": "unsupported_request",
                                       "message": "Only immediate self-inspection is supported."}}, error=True)
+        if robot_actions is not None and params.name=='execute_robot_action':
+            try:
+                body=await anyio.to_thread.run_sync(partial(robot_actions.call,resolved_arguments),limiter=limiter)
+                extra=[]
+                if body.get('motion_attempted'):
+                    run_context.invalidate_manipulation()
+                    if skill_reader is not None:
+                        skill_reader.live_contexts.clear();skill_reader.prepared_contexts.clear()
+                    if grasp_preview is not None:
+                        grasp_preview.previews.clear();grasp_preview.request_cache.clear()
+                    try:
+                        post,extra=await anyio.to_thread.run_sync(partial(observations.call,'get_robot_snapshot',{'detail':'decision'}),limiter=limiter)
+                        body['post_motion_observation']=post
+                    except Exception:body['post_motion_observation']={'valid':False,'error':'post_motion_observation_unavailable'}
+                return _result(body,extra=extra)
+            except AdapterError as error:return _result({'status':'rejected','failure_type':error.code,'next_step':error.message},error=True)
         if preparation is not None and params.name=='prepare_skill_execution':
             try:
                 body=await anyio.to_thread.run_sync(partial(preparation.call,resolved_arguments),limiter=limiter)
@@ -446,6 +470,9 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                     body['supported'] += ['existing_guarded_approach_bundle_execution','persisted_continuous_grasp_attempt_with_current_evidence']
                     if skill_execution.armed:
                         body['denied']=[x for x in body['denied'] if x not in ('robot_motion','trajectory_execution','skill_execution')]
+            if robot_actions is not None and params.name=='get_adapter_capabilities':
+                body['tools'].append('execute_robot_action')
+                body['supported'].append('right_relative_motion_and_independent_gripper_offline_implemented_first_robot_validation_pending')
             return _result(body)
         return result
 
@@ -476,8 +503,8 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
     return server
 
 
-async def serve(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None):
-    server = create_server(observations, skill_reader, replay_reader, grasp_preview, skill_execution)
+async def serve(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None,robot_actions=None):
+    server = create_server(observations, skill_reader, replay_reader, grasp_preview, skill_execution,robot_actions)
     async with stdio_server() as (read_stream, write_stream):
         # The SDK owns a private wire descriptor. Also redirect Python's stream
         # object: buffered print() output must not flush to restored fd 1 on exit.
@@ -494,6 +521,7 @@ def main(argv=None):
     parser.add_argument("--grasp-preview",action="store_true",help="Enable geometry and isolated plan checks (requires --bridge)")
     parser.add_argument('--skill-execution',action='store_true',help='Expose fixed execute_skill; validates only unless separately armed')
     parser.add_argument('--arm-skill-execution',action='store_true',help='Operator-confirmed live session only; use existing guarded executor')
+    parser.add_argument('--robot-actions',action='store_true',help='Expose right-arm basic actions through the same opt-in guarded worker; first robot validation pending')
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
@@ -555,13 +583,20 @@ def main(argv=None):
     if args.skill_execution:
         from .skill_execution import SkillExecution
         skill_execution=SkillExecution(armed=args.arm_skill_execution)
+    robot_actions=None
+    if args.robot_actions:
+        if observations is None or skill_execution is None:
+            LOGGER.error('Basic actions require bridge and the existing explicit skill execution interface.')
+            return 2
+        from .robot_actions import RobotActions
+        robot_actions=RobotActions(observations.store,armed=args.arm_skill_execution)
     install_readonly_boundary()
     LOGGER.info("Starting stage 3.5 pure geometry/private planning server." if grasp_preview is not None else
                 "Starting stage 3.4 read-only proposal server." if skill_reader is not None else
                 "Starting stage 3.2 fixed-GET observation server." if observations is not None
                 else "Starting stage 3.1 stdio self-inspection server; no robot backend.")
     try:
-        anyio.run(serve, observations, skill_reader, replay_reader, grasp_preview, skill_execution)
+        anyio.run(serve, observations, skill_reader, replay_reader, grasp_preview, skill_execution,robot_actions)
     except KeyboardInterrupt:
         pass
     except Exception:

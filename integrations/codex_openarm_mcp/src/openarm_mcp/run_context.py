@@ -32,9 +32,12 @@ class RunContext:
         if len(choices)==1:args['preview_id']=next(iter(choices))
         elif len(choices)>1:raise AdapterError('preview_selection_required','Multiple target/strategy previews exist for this snapshot; select preview_id explicitly.')
 
+    def invalidate_manipulation(self):
+        self.prepared.clear();self.prepared_snapshots.clear();self.previews.clear()
+
     def resolve(self,name,arguments):
         args=deepcopy(arguments)
-        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt')
+        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt','execute_robot_action')
         if name in references and 'snapshot_id' not in args:args['snapshot_id']=self.store.latest_id()
         if name=='get_available_skills':
             if args.get('task_goal'):self.task_goal=args['task_goal']

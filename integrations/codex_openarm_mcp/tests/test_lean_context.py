@@ -19,14 +19,14 @@ def test_implicit_identity_response_loss_and_explicit_next(tmp_path):
     async def run():
         jobs=AttemptJobs(tmp_path);calls=[]
         async def op():calls.append(1);return result()
-        first=jobs.submit(None,op);await jobs.wait(seconds=1)
+        first=jobs.start_or_get(None,op);await jobs.wait(seconds=1)
         # Same parameters or DIFFERENT parameters cannot imply another action.
         async def other():calls.append(2);return result()
-        assert jobs.submit(None,other)['attempt_id']==first['attempt_id']
-        second=jobs.submit(None,other,after_operation=1);await jobs.wait(seconds=1)
+        assert jobs.start_or_get(None,other)['attempt_id']==first['attempt_id']
+        second=jobs.start_or_get(None,other,after_operation=1);await jobs.wait(seconds=1)
         assert second['operation_number']==2 and calls==[1,2]
         restarted=AttemptJobs(tmp_path)
-        assert restarted.submit(None,other,after_operation=1)['attempt_id']==second['attempt_id']
+        assert restarted.start_or_get(None,other,after_operation=1)['attempt_id']==second['attempt_id']
         assert restarted.status()['attempt_id']==second['attempt_id']
         assert calls==[1,2]
     asyncio.run(run())
@@ -36,11 +36,11 @@ def test_running_or_unknown_owner_never_resubmits(tmp_path):
     async def run():
         jobs=AttemptJobs(tmp_path);gate=asyncio.Event();calls=[]
         async def op():calls.append(1);await gate.wait();return result()
-        first=jobs.submit(None,op);await asyncio.sleep(0)
-        assert jobs.submit(None,op,after_operation=1)['attempt_id']==first['attempt_id']
+        first=jobs.start_or_get(None,op);await asyncio.sleep(0)
+        assert jobs.start_or_get(None,op,after_operation=1)['attempt_id']==first['attempt_id']
         lost=AttemptJobs(tmp_path)
-        assert lost.submit(None,op)['failure_type']=='owner_unavailable_no_replay'
-        assert lost.submit(None,op,after_operation=1)['failure_type']=='owner_unavailable_no_replay'
+        assert lost.start_or_get(None,op)['failure_type']=='owner_unavailable_no_replay'
+        assert lost.start_or_get(None,op,after_operation=1)['failure_type']=='owner_unavailable_no_replay'
         gate.set();await jobs.wait(seconds=1)
         assert calls==[1]
     asyncio.run(run())
@@ -50,14 +50,14 @@ def test_unknown_domain_result_and_crash_before_record_keep_identity(tmp_path):
     async def run():
         jobs=AttemptJobs(tmp_path)
         async def op():return result('stopped')
-        original=jobs.submit(None,op);await jobs.wait(seconds=1)
-        assert jobs.submit(None,op,after_operation=1)['attempt_id']==original['attempt_id']
+        original=jobs.start_or_get(None,op);await jobs.wait(seconds=1)
+        assert jobs.start_or_get(None,op,after_operation=1)['attempt_id']==original['attempt_id']
         # Simulate exclusive claim persisted but cursor/result not yet written.
         import json
         other=tmp_path/'other';other.mkdir()
         (other/'active.json').write_text(json.dumps({'attempt_id':'f'*32}))
         orphan=AttemptJobs(other)
-        assert orphan.submit(None,op)['failure_type']=='execution_state_unknown_no_replay'
+        assert orphan.start_or_get(None,op)['failure_type']=='execution_state_unknown_no_replay'
     asyncio.run(run())
 
 
@@ -65,8 +65,8 @@ def test_cross_server_overlap_is_serialized(tmp_path):
     async def run():
         one=AttemptJobs(tmp_path);two=AttemptJobs(tmp_path);calls=[]
         async def op():calls.append(1);await asyncio.sleep(.01);return result()
-        first=one.submit(None,op)
-        assert two.submit(None,op)['attempt_id']==first['attempt_id']
+        first=one.start_or_get(None,op)
+        assert two.start_or_get(None,op)['attempt_id']==first['attempt_id']
         await one.wait(seconds=1)
         assert calls==[1]
     asyncio.run(run())

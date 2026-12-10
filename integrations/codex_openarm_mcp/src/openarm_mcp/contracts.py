@@ -36,7 +36,7 @@ def execution_process_scope(argv):
     from pathlib import Path
     runner = Path(__file__).resolve().parents[4]/'integrations/codex_openarm_mcp/execution_worker/runner.py'
     if (len(argv) not in (6,7) or argv[:3] != ('/usr/bin/python3', str(runner), '--skill')
-            or argv[3] not in ('approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation')
+            or argv[3] not in ('approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation','robot_action')
             or argv[4] != '--bundle-id' or (len(argv)==7 and argv[6] not in ('--execute','--prepare'))):
         raise BoundaryViolation()
     token = _execution_process.set(argv)

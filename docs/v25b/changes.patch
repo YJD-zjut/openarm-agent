@@ -1,0 +1,818 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index b2b8462..d42d45d 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -4 +4 @@
+-Driver93011 holds after SUCCESSFUL Lift continuation_ac5230ad741a4666a6ce2ad8f1e645fc. Original executor succeeded, no guard fault, arrival1.5485mm/.4715deg; recorded encoderFK Z increase106.19mm (not object motion measurement). Agent dual RGB plus D415 depth support object lifted; D435 depth sparse, no independent corresponding-point object displacement verification. Preserve current actual retained reference and receipt; no replay, reset, restart, auto-release or return. Native openarm-fresh1838 idle after final answer. Lift happened in a resumed turn after offline fixes, not uninterrupted initial-task success. Evidence acceptance/fresh_grasp_20261203_1838/lift_multistart_execution_result.json.
++This document is not live hardware state. Read current robot feedback, retained reference and genuine receipts before any action. Historical Driver93011/Lift notes remain in Git history and docs/openarm_history; do not treat old status as current. Offline development does not authorize robot motion, reset, release or process restart.
+@@ -10 +10 @@ Keep Codex native Harness as the sole high-level Agent. Reuse integrations/codex
+-A task should continue in one Codex session until verified completion or a concrete unrecoverable blocker. Within a user-confirmed experiment scope, normal skills do not need repeated user authorization. Model decides target, camera ROIs, strategy, candidate preference, visual readiness and recovery; programs compute geometry, FK, paths, evidence references and receipts. No model joint/TCP commands.
++A task should continue in one Codex session until verified completion or a concrete unrecoverable blocker. Within a user-confirmed experiment scope, normal skills do not need repeated user authorization. Model decides target, camera ROIs, strategy, candidate preference, visual readiness and recovery; programs compute geometry, FK, paths, evidence references and receipts. No model joint, CAN or MIT commands. Relative end-effector intentions are permitted only through the registered execute_robot_action interface with explicit metres/rotation-vector radians and base/tcp frame; programs derive actual targets and guarded commands.
+@@ -45,0 +46,6 @@ User approved 2026-12-03 measured trajectory-start joint deviation threshold .01
++
++## General right-arm actions
++
++`execute_robot_action` provides right-arm relative motion and independent open/close/release through original planning and guarded executors. It is independent of red-cube grasp phases and remains pending first supervised robot validation. Use current holding assessment and reason; no model-supplied low-level commands. base: p'=p+d, R'=Exp(rotvec)R about the current TCP; tcp: p'=p+Rd, R'=R Exp(rotvec). The reference is the same actual ROS joint sample used by the planner, not a historical target. Current CAN feedback is retained separately, never silently merged.
++
++The same current-operation query/after_operation semantics apply across grasp and basic actions. Generic motion invalidates old prepared grasps/previews/visual bindings; do not claim a new grasp phase from it. Existing attachments remain in collision planning. A new unmodelled held object requires valid carried geometry; generic relative motion does not replace the mature support-departure Lift. Opening/releasing is not confirmed object release; preserve scene hypotheses until new perception and existing scene reconciliation support an update. Standalone close retains original closure safeguards and reports contact_candidate or unconfirmed outcome, never grasp success. Within a confirmed experiment scope do not add per-skill approvals; the first basic-action experiment still requires the operator's initial on-site authorization.
+diff --git a/integrations/codex_openarm_mcp/bin/openarm-experiment b/integrations/codex_openarm_mcp/bin/openarm-experiment
+index bf12bc1..2998e6b 100755
+--- a/integrations/codex_openarm_mcp/bin/openarm-experiment
++++ b/integrations/codex_openarm_mcp/bin/openarm-experiment
+@@ -24,2 +24,2 @@ exec /home/yjd/.npm-global/bin/codex --profile openarm --disable shell_tool \
+- -c 'mcp_servers.openarm_readonly.args=["-I","-B","-m","openarm_mcp.server","--bridge","--skills","--grasp-preview","--skill-execution","--arm-skill-execution"]' \
+- -c 'mcp_servers.openarm_readonly.enabled_tools=["get_adapter_status","get_adapter_capabilities","get_camera_image","get_camera_depth","get_camera_intrinsics","get_robot_state","get_robot_snapshot","get_available_skills","validate_skill_proposal","prepare_grasp_preview","check_grasp_plan","prepare_skill_execution","execute_skill","execute_grasp_attempt","get_grasp_attempt_status"]' \
++ -c 'mcp_servers.openarm_readonly.args=["-I","-B","-m","openarm_mcp.server","--bridge","--skills","--grasp-preview","--skill-execution","--arm-skill-execution","--robot-actions"]' \
++ -c 'mcp_servers.openarm_readonly.enabled_tools=["get_adapter_status","get_adapter_capabilities","get_camera_image","get_camera_depth","get_camera_intrinsics","get_robot_state","get_robot_snapshot","get_available_skills","validate_skill_proposal","prepare_grasp_preview","check_grasp_plan","prepare_skill_execution","execute_skill","execute_grasp_attempt","get_grasp_attempt_status","execute_robot_action"]' \
+diff --git a/integrations/codex_openarm_mcp/execution_worker/basic_actions.py b/integrations/codex_openarm_mcp/execution_worker/basic_actions.py
+new file mode 100644
+index 0000000..a954547
+--- /dev/null
++++ b/integrations/codex_openarm_mcp/execution_worker/basic_actions.py
+@@ -0,0 +1,198 @@
++"""Stage-independent right-arm actions over original planning and actuators.
++
++No new control loop, gains, collision exemptions or scheduling layer. Pure
++perform() is also used by offline tests; hardware() supplies real original ports.
++"""
++from copy import deepcopy
++import hashlib,json,time
++from pathlib import Path
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++ROOT=Path(__file__).resolve().parents[3]
++BASE=ROOT/'integrations/codex_openarm_mcp/runtime/skills'
++MARKER=ROOT/'integrations/codex_openarm_mcp/runtime/general_operation.json'
++
++
++def relative_goal(current,translation,rotation,frame):
++    from scene.manager import transform
++    t=transform(current).copy();d=np.asarray(translation,float);w=np.asarray(rotation,float)
++    if d.shape!=(3,) or w.shape!=(3,) or not np.isfinite(np.r_[d,w]).all():raise ValueError('finite_three_vectors_required')
++    r=Rotation.from_rotvec(w).as_matrix()
++    if frame=='base':t[:3,3]+=d;t[:3,:3]=r@t[:3,:3]
++    elif frame=='tcp':t[:3,3]+=t[:3,:3]@d;t[:3,:3]=t[:3,:3]@r
++    else:raise ValueError('unsupported_relative_frame')
++    return t
++
++
++def attached_right(scene):
++    return [a for a in scene.get('robot_state',{}).get('attached_collision_objects',[])
++            if a.get('link_name','').startswith('openarm_right_')]
++
++
++def perform(request,*,reader,port,actuators,backend,directory,mark):
++    """No graph phase or red-cube identity. Real ports retain full checks."""
++    directory=Path(directory);before=reader();scene=backend.read()
++    attached=attached_right(scene);assessment=request['assessment'];holding=assessment['holding_state']
++    opening=request.get('gripper_command') in ('open','release')
++    if holding=='unknown' and not opening:
++        return {'status':'needs_agent_decision','failure_type':'holding_state_unreviewed','motion_attempted':False}
++    if holding=='empty' and attached:
++        return {'status':'needs_agent_decision','failure_type':'holding_scene_conflict','attached_object_ids':[a['object']['id'] for a in attached],'motion_attempted':False}
++    previous_path=MARKER
++    if previous_path.exists():
++        previous=json.loads(previous_path.read_text())
++        receipt=ROOT/'integrations/codex_openarm_mcp/runtime/observation_stage.json'
++        newer_receipt=json.loads(receipt.read_text()) if receipt.exists() else {}
++        relevant=(previous.get('driver_pid')==before['driver_pid'] and
++                  newer_receipt.get('completed_unix_ns',0)<=previous['started_unix_ns'])
++        if relevant and previous.get('release_pending') and (attached or holding!='empty'):
++            return {'status':'needs_agent_decision','failure_type':'release_scene_reconciliation_required',
++                'motion_attempted':False,'next_step':'Reobserve the released object and reconcile the existing scene; attachment was not silently deleted.'}
++        if relevant and previous.get('status') not in ('succeeded',):
++            return {'status':'stopped','failure_type':'previous_basic_motion_unknown_no_replay','motion_attempted':False}
++    context={'request':{'request_id':directory.name,'parameters':{
++        'grasp_ready':assessment.get('ready_to_close'),'concrete_blockers':assessment.get('concrete_blockers')}},
++        'results':[],'state':{'robot':before}}
++    state={'robot':before};revision='general:'+directory.name
++    if request['action']=='move_relative':
++        if holding in ('candidate','holding') and not attached:
++            return {'status':'needs_agent_decision','failure_type':'carried_geometry_missing','motion_attempted':False}
++        # Use the SAME selected actual sample as the existing planner, not a
++        # CAN FK from a different receive instant paired with a ROS start.
++        _,reference_q,_=port._q(state)
++        reference_tcp=port.model.forward(reference_q)
++        goal=relative_goal(reference_tcp,request['translation_m'],request['rotation_vector_rad'],request['frame'])
++        prepared=port._prepare_pose(state,goal.tolist(),revision)
++        if prepared.get('status')!='succeeded':return {**prepared,'motion_attempted':False}
++        bundle=prepared['bundle'];bundle['adaptive_timing']=True
++        # Original measured-start/retained-command match plus dense scene check.
++        current=reader();state={'robot':current}
++        if current['driver_pid']!=before['driver_pid']:raise ValueError('current_driver_changed')
++        if not port.motion_start_matches(bundle,state):
++            refreshed=port.refresh_motion_start(bundle,state)
++            if refreshed.get('status')!='succeeded':return {**refreshed,'motion_attempted':False}
++            bundle={**refreshed['bundle'],'adaptive_timing':True}
++        checked=port.revalidate_motion(bundle,state)
++        if checked.get('status')!='succeeded':return {**checked,'motion_attempted':False}
++        (directory/'goal.json').write_text(json.dumps({'actual_reference_tcp':reference_tcp.tolist(),
++            'reference_q':reference_q.tolist(),'reference_source':'same full ROS joint sample selected by MoveItPlanningPort._q',
++            'goal_tcp':goal.tolist(),'relative_intent':request,'current_robot':current,'scene':scene},indent=2))
++        mark(current,scene)
++        response=actuators.transport(bundle,context)
++    else:
++        command=request['gripper_command']
++        target=.012 if command=='close' else .044
++        checked=port.check_gripper_sweep(state,target)
++        if checked.get('status')!='succeeded':return {**checked,'motion_attempted':False}
++        if command=='close' and (assessment.get('ready_to_close') is not True or assessment.get('concrete_blockers')!=[]):
++            return {'status':'needs_agent_decision','failure_type':'original_closing_admission_required','motion_attempted':False}
++        mark(before,scene)
++        if command=='close':
++            response=actuators.close({},context)
++            # The legacy actuator's convenience verdict is not object truth;
++            # expose the original measured closure outcome below instead.
++            response={k:v for k,v in response.items() if k!='verdict'}
++        else:response=actuators.release({'release':{'target_position':target,'duration':3.,'steps':20}},context)
++        goal=None
++    after=reader();final_scene=backend.read()
++    evidence=response.get('evidence') or {}
++    outcome=(evidence.get('outcome') or evidence).get('state')
++    return {'status':response.get('status','unknown'),'action':request['action'],'motion_attempted':True,
++        'failure_type':response.get('error'),
++        'motion_completed':request['action']=='move_relative' and response.get('status')=='succeeded',
++        'target_slide_position_m':None if request['action']=='move_relative' else target,
++        'goal_tcp':goal.tolist() if goal is not None else None,
++        'relative_reference':{'tcp':reference_tcp.tolist(),'actual_q':reference_q.tolist(),
++            'source':'same ROS joint sample as planner start','header':before['full_joint_state'].get('header')} if goal is not None else None,
++        'actual_before':before,'actual_after':after,'actual_tcp':after['T_base_tcp'],
++        'gripper_outcome':outcome,'object_grasp_confirmed':False,'task_success':False,
++        'release_pending':opening and (bool(attached) or holding!='empty'),
++        'attached_object_ids_before':[a['object']['id'] for a in attached],
++        'attached_objects_after':attached_right(final_scene),'execution_feedback':response,
++        'scene_policy':'Existing attached geometry preserved; release is not visual confirmation or permission to remove objects.'}
++
++
++def run(bundle_id,payload,*,execute=False):
++    import re
++    if not re.fullmatch(r'general_[0-9a-f]{32}',bundle_id):raise ValueError('invalid_general_bundle_identity')
++    directory=BASE/bundle_id
++    result={'status':'rejected','bundle_id':bundle_id,'motion_attempted':False}
++    if not execute:return {**result,'failure_type':'execution_not_armed'}
++    from openarm_mcp.robot_actions import schema
++    from jsonschema import validate
++    from openarm_mcp.task_evidence import load
++    validate(payload['request'],schema())
++    snapshot,_=load(payload['snapshot_reference'])
++    if not snapshot['frames'] or any(f.get('source')!='robot_bridge' for f in snapshot['frames'].values()):raise ValueError('live_snapshot_required')
++    directory.mkdir(parents=True,exist_ok=False)
++    (directory/'request.json').write_text(json.dumps(payload,indent=2))
++    sources=[Path(__file__),ROOT/'src/task_runtime/moveit_port.py',ROOT/'src/task_runtime/subprocess_adapter.py',
++        ROOT/'generated/v10_bimanual_stock_gravity.urdf',ROOT/'config/moveit_pose6d_frozen.yaml']
++    (directory/'source_hashes.json').write_text(json.dumps({str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},indent=2))
++    def mark(actual,scene):
++        nonlocal result
++        with (directory/'mcp_execution_claim.json').open('x') as stream:json.dump({'started_unix_ns':time.time_ns()},stream)
++        result['motion_attempted']=True
++        marker={'status':'unknown','bundle_id':bundle_id,'driver_pid':actual['driver_pid'],
++            'started_unix_ns':time.time_ns(),'carried_geometry':attached_right(scene)}
++        temp=MARKER.with_suffix('.tmp');temp.write_text(json.dumps(marker));temp.replace(MARKER)
++    try:
++        result.update(hardware(payload['request'],directory,mark))
++    except Exception as error:
++        result.update(status='unknown' if result['motion_attempted'] else 'rejected',failure_type=str(error))
++    (directory/'result.json').write_text(json.dumps(result,indent=2))
++    if result['motion_attempted']:
++        marker=json.loads(MARKER.read_text());retained=ROOT/'generated/j4_terminal_test/last_cartesian_state.json'
++        marker.update(status=result['status'],completed_unix_ns=time.time_ns(),
++            result_sha256=hashlib.sha256((directory/'result.json').read_bytes()).hexdigest(),
++            retained_sha256=hashlib.sha256(retained.read_bytes()).hexdigest() if retained.exists() else None,
++            release_pending=result.get('release_pending',False),gripper_outcome=result.get('gripper_outcome'))
++        temp=MARKER.with_suffix('.tmp');temp.write_text(json.dumps(marker));temp.replace(MARKER)
++    # Full scene, CAN/ROS and actuator result stay in the bundle, not default text.
++    joints=(result.get('actual_after') or {}).get('full_joint_state',{})
++    names=joints.get('name',[]);positions=joints.get('position',[])
++    finger=[i for i,n in enumerate(names) if n.startswith('openarm_right_finger_joint')]
++    measured={'source':'current ROS full_joint_state','header':joints.get('header'),
++        'joint_names':[names[i] for i in finger],'slide_positions_m':[positions[i] for i in finger],
++        'inner_jaw_opening_m':None,'interpretation':'Measured slide, not jaw gap, force or object holding.'}
++    feedback=result.get('execution_feedback') or {}
++    evidence=feedback.get('evidence') or {}
++    measured['action_finger_final_m']=evidence.get('finger_final_m')
++    return {k:result[k] for k in ('status','bundle_id','action','motion_attempted','motion_completed','failure_type','error',
++        'goal_tcp','relative_reference','gripper_outcome','object_grasp_confirmed','task_success','release_pending') if k in result} | {
++        'actual_tcp':result.get('actual_tcp'),'gripper_feedback':measured,'target_slide_position_m':result.get('target_slide_position_m'),
++        'actual_tcp_source':'encoder FK from current passive CAN feedback, not external metrology',
++        'failure_evidence':{'contacts':(result.get('evidence') or {}).get('contacts'),
++                            'checked_samples':result.get('checked')},
++        'execution_summary':{k:evidence[k] for k in ('stages','active_stage','error','guard_fault','arrival',
++            'controller_failure','partial_motion_possible','completed_execution_stages') if k in evidence},
++        'attached_object_ids':[a['object']['id'] for a in result.get('attached_objects_after',[])],
++        'artifacts':str(directory),'validation_status':'offline_implementation_first_robot_validation_pending'}
++
++
++def hardware(request,directory,mark):
++    """Real existing ROS/MoveIt/guarded composition, never used by offline tests."""
++    import rclpy
++    from controllers.serial_chain_kinematics import SerialChainKinematics
++    from task_runtime.runtime_reader import PassiveRuntimeReader
++    from task_runtime.moveit_port import MoveItPlanningPort
++    from task_runtime.subprocess_adapter import ExistingCommand,ExistingActuators
++    from scene.ros_backend import MoveItSceneBackend
++    from scene.manager import SceneManager
++    rclpy.init();node=rclpy.create_node('rua_right_basic_action');reader=None
++    try:
++        model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right')
++        reader=PassiveRuntimeReader(node,model,ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json',root=ROOT,bus='can0',read_timeout_s=4.)
++        backend=MoveItSceneBackend(node,timeout_sec=4.)
++        protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected']
++        SceneManager(backend,directory/'scene_state.json',protected)._check_protected(backend.read())
++        settings=dict(motion_seconds=8,opening_target_m=.044,opening_samples=33,joint_goal_tolerance_rad=.00001,
++            allowed_planning_time_s=10.,planning_attempts=10,velocity_scaling=.15,acceleration_scaling=.1,
++            collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20)
++        port=MoveItPlanningPort(node,model,directory/'planning',settings)
++        actuators=ExistingActuators(ExistingCommand(ROOT,directory/'execution'),reader,correction=None)
++        return perform(request,reader=reader,port=port,actuators=actuators,backend=backend,directory=directory,mark=mark)
++    finally:
++        if reader:reader.close()
++        node.destroy_node();rclpy.shutdown()
+diff --git a/integrations/codex_openarm_mcp/execution_worker/observation_pose.py b/integrations/codex_openarm_mcp/execution_worker/observation_pose.py
+index c141f09..26a3ade 100644
+--- a/integrations/codex_openarm_mcp/execution_worker/observation_pose.py
++++ b/integrations/codex_openarm_mcp/execution_worker/observation_pose.py
+@@ -89 +89 @@ def prepare_bundle(directory,*,catalog,state,port,initialization=False,operator_
+-    elif stage['phase']!='global':
++    elif stage['phase']!='global' and not (initialization and stage['phase']=='general'):
+diff --git a/integrations/codex_openarm_mcp/execution_worker/runner.py b/integrations/codex_openarm_mcp/execution_worker/runner.py
+index 905dbfe..049df5b 100644
+--- a/integrations/codex_openarm_mcp/execution_worker/runner.py
++++ b/integrations/codex_openarm_mcp/execution_worker/runner.py
+@@ -248 +248 @@ def main():
+-    parser=argparse.ArgumentParser();parser.add_argument('--skill',choices=['approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation'],required=True)
++    parser=argparse.ArgumentParser();parser.add_argument('--skill',choices=['approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation','robot_action'],required=True)
+@@ -250,0 +251,8 @@ def main():
++    if args.skill=='robot_action':
++        if args.prepare:raise ValueError('basic_action_uses_current_state_atomic_prepare_execute')
++        if args.execute:preparation_environment()
++        from basic_actions import run as run_basic
++        from contextlib import redirect_stdout
++        payload=json.loads(sys.stdin.read(2*1024*1024+1))
++        with redirect_stdout(sys.stderr):result=run_basic(args.bundle_id,payload,execute=args.execute)
++        print(json.dumps(result,allow_nan=False));return
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/attempt_jobs.py b/integrations/codex_openarm_mcp/src/openarm_mcp/attempt_jobs.py
+index bdc68ee..2d6daef 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/attempt_jobs.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/attempt_jobs.py
+@@ -38 +38 @@ class AttemptJobs:
+-    def submit(self, identity, operation, after_operation=None):
++    def start_or_get(self, identity, operation, after_operation=None):
+@@ -99 +99,5 @@ class AttemptJobs:
+-                lock.unlink()
++                body=result.structured_content or {}
++                uncertain=(body.get('status')=='unknown' or
++                    body.get('status')=='stopped' and (body.get('motion_attempted') or
++                        (body.get('stage_result') or {}).get('status')=='unknown'))
++                if not uncertain:lock.unlink()
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/contracts.py b/integrations/codex_openarm_mcp/src/openarm_mcp/contracts.py
+index addb06a..b6d5729 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/contracts.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/contracts.py
+@@ -39 +39 @@ def execution_process_scope(argv):
+-            or argv[3] not in ('approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation')
++            or argv[3] not in ('approach','move_to_observation_pose','visual_align','grasp','lift','retreat_for_observation','robot_action')
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py b/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py
+index 3fcddef..27b85b6 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py
+@@ -149 +149 @@ class GraspPreview:
+-            raise AdapterError('invalid_arguments','Missing required fields: '+', '.join(sorted(missing)))
++            raise AdapterError('invalid_arguments','Missing required fields: '+', '.join(sorted(missing))+('. Single camera additionally needs bbox_1000; auto needs camera_regions.' if name=='prepare_grasp_preview' else ''))
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/robot_actions.py b/integrations/codex_openarm_mcp/src/openarm_mcp/robot_actions.py
+new file mode 100644
+index 0000000..81f193d
+--- /dev/null
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/robot_actions.py
+@@ -0,0 +1,59 @@
++"""Agent-facing right-arm primitives using the existing fixed guarded worker.
++
++No ROS/control imports here. Relative intentions are converted from current FK
++inside the worker, never into caller-supplied CAN/joint commands.
++"""
++import json
++import subprocess
++from uuid import uuid4
++from .errors import AdapterError
++from .contracts import execution_process_scope
++from .skill_execution import ROOT,RUNNER
++
++
++def schema():
++    vector={'type':'array','minItems':3,'maxItems':3,'items':{'type':'number'}}
++    return {'type':'object','additionalProperties':False,
++        'required':['action','assessment'],'properties':{
++            'action':{'enum':['move_relative','gripper']},'arm':{'enum':['right'],'default':'right'},
++            'snapshot_id':{'type':'string'},
++            'frame':{'enum':['base','tcp'],'description':'base translation is in openarm_body_link0; rotation premultiplies orientation about CURRENT TCP. tcp translation/rotation use current TCP axes; rotation postmultiplies.'},
++            'translation_m':vector,'rotation_vector_rad':vector,
++            'gripper_command':{'enum':['open','close','release'],'description':'Original measured slide targets: open/release .044m, guarded close .012m. Slide is not inner jaw opening or grasp proof. Original force/speed/steps unchanged.'},
++            'assessment':{'type':'object','additionalProperties':False,'required':['holding_state','reason'],
++                'properties':{'holding_state':{'enum':['empty','candidate','holding','unknown']},
++                    'reason':{'type':'string','minLength':1,'maxLength':2048},
++                    'ready_to_close':{'type':'boolean'},'concrete_blockers':{'type':'array','items':{'type':'string'}}}}},
++        'allOf':[{'if':{'properties':{'action':{'const':'move_relative'}}},
++            'then':{'required':['frame','translation_m','rotation_vector_rad'],
++                    'not':{'required':['gripper_command']}},
++            'else':{'required':['gripper_command'],'not':{'anyOf':[{'required':['frame']},{'required':['translation_m']},{'required':['rotation_vector_rad']}]}}},
++            {'if':{'properties':{'action':{'const':'gripper'},'gripper_command':{'const':'close'}},'required':['action','gripper_command']},
++             'then':{'properties':{'assessment':{'required':['ready_to_close','concrete_blockers']}}}}]}
++
++
++class RobotActions:
++    def __init__(self,store,*,armed=False):self.store,self.armed=store,armed
++
++    def call(self,arguments):
++        from jsonschema import validate,ValidationError
++        try:
++            validate(arguments,schema())
++            json.dumps(arguments,allow_nan=False)
++        except (ValidationError,ValueError) as error:raise AdapterError('invalid_arguments','Use finite right move_relative vectors with frame/metres/rotation-vector radians, or gripper_command, and a current holding assessment.') from error
++        if not self.armed:return {'status':'rejected','failure_type':'execution_not_armed','motion_attempted':False}
++        args=dict(arguments);sid=args.pop('snapshot_id',None) or self.store.latest_id()
++        snap=self.store.get(sid)
++        if not snap['frames'] or any(f.get('source')!='robot_bridge' for f in snap['frames'].values()):
++            raise AdapterError('live_snapshot_required','Basic actions need a captured live observation, not replay.')
++        from .task_evidence import persist
++        payload={'request':args,'snapshot_reference':persist(snap)}
++        bundle='general_'+uuid4().hex
++        argv=['/usr/bin/python3',str(RUNNER),'--skill','robot_action','--bundle-id',bundle,'--execute']
++        with execution_process_scope(tuple(argv)):
++            completed=subprocess.run(argv,input=json.dumps(payload,allow_nan=False),cwd=ROOT,capture_output=True,text=True,check=False)
++        if completed.returncode:
++            return {'status':'unknown','failure_type':'executor_process_failed','bundle_id':bundle,
++                'motion_attempted':True,'artifacts':str(ROOT/'integrations/codex_openarm_mcp/runtime/skills'/bundle),
++                'next_step':'Inspect retained execution evidence; no replay. Process exit is not proof of zero motion.'}
++        return json.loads(completed.stdout)
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/run_context.py b/integrations/codex_openarm_mcp/src/openarm_mcp/run_context.py
+index fc43365..bac398a 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/run_context.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/run_context.py
+@@ -34,0 +35,3 @@ class RunContext:
++    def invalidate_manipulation(self):
++        self.prepared.clear();self.prepared_snapshots.clear();self.previews.clear()
++
+@@ -37 +40 @@ class RunContext:
+-        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt')
++        references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt','execute_robot_action')
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/server.py b/integrations/codex_openarm_mcp/src/openarm_mcp/server.py
+index d1ca36f..322bdbe 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/server.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/server.py
+@@ -40,0 +41 @@ TOOL_DESCRIPTIONS = {
++    'execute_robot_action':'Right-arm basic actions, independent of grasp stages; implemented offline, first robot validation pending. move_relative: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper: original guarded open/close/release. Provide current holding assessment; carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use current status query and after_operation for an explicit next action.',
+@@ -45 +46 @@ LOADED_SOURCE_SHA256 = {
+-    for name in ('server.py', 'continuation_review.py', 'continuous_attempt.py', 'skill_preparation.py')
++    for name in ('server.py', 'continuation_review.py', 'continuous_attempt.py', 'skill_preparation.py','robot_actions.py','attempt_jobs.py','run_context.py')
+@@ -103 +104 @@ def dispatch_tool(name, arguments):
+-def create_server(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None):
++def create_server(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None,robot_actions=None):
+@@ -176,0 +178,6 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
++        if robot_actions is not None:
++            from .robot_actions import schema as robot_action_schema
++            action_schema=robot_action_schema()
++            action_schema['properties'].update(attempt_id={'type':'string','pattern':'^[0-9a-f]{32}$'},after_operation={'type':'integer','minimum':1})
++            tools.append(types.Tool(name='execute_robot_action',description='',input_schema=action_schema,
++                annotations=types.ToolAnnotations(read_only_hint=not robot_actions.armed,destructive_hint=robot_actions.armed,idempotent_hint=False)))
+@@ -202 +209,2 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
+-        if params.name=='execute_grasp_attempt' and not internal_attempt.get():
++        if params.name in ('execute_grasp_attempt','execute_robot_action') and not internal_attempt.get():
++            if params.name=='execute_robot_action' and robot_actions is None:return _result({'status':'rejected','failure_type':'basic_actions_not_enabled'},error=True)
+@@ -211 +219 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
+-            try:return job_result(jobs.submit(identity,operation,after))
++            try:return job_result(jobs.start_or_get(identity,operation,after))
+@@ -228,0 +237,16 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
++        if robot_actions is not None and params.name=='execute_robot_action':
++            try:
++                body=await anyio.to_thread.run_sync(partial(robot_actions.call,resolved_arguments),limiter=limiter)
++                extra=[]
++                if body.get('motion_attempted'):
++                    run_context.invalidate_manipulation()
++                    if skill_reader is not None:
++                        skill_reader.live_contexts.clear();skill_reader.prepared_contexts.clear()
++                    if grasp_preview is not None:
++                        grasp_preview.previews.clear();grasp_preview.request_cache.clear()
++                    try:
++                        post,extra=await anyio.to_thread.run_sync(partial(observations.call,'get_robot_snapshot',{'detail':'decision'}),limiter=limiter)
++                        body['post_motion_observation']=post
++                    except Exception:body['post_motion_observation']={'valid':False,'error':'post_motion_observation_unavailable'}
++                return _result(body,extra=extra)
++            except AdapterError as error:return _result({'status':'rejected','failure_type':error.code,'next_step':error.message},error=True)
+@@ -448,0 +473,3 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
++            if robot_actions is not None and params.name=='get_adapter_capabilities':
++                body['tools'].append('execute_robot_action')
++                body['supported'].append('right_relative_motion_and_independent_gripper_offline_implemented_first_robot_validation_pending')
+@@ -479,2 +506,2 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
+-async def serve(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None):
+-    server = create_server(observations, skill_reader, replay_reader, grasp_preview, skill_execution)
++async def serve(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None,robot_actions=None):
++    server = create_server(observations, skill_reader, replay_reader, grasp_preview, skill_execution,robot_actions)
+@@ -496,0 +524 @@ def main(argv=None):
++    parser.add_argument('--robot-actions',action='store_true',help='Expose right-arm basic actions through the same opt-in guarded worker; first robot validation pending')
+@@ -557,0 +586,7 @@ def main(argv=None):
++    robot_actions=None
++    if args.robot_actions:
++        if observations is None or skill_execution is None:
++            LOGGER.error('Basic actions require bridge and the existing explicit skill execution interface.')
++            return 2
++        from .robot_actions import RobotActions
++        robot_actions=RobotActions(observations.store,armed=args.arm_skill_execution)
+@@ -564 +599 @@ def main(argv=None):
+-        anyio.run(serve, observations, skill_reader, replay_reader, grasp_preview, skill_execution)
++        anyio.run(serve, observations, skill_reader, replay_reader, grasp_preview, skill_execution,robot_actions)
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py b/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py
+index 7e5f7b5..6df6210 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py
+@@ -11,0 +12 @@ RECONCILIATION=ROOT/'integrations/codex_openarm_mcp/runtime/reference_reconcilia
++GENERAL=ROOT/'integrations/codex_openarm_mcp/runtime/general_operation.json'
+@@ -22,0 +24,26 @@ class StageEvidence:
++    def general(self,snapshot=None):
++        """A basic action invalidates grasp bindings, never fabricates a stage."""
++        if not GENERAL.exists():return None
++        unknown={'phase':'unknown','evidence':{},'stage_token':None,
++                 'stage_origin':'general_action_state_unconfirmed'}
++        try:
++            marker=bounded_json(GENERAL)
++            previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
++            if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
++            retained=bounded_json(RETAINED)
++            if marker['driver_pid']!=retained.get('driver_pid'):return None
++            if marker.get('status')!='succeeded':return {**unknown,'general_operation':marker}
++            directory=(BASE/marker['bundle_id']).resolve()
++            if directory.parent!=BASE.resolve():raise ValueError('invalid_general_bundle')
++            result=directory/'result.json'
++            if (hashlib.sha256(result.read_bytes()).hexdigest()!=marker['result_sha256']
++                or hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']):raise ValueError('general_reference_changed')
++            library=bounded_json(ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json')['library']
++            if library not in (Path('/proc')/str(marker['driver_pid'])/'maps').read_text():return None
++            incompatible=bool(snapshot and any(f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=marker['completed_unix_ns'] for f in snapshot['frames'].values()))
++            return {'phase':'general','evidence':{'general_action_completed':True},
++                'stage_token':hashlib.sha256(GENERAL.read_bytes()).hexdigest(),
++                'stage_origin':'guarded_general_action_not_a_grasp_stage','snapshot_incompatible':incompatible,
++                'receipt':marker,'release_pending':marker.get('release_pending',False)}
++        except (OSError,ValueError,KeyError,TypeError):return unknown
++
+@@ -23,0 +51,2 @@ class StageEvidence:
++        general=self.general(snapshot)
++        if general is not None:return general
+diff --git a/integrations/codex_openarm_mcp/tests/test_basic_actions.py b/integrations/codex_openarm_mcp/tests/test_basic_actions.py
+new file mode 100644
+index 0000000..13b1768
+--- /dev/null
++++ b/integrations/codex_openarm_mcp/tests/test_basic_actions.py
+@@ -0,0 +1,272 @@
++"""Actual basic-action dispatcher/geometry; fake ports, no ROS/CAN/robot."""
++import asyncio,hashlib,json,sys
++from copy import deepcopy
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import Mock
++import numpy as np
++import pytest
++from scipy.spatial.transform import Rotation
++sys.path[:0]=[str(Path(__file__).resolve().parents[3]/'src'),str(Path(__file__).resolve().parents[1]/'execution_worker')]
++from basic_actions import relative_goal,perform
++from openarm_mcp.robot_actions import RobotActions,schema
++from openarm_mcp.errors import AdapterError
++from openarm_mcp.snapshot_store import SnapshotStore
++
++
++def motion():return {'action':'move_relative','frame':'tcp','translation_m':[.01,0,0],'rotation_vector_rad':[0,0,0],
++    'assessment':{'holding_state':'empty','reason':'fixture current evidence'}}
++
++
++def fixture(tmp_path,monkeypatch,attached=None):
++    import basic_actions
++    monkeypatch.setattr(basic_actions,'MARKER',tmp_path/'no_marker.json')
++    robot={'driver_pid':99,'actual_q':[0.]*7,'wire_q':[0.]*7,'T_base_tcp':np.eye(4).tolist(),
++        'full_joint_state':{'name':['openarm_right_finger_joint1'],'position':[.044]}}
++    scene={'robot_state':{'attached_collision_objects':attached or []},'world':{'collision_objects':[]}}
++    reader=Mock(side_effect=lambda:deepcopy(robot));backend=SimpleNamespace(read=Mock(side_effect=lambda:deepcopy(scene)))
++    port=SimpleNamespace(_prepare_pose=Mock(return_value={'status':'succeeded','bundle':{'plan':'checked_plan'}}),
++        motion_start_matches=Mock(return_value=True),revalidate_motion=Mock(return_value={'status':'succeeded'}),
++        refresh_motion_start=Mock(return_value={'status':'succeeded','bundle':{'plan':'fresh_plan'}}),
++        check_gripper_sweep=Mock(return_value={'status':'succeeded'}))
++    port.model=SimpleNamespace(forward=lambda q:np.eye(4))
++    port._q=lambda state:(None,np.zeros(7),np.zeros(7))
++    actuators=SimpleNamespace(transport=Mock(return_value={'status':'succeeded'}),close=Mock(return_value={'status':'succeeded',
++        'evidence':{'outcome':{'state':'contact_candidate'}}}),release=Mock(return_value={'status':'succeeded','evidence':{'state':'opening_sequence_finished'}}))
++    return dict(reader=reader,port=port,actuators=actuators,backend=backend,directory=tmp_path,mark=Mock())
++
++
++def test_relative_transform_pivots_at_tcp_and_uses_current_axes():
++    t=np.eye(4);t[:3,:3]=Rotation.from_euler('z',90,degrees=True).as_matrix();t[:3,3]=[1,2,3]
++    base=relative_goal(t,[.1,0,0],[.2,0,0],'base')
++    tcp=relative_goal(t,[.1,0,0],[.2,0,0],'tcp')
++    assert np.allclose(base[:3,3],[1.1,2,3]) and np.allclose(tcp[:3,3],[1,2.1,3])
++    assert np.allclose(base[:3,:3],Rotation.from_rotvec([.2,0,0]).as_matrix()@t[:3,:3])
++    assert np.allclose(tcp[:3,:3],t[:3,:3]@Rotation.from_rotvec([.2,0,0]).as_matrix())
++    assert not np.allclose(base[:3,:3],tcp[:3,:3])
++    with pytest.raises(ValueError):relative_goal(t,[float('nan'),0,0],[0,0,0],'tcp')
++
++
++def test_relative_intent_from_real_model_fk():
++    from controllers.serial_chain_kinematics import SerialChainKinematics
++    root=Path(__file__).resolve().parents[3]
++    model=SerialChainKinematics.from_urdf_file(root/'generated/v10_bimanual_stock_gravity.urdf','right')
++    t=model.forward([0.]*7);goal=relative_goal(t,[0,0,.02],[0,0,0],'tcp')
++    assert np.allclose(goal[:3,3]-t[:3,3],t[:3,2]*.02)
++    assert np.allclose(goal[:3,:3],t[:3,:3])
++
++
++def test_stage_independent_real_prepare_and_actuator_dispatch(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);out=perform(motion(),**kw)
++    assert out['status']=='succeeded' and out['motion_attempted']
++    kw['port']._prepare_pose.assert_called_once();kw['port'].revalidate_motion.assert_called_once()
++    kw['actuators'].transport.assert_called_once();kw['mark'].assert_called_once()
++    assert not out['object_grasp_confirmed']
++
++
++def test_changed_measured_start_replans_same_fixed_goal(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);kw['port'].motion_start_matches.return_value=False
++    out=perform(motion(),**kw)
++    kw['port'].refresh_motion_start.assert_called_once()
++    assert kw['actuators'].transport.call_args.args[0]['plan']=='fresh_plan'
++    assert out['status']=='succeeded'
++
++
++def test_collision_rejection_never_sends_or_marks_motion(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);kw['port'].revalidate_motion.return_value={'status':'failed','error':'path_collision'}
++    out=perform(motion(),**kw)
++    assert not out['motion_attempted'];kw['mark'].assert_not_called();kw['actuators'].transport.assert_not_called()
++
++
++def test_current_attachment_kept_through_general_motion(tmp_path,monkeypatch):
++    attachment={'link_name':'openarm_right_hand_tcp','object':{'id':'held_object'},'touch_links':['existing_touch_link']}
++    kw=fixture(tmp_path,monkeypatch,[attachment]);req=motion();req['assessment']['holding_state']='holding'
++    out=perform(req,**kw)
++    assert out['attached_objects_after']==[attachment]
++    assert out['attached_object_ids_before']==['held_object']
++    assert not hasattr(kw['backend'],'apply')  # no added exemptions or scene deletion
++
++
++def test_carried_object_without_geometry_requires_real_scene(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);req=motion();req['assessment']['holding_state']='candidate'
++    out=perform(req,**kw)
++    assert out['failure_type']=='carried_geometry_missing';kw['actuators'].transport.assert_not_called()
++
++
++@pytest.mark.parametrize('command',['open','close','release'])
++def test_independent_gripper_feedback_never_grasp_truth(tmp_path,monkeypatch,command):
++    kw=fixture(tmp_path,monkeypatch);req={'action':'gripper','gripper_command':command,
++        'assessment':{'holding_state':'empty','reason':'clear fixture','ready_to_close':True,'concrete_blockers':[]}}
++    out=perform(req,**kw)
++    assert out['status']=='succeeded' and not out['object_grasp_confirmed']
++    assert out['actual_after']['full_joint_state']['position']==[.044] # actual reader, not target or inferred jaw gap
++    kw['port'].check_gripper_sweep.assert_called_once()
++    if command=='close':assert out['gripper_outcome']=='contact_candidate'
++    else:
++        kw['actuators'].release.assert_called_once()
++        assert out['gripper_outcome']=='opening_sequence_finished'
++
++
++@pytest.mark.parametrize('command',['open','release'])
++def test_release_keeps_attachment_until_actual_perception_reconciles(tmp_path,monkeypatch,command):
++    a={'link_name':'openarm_right_hand_tcp','object':{'id':'held'}}
++    kw=fixture(tmp_path,monkeypatch,[a]);req={'action':'gripper','gripper_command':command,'assessment':{'holding_state':'holding','reason':'release intended'}}
++    out=perform(req,**kw)
++    assert out['release_pending'] and out['attached_objects_after']==[a] and not out['task_success']
++
++
++def test_disarmed_and_bad_arguments_never_start_worker(monkeypatch):
++    store=SnapshotStore();action=RobotActions(store)
++    run=Mock();monkeypatch.setattr('openarm_mcp.robot_actions.subprocess.run',run)
++    assert action.call(motion())['failure_type']=='execution_not_armed'
++    bad=motion();bad['arm']='left'
++    with pytest.raises(AdapterError):action.call(bad)
++    bad=motion();bad['translation_m']=[float('inf'),0,0]
++    with pytest.raises(AdapterError):action.call(bad)
++    run.assert_not_called()
++
++
++def test_real_mcp_basic_tool_no_graph_phase_and_no_duplicate(monkeypatch,tmp_path):
++    from mcp import types
++    from openarm_mcp.server import create_server
++    from openarm_mcp.attempt_jobs import AttemptJobs
++    from openarm_mcp.observation_tools import ObservationTools
++    from test_observation_tools import MockReader
++    original=AttemptJobs.__init__
++    monkeypatch.setattr(AttemptJobs,'__init__',lambda self,path:original(self,tmp_path))
++    obs=ObservationTools(reader=MockReader());obs.call('get_robot_snapshot',{})
++    action=SimpleNamespace(armed=True,call=Mock(return_value={'status':'succeeded','motion_attempted':True,'actual_tcp':np.eye(4).tolist()}))
++    # No skill_reader at all: general actions do not need a red-cube graph.
++    server=create_server(obs,skill_execution=SimpleNamespace(armed=True),robot_actions=action)
++    async def run():
++        tools=(await server.get_request_handler('tools/list').handler(None,None)).tools
++        assert 'execute_robot_action' in [t.name for t in tools]
++        handler=server.get_request_handler('tools/call').handler
++        await handler(None,types.CallToolRequestParams(name='execute_robot_action',arguments=motion()))
++        final=await handler(None,types.CallToolRequestParams(name='get_grasp_attempt_status',arguments={}))
++        assert final.structured_content['operation_number']==1
++        assert final.structured_content['post_motion_observation']['snapshot_id']
++        assert sum(c.type=='image' for c in final.content)==2
++        duplicate=await handler(None,types.CallToolRequestParams(name='execute_robot_action',arguments=motion()))
++        assert duplicate.structured_content['operation_number']==1
++        assert sum(c.type=='image' for c in duplicate.content)==2
++        assert 'data:image' not in json.dumps(duplicate.structured_content)
++        action.call.assert_called_once()
++    asyncio.run(run())
++
++
++def test_general_receipt_invalidates_old_grasp_binding(monkeypatch,tmp_path):
++    import openarm_mcp.stage_evidence as stage
++    general=tmp_path/'general.json';receipt=tmp_path/'observation.json';retained=tmp_path/'retained.json'
++    base=tmp_path/'skills';folder=base/'general_fixture';folder.mkdir(parents=True)
++    (folder/'result.json').write_text(json.dumps({'status':'succeeded'}))
++    retained.write_text(json.dumps({'driver_pid':99}));manifest=tmp_path/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json'
++    manifest.parent.mkdir(parents=True);manifest.write_text(json.dumps({'library':'test_library'}))
++    receipt.write_text(json.dumps({'completed_unix_ns':1}))
++    marker={'status':'succeeded','started_unix_ns':2,'completed_unix_ns':3,'driver_pid':99,'bundle_id':folder.name,
++        'result_sha256':hashlib.sha256((folder/'result.json').read_bytes()).hexdigest(),
++        'retained_sha256':hashlib.sha256(retained.read_bytes()).hexdigest()}
++    general.write_text(json.dumps(marker))
++    for name,value in [('GENERAL',general),('RECEIPT',receipt),('RETAINED',retained),('BASE',base),('ROOT',tmp_path)]:monkeypatch.setattr(stage,name,value)
++    original=Path.read_text
++    def read(path,*a,**kw):return 'test_library' if str(path)=='/proc/99/maps' else original(path,*a,**kw)
++    monkeypatch.setattr(Path,'read_text',read)
++    evidence=stage.StageEvidence().current({'frames':{'d415':{'components':{'image':{'received_unix_ns':4}}}}})
++    assert evidence['phase']=='general' and 'grasp_candidate' not in evidence['evidence']
++    old=stage.StageEvidence().current({'frames':{'d415':{'components':{'image':{'received_unix_ns':1}}}}})
++    assert old['snapshot_incompatible']
++    marker['status']='unknown';general.write_text(json.dumps(marker))
++    assert stage.StageEvidence().current()['phase']=='unknown'
++    receipt.write_text(json.dumps({'completed_unix_ns':10}))
++    assert stage.StageEvidence().general() is None # later real original receipt supersedes old generic marker
++
++
++def test_both_finger_sweep_reuses_original_collision_checks(monkeypatch,tmp_path):
++    from task_runtime.moveit_port import MoveItPlanningPort
++    p=object.__new__(MoveItPlanningPort);p.settings={'opening_samples':3,'opening_target_m':.044}
++    msg=SimpleNamespace(name=['arm','openarm_right_finger_joint1','openarm_right_finger_joint2'],position=[1.,.044,.044])
++    p._q=lambda state:(msg,np.zeros(7),np.zeros(7));samples=[]
++    def valid(q,current):
++        samples.append(list(current.position))
++        return {'valid':current.position[1]>.02,'contacts':[['finger','obstacle']]}
++    p._valid=valid
++    checked=p.check_gripper_sweep({},.012)
++    assert checked['status']=='failed' and checked['error']=='closing_sweep_collision'
++    assert checked['evidence']['contacts']==[['finger','obstacle']]
++    assert samples[-1][1]==pytest.approx(.012) and samples[-1][2]==pytest.approx(.012)
++    assert msg.position==[1.,.044,.044]
++
++
++def test_unknown_execution_keeps_original_active_lock(tmp_path):
++    from openarm_mcp.attempt_jobs import AttemptJobs
++    from mcp import types
++    async def run():
++        jobs=AttemptJobs(tmp_path)
++        async def op():return types.CallToolResult(content=[],structured_content={'status':'unknown','motion_attempted':True})
++        first=jobs.start_or_get(None,op);await jobs.wait(seconds=1)
++        assert (tmp_path/'active.json').exists()
++        with pytest.raises(AdapterError):jobs.start('e'*32,op)
++        assert jobs.start_or_get(None,op,after_operation=1)['attempt_id']==first['attempt_id']
++    asyncio.run(run())
++
++
++def test_relative_reference_is_bound_to_planner_selected_sample(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch)
++    old=kw['reader'].side_effect
++    def read():
++        robot=old();robot['T_base_tcp'][0][3]=.5
++        return robot
++    kw['reader'].side_effect=read
++    out=perform(motion(),**kw)
++    assert out['relative_reference']['tcp'][0][3]==0
++    assert out['goal_tcp'][0][3]==pytest.approx(.01) # not .51 from the other-time CAN FK
++    assert out['actual_before']['T_base_tcp'][0][3]==.5 # original sample is retained, never overwritten
++
++
++def test_direct_basic_worker_records_real_dispatch_and_rejects_replay(tmp_path,monkeypatch):
++    import basic_actions
++    import openarm_mcp.task_evidence as evidence
++    base=tmp_path/'skills';monkeypatch.setattr(basic_actions,'BASE',base)
++    monkeypatch.setattr(basic_actions,'MARKER',tmp_path/'general.json')
++    monkeypatch.setattr(evidence,'load',lambda ref:({'frames':{'d415':{'source':'robot_bridge'}}},tmp_path))
++    calls=[]
++    def hardware(request,directory,mark):
++        calls.append(1);mark({'driver_pid':99},{'robot_state':{'attached_collision_objects':[]}})
++        return {'status':'succeeded','motion_attempted':True,'actual_after':{'full_joint_state':{
++            'name':['openarm_right_finger_joint1'],'position':[.026]}},'gripper_outcome':'contact_candidate','object_grasp_confirmed':False}
++    monkeypatch.setattr(basic_actions,'hardware',hardware)
++    identity='general_'+'a'*32
++    out=basic_actions.run(identity,{'request':motion(),'snapshot_reference':{}},execute=True)
++    assert out['status']=='succeeded' and out['gripper_feedback']['slide_positions_m']==[.026]
++    assert not out['object_grasp_confirmed']
++    assert (base/identity/'mcp_execution_claim.json').exists()
++    with pytest.raises(FileExistsError):basic_actions.run(identity,{'request':motion(),'snapshot_reference':{}},execute=True)
++    assert calls==[1]
++
++
++def test_armed_adapter_uses_only_fixed_worker_and_bound_evidence(monkeypatch):
++    store=SnapshotStore();sid=store.put({'d415':{'source':'robot_bridge','revision':'fixture'}})
++    monkeypatch.setattr('openarm_mcp.task_evidence.persist',lambda snap:{'snapshot_id':snap['snapshot_id'],'directory':'fixed_evidence'})
++    def command(argv,**kw):
++        assert argv[:4]==['/usr/bin/python3',str(Path(__file__).resolve().parents[1]/'execution_worker/runner.py'),'--skill','robot_action']
++        assert argv[-1]=='--execute'
++        assert kw.get('shell',False) is False
++        payload=json.loads(kw['input']);assert payload['snapshot_reference']['snapshot_id']==sid
++        assert payload['request']['translation_m']==[.01,0,0]
++        return SimpleNamespace(returncode=0,stdout=json.dumps({'status':'succeeded','motion_attempted':True}))
++    run=Mock(side_effect=command);monkeypatch.setattr('openarm_mcp.robot_actions.subprocess.run',run)
++    out=RobotActions(store,armed=True).call(motion())
++    assert out['status']=='succeeded';run.assert_called_once()
++
++
++def test_actual_runner_routes_basic_action_without_graph(monkeypatch,capsys):
++    import io,runner,basic_actions
++    monkeypatch.setattr(runner,'preparation_environment',Mock())
++    worker=Mock(return_value={'status':'validated_fixture','motion_attempted':False})
++    monkeypatch.setattr(basic_actions,'run',worker)
++    monkeypatch.setattr(sys,'argv',['runner','--skill','robot_action','--bundle-id','general_'+'d'*32,'--execute'])
++    monkeypatch.setattr(sys,'stdin',io.StringIO(json.dumps({'request':motion(),'snapshot_reference':{}})))
++    runner.main()
++    assert json.loads(capsys.readouterr().out)['status']=='validated_fixture'
++    worker.assert_called_once()
++    assert worker.call_args.kwargs=={'execute':True}
+diff --git a/integrations/codex_openarm_mcp/tests/test_decision_evidence.py b/integrations/codex_openarm_mcp/tests/test_decision_evidence.py
+index b12e287..f9cae6f 100644
+--- a/integrations/codex_openarm_mcp/tests/test_decision_evidence.py
++++ b/integrations/codex_openarm_mcp/tests/test_decision_evidence.py
+@@ -175 +175 @@ def test_cached_decision_context_and_image_order_not_refetched():
+-    first,blocks=service.call('get_robot_snapshot',{})
++    first,blocks=service.call('get_robot_snapshot',{'detail':'full'})
+@@ -178 +178 @@ def test_cached_decision_context_and_image_order_not_refetched():
+-    again,_=service.call('get_robot_snapshot',{'snapshot_id':first['snapshot_id']})
++    again,_=service.call('get_robot_snapshot',{'snapshot_id':first['snapshot_id'],'detail':'full'})
+diff --git a/integrations/codex_openarm_mcp/tests/test_lean_context.py b/integrations/codex_openarm_mcp/tests/test_lean_context.py
+index b4166d0..3f7c818 100644
+--- a/integrations/codex_openarm_mcp/tests/test_lean_context.py
++++ b/integrations/codex_openarm_mcp/tests/test_lean_context.py
+@@ -22 +22 @@ def test_implicit_identity_response_loss_and_explicit_next(tmp_path):
+-        first=jobs.submit(None,op);await jobs.wait(seconds=1)
++        first=jobs.start_or_get(None,op);await jobs.wait(seconds=1)
+@@ -25,2 +25,2 @@ def test_implicit_identity_response_loss_and_explicit_next(tmp_path):
+-        assert jobs.submit(None,other)['attempt_id']==first['attempt_id']
+-        second=jobs.submit(None,other,after_operation=1);await jobs.wait(seconds=1)
++        assert jobs.start_or_get(None,other)['attempt_id']==first['attempt_id']
++        second=jobs.start_or_get(None,other,after_operation=1);await jobs.wait(seconds=1)
+@@ -29 +29 @@ def test_implicit_identity_response_loss_and_explicit_next(tmp_path):
+-        assert restarted.submit(None,other,after_operation=1)['attempt_id']==second['attempt_id']
++        assert restarted.start_or_get(None,other,after_operation=1)['attempt_id']==second['attempt_id']
+@@ -39,2 +39,2 @@ def test_running_or_unknown_owner_never_resubmits(tmp_path):
+-        first=jobs.submit(None,op);await asyncio.sleep(0)
+-        assert jobs.submit(None,op,after_operation=1)['attempt_id']==first['attempt_id']
++        first=jobs.start_or_get(None,op);await asyncio.sleep(0)
++        assert jobs.start_or_get(None,op,after_operation=1)['attempt_id']==first['attempt_id']
+@@ -42,2 +42,2 @@ def test_running_or_unknown_owner_never_resubmits(tmp_path):
+-        assert lost.submit(None,op)['failure_type']=='owner_unavailable_no_replay'
+-        assert lost.submit(None,op,after_operation=1)['failure_type']=='owner_unavailable_no_replay'
++        assert lost.start_or_get(None,op)['failure_type']=='owner_unavailable_no_replay'
++        assert lost.start_or_get(None,op,after_operation=1)['failure_type']=='owner_unavailable_no_replay'
+@@ -53,2 +53,2 @@ def test_unknown_domain_result_and_crash_before_record_keep_identity(tmp_path):
+-        original=jobs.submit(None,op);await jobs.wait(seconds=1)
+-        assert jobs.submit(None,op,after_operation=1)['attempt_id']==original['attempt_id']
++        original=jobs.start_or_get(None,op);await jobs.wait(seconds=1)
++        assert jobs.start_or_get(None,op,after_operation=1)['attempt_id']==original['attempt_id']
+@@ -60 +60 @@ def test_unknown_domain_result_and_crash_before_record_keep_identity(tmp_path):
+-        assert orphan.submit(None,op)['failure_type']=='execution_state_unknown_no_replay'
++        assert orphan.start_or_get(None,op)['failure_type']=='execution_state_unknown_no_replay'
+@@ -68,2 +68,2 @@ def test_cross_server_overlap_is_serialized(tmp_path):
+-        first=one.submit(None,op)
+-        assert two.submit(None,op)['attempt_id']==first['attempt_id']
++        first=one.start_or_get(None,op)
++        assert two.start_or_get(None,op)['attempt_id']==first['attempt_id']
+diff --git a/integrations/codex_openarm_mcp/tests/test_readonly_boundary.py b/integrations/codex_openarm_mcp/tests/test_readonly_boundary.py
+index bd00990..0edd461 100644
+--- a/integrations/codex_openarm_mcp/tests/test_readonly_boundary.py
++++ b/integrations/codex_openarm_mcp/tests/test_readonly_boundary.py
+@@ -49 +49 @@ def test_app_source_has_no_execution_or_transport_imports():
+-        "run_context.py": {"copy","time","uuid"},
++        "run_context.py": {"copy","time","uuid","jsonschema"},
+@@ -53 +53 @@ def test_app_source_has_no_execution_or_transport_imports():
+-            "attempt_jobs.py": {"asyncio","math"},
++            "attempt_jobs.py": {"asyncio","math","uuid"},
+@@ -58 +58,2 @@ def test_app_source_has_no_execution_or_transport_imports():
+-        "skill_preparation.py": {"re","subprocess","jsonschema"},
++        "robot_actions.py": {"subprocess","uuid","jsonschema"},
++        "skill_preparation.py": {"re","subprocess","jsonschema","copy"},
+diff --git a/src/task_runtime/moveit_port.py b/src/task_runtime/moveit_port.py
+index d9bd854..22cf559 100644
+--- a/src/task_runtime/moveit_port.py
++++ b/src/task_runtime/moveit_port.py
+@@ -199,0 +200,9 @@ class MoveItPlanningPort:
++        return self.check_gripper_sweep(state,self.settings['opening_target_m'])
++
++    def check_gripper_sweep(self,state,target_position):
++        """Reuse the same measured two-finger sweep, including existing ACM.
++
++        No target-object exemption is created for a generic close.
++        """
++        if not np.isfinite(target_position) or not 0<=target_position<=.044:
++            raise ValueError('gripper_target_outside_existing_slide_range')
+@@ -207 +216 @@ class MoveItPlanningPort:
+-                j=list(msg.name).index(name);p[j]=(1-u)*msg.position[j]+u*s['opening_target_m']
++                j=list(msg.name).index(name);p[j]=(1-u)*msg.position[j]+u*target_position
+@@ -209 +218 @@ class MoveItPlanningPort:
+-            if not r['valid']:return {'status':'failed','error':'opening_sweep_collision','evidence':r}
++            if not r['valid']:return {'status':'failed','error':'opening_sweep_collision' if target_position==s['opening_target_m'] else 'closing_sweep_collision','evidence':r}
