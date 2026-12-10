@@ -57,7 +57,7 @@ def schema(name):
            'object_id':{'type':'string','enum':['red_cube']},'strategy':{'type':'string','enum':['top_down','side','oblique','auto']},
            'bbox_1000':{'type':'array','description':'Ordered [x_min, y_min, x_max, y_max], normalized to 0..1000 using image width and height; select the full visible target object. x_min < x_max and y_min < y_max.','items':{'type':'number','minimum':0,'maximum':1000},'minItems':4,'maxItems':4}}
     else:p={'preview_id':{'type':'string'},'candidate_id':{'type':'string'},'planning_scenario':{'type':'string','enum':['recorded_scene','post_open_feedback'],'default':'recorded_scene','description':'post_open_feedback is allowed only for post_open_observation replay and uses the explicitly logged, rounded historical gripper position, not current or same-frame measurement.'}}
-    required = list(p) if name=='prepare_grasp_preview' else ['preview_id','candidate_id']
+    required = [k for k in p if k!='bbox_1000'] if name=='prepare_grasp_preview' else ['preview_id','candidate_id']
     if name == 'prepare_grasp_preview':
         p['camera_name']['enum'].append('auto')
         p['camera_regions'] = {'type':'object','additionalProperties':False,
@@ -76,7 +76,14 @@ def schema(name):
             'description': 'Separate visible flat supporting tabletop patch [xmin,ymin,xmax,ymax], same image.'}
         p['support_reason'] = {'type': 'string', 'minLength': 1, 'maxLength': 2048,
             'description': 'Visual evidence that the complete cube rests flat on the selected table. Omit when uncertain.'}
-    return {'type':'object','properties':p,'required':required,'additionalProperties':False}
+    result={'type':'object','properties':p,'required':required,'additionalProperties':False}
+    if name=='prepare_grasp_preview':
+        result['allOf']=[{
+            'if':{'properties':{'camera_name':{'const':'auto'}},'required':['camera_name']},
+            'then':{'required':['camera_regions'],'not':{'anyOf':[
+                {'required':['support_region_1000']},{'required':['support_reason']}] }},
+            'else':{'required':['bbox_1000']}}]
+    return result
 
 
 class GraspPreview:
@@ -144,6 +151,8 @@ class GraspPreview:
             raise AdapterError('invalid_arguments','Unexpected grasp preview arguments.')
         if name=='check_grasp_plan':return self.check(args)
         if args['camera_name']=='auto':return self.dual(args)
+        if 'bbox_1000' not in args:
+            raise AdapterError('invalid_arguments','Single-camera preview requires bbox_1000; auto uses camera_regions.<camera>.bbox_1000.')
         if 'camera_regions' in args or 'preferred_camera' in args:
             raise AdapterError('invalid_arguments','Per-camera regions/preference require camera_name=auto.')
         np=self.np;camera=args['camera_name']

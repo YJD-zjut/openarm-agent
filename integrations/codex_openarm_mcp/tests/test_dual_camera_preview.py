@@ -62,6 +62,28 @@ def test_both_fail_no_generated_candidate():
     assert not r['candidate_generated'] and r['failure_type']=='no_camera_with_usable_geometry'
 
 
+def test_auto_contract_needs_only_independent_camera_rois():
+    from jsonschema import validate, ValidationError
+    from openarm_mcp.grasp_preview import schema
+    a=request();a.pop('bbox_1000')
+    validate(a,schema('prepare_grasp_preview'))
+    g=adapter({'d415':surface('d415'),'d435':surface('d435')})
+    # Exercise production dispatch, not only dual(). Each per-camera call still
+    # receives its own ROI and the existing geometry checks remain unchanged.
+    assert GraspPreview._call(g,'prepare_grasp_preview',a)['candidate_generated']
+    a['support_region_1000']=[1,2,3,4]
+    with pytest.raises(ValidationError):validate(a,schema('prepare_grasp_preview'))
+
+
+def test_single_camera_missing_roi_rejected_before_geometry():
+    from jsonschema import validate, ValidationError
+    from openarm_mcp.grasp_preview import schema
+    a={'snapshot_id':'s','camera_name':'d415','object_id':'red_cube','strategy':'auto'}
+    with pytest.raises(ValidationError):validate(a,schema('prepare_grasp_preview'))
+    with pytest.raises(AdapterError,match='Single-camera preview requires bbox_1000'):
+        GraspPreview._call(object.__new__(GraspPreview),'prepare_grasp_preview',a)
+
+
 @pytest.mark.parametrize('change',[{'camera_regions':{}},{'support_reason':'shared invalid pixel patch'}, {'preferred_camera':'webcam'}])
 def test_invalid_dual_arguments(change):
     g=adapter({c:surface(c) for c in ('d415','d435')});a=request();a.update(change)

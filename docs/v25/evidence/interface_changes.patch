@@ -1,0 +1,38 @@
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py b/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py
+index 0a147ce..3fcddef 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/grasp_preview.py
+@@ -60 +60 @@ def schema(name):
+-    required = list(p) if name=='prepare_grasp_preview' else ['preview_id','candidate_id']
++    required = [k for k in p if k!='bbox_1000'] if name=='prepare_grasp_preview' else ['preview_id','candidate_id']
+@@ -79 +79,8 @@ def schema(name):
+-    return {'type':'object','properties':p,'required':required,'additionalProperties':False}
++    result={'type':'object','properties':p,'required':required,'additionalProperties':False}
++    if name=='prepare_grasp_preview':
++        result['allOf']=[{
++            'if':{'properties':{'camera_name':{'const':'auto'}},'required':['camera_name']},
++            'then':{'required':['camera_regions'],'not':{'anyOf':[
++                {'required':['support_region_1000']},{'required':['support_reason']}] }},
++            'else':{'required':['bbox_1000']}}]
++    return result
+@@ -146,0 +154,2 @@ class GraspPreview:
++        if 'bbox_1000' not in args:
++            raise AdapterError('invalid_arguments','Single-camera preview requires bbox_1000; auto uses camera_regions.<camera>.bbox_1000.')
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/server.py b/integrations/codex_openarm_mcp/src/openarm_mcp/server.py
+index 18172f8..7dfb860 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/server.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/server.py
+@@ -175 +175 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
+-                tool.description='Read-only RGB-D grasp geometry. Choose object_id=red_cube, strategy and image ROI bbox_1000; never guess TCP coordinates. For dual camera use camera_name=auto and independently assessed camera_regions. Both geometries remain referenced for local production search; disagreement is reported without forced fusion. Historical calibration is unverified, never execution clearance. Same-input previews are reused. Candidate generation, geometry validity, motion planning and execution readiness are separate results.'
++                tool.description='Read-only RGB-D grasp geometry. Choose object_id=red_cube and strategy; never guess TCP coordinates. Single-camera requires bbox_1000. For dual camera use camera_name=auto and camera_regions={"d415":{"bbox_1000":[xmin,ymin,xmax,ymax]},"d435":{"bbox_1000":[xmin,ymin,xmax,ymax]}} with independently assessed ROIs. No top-level bbox is needed in auto mode; support_region_1000/support_reason must also be inside each camera region. Both geometries remain referenced for local production search; disagreement is reported without forced fusion. Historical calibration is unverified, never execution clearance. Same-input previews are reused. Candidate generation, geometry validity, motion planning and execution readiness are separate results.'
+@@ -181 +181 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
+-                tool.description+=' EXACT INPUT CONTRACT: {"skill":"move_to_observation_pose","assessment":{"target_still_applicable":true,"reason":"your current evidence"}}. true is ONLY your evidence-based judgement; null requests review. For ordinary unconstrained cube pick ALWAYS explicitly set search_scope=task and allow both major/minor faces; selected is reserved for deliberate exact-ID operations. For normal approach use search_scope=task with task_constraints (permitted face_pairs, strategies, pose_estimates) and optional candidate_ids as preferences. search_scope=selected confines search to explicit IDs. Task scope covers both allowed faces through two discrete levels under search_budget_seconds (default90); budget exhaustion is recoverable. Supplemental pose generation is offline-only until full validation. For grasp additionally place grasp_ready, two_jaw_geometry_verified, concrete_blockers INSIDE assessment. Allowed assessment fields: revisions,target_still_applicable,reason,grasp_ready,two_jaw_geometry_verified,concrete_blockers,grasp_confirmed,candidate_carry_supported. Do NOT pass task_goal, pose_id, parameters, target_assessment, visual_assessment, camera_name, target_visible or grasp_candidate to this tool. Those belong to different tools or are unregistered. A schema error requires correcting these fields, not new images.'
++                tool.description+=' EXACT INPUT CONTRACT: {"skill":"move_to_observation_pose","assessment":{"target_still_applicable":true,"reason":"your current evidence"}}. true is ONLY your evidence-based judgement; null requests review. For ordinary unconstrained cube pick ALWAYS explicitly set search_scope=task and allow both major/minor faces; selected is reserved for deliberate exact-ID operations. For normal approach use search_scope=task with task_constraints={"face_pairs":["major","minor"]} (field name is face_pairs, NOT permitted_face_pairs), optional strategies/pose_estimates and optional candidate_ids as preferences. search_scope=selected confines search to explicit IDs. Task scope covers both allowed faces through two discrete levels under search_budget_seconds (default90); budget exhaustion is recoverable. Supplemental pose generation is offline-only until full validation. For grasp additionally place grasp_ready, two_jaw_geometry_verified, concrete_blockers INSIDE assessment. Allowed assessment fields: revisions,target_still_applicable,reason,grasp_ready,two_jaw_geometry_verified,concrete_blockers,grasp_confirmed,candidate_carry_supported. Do NOT pass task_goal, pose_id, parameters, target_assessment, visual_assessment, camera_name, target_visible or grasp_candidate to this tool. Those belong to different tools or are unregistered. A schema error requires correcting these fields, not new images.'
+@@ -270,0 +271,3 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
++                error=body.get('error') or {}
++                error_code=error.get('code') if isinstance(error,dict) else error
++                error_message=error.get('message') if isinstance(error,dict) else error
+@@ -272 +275,2 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
+-                        'failure_type':body.get('failure_reason','current_evidence_review_required'),
++                        'failure_type':body.get('failure_reason') or error_code or 'current_evidence_review_required',
++                        'next_step':body.get('next_step') or error_message,

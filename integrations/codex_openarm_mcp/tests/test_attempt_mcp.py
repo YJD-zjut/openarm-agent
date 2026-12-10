@@ -43,11 +43,17 @@ def test_combined_preparation_execution_preserves_fresh_observation(monkeypatch)
     asyncio.run(run())
 
 
-def test_rejected_preparation_never_executes(monkeypatch):
+@pytest.mark.parametrize('rejection,expected',[
+    ({'status':'rejected','failure_reason':'collision'},'collision'),
+    ({'error':{'code':'preview_required','message':'Unknown preview reference.'}},'preview_required'),
+    ({'error':{'code':'invalid_arguments','message':'task_constraints; unexpected fields: permitted_face_pairs'}},'invalid_arguments'),
+    ({'status':'rejected','error':'original_planning_failed'},'original_planning_failed'),
+])
+def test_rejected_preparation_never_executes(monkeypatch,rejection,expected):
     observations=ObservationTools(reader=MockReader())
     post,_=observations.call('get_robot_snapshot',{'detail':'decision'})
     monkeypatch.setattr('openarm_mcp.skill_preparation.SkillPreparation.call',
-        lambda *args:{'status':'rejected','failure_reason':'collision'})
+        lambda *args:rejection)
     execution=SimpleNamespace(armed=True,call=Mock())
     from tempfile import TemporaryDirectory
     from pathlib import Path
@@ -67,6 +73,11 @@ def test_rejected_preparation_never_executes(monkeypatch):
             result=await handler(None,types.CallToolRequestParams(name='get_grasp_attempt_status',arguments={'attempt_id':'b'*32}))
             if result.structured_content.get('status')!='running':break
         assert result.structured_content['status']=='needs_agent_decision'
+        assert result.structured_content['failure_type']==expected
+        if isinstance(rejection.get('error'),dict):
+            assert result.structured_content['next_step']==rejection['error']['message']
+        elif 'error' in rejection:
+            assert result.structured_content['next_step']==rejection['error']
         execution.call.assert_not_called()
     asyncio.run(run())
 
