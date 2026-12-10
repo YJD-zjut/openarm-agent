@@ -157,6 +157,8 @@ def run(bundle_id,skill,*,execute=False,command=subprocess.run):
         if not execute:
             result.update(status='validated_not_executed',hardware_calls=0)
             return result
+        from openarm_mcp.stage_evidence import StageEvidence
+        StageEvidence().require_resolved_release(manifest['driver_pid'])
         if skill=='retreat_for_observation':
             from observation_retreat import validate_execution
             validate_execution(directory,manifest)

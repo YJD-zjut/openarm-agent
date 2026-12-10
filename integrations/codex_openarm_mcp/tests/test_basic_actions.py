@@ -20,7 +20,11 @@ def motion():return {'action':'move_relative','frame':'tcp','translation_m':[.01
 
 def fixture(tmp_path,monkeypatch,attached=None):
     import basic_actions
+    import openarm_mcp.stage_evidence as stage
     monkeypatch.setattr(basic_actions,'MARKER',tmp_path/'no_marker.json')
+    monkeypatch.setattr(stage,'GENERAL',basic_actions.MARKER)
+    monkeypatch.setattr(stage,'BASE',tmp_path/'skills')
+    monkeypatch.setattr(stage,'RECEIPT',tmp_path/'observation.json')
     robot={'driver_pid':99,'actual_q':[0.]*7,'wire_q':[0.]*7,'T_base_tcp':np.eye(4).tolist(),
         'full_joint_state':{'name':['openarm_right_finger_joint1'],'position':[.044]}}
     scene={'robot_state':{'attached_collision_objects':attached or []},'world':{'collision_objects':[]}}
@@ -175,7 +179,10 @@ def test_general_receipt_invalidates_old_grasp_binding(monkeypatch,tmp_path):
     assert evidence['phase']=='general' and 'grasp_candidate' not in evidence['evidence']
     old=stage.StageEvidence().current({'frames':{'d415':{'components':{'image':{'received_unix_ns':1}}}}})
     assert old['snapshot_incompatible']
-    marker['status']='unknown';general.write_text(json.dumps(marker))
+    marker['status']='unknown'
+    (folder/'result.json').write_text(json.dumps({'status':'unknown'}))
+    marker['result_sha256']=hashlib.sha256((folder/'result.json').read_bytes()).hexdigest()
+    general.write_text(json.dumps(marker))
     assert stage.StageEvidence().current()['phase']=='unknown'
     receipt.write_text(json.dumps({'completed_unix_ns':10}))
     assert stage.StageEvidence().general() is None # later real original receipt supersedes old generic marker
@@ -230,7 +237,7 @@ def test_direct_basic_worker_records_real_dispatch_and_rejects_replay(tmp_path,m
     monkeypatch.setattr(basic_actions,'MARKER',tmp_path/'general.json')
     monkeypatch.setattr(evidence,'load',lambda ref:({'frames':{'d415':{'source':'robot_bridge'}}},tmp_path))
     calls=[]
-    def hardware(request,directory,mark):
+    def hardware(request,directory,mark,snapshot):
         calls.append(1);mark({'driver_pid':99},{'robot_state':{'attached_collision_objects':[]}})
         return {'status':'succeeded','motion_attempted':True,'actual_after':{'full_joint_state':{
             'name':['openarm_right_finger_joint1'],'position':[.026]}},'gripper_outcome':'contact_candidate','object_grasp_confirmed':False}

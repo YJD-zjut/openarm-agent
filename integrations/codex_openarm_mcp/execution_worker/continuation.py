@@ -193,6 +193,7 @@ def run(bundle_id,skill,*,execute=False):
         manifest,spec=load(directory,skill);apply_environment(directory,manifest)
         result.update(file_validation_pass=True,observation_revision=manifest['revision'])
         if not execute:return {**result,'status':'validated_not_executed','hardware_calls':0}
+        StageEvidence().require_resolved_release(manifest['driver_pid'])
         stage=StageEvidence().current()
         from openarm_mcp.recovery import admission_phase
         if admission_phase(stage,skill)!=STAGES[skill] or stage['stage_token']!=spec['stage_token']:raise ValueError('current_stage_or_reference_changed')

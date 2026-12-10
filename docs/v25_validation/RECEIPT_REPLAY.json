@@ -1,0 +1,45 @@
+{
+  "baseline": "daf96db911a58c515c82d0d397175350f132b60f",
+  "baseline_source_sha256": "264e81c9de5841f548f02b93660dede460438a3a92e7cde75705280e57a75466",
+  "patched_source_sha256": "8e081c3a1e62fb48d3a31c314a139503ec6b540255473f4c00a73314bca2a130",
+  "scope": "Actual old/new production functions, SYNTHETIC events and MOCK MoveIt/actuators. No physical trial, motion or safety claim.",
+  "robot_commands": 0,
+  "cases": [
+    {
+      "scenario": "contact_then_empty",
+      "baseline_status": "succeeded",
+      "baseline_mock_actuator_calls": 1,
+      "patched_status": "needs_agent_decision",
+      "patched_failure": "carried_geometry_missing",
+      "patched_mock_actuator_calls": 0,
+      "patched_planning_calls": 0
+    },
+    {
+      "scenario": "release_pending_after_arrival",
+      "baseline_status": "succeeded",
+      "baseline_mock_actuator_calls": 1,
+      "patched_status": "needs_agent_decision",
+      "patched_failure": "release_scene_reconciliation_required",
+      "patched_mock_actuator_calls": 0,
+      "patched_planning_calls": 0
+    },
+    {
+      "scenario": "old_snapshot_with_attachment",
+      "baseline_status": "succeeded",
+      "baseline_mock_actuator_calls": 1,
+      "patched_status": "needs_agent_decision",
+      "patched_failure": "observation_predates_physical_operation",
+      "patched_mock_actuator_calls": 0,
+      "patched_planning_calls": 0
+    },
+    {
+      "scenario": "valid_contact_carry",
+      "baseline_status": "succeeded",
+      "baseline_mock_actuator_calls": 1,
+      "patched_status": "succeeded",
+      "patched_failure": null,
+      "patched_mock_actuator_calls": 1,
+      "patched_planning_calls": 1
+    }
+  ]
+}

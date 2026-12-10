@@ -30,7 +30,7 @@ def attached_right(scene):
             if a.get('link_name','').startswith('openarm_right_')]
 
 
-def perform(request,*,reader,port,actuators,backend,directory,mark):
+def perform(request,*,reader,port,actuators,backend,directory,mark,snapshot=None):
     """No graph phase or red-cube identity. Real ports retain full checks."""
     directory=Path(directory);before=reader();scene=backend.read()
     attached=attached_right(scene);assessment=request['assessment'];holding=assessment['holding_state']
@@ -39,14 +39,28 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
         return {'status':'needs_agent_decision','failure_type':'holding_state_unreviewed','motion_attempted':False}
     if holding=='empty' and attached:
         return {'status':'needs_agent_decision','failure_type':'holding_scene_conflict','attached_object_ids':[a['object']['id'] for a in attached],'motion_attempted':False}
-    previous_path=MARKER
-    if previous_path.exists():
-        previous=json.loads(previous_path.read_text())
-        receipt=ROOT/'integrations/codex_openarm_mcp/runtime/observation_stage.json'
-        newer_receipt=json.loads(receipt.read_text()) if receipt.exists() else {}
-        relevant=(previous.get('driver_pid')==before['driver_pid'] and
-                  newer_receipt.get('completed_unix_ns',0)<=previous['started_unix_ns'])
-        if relevant and previous.get('release_pending') and (attached or holding!='empty'):
+    from openarm_mcp.stage_evidence import StageEvidence
+    evidence_reader=StageEvidence()
+    previous,recorded=evidence_reader.general_record(before['driver_pid'])
+    contact_pending=bool((recorded or {}).get('contact_candidate_pending') or
+                         (recorded or {}).get('gripper_outcome')=='contact_candidate')
+    stage=evidence_reader.current()
+    if (stage.get('receipt',{}).get('driver_pid')==before['driver_pid'] and
+            stage.get('phase') in ('closed','lifted')):
+        contact_pending=True
+    stage_receipt=stage.get('receipt') or {}
+    finished=max((previous or {}).get('completed_unix_ns',0),
+        stage_receipt.get('completed_unix_ns',0) if stage_receipt.get('driver_pid')==before['driver_pid'] else 0)
+    if previous or finished:
+        if (not finished or not snapshot or not snapshot.get('frames') or any(
+                f.get('source')!='robot_bridge' or
+                f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=finished
+                for f in snapshot['frames'].values())):
+            return {'status':'needs_agent_decision','failure_type':'observation_predates_physical_operation',
+                    'motion_attempted':False,'next_step':'Assess a new post-operation observation; historical snapshots remain readable but cannot override this receipt.'}
+    if previous:
+        relevant=stage_receipt.get('completed_unix_ns',0)<=previous['started_unix_ns']
+        if previous.get('release_pending') or (recorded or {}).get('release_pending'):
             return {'status':'needs_agent_decision','failure_type':'release_scene_reconciliation_required',
                 'motion_attempted':False,'next_step':'Reobserve the released object and reconcile the existing scene; attachment was not silently deleted.'}
         if relevant and previous.get('status') not in ('succeeded',):
@@ -56,7 +70,7 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
         'results':[],'state':{'robot':before}}
     state={'robot':before};revision='general:'+directory.name
     if request['action']=='move_relative':
-        if holding in ('candidate','holding') and not attached:
+        if (contact_pending or holding in ('candidate','holding')) and not attached:
             return {'status':'needs_agent_decision','failure_type':'carried_geometry_missing','motion_attempted':False}
         # Use the SAME selected actual sample as the existing planner, not a
         # CAN FK from a different receive instant paired with a ROS start.
@@ -98,6 +112,7 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
     after=reader();final_scene=backend.read()
     evidence=response.get('evidence') or {}
     outcome=(evidence.get('outcome') or evidence).get('state')
+    opened=response.get('status')=='succeeded' and outcome=='opening_sequence_finished'
     return {'status':response.get('status','unknown'),'action':request['action'],'motion_attempted':True,
         'failure_type':response.get('error'),
         'motion_completed':request['action']=='move_relative' and response.get('status')=='succeeded',
@@ -107,7 +122,8 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
             'source':'same ROS joint sample as planner start','header':before['full_joint_state'].get('header')} if goal is not None else None,
         'actual_before':before,'actual_after':after,'actual_tcp':after['T_base_tcp'],
         'gripper_outcome':outcome,'object_grasp_confirmed':False,'task_success':False,
-        'release_pending':opening and (bool(attached) or holding!='empty'),
+        'contact_candidate_pending':outcome=='contact_candidate' or (contact_pending and not opened),
+        'release_pending':opening and (bool(attached) or holding!='empty' or contact_pending),
         'attached_object_ids_before':[a['object']['id'] for a in attached],
         'attached_objects_after':attached_right(final_scene),'execution_feedback':response,
         'scene_policy':'Existing attached geometry preserved; release is not visual confirmation or permission to remove objects.'}
@@ -138,7 +154,7 @@ def run(bundle_id,payload,*,execute=False):
             'started_unix_ns':time.time_ns(),'carried_geometry':attached_right(scene)}
         temp=MARKER.with_suffix('.tmp');temp.write_text(json.dumps(marker));temp.replace(MARKER)
     try:
-        result.update(hardware(payload['request'],directory,mark))
+        result.update(hardware(payload['request'],directory,mark,snapshot))
     except Exception as error:
         result.update(status='unknown' if result['motion_attempted'] else 'rejected',failure_type=str(error))
     (directory/'result.json').write_text(json.dumps(result,indent=2))
@@ -160,7 +176,7 @@ def run(bundle_id,payload,*,execute=False):
     evidence=feedback.get('evidence') or {}
     measured['action_finger_final_m']=evidence.get('finger_final_m')
     return {k:result[k] for k in ('status','bundle_id','action','motion_attempted','motion_completed','failure_type','error',
-        'goal_tcp','relative_reference','gripper_outcome','object_grasp_confirmed','task_success','release_pending') if k in result} | {
+        'goal_tcp','relative_reference','gripper_outcome','contact_candidate_pending','object_grasp_confirmed','task_success','release_pending') if k in result} | {
         'actual_tcp':result.get('actual_tcp'),'gripper_feedback':measured,'target_slide_position_m':result.get('target_slide_position_m'),
         'actual_tcp_source':'encoder FK from current passive CAN feedback, not external metrology',
         'failure_evidence':{'contacts':(result.get('evidence') or {}).get('contacts'),
@@ -171,7 +187,7 @@ def run(bundle_id,payload,*,execute=False):
         'artifacts':str(directory),'validation_status':'offline_implementation_first_robot_validation_pending'}
 
 
-def hardware(request,directory,mark):
+def hardware(request,directory,mark,snapshot):
     """Real existing ROS/MoveIt/guarded composition, never used by offline tests."""
     import rclpy
     from controllers.serial_chain_kinematics import SerialChainKinematics
@@ -192,7 +208,7 @@ def hardware(request,directory,mark):
             collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20)
         port=MoveItPlanningPort(node,model,directory/'planning',settings)
         actuators=ExistingActuators(ExistingCommand(ROOT,directory/'execution'),reader,correction=None)
-        return perform(request,reader=reader,port=port,actuators=actuators,backend=backend,directory=directory,mark=mark)
+        return perform(request,reader=reader,port=port,actuators=actuators,backend=backend,directory=directory,mark=mark,snapshot=snapshot)
     finally:
         if reader:reader.close()
         node.destroy_node();rclpy.shutdown()

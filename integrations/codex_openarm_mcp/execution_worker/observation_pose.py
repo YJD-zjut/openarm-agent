@@ -83,6 +83,7 @@ def prepare_bundle(directory,*,catalog,state,port,initialization=False,operator_
     from opening_preparation import retained_handoff_required
     facts=(catalog.get('task_context') or {}).get('evidence',{})
     stage=StageEvidence().current()
+    StageEvidence().require_resolved_release(state['robot']['driver_pid'])
     if operator_return:
         require_operator_return_stage(stage)
         facts={'operator_requested_observation_return':True}

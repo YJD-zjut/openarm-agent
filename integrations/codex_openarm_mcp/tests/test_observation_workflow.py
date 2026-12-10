@@ -140,7 +140,7 @@ def test_original_observation_planning_failure_cannot_create_execution_bundle(tm
  port=Mock();port._prepare_pose.return_value={'status':'failed','error':'path_collision'}
  directory=tmp_path/'integrations/codex_openarm_mcp/runtime/skills/no_plan'
  c={'source':'robot_bridge','phase':'global','cache_expired':False,'skills':[{'name':'move_to_observation_pose','available':True}],'revisions':{'d415':'r'},'task_context':{'evidence':{'global_target_visible':True}}}
- assert w.prepare_bundle(directory,catalog=c,state={},port=port)['error']=='path_collision'
+ assert w.prepare_bundle(directory,catalog=c,state={'robot':{'driver_pid':99}},port=port)['error']=='path_collision'
  assert not directory.exists()
 
 

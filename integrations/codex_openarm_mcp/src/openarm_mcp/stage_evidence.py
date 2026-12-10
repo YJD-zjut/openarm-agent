@@ -21,23 +21,48 @@ def bounded_json(path):
 
 
 class StageEvidence:
+    def general_record(self,driver_pid=None):
+        """Read the existing hash-bound primitive receipt, not an Agent claim."""
+        if not GENERAL.exists():return None,None
+        marker=bounded_json(GENERAL)
+        if driver_pid is not None and marker.get('driver_pid')!=driver_pid:return None,None
+        directory=(BASE/marker['bundle_id']).resolve()
+        if directory.parent!=BASE.resolve():raise ValueError('invalid_general_bundle')
+        if marker.get('status')=='unknown' and not marker.get('result_sha256'):
+            return marker,None  # A claimed but interrupted action is not empty.
+        result=directory/'result.json'
+        if hashlib.sha256(result.read_bytes()).hexdigest()!=marker.get('result_sha256'):
+            raise ValueError('general_result_changed')
+        recorded=json.loads(result.read_text())
+        if type(recorded) is not dict:raise ValueError('invalid_general_result')
+        if recorded.get('status')!=marker.get('status'):raise ValueError('general_result_status_changed')
+        return marker,recorded
+
+    def require_resolved_release(self,driver_pid):
+        marker,recorded=self.general_record(driver_pid)
+        if marker and (marker.get('release_pending') or (recorded or {}).get('release_pending')):
+            raise ValueError('release_scene_reconciliation_required')
+        if marker and marker.get('status')!='succeeded':
+            raise ValueError('general_operation_unconfirmed')
+
     def general(self,snapshot=None):
         """A basic action invalidates grasp bindings, never fabricates a stage."""
         if not GENERAL.exists():return None
         unknown={'phase':'unknown','evidence':{},'stage_token':None,
                  'stage_origin':'general_action_state_unconfirmed'}
         try:
-            marker=bounded_json(GENERAL)
-            previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
-            if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
+            marker,recorded=self.general_record()
             retained=bounded_json(RETAINED)
             if marker['driver_pid']!=retained.get('driver_pid'):return None
+            # A later observation/arrival receipt is not a verified object
+            # release or scene transaction. Do not discard this pending fact.
+            if marker.get('release_pending') or (recorded or {}).get('release_pending'):
+                return {**unknown,'release_pending':True,
+                        'stage_origin':'release_scene_reconciliation_required','general_operation':marker}
+            previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
+            if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
             if marker.get('status')!='succeeded':return {**unknown,'general_operation':marker}
-            directory=(BASE/marker['bundle_id']).resolve()
-            if directory.parent!=BASE.resolve():raise ValueError('invalid_general_bundle')
-            result=directory/'result.json'
-            if (hashlib.sha256(result.read_bytes()).hexdigest()!=marker['result_sha256']
-                or hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']):raise ValueError('general_reference_changed')
+            if hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']:raise ValueError('general_reference_changed')
             library=bounded_json(ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json')['library']
             if library not in (Path('/proc')/str(marker['driver_pid'])/'maps').read_text():return None
             incompatible=bool(snapshot and any(f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=marker['completed_unix_ns'] for f in snapshot['frames'].values()))

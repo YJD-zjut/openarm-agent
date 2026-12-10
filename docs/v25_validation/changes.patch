@@ -1,0 +1,310 @@
+diff --git a/integrations/codex_openarm_mcp/execution_worker/basic_actions.py b/integrations/codex_openarm_mcp/execution_worker/basic_actions.py
+index a954547..67a72fe 100644
+--- a/integrations/codex_openarm_mcp/execution_worker/basic_actions.py
++++ b/integrations/codex_openarm_mcp/execution_worker/basic_actions.py
+@@ -33 +33 @@ def attached_right(scene):
+-def perform(request,*,reader,port,actuators,backend,directory,mark):
++def perform(request,*,reader,port,actuators,backend,directory,mark,snapshot=None):
+@@ -42,8 +42,22 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
+-    previous_path=MARKER
+-    if previous_path.exists():
+-        previous=json.loads(previous_path.read_text())
+-        receipt=ROOT/'integrations/codex_openarm_mcp/runtime/observation_stage.json'
+-        newer_receipt=json.loads(receipt.read_text()) if receipt.exists() else {}
+-        relevant=(previous.get('driver_pid')==before['driver_pid'] and
+-                  newer_receipt.get('completed_unix_ns',0)<=previous['started_unix_ns'])
+-        if relevant and previous.get('release_pending') and (attached or holding!='empty'):
++    from openarm_mcp.stage_evidence import StageEvidence
++    evidence_reader=StageEvidence()
++    previous,recorded=evidence_reader.general_record(before['driver_pid'])
++    contact_pending=bool((recorded or {}).get('contact_candidate_pending') or
++                         (recorded or {}).get('gripper_outcome')=='contact_candidate')
++    stage=evidence_reader.current()
++    if (stage.get('receipt',{}).get('driver_pid')==before['driver_pid'] and
++            stage.get('phase') in ('closed','lifted')):
++        contact_pending=True
++    stage_receipt=stage.get('receipt') or {}
++    finished=max((previous or {}).get('completed_unix_ns',0),
++        stage_receipt.get('completed_unix_ns',0) if stage_receipt.get('driver_pid')==before['driver_pid'] else 0)
++    if previous or finished:
++        if (not finished or not snapshot or not snapshot.get('frames') or any(
++                f.get('source')!='robot_bridge' or
++                f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=finished
++                for f in snapshot['frames'].values())):
++            return {'status':'needs_agent_decision','failure_type':'observation_predates_physical_operation',
++                    'motion_attempted':False,'next_step':'Assess a new post-operation observation; historical snapshots remain readable but cannot override this receipt.'}
++    if previous:
++        relevant=stage_receipt.get('completed_unix_ns',0)<=previous['started_unix_ns']
++        if previous.get('release_pending') or (recorded or {}).get('release_pending'):
+@@ -59 +73 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
+-        if holding in ('candidate','holding') and not attached:
++        if (contact_pending or holding in ('candidate','holding')) and not attached:
+@@ -100,0 +115 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
++    opened=response.get('status')=='succeeded' and outcome=='opening_sequence_finished'
+@@ -110 +125,2 @@ def perform(request,*,reader,port,actuators,backend,directory,mark):
+-        'release_pending':opening and (bool(attached) or holding!='empty'),
++        'contact_candidate_pending':outcome=='contact_candidate' or (contact_pending and not opened),
++        'release_pending':opening and (bool(attached) or holding!='empty' or contact_pending),
+@@ -141 +157 @@ def run(bundle_id,payload,*,execute=False):
+-        result.update(hardware(payload['request'],directory,mark))
++        result.update(hardware(payload['request'],directory,mark,snapshot))
+@@ -163 +179 @@ def run(bundle_id,payload,*,execute=False):
+-        'goal_tcp','relative_reference','gripper_outcome','object_grasp_confirmed','task_success','release_pending') if k in result} | {
++        'goal_tcp','relative_reference','gripper_outcome','contact_candidate_pending','object_grasp_confirmed','task_success','release_pending') if k in result} | {
+@@ -174 +190 @@ def run(bundle_id,payload,*,execute=False):
+-def hardware(request,directory,mark):
++def hardware(request,directory,mark,snapshot):
+@@ -195 +211 @@ def hardware(request,directory,mark):
+-        return perform(request,reader=reader,port=port,actuators=actuators,backend=backend,directory=directory,mark=mark)
++        return perform(request,reader=reader,port=port,actuators=actuators,backend=backend,directory=directory,mark=mark,snapshot=snapshot)
+diff --git a/integrations/codex_openarm_mcp/execution_worker/continuation.py b/integrations/codex_openarm_mcp/execution_worker/continuation.py
+index 53fb7b1..102e332 100644
+--- a/integrations/codex_openarm_mcp/execution_worker/continuation.py
++++ b/integrations/codex_openarm_mcp/execution_worker/continuation.py
+@@ -195,0 +196 @@ def run(bundle_id,skill,*,execute=False):
++        StageEvidence().require_resolved_release(manifest['driver_pid'])
+diff --git a/integrations/codex_openarm_mcp/execution_worker/observation_pose.py b/integrations/codex_openarm_mcp/execution_worker/observation_pose.py
+index 26a3ade..5103473 100644
+--- a/integrations/codex_openarm_mcp/execution_worker/observation_pose.py
++++ b/integrations/codex_openarm_mcp/execution_worker/observation_pose.py
+@@ -85,0 +86 @@ def prepare_bundle(directory,*,catalog,state,port,initialization=False,operator_
++    StageEvidence().require_resolved_release(state['robot']['driver_pid'])
+diff --git a/integrations/codex_openarm_mcp/execution_worker/runner.py b/integrations/codex_openarm_mcp/execution_worker/runner.py
+index 049df5b..ead35e5 100644
+--- a/integrations/codex_openarm_mcp/execution_worker/runner.py
++++ b/integrations/codex_openarm_mcp/execution_worker/runner.py
+@@ -159,0 +160,2 @@ def run(bundle_id,skill,*,execute=False,command=subprocess.run):
++        from openarm_mcp.stage_evidence import StageEvidence
++        StageEvidence().require_resolved_release(manifest['driver_pid'])
+diff --git a/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py b/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py
+index 6df6210..f6c9ba0 100644
+--- a/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py
++++ b/integrations/codex_openarm_mcp/src/openarm_mcp/stage_evidence.py
+@@ -23,0 +24,24 @@ class StageEvidence:
++    def general_record(self,driver_pid=None):
++        """Read the existing hash-bound primitive receipt, not an Agent claim."""
++        if not GENERAL.exists():return None,None
++        marker=bounded_json(GENERAL)
++        if driver_pid is not None and marker.get('driver_pid')!=driver_pid:return None,None
++        directory=(BASE/marker['bundle_id']).resolve()
++        if directory.parent!=BASE.resolve():raise ValueError('invalid_general_bundle')
++        if marker.get('status')=='unknown' and not marker.get('result_sha256'):
++            return marker,None  # A claimed but interrupted action is not empty.
++        result=directory/'result.json'
++        if hashlib.sha256(result.read_bytes()).hexdigest()!=marker.get('result_sha256'):
++            raise ValueError('general_result_changed')
++        recorded=json.loads(result.read_text())
++        if type(recorded) is not dict:raise ValueError('invalid_general_result')
++        if recorded.get('status')!=marker.get('status'):raise ValueError('general_result_status_changed')
++        return marker,recorded
++
++    def require_resolved_release(self,driver_pid):
++        marker,recorded=self.general_record(driver_pid)
++        if marker and (marker.get('release_pending') or (recorded or {}).get('release_pending')):
++            raise ValueError('release_scene_reconciliation_required')
++        if marker and marker.get('status')!='succeeded':
++            raise ValueError('general_operation_unconfirmed')
++
+@@ -30,3 +54 @@ class StageEvidence:
+-            marker=bounded_json(GENERAL)
+-            previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
+-            if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
++            marker,recorded=self.general_record()
+@@ -34,0 +57,7 @@ class StageEvidence:
++            # A later observation/arrival receipt is not a verified object
++            # release or scene transaction. Do not discard this pending fact.
++            if marker.get('release_pending') or (recorded or {}).get('release_pending'):
++                return {**unknown,'release_pending':True,
++                        'stage_origin':'release_scene_reconciliation_required','general_operation':marker}
++            previous=bounded_json(RECEIPT) if RECEIPT.exists() else {}
++            if previous.get('completed_unix_ns',0)>marker['started_unix_ns']:return None
+@@ -36,5 +65 @@ class StageEvidence:
+-            directory=(BASE/marker['bundle_id']).resolve()
+-            if directory.parent!=BASE.resolve():raise ValueError('invalid_general_bundle')
+-            result=directory/'result.json'
+-            if (hashlib.sha256(result.read_bytes()).hexdigest()!=marker['result_sha256']
+-                or hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']):raise ValueError('general_reference_changed')
++            if hashlib.sha256(RETAINED.read_bytes()).hexdigest()!=marker['retained_sha256']:raise ValueError('general_reference_changed')
+diff --git a/integrations/codex_openarm_mcp/tests/test_basic_actions.py b/integrations/codex_openarm_mcp/tests/test_basic_actions.py
+index 13b1768..57d784a 100644
+--- a/integrations/codex_openarm_mcp/tests/test_basic_actions.py
++++ b/integrations/codex_openarm_mcp/tests/test_basic_actions.py
+@@ -22,0 +23 @@ def fixture(tmp_path,monkeypatch,attached=None):
++    import openarm_mcp.stage_evidence as stage
+@@ -23,0 +25,3 @@ def fixture(tmp_path,monkeypatch,attached=None):
++    monkeypatch.setattr(stage,'GENERAL',basic_actions.MARKER)
++    monkeypatch.setattr(stage,'BASE',tmp_path/'skills')
++    monkeypatch.setattr(stage,'RECEIPT',tmp_path/'observation.json')
+@@ -178 +182,4 @@ def test_general_receipt_invalidates_old_grasp_binding(monkeypatch,tmp_path):
+-    marker['status']='unknown';general.write_text(json.dumps(marker))
++    marker['status']='unknown'
++    (folder/'result.json').write_text(json.dumps({'status':'unknown'}))
++    marker['result_sha256']=hashlib.sha256((folder/'result.json').read_bytes()).hexdigest()
++    general.write_text(json.dumps(marker))
+@@ -233 +240 @@ def test_direct_basic_worker_records_real_dispatch_and_rejects_replay(tmp_path,m
+-    def hardware(request,directory,mark):
++    def hardware(request,directory,mark,snapshot):
+diff --git a/integrations/codex_openarm_mcp/tests/test_carry_receipt_binding.py b/integrations/codex_openarm_mcp/tests/test_carry_receipt_binding.py
+new file mode 100644
+index 0000000..936e2da
+--- /dev/null
++++ b/integrations/codex_openarm_mcp/tests/test_carry_receipt_binding.py
+@@ -0,0 +1,151 @@
++"""Receipt/scene regression only: synthetic files and ports, no robot I/O."""
++import hashlib,json,sys
++from pathlib import Path
++from unittest.mock import Mock
++import numpy as np
++import pytest
++from test_basic_actions import fixture,motion
++from basic_actions import perform
++import openarm_mcp.stage_evidence as stage
++
++
++def snapshot(stamp=300):
++    return {'frames':{'d415':{'source':'robot_bridge','components':{'image':{'received_unix_ns':stamp}}}}}
++
++
++def record(tmp_path,*,outcome='contact_candidate',release=False,pending=False):
++    directory=stage.BASE/'general_receipt';directory.mkdir(parents=True,exist_ok=True)
++    result={'status':'succeeded','gripper_outcome':outcome,
++            'release_pending':release,'contact_candidate_pending':pending}
++    (directory/'result.json').write_text(json.dumps(result))
++    marker={'status':'succeeded','bundle_id':directory.name,'driver_pid':99,
++        'started_unix_ns':100,'completed_unix_ns':200,'release_pending':release,
++        'gripper_outcome':outcome,'result_sha256':hashlib.sha256((directory/'result.json').read_bytes()).hexdigest()}
++    stage.GENERAL.write_text(json.dumps(marker))
++    return marker
++
++
++def test_real_contact_receipt_cannot_be_overridden_by_empty_claim(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);record(tmp_path)
++    out=perform(motion(),snapshot=snapshot(),**kw)
++    assert out['failure_type']=='carried_geometry_missing'
++    assert not out['motion_attempted'];kw['port']._prepare_pose.assert_not_called()
++    kw['actuators'].transport.assert_not_called();kw['mark'].assert_not_called()
++
++
++def test_old_snapshot_cannot_bypass_new_contact_even_with_geometry(tmp_path,monkeypatch):
++    attachment={'link_name':'openarm_right_hand_tcp','object':{'id':'held'}}
++    kw=fixture(tmp_path,monkeypatch,[attachment]);record(tmp_path)
++    request=motion();request['assessment']['holding_state']='candidate'
++    out=perform(request,snapshot=snapshot(150),**kw)
++    assert out['failure_type']=='observation_predates_physical_operation'
++    kw['port']._prepare_pose.assert_not_called()
++
++
++def test_receipt_supported_carry_with_geometry_and_new_frame_still_works(tmp_path,monkeypatch):
++    attachment={'link_name':'openarm_right_hand_tcp','object':{'id':'held'}}
++    kw=fixture(tmp_path,monkeypatch,[attachment]);record(tmp_path)
++    request=motion();request['assessment']['holding_state']='candidate'
++    out=perform(request,snapshot=snapshot(),**kw)
++    assert out['status']=='succeeded' and out['contact_candidate_pending']
++    assert not out['object_grasp_confirmed']
++    assert out['attached_objects_after']==[attachment]
++
++
++def test_candidate_fact_survives_non_gripper_primitive_receipt(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);record(tmp_path,outcome=None,pending=True)
++    out=perform(motion(),snapshot=snapshot(),**kw)
++    assert out['failure_type']=='carried_geometry_missing'
++    kw['actuators'].transport.assert_not_called()
++
++
++def test_open_after_contact_does_not_turn_release_into_empty_truth(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);record(tmp_path)
++    req={'action':'gripper','gripper_command':'open','assessment':{'holding_state':'empty','reason':'incorrect empty claim'}}
++    out=perform(req,snapshot=snapshot(),**kw)
++    assert out['status']=='succeeded' and out['release_pending']
++    assert not out['contact_candidate_pending'] # clamp opened, object state not confirmed
++    assert not out['object_grasp_confirmed'] and not out['task_success']
++
++
++def test_unconfirmed_empty_close_not_promoted_to_contact_candidate(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);record(tmp_path,outcome='contact_or_empty_close_unconfirmed')
++    out=perform(motion(),snapshot=snapshot(),**kw)
++    assert out['status']=='succeeded' and not out['contact_candidate_pending']
++    assert not out['object_grasp_confirmed']
++
++
++def test_mature_closed_receipt_also_prevents_empty_plan(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch)
++    monkeypatch.setattr(stage.StageEvidence,'current',lambda self,snapshot=None:{
++        'phase':'closed','receipt':{'driver_pid':99,'completed_unix_ns':200}})
++    out=perform(motion(),snapshot=snapshot(),**kw)
++    assert out['failure_type']=='carried_geometry_missing'
++    old=perform(motion(),snapshot=snapshot(150),**kw)
++    assert old['failure_type']=='observation_predates_physical_operation'
++    kw['actuators'].transport.assert_not_called()
++
++
++def test_release_pending_survives_newer_ordinary_receipt_and_no_attachment(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);record(tmp_path,outcome='opening_sequence_finished',release=True)
++    monkeypatch.setattr(stage.StageEvidence,'current',lambda self,snapshot=None:{
++        'phase':'local','receipt':{'driver_pid':99,'completed_unix_ns':250}})
++    out=perform(motion(),snapshot=snapshot(),**kw)
++    assert out['failure_type']=='release_scene_reconciliation_required'
++    kw['port']._prepare_pose.assert_not_called()
++
++
++def test_general_projection_does_not_hide_pending_release_after_new_receipt(tmp_path,monkeypatch):
++    fixture(tmp_path,monkeypatch);record(tmp_path,outcome='opening_sequence_finished',release=True)
++    retained=tmp_path/'retained.json';retained.write_text(json.dumps({'driver_pid':99}))
++    monkeypatch.setattr(stage,'RETAINED',retained)
++    stage.RECEIPT.write_text(json.dumps({'completed_unix_ns':250}))
++    out=stage.StageEvidence().current()
++    assert out['phase']=='unknown' and out['release_pending']
++    assert out['stage_origin']=='release_scene_reconciliation_required'
++
++
++def test_tampered_receipt_is_not_a_physical_fact(tmp_path,monkeypatch):
++    kw=fixture(tmp_path,monkeypatch);marker=record(tmp_path)
++    (stage.BASE/marker['bundle_id']/'result.json').write_text(json.dumps({'status':'succeeded','gripper_outcome':None}))
++    with pytest.raises(ValueError,match='general_result_changed'):
++        perform(motion(),snapshot=snapshot(),**kw)
++    kw['actuators'].transport.assert_not_called()
++
++
++def test_original_guarded_runner_cannot_ignore_pending_release(tmp_path,monkeypatch):
++    fixture(tmp_path,monkeypatch);record(tmp_path,outcome='opening_sequence_finished',release=True)
++    import runner,observation_pose,execute_moveit_then_pose6d
++    directory=tmp_path/'new_plan';directory.mkdir()
++    monkeypatch.setattr(runner,'load_bundle',lambda *args:(directory,{'skill':'move_to_observation_pose','driver_pid':99,'revision':'fixture'},{}))
++    monkeypatch.setattr(runner,'apply_environment',lambda *args:None)
++    monkeypatch.setattr(observation_pose,'validate_reference',lambda *args:None)
++    monkeypatch.setattr(execute_moveit_then_pose6d,'validate_files',lambda *args:(np.eye(4),{}))
++    monkeypatch.setattr(runner,'load_opening_preparation',lambda *args:None)
++    command=Mock(side_effect=AssertionError('no process may execute'))
++    out=runner.run('new_plan','move_to_observation_pose',execute=True,command=command)
++    assert out['failure_reason']=='release_scene_reconciliation_required'
++    assert not (directory/'mcp_execution_claim.json').exists();command.assert_not_called()
++
++
++def test_continuation_runner_cannot_ignore_pending_release(tmp_path,monkeypatch):
++    fixture(tmp_path,monkeypatch);record(tmp_path,outcome='opening_sequence_finished',release=True)
++    import continuation,runner
++    monkeypatch.setattr(continuation,'BASE',tmp_path/'skills')
++    monkeypatch.setattr(continuation,'load',lambda *args:({'driver_pid':99,'revision':'fixture'},{}))
++    monkeypatch.setattr(runner,'apply_environment',lambda *args:None)
++    hardware=Mock(side_effect=AssertionError('no actuator may execute'))
++    monkeypatch.setattr(continuation,'hardware',hardware)
++    out=continuation.run('new_plan','lift',execute=True)
++    assert out['failure_reason']=='release_scene_reconciliation_required';hardware.assert_not_called()
++
++
++def test_operator_initialization_cannot_clear_pending_release(tmp_path,monkeypatch):
++    fixture(tmp_path,monkeypatch);record(tmp_path,outcome='opening_sequence_finished',release=True)
++    import observation_pose
++    monkeypatch.setattr(observation_pose,'ROOT',tmp_path)
++    port=Mock()
++    directory=tmp_path/'integrations/codex_openarm_mcp/runtime/skills/new_init'
++    with pytest.raises(ValueError,match='release_scene_reconciliation_required'):
++        observation_pose.prepare_bundle(directory,catalog={},state={'robot':{'driver_pid':99}},port=port,initialization=True)
++    port._prepare_pose.assert_not_called()
+diff --git a/integrations/codex_openarm_mcp/tests/test_observation_workflow.py b/integrations/codex_openarm_mcp/tests/test_observation_workflow.py
+index 3f09b08..2603c40 100644
+--- a/integrations/codex_openarm_mcp/tests/test_observation_workflow.py
++++ b/integrations/codex_openarm_mcp/tests/test_observation_workflow.py
+@@ -143 +143 @@ def test_original_observation_planning_failure_cannot_create_execution_bundle(tm
+- assert w.prepare_bundle(directory,catalog=c,state={},port=port)['error']=='path_collision'
++ assert w.prepare_bundle(directory,catalog=c,state={'robot':{'driver_pid':99}},port=port)['error']=='path_collision'
