@@ -14,7 +14,15 @@ def schema():
         'parent_bundle_id':{'type':'string','pattern':'^[a-zA-Z0-9_-]{1,80}$'},
         'snapshot_id':{'type':'string'},
         'retreat_mode':{'type':'string','enum':['support_normal','reverse_approach'],'default':'support_normal','description':'Program computes distance from existing pregrasp clearance and current FK; never supply coordinates.'},
-        'search_mode':{'type':'string','enum':['representative','exhaustive'],'default':'representative','description':'Representative orders diverse families first and defers similar directions after consistent family failures. Deferred is not infeasible; exhaustive checks every submitted candidate.'},
+        'search_mode':{'type':'string','enum':['representative','exhaustive'],'default':'representative','description':'Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof.'},
+        'search_scope':{'type':'string','enum':['selected','task'],'default':'selected','description':'selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences.'},
+        'task_constraints':{'type':'object','additionalProperties':False,'properties':{
+            'face_pairs':{'type':'array','minItems':1,'items':{'enum':['major','minor']}},
+            'strategies':{'type':'array','minItems':1,'items':{'enum':['top_down','side','oblique']}},
+            'minimum_tilt_deg':{'type':'number','minimum':0,'maximum':90},
+            'maximum_tilt_deg':{'type':'number','minimum':0,'maximum':90},
+            'pose_estimates':{'type':'array','minItems':1,'items':{'enum':['raw','support_constrained']}}}},
+        'search_budget_seconds':{'type':'number','exclusiveMinimum':0,'maximum':600,'default':90},
         'preview_id':{'type':'string'},'candidate_id':{'type':'string'},
         'candidate_ids':{'type':'array','minItems':1,'uniqueItems':True,'items':{'type':'string'},
             'description':'Optional ordered alternatives from the SAME preview instead of candidate_id. Program runs original preparation in your priority order and returns the first fully passing candidate, with exact failures for earlier candidates. No extra model loop or generated coordinates.'},
@@ -112,22 +120,24 @@ class SkillPreparation:
                 preview,_=saved
                 if preview.get('snapshot_id')!=snap['snapshot_id']:raise AdapterError('preview_snapshot_mismatch','Generate a preview for this snapshot.')
                 if 'candidate_ids' in args and 'candidate_id' in args:raise AdapterError('invalid_arguments','Use candidate_id or ordered candidate_ids, not both.')
-                ids=args.get('candidate_ids',[args.get('candidate_id')])
+                ids=args.get('candidate_ids',([args['candidate_id']] if 'candidate_id' in args else []))
+                if not ids and args.get('search_scope','selected')=='selected':
+                    raise AdapterError('candidate_required','Explicit selection requires candidate_id(s); use search_scope=task for permitted task coverage.')
                 catalog_by_id={c['candidate_id']:c for c in preview['candidates']}
                 if any(cid not in catalog_by_id for cid in ids):raise AdapterError('candidate_required','Every selected ID must belong to this generated preview.')
-                candidates=[catalog_by_id[cid] for cid in ids]
-                # Model chooses strategies; deterministic representative search
-                # covers their remaining directions without repeated GPT batches.
-                if args.get('search_mode','representative')=='representative':
-                    strategies={c['strategy'] for c in candidates if c.get('strategy')}
-                    candidates += [c for c in preview['candidates'] if c.get('strategy') in strategies and c['candidate_id'] not in ids]
-                if args.get('search_mode','representative')=='representative':
-                    seen=self.failed_candidates.get((args['snapshot_id'],args['preview_id']),set())
-                    candidates=[c for c in candidates if c['candidate_id'] not in seen]
+                from .candidate_scope import select
+                try:
+                    candidates=select(preview,ids,args.get('search_scope','selected'),
+                        args.get('task_constraints',{}),
+                        self.failed_candidates.get((args['snapshot_id'],args['preview_id']),set()))
+                except ValueError as error:
+                    raise AdapterError('invalid_arguments',str(error)) from error
                 if not candidates:
                     return {'status':'rejected','failure_reason':'submitted_strategy_already_checked','hardware_commands':0,
                         'next_step':'Use another valid same-snapshot geometry or a genuinely different strategy; do not repeat these candidates unchanged.'}
-                payload.update(preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'))
+                payload.update(preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'),
+                    search_budget_seconds=args.get('search_budget_seconds',90),
+                    task_constraints=args.get('task_constraints',{}),search_scope=args.get('search_scope','selected'))
         from .task_evidence import persist
         payload['snapshot_reference']=persist(snap)
         argv=['/usr/bin/python3',str(RUNNER),'--skill',args['skill'],'--bundle-id',parent,'--prepare']
@@ -143,8 +153,9 @@ class SkillPreparation:
                 if output.get('status')=='rejected' and output.get('checked_candidate_ids'):
                     self.failed_candidates.setdefault((args['snapshot_id'],pid),set()).update(output['checked_candidate_ids'])
             return output
+        search_started=__import__('time').monotonic()
         body=produce(payload)
-        if (args['skill']=='approach' and args.get('search_mode','representative')=='representative'
+        if (args['skill']=='approach' and args.get('search_scope','selected')=='task' and args.get('search_mode','representative')=='representative'
                 and body.get('status')=='rejected' and body.get('candidate_results')):
             # Only reuse another independently generated geometry from the SAME
             # dual-camera snapshot and the SAME model-selected strategies.
@@ -159,10 +170,13 @@ class SkillPreparation:
                 if not evidence.get('candidate_generated') or not saved or pid==payload['preview']['preview_id']:continue
                 other=saved[0]
                 if other.get('snapshot_id')!=snap['snapshot_id']:continue
-                choices=[c for c in other.get('candidates',[]) if c.get('strategy') in strategies
+                from .candidate_scope import permitted
+                choices=[c for c in other.get('candidates',[]) if permitted(c,args.get('task_constraints',{}))
                          and c['candidate_id'] not in self.failed_candidates.get((args['snapshot_id'],pid),set())]
                 if not choices:continue
-                alternate=deepcopy(payload);alternate.update(preview=other,candidate=choices[0],candidates=choices)
+                remaining_budget=args.get('search_budget_seconds',90)-(__import__('time').monotonic()-search_started)
+                if remaining_budget<=0:break
+                alternate=deepcopy(payload);alternate.update(preview=other,candidate=choices[0],candidates=choices,search_budget_seconds=remaining_budget)
                 body=produce(alternate)
                 attempts.append({'camera':camera,'preview_id':pid,'status':body.get('status'),
                                  'artifacts':body.get('artifacts'),'search':body.get('search')})

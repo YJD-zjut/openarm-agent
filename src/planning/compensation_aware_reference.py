@@ -5,7 +5,7 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
 
-def bounded_reference(model, actual, retained, goal, *, motion_seconds=8., reserve_rad=np.deg2rad(2),start_hold=2.,end_hold=6.,endpoint_hint=None):
+def bounded_reference(model, actual, retained, goal, *, motion_seconds=8., reserve_rad=np.deg2rad(2),start_hold=2.,end_hold=6.,endpoint_hint=None,deadline=None):
     actual=np.asarray(actual,float);retained=np.asarray(retained,float);goal=np.asarray(goal,float)
     if actual.shape!=(7,) or retained.shape!=(7,) or goal.shape!=(4,4) or not np.isfinite(np.r_[actual,retained,goal.ravel()]).all():
         raise ValueError('invalid_bounded_reference_input')
@@ -16,6 +16,8 @@ def bounded_reference(model, actual, retained, goal, *, motion_seconds=8., reser
     upper=np.minimum(model.upper_bounds,model.upper_bounds-seed-reserve_rad)
     if np.any(lower>=upper):raise ValueError('no_compensated_joint_headroom')
     def error(q):
+        if deadline is not None and time.monotonic()>=deadline:
+            raise TimeoutError('search_budget_exhausted')
         t=model.forward(q)
         return np.r_[t[:3,3]-goal[:3,3],.08*Rotation.from_matrix(goal[:3,:3].T@t[:3,:3]).as_rotvec()]
     # Original actual-state seed first. Additional deterministic posture seeds

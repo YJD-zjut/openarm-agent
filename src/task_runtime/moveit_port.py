@@ -5,7 +5,7 @@ All planning settings are caller-supplied; no new live defaults are activated.
 Actual control delegates to the already verified executor and frozen 6D loop.
 """
 from copy import deepcopy
-import hashlib,json
+import hashlib,json,time
 from pathlib import Path
 from uuid import uuid4
 import numpy as np
@@ -19,16 +19,31 @@ class MoveItPlanningPort:
         self.node,self.model,self.directory,self.settings=node,model,Path(directory),dict(settings)
         self.directory.mkdir(parents=True,exist_ok=True)
         self._validity_client=None;self._move_client=None
+        self.search_deadline=None
         needed=('motion_seconds','opening_target_m','opening_samples','joint_goal_tolerance_rad',
                 'allowed_planning_time_s','planning_attempts','velocity_scaling','acceleration_scaling',
                 'collision_sample_spacing_rad','service_timeout_s','planning_timeout_s',
                 'opening_duration_s','opening_steps')
         if any(k not in settings for k in needed):raise ValueError('explicit_planning_settings_required')
 
+    def _remaining_timeout(self,seconds):
+        deadline=getattr(self,'search_deadline',None)
+        if deadline is None:return seconds
+        remaining=deadline-time.monotonic()
+        if remaining<=0:raise TimeoutError('search_budget_exhausted')
+        return min(seconds,remaining)
+
     def _wait(self,f,timeout):
         import rclpy
+        deadline=getattr(self,'search_deadline',None)
+        if deadline is not None:
+            if time.monotonic()>=deadline:raise TimeoutError('search_budget_exhausted')
+            timeout=min(timeout,deadline-time.monotonic())
         rclpy.spin_until_future_complete(self.node,f,timeout_sec=timeout)
-        if not f.done() or f.result() is None:raise RuntimeError('planning_response_missing')
+        if not f.done() or f.result() is None:
+            f.cancel()
+            if deadline is not None and time.monotonic()>=deadline:raise TimeoutError('search_budget_exhausted')
+            raise RuntimeError('planning_response_missing')
         return f.result()
 
     def _state(self,state):
@@ -46,7 +61,7 @@ class MoveItPlanningPort:
         from moveit_msgs.srv import GetStateValidity
         if self._validity_client is None:self._validity_client=self.node.create_client(GetStateValidity,'/check_state_validity')
         c=self._validity_client
-        if not c.wait_for_service(timeout_sec=self.settings['service_timeout_s']):raise RuntimeError('collision_service_missing')
+        if not c.wait_for_service(timeout_sec=self._remaining_timeout(self.settings['service_timeout_s'])):raise RuntimeError('collision_service_missing')
         req=GetStateValidity.Request();req.group_name='right_arm';req.robot_state.is_diff=True;req.robot_state.joint_state=deepcopy(msg)
         q=list(msg.position)
         for name,value in zip(self.model.joint_names,positions):q[list(msg.name).index(name)]=float(value)
@@ -63,7 +78,8 @@ class MoveItPlanningPort:
         return {'status':'succeeded','checked':checked}
 
     def _solve(self,actual,wire,goal):
-        _,e=bounded_reference(self.model,actual,wire,np.array(goal),motion_seconds=self.settings['motion_seconds'])
+        _,e=bounded_reference(self.model,actual,wire,np.array(goal),motion_seconds=self.settings['motion_seconds'],
+                              **({'deadline':self.search_deadline} if getattr(self,'search_deadline',None) else {}))
         return self._validated_endpoint(e,goal)
 
     def _validated_endpoint(self,evidence,goal):
@@ -79,7 +95,8 @@ class MoveItPlanningPort:
 
     def _solve_final_approach(self,pregrasp,goal):
         reference,evidence=bounded_reference(self.model,pregrasp,pregrasp,np.asarray(goal),
-                                             motion_seconds=self.settings['motion_seconds'])
+                                             motion_seconds=self.settings['motion_seconds'],
+                              **({'deadline':self.search_deadline} if getattr(self,'search_deadline',None) else {}))
         self._validated_endpoint(evidence,goal)
         return reference
 
@@ -90,14 +107,14 @@ class MoveItPlanningPort:
         g=MoveGroup.Goal();g.planning_options.plan_only=True;r=g.request;r.group_name='right_arm'
         r.start_state.is_diff=True;r.start_state.joint_state=deepcopy(msg);positions=list(msg.position)
         for n,q in zip(self.model.joint_names,wire):positions[list(msg.name).index(n)]=float(q)
-        r.start_state.joint_state.position=positions;r.allowed_planning_time=self.settings['allowed_planning_time_s'];r.num_planning_attempts=self.settings['planning_attempts']
+        r.start_state.joint_state.position=positions;r.allowed_planning_time=self._remaining_timeout(self.settings['allowed_planning_time_s']);r.num_planning_attempts=self.settings['planning_attempts']
         r.max_velocity_scaling_factor=self.settings['velocity_scaling'];r.max_acceleration_scaling_factor=self.settings['acceleration_scaling']
         con=Constraints();tol=self.settings['joint_goal_tolerance_rad']
         for n,q in zip(self.model.joint_names,target):con.joint_constraints.append(JointConstraint(joint_name=n,position=float(q),tolerance_above=tol,tolerance_below=tol,weight=1.))
         r.goal_constraints=[con]
         if self._move_client is None:self._move_client=ActionClient(self.node,MoveGroup,'/move_action')
         client=self._move_client
-        if not client.wait_for_server(timeout_sec=self.settings['service_timeout_s']):raise RuntimeError('moveit_unavailable')
+        if not client.wait_for_server(timeout_sec=self._remaining_timeout(self.settings['service_timeout_s'])):raise RuntimeError('moveit_unavailable')
         handle=self._wait(client.send_goal_async(g),self.settings['service_timeout_s'])
         if not handle.accepted:raise RuntimeError('planning_rejected')
         result=self._wait(handle.get_result_async(),self.settings['planning_timeout_s']).result

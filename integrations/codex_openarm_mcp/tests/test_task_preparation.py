@@ -268,7 +268,8 @@ def test_same_strategy_search_and_other_camera_stay_local():
         SimpleNamespace(returncode=0,stdout=json.dumps(failures)),
         SimpleNamespace(returncode=0,stdout=json.dumps(success))]) as worker:
         result=SkillPreparation(store,reader,armed=True,grasp_preview=preview).call(
-            request(skill='approach',parent_bundle_id='parent',preview_id='p',candidate_ids=['p:0']))
+            request(skill='approach',parent_bundle_id='parent',preview_id='p',candidate_ids=['p:0'],
+                    search_scope='task',task_constraints={'strategies':['oblique']}))
     bodies=[json.loads(c.kwargs['input']) for c in worker.call_args_list]
     assert [[c['candidate_id'] for c in p['candidates']] for p in bodies]==[['p:0','p:1'],['other:0']]
     assert all('--execute' not in c.args[0] for c in worker.call_args_list)

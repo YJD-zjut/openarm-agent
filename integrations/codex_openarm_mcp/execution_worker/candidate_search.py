@@ -4,25 +4,25 @@ from collections import defaultdict
 
 
 def family(candidate):
-    return (candidate.get('pose_estimate_kind','raw'),candidate.get('strategy'),
+    return (candidate.get('pose_estimate_kind','raw'),
+            candidate.get('face_alignment',{}).get('selected_face_pair_axis','unknown'),candidate.get('strategy'),
             candidate.get('approach_tilt_deg'),candidate.get('tool_roll_deg'))
 
 
 def ordered_indices(candidates):
+    """Level 1 covers every allowed face before Level 2 exhausts peers."""
     groups=defaultdict(list)
-    for i,c in enumerate(candidates):groups[family(c)].append(i)
-    # Original model preference is the tiebreaker; do not optimize against old IDs.
-    for indices in groups.values():indices.sort(key=lambda i:(candidates[i].get('rotation_change_rad',math.inf),i))
-    for indices in groups.values():
-        if len(indices)>2:
-            first=indices[0];base=candidates[first].get('rotation_base_tcp')
-            if base:
-                distance=lambda i:sum((a-b)**2 for ra,rb in zip(base,candidates[i]['rotation_base_tcp']) for a,b in zip(ra,rb))
-                second=max(indices[1:],key=distance);indices.remove(second);indices.insert(1,second)
+    for i,c in enumerate(candidates):
+        face=c.get('face_alignment',{}).get('selected_face_pair_axis','unknown')
+        groups[(c.get('pose_estimate_kind','raw'),face,c.get('strategy'))].append(i)
+    for group in groups.values():
+        group.sort(key=lambda i:(candidates[i].get('rotation_change_rad',math.inf),i))
+    # Round-robin the face/geometry groups rather than exhaust the first group.
+    queues=[list(group) for group in groups.values()]
     result=[]
-    while any(groups.values()):
-        for group in groups.values():
-            if group:result.append(group.pop(0))
+    while any(queues):
+        for queue in queues:
+            if queue:result.append(queue.pop(0))
     return result
 
 
@@ -55,3 +55,16 @@ def duplicate_of(candidate, evaluated):
         if (other.get('key_tcp_poses')==poses
             and other.get('_search_surface')==candidate.get('_search_surface')):return index
     return None
+
+
+def search_levels(candidates):
+    ordered=ordered_indices(candidates)
+    seen=set();first=[];second=[]
+    for i in ordered:
+        c=candidates[i]
+        axis=tuple(round(float(v),6) for v in c.get('face_alignment',{}).get('closing_axis_base',[]))
+        key=(c.get('pose_estimate_kind','raw'),c.get('face_alignment',{}).get('selected_face_pair_axis'),
+             c.get('strategy'),axis,c.get('approach_azimuth_deg'),c.get('yaw_variant_deg'))
+        if key in seen:second.append(i)
+        else:first.append(i);seen.add(key)
+    return first,second

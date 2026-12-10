@@ -120,6 +120,7 @@ def prepare(directory):
     diff['world']['collision_objects'].append(item['value']) if item['location']=='world' else diff['robot_state']['attached_collision_objects'].append(item['value'])
    if not backend.apply(diff):raise RuntimeError('measured_static_scene_restore_failed')
   scenes=SceneManager(backend,OUT/'scene_state.json',protected);scenes._check_protected(backend.read())
+  generation_started=time.monotonic()
   g=GraspPreview(SnapshotStore());cfg=json.loads((ADAPTER/'acceptance/stage3_6_finite_ik/candidate_bundle.json').read_text())['candidate_generation_config']
   if (OUT/'selection.json').exists():
    selection=json.loads((OUT/'selection.json').read_text())
@@ -129,16 +130,38 @@ def prepare(directory):
    surface=preview['geometry_evidence']['surface']
    generated,_=g.make_candidates(surface,cfg,model.forward(current['actual_q']),parameters['strategy'])
    candidates=[('original_prefix','raw',surface,c) for c in generated[:4]]
-  from candidate_search import ordered_indices,defer_family,duplicate_of
+  from candidate_search import search_levels,duplicate_of
   requested=selection.get('requested',[]) if 'selection' in locals() else []
   descriptors=[{**c,'pose_estimate_kind':kind} for _,kind,_,c in candidates]
-  ordering=ordered_indices(descriptors) if parameters.get('search_mode','representative')!='exhaustive' else list(range(len(candidates)))
-  report['search']={'mode':parameters.get('search_mode','representative'),'total_candidates':len(candidates),'deferred':[],'order':ordering}
+  level1,level2=search_levels(descriptors)
+  ordering=level1+level2 if parameters.get('search_mode','representative')!='exhaustive' else list(range(len(candidates)))
+  search_config=json.loads((ROOT/'config/grasp_search.json').read_text())
+  budget=float(parameters.get('search_budget_seconds',search_config['search_budget_seconds']))
+
+  report['search']={'mode':parameters.get('search_mode','representative'),'total_candidates':len(candidates),
+       'deferred':[],'order':ordering,'level1':level1,'level2':level2,
+       'budget_seconds':budget,'budget_exhausted':False,'candidate_generation_seconds':time.monotonic()-generation_started,
+       'validation_scope':'original candidate preparation; actual-bound execution and carried Lift require later actual feedback',
+       'supplemental_generation':{'enabled':bool(search_config['supplemental_generation_enabled'] and parameters.get('search_scope')=='task'),'reason':'default disabled pending physical and scene validation'}}
   search_history=[];evaluated_poses=[];last_object=None;search_started=time.monotonic()
-  for index in ordering:
+  port.search_deadline=search_started+budget
+  def search_indices():
+   yield from ordering
+   if report['search']['supplemental_generation']['enabled']:
+    from constraint_supplement import generate
+    from openarm_mcp.candidate_scope import permitted
+    for row in generate(list(candidates),model,current['actual_q'],current['wire_q'],cfg,port.search_deadline):
+     if not permitted({**row[3],'pose_estimate_kind':row[1]},parameters.get('task_constraints',{})):continue
+     index=len(candidates);candidates.append(row)
+     descriptors.append({**row[3],'pose_estimate_kind':row[1]})
+     requested.append({'candidate_id':f"supplement:{index}"})
+     report['search'].setdefault('level3',[]).append(index)
+     ordering.append(index)
+     yield index
+  for index in search_indices():
+   if time.monotonic()>=port.search_deadline:
+    report['search']['budget_exhausted']=True;break
    role,kind,surface,candidate=candidates[index]
-   if parameters.get('search_mode','representative')!='exhaustive' and defer_family(descriptors[index],search_history):
-    report['search']['deferred'].append(requested[index].get('candidate_id') if requested else index);continue
    search_pose={**candidate,'_search_surface':surface}
    duplicate=(duplicate_of(search_pose,evaluated_poses) if parameters.get('search_mode','representative')!='exhaustive' else None)
    if duplicate is not None:
@@ -166,6 +189,8 @@ def prepare(directory):
    search_history.append({'candidate':descriptors[index],'result':result})
    report['candidates'].append({'candidate_id':requested[index].get('candidate_id') if requested else None,'candidate_index':index,'selection_role':role,'pose_estimate_kind':kind,'candidate':candidate,'result':result})
    (OUT/'report.json').write_text(json.dumps(report,indent=2));print(index,candidate.get('strategy'),result.get('status'),result.get('error'),flush=True)
+   if result.get('error')=='search_budget_exhausted':
+    report['search']['budget_exhausted']=True;break
    if result.get('status')!='succeeded':continue
    prepared=result['bundle'];bundle_id='new_hanging_opening_'+str(time.time_ns());directory=ADAPTER/'runtime/skills'/bundle_id;directory.mkdir()
    shutil.copyfile(prepared['nominal_final_approach_reference'],directory/'nominal_final_approach.csv')
@@ -207,9 +232,11 @@ def prepare(directory):
    if recovery:manifest['preparation_context']['recovery']=recovery
    (directory/'bundle.json').write_text(json.dumps(manifest,indent=2));bind(directory,prepared,candidate,settings)
    report.update(success=True,bundle_id=bundle_id,opening_preparation_bound=True);break
-  report['search'].update(checked_count=len(report['candidates']),deferred_count=len(report['search']['deferred']),elapsed_seconds=time.monotonic()-search_started)
+  report['search'].update(candidate_states={str(i):('prepared' if any(r['candidate_index']==i and r['result'].get('status')=='succeeded' for r in report['candidates']) else 'budget_exhausted' if any(r['candidate_index']==i and r['result'].get('error')=='search_budget_exhausted' for r in report['candidates']) else 'search_failed' if any(r['candidate_index']==i for r in report['candidates']) else 'deferred' if i in level2 else 'unsearched') for i in ordering},checked_count=len(report['candidates']),deferred_count=len(report['search']['deferred']),elapsed_seconds=time.monotonic()-search_started)
   report['scene_after']=backend.read()
- except Exception as error:report['error']=str(error)
+ except Exception as error:
+  report['error']=str(error)
+  if str(error)=='search_budget_exhausted' and 'search' in report:report['search']['budget_exhausted']=True
  finally:
   if reader:reader.close()
   node.destroy_node();rclpy.shutdown();(OUT/'report.json').write_text(json.dumps(report,indent=2))
