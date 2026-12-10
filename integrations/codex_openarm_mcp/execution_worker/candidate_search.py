@@ -9,14 +9,15 @@ def family(candidate):
             candidate.get('approach_tilt_deg'),candidate.get('tool_roll_deg'))
 
 
-def ordered_indices(candidates):
+def ordered_indices(candidates, preferred_indices=()):
     """Level 1 covers every allowed face before Level 2 exhausts peers."""
     groups=defaultdict(list)
     for i,c in enumerate(candidates):
         face=c.get('face_alignment',{}).get('selected_face_pair_axis','unknown')
         groups[(c.get('pose_estimate_kind','raw'),face,c.get('strategy'))].append(i)
+    preference={index:rank for rank,index in enumerate(preferred_indices)}
     for group in groups.values():
-        group.sort(key=lambda i:(candidates[i].get('rotation_change_rad',math.inf),i))
+        group.sort(key=lambda i:(preference.get(i,math.inf),candidates[i].get('rotation_change_rad',math.inf),i))
     # Round-robin the face/geometry groups rather than exhaust the first group.
     queues=[list(group) for group in groups.values()]
     result=[]
@@ -57,8 +58,8 @@ def duplicate_of(candidate, evaluated):
     return None
 
 
-def search_levels(candidates):
-    ordered=ordered_indices(candidates)
+def search_levels(candidates, preferred_indices=()):
+    ordered=ordered_indices(candidates, preferred_indices)
     seen=set();first=[];second=[]
     for i in ordered:
         c=candidates[i]
@@ -68,3 +69,16 @@ def search_levels(candidates):
         if key in seen:second.append(i)
         else:first.append(i);seen.add(key)
     return first,second
+
+
+def candidate_states(order, rows, duplicates, deferred):
+    states={str(i):'deferred' if i in deferred else 'unsearched' for i in order}
+    for duplicate in duplicates:states[str(duplicate['index'])]='duplicate_skipped'
+    for row in rows:
+        result=row['result']
+        state='search_failed'
+        if result.get('status')=='succeeded':state='prepared'
+        elif result.get('planning_request_unconfirmed'):state='planning_unconfirmed'
+        elif result.get('error')=='search_budget_exhausted':state='budget_exhausted'
+        states[str(row['candidate_index'])]=state
+    return states

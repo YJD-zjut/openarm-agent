@@ -1,0 +1,19 @@
+# V2.4.1 收尾审查与现场状态
+
+基础dcb5547，V2.4.1改动只涉及候选许可/偏好/覆盖状态、规划超时传递及运行说明。运动参数、控制器、碰撞规则未改。
+
+生产链为Codex原生工具循环→execute_grasp_attempt→SkillPreparation→task_preparation→grasp_preparation→selected_candidates→search_levels→MoveItPlanningPort.prepare_grasp_candidate。task scope允许任务许可下两面覆盖，显式候选仅为组内优先偏好；组间覆盖优先于穷尽偏好。默认selected为兼容准确ID实验保留，AGENTS与真实MCP工具说明明确普通抓取必须显式task。
+
+修复了偏好被rotation_change重新排序、重复跳过错误标成未搜索、预算中断与规划请求未确认误计成永久失败。跨相机使用搜索elapsed扣减，初始化开销单独存在。默认90秒是候选计算预算。
+
+已接受MoveIt目标在结果超时时请求cancel_goal_async；发送阶段超时会注册接受后取消回调。取消请求不代表服务端终止，结果标记planning_request_unconfirmed，本次搜索和本次跨相机回退不再继续提交。没有新增后台监督线程；后续重新试验仍需确认当前规划结果。该处理只针对规划任务，不改变运动停止机制。状态来源和取消语义的真实服务端时序还待现场准备日志验证。
+
+名义Lift前瞻not_validated不阻断Approach候选保存，符合当前分技能设计：它是提示，不是携物准入。Grasp后Lift必须具有真实contact_candidate或独立确认，continuation.prepare_live重新读取PassiveRuntimeReader的实际q/wire和FK，confirm_attachment建立当前候选附着，HardwareHooks.prepare进行实际绑定/保持补偿/支撑离桌及碰撞核验，准备结果再由原guarded执行。不会直接执行旧Trial名义轨迹。准备到执行复用仍核对driver/源码哈希/起点/scene/wire。
+
+运动包络与等待详见MOTION_LIMITS.md。经验线速/角速直接用于生产重定时，但不是硬件极限。本轮保持原数值。已有终端约0.5秒稳定判据可提前结束6秒最大窗口。
+
+现场读取发现USB-CAN最初未连接；Bridge虽然刷新时间戳，仍输出旧关节值。PCAN接上后接口DOWN。用户授权重启驱动后按原脚本配置CAN-FD 1M/5M、队列32，停止旧驱动并启动openarm-driver.service。原启动保持验证通过，右侧active，左侧unconfigured。仅启动保持不等于完整抓取试验。
+
+原始证据本地保存在experiments/v241_readiness_20261210及logs/stage3_recovery_hold_20261210_120516。实际新场景、到位、候选、真机执行结果以新回执为准。未纳入Git的原始图像和日志不会上传。现场测量复用及实际缺口见PHYSICAL_READINESS.md。
+
+针对性SDK测试38项通过；ROS计算/原执行链33项通过（集合重叠），结果本地留存。新鲜DISARMED MCP实例成功返回双相机图像与新schema；C++二进制哈希与7份历史已验证准备一致。正式执行会话仍需加载固定新提交。

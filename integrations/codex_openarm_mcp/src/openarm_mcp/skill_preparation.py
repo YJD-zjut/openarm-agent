@@ -47,6 +47,10 @@ class SkillPreparation:
     def __init__(self,store,skill_reader=None,armed=False,grasp_preview=None):
         self.store=store;self.skill_reader=skill_reader;self.armed=armed;self.grasp_preview=grasp_preview
         self.failed_candidates={}
+        self.equivalent_candidates={}
+
+    def searched_ids(self,key):
+        return self.failed_candidates.get(key,set()) | self.equivalent_candidates.get(key,set())
     def call(self,args):
         from jsonschema import validate,ValidationError
         try:validate(args,schema())
@@ -129,7 +133,7 @@ class SkillPreparation:
                 try:
                     candidates=select(preview,ids,args.get('search_scope','selected'),
                         args.get('task_constraints',{}),
-                        self.failed_candidates.get((args['snapshot_id'],args['preview_id']),set()))
+                        self.searched_ids((args['snapshot_id'],args['preview_id'])))
                 except ValueError as error:
                     raise AdapterError('invalid_arguments',str(error)) from error
                 if not candidates:
@@ -137,7 +141,8 @@ class SkillPreparation:
                         'next_step':'Use another valid same-snapshot geometry or a genuinely different strategy; do not repeat these candidates unchanged.'}
                 payload.update(preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'),
                     search_budget_seconds=args.get('search_budget_seconds',90),
-                    task_constraints=args.get('task_constraints',{}),search_scope=args.get('search_scope','selected'))
+                    task_constraints=args.get('task_constraints',{}),search_scope=args.get('search_scope','selected'),
+                    preferred_candidate_ids=ids)
         from .task_evidence import persist
         payload['snapshot_reference']=persist(snap)
         argv=['/usr/bin/python3',str(RUNNER),'--skill',args['skill'],'--bundle-id',parent,'--prepare']
@@ -150,13 +155,17 @@ class SkillPreparation:
             output=json.loads(result.stdout)
             if data.get('preview'):
                 pid=data['preview'].get('preview_id');output['search_preview_id']=pid
+                self.equivalent_candidates.setdefault((args['snapshot_id'],pid),set()).update(output.get('duplicate_candidate_ids',[]))
+                if len(self.equivalent_candidates)>8:self.equivalent_candidates.pop(next(iter(self.equivalent_candidates)))
                 if output.get('status')=='rejected' and output.get('checked_candidate_ids'):
                     self.failed_candidates.setdefault((args['snapshot_id'],pid),set()).update(output['checked_candidate_ids'])
             return output
-        search_started=__import__('time').monotonic()
+        search_remaining=args.get('search_budget_seconds',90)
         body=produce(payload)
+        search_remaining-=body.get('search',{}).get('elapsed_seconds',0)
         if (args['skill']=='approach' and args.get('search_scope','selected')=='task' and args.get('search_mode','representative')=='representative'
-                and body.get('status')=='rejected' and body.get('candidate_results')):
+                and body.get('status')=='rejected' and body.get('candidate_results')
+                and not body.get('search',{}).get('planning_request_unconfirmed')):
             # Only reuse another independently generated geometry from the SAME
             # dual-camera snapshot and the SAME model-selected strategies.
             from copy import deepcopy
@@ -172,15 +181,17 @@ class SkillPreparation:
                 if other.get('snapshot_id')!=snap['snapshot_id']:continue
                 from .candidate_scope import permitted
                 choices=[c for c in other.get('candidates',[]) if permitted(c,args.get('task_constraints',{}))
-                         and c['candidate_id'] not in self.failed_candidates.get((args['snapshot_id'],pid),set())]
+                         and c['candidate_id'] not in self.searched_ids((args['snapshot_id'],pid))]
                 if not choices:continue
-                remaining_budget=args.get('search_budget_seconds',90)-(__import__('time').monotonic()-search_started)
+                remaining_budget=search_remaining
                 if remaining_budget<=0:break
-                alternate=deepcopy(payload);alternate.update(preview=other,candidate=choices[0],candidates=choices,search_budget_seconds=remaining_budget)
+                alternate=deepcopy(payload);alternate.update(preview=other,candidate=choices[0],candidates=choices,search_budget_seconds=remaining_budget,preferred_candidate_ids=[])
                 body=produce(alternate)
+                search_remaining-=body.get('search',{}).get('elapsed_seconds',0)
                 attempts.append({'camera':camera,'preview_id':pid,'status':body.get('status'),
                                  'artifacts':body.get('artifacts'),'search':body.get('search')})
                 if body.get('status')=='prepared':break
+                if body.get('search',{}).get('planning_request_unconfirmed'):break
             body['local_search_attempts']=attempts
         if args['skill']=='approach' and body.get('status')=='rejected' and body.get('candidate_results') is not None:
             key=(args['snapshot_id'],body.get('search_preview_id',args['preview_id']))
@@ -189,7 +200,7 @@ class SkillPreparation:
             if len(self.failed_candidates)>8:self.failed_candidates.pop(next(iter(self.failed_candidates)))
             recovery=body.get('recovery')
             if recovery is not None:
-                remaining=[c for c in recovery['unsubmitted_candidates'] if c['candidate_id'] not in seen]
+                remaining=[c for c in recovery['unsubmitted_candidates'] if c['candidate_id'] not in self.searched_ids(key)]
                 recovery.update(unsubmitted_candidates=remaining,unsubmitted_count=len(remaining),
                     cumulative_submitted_count=len(seen),search_exhausted=not remaining)
         if body.get('status')=='prepared' and self.skill_reader is not None:

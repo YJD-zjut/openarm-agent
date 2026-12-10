@@ -12,7 +12,7 @@ BASE=A/'runtime/skills'
 def candidate_recovery(preview,requested,report,previously_checked=()):
     """Expose search coverage, not a new decider or motion admission."""
     from collections import Counter
-    requested_ids={c['candidate_id'] for c in report.get('candidates',[]) if c.get('candidate_id') and c.get('result',{}).get('error')!='search_budget_exhausted'}
+    requested_ids={c['candidate_id'] for c in report.get('candidates',[]) if c.get('candidate_id') and c.get('result',{}).get('error')!='search_budget_exhausted' and not c.get('result',{}).get('planning_request_unconfirmed')}
     if not report.get('search') and not requested_ids:requested_ids={c['candidate_id'] for c in requested if c.get('candidate_id')}
     requested_ids.update(previously_checked)
     remaining=[{k:c.get(k) for k in ('candidate_id','strategy','pose_estimate_kind','approach_tilt_deg','approach_azimuth_deg','tool_roll_deg','yaw_variant_deg')}
@@ -53,7 +53,7 @@ def prepare(payload):
     if skill=='approach':
         preview=payload['preview'];candidate=payload['candidate']
         for name,data in [('snapshot',{'snapshot':snap}),('preview',preview),('local_task_context',payload['catalog']),
-                ('proposal_parameters',{'strategy':candidate['strategy'],'search_mode':payload.get('search_mode','representative'),'search_budget_seconds':payload.get('search_budget_seconds',90),'search_scope':payload.get('search_scope','selected'),'task_constraints':payload.get('task_constraints',{})}),('selection',{'requested':payload.get('candidates',[candidate])})]:
+                ('proposal_parameters',{'strategy':candidate['strategy'],'search_mode':payload.get('search_mode','representative'),'search_budget_seconds':payload.get('search_budget_seconds',90),'search_scope':payload.get('search_scope','selected'),'task_constraints':payload.get('task_constraints',{}),'preferred_candidate_ids':payload.get('preferred_candidate_ids',[])}),('selection',{'requested':payload.get('candidates',[candidate])})]:
             (out/(name+'.json')).write_text(json.dumps(data,indent=2))
         from grasp_preparation import prepare as original_prepare
         report=original_prepare(out)
@@ -65,7 +65,8 @@ def prepare(payload):
         if not report.get('success'):return {'status':'rejected','failure_reason':report.get('error') or 'candidate_preparation_failed',
             'recovery':candidate_recovery(scoped_preview,payload.get('candidates',[candidate]),report),
             'search':report.get('search'),
-            'checked_candidate_ids':[c.get('candidate_id') for c in report.get('candidates',[]) if c.get('result',{}).get('error')!='search_budget_exhausted'],
+            'checked_candidate_ids':[c.get('candidate_id') for c in report.get('candidates',[]) if c.get('result',{}).get('error')!='search_budget_exhausted' and not c.get('result',{}).get('planning_request_unconfirmed')],
+            'duplicate_candidate_ids':[payload.get('candidates',[candidate])[d['index']]['candidate_id'] for d in report.get('search',{}).get('duplicates',[])],
             'candidate_results':[{'candidate_index':c['candidate_index'],'pose_estimate_kind':c['pose_estimate_kind'],
                 'result':{k:c['result'].get(k) for k in ('status','error','failed_stage','preparation_seconds')},
                 'contacts':c['result'].get('evidence',{}).get('contacts',[])} for c in report.get('candidates',[])],

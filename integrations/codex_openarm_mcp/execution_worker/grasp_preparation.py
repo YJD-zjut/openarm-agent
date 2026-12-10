@@ -130,16 +130,18 @@ def prepare(directory):
    surface=preview['geometry_evidence']['surface']
    generated,_=g.make_candidates(surface,cfg,model.forward(current['actual_q']),parameters['strategy'])
    candidates=[('original_prefix','raw',surface,c) for c in generated[:4]]
-  from candidate_search import search_levels,duplicate_of
+  from candidate_search import search_levels,duplicate_of,candidate_states
   requested=selection.get('requested',[]) if 'selection' in locals() else []
   descriptors=[{**c,'pose_estimate_kind':kind} for _,kind,_,c in candidates]
-  level1,level2=search_levels(descriptors)
+  preference_ids=parameters.get('preferred_candidate_ids',[])
+  preferred=[i for cid in preference_ids for i,c in enumerate(requested) if c.get('candidate_id')==cid]
+  level1,level2=search_levels(descriptors,preferred)
   ordering=level1+level2 if parameters.get('search_mode','representative')!='exhaustive' else list(range(len(candidates)))
   search_config=json.loads((ROOT/'config/grasp_search.json').read_text())
   budget=float(parameters.get('search_budget_seconds',search_config['search_budget_seconds']))
 
   report['search']={'mode':parameters.get('search_mode','representative'),'total_candidates':len(candidates),
-       'deferred':[],'order':ordering,'level1':level1,'level2':level2,
+       'deferred':[],'preferred_candidate_ids':preference_ids,'order':ordering,'level1':level1,'level2':level2,
        'budget_seconds':budget,'budget_exhausted':False,'candidate_generation_seconds':time.monotonic()-generation_started,
        'validation_scope':'original candidate preparation; actual-bound execution and carried Lift require later actual feedback',
        'supplemental_generation':{'enabled':bool(search_config['supplemental_generation_enabled'] and parameters.get('search_scope')=='task'),'reason':'default disabled pending physical and scene validation'}}
@@ -189,6 +191,8 @@ def prepare(directory):
    search_history.append({'candidate':descriptors[index],'result':result})
    report['candidates'].append({'candidate_id':requested[index].get('candidate_id') if requested else None,'candidate_index':index,'selection_role':role,'pose_estimate_kind':kind,'candidate':candidate,'result':result})
    (OUT/'report.json').write_text(json.dumps(report,indent=2));print(index,candidate.get('strategy'),result.get('status'),result.get('error'),flush=True)
+   if result.get('planning_request_unconfirmed'):
+    report['search']['planning_request_unconfirmed']=True;break
    if result.get('error')=='search_budget_exhausted':
     report['search']['budget_exhausted']=True;break
    if result.get('status')!='succeeded':continue
@@ -232,7 +236,7 @@ def prepare(directory):
    if recovery:manifest['preparation_context']['recovery']=recovery
    (directory/'bundle.json').write_text(json.dumps(manifest,indent=2));bind(directory,prepared,candidate,settings)
    report.update(success=True,bundle_id=bundle_id,opening_preparation_bound=True);break
-  report['search'].update(candidate_states={str(i):('prepared' if any(r['candidate_index']==i and r['result'].get('status')=='succeeded' for r in report['candidates']) else 'budget_exhausted' if any(r['candidate_index']==i and r['result'].get('error')=='search_budget_exhausted' for r in report['candidates']) else 'search_failed' if any(r['candidate_index']==i for r in report['candidates']) else 'deferred' if i in level2 else 'unsearched') for i in ordering},checked_count=len(report['candidates']),deferred_count=len(report['search']['deferred']),elapsed_seconds=time.monotonic()-search_started)
+  report['search'].update(candidate_states=candidate_states(ordering,report['candidates'],report['search'].get('duplicates',[]),level2),checked_count=len(report['candidates']),deferred_count=len(report['search']['deferred']),elapsed_seconds=time.monotonic()-search_started)
   report['scene_after']=backend.read()
  except Exception as error:
   report['error']=str(error)

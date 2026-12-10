@@ -33,7 +33,7 @@ class MoveItPlanningPort:
         if remaining<=0:raise TimeoutError('search_budget_exhausted')
         return min(seconds,remaining)
 
-    def _wait(self,f,timeout):
+    def _wait(self,f,timeout,*,cancel_future=True):
         import rclpy
         deadline=getattr(self,'search_deadline',None)
         if deadline is not None:
@@ -41,10 +41,28 @@ class MoveItPlanningPort:
             timeout=min(timeout,deadline-time.monotonic())
         rclpy.spin_until_future_complete(self.node,f,timeout_sec=timeout)
         if not f.done() or f.result() is None:
-            f.cancel()
+            if cancel_future:f.cancel()
             if deadline is not None and time.monotonic()>=deadline:raise TimeoutError('search_budget_exhausted')
             raise RuntimeError('planning_response_missing')
         return f.result()
+
+    def _request_plan_cancellation(self,handle):
+        self.planning_request_unconfirmed=True
+        self.planning_cancellation={'requested':False,'server_termination_confirmed':False}
+        try:
+            cancellation=handle.cancel_goal_async()
+            self.planning_cancellation['requested']=True
+            self.planning_cancellation['response_received']=cancellation.done()
+        except Exception as error:
+            self.planning_cancellation['error']=str(error)
+
+    def _planning_result(self,handle):
+        future=handle.get_result_async()
+        try:
+            return self._wait(future,self.settings['planning_timeout_s'],cancel_future=False).result
+        except (RuntimeError,TimeoutError):
+            self._request_plan_cancellation(handle)
+            raise
 
     def _state(self,state):
         from sensor_msgs.msg import JointState
@@ -115,9 +133,20 @@ class MoveItPlanningPort:
         if self._move_client is None:self._move_client=ActionClient(self.node,MoveGroup,'/move_action')
         client=self._move_client
         if not client.wait_for_server(timeout_sec=self._remaining_timeout(self.settings['service_timeout_s'])):raise RuntimeError('moveit_unavailable')
-        handle=self._wait(client.send_goal_async(g),self.settings['service_timeout_s'])
+        self.planning_request_unconfirmed=False
+        submitted=client.send_goal_async(g)
+        try:
+            handle=self._wait(submitted,self.settings['service_timeout_s'],cancel_future=False)
+        except (RuntimeError,TimeoutError):
+            self.planning_request_unconfirmed=True
+            self.planning_cancellation={'requested':False,'cancel_on_acceptance':True,'server_termination_confirmed':False}
+            def cancel_late_acceptance(future):
+                if not future.cancelled() and future.result() is not None and future.result().accepted:
+                    self._request_plan_cancellation(future.result())
+            submitted.add_done_callback(cancel_late_acceptance)
+            raise
         if not handle.accepted:raise RuntimeError('planning_rejected')
-        result=self._wait(handle.get_result_async(),self.settings['planning_timeout_s']).result
+        result=self._planning_result(handle)
         if result.error_code.val!=1:return {'status':'failed','error':'moveit_plan_failed','error_code':result.error_code.val}
         jt=result.planned_trajectory.joint_trajectory
         if list(jt.joint_names)!=list(self.model.joint_names) or len(jt.points)<2:raise ValueError(f'unexpected_planned_trajectory:names={list(jt.joint_names)},points={len(jt.points)}')
@@ -216,6 +245,8 @@ class MoveItPlanningPort:
             return {'status':'succeeded','bundle':bundle}
         except Exception as exc:
             failure={'status':'failed','error':str(exc)}
+            if getattr(self,'planning_request_unconfirmed',False):
+                failure.update(planning_request_unconfirmed=True,planning_cancellation=self.planning_cancellation)
             if hasattr(exc,'solver_attempts'):
                 failure['solver_attempts']=exc.solver_attempts
             return failure
