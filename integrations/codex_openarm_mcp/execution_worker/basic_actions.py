@@ -49,6 +49,9 @@ def perform(request,*,reader,port,actuators,backend,directory,mark,snapshot=None
     contact_pending=bool((recorded or {}).get('contact_candidate_pending') or
                          (recorded or {}).get('gripper_outcome')=='contact_candidate')
     stage=evidence_reader.current()
+    if stage.get('phase')=='unknown':
+        return {'status':'stopped','failure_type':'actual_stage_unconfirmed','motion_attempted':False,
+            'next_step':'Use existing actual/retained-reference reconciliation before any new basic action; a new trial identity is not physical recovery.'}
     if (stage.get('receipt',{}).get('driver_pid')==before['driver_pid'] and
             stage.get('phase') in ('closed','lifted')):
         contact_pending=True

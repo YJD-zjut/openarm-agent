@@ -3,6 +3,8 @@ import asyncio
 from pathlib import Path
 import json
 import math
+import os
+import re
 from uuid import uuid4
 
 from .errors import AdapterError
@@ -12,6 +14,11 @@ class AttemptJobs:
     def __init__(self, directory):
         self.directory = Path(directory)
         self.tasks = {}
+        self.task_id=os.environ.get('OPENARM_EXPERIMENT_ID') or None
+        if self.task_id and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}',self.task_id):
+            raise AdapterError('invalid_experiment_id','Use a stable launcher experiment ID, without path separators.')
+        self.cursor=(self.directory/'tasks'/self.task_id/'current.json'
+                     if self.task_id else self.directory/'current.json')
 
     def path(self, identity):
         if type(identity) is not str or len(identity) != 32 or any(c not in '0123456789abcdef' for c in identity):
@@ -22,7 +29,7 @@ class AttemptJobs:
         path = self.path(identity)
         if path.exists():
             previous=json.loads(path.read_text())
-            body={**{k:previous[k] for k in ('operation_number','after_operation') if k in previous},**body}
+            body={**{k:previous[k] for k in ('operation_number','after_operation','task_id') if k in previous},**body}
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix('.tmp')
         temporary.write_text(json.dumps(body))
@@ -30,8 +37,7 @@ class AttemptJobs:
 
     def current_identity(self):
         # The active lock takes precedence after a crash before the cursor write.
-        for name in ('active.json','current.json'):
-            path=self.directory/name
+        for path in (self.directory/'active.json',self.cursor):
             if path.exists():return json.loads(path.read_text())['attempt_id']
         raise AdapterError('attempt_not_found','No current operation; submit an action first.')
 
@@ -55,7 +61,7 @@ class AttemptJobs:
         # Immutable predecessor relation, not equality of motion parameters.
         for path in self.directory.glob('????????????????????????????????.json'):
             saved=json.loads(path.read_text())
-            if saved.get('after_operation')==after_operation:return self.status(path.stem)
+            if saved.get('task_id')==self.task_id and saved.get('after_operation')==after_operation:return self.status(path.stem)
         if current.get('operation_number')!=after_operation:
             raise AdapterError('operation_changed','Query current status; after_operation does not identify the current completed operation.')
         if current.get('status')!='finished':
@@ -85,13 +91,15 @@ class AttemptJobs:
                 json.dump({'attempt_id': identity}, stream)
         except FileExistsError:
             raise AdapterError('attempt_busy', 'A retained attempt exists; inspect its status, never replay it.')
-        cursor=self.directory/'current.json'
+        cursor=self.cursor
+        cursor.parent.mkdir(parents=True,exist_ok=True)
         previous=json.loads(cursor.read_text()) if cursor.exists() else {}
         if (implicit and previous) or (after_operation is not None and previous.get('operation_number')!=after_operation):
             lock.unlink()
             return self.status(previous['attempt_id'])
         number=previous.get('operation_number',0)+1
         self.save(identity, {'status': 'running', 'attempt_id': identity,'operation_number':number,
+                             **({'task_id':self.task_id} if self.task_id else {}),
                              **({'after_operation':after_operation} if after_operation is not None else {})})
         temporary=cursor.with_suffix('.tmp')
         temporary.write_text(json.dumps({'attempt_id':identity,'operation_number':number}))

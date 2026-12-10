@@ -117,7 +117,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if body.get('status')!='finished':return _result(body)
         result=types.CallToolResult.model_validate(body['result'])
         result.structured_content={**(result.structured_content or {}),
-            **{k:body[k] for k in ('attempt_id','operation_number') if k in body}}
+            **{k:body[k] for k in ('attempt_id','operation_number','task_id') if k in body}}
         return result
     async def list_tools(context, params):
         tools = [

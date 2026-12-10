@@ -299,3 +299,12 @@ def test_bracket_does_not_supply_missing_payload_geometry(tmp_path,monkeypatch):
     out=perform(req,**kw)
     assert out['failure_type']=='carried_geometry_missing'
     kw['actuators'].transport.assert_not_called()
+
+
+def test_new_task_identity_cannot_bypass_existing_unknown_stage(tmp_path,monkeypatch):
+    kw=fixture(tmp_path,monkeypatch)
+    monkeypatch.setattr('openarm_mcp.stage_evidence.StageEvidence.current',lambda self:{
+        'phase':'unknown','requires_reference_reconciliation':True})
+    result=perform(motion(),**kw)
+    assert result['failure_type']=='actual_stage_unconfirmed' and not result['motion_attempted']
+    kw['port']._prepare_pose.assert_not_called();kw['actuators'].transport.assert_not_called()

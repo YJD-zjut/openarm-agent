@@ -9,6 +9,18 @@ if [[ ${1:-} != --confirmed ]]; then
   exit 2
 fi
 shift
+task_options=()
+task_flag=
+if [[ ${1:-} == --experiment-id ]]; then
+  experiment_id=${2:-}
+  if [[ ! $experiment_id =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$ ]]; then
+    echo 'Invalid experiment ID; use the persistent trial directory ID.' >&2
+    exit 2
+  fi
+  task_flag="--experiment-id $experiment_id"
+  task_options=(-c "mcp_servers.openarm_readonly.env.OPENARM_EXPERIMENT_ID=\"$experiment_id\"")
+  shift 2
+fi
 arrival_options=()
 arrival_flag=
 if [[ ${1:-} == --arrival-5mm-approved ]]; then
@@ -17,7 +29,7 @@ if [[ ${1:-} == --arrival-5mm-approved ]]; then
   shift
 fi
 if [[ -z ${TMUX:-} ]]; then
-  exec /home/yjd/.local/bin/openarm-session new-session -A -s "$session" "$0 --confirmed ${arrival_flag}"
+  exec /home/yjd/.local/bin/openarm-session new-session -A -s "$session" "$0 --confirmed ${task_flag} ${arrival_flag}"
 fi
 cd "$root"
 exec /home/yjd/.npm-global/bin/codex --profile openarm --disable shell_tool \
@@ -25,4 +37,4 @@ exec /home/yjd/.npm-global/bin/codex --profile openarm --disable shell_tool \
  -c 'mcp_servers.openarm_readonly.enabled_tools=["get_adapter_status","get_adapter_capabilities","get_camera_image","get_camera_depth","get_camera_intrinsics","get_robot_state","get_robot_snapshot","get_available_skills","validate_skill_proposal","prepare_grasp_preview","check_grasp_plan","prepare_skill_execution","execute_skill","execute_grasp_attempt","get_grasp_attempt_status","execute_robot_action"]' \
  -c 'mcp_servers.openarm_readonly.tools.execute_skill.approval_mode="approve"' \
  -c 'mcp_servers.openarm_readonly.tools.prepare_skill_execution.approval_mode="approve"' \
- -c 'mcp_servers.openarm_readonly.tool_timeout_sec=240' "${arrival_options[@]}" "$@"
+ -c 'mcp_servers.openarm_readonly.tool_timeout_sec=240' "${task_options[@]}" "${arrival_options[@]}" "$@"
