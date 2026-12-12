@@ -17,12 +17,13 @@ def ros_fields(value):
 
 
 class MoveItSceneBackend:
-    def __init__(self, node, *, timeout_sec):
+    def __init__(self, node, *, timeout_sec, isolated=False):
         from moveit_msgs.srv import ApplyPlanningScene, GetPlanningScene
         self.node, self.timeout = node, timeout_sec
         self.Apply, self.Get = ApplyPlanningScene, GetPlanningScene
-        self.apply_client = node.create_client(ApplyPlanningScene, '/apply_planning_scene')
-        self.get_client = node.create_client(GetPlanningScene, '/get_planning_scene')
+        prefix = '/openarm_mcp_planning/' if isolated else '/'
+        self.apply_client = node.create_client(ApplyPlanningScene, prefix+'apply_planning_scene')
+        self.get_client = node.create_client(GetPlanningScene, prefix+'get_planning_scene')
 
     def _call(self, client, request):
         import rclpy

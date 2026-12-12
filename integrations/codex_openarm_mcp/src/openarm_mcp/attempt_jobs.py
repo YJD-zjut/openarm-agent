@@ -1,5 +1,7 @@
 """Persisted attempt identities. Queries never dispatch robot work."""
 import asyncio
+from contextlib import contextmanager
+import fcntl
 from pathlib import Path
 import json
 import math
@@ -19,6 +21,17 @@ class AttemptJobs:
             raise AdapterError('invalid_experiment_id','Use a stable launcher experiment ID, without path separators.')
         self.cursor=(self.directory/'tasks'/self.task_id/'current.json'
                      if self.task_id else self.directory/'current.json')
+
+    @contextmanager
+    def scene_access(self):
+        self.directory.mkdir(parents=True,exist_ok=True)
+        with (self.directory/'scene.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+                return
+            yield not (self.directory/'scene_maintenance.json').exists()
 
     def path(self, identity):
         if type(identity) is not str or len(identity) != 32 or any(c not in '0123456789abcdef' for c in identity):

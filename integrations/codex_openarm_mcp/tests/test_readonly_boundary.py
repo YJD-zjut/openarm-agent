@@ -55,7 +55,7 @@ def test_app_source_has_no_execution_or_transport_imports():
             "server.py": {"time","hashlib","jsonschema"},
             "continuation_review.py": {"math"},
             "attempt_result.py": {"copy"},
-            "attempt_jobs.py": {"asyncio","math","uuid","os","re"},
+            "attempt_jobs.py": {"fcntl","asyncio","math","uuid","os","re"},
             "continuous_attempt.py": {"time"},
         "task_evidence.py": {"hashlib","zlib","threading","re"},
         "decision_evidence.py": {"copy","hashlib","re","struct","cv2","numpy","scipy"},

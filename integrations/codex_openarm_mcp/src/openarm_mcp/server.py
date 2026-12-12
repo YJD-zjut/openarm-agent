@@ -558,7 +558,16 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
 
     async def call_tool(context,params):
         start=time.monotonic()
-        result=await call_tool_impl(context,params)
+        if params.name in ('execute_grasp_attempt','execute_robot_action','prepare_skill_execution','execute_skill'):
+            # Synchronous calls hold the shared lease to completion. Async
+            # dispatch creates active.json before handing off to the job.
+            with jobs.scene_access() as allowed:
+                if not allowed:
+                    return _result({'status':'stopped','failure_type':'scene_maintenance_pending',
+                                    'motion_attempted':False},error=True)
+                result=await call_tool_impl(context,params)
+        else:
+            result=await call_tool_impl(context,params)
         end=time.monotonic()
         try:timing.record(params.name,params.arguments or {},start,end,result)
         except OSError:LOGGER.warning('Task timing record unavailable.')

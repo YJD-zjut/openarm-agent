@@ -468,3 +468,16 @@ def test_closure_exit_evidence(tmp_path,monkeypatch,raw,code,status):
     with pytest.raises(FileExistsError):
         cmd.closure({'decision':'test'},ctx)
     run.assert_called_once()
+
+
+def test_maintenance_cannot_overlap_dispatch(tmp_path):
+    from openarm_mcp.attempt_jobs import AttemptJobs
+    from scene.protected import verify
+    jobs=AttemptJobs(tmp_path/'attempts')
+    with jobs.scene_access() as allowed:
+        assert allowed
+        with pytest.raises(RuntimeError,match='scene_in_use'):
+            verify(Mock(),tmp_path,restore=True)
+    (jobs.directory/'scene_maintenance.json').write_text('{}')
+    with jobs.scene_access() as allowed:
+        assert not allowed

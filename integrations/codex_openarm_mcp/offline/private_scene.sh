@@ -1,6 +1,10 @@
 #!/bin/bash
 set -eo pipefail
-out=$(realpath "$1")
+if [[ ${1:-} == --protected ]]; then
+  out=
+else
+  out=$(realpath "${1:?supply shadow directory or --protected}")
+fi
 cd "$(dirname "$0")/.."
 source /opt/ros/humble/setup.bash
 source /home/yjd/openarm_ws/install/setup.bash
@@ -14,7 +18,21 @@ host=$!
 trap 'kill -TERM -- "-$host" 2>/dev/null || true; wait "$host" || true' EXIT
 for i in {1..100}; do
   if grep -q PRIVATE_PLANNER_READY "$log"; then
-    /usr/bin/python3 planning_worker/check_shadow.py "$out"
+    if [[ -z $out ]]; then
+      check=(/usr/bin/python3 -B ../../scripts/check_protected_scene.py --isolated)
+      rc=0
+      first=$("${check[@]}") || rc=$?
+      echo "$first"
+      [[ $rc == 1 && $first == *'"status": "missing"'* ]] || exit 1
+      for expected in restored verified; do
+        row=$("${check[@]}" --restore-missing --confirmed-idle)
+        echo "$row"
+        [[ $(/usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])' <<< "$row") == "$expected" ]] || exit 1
+      done
+      "${check[@]}"
+    else
+      /usr/bin/python3 planning_worker/check_shadow.py "$out"
+    fi
     exit
   fi
   if ! kill -0 "$host" 2>/dev/null; then break; fi
