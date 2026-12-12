@@ -27,6 +27,11 @@ async def main():
                 for schema in tools.values():
                     validator_for(schema).check_schema(schema)
                 assert 'inspect_scene' in tools
+                discovery = tools['inspect_scene']
+                assert 'oneOf' not in discovery
+                assert {'grasp_geometry','segment_many'} <= set(discovery['properties']['operation']['enum'])
+                bad = await session.call_tool('inspect_scene',dict(operation='grasp_geometry'))
+                assert bad.is_error
                 empty = await session.call_tool('inspect_scene',dict(operation='scene'))
                 assert empty.structured_content['history']==[]
                 status = (await session.call_tool("get_adapter_capabilities", {})).structured_content
@@ -36,6 +41,11 @@ async def main():
                         snapshot_id=replay.structured_content["snapshot_id"],camera="d415",description="red block"))
                     assert not scene.is_error,scene.structured_content
                     print(scene.structured_content["segmentation"])
+                    uid = scene.structured_content['measurements'][0]['measurement_id']
+                    grasp = await session.call_tool('inspect_scene',dict(operation='grasp_geometry',measurement_id=uid))
+                    assert not grasp.is_error,grasp.structured_content
+                    assert grasp.structured_content['execution_authorized'] is False
+                    print(grasp.structured_content['status'])
         assert status.get("execution_armed",False) is False and status["robot"]["project"]=="OpenArm RUA V3.0"
         assert ("execute_robot_action" in tools) == ("--robot-actions" in extra)
         if extra==["--scene"]:

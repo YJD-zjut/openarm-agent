@@ -25,7 +25,7 @@ def relation(left, right):
                 caveat='Visible centroid difference includes occlusion, timing, possible motion and calibration error.')
 
 
-def shadow(view, mask, object_id):
+def shadow(view, mask, object_id, *, extend_to_support=False):
     """One snapshot replacement proposal. No negative evidence or live map mutation."""
     start = time.perf_counter()
     if view.source['frame']!='openarm_body_link0':
@@ -33,6 +33,18 @@ def shadow(view, mask, object_id):
     obj = view.geometry(mask)
     plane,_ = view.support(exclude=mask)
     lo,hi = np.array(obj['aabb_m'])
+    model = 'visible_inliers'
+    if extend_to_support:
+        from .scene_grasp import fit_target
+        surface,dims,_,_ = fit_target(view,mask)
+        top = np.asarray(surface['footprint_base_m'])
+        bottom = top - np.asarray(surface['normal_base'])*dims[2]
+        corners = np.vstack([top,bottom])
+        if not np.isfinite(corners).all():
+            raise ValueError('invalid_box_completion')
+        lo = np.minimum(lo,corners.min(0))
+        hi = np.maximum(hi,corners.max(0))
+        model = 'union_visible_and_planar_box_hypothesis'
     # One representation per target. Keep other points, including potential robot returns.
     # Segmentation leakage rejected by the depth filter remains an obstacle.
     kept,_ = view.inliers(mask)
@@ -46,9 +58,9 @@ def shadow(view, mask, object_id):
     # Drop only cells fully contained by the target box.
     duplicate = ((centers-resolution/2>=lo)&(centers+resolution/2<=hi)).all(1)
     centers = centers[~duplicate]
-    digest = hashlib.sha256((view.source['revision']+object_id).encode()+mask.tobytes()+
+    digest = hashlib.sha256(json.dumps([view.source,object_id,model,resolution],sort_keys=True).encode()+mask.tobytes()+
                             centers.tobytes()+lo.tobytes()+hi.tobytes()).hexdigest()
-    return dict(version=digest, mode='shadow', applied=False, planning_authority=False,
+    return dict(version=digest, target_model=model, mode='shadow', applied=False, planning_authority=False,
         source=view.source, target_id=object_id, box_center_m=((hi+lo)/2).tolist(),
         box_dimensions_m=np.maximum(hi-lo,.001).tolist(), residual_voxel_m=resolution,
         residual_centers_m=centers.tolist(), residual_count=len(centers),
@@ -141,7 +153,8 @@ class SceneEngine:
             if operation=='grasp_geometry':
                 from .scene_grasp import preview
                 return preview(view,mask,row)
-            proposal = shadow(view,mask,row['object_id'])
+            proposal = shadow(view,mask,row['object_id'],extend_to_support=args.get('extend_to_support',False))
+            proposal['measurement_id'] = uid
             if not args.get('include_voxels'):
                 proposal.pop('residual_centers_m')
             return proposal
@@ -186,6 +199,7 @@ def schema():
         threshold=dict(type='number',exclusiveMinimum=0,exclusiveMaximum=1),
         footprint_m=dict(type='number',minimum=.01,maximum=1),
         include_heightmap=dict(type='boolean'),include_mask=dict(type='boolean'),
+        extend_to_support=dict(type='boolean',description='Expand shadow bounds by a fitted planar box down to inferred support. Fails if unsupported. Never authorizes motion.'),
         include_voxels=dict(type='boolean'))
     for key in ('measurement_id','other_id','same_object_as'):
         fields[key]=dict(type='string',pattern='^[a-f0-9]{24}$')
@@ -196,7 +210,7 @@ def schema():
         'segment':(view+['description'],['roi','threshold','same_object_as']),
         'object':(['measurement_id'],['include_mask']),
         'grasp_geometry':(['measurement_id'],[]),
-        'collision':(['measurement_id'],['include_voxels']),
+        'collision':(['measurement_id'],['include_voxels','extend_to_support']),
         'relation':(['measurement_id','other_id'],[])}
     cases=[]
     for name,(required,optional) in rules.items():

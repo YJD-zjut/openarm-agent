@@ -113,6 +113,12 @@ def test_metric_grasp_preview_requires_paired_tcp():
     assert all(not c['execution_authorized'] and c['opening_check']=='unknown'
                for c in out['candidates'])
     assert not out['planning_authority']
+    uid=out['measurement_id']
+    first=engine.call('collision',measurement_id=uid)
+    second=engine.call('collision',measurement_id=uid,extend_to_support=True)
+    assert second['version']!=first['version'] and not second['applied']
+    assert np.all(np.array(second['box_dimensions_m'])>=first['box_dimensions_m'])
+    assert second['box_dimensions_m'][2]>.049
     f['depth_bytes']=np.full((100,100),.5,'<f4').tobytes()
     out=preview()
     assert out['status']=='insufficient_evidence' and not out['candidates']

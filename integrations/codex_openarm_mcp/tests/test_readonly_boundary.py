@@ -46,7 +46,9 @@ def test_app_source_has_no_execution_or_transport_imports():
                "tomllib", "tomli", "anyio", "mcp"}
     scoped = {
         "scene_engine.py": {"collections","copy","hashlib","threading","time","numpy"},
-        "scene_geometry.py": {"cv2","numpy","planning"},
+        "scene_geometry.py": {"cv2","numpy","planning","hashlib"},
+        "scene_grasp.py": {"cv2","numpy","planning"},
+        "action_effect.py": {"numpy","scipy"},
         "segment.py": {"base64","subprocess","time","cv2","numpy"},
         "lift_verification.py": {"cv2","numpy","baseline_rgbd_math"},
         "run_context.py": {"copy","time","uuid","jsonschema"},
@@ -80,6 +82,13 @@ def test_app_source_has_no_execution_or_transport_imports():
             if isinstance(node, ast.Import):
                 assert all(x.name.split(".")[0] in permitted for x in node.names), path
             if isinstance(node, ast.ImportFrom) and node.level == 0:
+                # Import only reviewed pure functions/constants. No SceneManager or backend.
+                if node.module.split(".")[0] == "scene":
+                    assert (path.name,node.module,tuple(n.name for n in node.names)) in {
+                        ("scene_grasp.py","scene.target_box",("box_from_top",)),
+                        ("grasp_preview.py","scene.target_box",("LEGACY_SIDE_M",)),
+                        ("action_effect.py","scene.manager",("transform",))}
+                    continue
                 assert node.module.split(".")[0] in permitted, path
                 if node.module.startswith("controllers"):
                     assert node.module == "controllers.serial_chain_kinematics"
