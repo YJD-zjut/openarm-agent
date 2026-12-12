@@ -5,7 +5,10 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
 
-def bounded_reference(model, actual, retained, goal, *, motion_seconds=8., reserve_rad=np.deg2rad(2),start_hold=2.,end_hold=6.,endpoint_hint=None,deadline=None):
+MOVEIT_ANGLE_RAD = .0011
+
+
+def bounded_reference(model, actual, retained, goal, *, motion_seconds=8., reserve_rad=np.deg2rad(2),start_hold=2.,end_hold=6.,endpoint_hint=None,deadline=None,moveit_endpoint=False):
     actual=np.asarray(actual,float);retained=np.asarray(retained,float);goal=np.asarray(goal,float)
     if actual.shape!=(7,) or retained.shape!=(7,) or goal.shape!=(4,4) or not np.isfinite(np.r_[actual,retained,goal.ravel()]).all():
         raise ValueError('invalid_bounded_reference_input')
@@ -44,7 +47,23 @@ def bounded_reference(model, actual, retained, goal, *, motion_seconds=8., reser
                               xtol=1e-12,ftol=1e-12,gtol=1e-12,max_nfev=800)
         residual=error(fit.x);pos=float(np.linalg.norm(residual[:3]));angle=float(np.linalg.norm(residual[3:])/.08)
         accepted=bool(pos<=.0001 and angle<=np.deg2rad(.1))
-        attempts.append({'initialization':label,'evaluations':fit.nfev,
+        # Only polish a geometric solution that MoveIt would reject. Keep
+        # the original candidate on non-convergence for independent rejection.
+        refinement = {}
+        if moveit_endpoint and accepted and angle > MOVEIT_ANGLE_RAD:
+            polished = least_squares(error, fit.x, bounds=(lower, upper), method='dogbox',
+                                     xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20)
+            delta = error(polished.x)
+            distance = float(np.linalg.norm(delta[:3]))
+            rotation = float(np.linalg.norm(delta[3:]) / .08)
+            use = distance <= .0001 and rotation <= MOVEIT_ANGLE_RAD
+            refinement = {'before_mm': pos * 1000, 'before_rad': angle,
+                          'candidate_mm': distance * 1000, 'candidate_rad': rotation,
+                          'evaluations': polished.nfev, 'used': use}
+            if use:
+                fit.x, pos, angle = polished.x, distance, rotation
+        attempts.append({'initialization':label,'evaluations':fit.nfev + refinement.get('evaluations', 0),
+            **({'refinement': refinement} if refinement else {}),
             'position_residual_mm':pos*1000,'orientation_residual_deg':float(np.rad2deg(angle)),
             'accepted':accepted,'elapsed_seconds':time.monotonic()-began})
         if accepted:break

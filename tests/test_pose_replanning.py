@@ -52,3 +52,38 @@ def test_geometry_convergence_does_not_bypass_executor_endpoint_accuracy(tmp_pat
     with patch('task_runtime.moveit_port.bounded_reference',return_value=(None,{'endpoint_nominal_rad':[0]*7})):
         with pytest.raises(ValueError,match='goal_mismatch'):
             MoveItPlanningPort._solve(p,[0]*7,[0]*7,np.eye(4))
+
+
+def test_marginal_endpoint_refined_or_rejected(tmp_path, monkeypatch):
+    import json
+    import numpy as np
+    import pytest
+    from types import SimpleNamespace
+    from scipy.spatial.transform import Rotation
+    from planning import compensation_aware_reference as solver
+
+    def forward(q):
+        t = np.eye(4)
+        t[:3,:3] = Rotation.from_rotvec([q[0], 0, 0]).as_matrix()
+        return t
+
+    p = MoveItPlanningPort.__new__(MoveItPlanningPort)
+    p.directory, p.settings = tmp_path, {'motion_seconds': 8}
+    p.model = SimpleNamespace(forward=forward, within_limits=lambda q: True,
+                              lower_bounds=-np.ones(7), upper_bounds=np.ones(7))
+    q = np.zeros(7)
+    q[0] = .00118446
+    # Simulate the first solver exhausting its budget near the goal.
+    original = solver.least_squares
+    stalled = lambda fun, x, **kw: SimpleNamespace(x=x, nfev=kw['max_nfev'])
+    monkeypatch.setattr(solver, 'least_squares', lambda fun, x, **kw:
+                        (original if kw.get('method') == 'dogbox' else stalled)(fun, x, **kw))
+    assert abs(p._solve(q, q, np.eye(4))[0]) <= .0011
+    record = json.loads(next(tmp_path.glob('endpoint_*.json')).read_text())
+    assert record['accepted'] and record['attempts'][0]['refinement']['used']
+    monkeypatch.setattr(solver, 'least_squares', stalled)
+    with pytest.raises(ValueError, match='moveit_and_pose6d_goal_mismatch'):
+        p._solve(q, q, np.eye(4))
+    p.search_deadline = 0.01
+    with pytest.raises(TimeoutError, match='search_budget_exhausted'):
+        p._solve(q, q, np.eye(4))

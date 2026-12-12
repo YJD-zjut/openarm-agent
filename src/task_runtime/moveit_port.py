@@ -9,7 +9,7 @@ import hashlib,json,time
 from pathlib import Path
 from uuid import uuid4
 import numpy as np
-from planning.compensation_aware_reference import bounded_reference
+from planning.compensation_aware_reference import bounded_reference, MOVEIT_ANGLE_RAD
 from scene.manager import pose
 from scene.ros_backend import ros_fields
 
@@ -96,7 +96,7 @@ class MoveItPlanningPort:
         return {'status':'succeeded','checked':checked}
 
     def _solve(self,actual,wire,goal):
-        _,e=bounded_reference(self.model,actual,wire,np.array(goal),motion_seconds=self.settings['motion_seconds'],
+        _,e=bounded_reference(self.model,actual,wire,np.array(goal),motion_seconds=self.settings['motion_seconds'],moveit_endpoint=True,
                               **({'deadline':self.search_deadline} if getattr(self,'search_deadline',None) else {}))
         return self._validated_endpoint(e,goal)
 
@@ -106,14 +106,21 @@ class MoveItPlanningPort:
         # bundle. The geometry solver's looser convergence is not admission.
         from scipy.spatial.transform import Rotation
         endpoint=self.model.forward(target);goal=np.asarray(goal)
-        if (np.linalg.norm(endpoint[:3,3]-goal[:3,3])>.00011 or
-            Rotation.from_matrix(endpoint[:3,:3].T@goal[:3,:3]).magnitude()>.0011):
+        distance = float(np.linalg.norm(endpoint[:3,3] - goal[:3,3]))
+        angle = float(Rotation.from_matrix(endpoint[:3,:3].T @ goal[:3,:3]).magnitude())
+        valid = distance <= .00011 and angle <= MOVEIT_ANGLE_RAD
+        attempts = evidence.get('solver_attempts', [])
+        if not valid or any('refinement' in row for row in attempts):
+            path = self.directory / ('endpoint_' + uuid4().hex + '.json')
+            path.write_text(json.dumps(dict(position_mm=distance*1000, angle_rad=angle,
+                                            accepted=valid, attempts=attempts), indent=2))
+        if not valid:
             raise ValueError('moveit_and_pose6d_goal_mismatch')
         return target
 
     def _solve_final_approach(self,pregrasp,goal):
         reference,evidence=bounded_reference(self.model,pregrasp,pregrasp,np.asarray(goal),
-                                             motion_seconds=self.settings['motion_seconds'],
+                                             motion_seconds=self.settings['motion_seconds'],moveit_endpoint=True,
                               **({'deadline':self.search_deadline} if getattr(self,'search_deadline',None) else {}))
         self._validated_endpoint(evidence,goal)
         return reference

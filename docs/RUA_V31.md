@@ -47,3 +47,6 @@ out=$(mktemp -d)
 回放需要现场模型、原始快照和历史动作目录。私域检查沿用 offline/private_scene.sh，限制 localhost 和独立域 73，先确认无现存服务。它仅验证历史场景模板与合成规划。测试明细在实验仓库 research/rua-v3.1-offline 分支的 research/rua_v31/REPORT.md。
 
 独立保护场景维护新增 [check_protected_scene.py](../scripts/check_protected_scene.py)。该入口不依赖观察位、抓取任务或 Agent 阶段，也不改变控制器和允许碰撞规则。生产只读核查、显式恢复、异常协调和隔离回归见[运行手册 4.1](REAL_ROBOT_RUNBOOK.md)。
+
+### MoveIt 终点精修
+仅在几何解满足 0.1 mm、0.1° 且姿态超过 0.0011 rad 时，规划路径从该解以原关节边界和已有截止时间做最多 20 次 dogbox 函数求值。保留补偿余量，独立校验终点和后续轨迹。控制端和非 MoveIt 默认求解不变。

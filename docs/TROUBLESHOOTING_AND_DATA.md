@@ -55,3 +55,6 @@ E1-002 的服务端报错行对应本站 [rmw_fastrtps 6.2.10 响应端匹配等
 新实验首次无参数 get_operation_status 可能返回 attempt_not_found。AttemptJobs.current_identity 先查共享 active.json，再查本任务 current.json。E1-004 两者均不存在，独立核对 E1-003 为 finished/succeeded。显式 ID 查无记录或预期有动作却无回执时不能据此推定已完成。
 
 E1-006 操作 1 在规划前置校验被拒。邻近实测起点离线计算 +2° 时残差约 0.0722°，可满足 bounded_reference 的 0.1° 但不满足 _validated_endpoint 的 0.0011 rad。核对求解器与执行器精度契约，保留原准入。独立夹爪的 motion_completed 仅反映位姿分支，应查专项回执及滑块和视觉。
+
+### moveit_and_pose6d_goal_mismatch
+先核对操作身份和 motion_attempted。查看 planning 下的 endpoint_*.json，区分 IK 终点超差与执行器对实际规划末点的独立检查。前者在精修或拒绝时记录位置 mm、姿态 rad 和求解过程。后者需对照 plan 与 goal。历史缺文件不能单独证明拒绝环节。禁止用到位阈值替代规划一致性检查。
