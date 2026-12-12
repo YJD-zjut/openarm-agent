@@ -36,3 +36,6 @@ V3.1 action_effect 仅独立分析，不修正命令、不替代成功评分。�
 保护场景恢复为现场维护 CLI，不注册为 MCP 工具。新版 MCP 在准备和执行入口使用共享锁，异步派发后继续由 active.json 标识在途工作。维护写入要求独占锁且无在途操作。遇到 scene_maintenance_pending 时仍可查询操作状态，不得换任务身份重试。维护回执的 execution_authorized 恒为 false。
 
 E1 001 后，武装 basic actions 会话的 get_adapter_status / get_adapter_capabilities 增加 station_history。仅比对本地启动与当前参考文件、最近生产场景记录及配置摘要，报告记录 PID 和回读年龄。不查询实时驱动、控制器或净空，不用于放行。缺失、冲突、陈旧证据不得解释为当前安全。已启动的 MCP 进程不会热加载。
+
+### 六维补偿和到位证据
+常规右臂 move_relative 经 basic_actions.py → ExistingActuators.transport → ExistingCommand.pose → scripts/execute_moveit_then_pose6d.py。构造参数 correction=None 不代表跳过 pose 内部补偿。观察位同样使用受保护位姿执行链。核对 src/execution/moveit_pose6d.py 的 prepare_pose6d、pose6d、new_observation 和 arrival_check。仅 MoveIt 成功不可标记到位。补偿前的方向、峰值偏差和部分运动仍须记录。若修正路径未通过碰撞检查，停止并核实实际状态，不允许跳过检查或改发补偿动作。该默认约定不改变夹爪、接触操作或持物授权。
