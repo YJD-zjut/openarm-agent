@@ -2,7 +2,7 @@ import sys,json,hashlib
 from pathlib import Path
 import numpy as np
 import PyKDL as kdl
-root=Path('/home/yjd/openarm_skill_graph_demo');sys.path[:0]=[str(root/'scripts'),str(root/'src')]
+root=Path('/home/yjd/openarm_rua');sys.path[:0]=[str(root/'scripts'),str(root/'src')]
 from prepare_mit_a_reentry import design
 from controllers.serial_chain_kinematics import SerialChainKinematics
 from calibration.homing_hardware import make_gravity_chain

@@ -70,7 +70,7 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("/home/yjd/openarm_skill_graph_demo/config/teaching_points.yaml"),
+        default=Path("/home/yjd/openarm_rua/config/teaching_points.yaml"),
     )
     args = parser.parse_args()
 

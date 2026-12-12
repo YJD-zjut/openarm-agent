@@ -45,7 +45,7 @@ class OpenArmClient(BaseRobot):
         self.teaching_points_file = Path(
             config.get(
                 "teaching_points_file",
-                "/home/yjd/openarm_skill_graph_demo/config/teaching_points.yaml",
+                "/home/yjd/openarm_rua/config/teaching_points.yaml",
             )
         )
         self.teaching_points = {}

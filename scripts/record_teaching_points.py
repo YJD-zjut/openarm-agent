@@ -55,7 +55,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--arm-side", default="right_arm", choices=["right_arm", "left_arm"])
     parser.add_argument(
         "--output",
-        default="/home/yjd/openarm_skill_graph_demo/config/teaching_points.yaml",
+        default="/home/yjd/openarm_rua/config/teaching_points.yaml",
         help="Output YAML file path.",
     )
     parser.add_argument("--poll-sleep", type=float, default=0.05, help="Polling sleep in seconds.")

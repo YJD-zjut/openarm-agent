@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e -o pipefail
-cd /home/yjd/openarm_skill_graph_demo
+cd /home/yjd/openarm_rua
 
 check_no_driver() {
     if pgrep -f '^/opt/ros/[^/]+/lib/controller_manager/ros2_control_node( |$)' >/dev/null; then

@@ -14,7 +14,7 @@ def generate_launch_description():
         parameters["robot_description"] = Path(model).read_text()
     from pathlib import Path
     parameters["robot_description"] = Path(
-        "/home/yjd/openarm_skill_graph_demo/generated/v10_bimanual_stock_gravity.urdf").read_text()
+        "/home/yjd/openarm_rua/generated/v10_bimanual_stock_gravity.urdf").read_text()
     parameters["allow_trajectory_execution"] = True
     parameters["moveit_manage_controllers"] = False
     # Operator-approved start admission for retained six-dimensional compensation.

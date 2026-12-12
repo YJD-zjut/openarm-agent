@@ -64,7 +64,7 @@ def parse_args():
     parser.add_argument("--name", required=True, help="Pose name to store, e.g. red_block_ready")
     parser.add_argument(
         "--output",
-        default="/home/yjd/openarm_skill_graph_demo/config/teaching_points.yaml",
+        default="/home/yjd/openarm_rua/config/teaching_points.yaml",
         help="YAML file to update.",
     )
     parser.add_argument("--arm-side", choices=["left", "right"], default="right")

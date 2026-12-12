@@ -51,7 +51,7 @@ def draw_overlay(frame, split: str, saved_train: int, saved_val: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output-root", default="/home/yjd/openarm_skill_graph_demo/datasets/block_yolo")
+    parser.add_argument("--output-root", default="/home/yjd/openarm_rua/datasets/block_yolo")
     parser.add_argument("--width", type=int, default=640)
     parser.add_argument("--height", type=int, default=480)
     parser.add_argument("--fps", type=int, default=30)

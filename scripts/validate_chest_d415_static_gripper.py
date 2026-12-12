@@ -34,7 +34,7 @@ def project_base_point(point_base: np.ndarray, base_camera: np.ndarray,
 def read_ros_right_joints() -> list[float]:
     command = (
         "source /home/yjd/openarm_ws/scripts/activate_openarm_ws.sh >/dev/null && "
-        "/usr/bin/python3 /home/yjd/openarm_skill_graph_demo/scripts/read_current_joint_state.py "
+        "/usr/bin/python3 /home/yjd/openarm_rua/scripts/read_current_joint_state.py "
         "--arm-side right --timeout-sec 3.0"
     )
     result = subprocess.run(["bash", "-lc", command], check=True, capture_output=True, text=True)

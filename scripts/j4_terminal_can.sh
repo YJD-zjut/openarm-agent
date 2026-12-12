@@ -2,7 +2,7 @@
 # Run only after operator has cut motor power and returned arm to hanging pose.
 set -euo pipefail
 [[ ${1:-} == --power-off ]] || { echo 'Usage: bash scripts/j4_terminal_can.sh --power-off (motor power must be OFF)'; exit 1; }
-cd /home/yjd/openarm_skill_graph_demo
+cd /home/yjd/openarm_rua
 if (( EUID != 0 )); then exec sudo bash "$0" --power-off; fi
 mapfile -t old_drivers < <(pgrep -f '^/opt/ros/[^/]+/lib/controller_manager/ros2_control_node( |$)' || true)
 if (( ${#old_drivers[@]} > 1 )); then echo 'Multiple drivers: inspect before continuing'; exit 1; fi
