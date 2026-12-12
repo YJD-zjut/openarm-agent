@@ -39,3 +39,5 @@ E1 001 后，武装 basic actions 会话的 get_adapter_status / get_adapter_cap
 
 ### 六维补偿和到位证据
 常规右臂 move_relative 经 basic_actions.py → ExistingActuators.transport → ExistingCommand.pose → scripts/execute_moveit_then_pose6d.py。构造参数 correction=None 不代表跳过 pose 内部补偿。观察位同样使用受保护位姿执行链。核对 src/execution/moveit_pose6d.py 的 prepare_pose6d、pose6d、new_observation 和 arrival_check。仅 MoveIt 成功不可标记到位。补偿前的方向、峰值偏差和部分运动仍须记录。若修正路径未通过碰撞检查，停止并核实实际状态，不允许跳过检查或改发补偿动作。该默认约定不改变夹爪、接触操作或持物授权。
+
+2026-12-12 现场人员补充，当前 D435 安装位置下夹爪全开时右指在视野外。E2 的开爪样本与此一致。右指不可见时记录不可见，另列滑块实测、指爪几何预测及图像证据。不能因缺失右指画面判定打开失败，也不能据此认定指间无接触。
