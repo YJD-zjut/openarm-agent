@@ -51,3 +51,5 @@ Live 01 E1 001 站端场景 verified 与 Agent 未确认可同时成立。对照
 E1-002 的首个修正点查询发出约 100 ms 后，move_group 报 failed to send response to /check_state_validity，客户端 3 s 后超时。不要据此断言物理碰撞或简单提高等待值。规划起点对应 wire_q，解释实测方向必须另取 actual_reference_tcp。专用事后复核 capture 返回 ndarray 和 list，现统一校验并记录七轴数值。review_only 使用独立时间目录，原 100 ms 新鲜度与碰撞检查均保留。过期反馈不得用于对账。详见私有 9ec2797。
 
 E1-002 的服务端报错行对应本站 [rmw_fastrtps 6.2.10 响应端匹配等待](https://github.com/ros2/rmw_fastrtps/blob/6.2.10/rmw_fastrtps_shared_cpp/src/rmw_response.cpp#L129-L157)。服务发现不保证应答端完成匹配。E1-003 的 12 次只读冷客户端探针通过，正式首请求 824 ms，773 点全过。未改超时，未复现不代表修复。再次遇到时对齐 sent_unix_ns、服务端错误行、客户端回执和实际执行阶段，不重放运动。
+
+新实验首次无参数 get_operation_status 可能返回 attempt_not_found。AttemptJobs.current_identity 先查共享 active.json，再查本任务 current.json。E1-004 两者均不存在，独立核对 E1-003 为 finished/succeeded。显式 ID 查无记录或预期有动作却无回执时不能据此推定已完成。
