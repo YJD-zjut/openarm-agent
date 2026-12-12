@@ -49,3 +49,5 @@ prepare_grasp_preview 的 support_summary 说明是否请求支撑、拒绝原�
 
 ### 指尖与桌面模型间隙
 当前相机预览的 nominal_grasp_table_mm 为名义全开时抓取终点左右指碰撞网格到配置桌面上平面的有符号毫米距离。finger_table_model 记录来源。准备 approach 成功后 nominal_finger_table 区分 MoveIt 离散路点和末段参考采样，各自报告两指最小值。负值表示越过无限延展平面。缺失或 unavailable 为未知。未覆盖连续轨迹、真实跟踪、其他障碍物及全臂，不能授权执行。明确的有序 candidate_ids 优先于代表性分组轮询；仍在首个通过准备的候选停止。未通过完整规划的候选不能视为可执行。
+
+prepare_skill_execution 的 approach 可选 compare_only=true，限 selected 范围与同一预览的多个 candidate_ids。沿用原有规划场景事务，可能更新目标，不生成执行包。compared 不保证有成功路径，检查 comparisons、checked 和预算。必须另行按当前证据重新准备。跟踪对照仅指末段三条历史编码器 FK 的同采样指尖下偏，固定全开模型。hypothetical_remaining_mm 是名义最小间隙减最大历史下偏，不是安全下界或准入阈值。

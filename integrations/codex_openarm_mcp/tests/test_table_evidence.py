@@ -38,3 +38,14 @@ def test_path_minimum_includes_interior_and_rejects_wrong_order():
     plan['joint_names'] = list(reversed(g.model.joint_names))
     with pytest.raises(ValueError,match='joint_order'):
         t.paths(g.model,plan,ref)
+
+
+def test_history_is_stage_specific_and_optional(monkeypatch):
+    from openarm_mcp import table_evidence as te
+    monkeypatch.setattr(te,'read_json',lambda _: [
+        dict(stage='alignment',max_finger_loss_mm=4),
+        dict(stage='pregrasp_correction',max_finger_loss_mm=19)])
+    r=te.historical_context(3)
+    assert r['hypothetical_remaining_mm']==-1 and r['trials']==1
+    monkeypatch.setattr(te,'read_json',lambda _: [])
+    assert te.historical_context(3)=={'available':False}

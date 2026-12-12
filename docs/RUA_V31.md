@@ -54,3 +54,5 @@ out=$(mktemp -d)
 抓取预览保留原始候选，可选同帧支撑估计。按 pose_estimate_kind 区分，比较平移、旋转与顶面拟合误差。详见 [工具契约](TOOL_AND_EVIDENCE_CONTRACT.md)。
 
 抓取候选可由 Agent 按几何与任务需求显式排序。预览和准备回执提供不同粒度的指尖桌面距离，见[工具契约](TOOL_AND_EVIDENCE_CONTRACT.md)。没有预设抓取角度或新增物理阈值。
+
+末段历史样本摘要在 config/grasp_tracking_history.json，原始文件以 SHA256 关联。比较模式基于现有连续规划检查，未改变控制器、碰撞保护或到位阈值。详见[工具契约](TOOL_AND_EVIDENCE_CONTRACT.md)。

@@ -30,6 +30,23 @@ def candidate_recovery(preview,requested,report,previously_checked=()):
             'next_step':'Use this coverage and the current evidence to choose unsubmitted candidates in a batch, another usable camera/strategy or a justified new observation. Do not repeat failed candidate IDs on unchanged inputs. Stop only with a concrete exhausted/blocked reason; do not demand user coordinates or treat unverified calibration as newly measured accuracy.'}
 
 
+def comparison_receipt(report, out):
+    search = report.get('search', {})
+    reason = report.get('error')
+    if search.get('planning_request_unconfirmed'):
+        reason = 'planning_request_unconfirmed'
+    if report.get('bundle_id') or report.get('success'):
+        reason = 'unexpected_comparison_bundle'
+    return dict(status='rejected' if reason else 'compared', failure_reason=reason,
+                execution_authorized=False, hardware_commands=0, artifacts=str(out),
+                budget_exhausted=search.get('budget_exhausted',False),
+                comparisons=[] if reason else report.get('comparisons',[]),
+                checked=[dict(id=c['candidate_id'],error=c['result'].get('error'),
+                              failed_stage=c['result'].get('failed_stage'))
+                         for c in report.get('candidates',[])],
+                scope='Planning only. No executable bundle. Missing IDs are unevaluated or duplicates.')
+
+
 def prepare(payload):
     # Bootstrap ROS before this function's imports: main applies an existing
     # parent's verified environment or the original fixed ROS setup subprocess.
@@ -59,10 +76,12 @@ def prepare(payload):
     if skill=='approach':
         preview=payload['preview'];candidate=payload['candidate']
         for name,data in [('snapshot',{'snapshot':snap}),('preview',preview),('local_task_context',payload['catalog']),
-                ('proposal_parameters',{'strategy':candidate['strategy'],'search_mode':payload.get('search_mode','representative'),'search_budget_seconds':payload.get('search_budget_seconds',90),'search_scope':payload.get('search_scope','selected'),'task_constraints':payload.get('task_constraints',{}),'preferred_candidate_ids':payload.get('preferred_candidate_ids',[])}),('selection',{'requested':payload.get('candidates',[candidate])})]:
+                ('proposal_parameters',{'compare_only':payload.get('compare_only',False),'strategy':candidate['strategy'],'search_mode':payload.get('search_mode','representative'),'search_budget_seconds':payload.get('search_budget_seconds',90),'search_scope':payload.get('search_scope','selected'),'task_constraints':payload.get('task_constraints',{}),'preferred_candidate_ids':payload.get('preferred_candidate_ids',[])}),('selection',{'requested':payload.get('candidates',[candidate])})]:
             (out/(name+'.json')).write_text(json.dumps(data,indent=2))
         from grasp_preparation import prepare as original_prepare
         report=original_prepare(out)
+        if payload.get('compare_only'):
+            return comparison_receipt(report,out)
         from openarm_mcp.candidate_scope import permitted
         scoped_preview={**preview,'candidates':[c for c in preview['candidates'] if permitted(c,payload.get('task_constraints',{}))]}
         if payload.get('search_scope','selected')=='selected':

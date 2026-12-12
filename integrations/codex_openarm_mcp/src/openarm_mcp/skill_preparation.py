@@ -14,6 +14,7 @@ def schema():
         'parent_bundle_id':{'type':'string','pattern':'^[a-zA-Z0-9_-]{1,80}$'},
         'snapshot_id':{'type':'string'},
         'retreat_mode':{'type':'string','enum':['support_normal','reverse_approach'],'default':'support_normal','description':'Program computes distance from existing pregrasp clearance and current FK; never supply coordinates.'},
+        'compare_only':{'type':'boolean','default':False,'description':'Approach only. Compare selected candidate_ids from one preview, optionally across strategies. May update scene. No execution bundle. Re-prepare the chosen ID with fresh evidence.'},
         'search_mode':{'type':'string','enum':['representative','exhaustive'],'default':'representative','description':'Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof.'},
         'search_scope':{'type':'string','enum':['selected','task'],'default':'selected','description':'selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences.'},
         'task_constraints':{'type':'object','additionalProperties':False,'properties':{
@@ -62,6 +63,8 @@ class SkillPreparation:
                 detail='unexpected fields: '+', '.join(sorted(set(error.instance)-set(error.schema.get('properties',{}))))
             else:detail='constraint: '+str(error.validator)
             raise AdapterError('invalid_arguments',path+'; '+detail+'; correct parameters without recapturing observations.'+(' For lift candidate carry use assessment.candidate_carry_supported only when current visual/model evidence and the real contact_candidate receipt support it; not grasp_confirmed.' if args.get('skill')=='lift' else '')) from error
+        if args.get('compare_only') and (args['skill']!='approach' or args.get('search_scope','selected')!='selected' or len(args.get('candidate_ids',[]))<2):
+            raise AdapterError('invalid_arguments','Compare approach with at least two candidate_ids and selected scope.')
         snap=self.store.get(args['snapshot_id'])
         if not snap['frames'] or any(f.get('source')!='robot_bridge' for f in snap['frames'].values()):
             raise AdapterError('live_snapshot_required','Replay cannot prepare a physical continuation.')
@@ -130,7 +133,7 @@ class SkillPreparation:
                 if not candidates:
                     return {'status':'rejected','failure_reason':'submitted_strategy_already_checked','hardware_commands':0,
                         'next_step':'Use another valid same-snapshot geometry or a genuinely different strategy; do not repeat these candidates unchanged.'}
-                payload.update(preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'),
+                payload.update(compare_only=args.get("compare_only",False),preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'),
                     search_budget_seconds=args.get('search_budget_seconds',90),
                     task_constraints=args.get('task_constraints',{}),search_scope=args.get('search_scope','selected'),
                     preferred_candidate_ids=ids)

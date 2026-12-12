@@ -274,3 +274,24 @@ def test_same_strategy_search_and_other_camera_stay_local():
     assert [[c['candidate_id'] for c in p['candidates']] for p in bodies]==[['p:0','p:1'],['other:0']]
     assert all('--execute' not in c.args[0] for c in worker.call_args_list)
     assert result['status']=='prepared' and len(result['local_search_attempts'])==2
+
+
+def test_compare_no_bundle_and_unconfirmed_blocks(tmp_path,monkeypatch):
+    import sys
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'execution_worker'))
+    from task_preparation import comparison_receipt
+    report={'comparisons':[{'candidate_id':'a'},{'candidate_id':'b'}]}
+    row=comparison_receipt(report,tmp_path)
+    assert row['status']=='compared' and len(row['comparisons'])==2
+    assert not row['execution_authorized'] and 'bundle_id' not in row
+    for fault in [{'bundle_id':'x'}, {'search':{'planning_request_unconfirmed':True}}]:
+        row=comparison_receipt({**report,**fault},tmp_path)
+        assert row['status']=='rejected' and not row['comparisons']
+
+
+def test_compare_requires_explicit_approach_choices():
+    from openarm_mcp.errors import AdapterError
+    import pytest
+    with pytest.raises(AdapterError,match='Compare approach'):
+        SkillPreparation(Mock(),Mock()).call(request(compare_only=True))

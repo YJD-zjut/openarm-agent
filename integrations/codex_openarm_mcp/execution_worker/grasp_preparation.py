@@ -197,18 +197,23 @@ def prepare(directory):
    if result.get('error')=='search_budget_exhausted':
     report['search']['budget_exhausted']=True;break
    if result.get('status')!='succeeded':continue
-   prepared=result['bundle'];bundle_id='new_hanging_opening_'+str(time.time_ns());directory=ADAPTER/'runtime/skills'/bundle_id;directory.mkdir()
-   shutil.copyfile(prepared['nominal_final_approach_reference'],directory/'nominal_final_approach.csv')
+   prepared=result['bundle']
    from openarm_mcp.table_evidence import TableEvidence
    try:
     clearance=TableEvidence(g,settings['opening_target_m']).paths(
         model,json.loads(Path(prepared['pregrasp']['plan']).read_text()),
-        np.loadtxt(directory/'nominal_final_approach.csv',delimiter=','))
+        np.loadtxt(prepared['nominal_final_approach_reference'],delimiter=','))
    except (ValueError,KeyError,OSError,IndexError,StopIteration,TypeError,AttributeError):
     clearance={'available':False,'execution_authorized':False}
-   report['nominal_finger_table']={**clearance,'candidate_index':index,
+   metric={**clearance,'candidate_index':index,
        'candidate_id':requested[index].get('candidate_id') if requested else None,
        'pose_estimate_kind':kind,'strategy':candidate.get('strategy')}
+   if parameters.get('compare_only'):
+    report.setdefault('comparisons',[]).append(metric)
+    continue
+   report['nominal_finger_table']=metric
+   bundle_id='new_hanging_opening_'+str(time.time_ns());directory=ADAPTER/'runtime/skills'/bundle_id;directory.mkdir()
+   shutil.copyfile(prepared['nominal_final_approach_reference'],directory/'nominal_final_approach.csv')
    # Look ahead only for the selected candidate; no scene attachment or motion.
    from planning.compensation_aware_reference import bounded_reference
    began=time.monotonic()
@@ -248,6 +253,9 @@ def prepare(directory):
    (directory/'bundle.json').write_text(json.dumps(manifest,indent=2));bind(directory,prepared,candidate,settings)
    report.update(success=True,bundle_id=bundle_id,opening_preparation_bound=True);break
   report['search'].update(candidate_states=candidate_states(ordering,report['candidates'],report['search'].get('duplicates',[]),level2),checked_count=len(report['candidates']),deferred_count=len(report['search']['deferred']),elapsed_seconds=time.monotonic()-search_started)
+  if parameters.get('compare_only'):
+   report['search']['candidate_states']={k:('compared' if v=='prepared' else v)
+      for k,v in report['search']['candidate_states'].items()}
   report['scene_after']=backend.read()
  except Exception as error:
   report['error']=str(error)

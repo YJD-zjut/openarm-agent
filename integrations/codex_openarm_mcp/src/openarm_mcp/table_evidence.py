@@ -48,7 +48,25 @@ class TableEvidence:
             unique = np.unique(np.asarray(points), axis=0)
             result[name] = dict(sample_count=len(points), minimum_mm=self.minimum(
                 [model.forward(q) for q in unique]))
+        result['tracking_context'] = historical_context(
+            min(result['final_approach_reference']['minimum_mm'].values()))
         return result
+
+
+def historical_context(gap):
+    """Compare only alignment to alignment. Never convert samples into a gate."""
+    try:
+        rows = read_json(ROOT/'config/grasp_tracking_history.json')
+        losses = [float(r['max_finger_loss_mm']) for r in rows if r['stage']=='alignment']
+        if not losses or not np.isfinite(losses).all() or min(losses)<0:
+            raise ValueError('invalid_history')
+    except (OSError, KeyError, ValueError, TypeError):
+        return {'available':False}
+    return dict(stage='alignment', trials=len(losses), historical_peak_losses_mm=losses,
+                hypothetical_remaining_mm=round(gap-max(losses),3),
+                scope='Nominal final gap minus largest historical downward finger deviation '
+                      'in encoder FK, fixed slide. Different poses, not a bound, prediction '
+                      'or authorization. Excludes calibration error and MoveIt travel.')
 
 
 def preview_gaps(geometry, candidates):
