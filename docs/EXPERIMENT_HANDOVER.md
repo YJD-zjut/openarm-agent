@@ -117,3 +117,7 @@ E4-002 离线复盘见私有 RUA-experiments a279fad，e4/e4_002_review。原始
 7c2b27f，私有 RUA-experiments 9895be6。简化提示，72 个候选仅准备首个原始斜抓。左指末段名义 2.962 mm，历史情景 −0.567 mm。Agent 主动停止，未执行。未比较其余路径，不重放准备包。
 
 E4 候选切换离线回放见私有 RUA-experiments 9629b98，e4/candidate_recovery_review。005 和 006 分别剩余 66 和 71 个未评估候选，非可执行数量。165 项回归通过，无硬件动作。下次独立验证是否主动切换。
+
+### E4-007 · 2026-12-12
+
+dd39f47 独立 Agent 右臂自主抓取红色方块、抬升并保持成功，双相机与 FK 随动证据见私有 RUA-experiments 23d1d47 research/rua_v31/live_validation_01/e4/live01_e4_007/REPORT.md。对准过程位置偏差峰值 13.93 mm，末帧 0.83 mm。单样本，未验证重复性或放置。结束时持物，接管前重新核对负载及操作状态。
