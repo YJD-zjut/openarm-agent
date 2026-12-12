@@ -130,7 +130,7 @@ SDK 客户端连接、两工具往返、三次独立启停、非法参数、一�
 ```toml
 # 后续添加到 ~/.codex/openarm.config.toml；保留原内容和 node_repl。
 [mcp_servers.openarm_readonly]
-command = "/home/yjd/openarm_skill_graph_demo/integrations/codex_openarm_mcp/.venv/bin/python"
+command = "/home/yjd/openarm_rua/integrations/codex_openarm_mcp/.venv/bin/python"
 args = ["-I", "-m", "openarm_mcp.server"]
 enabled_tools = ["get_adapter_status", "get_adapter_capabilities"]
 ```

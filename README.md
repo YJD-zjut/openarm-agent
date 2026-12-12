@@ -1,89 +1,24 @@
-# OpenArm Skill Graph Demo
+# OpenArm RUA V3.0
 
-Independent project scaffold for the new OpenArm paper demo.
+OpenArm Robot-Use Agent。模型自行选择观测、计算、行动、复核与停止。当前为真机站开发分支，已验证静态采集和隔离规划，尚未验收 V3 真机运动。
 
-Recommended environment:
+生产入口为 Codex 原生会话和 `integrations/codex_openarm_mcp`。ROS 2 Humble 下的独立服务负责状态、规划和执行。双臂模型当前仅开放右臂受保护工具。旧 `src/main.py` 用于早期演示。
 
-```bash
-conda activate lerobot-py312
-cd /home/yjd/openarm_skill_graph_demo
-```
+- [架构与接口](docs/RUA_V3.md)
+- [迁移和归档索引](archive/README.md)
+- [开发与操作边界](AGENTS.md)
+- 实验仓库 `RUA-experiments` 的 `research/rua-v3-offline` 分支，见 `research/rua_v3/REPORT.md`。数据与模型不随本仓库分发。
 
-This project is intentionally separate from:
+## 本机离线检查
 
-- `/home/yjd/openarm_ws`
-- `/home/yjd/robot_ws`
-- `/home/yjd/openarm_ws/src/lerobot`
-
-Use those repos as dependencies or reference assets, not as the main codebase.
-
-## Current Scope
-
-Phase 1:
-
-- language task parsing
-- constrained skill-graph planning
-- pluggable executor interface
-- mock / scripted execution
-- failure localization skeleton
-
-Later phases:
-
-- OpenArm real robot client
-- replay executor
-- ACT executor
-- visual perception and evaluator improvements
-
-## Layout
-
-- `config/`: skill graph and runtime configs
-- `src/`: main source tree
-- `scripts/`: entry-point shell wrappers
-- `tests/`: lightweight checks
-- `raw_data/`, `datasets/`, `results/`: experiment assets
-
-## Quick Start
+在已部署的学校电脑上执行。普通 Git 检出缺少封存基线、模型、驱动部署及现场配置。以下命令不启动机器人。
 
 ```bash
-python src/main.py --instruction "把红色方块放进蓝色盒子" --mock
+cd /home/yjd/openarm_rua/integrations/codex_openarm_mcp
+source /opt/ros/humble/setup.bash
+.venv/bin/python -I offline/check_deployment.py
+bash offline/test_rua.sh
+.venv/bin/python -I offline/profile_smoke.py --text
 ```
 
-Dry-run real path:
-
-```bash
-python src/main.py --instruction "把红色方块放进蓝色盒子" --real
-```
-
-Real execution:
-
-```bash
-python src/main.py --instruction "把红色方块放进蓝色盒子" --real --execute-real
-```
-
-`--real` only logs the ROS-side commands by default. This is intentional for safety.
-
-Recommended first real-robot checks:
-
-```bash
-python src/main.py --instruction "把红色方块放进蓝色盒子" --real
-python src/main.py --instruction "把红色方块放进蓝色盒子" --real --execute-real --stop-after move_to_object
-python src/main.py --instruction "把红色方块放进蓝色盒子" --real --execute-real --stop-after grasp_object
-```
-
-To continue a partially executed task without forcing the robot back through the startup ready pose, use `--start-from`:
-
-```bash
-python src/main.py --demo_task pick_and_lift_red_block --mode real --execute-real --start-from lift_object --stop-after lift_object
-```
-
-`ready_pose` is treated as a startup safety preflight. It is checked when a task starts from the beginning, but skipped when explicitly resuming from a later skill with `--start-from`.
-
-Before `--execute-real`, update the manual object and target poses in:
-
-- `config/robot_config.yaml`
-
-## Integration Notes
-
-- Real robot control should call into `/home/yjd/openarm_ws`
-- MuJoCo and Joy-Con references live in `/home/yjd/robot_ws`
-- LeRobot dataset conversion / ACT training can be added later via `/home/yjd/openarm_ws/src/lerobot`
+只读场景服务可单独使用 `.venv/bin/python -I -m openarm_mcp.server --bridge --scene`，通过 MCP stdio 连接。实际读取需要已运行的只读 RobotBridge。独立感知模式没有执行工具。实验启动器 `bin/openarm-experiment` 会启用受保护执行，仅用于已确认范围的现场实验。
