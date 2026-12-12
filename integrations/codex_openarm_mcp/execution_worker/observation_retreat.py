@@ -3,6 +3,7 @@ from copy import deepcopy
 import hashlib,json,os,shutil,time,zlib
 from pathlib import Path
 import numpy as np
+from scene.target_box import commissioned_cube, LEGACY_ID, LEGACY_SIDE_M
 from scene.manager import pose,transform
 
 ROOT=Path(__file__).resolve().parents[3]
@@ -86,15 +87,15 @@ def occupancy(snapshot_reference):
     cube_surface_bounds(combined)
     # A known 50mm cube may extend one diagonal from any observed surface point.
     # This is an intentionally conservative occupancy hypothesis, never a pose fit.
-    extent=np.sqrt(3)*.05
+    extent=np.sqrt(3)*LEGACY_SIDE_M
     lo=np.min([b[0] for b in bounds],axis=0)-extent
     hi=np.max([b[1] for b in bounds],axis=0)+extent
     t=np.eye(4);t[:3,3]=(lo+hi)/2
-    obj={'id':'current_target_red_cube','header':{'frame_id':'world'},'pose':pose(t),
+    obj={'id':LEGACY_ID,'header':{'frame_id':'world'},'pose':pose(t),
         'primitives':[{'type':1,'dimensions':(hi-lo).tolist()}],'primitive_poses':[pose(np.eye(4))],'operation':0}
     return obj,{'source':'fresh_baseline_red_depth_bounds_plus_known_cube_diagonal',
         'snapshot_id':snap['snapshot_id'],'cameras':sources,'full_object_pose_estimated':False,
-        'outliers_removed':False,'calibration_independently_verified':False,'object_size_m':.05,'rejected_camera_evidence':rejected,
+        'outliers_removed':False,'calibration_independently_verified':False,'object_size_m':LEGACY_SIDE_M,'rejected_camera_evidence':rejected,
         'size_consistency':'all admitted surface bounds and their cross-camera union fit cube diagonal; not full pose validation'}
 
 
@@ -130,9 +131,7 @@ def prepare(payload):
         backend=MoveItSceneBackend(node,timeout_sec=4.);scene=backend.read()
         if any(a['object']['id'] not in protected for a in scene['robot_state']['attached_collision_objects']):raise ValueError('open_retreat_requires_no_carried_object')
         if payload.get('retreat_target_surface'):
-            surface=payload['retreat_target_surface'];n=np.asarray(surface['normal_base']);x=np.asarray(surface['major_axis_base'])
-            t=np.eye(4);t[:3,:3]=np.c_[x,np.cross(n,x),n];t[:3,3]=np.asarray(surface['top_center_base_m'])-.025*n
-            target={'id':'current_target_red_cube','header':{'frame_id':'world'},'pose':pose(t),'primitives':[{'type':1,'dimensions':[.05]*3}],'primitive_poses':[pose(np.eye(4))],'operation':0}
+            target=commissioned_cube(payload["retreat_target_surface"])
             evidence={'source':'new_same_snapshot_original_RGBD_estimator','snapshot_id':payload['snapshot']['snapshot_id'],'provenance':payload.get('retreat_target_provenance'),'calibration_independently_verified':False}
         else:
             target,evidence=occupancy(payload['snapshot_reference'])

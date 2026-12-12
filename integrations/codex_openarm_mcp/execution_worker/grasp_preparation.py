@@ -8,7 +8,8 @@ from controllers.serial_chain_kinematics import SerialChainKinematics
 from task_runtime.runtime_reader import PassiveRuntimeReader
 from task_runtime.moveit_port import MoveItPlanningPort
 from scene.ros_backend import MoveItSceneBackend
-from scene.manager import SceneManager,pose
+from scene.target_box import commissioned_cube
+from scene.manager import SceneManager
 from openarm_mcp.grasp_preview import GraspPreview
 from openarm_mcp.snapshot_store import SnapshotStore
 from opening_preparation import bind,retained_handoff_required
@@ -173,10 +174,7 @@ def prepare(directory):
     report['search'].setdefault('duplicates',[]).append({'index':index,'equivalent_checked_index':duplicate});continue
    evaluated_poses.append((index,search_pose))
    trace=[];trace_path=OUT/f'planning_trace_{index}.json'
-   n=np.array(surface['normal_base']);x=np.array(surface['major_axis_base']);t=np.eye(4)
-   t[:3,:3]=np.c_[x,np.cross(n,x),n];t[:3,3]=np.array(surface['top_center_base_m'])-.025*n
-   obj={'id':'current_target_red_cube','header':{'frame_id':'world'},'pose':pose(t),'primitives':[{'type':1,'dimensions':[.05]*3}],
-        'primitive_poses':[pose(np.eye(4))],'operation':0}
+   obj=commissioned_cube(surface)
    if obj!=last_object:
     from trial_scene import reconcile_previous_target
     reconcile_previous_target(scenes,obj,revision=preview['revision'],current=current,stage=stage,
