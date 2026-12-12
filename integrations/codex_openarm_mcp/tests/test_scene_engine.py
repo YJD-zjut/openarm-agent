@@ -88,3 +88,31 @@ def test_rejected_mask_points_remain_in_shadow():
     v.depth[50,50]=.65
     v.xyz[50,50]=[0,0,.65]
     assert shadow(v,mask,'one')['residual_count']>=1
+
+
+def test_metric_grasp_preview_requires_paired_tcp():
+    engine,f=fixture()
+    engine.calibration.base_camera=np.diag([1.,-1.,-1.,1.])
+    args=dict(snapshot_id='a'*32,camera='d415',description='orange shape',roi=[23,21,68,68])
+    def preview():
+        uid=engine.call('segment',**args)['measurements'][0]['measurement_id']
+        req=dict(operation='grasp_geometry',measurement_id=uid)
+        validate(req,schema())
+        with pytest.raises(ValidationError):
+            validate(dict(req,object_dimensions_m=[.05]*3),schema())
+        return engine.call(**req)
+    out=preview()
+    assert out['status']=='geometry_only' and not out['candidates'],out
+    f['pairing']='legacy_rgbd_joint_timestamp_checked'
+    f['components']['joint_state']=dict(name=['test'],position=[0])
+    engine.calibration.model=SimpleNamespace(joint_names=['test'],forward=lambda _:np.eye(4))
+    out=preview()
+    assert out['status']=='preview' and len(out['candidates'])==4
+    dims=out['box_hypothesis']['primitives'][0]['dimensions']
+    assert dims[0]>dims[1]>.09 and dims[2]==pytest.approx(.05,abs=.001)
+    assert all(not c['execution_authorized'] and c['opening_check']=='unknown'
+               for c in out['candidates'])
+    assert not out['planning_authority']
+    f['depth_bytes']=np.full((100,100),.5,'<f4').tobytes()
+    out=preview()
+    assert out['status']=='insufficient_evidence' and not out['candidates']

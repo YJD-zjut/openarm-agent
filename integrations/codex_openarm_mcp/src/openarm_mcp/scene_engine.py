@@ -126,7 +126,7 @@ class SceneEngine:
         if operation=='scene':
             return dict(history=[self.summary(uid) for uid in self.records],
                         scope='Last 128 session measurements. Missing or evicted objects are unknown.')
-        if operation in ('object','relation','collision'):
+        if operation in ('object','relation','collision','grasp_geometry'):
             uid = args['measurement_id']
             row,bits,shape = self.records[uid]
             mask = np.unpackbits(bits,count=int(np.prod(shape))).reshape(shape).astype(bool)
@@ -138,6 +138,9 @@ class SceneEngine:
             view = self.view(row['source']['snapshot_id'],row['source']['camera'])
             if view.source != row['source']:
                 raise ValueError('source_changed')
+            if operation=='grasp_geometry':
+                from .scene_grasp import preview
+                return preview(view,mask,row)
             proposal = shadow(view,mask,row['object_id'])
             if not args.get('include_voxels'):
                 proposal.pop('residual_centers_m')
@@ -174,6 +177,7 @@ def schema():
         'surface':(view,['footprint_m','include_heightmap']),
         'segment':(view+['description'],['roi','threshold','same_object_as']),
         'object':(['measurement_id'],['include_mask']),
+        'grasp_geometry':(['measurement_id'],[]),
         'collision':(['measurement_id'],['include_voxels']),
         'relation':(['measurement_id','other_id'],[])}
     cases=[]

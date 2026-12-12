@@ -22,7 +22,7 @@ from .tools import robot, skills
 
 LOGGER = logging.getLogger("openarm_mcp")
 TOOL_DESCRIPTIONS = {
-    'inspect_scene':'Read-only Scene Engine. Use snapshot_id and camera for view, pixel uv=[u,v], surface (optional footprint_m), or segment (description in English for CLIPSeg, optional pixel roi=[left,top,right,bottom] instead uses GrabCut). scene lists history. object returns measurement geometry and optional mask. relation compares two measurements. same_object_as links one instance to an earlier measurement as an unverified hypothesis. collision is a shadow proposal only. Never infers motion or clearance.',
+    'inspect_scene':'Read-only Scene Engine. Use snapshot_id and camera for view, pixel uv=[u,v], surface (optional footprint_m), or segment (description in English for CLIPSeg, optional pixel roi=[left,top,right,bottom] instead uses GrabCut). scene lists history. object returns measurement geometry and optional mask. relation compares two measurements. same_object_as links one instance to an earlier measurement as an unverified hypothesis. grasp_geometry uses measurement_id to fit a planar box hypothesis and preview top-down poses with paired TCP only, never an executable plan. collision is a shadow proposal only. Never infers motion or clearance.',
     'get_adapter_status':'Adapter status and loaded code hashes; does not query robot readiness.',
     'get_adapter_capabilities':'OpenArm RUA robot knowledge, frames, limits and registered capabilities; registration is not proof that hardware services are online.',
     'get_camera_image':'Read one current or explicitly cached RGB image. Forward ImageContent with image(block), not Base64 text.',

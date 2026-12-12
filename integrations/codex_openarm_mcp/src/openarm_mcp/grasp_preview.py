@@ -241,11 +241,10 @@ class GraspPreview(CameraCalibration):
         meta=parts['rgbd_metadata'];intr=meta['intrinsics']
         depth=np.frombuffer(frame['depth_bytes'],dtype='<f4').reshape(intr['height'],intr['width'])
         image=self.cv2.imdecode(np.frombuffer(frame['image_bytes'],np.uint8),self.cv2.IMREAD_COLOR)
-        cfg={'base_frame':'openarm_body_link0','perception_profile':'red_cube_50mm','profile_target_ids':['red_cube'],
-             'object_height_m':.05,'object_dimensions_m':[.05,.05,.05],
-             'pregrasp_clearance_above_top_m':.055,'lift_distance_m':.105,
-             'approach_axis_tcp':[0,0,1],'closing_axis_tcp':[0,1,0],
-             'contact_center':{'translation_tcp_m':[0,0,.0134202646484],'source':'urdf_derived','verified':False}}
+        from .scene_grasp import tool_config
+        from scene.target_box import LEGACY_SIDE_M
+        cfg=dict(tool_config(),perception_profile='red_cube_50mm',profile_target_ids=['red_cube'],
+                 object_height_m=LEGACY_SIDE_M,object_dimensions_m=[LEGACY_SIDE_M]*3)
         result=self.preview(image,depth,meta,{'target_id':'red_cube','bbox_1000':box,'shape_hint':'box',
               'grasp_mode':args['strategy']},cfg,revision=frame['revision'],camera_to_base=transform,
               current_tcp=tcp,geometry_verified=False)
