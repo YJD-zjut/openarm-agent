@@ -53,3 +53,5 @@ E1-002 的首个修正点查询发出约 100 ms 后，move_group 报 failed to s
 E1-002 的服务端报错行对应本站 [rmw_fastrtps 6.2.10 响应端匹配等待](https://github.com/ros2/rmw_fastrtps/blob/6.2.10/rmw_fastrtps_shared_cpp/src/rmw_response.cpp#L129-L157)。服务发现不保证应答端完成匹配。E1-003 的 12 次只读冷客户端探针通过，正式首请求 824 ms，773 点全过。未改超时，未复现不代表修复。再次遇到时对齐 sent_unix_ns、服务端错误行、客户端回执和实际执行阶段，不重放运动。
 
 新实验首次无参数 get_operation_status 可能返回 attempt_not_found。AttemptJobs.current_identity 先查共享 active.json，再查本任务 current.json。E1-004 两者均不存在，独立核对 E1-003 为 finished/succeeded。显式 ID 查无记录或预期有动作却无回执时不能据此推定已完成。
+
+E1-006 操作 1 在规划前置校验被拒。邻近实测起点离线计算 +2° 时残差约 0.0722°，可满足 bounded_reference 的 0.1° 但不满足 _validated_endpoint 的 0.0011 rad。核对求解器与执行器精度契约，保留原准入。独立夹爪的 motion_completed 仅反映位姿分支，应查专项回执及滑块和视觉。
