@@ -22,7 +22,7 @@ from .tools import robot, skills
 
 LOGGER = logging.getLogger("openarm_mcp")
 TOOL_DESCRIPTIONS = {
-    'inspect_scene':'Read-only Scene Engine. Use snapshot_id and camera for view, pixel uv=[u,v], surface (optional footprint_m), or segment (description in English for CLIPSeg, optional pixel roi=[left,top,right,bottom] instead uses GrabCut). scene lists history. object returns measurement geometry and optional mask. relation compares two measurements. same_object_as links one instance to an earlier measurement as an unverified hypothesis. grasp_geometry uses measurement_id to fit a planar box hypothesis and preview top-down poses with paired TCP only, never an executable plan. collision is a shadow proposal only. Never infers motion or clearance.',
+    'inspect_scene':'Read-only Scene Engine. Use snapshot_id and camera for view, pixel uv=[u,v], surface (optional footprint_m), or segment (description in English for CLIPSeg, optional pixel roi=[left,top,right,bottom] instead uses GrabCut). segment_many takes descriptions (1-4 English queries on the same snapshot and camera in one model load). Results can overlap. scene lists history. object returns measurement geometry and optional mask. relation compares two measurements. same_object_as links one instance to an earlier measurement as an unverified hypothesis. grasp_geometry uses measurement_id to fit a planar box hypothesis and preview top-down poses with paired TCP only, never an executable plan. collision is a shadow proposal only. Never infers motion or clearance.',
     'get_adapter_status':'Adapter status and loaded code hashes; does not query robot readiness.',
     'get_adapter_capabilities':'OpenArm RUA robot knowledge, frames, limits and registered capabilities; registration is not proof that hardware services are online.',
     'get_camera_image':'Read one current or explicitly cached RGB image. Forward ImageContent with image(block), not Base64 text.',
@@ -106,7 +106,7 @@ def dispatch_tool(name, arguments):
 def create_server(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None,robot_actions=None):
     scene = None
     if observations is not None and getattr(observations, 'scene_enabled', False) is True:
-        from .scene_engine import SceneEngine, schema as scene_schema
+        from .scene_engine import SceneEngine, schema as scene_schema, model_schema as scene_model_schema
         scene = SceneEngine(observations.store, observations.scene_calibration)
     from .run_context import RunContext,ToolTiming
     run_context=RunContext(observations.store) if observations is not None else None
@@ -191,7 +191,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             tools.append(types.Tool(name='execute_robot_action',description='',input_schema=action_schema,
                 annotations=types.ToolAnnotations(read_only_hint=not robot_actions.armed,destructive_hint=robot_actions.armed,idempotent_hint=False)))
         if scene is not None:
-            tools.append(types.Tool(name='inspect_scene',description='',input_schema=scene_schema(),
+            tools.append(types.Tool(name='inspect_scene',description='',input_schema=scene_model_schema(),
                 annotations=types.ToolAnnotations(read_only_hint=True,destructive_hint=False,
                     idempotent_hint=False,open_world_hint=False)))
         for tool in tools:

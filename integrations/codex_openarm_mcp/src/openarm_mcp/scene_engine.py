@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 from .scene_geometry import View
-from .segment import segment, png_mask
+from .segment import segment, png_mask, predict
 
 
 def relation(left, right):
@@ -73,8 +73,8 @@ class SceneEngine:
             raise ValueError('valid_paired_rgbd_required')
         return View(snapshot_id,frame,self.calibration)
 
-    def remember(self, view, description, roi=None, threshold=.5, same_object_as=None):
-        info, masks = segment(view,description,roi,threshold)
+    def remember(self, view, description, roi=None, threshold=.5, same_object_as=None, prediction=None):
+        info, masks = segment(view,description,roi,threshold,prediction=prediction)
         if same_object_as and (info["instances"]!=1 or same_object_as not in self.records):
             raise ValueError('identity_link_requires_one_instance_and_known_observation')
         entries = []
@@ -146,6 +146,21 @@ class SceneEngine:
                 proposal.pop('residual_centers_m')
             return proposal
         view = self.view(args.pop('snapshot_id'),args.pop('camera'))
+        if operation=='segment_many':
+            queries = args['descriptions']
+            if not isinstance(queries,list) or len(set(queries))!=len(queries):
+                raise ValueError('distinct_query_list_required')
+            predictions = predict(view,queries)
+            previous = self.records.copy()
+            try:
+                groups = [self.remember(view,q,threshold=args.get('threshold',.5),prediction=pred)
+                          for q,pred in zip(queries,predictions)]
+            except Exception:
+                self.records = previous
+                raise
+            for group in groups:
+                group.pop('source')
+            return dict(source=view.source,groups=groups,overlap_resolved=False)
         if operation=='segment':
             return self.remember(view,**args)
         if operation=='surface':
@@ -166,6 +181,8 @@ def schema():
     fields = dict(snapshot_id=dict(type='string',pattern='^[a-f0-9]{32}$'),
         camera=dict(enum=['d415','d435']), uv=vector(2), roi=vector(4),
         description=dict(type='string',minLength=1,maxLength=160),
+        descriptions=dict(type='array',items=dict(type='string',minLength=1,maxLength=160),
+                          minItems=1,maxItems=4,uniqueItems=True),
         threshold=dict(type='number',exclusiveMinimum=0,exclusiveMaximum=1),
         footprint_m=dict(type='number',minimum=.01,maximum=1),
         include_heightmap=dict(type='boolean'),include_mask=dict(type='boolean'),
@@ -175,6 +192,7 @@ def schema():
     view=['snapshot_id','camera']
     rules = {'scene':([],[]),'view':(view,[]),'pixel':(view+['uv'],[]),
         'surface':(view,['footprint_m','include_heightmap']),
+        'segment_many':(view+['descriptions'],['threshold']),
         'segment':(view+['description'],['roi','threshold','same_object_as']),
         'object':(['measurement_id'],['include_mask']),
         'grasp_geometry':(['measurement_id'],[]),
@@ -187,3 +205,14 @@ def schema():
                       'required':required,'propertyNames':{'enum':keys}})
     return dict(type='object',required=['operation'],additionalProperties=False,
                 properties=dict(operation=dict(enum=list(rules)),**fields),oneOf=cases)
+
+
+def model_schema():
+    """Keep parameter discovery flat. The server still checks the strict union."""
+    result = schema()
+    result.pop('oneOf')
+    for key in ('operation','camera'):
+        result['properties'][key]['type']='string'
+    result['properties']['measurement_id']['description']='Use an exact measurement_id returned by segment, segment_many or scene. Object identity can span multiple observations.'
+    result['properties']['other_id']['description']='Second measurement_id for relation. Distance compares visible centroids only.'
+    return result

@@ -1,4 +1,4 @@
-"""One image, one text query. No ROS, network, dynamic model or file arguments."""
+"""One image, up to four text queries. No ROS, network, dynamic model or file arguments."""
 import hashlib
 import io
 import json
@@ -17,8 +17,10 @@ SHA = 'd00ca85d6b859f9d07b7cfb8ef26fe9771cb275b34c9368f2ecf603139307f55'
 
 
 def main():
-    prompt = json.loads(sys.stdin.buffer.readline(4096))
-    if not isinstance(prompt,str) or not 0<len(prompt.strip())<=160:
+    prompt = json.loads(sys.stdin.buffer.readline(10000))
+    prompts = [prompt] if isinstance(prompt,str) else prompt
+    if (not isinstance(prompts,list) or not 1<=len(prompts)<=4 or
+            any(not isinstance(q,str) or not 0<len(q.strip())<=160 for q in prompts)):
         raise ValueError('invalid_prompt')
     image = Image.open(io.BytesIO(sys.stdin.buffer.read(8_000_000)))
     if image.width*image.height>2_100_000:
@@ -31,11 +33,11 @@ def main():
     model = CLIPSegForImageSegmentation.from_pretrained(MODEL,local_files_only=True,use_safetensors=True).eval()
     start = time.perf_counter()
     with torch.inference_mode():
-        inputs = processor(text=[prompt],images=[image.convert('RGB')],return_tensors='pt')
-        logits = model(**inputs).logits.reshape(1,1,352,352)
+        inputs = processor(text=prompts,images=[image.convert('RGB')]*len(prompts),padding=True,return_tensors='pt')
+        logits = model(**inputs).logits.reshape(len(prompts),1,352,352)
         probs = torch.nn.functional.interpolate(logits,size=(image.height,image.width),
             mode='bilinear',align_corners=False).sigmoid()
-    print(json.dumps({'inference_s':time.perf_counter()-start,'weights_sha256':SHA}),flush=True)
+    print(json.dumps({'inference_s':time.perf_counter()-start,'weights_sha256':SHA,'query_count':len(prompts)}),flush=True)
     sys.stdout.buffer.write(probs.numpy().astype('<f4').tobytes())
 
 

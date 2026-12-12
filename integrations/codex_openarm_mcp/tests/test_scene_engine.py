@@ -116,3 +116,21 @@ def test_metric_grasp_preview_requires_paired_tcp():
     f['depth_bytes']=np.full((100,100),.5,'<f4').tobytes()
     out=preview()
     assert out['status']=='insufficient_evidence' and not out['candidates']
+
+
+def test_batch_schema_and_order(monkeypatch):
+    from openarm_mcp.scene_engine import model_schema
+    assert 'oneOf' not in model_schema()
+    args=dict(operation='segment_many',snapshot_id='a'*32,camera='d415',descriptions=['box','pen'])
+    validate(args,schema())
+    for bad in (dict(descriptions=['box']*2),dict(descriptions=['a','b','c','d','e']),
+                dict(roi=[0,0,3,3]),dict(apply=True)):
+        with pytest.raises(ValidationError):
+            validate({**args,**bad},schema())
+    engine,_=fixture()
+    def batch(view,queries):
+        return [(np.ones((100,100)),{}),(np.zeros((100,100)),{})]
+    monkeypatch.setattr('openarm_mcp.scene_engine.predict',batch)
+    a,b=engine.call(**args)['groups']
+    assert a['measurements'][0]['description']=='box'
+    assert not b['measurements'] and not b['absence_proven']
