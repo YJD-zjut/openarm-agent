@@ -43,3 +43,5 @@
 ## 6. 保护场景异常
 
 适配器 runtime/protected_scene 每次生成独立目录，保存 result.json 以及执行到相应步骤时的 before.json、intent.json、after.json。配置摘要失败发生在创建目录之前。未获确认、部分更新、超时和回读不一致均可能已改变场景。不得自动再发、回滚或清除 runtime/attempts/scene_maintenance.json。默认检查仍可独立读回，maintenance_pending=true 即使几何匹配也保持阻塞。由现场负责人核对原服务请求已结束、实际物体和附着、前后场景与规划有效性，归档原始记录后单独审批维护解锁。scene.lock 是文件锁载体，不能仅凭文件存在判定忙碌。域 73 的记录在 runtime/isolated73 下，与生产分开。
+
+2026-12-12 原位启动失败于 watch_encoder_static_candidate.py 的 sealed_files 检查。迁移时旧观察器 YAML 和新驱动 YAML 原先内容相同，迁移仅更新后者路径，摘要误同步。已逐项核对迁移前 172 条记录，仅恢复旧观察器对应的备份摘要，控制配置未变。check_deployment.py 增加全量 sealed_files 预查。保持检查独立通过不等于已完成参考绑定，不能手工补签或在 active 状态重新使能。

@@ -20,6 +20,8 @@ def main():
     manifest = json.loads((workspace / "staging/manifest.json").read_text())
     for key in ("config", "library", "gravity_model"):
         verify(manifest[key], manifest[key + "_sha256"])
+    for item in manifest["sealed_files"]:
+        verify(item["path"], item["sha256"])
     for record in manifest["source_files"]:
         verify(workspace / record["path"], record["sha256"])
     params = yaml.safe_load(Path(manifest["config"]).read_text())["controller_manager"]["ros__parameters"]
