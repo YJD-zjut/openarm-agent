@@ -1,0 +1,52 @@
+import numpy as np
+import cv2
+import pytest
+from types import SimpleNamespace
+from jsonschema import validate, ValidationError
+from openarm_mcp.scene_engine import SceneEngine,schema
+
+
+def fixture():
+    image=np.zeros((100,100,3),np.uint8)
+    image[30:60,35:60]=[0,140,255]
+    z=np.full((100,100),.5,'<f4')
+    z[30:60,35:60]=.45
+    z[10,10]=0
+    meta=dict(intrinsics=dict(width=100,height=100,ppx=50,ppy=50,fx=100,fy=100,coeffs=[0]*5),
+              depth_from_color=dict(z_row=[0,0,1],z_translation_m=.01),
+              color_timestamp_domain='test',depth_timestamp_domain='test',color_timestamp_ms=3,depth_timestamp_ms=4)
+    frame=dict(camera_name='d415',source='synthetic',revision='a',valid=True,
+        depth_bytes=z.tobytes(),image_bytes=cv2.imencode('.png',image)[1].tobytes(),
+        components=dict(rgbd_metadata=meta,image={}))
+    store=SimpleNamespace(get=lambda sid:dict(frames={frame['camera_name']:frame}))
+    calib=SimpleNamespace(working_calibration=lambda f:({'working_configuration':{'version':'test'}},None),
+                          base_camera=np.eye(4))
+    return SceneEngine(store,calib),frame
+
+
+def test_geometry():
+    engine,f=fixture()
+    v=engine.view('x','d415')
+    assert np.allclose(v.pixel([50,50]),[0,0,.44])
+    with pytest.raises(ValueError):v.pixel([10,10])
+    assert not v.support()[0]['clearance_verified']
+    f['camera_name']='d435'
+    assert engine.view('x','d435').source['frame']=='d435_optical'
+    f['components']['rgbd_metadata']['depth_timestamp_ms']=50
+    with pytest.raises(ValueError):engine.view('x','d435')
+
+
+def test_memory_and_shadow():
+    engine,f=fixture()
+    args=dict(snapshot_id='a'*32,camera='d415',description='orange shape',roi=[23,21,68,68])
+    validate(dict(operation='segment',**args),schema())
+    uid=engine.call('segment',**args)['measurements'][0]['measurement_id']
+    assert engine.call('object',measurement_id=uid,include_mask=True)['mask_png']
+    a=engine.call('collision',measurement_id=uid)
+    assert not a['applied'] and not a['planning_authority']
+    f['revision']='b'
+    with pytest.raises(ValueError):engine.call('collision',measurement_id=uid)
+    b=engine.call('segment',**args,same_object_as=uid)['measurements'][0]
+    assert b['object_id']==uid and not b['comparison']['fused']
+    assert len(engine.call('scene')['history'])==2
+    with pytest.raises(ValidationError):validate(dict(operation='collision',measurement_id=uid,apply=True),schema())
