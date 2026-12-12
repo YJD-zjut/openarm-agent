@@ -34,3 +34,5 @@ V3.1 action_effect 仅独立分析，不修正命令、不替代成功评分。�
 - [执行结果适配器](../src/task_runtime/subprocess_adapter.py) 拒绝已有结果文件。非零退出、损坏结果和保护停止要保留原始证据。contact_or_empty_close_unconfirmed 表示空闭合或接触未区分，contact_candidate 仍需物体随动证据。release_pending 未协调不能清除附着物或假设已放置。
 
 保护场景恢复为现场维护 CLI，不注册为 MCP 工具。新版 MCP 在准备和执行入口使用共享锁，异步派发后继续由 active.json 标识在途工作。维护写入要求独占锁且无在途操作。遇到 scene_maintenance_pending 时仍可查询操作状态，不得换任务身份重试。维护回执的 execution_authorized 恒为 false。
+
+E1 001 后，武装 basic actions 会话的 get_adapter_status / get_adapter_capabilities 增加 station_history。仅比对本地启动与当前参考文件、最近生产场景记录及配置摘要，报告记录 PID 和回读年龄。不查询实时驱动、控制器或净空，不用于放行。缺失、冲突、陈旧证据不得解释为当前安全。已启动的 MCP 进程不会热加载。

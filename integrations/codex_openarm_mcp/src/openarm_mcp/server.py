@@ -522,6 +522,9 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 body["supported"] += ["pure_geometry_preview","private_domain_moveit_check"]
             if skill_execution is not None:
                 body['execution_armed']=skill_execution.armed
+                if robot_actions is not None and robot_actions.armed:
+                    from .station_history import station_history
+                    body["station_history"] = station_history()
                 body['read_only']=not skill_execution.armed
                 body['adapter_mode']='guarded_execution_enabled' if skill_execution.armed else 'readonly_observation'
                 body['read_only_observation_transport']=True
