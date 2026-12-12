@@ -24,3 +24,18 @@
 
 ## 4. 换会话恢复原则
 若仅为开发任务，使用只读 Git/环境核对并读最新交接；无需完整历史聊天。若接管正在进行的真实实验，首先由现场人员确认当前身体及负载状态，再核实旧 operation 和保持参考；未知操作不得重放。若不能证实安全可继续，保持阻塞并请求现场确认。无新运动授权则停留在只读排查。完成本轮更新最新交接指针，保留原始实验档案。不要为了让接管更方便而将任务答案或完整历史日志注入机器人 Agent。
+
+## 5. 已定位案例与复核入口（2026-12-12）
+
+| 现场现象或历史样本 | 证据与处置 |
+|---|---|
+| 启动器存在，Codex 不能启动 | 本机 launcher 固定的 ~/.npm-global/bin/codex 缺失，系统 CLI 位于 /usr/bin/codex。另轮修复路径后先验证未武装 profile 发现和实际工具。API 文本成功不能验收此链。tmux 默认 socket 看不到专用会话，用 openarm-session list-sessions |
+| startup 显示 inactive 或旧日志写着 STARTUP_PASS | oneshot 正常退出也会 inactive。核对本次单元结果、时间、PID、保持门、静态复核、JTC 及参考归属。日志追加写入，历史旧根路径按原记录保留。不要重复激活 |
+| 关节新鲜但没有配对深度 | /health 只检查关节。核对 global_rgbd 和 local_rgbd 两条路由、设备占用、时间域和配对。12 月 10 日 Bridge 两路均有 HTTP 200，不代表现在有效。腕部无配对状态不能推导 Base 点 |
+| MoveIt 启动后基础动作被拒 | 对照保护物几何和附着位置，先查服务域及读回。观察位准备有写入副作用。不要复用旧 setup_planning 脚本或清空场景。12 月 10 日末尾 move_group 有 exit code 1，停机原因待核，不算成功关停 |
+| 历史 general 包日志重名 | 私有 actions.jsonl 中一例 File exists，缺最终 TCP。交接和位姿日志已区分，V3.1 拒绝旧结果。保留冲突文件和 claim，不能删文件后补跑 |
+| correction_collision_check_timeout | 历史一例存在部分运动可能，末端残差 21.33 mm。查 execution_feedback.evidence、已完成阶段、现场实测和保持参考。超时根因未定，无自动重试或放宽依据 |
+| MCP 离线回归找不到 rclpy | 系统 Python 子进程需要 Humble，按部署说明在子 shell 加载。moveit_msgs 序列化曾在系统 Python 单独通过，不在 MCP venv 强装 ROS |
+| E3 未移动 | 历史两次未发运动请求。先看条件任务、视角证据、工具注册和参数，再看是否有规划或执行拒绝。不要归因为碰撞或预设阶段。新实验分别计信息不足未调整和信息充分仍多动 |
+
+现场只读索引见[手册](REAL_ROBOT_RUNBOOK.md)。诊断先按实验和操作 ID 定位日志时段，记录原始失败及缺失字段。严禁向公开仓库复制服务环境、完整终端输出、原始图像或带认证内容的响应。

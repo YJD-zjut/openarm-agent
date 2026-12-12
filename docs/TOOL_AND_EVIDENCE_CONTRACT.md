@@ -22,3 +22,13 @@ V3.1 action_effect 仅独立分析，不修正命令、不替代成功评分。�
 
 ## 4. 操作会话与开发会话
 现场 Agent 通过已批准的 guarded MCP 使用机器人，不能读取盲测预期、历史答案、源码或绕过工具发裸命令。开发 Codex 在离线模式查源代码和实验材料，不能因拥有 shell 就擅自执行硬件。默认 profile 不武装；启用实验 launcher 的前置条件见运行手册。任何通用抓取预览、推测箱体、动态碰撞影子不改变旧生产执行许可。
+
+## 5. 现场工具可见性与身份核对
+
+以 2026-12-12 本机 profile 和 [launcher](../integrations/codex_openarm_mcp/bin/openarm-experiment) 静态内容为依据，实际会话仍需列出工具。
+
+- 默认 profile 含 --replay 和 --skill-execution，无 --arm-skill-execution、--robot-actions。工具列表中有 execute_skill 不表示已获执行许可。正式 launcher 覆盖参数和白名单，含基础动作及状态查询，不提供回放。--bridge --scene 是独立只读子集。
+- snapshot_id 定位采集，revision 绑定相机帧。measurement_id 指向一次分割测量，object_id 可由未经证实的跨视角联系延续。segment_many 各组可重叠。grasp_geometry 的 geometry_only 和 preview 都不能提交执行。collision 的 extend_to_support 是影子假设。
+- [attempt_jobs.py](../integrations/codex_openarm_mcp/src/openarm_mcp/attempt_jobs.py) 用 attempt_id 查既有操作，用当前完成的 operation_number 作为下一操作的 after_operation。二者互斥。重复 after_operation 可返回同一后继，operation_changed 须查当前状态，不能递增猜号。实验 ID、操作编号、动作 bundle_id 与观测 ID 不可互换。
+- [task_preparation.py](../integrations/codex_openarm_mcp/execution_worker/task_preparation.py) 的观察位准备可能写 MoveIt。prepared 或 hardware_commands=0 均不保证完全只读。[basic_actions.py](../integrations/codex_openarm_mcp/execution_worker/basic_actions.py) 另查保护场景和操作后观测。不得为绕过缺失证据伪造新任务 ID。
+- [执行结果适配器](../src/task_runtime/subprocess_adapter.py) 拒绝已有结果文件。非零退出、损坏结果和保护停止要保留原始证据。contact_or_empty_close_unconfirmed 表示空闭合或接触未区分，contact_candidate 仍需物体随动证据。release_pending 未协调不能清除附着物或假设已放置。
