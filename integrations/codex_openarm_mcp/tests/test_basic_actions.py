@@ -262,7 +262,8 @@ def test_armed_adapter_uses_only_fixed_worker_and_bound_evidence(monkeypatch):
         assert kw.get('shell',False) is False
         payload=json.loads(kw['input']);assert payload['snapshot_reference']['snapshot_id']==sid
         assert payload['request']['translation_m']==[.01,0,0]
-        return SimpleNamespace(returncode=0,stdout=json.dumps({'status':'succeeded','motion_attempted':True}))
+        return SimpleNamespace(returncode=0,stdout=json.dumps({'status':'succeeded','motion_attempted':True,
+            'bundle_id':argv[-2],'action':'move_relative','motion_completed':True}))
     run=Mock(side_effect=command);monkeypatch.setattr('openarm_mcp.robot_actions.subprocess.run',run)
     out=RobotActions(store,armed=True).call(motion())
     assert out['status']=='succeeded';run.assert_called_once()
@@ -413,3 +414,24 @@ def test_graph_only_stop_reports_independent_actions_without_authorizing_them(tm
         assert b['independent_actions']['admission']=='not_checked_by_this_graph_query'
         assert not b['execution_authorized'];action.call.assert_not_called()
     asyncio.run(check())
+
+
+@pytest.mark.parametrize('reply',['invalid JSON','[]','{}','wrong_id','incomplete','nan'])
+def test_worker_receipt_failure_is_unknown_never_retried(monkeypatch,reply):
+    store=SnapshotStore()
+    store.put({'d415':{'source':'robot_bridge','revision':'fixture'}})
+    monkeypatch.setattr('openarm_mcp.task_evidence.persist',lambda _: {})
+    def command(argv,**kw):
+        data=dict(bundle_id=argv[-2],action='move_relative',motion_attempted=True,
+                  motion_completed=True,status='succeeded')
+        if reply=='wrong_id':data['bundle_id']='general_'+'a'*32
+        elif reply=='incomplete':data['motion_completed']=False
+        elif reply=='nan':data['actual_tcp']=float('nan')
+        else:return SimpleNamespace(returncode=0,stdout=reply)
+        return SimpleNamespace(returncode=0,stdout=json.dumps(data))
+    run=Mock(side_effect=command)
+    monkeypatch.setattr('openarm_mcp.robot_actions.subprocess.run',run)
+    out=RobotActions(store,armed=True).call(motion())
+    assert out['status']=='unknown' and out['partial_motion_possible']
+    assert out['bundle_id']==run.call_args.args[0][-2]
+    run.assert_called_once()

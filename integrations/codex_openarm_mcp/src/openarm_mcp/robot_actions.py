@@ -67,8 +67,24 @@ class RobotActions:
         argv=['/usr/bin/python3',str(RUNNER),'--skill','robot_action','--bundle-id',bundle,'--execute']
         with execution_process_scope(tuple(argv)):
             completed=subprocess.run(argv,input=json.dumps(payload,allow_nan=False),cwd=ROOT,capture_output=True,text=True,check=False)
-        if completed.returncode:
-            return {'status':'unknown','failure_type':'executor_process_failed','bundle_id':bundle,
-                'motion_attempted':True,'artifacts':str(ROOT/'integrations/codex_openarm_mcp/runtime/skills'/bundle),
-                'next_step':'Inspect retained execution evidence; no replay. Process exit is not proof of zero motion.'}
-        return json.loads(completed.stdout)
+        failure = 'executor_process_failed'
+        if completed.returncode == 0:
+            try:
+                receipt = json.loads(completed.stdout)
+                json.dumps(receipt,allow_nan=False)
+                if (not isinstance(receipt,dict) or receipt.get('bundle_id')!=bundle
+                        or not isinstance(receipt.get('motion_attempted'),bool)
+                        or not isinstance(receipt.get('status'),str) or not receipt['status']
+                        or receipt.get('action',args['action'])!=args['action']):
+                    raise ValueError('invalid_receipt')
+                if receipt['status']=='succeeded' and (
+                        receipt.get('action')!=args['action'] or not receipt['motion_attempted']
+                        or (args['action']=='move_relative' and receipt.get('motion_completed') is not True)):
+                    raise ValueError('contradictory_success')
+                return receipt
+            except (ValueError,TypeError):
+                failure = 'invalid_or_mismatched_executor_receipt'
+        return {'status':'unknown','failure_type':failure,'bundle_id':bundle,
+                'motion_attempted':True,'partial_motion_possible':True,
+                'artifacts':str(ROOT/'integrations/codex_openarm_mcp/runtime/skills'/bundle),
+                'next_step':'Inspect retained execution evidence. Motion cannot be excluded. Never replay.'}
