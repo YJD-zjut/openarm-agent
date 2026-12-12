@@ -39,6 +39,11 @@ def analyze(bundle, request, result, goal=None, *, intent=None, effect=None):
     report = dict(bundle_id=bundle, status=result['status'],motion_attempted=result.get('motion_attempted'),
                   action=request['action'],independent_intent=intent,independent_effect=effect,
                   actual=None,task_success=None)
+    evidence = (result.get('execution_feedback') or {}).get('evidence') or {}
+    report.update(failure=result.get('failure_type') or evidence.get('error'),
+                  partial_motion_possible=evidence.get('partial_motion_possible'),
+                  completed_stages=evidence.get('completed_execution_stages'),
+                  motion_completed=result.get('motion_completed'))
     if request['action']=='gripper':
         report.update(nominal=request['gripper_command'],reported_outcome=result.get('gripper_outcome'))
         for side in ('before','after'):
