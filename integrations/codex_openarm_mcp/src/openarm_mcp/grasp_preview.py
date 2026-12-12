@@ -39,15 +39,7 @@ def preload_geometry():
     approvals=json.loads(approval_path.read_text()) if approval_path.exists() else {}
     for path in ('planning/object_grasp.py','planning/grasp_frames.py','controllers/serial_chain_kinematics.py'):
         validate_geometry_source(path,(ROOT/'src'/path).read_bytes(),(SEALED/'src'/path).read_bytes(),approvals)
-    model = SerialChainKinematics.from_urdf_file(SEALED/'generated/v10_bimanual_stock_gravity.urdf','right')
-    hand_path=SEALED/'results/EASG-E03/new_handeye_20261127/candidate_hand.yaml'
-    hand=np.asarray(yaml.safe_load(hand_path.read_text())['calibration']['T_ee_camera']['matrix'])
-    shift=np.eye(4);shift[2,3]=-.067
-    hand=shift@hand
-    boards=SEALED/'results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933'
-    board=json.loads((boards/'result.json').read_text())['rows'][0]
-    q=json.loads((boards/'pair_0/d435.json').read_text())['joint_state']['position']
-    base_camera=model.forward(q)@hand@np.linalg.inv(np.asarray(board['comparison']['T_d415_d435_current_board']))
+    model,hand,base_camera = camera_transforms(SerialChainKinematics,np,yaml)
     return cv2,np,preview_object_grasp,model,hand,base_camera
 
 
@@ -86,19 +78,29 @@ def schema(name):
     return result
 
 
-class GraspPreview:
-    def __init__(self,store):
-        self.store=store
-        self.cv2,self.np,self.preview,self.model,self.hand,self.base_camera=preload_geometry()
-        self.previews={}
-        self.request_cache={}
-        sys.path.insert(0, str(ROOT/'integrations/codex_openarm_mcp/offline'))
-        from support_pose import compare_observed_support
-        from perception.cube50_pose import estimate_tabletop_cube50, estimate_top_square_orientation, upward_table_plane
-        from planning.object_grasp import mask_surface
-        from planning.grasp_frames import grasp_candidates
-        self.compare_support = compare_observed_support
-        self.make_candidates = grasp_candidates
+def camera_transforms(SerialChainKinematics,np,yaml):
+    model = SerialChainKinematics.from_urdf_file(SEALED/'generated/v10_bimanual_stock_gravity.urdf','right')
+    hand_path=SEALED/'results/EASG-E03/new_handeye_20261127/candidate_hand.yaml'
+    hand=np.asarray(yaml.safe_load(hand_path.read_text())['calibration']['T_ee_camera']['matrix'])
+    shift=np.eye(4);shift[2,3]=-.067
+    hand=shift@hand
+    boards=SEALED/'results/gpt_agent_api_review/gpt_6_2_sol/current_dual_board_1795934933'
+    board=json.loads((boards/'result.json').read_text())['rows'][0]
+    q=json.loads((boards/'pair_0/d435.json').read_text())['joint_state']['position']
+    base_camera=model.forward(q)@hand@np.linalg.inv(np.asarray(board['comparison']['T_d415_d435_current_board']))
+    return model,hand,base_camera
+
+
+class CameraCalibration:
+    """Pinned extrinsics and FK. No candidate generator or task context."""
+    def __init__(self):
+        import numpy as np
+        import yaml
+        sys.path.insert(0,str(ROOT/'src'))
+        path = 'controllers/serial_chain_kinematics.py'
+        validate_geometry_source(path,(ROOT/'src'/path).read_bytes(),(SEALED/'src'/path).read_bytes(),{})
+        from controllers.serial_chain_kinematics import SerialChainKinematics
+        self.model,self.hand,self.base_camera = camera_transforms(SerialChainKinematics,np,yaml)
 
     def calibration_reference(self, frame):
         camera = frame.get('camera_name')
@@ -141,6 +143,20 @@ class GraspPreview:
                     'mount_confirmation': config['mount_confirmation']}, None
         except (OSError, ValueError, KeyError):
             return None, 'working_calibration_missing_or_invalid'
+
+class GraspPreview(CameraCalibration):
+    def __init__(self,store):
+        self.store=store
+        self.cv2,self.np,self.preview,self.model,self.hand,self.base_camera=preload_geometry()
+        self.previews={}
+        self.request_cache={}
+        sys.path.insert(0, str(ROOT/'integrations/codex_openarm_mcp/offline'))
+        from support_pose import compare_observed_support
+        from perception.cube50_pose import estimate_tabletop_cube50, estimate_top_square_orientation, upward_table_plane
+        from planning.object_grasp import mask_surface
+        from planning.grasp_frames import grasp_candidates
+        self.compare_support = compare_observed_support
+        self.make_candidates = grasp_candidates
 
     def call(self,name,args):
         if name!='prepare_grasp_preview':return self._call(name,args)

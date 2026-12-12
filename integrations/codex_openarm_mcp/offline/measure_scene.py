@@ -8,13 +8,13 @@ import cv2
 import numpy as np
 from scene_data import capture, replay
 from openarm_mcp.scene_engine import SceneEngine
-from openarm_mcp.grasp_preview import GraspPreview
+from openarm_mcp.grasp_preview import CameraCalibration
 
 out = Path(sys.argv[1])
 live = capture(out/'live')
 old = replay('57dc8a0f6dd244f59c35898209c4842b')
 samples = {s['snapshot_id']:s for s in (live,old)}
-engine = SceneEngine(SimpleNamespace(get=samples.__getitem__), GraspPreview(None))
+engine = SceneEngine(SimpleNamespace(get=samples.__getitem__), CameraCalibration())
 report = {}
 
 

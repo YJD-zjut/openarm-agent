@@ -107,7 +107,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
     scene = None
     if observations is not None and getattr(observations, 'scene_enabled', False) is True:
         from .scene_engine import SceneEngine, schema as scene_schema
-        scene = SceneEngine(observations.store, grasp_preview)
+        scene = SceneEngine(observations.store, observations.scene_calibration)
     from .run_context import RunContext,ToolTiming
     run_context=RunContext(observations.store) if observations is not None else None
     timing=ToolTiming()
@@ -588,6 +588,7 @@ def main(argv=None):
     parser.add_argument("--bridge", action="store_true", help="Enable only the fixed loopback RobotBridge GET reader")
     parser.add_argument("--skills", action="store_true", help="Enable read-only action evidence projection (requires --bridge)")
     parser.add_argument("--replay", action="store_true", help="Enable fixed sealed historical cases (requires --skills)")
+    parser.add_argument("--scene",action="store_true",help="Read-only scene engine with --bridge, independent of grasp tools")
     parser.add_argument("--grasp-preview",action="store_true",help="Enable geometry and isolated plan checks (requires --bridge)")
     parser.add_argument('--skill-execution',action='store_true',help='Expose fixed execute_skill; validates only unless separately armed')
     parser.add_argument('--arm-skill-execution',action='store_true',help='Operator-confirmed live session only; use existing guarded executor')
@@ -643,10 +644,18 @@ def main(argv=None):
             observations.state_evidence = StateEvidence(grasp_preview.model, grasp_preview.calibration_reference)
             from .decision_evidence import DecisionEvidence
             observations.decision_evidence = DecisionEvidence(grasp_preview)
-            observations.scene_enabled = True
+
         except Exception:
             LOGGER.error("Pure geometry initialization failed.")
             return 2
+    if args.scene or grasp_preview is not None:
+        if observations is None:
+            LOGGER.error("Scene queries require the observation cache.")
+            return 2
+        from .grasp_preview import CameraCalibration
+        observations.scene_calibration = grasp_preview or CameraCalibration()
+        from .scene_engine import SceneEngine
+        observations.scene_enabled = True
     skill_execution = None
     if args.arm_skill_execution and not args.skill_execution:
         LOGGER.error('Arming requires the explicit skill interface.')

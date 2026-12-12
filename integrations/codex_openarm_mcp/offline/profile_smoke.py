@@ -17,8 +17,9 @@ async def main():
             "--grasp-preview", "--skill-execution"]
     if profile["args"] != args:
         raise ValueError("Inspect local profile before testing")
-    for extra in ([], ["--robot-actions"]):
-        params = StdioServerParameters(command=sys.executable, args=args+extra)
+    for extra in ([], ["--robot-actions"], ["--scene"]):
+        selected = args[:5]+extra if extra==["--scene"] else args+extra
+        params = StdioServerParameters(command=sys.executable, args=selected)
         async with stdio_client(params) as streams:
             async with ClientSession(*streams) as session:
                 await session.initialize()
@@ -29,8 +30,16 @@ async def main():
                 empty = await session.call_tool('inspect_scene',dict(operation='scene'))
                 assert empty.structured_content['history']==[]
                 status = (await session.call_tool("get_adapter_capabilities", {})).structured_content
-        assert status["execution_armed"] is False and status["robot"]["project"]=="OpenArm RUA V3.0"
-        assert ("execute_robot_action" in tools) == bool(extra)
+                if not extra and "--text" in sys.argv:
+                    replay=await session.call_tool("get_replay_observation",{"case_id":"target_identified"})
+                    scene=await session.call_tool("inspect_scene",dict(operation="segment",
+                        snapshot_id=replay.structured_content["snapshot_id"],camera="d415",description="red block"))
+                    assert not scene.is_error,scene.structured_content
+                    print(scene.structured_content["segmentation"])
+        assert status.get("execution_armed",False) is False and status["robot"]["project"]=="OpenArm RUA V3.0"
+        assert ("execute_robot_action" in tools) == ("--robot-actions" in extra)
+        if extra==["--scene"]:
+            assert not {"get_available_skills","prepare_grasp_preview","execute_skill"}.intersection(tools)
         print(len(tools), "schemas valid, unarmed")
 
 
