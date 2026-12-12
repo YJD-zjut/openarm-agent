@@ -1,0 +1,377 @@
+"""In-process simulation only. No network or device dispatch."""
+import ast, sys, time, uuid
+from PIL import Image
+from jsonschema import validate
+from model import *
+from plan import Planner, fk, collisions, Rot
+from vision import capture, detect
+
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "integrations/codex_openarm_mcp/src")]
+from openarm_mcp.action_effect import delta, residual
+
+# Load only pure schema declarations, never the worker or its process imports.
+src = ROOT / "integrations/codex_openarm_mcp/src/openarm_mcp/robot_actions.py"
+declarations = [
+    n
+    for n in ast.parse(src.read_text()).body
+    if isinstance(n, ast.FunctionDef) and n.name in ("schema", "model_schema")
+]
+scope = {}
+exec(compile(ast.Module(body=declarations, type_ignores=[]), str(src), "exec"), scope)
+SCHEMA = scope["schema"]()
+
+
+def put(path, v):
+    path.write_text(json.dumps(v, ensure_ascii=False, allow_nan=False, indent=1))
+
+
+def uid():
+    return uuid.uuid4().hex
+
+
+def target(start, a):
+    r = start[:3, :3]
+    u = np.asarray(a["translation_m"])
+    w = Rot.from_rotvec(a["rotation_vector_rad"]).as_matrix()
+    tcp = a["frame"] == "tcp"
+    return pose(start[:3, 3] + (r @ u if tcp else u), r @ w if tcp else w @ r)
+
+
+class Sim:
+    def __init__(self, cfg=None, planner=Planner):
+        cfg = self.cfg = cfg or {}
+        self.run = HERE / "runs" / uid()
+        self.run.mkdir(parents=True)
+        self.rng = np.random.default_rng(cfg.get("seed", 3))
+        put(self.run / "config.json", cfg)
+        put(self.run / "camera_model.json", K)
+        m = self.m = make(cfg)
+        d = self.d = mj.MjData(m)
+        d.qpos[:18] = cfg.get("q0", [0, 0, 0, 1.57, 0, 0, 0, 0.044, 0.044] * 2)
+        if not np.all(
+            (m.jnt_range[:18, 0] <= d.qpos[:18]) & (d.qpos[:18] <= m.jnt_range[:18, 1])
+        ):
+            raise ValueError("joint bounds")
+        d.ctrl[:] = d.qpos[np.r_[0:8, 9:17]]
+        mj.mj_forward(m, d)
+        if collisions(m, d):
+            raise ValueError("initial collision")
+        self.planner = planner(m)
+        self.renderer = None
+        self.frames = {}
+        self.snap = None
+        self.plans = {}
+        self.ops = []
+        self.trace = []
+        self.stages = []
+        self.candidates = []
+        self.step(450)
+
+    def step(self, n):
+        for _ in range(n):
+            mj.mj_step(self.m, self.d)
+            if self.d.time < 0 or not np.isfinite(self.d.qpos).all():
+                raise ValueError("instability")
+            if collisions(self.m, self.d):
+                raise ValueError("collision_stop")
+            if round(self.d.time * 1000) % 10 == 0:
+                self.trace.append(
+                    (
+                        self.d.time,
+                        self.d.qpos.copy(),
+                        self.d.qvel.copy(),
+                        self.d.ctrl.copy(),
+                        self.contacts(),
+                    )
+                )
+        mj.mj_forward(self.m, self.d)
+
+    def contacts(self):
+        return [
+            (self.m.geom(c.geom1).name, self.m.geom(c.geom2).name)
+            for c in self.d.contact
+        ]
+
+    def close(self):
+        if self.renderer:
+            self.renderer.close()
+        put(self.run / "operations.json", self.ops)
+        put(self.run / "candidates.json", self.candidates)
+        put(self.run / "stages.json", self.stages)
+        t, q, v, u, c = zip(*self.trace)
+        np.savez_compressed(self.run / "physics.npz", time=t, qpos=q, qvel=v, ctrl=u)
+        put(self.run / "contacts.json", c)
+
+    def get_robot_state(self):
+        return dict(
+            simulation=True,
+            run_id=self.run.name,
+            sim_time=self.d.time,
+            operation_number=len(self.ops),
+            joint_state=dict(
+                name=[self.m.joint(i).name for i in range(18)],
+                position=self.d.qpos[:18].tolist(),
+            ),
+            tcp_pose=dict(T_base_tcp=fk(self.d).tolist(), source="sim_encoder_FK"),
+            slide_m=float(self.d.qpos[16]),
+        )
+
+    def get_robot_snapshot(self):
+        if self.renderer is None:
+            self.renderer = mj.Renderer(self.m, height=480, width=640)
+        self.snap = uid()
+        self.plans.clear()
+        out = dict(snapshot_id=self.snap, frames={}, **self.get_robot_state())
+        for n in K:
+            rgb, z, T = capture(self.m, self.d, self.renderer, n)
+            if self.cfg.get("depth_noise"):
+                z = np.where(
+                    z > 0,
+                    np.maximum(
+                        0, z + self.rng.normal(0, self.cfg["depth_noise"], z.shape)
+                    ),
+                    0,
+                ).astype("f")
+            self.frames[n] = rgb, z, T
+            stem = self.snap + n
+            Image.fromarray(rgb).save(self.run / (stem + ".png"))
+            np.save(self.run / (stem + ".npy"), z)
+            out["frames"][n] = dict(
+                camera_name=n,
+                revision=stem,
+                sim_time=self.d.time,
+                T_base_optical=T.tolist(),
+                components=dict(
+                    image=stem + ".png",
+                    depth_m=stem + ".npy",
+                    intrinsics=K[n],
+                    aligned=True,
+                    invalid_depth=0,
+                ),
+            )
+        put(self.run / (self.snap + ".json"), out)
+        return out
+
+    def camera(self, name, snapshot_id):
+        if snapshot_id != self.snap or not self.snap:
+            raise ValueError("stale_snapshot")
+        rgb, z, T = self.frames[name]
+        return dict(
+            snapshot_id=self.snap,
+            camera_name=name,
+            sim_time=self.d.time,
+            intrinsics=K[name],
+            T_base_optical=T.tolist(),
+            image=rgb.copy(),
+            depth_m=z.copy(),
+        )
+
+    def inspect_scene(self):
+        if not self.snap:
+            raise ValueError("snapshot required")
+        return {n: detect(self.frames[n], n) for n in K}
+
+    def move(self, q, f, label):
+        m, d = self.m, self.d
+        a = d.ctrl[8:].copy()
+        b = np.r_[q, f]
+        if np.any(b < m.actuator_ctrlrange[8:, 0]) or np.any(
+            b > m.actuator_ctrlrange[8:, 1]
+        ):
+            raise ValueError("limit")
+        bad = self.planner.check(d, [d.qpos[9:16], q])
+        if bad:
+            raise ValueError("planned collision")
+        n = int(max(0.65, 1.9 * np.max(abs(a[:7] - b[:7]))) * 1000)
+        stage = dict(
+            label=label,
+            initial_time=d.time,
+            initial_tcp=fk(d).tolist(),
+            q_goal=q.tolist(),
+            slide_goal=f,
+            duration_ms=n,
+        )
+        self.stages.append(stage)
+        self.step(self.cfg.get("latency_steps", 0))
+        for i in range(1, n + 1):
+            t = i / n
+            d.ctrl[8:] = a + (b - a) * t * t * (3 - 2 * t)
+            self.step(1)
+        self.step(450)
+        stage.update(
+            actual_tcp=fk(d).tolist(), finished_time=d.time, slide_m=float(d.qpos[16])
+        )
+        if np.max(abs(d.qpos[9:16] - q)) > 0.012:
+            raise ValueError("tracking_error")
+
+    def solve(self, a):
+        validate(a, SCHEMA)
+        if a["action"] != "move_relative":
+            raise ValueError("relative only")
+        T = target(fk(self.d), a)
+        q = self.planner.ik(T, self.d.qpos[9:16])
+        if q is None:
+            raise ValueError("ik_unreachable")
+        if self.planner.check(self.d, [self.d.qpos[9:16], q]):
+            raise ValueError("planned collision")
+        return T, q
+
+    def check_motion(self, **a):
+        T, q = self.solve(a)
+        return dict(feasible=True, goal_tcp=T.tolist(), executed=False)
+
+    def prepare_grasp_preview(self):
+        item = self.inspect_scene()["d415"]
+        if not item:
+            raise ValueError("insufficient RGB-D evidence")
+        if np.max(abs(np.array(item["span"]) - 0.05)) > 0.009:
+            raise ValueError("incompatible surface")
+        q0 = self.d.qpos[9:16]
+        center = np.array(item["top"]) - axes[:, 2] * 0.010
+        if self.d.qpos[16] < 0.038:
+            raise ValueError("not open")
+        for yaw in (90, 0, -90, 180):
+            R = (
+                axes
+                @ Rot.from_euler(
+                    "ZX", [item["yaw"] + np.deg2rad(yaw), np.pi]
+                ).as_matrix()
+            )
+            for i in range(16):
+                seed = q0 if not i else self.rng.uniform(*self.m.jnt_range[9:16].T)
+                q = self.planner.ik(pose(center, R), seed)
+                u = (
+                    self.planner.ik(pose(center + axes[:, 2] * 0.081, R), q)
+                    if q is not None
+                    else None
+                )
+                why = "ik" if u is None else self.planner.check(self.d, [q0, u, q, u])
+                self.candidates.append(
+                    dict(
+                        snapshot_id=self.snap,
+                        yaw_deg=yaw,
+                        seed=seed.tolist(),
+                        rejected=why,
+                    )
+                )
+                if not why:
+                    key = uid()
+                    self.plans[key] = (self.snap, u, q, center)
+                    return dict(
+                        preview_id=key,
+                        estimate=item,
+                        feasible=True,
+                        attempts=len(self.candidates),
+                        executed=False,
+                    )
+        raise ValueError("candidate_search_exhausted")
+
+    def dispatch(self, tool, **args):
+        if tool not in ("execute_robot_action", "execute_grasp_attempt"):
+            raise ValueError("unsupported")
+        req = args.copy()
+        after = args.pop("after_operation", None)
+        if tool == "execute_grasp_attempt" and set(args) != {"preview_id"}:
+            raise ValueError("preview_id required")
+        if tool == "execute_robot_action":
+            validate(args, SCHEMA)
+            json.dumps(args, allow_nan=False)
+        if (
+            self.ops
+            and after != len(self.ops)
+            or not self.ops
+            and after not in (None, 0)
+        ):
+            raise ValueError("operation_identity")
+        if args.get("snapshot_id") and args["snapshot_id"] != self.snap:
+            raise ValueError("stale_snapshot")
+        op = dict(
+            operation_number=len(self.ops) + 1,
+            attempt_id=uid(),
+            tool=tool,
+            intent=req,
+            actual_before=self.get_robot_state(),
+            status="started",
+        )
+        self.ops.append(op)
+        start = fk(self.d)
+        d = self.d
+        try:
+            if tool == "execute_grasp_attempt":
+                sid, u, q, center = self.plans.pop(args["preview_id"])
+                if sid != self.snap:
+                    raise ValueError("stale")
+                self.move(u, 0.044, "approach")
+                fresh = self.get_robot_snapshot()
+                visual = self.inspect_scene()
+                op["alignment"] = dict(
+                    snapshot_id=fresh["snapshot_id"], estimate=visual
+                )
+                # Wrist RGB-D must independently support the same target before descent.
+                item = visual["d435"]
+                if not item:
+                    raise ValueError("wrist_visibility")
+                corr = np.array(item["top"]) - axes[:, 2] * 0.010
+                if np.linalg.norm(corr - center) > 0.009:
+                    raise ValueError("view_disagreement")
+                goal = pose(corr, self.goal_R(q))
+                q2 = self.planner.ik(goal, q)
+                if q2 is None:
+                    raise ValueError("alignment_ik")
+                self.move(q2, 0.044, "alignment")
+                self.move(q2, 0.012, "close")
+                if d.qpos[16] < 0.016:
+                    raise ValueError("closure_unconfirmed")
+                self.move(u, 0.012, "lift")
+                self.step(1200)
+            else:
+                validate(args, SCHEMA)
+                a = args["assessment"]
+                if args["action"] == "move_relative":
+                    T, q = self.solve(args)
+                    op["goal_tcp"] = T.tolist()
+                    self.move(q, d.ctrl[15], "relative")
+                    measured = delta(start, fk(d), args["frame"])
+                    err = residual(args, measured)
+                    op.update(actual_delta=measured, error=err)
+                    if err["distance_m"] > 0.003 or err["angle_rad"] > 0.025:
+                        raise ValueError("endpoint_error")
+                else:
+                    cmd = args["gripper_command"]
+                    if cmd == "close" and (
+                        not a.get("ready_to_close") or a.get("concrete_blockers") != []
+                    ):
+                        raise ValueError("closure_not_ready")
+                    if cmd == "open" and (
+                        a["holding_state"] != "empty"
+                        or d.ctrl[15] < 0.02
+                        and d.qpos[16] > 0.016
+                    ):
+                        raise ValueError("use release")
+                    if cmd == "release" and (
+                        not self.snap or a["holding_state"] == "unknown"
+                    ):
+                        raise ValueError("release_requires_observation")
+                    if cmd == "release" and d.ctrl[15] < 0.02 and d.qpos[16] > 0.016:
+                        # Loaded release needs verified support, currently not modeled.
+                        raise ValueError("loaded_release_unsupported")
+                    self.move(
+                        d.ctrl[8:15].copy(), 0.012 if cmd == "close" else 0.044, cmd
+                    )
+                    op["gripper_outcome"] = (
+                        "closure_unconfirmed" if cmd == "close" else "opened"
+                    )
+            op["status"] = "completed"
+        except (ValueError, KeyError) as exc:
+            op.update(status="stopped", reason=str(exc))
+        finally:
+            self.snap = None
+            self.plans.clear()
+            op["actual_after"] = self.get_robot_state()
+        return op
+
+    def goal_R(self, q):
+        d = self.planner.test
+        d.qpos[9:16] = q
+        mj.mj_kinematics(self.m, d)
+        return fk(d)[:3, :3]
