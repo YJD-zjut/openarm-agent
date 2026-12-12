@@ -102,7 +102,8 @@ def prepare(payload):
             collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20)
         port=MoveItPlanningPort(node,model,out/'plans',settings)
         catalog=payload['catalog']
-        if stage['phase']=='general' and backend.read()['robot_state']['attached_collision_objects']:
+        from basic_actions import attached_right
+        if stage['phase']=='general' and attached_right(backend.read()):
             raise ValueError('free_view_scene_attachment_conflict')
         bundle=BASE/('observation_pose_'+uuid4().hex)
         result=prepare_bundle(bundle,catalog=catalog,state={'robot':current},port=port)

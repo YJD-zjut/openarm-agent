@@ -58,3 +58,21 @@ def test_knowledge_matches_deployment():
     for i, pair in enumerate(robot['right_joint_1_to_7_rad_model_only'], 1):
         limit = tree.find(f"joint[@name='openarm_right_joint{i}']/limit")
         assert pair == [float(limit.get(k)) for k in ('lower','upper')]
+
+
+def test_protected_camera_is_not_a_payload():
+    import importlib.util
+    import json
+    root = Path(__file__).resolve().parents[3]
+    worker = root/'integrations/codex_openarm_mcp/execution_worker/basic_actions.py'
+    spec = importlib.util.spec_from_file_location('basic_worker_fixture',worker)
+    basic = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(basic)
+    bracket = json.loads((root/'config/scene/measured_20261130.json').read_text())['protected']['right_d435_bracket_envelope']['value']
+    attached = [bracket]
+    scene = dict(robot_state=dict(attached_collision_objects=attached))
+    assert basic.attached_right(scene)==[]
+    payload = dict(link_name='openarm_right_hand',object={'id':'unreviewed_item'})
+    attached.append(payload)
+    assert basic.attached_right(scene)==[payload]
+    assert attached[0]==bracket

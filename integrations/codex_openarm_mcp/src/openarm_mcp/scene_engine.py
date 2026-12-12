@@ -14,6 +14,10 @@ def relation(left, right):
     a,b = left['source'],right['source']
     if a['frame'] != b['frame'] or (a['frame']!='openarm_body_link0' and a['revision']!=b['revision']):
         raise ValueError('no_common_frame')
+    if a['source']!=b['source']:
+        raise ValueError('cannot_compare_replay_to_live')
+    if 'geometry' not in left or 'geometry' not in right:
+        raise ValueError('insufficient_geometry_for_relation')
     delta = np.subtract(right['geometry']['visible_centroid_m'],left['geometry']['visible_centroid_m'])
     return dict(frame=a['frame'], right_minus_left_m=delta.tolist(), distance_m=float(np.linalg.norm(delta)),
                 same_snapshot=a['snapshot_id']==b['snapshot_id'], fused=False,
@@ -60,6 +64,8 @@ class SceneEngine:
     def view(self,snapshot_id,camera):
         snap = self.store.get(snapshot_id)
         frame = snap['frames'][camera]
+        if frame.get('camera_name') != camera or snap.get('snapshot_id',snapshot_id)!=snapshot_id:
+            raise ValueError('scene_capture_identity_mismatch')
         if not frame.get('depth_bytes') or not frame.get('image_bytes') or not frame.get('valid'):
             raise ValueError('valid_paired_rgbd_required')
         return View(snapshot_id,frame,self.calibration)
@@ -73,7 +79,8 @@ class SceneEngine:
             uid = hashlib.sha256((view.source['snapshot_id']+view.source['revision']+description).encode()
                                  +mask.tobytes()).hexdigest()[:24]
             row = dict(measurement_id=uid,object_id=uid,description=description,source=view.source,
-                       visibility='seen_at_capture_only',attachment='unknown',**stats)
+                       visibility='seen_at_capture_only',attachment='unknown',
+                       segmentation=info,roi_xyxy=roi,**stats)
             try:
                 row['geometry'] = view.geometry(mask)
             except ValueError as exc:

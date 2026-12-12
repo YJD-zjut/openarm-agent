@@ -102,7 +102,7 @@ class ObservationTools:
             arrivals = {}
             for camera in cameras:
                 parts = snap["frames"][camera].get("components", {})
-                for component in ("image", "joint_state", "rgbd"):
+                for component in ("image", "joint_state", "rgbd_metadata"):
                     stamp = (parts.get(component) or {}).get("received_unix_ns")
                     if type(stamp) is int and stamp > 0:
                         arrivals[camera + "." + component] = stamp

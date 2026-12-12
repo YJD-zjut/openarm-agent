@@ -112,7 +112,8 @@ def prepare(directory):
   backend=MoveItSceneBackend(node,timeout_sec=4.)
   protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected']
   before=backend.read();(OUT/'scene_before.json').write_text(json.dumps(before,indent=2))
-  if stage['phase']=='general' and before['robot_state']['attached_collision_objects']:
+  from basic_actions import attached_right
+  if stage['phase']=='general' and attached_right(before):
    raise RuntimeError('free_view_scene_attachment_conflict')
   existing={o['id'] for o in before['world']['collision_objects']}|{a['object']['id'] for a in before['robot_state']['attached_collision_objects']}
   missing={k:v for k,v in protected.items() if k not in existing}
