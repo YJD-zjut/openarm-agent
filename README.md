@@ -1,9 +1,10 @@
-# OpenArm RUA V3.0
+# OpenArm RUA V3.1 离线开发版
 
 OpenArm Robot-Use Agent。模型自行选择观测、计算、行动、复核与停止。当前为真机站开发分支，已验证静态采集和隔离规划，尚未验收 V3 真机运动。
 
 生产入口为 Codex 原生会话和 `integrations/codex_openarm_mcp`。ROS 2 Humble 下的独立服务负责状态、规划和执行。双臂模型当前仅开放右臂受保护工具。旧 `src/main.py` 用于早期演示。
 
+- [V3.1 通用抓取几何、批量感知与回执验证](docs/RUA_V31.md)
 - [架构与接口](docs/RUA_V3.md)
 - [迁移和归档索引](archive/README.md)
 - [开发与操作边界](AGENTS.md)

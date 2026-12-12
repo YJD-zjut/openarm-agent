@@ -1,4 +1,6 @@
-# OpenArm RUA V3.0
+# OpenArm RUA V3.1 offline
+
+Read docs/RUA_V31.md first on this branch. Shadow grasp_geometry and support completion never authorize execution. Preserve original receipts and distinguish empty closure from contact.
 
 Read README.md, docs/RUA_V3.md and archive/README.md. The project root is /home/yjd/openarm_rua. Use the Codex native Agent with the MCP adapter. Keep prior GPTBackend, demo and graph paths out of production. The model selects information, action granularity, feedback review, recovery and termination. No mandatory task template. Do not inject experimental expectations into prompts.
 
