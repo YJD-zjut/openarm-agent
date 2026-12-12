@@ -204,3 +204,5 @@ stat "$L/$component.log"
 | 驱动及保持 | logs/measured_gripper_startup_20261210_185641 和 logs/stage3_recovery_hold_20261210_185641 中三项门通过。12 月 10 日记录路径仍含迁移前根名。历史 startup.log 末次成功日期为 12 月 9 日，不能用它给次日启动归因 |
 | 无运动的环境检查 | A/offline/check_deployment.py 会读文件校验哈希，不加载硬件。它不检验实际相机安装、手持负载、现场总线、CLI、全部 JTC 部署或运行服务 |
 | 现场验收 | 记录启动和停止的本地时刻、对应日志区段、当前 PID/参考、四个控制器、两侧硬件、负载、场景读回、两路快照、实际工具与任务 ID。缺项列为未知，并写回[实验交接](EXPERIMENT_HANDOVER.md) |
+
+12 月 12 日启动中断后，start_measured_gripper.py 已增加使能前 sealed_files 检查，保留原被动检查。用修复前清单回放确认拒绝，现清单通过。该改动仅影响下一次正常启动，不能在 active 驱动上重跑 startup。
