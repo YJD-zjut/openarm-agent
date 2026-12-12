@@ -295,3 +295,34 @@ def test_compare_requires_explicit_approach_choices():
     import pytest
     with pytest.raises(AdapterError,match='Compare approach'):
         SkillPreparation(Mock(),Mock()).call(request(compare_only=True))
+
+
+def test_remaining_approach_excludes_compared_and_respects_constraints():
+    store=Mock(); store.get.return_value=snapshot()
+    reader=Mock(); reader.prepared_contexts={}
+    reader.stage_evidence.current.return_value={'phase':'local','stage_token':'t'}
+    reader.call.return_value={'phase':'local','physical_phase':'local','task_context':{
+        'phase':'local','stage_token':'t','visual_assessment':{'camera_name':'d435','target_visible':True},
+        'evidence':{'local_target_visible':True}}}
+    rows=[dict(candidate_id='p:'+str(i),strategy=s) for i,s in enumerate(['oblique','oblique','side'])]
+    preview=SimpleNamespace(previews={'p':({'snapshot_id':'a'*32,'preview_id':'p','candidates':rows},[])})
+    args=request(skill='approach',parent_bundle_id='parent',preview_id='p',search_scope='remaining',
+                 task_constraints={'strategies':['oblique']})
+    tool=SkillPreparation(store,reader,armed=True,grasp_preview=preview)
+    with patch('openarm_mcp.skill_preparation.subprocess.run',return_value=SimpleNamespace(
+            returncode=0,stdout='{"status":"rejected"}')) as worker:
+        with pytest.raises(AdapterError,match='No previous checks'):
+            tool.call(args)
+        tool.evaluated[('a'*32,'p')]={'p:0'}
+        tool.coverage_constraints[('a'*32,'p')]={'strategies':['oblique']}
+        with pytest.raises(AdapterError,match='cannot expand'):
+            tool.call({**args,'task_constraints':{'strategies':['side']}})
+        args.pop('task_constraints')
+        with pytest.raises(AdapterError,match='selected scope'):
+            tool.call({**args,'candidate_id':'p:0'})
+        worker.assert_not_called()
+        tool.call(args)
+        assert json.loads(worker.call_args.kwargs['input'])['candidates']==[rows[1]]
+        tool.evaluated[('a'*32,'p')].add('p:1')
+        assert tool.call(args)['hardware_commands']==0
+        worker.assert_called_once()

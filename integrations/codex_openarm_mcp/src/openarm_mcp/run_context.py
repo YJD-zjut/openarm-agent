@@ -7,6 +7,7 @@ class RunContext:
     def __init__(self,store):
         self.store=store;self.task_goal=None;self.prepared={};self.prepared_snapshots={}
         self.previews={}
+        self.superseded_approaches=set()
 
     def bind_observation(self,args,reader):
         """Agent supplies semantics; the existing reader binds exact revisions.
@@ -35,6 +36,18 @@ class RunContext:
     def invalidate_manipulation(self):
         self.prepared.clear();self.prepared_snapshots.clear();self.previews.clear()
 
+    def supersede_approach(self, reader):
+        """Comparison can update the scene even if no new bundle is produced."""
+        old = self.prepared.pop('approach', None)
+        self.prepared_snapshots.pop('approach', None)
+        if old:
+            self.superseded_approaches.add(old)
+        if getattr(reader, "prepared_contexts", None):
+            for sid, prepared in list(reader.prepared_contexts.items()):
+                if prepared.get('skill') == 'approach':
+                    self.superseded_approaches.add(prepared['bundle_id'])
+                    del reader.prepared_contexts[sid]
+
     def resolve(self,name,arguments):
         args=deepcopy(arguments)
         references=('get_available_skills','validate_skill_proposal','prepare_grasp_preview','prepare_skill_execution','execute_grasp_attempt','execute_robot_action')
@@ -59,6 +72,8 @@ class RunContext:
             args.setdefault('revisions',{c:f.get('revision') for c,f in snap['frames'].items()})
             sources={f.get('source') for f in snap['frames'].values()}
             if len(sources)==1:args.setdefault('source',next(iter(sources)))
+        if name=='execute_skill' and isinstance(args.get('bundle_id'), str) and args['bundle_id'] in self.superseded_approaches:
+            raise AdapterError('superseded_approach','A later planning request superseded this approach. Prepare again.')
         if name=='execute_skill' and 'bundle_id' not in args:
             bundle=self.prepared.get(args.get('skill'))
             if not bundle:raise AdapterError('prepared_bundle_required','Prepare this skill in the current MCP session first.')

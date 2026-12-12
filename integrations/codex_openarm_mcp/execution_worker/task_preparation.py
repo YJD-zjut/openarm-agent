@@ -100,6 +100,8 @@ def prepare(payload):
         directory=BASE/report['bundle_id'];bind(directory,payload['snapshot_reference'],preview)
         manifest=json.loads((directory/'bundle.json').read_text())
         return {'status':'prepared','nominal_finger_table':report.get('nominal_finger_table'),
+            'checked':[dict(id=c['candidate_id'], error=c['result'].get('error'),
+                            failed_stage=c['result'].get('failed_stage')) for c in report['candidates']],
             'result':{'bundle_id':directory.name,'skill':skill,'phase':'prepared',
             'source_phase':stage['phase'],'stage_token':stage['stage_token'],'evidence':manifest['evidence'],'executed':False},
             'artifacts':str(out),'seconds':time.monotonic()-start,'hardware_commands':0,

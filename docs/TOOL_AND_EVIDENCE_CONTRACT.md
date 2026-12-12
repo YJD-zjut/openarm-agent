@@ -51,3 +51,8 @@ prepare_grasp_preview 的 support_summary 说明是否请求支撑、拒绝原�
 当前相机预览的 nominal_grasp_table_mm 为名义全开时抓取终点左右指碰撞网格到配置桌面上平面的有符号毫米距离。finger_table_model 记录来源。准备 approach 成功后 nominal_finger_table 区分 MoveIt 离散路点和末段参考采样，各自报告两指最小值。负值表示越过无限延展平面。缺失或 unavailable 为未知。未覆盖连续轨迹、真实跟踪、其他障碍物及全臂，不能授权执行。明确的有序 candidate_ids 优先于代表性分组轮询；仍在首个通过准备的候选停止。未通过完整规划的候选不能视为可执行。
 
 prepare_skill_execution 的 approach 可选 compare_only=true，限 selected 范围与同一预览的多个 candidate_ids。沿用原有规划场景事务，可能更新目标，不生成执行包。compared 不保证有成功路径，检查 comparisons、checked 和预算。必须另行按当前证据重新准备。跟踪对照仅指末段三条历史编码器 FK 的同采样指尖下偏，固定全开模型。hypothetical_remaining_mm 是名义最小间隙减最大历史下偏，不是安全下界或准入阈值。
+
+### 候选切换
+approach 的 prepared 和 compared 回执含 alternative_review。统计同一会话的快照与预览，按任务约束过滤。代表项仅作终点几何对比。已比较成功的候选仍可按 selected 单独准备，比较本身无执行权。search_scope=remaining 仅适用于 prepare_skill_execution 的 approach，继承上次约束，可缩小但不能扩大候选范围。预算超时不算已评估。缺少历史覆盖或已无备选时不调用执行器。更换快照或预览后不可套用旧计数。
+
+在同一个 MCP 服务会话中，新的 approach 准备请求进入处理时即撤销旧 approach 引用，包括比较和后续失败。不得从其他会话重用旧包。发生未知执行状态、保护中断或部分运动时先核实回执，不通过换候选绕过恢复要求。

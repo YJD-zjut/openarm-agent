@@ -127,3 +127,23 @@ def test_real_mcp_auto_id_and_current_query(monkeypatch,tmp_path):
         assert prepare.call_count==2
         execution.call.assert_not_called()
     asyncio.run(run())
+
+
+def test_approach_comparison_retires_only_previous_approach():
+    ctx=RunContext(Mock())
+    reader=SimpleNamespace(prepared_contexts={})
+    for skill in ('approach','lift'):
+        row={'skill':skill,'bundle_id':skill+'_old'}
+        ctx.record('prepare_skill_execution',{'snapshot_id':skill},{'status':'prepared','result':row})
+        reader.prepared_contexts[skill]=row
+    ctx.supersede_approach(reader)
+    assert set(reader.prepared_contexts)=={'lift'}
+    assert ctx.resolve('execute_skill',{'skill':'lift'})['bundle_id']=='lift_old'
+    for args in ({'skill':'approach'},{'skill':'approach','bundle_id':'approach_old'}):
+        with pytest.raises(AdapterError):
+            ctx.resolve('execute_skill',args)
+    ctx.record('prepare_skill_execution',{'snapshot_id':'s'},
+               {'status':'prepared','result':{'skill':'approach','bundle_id':'new'}})
+    assert ctx.resolve('execute_skill',{'skill':'approach'})['bundle_id']=='new'
+    with pytest.raises(AdapterError):
+        ctx.resolve('execute_skill',{'skill':'approach','bundle_id':'approach_old'})

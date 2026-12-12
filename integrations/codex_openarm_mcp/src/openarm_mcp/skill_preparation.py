@@ -16,7 +16,7 @@ def schema():
         'retreat_mode':{'type':'string','enum':['support_normal','reverse_approach'],'default':'support_normal','description':'Program computes distance from existing pregrasp clearance and current FK; never supply coordinates.'},
         'compare_only':{'type':'boolean','default':False,'description':'Approach only. Compare selected candidate_ids from one preview, optionally across strategies. May update scene. No execution bundle. Re-prepare the chosen ID with fresh evidence.'},
         'search_mode':{'type':'string','enum':['representative','exhaustive'],'default':'representative','description':'Representative covers both allowed faces and distinct directions first, then searches remaining permitted candidates within the budget. Failure is numerical evidence, never a global infeasibility proof.'},
-        'search_scope':{'type':'string','enum':['selected','task'],'default':'selected','description':'selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences.'},
+        'search_scope':{'type':'string','enum':['selected','task','remaining'],'default':'selected','description':'selected searches ONLY explicit IDs. task permits both faces and all candidates satisfying task_constraints in this preview; IDs are preferences. remaining searches only unchecked IDs within current constraints after prior same-snapshot planning. Inherits the previous constraints unless narrowed.'},
         'task_constraints':{'type':'object','additionalProperties':False,'properties':{
             'face_pairs':{'type':'array','minItems':1,'items':{'enum':['major','minor']}},
             'strategies':{'type':'array','minItems':1,'items':{'enum':['top_down','side','oblique']}},
@@ -47,8 +47,45 @@ def metadata(value):
 class SkillPreparation:
     def __init__(self,store,skill_reader=None,armed=False,grasp_preview=None):
         self.store=store;self.skill_reader=skill_reader;self.armed=armed;self.grasp_preview=grasp_preview
+        self.evaluated={}
+        self.coverage_constraints={}
         self.failed_candidates={}
         self.equivalent_candidates={}
+
+    def record_coverage(self, data, output):
+        """Separate already assessed options from hard failures and executable bundles."""
+        from .candidate_scope import alternative_review
+        preview = data['preview']
+        key = (data['snapshot']['snapshot_id'], preview.get('preview_id'))
+        seen = self.evaluated.setdefault(key, set())
+        self.coverage_constraints[key] = dict(data.get('task_constraints', {}))
+        if len(self.evaluated)>8:
+            oldest = next(iter(self.evaluated))
+            self.evaluated.pop(oldest)
+            self.coverage_constraints.pop(oldest, None)
+        for row in output.get('checked', []):
+            if row.get('id') and row.get('error') != 'search_budget_exhausted':
+                seen.add(row['id'])
+        seen.update(output.get('checked_candidate_ids', []))
+        selected = (output.get('nominal_finger_table') or {}).get('candidate_id')
+        if selected:
+            seen.add(selected)
+        if output.get('status') not in ('prepared', 'compared'):
+            return
+        review = alternative_review(preview, data.get('task_constraints', {}),
+                                    seen | self.searched_ids(key), self.grasp_preview)
+        output['alternative_review'] = review
+        if review['remaining_count']:
+            output['next_step'] = (
+                'Review actual evidence and nominal distances. If this option is unsuitable, '
+                'consider other IDs before concluding the task is blocked. For two or more '
+                'use prepare_skill_execution(skill=approach, compare_only=true, '
+                'search_scope=selected, candidate_ids=[...]) with current assessment. '
+                'Or use search_scope=remaining to search only unchecked '
+                'IDs only. For a compared choice, prepare its ID directly with selected scope. '
+                'A new preparation supersedes the old bundle. '
+                'Comparisons require separate preparation before execution. '
+                'Stop for unsafe or uncertain execution. Never replay a motion.')
 
     def searched_ids(self,key):
         return self.failed_candidates.get(key,set()) | self.equivalent_candidates.get(key,set())
@@ -63,6 +100,8 @@ class SkillPreparation:
                 detail='unexpected fields: '+', '.join(sorted(set(error.instance)-set(error.schema.get('properties',{}))))
             else:detail='constraint: '+str(error.validator)
             raise AdapterError('invalid_arguments',path+'; '+detail+'; correct parameters without recapturing observations.'+(' For lift candidate carry use assessment.candidate_carry_supported only when current visual/model evidence and the real contact_candidate receipt support it; not grasp_confirmed.' if args.get('skill')=='lift' else '')) from error
+        if args.get('search_scope')=='remaining' and args['skill']!='approach':
+            raise AdapterError('invalid_arguments','Remaining candidates apply only to approach.')
         if args.get('compare_only') and (args['skill']!='approach' or args.get('search_scope','selected')!='selected' or len(args.get('candidate_ids',[]))<2):
             raise AdapterError('invalid_arguments','Compare approach with at least two candidate_ids and selected scope.')
         snap=self.store.get(args['snapshot_id'])
@@ -123,11 +162,25 @@ class SkillPreparation:
                     raise AdapterError('candidate_required','Explicit selection requires candidate_id(s); use search_scope=task for permitted task coverage.')
                 catalog_by_id={c['candidate_id']:c for c in preview['candidates']}
                 if any(cid not in catalog_by_id for cid in ids):raise AdapterError('candidate_required','Every selected ID must belong to this generated preview.')
-                from .candidate_scope import select
+                from .candidate_scope import select, permitted
+                key=(args['snapshot_id'],args['preview_id'])
+                scope=args.get('search_scope','selected')
+                excluded=self.searched_ids(key)
+                constraints=args.get('task_constraints',{})
+                if scope=='remaining':
+                    excluded=excluded | self.evaluated.get(key,set())
+                    if not excluded or key not in self.coverage_constraints:
+                        raise AdapterError('coverage_required','No previous checks for this snapshot and preview.')
+                    previous=self.coverage_constraints[key]
+                    constraints={**previous, **constraints}
+                    if any(permitted(c,constraints) and not permitted(c,previous)
+                           for c in preview['candidates']):
+                        raise AdapterError('invalid_arguments','remaining cannot expand previous task constraints.')
+                    if excluded.intersection(ids):
+                        raise AdapterError('candidate_already_checked','Use selected scope to re-prepare a compared choice.')
                 try:
-                    candidates=select(preview,ids,args.get('search_scope','selected'),
-                        args.get('task_constraints',{}),
-                        self.searched_ids((args['snapshot_id'],args['preview_id'])))
+                    candidates=select(preview,ids,'task' if scope=='remaining' else scope,
+                                      constraints,excluded)
                 except ValueError as error:
                     raise AdapterError('invalid_arguments',str(error)) from error
                 if not candidates:
@@ -135,7 +188,7 @@ class SkillPreparation:
                         'next_step':'Use another valid same-snapshot geometry or a genuinely different strategy; do not repeat these candidates unchanged.'}
                 payload.update(compare_only=args.get("compare_only",False),preview=preview,candidate=candidates[0],candidates=candidates,search_mode=args.get('search_mode','representative'),
                     search_budget_seconds=args.get('search_budget_seconds',90),
-                    task_constraints=args.get('task_constraints',{}),search_scope=args.get('search_scope','selected'),
+                    task_constraints=constraints,search_scope=args.get('search_scope','selected'),
                     preferred_candidate_ids=ids)
         from .task_evidence import persist
         payload['snapshot_reference']=persist(snap)
@@ -149,6 +202,7 @@ class SkillPreparation:
             output=json.loads(result.stdout)
             if data.get('preview'):
                 pid=data['preview'].get('preview_id');output['search_preview_id']=pid
+                self.record_coverage(data, output)
                 self.equivalent_candidates.setdefault((args['snapshot_id'],pid),set()).update(output.get('duplicate_candidate_ids',[]))
                 if len(self.equivalent_candidates)>8:self.equivalent_candidates.pop(next(iter(self.equivalent_candidates)))
                 if output.get('status')=='rejected' and output.get('checked_candidate_ids'):
@@ -194,7 +248,10 @@ class SkillPreparation:
             if len(self.failed_candidates)>8:self.failed_candidates.pop(next(iter(self.failed_candidates)))
             recovery=body.get('recovery')
             if recovery is not None:
-                remaining=[c for c in recovery['unsubmitted_candidates'] if c['candidate_id'] not in self.searched_ids(key)]
+                excluded=self.searched_ids(key)
+                if args.get('search_scope')=='remaining':
+                    excluded=excluded | self.evaluated.get(key,set())
+                remaining=[c for c in recovery['unsubmitted_candidates'] if c['candidate_id'] not in excluded]
                 recovery.update(unsubmitted_candidates=remaining,unsubmitted_count=len(remaining),
                     cumulative_submitted_count=len(seen),search_exhausted=not remaining)
         if body.get('status')=='prepared' and self.skill_reader is not None:
