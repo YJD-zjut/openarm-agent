@@ -2,6 +2,7 @@
 from collections import OrderedDict
 from copy import deepcopy
 import hashlib
+import json
 import threading
 import time
 
@@ -30,10 +31,12 @@ def shadow(view, mask, object_id):
     if view.source['frame']!='openarm_body_link0':
         raise ValueError('base_transform_required')
     obj = view.geometry(mask)
-    plane,_ = view.support()
+    plane,_ = view.support(exclude=mask)
     lo,hi = np.array(obj['aabb_m'])
     # One representation per target. Keep other points, including potential robot returns.
-    rest = view.xyz[view.valid & ~mask]
+    # Segmentation leakage rejected by the depth filter remains an obstacle.
+    kept,_ = view.inliers(mask)
+    rest = view.xyz[view.valid & ~kept]
     local = (rest-plane['origin_m'])@np.array(plane['axes_columns'])
     inside = (np.abs(local[:,:2])<.45).all(1)&(local[:,2]>.008)&(local[:,2]<.5)
     residual = rest[inside]
@@ -49,7 +52,7 @@ def shadow(view, mask, object_id):
         source=view.source, target_id=object_id, box_center_m=((hi+lo)/2).tolist(),
         box_dimensions_m=np.maximum(hi-lo,.001).tolist(), residual_voxel_m=resolution,
         residual_centers_m=centers.tolist(), residual_count=len(centers),
-        exclusions='Outside observed support window and masked target. No robot filtering without paired model.',
+        exclusions='Outside observed support window and target inliers. No robot filtering without paired model.',
         blockers=['partial_geometry','unknown_space','self_filter_unverified','attachment_not_reconciled'],
         elapsed_s=time.perf_counter()-start)
 
@@ -72,20 +75,23 @@ class SceneEngine:
 
     def remember(self, view, description, roi=None, threshold=.5, same_object_as=None):
         info, masks = segment(view,description,roi,threshold)
-        if same_object_as and (len(masks)!=1 or same_object_as not in self.records):
+        if same_object_as and (info["instances"]!=1 or same_object_as not in self.records):
             raise ValueError('identity_link_requires_one_instance_and_known_observation')
         entries = []
         for mask,stats in masks[:32]:
-            uid = hashlib.sha256((view.source['snapshot_id']+view.source['revision']+description).encode()
-                                 +mask.tobytes()).hexdigest()[:24]
-            row = dict(measurement_id=uid,object_id=uid,description=description,source=view.source,
+            identity = json.dumps([view.source,description,roi,info['backend'],
+                                   info.get('threshold')],sort_keys=True,allow_nan=False)
+            uid = hashlib.sha256(identity.encode()+mask.tobytes()).hexdigest()[:24]
+            row = dict(measurement_id=uid,object_id=uid,description=description,source=deepcopy(view.source),
                        visibility='seen_at_capture_only',attachment='unknown',
-                       segmentation=info,roi_xyxy=roi,**stats)
+                       segmentation=info,roi_xyxy=deepcopy(roi),**stats)
             try:
                 row['geometry'] = view.geometry(mask)
             except ValueError as exc:
                 row['geometry_error'] = str(exc)
             if same_object_as:
+                if uid == same_object_as:
+                    raise ValueError('self_link_is_not_new_evidence')
                 old = self.records[same_object_as][0]
                 if old['source']['source']!=view.source['source']:
                     raise ValueError('cannot_link_replay_to_live')
@@ -98,9 +104,10 @@ class SceneEngine:
                 self.records[uid] = row,np.packbits(mask),mask.shape
             elif same_object_as and self.records[uid][0]['object_id']!=row['object_id']:
                 raise ValueError('conflicting_identity_link')
+            self.records.move_to_end(uid)
         while len(self.records)>128:
             self.records.popitem(last=False)
-        return dict(source=view.source, segmentation=info, truncated=len(masks)>32,
+        return dict(source=view.source, segmentation=info, truncated=info["instances"]>32,
                     measurements=[self.summary(uid) for uid,_,_ in entries],
                     absence_proven=False)
 

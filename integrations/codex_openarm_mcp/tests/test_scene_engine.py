@@ -50,3 +50,41 @@ def test_memory_and_shadow():
     assert b['object_id']==uid and not b['comparison']['fused']
     assert len(engine.call('scene')['history'])==2
     with pytest.raises(ValidationError):validate(dict(operation='collision',measurement_id=uid,apply=True),schema())
+
+
+def test_capture_mutation_and_identity():
+    engine,f=fixture()
+    args=dict(snapshot_id='a'*32,camera='d415',description='orange shape',roi=[23,21,68,68])
+    uid=engine.call('segment',**args)['measurements'][0]['measurement_id']
+    with pytest.raises(ValueError,match='self_link'):
+        engine.call('segment',**args,same_object_as=uid)
+    args['roi'][0]=20
+    assert engine.call('object',measurement_id=uid)['roi_xyxy'][0]==23
+    f['depth_bytes']=np.full((100,100),.4,'<f4').tobytes()
+    with pytest.raises(ValueError,match='source_changed'):
+        engine.call('collision',measurement_id=uid)
+
+
+def test_fragment_limit():
+    from openarm_mcp.segment import segment
+    from unittest.mock import patch
+    engine,_=fixture()
+    def fragments(image,labels,*args):
+        for i in range(10):
+            for j in range(10):
+                labels[i*10:i*10+5,j*10:j*10+5]=1
+    with patch('cv2.grabCut',fragments):
+        info,masks=segment(engine.view('x','d415'),'fragmented',[0,0,95,95])
+    assert info['instances']==100 and len(masks)==32
+
+
+def test_rejected_mask_points_remain_in_shadow():
+    from openarm_mcp.scene_engine import shadow
+    engine,_=fixture()
+    v=engine.view('x','d415')
+    mask=np.zeros(v.valid.shape,bool)
+    mask[30:60,35:60]=True
+    mask[50,50]=True
+    v.depth[50,50]=.65
+    v.xyz[50,50]=[0,0,.65]
+    assert shadow(v,mask,'one')['residual_count']>=1

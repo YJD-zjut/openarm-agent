@@ -37,15 +37,15 @@ def segment(view, description, roi=None, threshold=.5):
         foreground = (probs>=threshold).astype(np.uint8)
         info = dict(backend='CLIPSeg',threshold=threshold,**json.loads(header))
     n,labels,stats,_ = cv2.connectedComponentsWithStats(foreground)
+    # Bound full-frame allocations even on highly fragmented predictions.
+    eligible = np.flatnonzero(stats[1:,4] >= 20) + 1
     masks = []
-    for i in sorted(range(1,n),key=lambda i:-int(stats[i,4])):
-        if stats[i,4]<20:
-            continue
+    for i in eligible[np.argsort(-stats[eligible,4], kind="stable")[:32]]:
         x,y,dx,dy,size = map(int,stats[i])
         mask = labels==i
         masks.append((mask,dict(bbox_xyxy=[x,y,x+dx,y+dy], pixels=size,
             mean_mask_response=float(probs[mask].mean()) if probs is not None else None)))
-    info.update(description=description,elapsed_s=time.perf_counter()-start,instances=len(masks),
+    info.update(description=description,elapsed_s=time.perf_counter()-start,instances=len(eligible),
                 caveat='Connected components may merge touching objects or split one object. Uncalibrated scores.')
     return info,masks
 

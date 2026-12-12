@@ -1,5 +1,6 @@
 """RGB-D geometry in metres. Never creates a planning scene or control request."""
 
+import hashlib
 import cv2
 import numpy as np
 from planning.object_grasp import validate_rgbd, transform
@@ -32,6 +33,8 @@ class View:
             else:
                 error = 'wrist_requires_paired_joints'
         self.source = dict(snapshot_id=sid, revision=frame['revision'], camera=name,
+            rgb_sha256=hashlib.sha256(frame['image_bytes']).hexdigest(),
+            depth_sha256=hashlib.sha256(frame['depth_bytes']).hexdigest(),
             source=frame['source'], units='m', camera_serial=parts['image'].get('camera_serial'),
             rgbd=meta, joint_rgb_skew_ms=frame.get('joint_rgb_skew_ms'),
             joints=joints or None, T_base_tcp=tcp.tolist() if tcp is not None else None,
@@ -50,6 +53,7 @@ class View:
         self.valid = np.isfinite(z) & (z>0) & (depth>0)
         points = rays * np.where(self.valid,z,np.nan)[...,None]
         self.xyz = points if base is None else points @ base[:3,:3].T + base[:3,3]
+        self.raw_depth = depth
         self.depth = z
 
     def pixel(self, uv):
@@ -59,7 +63,7 @@ class View:
             raise ValueError('invalid_pixel_or_missing_depth')
         return self.xyz[v,u].tolist()
 
-    def geometry(self, mask):
+    def inliers(self, mask):
         if mask.shape != self.valid.shape or mask.dtype != bool or not mask.any():
             raise ValueError('invalid_mask')
         valid = mask & self.valid
@@ -72,6 +76,12 @@ class View:
         points = self.xyz[kept]
         if len(points)<20:
             raise ValueError('insufficient_inliers')
+        return kept, mad
+
+    def geometry(self, mask):
+        kept, mad = self.inliers(mask)
+        points = self.xyz[kept]
+        valid = mask & self.valid
         center = points.mean(0)
         values, axes = np.linalg.eigh(np.cov(points.T))
         axes = axes[:,::-1].copy()
@@ -79,7 +89,7 @@ class View:
         local = (points-center) @ axes
         lo,hi = local.min(0),local.max(0)
         return dict(valid_fraction=float(valid.sum()/mask.sum()), points=len(points),
-            rejected_depth_samples=len(z)-len(points), depth_mad_m=float(mad),
+            rejected_depth_samples=int(valid.sum())-len(points), depth_mad_m=float(mad),
             visible_centroid_m=center.tolist(), aabb_m=[points.min(0).tolist(), points.max(0).tolist()],
             obb=dict(center_m=(center+axes@((hi+lo)/2)).tolist(), dimensions_m=(hi-lo).tolist(),
                      axes_columns=axes.tolist()), pca_variance_m2=values[::-1].tolist(),
@@ -87,9 +97,9 @@ class View:
             complete_dimensions=None, object_pose=None,
             uncertainty='Visible samples only. PCA axes may flip or rotate. Mask leakage and occlusion bias bounds.')
 
-    def support(self, cell=.02, footprint=.06):
+    def support(self, cell=.02, footprint=.06, exclude=None):
         """Dominant observed support hypothesis. Unseen/occluded cells never count as clear."""
-        points = self.xyz[self.valid]
+        points = self.xyz[self.valid if exclude is None else self.valid & ~exclude]
         if len(points)<300:
             raise ValueError('insufficient_plane_data')
         rng = np.random.default_rng(17)
