@@ -13,7 +13,11 @@ def row(f):
     u = [r.get("usage") or {} for r in req]
     ops = read(f / "operations.json")
     stages = read(f / "stages.json")
-    flags = [c["result"].get("error") or c["result"].get("reason") for c in calls]
+    flags = [
+        isinstance(c["result"].get("error"), str)
+        or c["result"].get("status") == "stopped"
+        for c in calls
+    ]
     seen = set()
     duplicates = 0
     for item in hist:
