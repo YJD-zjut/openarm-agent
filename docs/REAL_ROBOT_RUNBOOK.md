@@ -2,7 +2,7 @@
 
 2026-12-12，学校站，开发者和现场操作员使用。仅记录命令，阅读本文不构成授权。受 [AGENTS.md](../AGENTS.md) 全部约束。不要整页粘贴执行。
 
-**当前不能声明可从关机状态直接跑通。** 本轮未启动设备。正式 launcher 已改用 /usr/bin/codex，未武装配置检查通过。冷启动后保护场景的独立恢复及停机流程仍待核验。若目标是完整实验，应先解决这些阻塞，再考虑上电。不得用系统 CLI 直接拼装武装参数。
+**当前不能声明可从关机状态直接跑通。** 本轮未启动设备。正式 launcher 已改用 /usr/bin/codex，未武装配置检查通过。保护场景独立恢复已通过隔离 MoveIt 回归，生产读回及停机流程仍待核验。若目标是完整实验，应先解决这些阻塞，再考虑上电。不得用系统 CLI 直接拼装武装参数。
 
 | 证据 | 已知内容 |
 |---|---|
@@ -120,7 +120,29 @@ ros2 action list
 
 moveit.sh → [moveit_execution_preview.launch.py](../scripts/moveit_execution_preview.launch.py)。虽名 preview，allow_trajectory_execution 为真。预期 move_group、/move_action、/check_state_validity、/get_planning_scene、/apply_planning_scene 可见。服务名可见不证明几何正确。核对当前模型、TF、桌面 front_table、附着的 right_d435_bracket_envelope、已有载荷和允许碰撞矩阵。以 config/scene/measured_20261130.json 和 src/scene/manager.py 的 _check_protected 为依据，须有本轮读回证据。
 
-**缺失即阻塞。** 当前 launch 未证明自动装入保护物。历史 setup_planning_20261203.sh 会重复创建 JTC，restore_protected_scene_20261203.py 会写场景并写死旧验收目录。二者均不得作为当前默认步骤。基础动作 basic_actions.py 只检查保护物。task_preparation.py 中 move_to_observation_pose 准备分支会补写缺少的 ID 并回读，但该分支还做任务规划，不是只读探针，不能将它强制插入任务。独立于任务的受控恢复和回读入口待核验。不得通过删除保护物或影子占据替代解决。
+**缺失即阻塞。** 当前 launch 未证明自动装入保护物。历史 setup_planning_20261203.sh 会重复创建 JTC，restore_protected_scene_20261203.py 会写场景并写死旧验收目录。二者均不得作为当前默认步骤。基础动作 basic_actions.py 只检查保护物。task_preparation.py 中 move_to_observation_pose 准备分支会补写缺少的 ID 并回读，但该分支还做任务规划，不是只读探针，不能将它强制插入任务。独立恢复见下节。不得通过删除保护物或影子占据替代解决。
+
+### 4.1　独立核验和缺失项恢复
+
+在第 2 节普通 ROS 环境、工程根下，确认目标为本站生产 move_group，服务提供者唯一、模型及域正确。先运行默认只读检查。它只向 MoveIt 请求场景，在本地保存证据。
+
+```bash
+/usr/bin/python3 -B scripts/check_protected_scene.py
+```
+
+- verified 且 maintenance_pending=false 表示两个保护物匹配。仍需核对实际负载、场景与授权，不能凭此判定可运动。
+- missing 返回非零码，核对 missing_before 是否确为冷启动缺失。blocked、模型或配置错误、重复身份、位置或几何冲突、服务失败等均先停下排查。不能用自动重试或删除物体恢复。
+- 仅在现场明确允许写生产碰撞场景、机器人处于已确认的静止保持、没有载荷、执行、规划、未决操作或其他场景写者时，才可用下一条命令。正式实验会话尚未启动。不要把此命令放进启动脚本或 Agent 工具。
+
+```bash
+/usr/bin/python3 -B scripts/check_protected_scene.py --restore-missing --confirmed-idle
+```
+
+预期 restored、acknowledged=true、maintenance_pending=false，或完全匹配时 verified、apply_attempted=false。随后再次单独运行默认检查，确认 verified。仅补缺项，绝不以恢复为由重建其他几何、改 ACM、启动 JTC 或移动机械臂。任何恢复后重新准备相关规划，禁止复用旧包。
+
+[入口](../scripts/check_protected_scene.py) 和 [核验逻辑](../src/scene/protected.py) 使用固定配置摘要、来源记录及 URDF 哈希。写前复读，最多一次 ADD diff，写后核对保护物及其他物体、ACM、padding、scale 和占据数据。MoveIt 不提供此流程的跨客户端原子比较交换。本地锁不能约束独立 ROS 写者、旧版本 MCP 或外部进程。出现 reconcile_required 或遗留维护标记时只允许读回与人工协调，详见[排障](TROUBLESHOOTING_AND_DATA.md)。无自动清锁。
+
+隔离回归只在适配器目录运行 `bash offline/private_scene.sh --protected`，使用 localhost 域 73 专用服务及独立证据目录。此项不能证明生产环境已验收。
 
 ## 5　关节旁路、相机和 RobotBridge
 

@@ -71,3 +71,5 @@ cd "$HOME/openarm_rua/integrations/codex_openarm_mcp" || exit 1
 ```
 
 现场 du -sh 样本为 logs 12G、results 3.8G、A/runtime 1.7G、generated 858M、baselines 837M、CLIPSeg 577M。只表示目录占用，不含全部工作区、依赖或新实验余量。完整重建空间、现场 SDK 实际身份、运行中的 ROS 域及挂载未核验。
+
+独立保护场景检查使用系统 Python、普通 ROS overlay、config/scene/measured_20261130.json、其 robot_model 与 source 指向的 logs/agent_lift_20261130_01/scene_readback.json 等文件。保留原始散列来源，不能只复制配置或自行更新批准摘要。生产服务名与隔离命名空间见[手册 4.1](REAL_ROBOT_RUNBOOK.md)。

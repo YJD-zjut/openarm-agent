@@ -32,3 +32,5 @@ V3.1 action_effect 仅独立分析，不修正命令、不替代成功评分。�
 - [attempt_jobs.py](../integrations/codex_openarm_mcp/src/openarm_mcp/attempt_jobs.py) 用 attempt_id 查既有操作，用当前完成的 operation_number 作为下一操作的 after_operation。二者互斥。重复 after_operation 可返回同一后继，operation_changed 须查当前状态，不能递增猜号。实验 ID、操作编号、动作 bundle_id 与观测 ID 不可互换。
 - [task_preparation.py](../integrations/codex_openarm_mcp/execution_worker/task_preparation.py) 的观察位准备可能写 MoveIt。prepared 或 hardware_commands=0 均不保证完全只读。[basic_actions.py](../integrations/codex_openarm_mcp/execution_worker/basic_actions.py) 另查保护场景和操作后观测。不得为绕过缺失证据伪造新任务 ID。
 - [执行结果适配器](../src/task_runtime/subprocess_adapter.py) 拒绝已有结果文件。非零退出、损坏结果和保护停止要保留原始证据。contact_or_empty_close_unconfirmed 表示空闭合或接触未区分，contact_candidate 仍需物体随动证据。release_pending 未协调不能清除附着物或假设已放置。
+
+保护场景恢复为现场维护 CLI，不注册为 MCP 工具。新版 MCP 在准备和执行入口使用共享锁，异步派发后继续由 active.json 标识在途工作。维护写入要求独占锁且无在途操作。遇到 scene_maintenance_pending 时仍可查询操作状态，不得换任务身份重试。维护回执的 execution_authorized 恒为 false。

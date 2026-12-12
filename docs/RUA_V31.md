@@ -45,3 +45,5 @@ out=$(mktemp -d)
 ```
 
 回放需要现场模型、原始快照和历史动作目录。私域检查沿用 offline/private_scene.sh，限制 localhost 和独立域 73，先确认无现存服务。它仅验证历史场景模板与合成规划。测试明细在实验仓库 research/rua-v3.1-offline 分支的 research/rua_v31/REPORT.md。
+
+独立保护场景维护新增 [check_protected_scene.py](../scripts/check_protected_scene.py)。该入口不依赖观察位、抓取任务或 Agent 阶段，也不改变控制器和允许碰撞规则。生产只读核查、显式恢复、异常协调和隔离回归见[运行手册 4.1](REAL_ROBOT_RUNBOOK.md)。
