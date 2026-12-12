@@ -2,7 +2,7 @@
 
 2026-12-12，学校站，开发者和现场操作员使用。仅记录命令，阅读本文不构成授权。受 [AGENTS.md](../AGENTS.md) 全部约束。不要整页粘贴执行。
 
-**当前不能声明可从关机状态直接跑通。** 本轮未启动设备。正式实验 launcher 指定的 CLI 文件缺失，冷启动后保护场景的无覆盖恢复入口也待核验。若目标是完整实验，应先解决这些阻塞，再考虑上电。不得用系统 CLI 直接拼装武装参数。
+**当前不能声明可从关机状态直接跑通。** 本轮未启动设备。正式 launcher 已改用 /usr/bin/codex，未武装配置检查通过。冷启动后保护场景的独立恢复及停机流程仍待核验。若目标是完整实验，应先解决这些阻塞，再考虑上电。不得用系统 CLI 直接拼装武装参数。
 
 | 证据 | 已知内容 |
 |---|---|
@@ -30,7 +30,7 @@ systemctl --user show openarm-{driver,startup,observer,moveit,bridge}.service -p
 pgrep -af '^/opt/ros/[^/]+/lib/controller_manager/ros2_control_node( |$)'
 pgrep -ax move_group
 "$HOME/.local/bin/openarm-session" list-sessions
-test -x "$HOME/.npm-global/bin/codex" || echo 'BLOCKED: launcher CLI missing'
+"$A/bin/openarm-experiment" --check
 "$A/.venv/bin/python" -I -B "$A/offline/check_deployment.py"
 ```
 
@@ -147,9 +147,9 @@ observer.sh → state_sidecar/joint_observer.py，核对共享文件时间和最
 
 通过客户端调用 get_adapter_status、get_adapter_capabilities、get_robot_snapshot，核对实际工具和未武装状态、当前来源、两台相机新 revision。只读场景子集可用同一解释器加 `-I -B -m openarm_mcp.server --bridge --scene`。不使用回放作为现场依据。若只有自检工具，检查 profile、解释器、Bridge 和实际注册。离线 schema 回归见[部署说明](ENVIRONMENT_AND_DEPLOYMENT.md)。
 
-## 7　正式实验会话（当前路径阻塞）
+## 7　正式实验会话（需独立授权）
 
-启动前核对本轮独立授权、急停、负载、保持状态、场景回读、现场监护、无旧任务和唯一实验 ID。先确认 CLI 路径修复及未武装 profile 发现测试通过。当前仅记录预期调用格式，禁止跳过前置条件。
+启动前核对本轮独立授权、急停、负载、保持状态、场景回读、现场监护、无旧任务和唯一实验 ID。先单独运行 `"$A/bin/openarm-experiment" --check`，确认 CLI、profile 模型值、白名单和三组未武装 schema 检查通过。该选项不进入 tmux，不能与其他参数混用，不验证推理或武装会话。当前仅记录预期调用格式，禁止跳过前置条件。
 
 ```bash
 cd "$HOME/openarm_rua" || exit 1

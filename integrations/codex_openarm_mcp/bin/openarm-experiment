@@ -3,8 +3,25 @@
 set -euo pipefail
 root=/home/yjd/openarm_rua
 session=openarm-aplus
+adapter="$root/integrations/codex_openarm_mcp"
+codex_cli=/usr/bin/codex
+if [[ ! -x "$codex_cli" ]]; then
+  echo "Codex CLI missing: $codex_cli. No experiment session started." >&2
+  exit 127
+fi
+for option in "$@"; do
+  if [[ $option == --check && $# != 1 ]]; then
+    echo '--check accepts no other arguments' >&2
+    exit 2
+  fi
+done
+if [[ ${1:-} == --check ]]; then
+  cd "$root"
+  exec "$adapter/.venv/bin/python" -I -B "$adapter/offline/profile_smoke.py" --cli "$codex_cli"
+fi
 if [[ ${1:-} != --confirmed ]]; then
   echo '现场确认并完成原硬件启动检查后使用: integrations/codex_openarm_mcp/bin/openarm-experiment --confirmed'
+  echo '离线检查: openarm-experiment --check'
   echo '默认 codex / codex --profile openarm 配置不变。本命令不启动机器人。'
   exit 2
 fi
@@ -29,10 +46,10 @@ if [[ ${1:-} == --arrival-5mm-approved ]]; then
   shift
 fi
 if [[ -z ${TMUX:-} ]]; then
-  exec /home/yjd/.local/bin/openarm-session new-session -A -s "$session" "$0 --confirmed ${task_flag} ${arrival_flag}"
+  exec /home/yjd/.local/bin/openarm-session new-session -A -s "$session" "$adapter/bin/openarm-experiment --confirmed ${task_flag} ${arrival_flag}"
 fi
 cd "$root"
-exec /home/yjd/.npm-global/bin/codex --profile openarm --disable shell_tool \
+exec "$codex_cli" --profile openarm --disable shell_tool \
  -c 'mcp_servers.openarm_readonly.args=["-I","-B","-m","openarm_mcp.server","--bridge","--skills","--grasp-preview","--skill-execution","--arm-skill-execution","--robot-actions"]' \
  -c 'mcp_servers.openarm_readonly.enabled_tools=["get_adapter_status","get_adapter_capabilities","get_camera_image","get_camera_depth","get_camera_intrinsics","get_robot_state","get_robot_snapshot","inspect_scene","get_available_skills","validate_skill_proposal","prepare_grasp_preview","check_grasp_plan","prepare_skill_execution","execute_skill","execute_grasp_attempt","get_operation_status","get_grasp_attempt_status","execute_robot_action"]' \
  -c 'mcp_servers.openarm_readonly.tools.execute_skill.approval_mode="approve"' \

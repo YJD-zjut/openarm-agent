@@ -29,7 +29,7 @@
 
 | 现场现象或历史样本 | 证据与处置 |
 |---|---|
-| 启动器存在，Codex 不能启动 | 本机 launcher 固定的 ~/.npm-global/bin/codex 缺失，系统 CLI 位于 /usr/bin/codex。另轮修复路径后先验证未武装 profile 发现和实际工具。API 文本成功不能验收此链。tmux 默认 socket 看不到专用会话，用 openarm-session list-sessions |
+| 启动器存在，Codex 不能启动 | 旧 ~/.npm-global/bin/codex 缺失，正式 launcher 已改用 /usr/bin/codex。升级后先单独运行 openarm-experiment --check 复核 CLI、profile 和工具。API 文本成功不能验收此链。tmux 默认 socket 看不到专用会话，用 openarm-session list-sessions |
 | startup 显示 inactive 或旧日志写着 STARTUP_PASS | oneshot 正常退出也会 inactive。核对本次单元结果、时间、PID、保持门、静态复核、JTC 及参考归属。日志追加写入，历史旧根路径按原记录保留。不要重复激活 |
 | 关节新鲜但没有配对深度 | /health 只检查关节。核对 global_rgbd 和 local_rgbd 两条路由、设备占用、时间域和配对。12 月 10 日 Bridge 两路均有 HTTP 200，不代表现在有效。腕部无配对状态不能推导 Base 点 |
 | MoveIt 启动后基础动作被拒 | 对照保护物几何和附着位置，先查服务域及读回。观察位准备有写入副作用。不要复用旧 setup_planning 脚本或清空场景。12 月 10 日末尾 move_group 有 exit code 1，停机原因待核，不算成功关停 |

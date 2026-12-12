@@ -39,4 +39,4 @@ df -h .
 - 每次实验包括失败和中断都追加私有原始证据与散列，按[模板](EXPERIMENT_HANDOVER.md)更新最新指针、观测时刻、现场交接和下一步。可复用故障按[排障](TROUBLESHOOTING_AND_DATA.md)补充症状、核查、处置、禁止事项及是否复验。仅文档维护不增加试验次数。
 - 交付前逐条确认相对链接和路径，命令区分静态、只读、使能和写入。检查 `git diff --check`、`git diff --cached --name-only` 和暂存差异，核查脱敏、批准边界与未决项。提交后用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/feature/rua-v3.1-offline` 比对（换分支时替换引用）。不在文档内预填自身提交 SHA。
 
-当前最先查看[运行手册第 0 和 7 节](REAL_ROBOT_RUNBOOK.md)。旧 launcher 的 CLI 路径阻塞尚未修复。不得因赶实验跳过未武装检查。
+当前最先查看[运行手册第 0 和 7 节](REAL_ROBOT_RUNBOOK.md)。正式 launcher 的 CLI 路径已修复，使用 --check 单独检查，保护场景恢复仍待核验。不得因赶实验跳过未武装检查。

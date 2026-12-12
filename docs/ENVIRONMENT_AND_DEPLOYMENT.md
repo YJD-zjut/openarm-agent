@@ -57,7 +57,7 @@ observer 写 /dev/shm/openarm_mcp_joint_observations.json，检查 writer_pid、
 
 ### CLI 与 profile
 
-本站 ~/.codex/openarm.config.toml 静态配置为 gpt-6.3-astra，MCP 使用适配器 .venv 和未武装参数。系统 /usr/bin/codex 指向系统 npm 的 Codex JS，包版本 0.177.3。launcher 引用的 ~/.npm-global/bin/codex 不存在。~/.local/bin/openarm-session 包装本地 tmux -L openarm，所需二进制和本地库存在。修复前不得把配置文件存在等同于 CLI 能成功加载 profile，profile_smoke.py 自行读取配置并直连 stdio，不覆盖 launcher 启动路径。
+本站 ~/.codex/openarm.config.toml 静态配置为 gpt-6.3-astra，MCP 使用适配器 .venv 和未武装参数。系统 /usr/bin/codex 指向系统 npm 的 Codex JS，包版本 0.177.3。旧 ~/.npm-global/bin/codex 已缺失，正式 launcher 已改为 /usr/bin/codex，tmux 子命令使用绝对脚本路径。~/.local/bin/openarm-session 包装本地 tmux -L openarm，所需二进制和本地库存在。运行 A/bin/openarm-experiment --check，先由实际 CLI 的 mcp get 核对 openarm_readonly 配置，再由 profile_smoke.py 直连未武装 stdio。模型名称来自 profile 文件。历史 agent.sh 不作为正式入口。
 
 ### 复核和容量
 
