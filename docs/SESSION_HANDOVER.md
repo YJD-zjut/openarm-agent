@@ -6,6 +6,9 @@
 
 当前主线：稳定、自主、可重复的真机桌面操作。暂缓 V3.2 架构扩张、Self/World Model、内在动机、长期记忆、认知巩固和学习功能；主动观察是现阶段必要操作能力。保留研发愿景于私有科研仓库，不把它整体注入运行提示。不要为了通过试验把目标坐标、操作顺序或恢复策略写死。
 
+
+按需阅读：[环境与部署](ENVIRONMENT_AND_DEPLOYMENT.md)、[工具与证据语义](TOOL_AND_EVIDENCE_CONTRACT.md)、[故障与数据归档](TROUBLESHOOTING_AND_DATA.md)。
+
 ## 接管时只读检查
 在现场工作目录中执行（不启动硬件）：
 ```bash
