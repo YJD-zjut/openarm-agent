@@ -62,3 +62,11 @@ def test_only_identical_path_and_geometry_are_duplicate():
     assert m.duplicate_of(dict(a),[(7,a)])==7
     assert m.duplicate_of({**a,'key_tcp_poses':{'pregrasp':[[1,2,3.001]]}},[(7,a)]) is None
     assert m.duplicate_of({**a,'_search_surface':{'normal':[0,1,0]}},[(7,a)]) is None
+
+
+def test_explicit_order_precedes_family_round_robin():
+    m = module()
+    rows = [dict(strategy='top_down', pose_estimate_kind=k, rotation_change_rad=i)
+            for i, k in enumerate(('raw','support_constrained','raw','support_constrained'))]
+    assert m.search_levels(rows) == ([0,1],[2,3])
+    assert m.search_levels(rows,[3,1,2]) == ([3,1,2],[0])

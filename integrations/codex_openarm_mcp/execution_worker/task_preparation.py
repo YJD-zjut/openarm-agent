@@ -80,10 +80,11 @@ def prepare(payload):
             'seconds':time.monotonic()-start,'hardware_commands':0}
         directory=BASE/report['bundle_id'];bind(directory,payload['snapshot_reference'],preview)
         manifest=json.loads((directory/'bundle.json').read_text())
-        return {'status':'prepared','result':{'bundle_id':directory.name,'skill':skill,'phase':'prepared',
+        return {'status':'prepared','nominal_finger_table':report.get('nominal_finger_table'),
+            'result':{'bundle_id':directory.name,'skill':skill,'phase':'prepared',
             'source_phase':stage['phase'],'stage_token':stage['stage_token'],'evidence':manifest['evidence'],'executed':False},
             'artifacts':str(out),'seconds':time.monotonic()-start,'hardware_commands':0,
-            'next_step':'execute_skill with this bundle, then use the returned post-motion observation; do not ask for another user instruction.'}
+            'next_step':'Review nominal_finger_table and uncertainties. Only execute_skill if justified; use fresh post-motion evidence.'}
     model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right');rclpy.init();node=rclpy.create_node('codex_task_pose_preparation');reader=None
     try:
         reader=PassiveRuntimeReader(node,model,ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json',root=ROOT,bus='can0',read_timeout_s=4.)

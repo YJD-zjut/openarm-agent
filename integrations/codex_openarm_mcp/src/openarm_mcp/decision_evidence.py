@@ -131,21 +131,30 @@ class DecisionEvidence:
             'scale_scope':'per camera/frame; do not compare colors across cameras as world motion'}
         return row,png.tobytes() if ok else None
 
-    def fingers(self,frame):
-        evidence=frame.get('robot_evidence') or {};tcp_info=evidence.get('tcp_pose');gripper=evidence.get('gripper')
-        if not tcp_info or not gripper:return {'available':False,'reason':'paired_gripper_or_fk_missing'}
-        tcp=np.asarray(tcp_info['T_base_tcp']);slide=gripper['positions'][0]
+    def finger_vertices(self, tcp, slide):
         # Existing model TCP is fixed hand+Z67mm; derive its actual URDF joint.
         hand_tcp=next(j for j in self.model.robot.joints if j.child==self.model.tip_link)
         if hand_tcp.parent!='openarm_right_hand' or hand_tcp.joint_type!='fixed':
-            return {'available':False,'reason':'unexpected_tcp_model_chain'}
-        hand=tcp@np.linalg.inv(origin_transform(hand_tcp.origin));rows=[]
+            raise ValueError('unexpected_tcp_model_chain')
+        hand=tcp@np.linalg.inv(origin_transform(hand_tcp.origin))
         for side in ('right','left'):
             link='openarm_right_'+side+'_finger';joint=next(j for j in self.model.robot.joints if j.child==link)
             collision=self.model.robot.link_map[link].collision
             t=hand@origin_transform(joint.origin);t[:3,3]+=t[:3,:3]@np.asarray(joint.axis)*slide
             t=t@origin_transform(collision.origin)
             vertices=(self.mesh*np.asarray(collision.geometry.scale or [1,1,1]))@t[:3,:3].T+t[:3,3]
+            yield side, vertices
+
+    def fingers(self,frame):
+        evidence=frame.get('robot_evidence') or {};tcp_info=evidence.get('tcp_pose');gripper=evidence.get('gripper')
+        if not tcp_info or not gripper:return {'available':False,'reason':'paired_gripper_or_fk_missing'}
+        tcp=np.asarray(tcp_info['T_base_tcp']);slide=gripper['positions'][0]
+        rows=[]
+        try:
+            meshes = list(self.finger_vertices(tcp, slide))
+        except ValueError:
+            return {'available':False,'reason':'unexpected_tcp_model_chain'}
+        for side, vertices in meshes:
             local=(vertices-tcp[:3,3])@tcp[:3,:3]
             rows.append({'side':side,'tcp_bounds_m':[local.min(0).tolist(),local.max(0).tolist()],
                          'observed_in_image':None,'source':'sealed nominal collision mesh + paired measured mirrored finger1 slide'})

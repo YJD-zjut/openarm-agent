@@ -46,3 +46,6 @@ E1 001 后，武装 basic actions 会话的 get_adapter_status / get_adapter_cap
 
 ### 支撑面候选对比
 prepare_grasp_preview 的 support_summary 说明是否请求支撑、拒绝原因或几何差异。仅在有平放证据时成对提供 support_region_1000 与 support_reason。auto 模式在各自 camera_regions 内独立提供。hypothesis 仅代表几何假设，不能证明路径可行或授权执行。
+
+### 指尖与桌面模型间隙
+当前相机预览的 nominal_grasp_table_mm 为名义全开时抓取终点左右指碰撞网格到配置桌面上平面的有符号毫米距离。finger_table_model 记录来源。准备 approach 成功后 nominal_finger_table 区分 MoveIt 离散路点和末段参考采样，各自报告两指最小值。负值表示越过无限延展平面。缺失或 unavailable 为未知。未覆盖连续轨迹、真实跟踪、其他障碍物及全臂，不能授权执行。明确的有序 candidate_ids 优先于代表性分组轮询；仍在首个通过准备的候选停止。未通过完整规划的候选不能视为可执行。

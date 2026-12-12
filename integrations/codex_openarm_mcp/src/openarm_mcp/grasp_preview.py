@@ -334,6 +334,10 @@ class GraspPreview(CameraCalibration):
                       'object_width_m', 'jaw_clearance_per_side_m', 'face_alignment', 'yaw_reference')
             body['candidates'] = [{k: candidate[k] for k in fields if k in candidate}
                                   for candidate in body['candidates']]
+            from .table_evidence import preview_gaps
+            body['finger_table_model'], gaps = preview_gaps(self, result['candidates'])
+            for candidate, gap in zip(body['candidates'], gaps):
+                candidate['nominal_grasp_table_mm'] = gap
             body['candidate_details'] = 'Compact strategy summaries; exact six-dimensional poses retained server-side and returned for the selected candidate by check_grasp_plan.'
         return body
 

@@ -199,6 +199,16 @@ def prepare(directory):
    if result.get('status')!='succeeded':continue
    prepared=result['bundle'];bundle_id='new_hanging_opening_'+str(time.time_ns());directory=ADAPTER/'runtime/skills'/bundle_id;directory.mkdir()
    shutil.copyfile(prepared['nominal_final_approach_reference'],directory/'nominal_final_approach.csv')
+   from openarm_mcp.table_evidence import TableEvidence
+   try:
+    clearance=TableEvidence(g,settings['opening_target_m']).paths(
+        model,json.loads(Path(prepared['pregrasp']['plan']).read_text()),
+        np.loadtxt(directory/'nominal_final_approach.csv',delimiter=','))
+   except (ValueError,KeyError,OSError,IndexError,StopIteration,TypeError,AttributeError):
+    clearance={'available':False,'execution_authorized':False}
+   report['nominal_finger_table']={**clearance,'candidate_index':index,
+       'candidate_id':requested[index].get('candidate_id') if requested else None,
+       'pose_estimate_kind':kind,'strategy':candidate.get('strategy')}
    # Look ahead only for the selected candidate; no scene attachment or motion.
    from planning.compensation_aware_reference import bounded_reference
    began=time.monotonic()

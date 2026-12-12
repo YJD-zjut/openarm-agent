@@ -68,7 +68,11 @@ def search_levels(candidates, preferred_indices=()):
              c.get('strategy'),axis,c.get('approach_azimuth_deg'),c.get('yaw_variant_deg'))
         if key in seen:second.append(i)
         else:first.append(i);seen.add(key)
-    return first,second
+    # Ordered Agent choices may cross geometry/face families. Diversify
+    # remaining peers only after these explicit preferences.
+    priority = list(dict.fromkeys(i for i in preferred_indices if i in ordered))
+    return (priority + [i for i in first if i not in priority],
+            [i for i in second if i not in priority])
 
 
 def candidate_states(order, rows, duplicates, deferred):
