@@ -86,7 +86,7 @@ def test_app_source_has_no_execution_or_transport_imports():
                 if node.module.startswith("openarm_agent"):
                     assert (node.module, tuple(n.name for n in node.names)) in {
                         ("openarm_agent.observation_client", ("ObservationClient",)),
-                        ("openarm_agent.skill_graph", ("grasp_cycle_choices", "grasp_admission")),
+                        ("openarm_agent.action_evidence", ("proposals", "grasp_admission")),
                         ("openarm_agent.schemas", ("Skill",))}
             if isinstance(node, ast.Call):
                 if isinstance(node.func, ast.Name):

@@ -2,10 +2,22 @@
 from .errors import AdapterError
 
 
+def fresh_view(stage):
+    return (stage.get("phase") == "general" and bool(stage.get("stage_token"))
+            and stage.get("snapshot_incompatible") is False
+            and stage.get("evidence", {}).get("free_view_motion") is True)
+
+
+def observation_reference(stage):
+    # Other sources can carry an object or require explicit near-contact retreat.
+    return (not stage.get('snapshot_incompatible') and
+            (stage.get('phase') == 'global' or fresh_view(stage)))
+
+
 def preparation_context(stage,context,snapshot_id):
     phase=stage.get('phase')
-    if phase not in ('local','approached'):
-        raise AdapterError('recovery_stage_not_supported','Repreparation is supported only before closure, from confirmed local or approached state.')
+    if not fresh_view(stage) and phase not in ('local','approached'):
+        raise AdapterError('recovery_stage_not_supported','Repreparation is supported only before closure, with a confirmed free view, local or approached state.')
     if (not stage.get('stage_token') or context.get('stage_token')!=stage['stage_token']
         or context.get('phase')!=phase):
         raise AdapterError('recovery_context_changed','This snapshot lacks a matching current visual task context. Call get_available_skills with this snapshot_id, the current task_goal, and target_assessment for D435 using its exact revision; setting parent_bundle_id alone cannot create visual evidence.')
@@ -13,7 +25,7 @@ def preparation_context(stage,context,snapshot_id):
     if (assessment.get('camera_name')!='d435' or assessment.get('target_visible') is not True
         or context.get('evidence',{}).get('local_target_visible') is not True):
         raise AdapterError('fresh_local_assessment_required','Assess the target in the current wrist snapshot before preparing another approach.')
-    if phase=='local':return None
+    if phase=='local' or fresh_view(stage):return None
     receipt=stage.get('receipt',{})
     if receipt.get('skill')!='approach' or not receipt.get('bundle_id'):
         raise AdapterError('approach_receipt_required','Recovery requires an actual completed approach receipt.')

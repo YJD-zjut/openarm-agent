@@ -140,8 +140,8 @@ def test_real_stdio_discovers_preparation_and_continuations_but_rejects_replay()
 @pytest.mark.parametrize('skill,phase',[('visual_align','approached'),('grasp','aligned'),('lift','closed')])
 def test_program_bundle_binding_disarmed_and_unknown_result_never_retries(tmp_path,monkeypatch,skill,phase):
     import hashlib,sys
-    from openarm_mcp.skill_reader import preload_graph
-    preload_graph();w=worker();monkeypatch.setattr(w,'BASE',tmp_path)
+    from openarm_mcp.skill_reader import preload_contracts
+    preload_contracts();w=worker();monkeypatch.setattr(w,'BASE',tmp_path)
     parent=tmp_path/'parent';parent.mkdir()
     candidate={'face_alignment':{'policy':'opposing_box_faces_v2'},'key_tcp_poses':{'pregrasp':[[1]],'grasp':[[2]],'lift':[[3]]}}
     (parent/'opening_preparation.json').write_text(json.dumps({'candidate':candidate}))

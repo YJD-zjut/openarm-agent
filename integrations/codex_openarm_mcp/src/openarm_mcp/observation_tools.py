@@ -99,6 +99,20 @@ class ObservationTools:
         if name == "get_robot_snapshot":
             body = public
             body["requested_cameras"] = cameras
+            arrivals = {}
+            for camera in cameras:
+                parts = snap["frames"][camera].get("components", {})
+                for component in ("image", "joint_state", "rgbd"):
+                    stamp = (parts.get(component) or {}).get("received_unix_ns")
+                    if type(stamp) is int and stamp > 0:
+                        arrivals[camera + "." + component] = stamp
+            times = arrivals.values()
+            body["association"] = {
+                "received_unix_ns": arrivals,
+                "observed_span_ms": (max(times)-min(times))/1e6 if len(times)>1 else None,
+                "hardware_synchronization_verified": False,
+                "meaning": "Host reception only. Missing times unknown. Compare revisions and sensor stamps before fusing."
+            }
             body["image_content_order"] = [c for c in cameras if snap["frames"][c].get("image_bytes")]
             for camera in cameras:
                 frame = snap["frames"][camera]

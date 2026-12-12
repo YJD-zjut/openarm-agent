@@ -23,23 +23,23 @@ from .tools import robot, skills
 LOGGER = logging.getLogger("openarm_mcp")
 TOOL_DESCRIPTIONS = {
     'get_adapter_status':'Adapter status and loaded code hashes; does not query robot readiness.',
-    'get_adapter_capabilities':'Registered capabilities; registration is not proof that hardware services are online.',
+    'get_adapter_capabilities':'OpenArm RUA robot knowledge, frames, limits and registered capabilities; registration is not proof that hardware services are online.',
     'get_camera_image':'Read one current or explicitly cached RGB image. Forward ImageContent with image(block), not Base64 text.',
     'get_camera_depth':'Read depth metadata/resource link from one current or cached frame; depth is metres, not an object-motion verdict.',
     'get_camera_intrinsics':'Read camera intrinsics and calibration provenance; historical extrinsics remain explicitly unverified.',
     'get_robot_state':'Read actual joint/gripper feedback and encoder FK when available; cached state is not execution clearance.',
     'get_robot_snapshot':'Dual RGB-D and robot evidence, decision detail by default. full retains detailed/historical evidence. Reuse post_motion_observation. Use image(block) for ImageContent; print structuredContent once.',
-    'get_available_skills':'Query ONLY the optional grasp Skill Graph and its internal stage contracts; not a catalog or global gate for robot abilities. A graph-only stop/unavailable skill does not prohibit independent execute_robot_action. Generic motion still needs current-state/holding/scene checks. Optional task assessment/proposal binds this grasp context without execution.',
+    'get_available_skills':'Query optional grasp evidence; not a catalog or global gate for robot abilities. Unavailable grasp evidence does not prohibit independent execute_robot_action. Generic motion still needs current-state/holding/scene checks. Optional task assessment/proposal binds this grasp context without execution.',
     'validate_skill_proposal':'Validate an evidence-bound proposal without executing. Internal revisions/state_version are inferred when unique.',
     'get_replay_observation':'Read explicitly historical sealed RGB-D; never current robot state or motion authority. Forward ImageContent with image(block).',
     'prepare_grasp_preview':'Read-only red_cube geometry. Single camera: bbox_1000. auto: independent camera_regions.<camera>.bbox_1000 and optional per-camera support patches. Never share pixel ROIs across cameras. Historical diagnostic calibration must be explicit. No motion.',
     'check_grasp_plan':'Optional private three-stage diagnostic from preview/candidate. isolated_moveit_unavailable is not production IK failure. Never authorizes motion.',
-    'prepare_skill_execution':'Prepare one existing guarded skill without motion. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Lift: when current evidence and a real contact_candidate receipt support candidate carry, explicitly supply assessment.candidate_carry_supported=true and assessment.reason. This is not grasp_confirmed; original carry/path checks remain.',
+    'prepare_skill_execution':'Prepare a guarded skill without motion. For move_to_observation_pose, assess whether the taught pose is applicable (target_still_applicable and reason). Needs current D415 and an eligible reference, no object identification. snapshot/revisions/parent and a unique same-snapshot preview are bound internally. task_observation can bind your goal and per-camera visibility in this call. Unknown readiness returns review. Grasp requires assessment.grasp_ready/two_jaw_geometry_verified/concrete_blockers; hidden right pad may be model-predicted, never claimed observed. Lift: when current evidence and a real contact_candidate receipt support candidate carry, explicitly supply assessment.candidate_carry_supported=true and assessment.reason. This is not grasp_confirmed; original carry/path checks remain.',
     'execute_skill':'Execute a fresh prepared bundle with original guards. Omit bundle_id only for the latest same-skill preparation. No consumed-bundle replay. Returns new dual-camera observation; motion completion is not object success.',
-    'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability. Required skill=approach|visual_align|grasp|lift (not start_skill); assessment={target_still_applicable,reason}. For lift, evidence-supported assessment.candidate_carry_supported is distinct from grasp_confirmed. Observation-pose move is separate. For ordinary cube pick use search_scope=task, task_constraints={"face_pairs":["major","minor"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
+    'execute_grasp_attempt':'Mature approach→visual_align→grasp→lift capability. Required skill=approach|visual_align|grasp|lift (not start_skill); assessment={target_still_applicable,reason}. For lift, evidence-supported assessment.candidate_carry_supported is distinct from grasp_confirmed. Observation-pose move is separate. Optional broad candidate search uses search_scope=task, task_constraints={"face_pairs":["major","minor"]}. First generate a current prepare_grasp_preview from visually selected ROI/strategy; a unique same-snapshot preview is bound automatically. Model supplies current assessment and constraints; program binds references. Omit attempt_id to submit/query current operation. Start a NEW action only with after_operation=the returned operation_number; repeating it returns the same successor. Explicit attempt_id remains supported. Poll current status without copying IDs. Resume at the actual incomplete skill after visual review, never replay unknown motion.',
     'get_operation_status':'Neutral query for current grasp OR basic-action operation (0..120s, default60); explicit attempt_id reads history. Same identity/lock as legacy get_grasp_attempt_status. Never starts/cancels motion. Unknown execution requires reconciliation, not replay.',
     'get_grasp_attempt_status':'Legacy name for the shared grasp/basic-action status query; prefer get_operation_status. Wait for current operation by default (0..120s, default60); explicit attempt_id queries history. Query never starts/cancels motion. Unknown owner/result requires reconciliation, not replay.',
-    'execute_robot_action':'Right-arm basic actions, independent of grasp stages. Supervised E2-004/005 verified relative translations/rotations, two combined motions and empty-gripper open/close in tested configurations; workspace-wide reliability unverified. move_relative requires frame, translation_m and rotation_vector_rad: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper requires gripper_command=open|close|release. Original guarded executor. Required assessment={holding_state:"empty"|"candidate"|"holding"|"unknown",reason:"current evidence"}; do not use holding:boolean. close additionally requires assessment.ready_to_close and concrete_blockers. Carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use get_operation_status and after_operation for an explicit next action. Grasp-graph stop is not a generic-motion rejection. contact_or_empty_close_unconfirmed is object uncertainty, not unknown arm execution; reassess from current images/feedback/scene without overriding real contact/attachments/release evidence.',
+    'execute_robot_action':'Right-arm basic actions, independent of grasp stages. Supervised E2-004/005 verified relative translations/rotations, two combined motions and empty-gripper open/close in tested configurations; workspace-wide reliability unverified. move_relative requires frame, translation_m and rotation_vector_rad: translation_m and rotation_vector_rad in base or current tcp axes (base rotation about TCP, not world origin). gripper requires gripper_command=open|close|release. Original guarded executor. Required assessment={holding_state:"empty"|"candidate"|"holding"|"unknown",reason:"current evidence"}; do not use holding:boolean. close additionally requires assessment.ready_to_close and concrete_blockers. Carrying needs current scene geometry. Uses original FK/IK/MoveIt/guards, never raw joints/CAN. Existing attachments are preserved; release needs new visual/scene reconciliation. Same operation identity rules as execute_grasp_attempt; use get_operation_status and after_operation for an explicit next action. Missing grasp evidence is not a generic-motion rejection. contact_or_empty_close_unconfirmed is object uncertainty, not unknown arm execution; reassess from current images/feedback/scene without overriding real contact/attachments/release evidence.',
 }
 # Captured once when the server module is loaded, for fixed-version trials.
 LOADED_SOURCE_SHA256 = {
@@ -285,7 +285,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         if preparation is not None and params.name == 'execute_grasp_attempt':
             if resolved_arguments.get('skill') not in ('approach','visual_align','grasp','lift'):
                 return _result({'status':'stopped','failure_type':'invalid_attempt_skill',
-                    'next_step':'For move_to_observation_pose use prepare_skill_execution then execute_skill. Start this tool with approach only after the observation-pose receipt, current local target assessment and geometry preview.'},error=True)
+                    'next_step':'For move_to_observation_pose use prepare_skill_execution then execute_skill. Start this tool with approach with a verified free-view motion or observation receipt, current local target assessment and geometry preview.'},error=True)
             from .continuous_attempt import run_attempt, STAGES
             # StageEvidence independently verifies hashes, driver identity and
             # the unchanged retained reference before any stage is skipped.
@@ -296,9 +296,11 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 stage=skill_reader.stage_evidence.current(observations.store.get(resolved_arguments['snapshot_id']))
                 phase=stage.get('phase')
                 counts={'local':0,'approached':1,'aligned':2,'closed':3,'lifted':4}
+                from .recovery import fresh_view
+                if fresh_view(stage):counts['general']=0
                 if phase not in counts:
                     return _result({'status':'stopped','failure_type':'actual_stage_unconfirmed',
-                        'stage':stage,'next_step':'Read current stage evidence. From global, establish D415 target visibility with get_available_skills, then prepare/execute move_to_observation_pose. Unknown/interrupted execution requires original reference reconciliation; do not replay.'})
+                        'stage':stage,'next_step':'Read current stage evidence. Use current RGB-D and a confirmed free view or a guarded observation pose. Unknown/interrupted execution requires original reference reconciliation; do not replay.'})
                 completed=list(STAGES[:counts[phase]])
                 if len(completed)==4 or STAGES[len(completed)]!=resolved_arguments['skill']:
                     return _result({'status':'stopped','failure_type':'requested_stage_mismatch',
@@ -380,9 +382,6 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                             partial(observations.call,'get_robot_snapshot',{'detail':'decision',
                                     'reference_bundle_id':resolved_arguments['bundle_id']}),limiter=limiter)
                         body['post_motion_observation']=post
-                        if skill_reader is not None:
-                            body['next_skill_context']=await anyio.to_thread.run_sync(
-                                partial(skill_reader.call,'get_available_skills',{'snapshot_id':post['snapshot_id']}),limiter=limiter)
                         if resolved_arguments.get('skill')=='lift':
                             if lift_before is not None:
                                 from .lift_verification import evidence as lift_evidence
@@ -402,7 +401,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                     # Full execution evidence remains in the immutable bundle.
                     keep=('attempt_decision','skill','bundle_id','status','motion_completed','object_grasp_confirmed','task_success',
                           'evidence','artifacts','elapsed_seconds','mcp_execution_armed','observation_stage_receipt',
-                          'post_motion_observation','next_skill_context','lift_verification_evidence','verification_required','next_step')
+                          'post_motion_observation','lift_verification_evidence','verification_required','next_step')
                     body={k:v for k,v in body.items() if k in keep}
                 return _result(body,extra=extra,error=body.get('status')=='rejected')
             except AdapterError as error:
@@ -487,7 +486,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                     body["tools"] += ["get_available_skills", "validate_skill_proposal"]
                     if replay_reader is not None:
                         body["tools"].append("get_replay_observation")
-                    body["supported"] += ["readonly_skill_graph_queries", "proposal_validation_without_execution"]
+                    body["supported"] += ["action_evidence_queries", "proposal_validation_without_execution"]
             if grasp_preview is not None and params.name == "get_adapter_capabilities":
                 body["tools"] += ["prepare_grasp_preview","check_grasp_plan"]
                 body["supported"] += ["pure_geometry_preview","private_domain_moveit_check"]
@@ -497,7 +496,7 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                 body['adapter_mode']='guarded_execution_enabled' if skill_execution.armed else 'readonly_observation'
                 body['read_only_observation_transport']=True
                 body['execution_authorization_scope']='This read-only status/capability call grants no motion permission; execution_armed describes the loaded guarded executor. Snapshot freshness/verified metadata is not runtime admission; the worker re-reads and validates actual state/scene before commands.'
-                body['skill_graph_scope']='Skill Graph query wiring describes grasp skills; registered basic actions are independent of grasp phases.'
+                body['skill_graph_scope']='Evidence query describes optional grasp tools; registered basic actions are independent of grasp phases.'
                 if params.name == 'get_adapter_capabilities':
                     body['tools'] += ['execute_skill','execute_grasp_attempt','get_operation_status','get_grasp_attempt_status']
                     if preparation is not None:body['tools'].append('prepare_skill_execution')
@@ -557,7 +556,7 @@ def main(argv=None):
     parser = _StderrParser(description=__doc__)
     parser.add_argument("--config", type=Path, help="Optional adapter-local TOML file")
     parser.add_argument("--bridge", action="store_true", help="Enable only the fixed loopback RobotBridge GET reader")
-    parser.add_argument("--skills", action="store_true", help="Enable read-only existing Skill Graph projection (requires --bridge)")
+    parser.add_argument("--skills", action="store_true", help="Enable read-only action evidence projection (requires --bridge)")
     parser.add_argument("--replay", action="store_true", help="Enable fixed sealed historical cases (requires --skills)")
     parser.add_argument("--grasp-preview",action="store_true",help="Enable geometry and isolated plan checks (requires --bridge)")
     parser.add_argument('--skill-execution',action='store_true',help='Expose fixed execute_skill; validates only unless separately armed')

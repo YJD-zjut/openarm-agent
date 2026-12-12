@@ -47,7 +47,13 @@ def prepare(payload):
     if skill not in ('move_to_observation_pose','approach'):raise ValueError('unsupported_task_preparation')
     if payload['assessment'].get('target_still_applicable') is not True:raise ValueError('target_review_required')
     if payload['assessment'].get('revisions')!={c:f.get('revision') for c,f in snap['frames'].items()}:raise ValueError('assessment_revision_mismatch')
-    if skill=='move_to_observation_pose' and stage['phase']!='global':raise ValueError('observation_recovery_not_admitted_by_existing_graph')
+    from openarm_mcp.recovery import observation_reference
+    if skill=='move_to_observation_pose':
+        frame=snap['frames'].get('d415',{})
+        if (not observation_reference(stage) or not frame.get('valid')
+            or frame.get('source')!='robot_bridge' or not frame.get('revision')
+            or frame['revision']!=payload['catalog']['revisions'].get('d415')):
+            raise ValueError('observation_reference_unavailable')
     out=A/'runtime/preparation'/('task_'+uuid4().hex);out.mkdir(parents=True)
     (out/'input.json').write_text(json.dumps(payload,indent=2));start=time.monotonic()
     if skill=='approach':
@@ -96,16 +102,15 @@ def prepare(payload):
             collision_sample_spacing_rad=.01,service_timeout_s=4.,planning_timeout_s=25.,opening_duration_s=3.,opening_steps=20)
         port=MoveItPlanningPort(node,model,out/'plans',settings)
         catalog=payload['catalog']
-        # Recovery is not admitted by the existing graph. Never relabel a
-        # physically approached arm as global to obtain an observation motion.
-        if stage['phase']!='global':raise ValueError('observation_recovery_not_admitted_by_existing_graph')
+        if stage['phase']=='general' and backend.read()['robot_state']['attached_collision_objects']:
+            raise ValueError('free_view_scene_attachment_conflict')
         bundle=BASE/('observation_pose_'+uuid4().hex)
         result=prepare_bundle(bundle,catalog=catalog,state={'robot':current},port=port)
         if result.get('status')!='succeeded':return {**result,'status':'rejected','hardware_commands':0,'seconds':time.monotonic()-start,'artifacts':str(out)}
         bind(bundle,payload['snapshot_reference'])
-        return {'status':'prepared','result':{**result,'phase':stage['phase'],'stage_token':stage['stage_token'],'evidence':{'global_target_visible':True}},
+        return {'status':'prepared','result':{**result,'phase':stage['phase'],'stage_token':stage['stage_token'],'evidence':{'observation_reference_available':True}},
                 'seconds':time.monotonic()-start,'hardware_commands':0,'artifacts':str(out),
-                'next_step':'execute_skill for the prepared observation pose; after arrival use the new local snapshot and prepare a grasp.'}
+                'next_step':'Review the planned pose. Execution is optional.'}
     finally:
         if reader:reader.close()
         node.destroy_node();rclpy.shutdown()

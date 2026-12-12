@@ -407,7 +407,7 @@ def test_graph_only_stop_reports_independent_actions_without_authorizing_them(tm
         handler=server.get_request_handler('tools/call').handler
         r=await handler(None,types.CallToolRequestParams(name='get_available_skills',arguments={'snapshot_id':snapshot['snapshot_id']}))
         b=r.structured_content
-        assert b['capability_scope']=='grasp_skill_graph_only_not_global_robot_state_machine'
+        assert b['capability_scope']=='grasp_action_evidence_only_not_global_robot_state_machine'
         assert not next(s for s in b['skills'] if s['name']=='move_to_observation_pose')['available']
         assert b['independent_actions']['registered'] and not b['independent_actions']['graph_phase_required']
         assert b['independent_actions']['admission']=='not_checked_by_this_graph_query'

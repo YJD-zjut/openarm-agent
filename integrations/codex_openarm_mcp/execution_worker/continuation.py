@@ -42,10 +42,10 @@ def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def prepare_bundle(directory,*,skill,parent_bundle_id,snapshot,assessment,facts):
     """No robot I/O. Caller must obtain the Agent assessment from actual images.
 
-    facts are the original graph/readiness evidence, not an authorization token.
+    facts are action-specific readiness evidence, not an authorization token.
     Runtime independently checks stage identity, driver and retained continuity.
     """
-    from openarm_agent.skill_graph import grasp_cycle_choices,grasp_admission
+    from openarm_agent.action_evidence import supports,grasp_admission
     from openarm_mcp.stage_evidence import StageEvidence
     import re
     if skill not in SKILLS or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',parent_bundle_id):raise ValueError('invalid_continuation_skill_or_parent')
@@ -58,7 +58,7 @@ def prepare_bundle(directory,*,skill,parent_bundle_id,snapshot,assessment,facts)
     logical_phase=admission_phase(stage,skill)
     if logical_phase!=STAGES[skill] or stage.get('snapshot_incompatible'):raise ValueError('confirmed_previous_stage_required')
     if stage.get('receipt',{}).get('bundle_id')!=parent_bundle_id:raise ValueError('current_parent_receipt_required')
-    if skill not in [s.value for s in grasp_cycle_choices(logical_phase,facts)]:raise ValueError('original_skill_graph_rejected')
+    if not supports(skill,facts):raise ValueError('action_evidence_missing')
     frames=snapshot['frames'];revisions={c:f.get('revision') for c,f in frames.items()}
     if (type(assessment) is not dict or assessment.get('revisions')!=revisions
         or assessment.get('target_still_applicable') is not True
@@ -107,7 +107,7 @@ def prepare_bundle(directory,*,skill,parent_bundle_id,snapshot,assessment,facts)
 
 
 def load(directory,skill):
-    from openarm_agent.skill_graph import grasp_cycle_choices,grasp_admission
+    from openarm_agent.action_evidence import supports,grasp_admission
     manifest=read(directory/'bundle.json')
     if (manifest.get('skill')!=skill or skill not in SKILLS or manifest.get('continuation') is not True
         or manifest.get('source')!='current_robot_planning' or manifest.get('replay') is not False):raise ValueError('invalid_continuation_manifest')
@@ -120,7 +120,7 @@ def load(directory,skill):
     require_face_aligned_candidate(spec['candidate'])
     if (spec.get('skill')!=skill or spec.get('driver_pid')!=manifest.get('driver_pid')
         or type(manifest.get('driver_pid')) is not int):raise ValueError('continuation_identity_mismatch')
-    if manifest.get('phase')!=STAGES[skill] or skill not in [s.value for s in grasp_cycle_choices(manifest['phase'],manifest['evidence'])]:raise ValueError('original_skill_graph_rejected')
+    if manifest.get('phase')!=STAGES[skill] or not supports(skill,manifest['evidence']):raise ValueError('action_evidence_missing')
     if skill=='grasp':
         ok,reason=grasp_admission(revision=manifest['revision'],readiness=manifest['evidence'].get('readiness',{}),closure_state=manifest['evidence'].get('closure_state','unknown'))
         if not ok:raise ValueError(reason)

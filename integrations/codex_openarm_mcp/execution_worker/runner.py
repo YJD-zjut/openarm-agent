@@ -12,7 +12,7 @@ import time
 ROOT=Path(__file__).resolve().parents[3]
 BASE=ROOT/'integrations/codex_openarm_mcp/runtime/skills'
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'scripts'),str(ROOT/'external/openarm_agent'),str(ROOT/'integrations/codex_openarm_mcp/src'),str(ROOT/'integrations/codex_openarm_mcp/execution_worker')]
-from openarm_agent.skill_graph import grasp_cycle_choices
+from openarm_agent.action_evidence import supports
 
 
 def load_bundle(bundle_id,skill):
@@ -34,8 +34,15 @@ def load_bundle(bundle_id,skill):
         stage=StageEvidence().current()
         require_operator_return_stage(stage,manifest.get('return_stage_token'))
         if stage['phase']!=manifest['phase']:raise ValueError('observation_return_stage_changed')
-    if not initialization and not operator_return and skill not in [s.value for s in grasp_cycle_choices(manifest['phase'],manifest['evidence'])]:
-        raise ValueError('original_skill_graph_rejected')
+    if not initialization and not operator_return and not supports(skill,manifest['evidence']):
+        raise ValueError('action_evidence_missing')
+    if skill == 'move_to_observation_pose' and not initialization and not operator_return:
+        from openarm_mcp.stage_evidence import StageEvidence
+        from openarm_mcp.recovery import observation_reference
+        current = StageEvidence().current()
+        if (not observation_reference(current) or current['phase'] != manifest.get('phase')
+                or current.get('stage_token') != manifest.get('return_stage_token')):
+            raise ValueError('observation_reference_changed')
     paths={}
     for field in ('plan','goal','review'):
         path=directory/(field+'.json')
@@ -152,7 +159,7 @@ def run(bundle_id,skill,*,execute=False,command=subprocess.run):
         goal,review=validate_files(args)
         opening_spec=load_opening_preparation(directory,manifest,paths)
         result.update(observation_revision=manifest['revision'],task=manifest.get('task'),
-            graph='openarm_agent.skill_graph.grasp_cycle_choices',file_validation_pass=True,
+            evidence_provider='openarm_agent.action_evidence.supports',file_validation_pass=True,
             opening_preparation_present=opening_spec is not None)
         if not execute:
             result.update(status='validated_not_executed',hardware_calls=0)
@@ -265,7 +272,8 @@ def main():
             if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',args.bundle_id):raise ValueError('invalid_parent_id')
             parent=(BASE/args.bundle_id).resolve()
             if not parent.is_relative_to(BASE.resolve()):raise ValueError('invalid_parent_path')
-            if args.bundle_id=='startup' and args.skill=='move_to_observation_pose':
+            if ((args.bundle_id=='startup' and args.skill=='move_to_observation_pose')
+                or (args.skill in ('approach','move_to_observation_pose') and re.fullmatch(r'general_[0-9a-f]{32}',args.bundle_id))):
                 preparation_environment()
             else:
                 apply_environment(parent,read(parent/'bundle.json'))

@@ -34,7 +34,7 @@ def test_process_scope_not_general_shell_permission():
         with execution_process_scope(('/bin/bash','-c','echo anything')):pass
 
 
-def test_only_original_graph_admitted_live_bundle(tmp_path):
+def test_only_original_evidence_supported_live_bundle(tmp_path):
     import sys
     spec=importlib.util.spec_from_file_location('fixed_worker',ROOT/'integrations/codex_openarm_mcp/execution_worker/runner.py')
     worker=importlib.util.module_from_spec(spec);spec.loader.exec_module(worker)
@@ -45,7 +45,7 @@ def test_only_original_graph_admitted_live_bundle(tmp_path):
     with patch.object(worker,'BASE',tmp_path):
         result=worker.run('test','approach',execute=False)
     assert result['status']=='rejected'
-    assert result['failure_reason']=='original_skill_graph_rejected'
+    assert result['failure_reason']=='action_evidence_missing'
     assert not (directory/'mcp_execution_claim.json').exists()
 
 

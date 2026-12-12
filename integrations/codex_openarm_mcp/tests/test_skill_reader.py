@@ -28,9 +28,9 @@ def fixture(source='robot_bridge', phase=None, evidence=None, clock=None):
     return reader, args, body
 
 
-def test_original_graph_is_used_and_phase_cannot_be_asserted_by_caller():
+def test_action_evidence_is_used_and_phase_cannot_be_asserted_by_caller():
     reader, args, body = fixture()
-    assert reader.choices.__module__ == 'openarm_agent.skill_graph'
+    assert reader.choices.__module__ == 'openarm_agent.action_evidence'
     assert body['phase'] == 'global'
     assert reader.call('validate_skill_proposal', args)['accepted']
     with pytest.raises(AdapterError):
@@ -39,7 +39,7 @@ def test_original_graph_is_used_and_phase_cannot_be_asserted_by_caller():
 
 @pytest.mark.parametrize('change,reason', [
     ({'skill': 'fly'}, 'unregistered_skill'),
-    ({'skill': 'grasp'}, 'skill_not_admitted_in_current_phase'),
+    ({'skill': 'grasp'}, 'proposal_evidence_missing'),
     ({'parameters': {'command': 'do something'}}, 'invalid_or_unavailable_parameter_contract'),
     ({'revisions': {'d435': 'old'}}, 'observation_revision_mismatch'),
     ({'state_version': 'wrong-task'}, 'task_state_version_mismatch'),
@@ -98,7 +98,7 @@ def test_sealed_replay_is_real_file_data_not_mock(case):
         assert all(f['depth_bytes'] for f in frames.values())
     catalog = SkillReader(store).call('get_available_skills', {'snapshot_id': body['snapshot_id']})
     if case == 'lift_verified':
-        assert [s['name'] for s in catalog['skills'] if s['available']] == ['stop']
+        assert [s['name'] for s in catalog['skills'] if s['available']] == ['observe_global','observe_local','stop']
     if case == 'grasp_uncertain':
         assert not next(s for s in catalog['skills'] if s['name'] == 'lift')['available']
     assert 'next_skill' not in json.dumps(body)
@@ -107,12 +107,12 @@ def test_sealed_replay_is_real_file_data_not_mock(case):
 def test_isolated_guard_still_denies_actions_after_graph_preload():
     code = '''
 import sys
-from openarm_mcp.skill_reader import preload_graph
+from openarm_mcp.skill_reader import preload_contracts
 from openarm_mcp.contracts import install_readonly_boundary
 from openarm_mcp.errors import BoundaryViolation
-choices, admission, registered = preload_graph()
+choices, admission, registered = preload_contracts()
 install_readonly_boundary()
-assert choices('global', {})
+assert list(choices({}))
 for module in ('task_runtime.executor', 'rclpy', 'openarm_agent.agent'):
     try: __import__(module)
     except BoundaryViolation: pass

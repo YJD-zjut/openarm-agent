@@ -28,7 +28,7 @@ def catalog(phase='global',camera='d415',visible=True):
 
 def test_global_visible_target_exposes_and_validates_original_observation_contract():
  reader,b=catalog();s=next(x for x in b['skills'] if x['name']=='move_to_observation_pose')
- assert s['available'] and s['graph_admitted']
+ assert s['available'] and s['evidence_supported']
  assert valid_parameters('move_to_observation_pose',{'pose_id':'e08_right_observation'})
  assert not valid_parameters('move_to_observation_pose',{'pose_id':'arbitrary'})
  assert reader.call('validate_skill_proposal',{'snapshot_id':b['snapshot_id'],'state_version':b['state_version'],'source':'robot_bridge','revisions':b['revisions'],'skill':'move_to_observation_pose','parameters':{'pose_id':'e08_right_observation'}})['accepted']
@@ -51,7 +51,7 @@ def test_approached_receipt_does_not_reset_to_global_or_repeat_observation_motio
  _,b=catalog('approached','d435',True)
  assert b['phase']=='approached'
  assert not next(x for x in b['skills'] if x['name']=='move_to_observation_pose')['available']
- assert not next(x for x in b['skills'] if x['name']=='prepare_grasp')['available']
+ assert next(x for x in b['skills'] if x['name']=='prepare_grasp')['available']
 
 
 @pytest.fixture
@@ -103,8 +103,8 @@ def test_observation_execution_uses_only_fixed_runner_and_remains_disarmed():
 
 def observation_worker():
  root=Path(__file__).resolve().parents[3]
- from openarm_mcp.skill_reader import preload_graph
- preload_graph()
+ from openarm_mcp.skill_reader import preload_contracts
+ preload_contracts()
  p=root/'integrations/codex_openarm_mcp/execution_worker/observation_pose.py'
  spec=importlib.util.spec_from_file_location('observation_worker_test',p)
  m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
@@ -122,7 +122,7 @@ def test_program_observation_bundle_plans_new_path_and_never_replays_source_traj
  for k,v in files.items():(old/(k+'.json')).write_text(json.dumps(v))
  port=Mock();port._prepare_pose.return_value={'status':'succeeded','bundle':{k:str(old/(k+'.json')) for k in files},'evidence':{'checked':15}}
  state={'robot':{'driver_pid':123,'actual_q':[0]*7,'wire_q':[.001]*7,'controllers':{'right_forward_position_controller':'active','right_joint_trajectory_controller':'inactive'}}}
- c={'source':'robot_bridge','phase':'global','cache_expired':False,'skills':[{'name':'move_to_observation_pose','available':True}],'revisions':{'d415':'d415:new'},'task_context':{'evidence':{'global_target_visible':True}}}
+ c={'source':'robot_bridge','phase':'global','cache_expired':False,'skills':[{'name':'move_to_observation_pose','available':True}],'revisions':{'d415':'d415:new'},'task_context':{'evidence':{'observation_reference_available':True}}}
  directory=tmp_path/'integrations/codex_openarm_mcp/runtime/skills/new_observe'
  r=w.prepare_bundle(directory,catalog=c,state=state,port=port)
  port._prepare_pose.assert_called_once_with(state,goal,'d415:new')
@@ -139,7 +139,7 @@ def test_original_observation_planning_failure_cannot_create_execution_bundle(tm
  w=observation_worker();monkeypatch.setattr(w,'ROOT',tmp_path);monkeypatch.setattr(w,'reference_goal',lambda:([],{}))
  port=Mock();port._prepare_pose.return_value={'status':'failed','error':'path_collision'}
  directory=tmp_path/'integrations/codex_openarm_mcp/runtime/skills/no_plan'
- c={'source':'robot_bridge','phase':'global','cache_expired':False,'skills':[{'name':'move_to_observation_pose','available':True}],'revisions':{'d415':'r'},'task_context':{'evidence':{'global_target_visible':True}}}
+ c={'source':'robot_bridge','phase':'global','cache_expired':False,'skills':[{'name':'move_to_observation_pose','available':True}],'revisions':{'d415':'r'},'task_context':{'evidence':{'observation_reference_available':True}}}
  assert w.prepare_bundle(directory,catalog=c,state={'robot':{'driver_pid':99}},port=port)['error']=='path_collision'
  assert not directory.exists()
 
@@ -196,16 +196,17 @@ def test_observation_reference_is_exact_and_never_opens_gripper(tmp_path,monkeyp
 
 
 def test_guarded_worker_routes_observation_success_to_receipt_without_grasp_stage(tmp_path,monkeypatch):
+ monkeypatch.setattr(se.StageEvidence,"current",lambda self:{"phase":"global","stage_token":None})
  import sys
  from unittest.mock import Mock
- from openarm_mcp.skill_reader import preload_graph
- preload_graph()
+ from openarm_mcp.skill_reader import preload_contracts
+ preload_contracts()
  root=Path(__file__).resolve().parents[3];p=root/'integrations/codex_openarm_mcp/execution_worker/runner.py'
  s=importlib.util.spec_from_file_location('observation_dispatch_fixture',p);w=importlib.util.module_from_spec(s);s.loader.exec_module(w)
  directory=tmp_path/'observation';directory.mkdir()
  files={'plan':{},'goal':{},'review':{'target_revision':'r'}}
  for k,v in files.items():(directory/(k+'.json')).write_text(json.dumps(v))
- manifest={'skill':'move_to_observation_pose','pose_id':'e08_right_observation','source':'current_robot_planning','replay':False,'phase':'global','evidence':{'global_target_visible':True},'driver_pid':123,'revision':'r','sha256':{k:hashlib.sha256((directory/(k+'.json')).read_bytes()).hexdigest() for k in files}}
+ manifest={'skill':'move_to_observation_pose','pose_id':'e08_right_observation','source':'current_robot_planning','replay':False,'phase':'global','evidence':{'observation_reference_available':True},'driver_pid':123,'revision':'r','sha256':{k:hashlib.sha256((directory/(k+'.json')).read_bytes()).hexdigest() for k in files}}
  (directory/'bundle.json').write_text(json.dumps(manifest))
  receipt=Mock(return_value={'fixture':True});require=Mock(side_effect=AssertionError('Observation must not require prior local stage'))
  monkeypatch.setattr(w,'BASE',tmp_path)
@@ -243,7 +244,7 @@ def test_same_driver_untracked_reference_change_is_unknown_not_new_global_task(r
  assert b['phase']=='unknown'
  store=SnapshotStore();f=frame('d415');sid=store.put({'d415':f});reader=SkillReader(store)
  c=reader.call('get_available_skills',{'snapshot_id':sid})
- assert [s['name'] for s in c['skills'] if s['available']]==['stop']
+ assert [s['name'] for s in c['skills'] if s['available']]==['observe_global','observe_local','stop']
 
 
 def test_old_analysis_proposal_cannot_skip_actual_observation_stage(monkeypatch):

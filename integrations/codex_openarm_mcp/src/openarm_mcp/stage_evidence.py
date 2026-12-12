@@ -20,6 +20,14 @@ def bounded_json(path):
     return result
 
 
+def free_view_motion(result):
+    """Only an evidenced unladen displacement can supply a new approach reference."""
+    return (isinstance(result, dict) and result.get('status') == 'succeeded'
+            and result.get('action') == 'move_relative' and result.get('motion_completed') is True
+            and result.get('contact_candidate_pending') is False and result.get('release_pending') is False
+            and result.get('attached_object_ids_before') == [] and result.get('attached_objects_after') == [])
+
+
 class StageEvidence:
     def general_record(self,driver_pid=None):
         """Read the existing hash-bound primitive receipt, not an Agent claim."""
@@ -79,7 +87,7 @@ class StageEvidence:
             library=bounded_json(ROOT/'generated/stage3_gripper_measured_start_v2_20261130/staging/manifest.json')['library']
             if library not in (Path('/proc')/str(marker['driver_pid'])/'maps').read_text():return None
             incompatible=bool(snapshot and any(f.get('components',{}).get('image',{}).get('received_unix_ns',0)<=marker['completed_unix_ns'] for f in snapshot['frames'].values()))
-            return {'phase':'general','evidence':{'general_action_completed':marker.get('status')=='succeeded','previous_action_reconciled_without_target_motion':marker.get('status')=='reconciled_no_target_motion','previous_partial_motion_reconciled':marker.get('status')=='reconciled_partial_motion'},
+            return {'phase':'general','evidence':{'free_view_motion':free_view_motion(recorded),'general_action_completed':marker.get('status')=='succeeded','previous_action_reconciled_without_target_motion':marker.get('status')=='reconciled_no_target_motion','previous_partial_motion_reconciled':marker.get('status')=='reconciled_partial_motion'},
                 'stage_token':hashlib.sha256(GENERAL.read_bytes()).hexdigest(),
                 'stage_origin':'guarded_general_action_not_a_grasp_stage','snapshot_incompatible':incompatible,
                 'receipt':marker,'release_pending':marker.get('release_pending',False)}

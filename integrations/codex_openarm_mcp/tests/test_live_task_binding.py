@@ -22,7 +22,7 @@ def test_bound_assessment_uses_existing_global_graph_without_phase_promotion():
     r = reader.call('get_available_skills', assessment(sid))
     assert r['phase'] == 'global'
     assert r['task_context']['visual_assessment']['target_visible']
-    admitted = {s['name'] for s in r['skills'] if s['graph_admitted']}
+    admitted = {s['name'] for s in r['skills'] if s['evidence_supported']}
     assert 'move_to_observation_pose' in admitted
     assert 'prepare_grasp' not in admitted and 'grasp' not in admitted
     again = reader.call('get_available_skills', {'snapshot_id': sid})

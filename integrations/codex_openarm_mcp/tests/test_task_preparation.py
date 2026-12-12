@@ -113,7 +113,7 @@ def test_program_prepared_phase_is_distinct_from_physical_stage():
         'skill':'approach','bundle_id':'new','evidence':{'current_geometry_ready':True,'path_reviewed':True}}
     body=reader.call('get_available_skills',{'snapshot_id':args['snapshot_id']})
     assert body['phase']=='prepared' and body['physical_phase']=='local'
-    assert next(s for s in body['skills'] if s['name']=='approach')['graph_admitted']
+    assert next(s for s in body['skills'] if s['name']=='approach')['evidence_supported']
     assert reader.stage_evidence.current()['phase']=='local'
 
 

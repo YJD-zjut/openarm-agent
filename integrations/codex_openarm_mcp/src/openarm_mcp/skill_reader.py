@@ -1,4 +1,4 @@
-"""Pure projection of the existing supervised grasp graph; no executor imports.
+"""Pure projection of the optional grasp evidence; no executor imports.
 
 A proposal context describes evidence, never hardware authorization. Live stages
 come from guarded-executor receipts; model assertions cannot complete a motion.
@@ -13,15 +13,15 @@ from .errors import AdapterError
 SKILL_TOOLS = ("get_available_skills", "validate_skill_proposal")
 
 
-def preload_graph():
+def preload_contracts():
     root = Path(__file__).resolve().parents[4] / "external/openarm_agent"
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from openarm_agent.skill_graph import grasp_cycle_choices, grasp_admission
-    if Path(sys.modules[grasp_cycle_choices.__module__].__file__).resolve() != root / "openarm_agent/skill_graph.py":
-        raise AdapterError("graph_source_mismatch", "Unexpected Skill Graph source.")
+    from openarm_agent.action_evidence import proposals, grasp_admission
+    if Path(sys.modules[proposals.__module__].__file__).resolve() != root / "openarm_agent/action_evidence.py":
+        raise AdapterError("evidence_source_mismatch", "Unexpected action contract source.")
     from openarm_agent.schemas import Skill
-    return grasp_cycle_choices, grasp_admission, tuple(s.value for s in Skill)
+    return proposals, grasp_admission, tuple(s.value for s in Skill)
 
 
 def tool_schema(name):
@@ -48,7 +48,7 @@ def tool_schema(name):
 class SkillReader:
     def __init__(self, store, stage_evidence=None):
         self.store = store
-        self.choices, self.admission, self.registered = preload_graph()
+        self.choices, self.admission, self.registered = preload_contracts()
         self.live_contexts = {}
         self.prepared_contexts = {}
         if stage_evidence is None:
@@ -124,7 +124,12 @@ class SkillReader:
         if prepared:
             phase=prepared['phase']
             facts={**facts,**deepcopy(prepared['evidence'])}
-        allowed = [s.value for s in self.choices(phase, facts)]
+        from .recovery import observation_reference
+        if source == 'robot_bridge':
+            facts = {**facts, 'observation_reference_available': bool(
+                observation_reference(stage) and frames.get('d415', {}).get('valid')
+                and revisions.get('d415'))}
+        allowed = [s.value for s in self.choices(facts)]
         state_version = snap["snapshot_id"] + ":" + phase
         if prepared and stage and prepared['stage_token']==stage['stage_token']:
             state_version+=':prepared:'+prepared['bundle_id']
@@ -138,13 +143,13 @@ class SkillReader:
                 "task_context": deepcopy(context),
                 "phase_origin": "sealed_replay_context" if source == "replay" else stage['stage_origin'],
                 "stage_evidence":deepcopy(stage),
-                "capability_scope":"grasp_skill_graph_only_not_global_robot_state_machine",
+                "capability_scope":"grasp_action_evidence_only_not_global_robot_state_machine",
                 "phase_scope":"internal_grasp_progress_not_generic_action_admission",
-                "workflow":"Optional grasp workflow: global -> move_to_observation_pose -> fresh D435 local assessment -> prepare_grasp",
-                "graph": "openarm_agent.skill_graph.grasp_cycle_choices",
+                "workflow":"Optional evidence query. Choose actions independently.",
+                "evidence_provider": "openarm_agent.action_evidence.proposals",
                 "continuation_preparation": {"tool":"prepare_skill_execution",
                     "skills":["visual_align","grasp","lift"],
-                    "meaning":"Registered continuation skills require program-produced current-state evidence before graph admission. No model assertion advances a phase."},
+                    "meaning":"Registered continuation skills require program-produced current-state evidence before execution. No model assertion advances a phase."},
                 "recovery_options": recovery_options(stage,physical_phase),
                 "execution_authorized": False, "executed": False,
                 "cache_age_seconds": snap["cache_age_seconds"], "cache_expired": snap["cache_expired"],
@@ -156,11 +161,11 @@ class SkillReader:
         if name == "get_available_skills":
             body["skills"] = [{"name": s, "registered": True, "registration_scope": "Skill enum; not proof of real executor availability",
                 "available": s in allowed and not invalid and parameter_schema(s) is not None and not input_blockers(s, frames),
-                "graph_admitted": s in allowed,
+                "evidence_supported": s in allowed,
                 "parameter_schema": parameter_schema(s),
-                "preconditions": ["existing grasp_cycle_choices phase and evidence", "matching captured snapshot provenance and revision"],
+                "preconditions": ["action-specific evidence", "matching captured snapshot provenance and revision"],
                 "unavailable_reasons": (["snapshot_invalid_or_expired"] if invalid else [])
-                    + (["not_admitted_by_existing_graph"] if s not in allowed else [])
+                    + (["action_evidence_missing"] if s not in allowed else [])
                     + (["parameter_contract_not_exposed_in_stage34"] if parameter_schema(s) is None else [])
                     + input_blockers(s, frames)}
                 for s in self.registered]
@@ -180,7 +185,7 @@ class SkillReader:
                 or type(args['parameters']) is not dict or args['parameters'].get('bundle_id')!=prepared['bundle_id']):
                 reasons.append('matching_program_preparation_required')
         if type(args["skill"]) is not str or args["skill"] not in allowed:
-            reasons.append("skill_not_admitted_in_current_phase")
+            reasons.append("proposal_evidence_missing")
         if args["skill"] not in self.registered:
             reasons.append("unregistered_skill")
         if not valid_parameters(args["skill"], args["parameters"]):

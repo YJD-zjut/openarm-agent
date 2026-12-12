@@ -57,7 +57,7 @@ def prepare(directory):
      or preview['provenance'].get('grasp_generator_sha256')!=hashlib.sha256((ROOT/'src/planning/grasp_frames.py').read_bytes()).hexdigest()):
   raise RuntimeError('grasp_geometry_revision_changed; capture a new face-aligned preview before planning')
  stage=StageEvidence().current(capture['snapshot'])
- if stage['phase'] not in ('local','approached'):raise RuntimeError('move_to_observation_pose_required_before_grasp_preparation')
+ if stage.get('snapshot_incompatible'):raise RuntimeError('fresh_snapshot_required')
  context=json.loads((OUT/'local_task_context.json').read_text())
  from openarm_mcp.recovery import preparation_context
  recovery=preparation_context(stage,context.get('task_context') or {},capture['snapshot']['snapshot_id'])
@@ -112,6 +112,8 @@ def prepare(directory):
   backend=MoveItSceneBackend(node,timeout_sec=4.)
   protected=json.loads((ROOT/'config/scene/measured_20261130.json').read_text())['protected']
   before=backend.read();(OUT/'scene_before.json').write_text(json.dumps(before,indent=2))
+  if stage['phase']=='general' and before['robot_state']['attached_collision_objects']:
+   raise RuntimeError('free_view_scene_attachment_conflict')
   existing={o['id'] for o in before['world']['collision_objects']}|{a['object']['id'] for a in before['robot_state']['attached_collision_objects']}
   missing={k:v for k,v in protected.items() if k not in existing}
   if missing:
