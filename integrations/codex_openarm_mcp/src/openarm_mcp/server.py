@@ -22,6 +22,7 @@ from .tools import robot, skills
 
 LOGGER = logging.getLogger("openarm_mcp")
 TOOL_DESCRIPTIONS = {
+    'inspect_scene':'Read-only Scene Engine. Use snapshot_id and camera for view, pixel uv=[u,v], surface (optional footprint_m), or segment (description in English for CLIPSeg, optional pixel roi=[left,top,right,bottom] instead uses GrabCut). scene lists history. object returns measurement geometry and optional mask. relation compares two measurements. same_object_as links one instance to an earlier measurement as an unverified hypothesis. collision is a shadow proposal only. Never infers motion or clearance.',
     'get_adapter_status':'Adapter status and loaded code hashes; does not query robot readiness.',
     'get_adapter_capabilities':'OpenArm RUA robot knowledge, frames, limits and registered capabilities; registration is not proof that hardware services are online.',
     'get_camera_image':'Read one current or explicitly cached RGB image. Forward ImageContent with image(block), not Base64 text.',
@@ -103,6 +104,10 @@ def dispatch_tool(name, arguments):
 
 
 def create_server(observations=None, skill_reader=None, replay_reader=None, grasp_preview=None, skill_execution=None,robot_actions=None):
+    scene = None
+    if observations is not None and getattr(observations, 'scene_enabled', False) is True:
+        from .scene_engine import SceneEngine, schema as scene_schema
+        scene = SceneEngine(observations.store, grasp_preview)
     from .run_context import RunContext,ToolTiming
     run_context=RunContext(observations.store) if observations is not None else None
     timing=ToolTiming()
@@ -185,6 +190,10 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
             action_schema['properties'].update(attempt_id={'type':'string','pattern':'^[0-9a-f]{32}$'},after_operation={'type':'integer','minimum':1})
             tools.append(types.Tool(name='execute_robot_action',description='',input_schema=action_schema,
                 annotations=types.ToolAnnotations(read_only_hint=not robot_actions.armed,destructive_hint=robot_actions.armed,idempotent_hint=False)))
+        if scene is not None:
+            tools.append(types.Tool(name='inspect_scene',description='',input_schema=scene_schema(),
+                annotations=types.ToolAnnotations(read_only_hint=True,destructive_hint=False,
+                    idempotent_hint=False,open_world_hint=False)))
         for tool in tools:
             tool.description=TOOL_DESCRIPTIONS[tool.name]
             schema=tool.input_schema
@@ -203,6 +212,24 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
         return types.ListToolsResult(tools=tools)
 
     async def call_tool_impl(context, params):
+        if scene is not None and params.name == 'inspect_scene':
+            from jsonschema import validate, ValidationError
+            try:
+                args = params.arguments or {}
+                validate(args,scene_schema())
+                body = await anyio.to_thread.run_sync(partial(scene.call,**args),limiter=limiter)
+                extra = []
+                if body.get('mask_png'):
+                    extra.append(types.ImageContent(type='image',mime_type='image/png',data=body.pop('mask_png')))
+                return _result(body,extra=extra)
+            except AdapterError as error:
+                return _result({'error':{'code':error.code}},error=True)
+            except (ValidationError,KeyError,TypeError):
+                return _result({'error':{'code':'invalid_arguments_or_missing_scene_evidence'}},error=True)
+            except ValueError as error:
+                return _result({'error':{'code':'scene_measurement_failed','reason':str(error)[:160]}},error=True)
+            except Exception:
+                return _result({'error':{'code':'scene_backend_unavailable'}},error=True)
         if params.name in ('get_operation_status','get_grasp_attempt_status'):
             try:
                 args=params.arguments or {}
@@ -474,6 +501,9 @@ def create_server(observations=None, skill_reader=None, replay_reader=None, gras
                             else "last_read_succeeded" if observations.last_read_succeeded else "last_read_failed")
             else:
                 body["tools"] += list(OBSERVATION_TOOL_NAMES)
+                if scene is not None:
+                    body["tools"].append("inspect_scene")
+                    body["supported"].append("scene_memory_and_shadow_geometry")
                 body["supported"] += ["fixed_loopback_get", "observation_snapshot_cache", "depth_resources"]
                 body["denied"] = [d for d in body["denied"] if d not in ("http_requests", "network_access")]
                 body["denied"] += ["arbitrary_http_requests", "non_bridge_network_access"]
@@ -613,6 +643,7 @@ def main(argv=None):
             observations.state_evidence = StateEvidence(grasp_preview.model, grasp_preview.calibration_reference)
             from .decision_evidence import DecisionEvidence
             observations.decision_evidence = DecisionEvidence(grasp_preview)
+            observations.scene_enabled = True
         except Exception:
             LOGGER.error("Pure geometry initialization failed.")
             return 2

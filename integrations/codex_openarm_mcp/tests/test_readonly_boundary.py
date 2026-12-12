@@ -45,6 +45,9 @@ def test_app_source_has_no_execution_or_transport_imports():
     allowed = {"argparse", "contextlib", "contextvars", "functools", "json", "logging", "pathlib", "sys", "dataclasses",
                "tomllib", "tomli", "anyio", "mcp"}
     scoped = {
+        "scene_engine.py": {"collections","copy","hashlib","threading","time","numpy"},
+        "scene_geometry.py": {"cv2","numpy","planning"},
+        "segment.py": {"base64","subprocess","time","cv2","numpy"},
         "lift_verification.py": {"cv2","numpy","baseline_rgbd_math"},
         "run_context.py": {"copy","time","uuid","jsonschema"},
             "server.py": {"time","hashlib","jsonschema"},

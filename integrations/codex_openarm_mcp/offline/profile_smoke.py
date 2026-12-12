@@ -25,6 +25,9 @@ async def main():
                 tools = {t.name:t.input_schema for t in (await session.list_tools()).tools}
                 for schema in tools.values():
                     validator_for(schema).check_schema(schema)
+                assert 'inspect_scene' in tools
+                empty = await session.call_tool('inspect_scene',dict(operation='scene'))
+                assert empty.structured_content['history']==[]
                 status = (await session.call_tool("get_adapter_capabilities", {})).structured_content
         assert status["execution_armed"] is False and status["robot"]["project"]=="OpenArm RUA V3.0"
         assert ("execute_robot_action" in tools) == bool(extra)

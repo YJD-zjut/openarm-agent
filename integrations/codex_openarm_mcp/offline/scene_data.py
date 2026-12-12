@@ -10,7 +10,7 @@ def capture(root):
     frames = {}
     for c in ('d415','d435'):
         meta = json.loads((root/(c+'.json')).read_text())
-        frames[c] = dict(camera_name=c, source='camera_only', revision=c+':'+str(meta['received_unix_ns']),
+        frames[c] = dict(camera_name=c, valid=True, source='camera_only', revision=c+':'+str(meta['received_unix_ns']),
             image_bytes=(root/(c+'.png')).read_bytes(), depth_bytes=np.load(root/(c+'.npy')).tobytes(),
             components=dict(image={'camera_serial':meta['camera_serial']},rgbd_metadata=meta))
     return dict(snapshot_id='camera_'+str(frames['d415']['components']['rgbd_metadata']['received_unix_ns']), frames=frames)

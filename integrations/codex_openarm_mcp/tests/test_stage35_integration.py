@@ -27,9 +27,11 @@ def test_real_sdk_stdio_geometry_has_no_action_tools(tmp_path):
                 async with stdio_client(p,errlog=err) as streams:
                     async with ClientSession(*streams) as session:
                         await session.initialize();catalog=await session.list_tools()
-                        assert len(catalog.tools)==12
+                        assert len(catalog.tools)==13
                         assert not any(t.name in ['grasp','execute','submit','open_gripper'] for t in catalog.tools)
                         obs=await session.call_tool('get_replay_observation',{'case_id':'target_identified'})
+                        view=await session.call_tool('inspect_scene',dict(operation='view',snapshot_id=obs.structured_content['snapshot_id'],camera='d415'))
+                        assert view.structured_content['source']['source']=='replay'
                         args=dict(snapshot_id=obs.structured_content['snapshot_id'],camera_name='d415',object_id='red_cube',strategy='auto',bbox_1000=[500,500,780,800])
                         result=await session.call_tool('prepare_grasp_preview',args)
                         b=result.structured_content
