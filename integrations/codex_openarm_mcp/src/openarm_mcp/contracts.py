@@ -66,7 +66,29 @@ def isolated_plan_scope():
         _planning_read.reset(token)
 
 
+_segmenting = ContextVar("fixed_image_worker", default=False)
+
+
+def _segment_argv():
+    from pathlib import Path
+    worker = Path(__file__).resolve().parents[2]/"perception_worker/clipseg.py"
+    return (str(Path.home()/"rua-perception/env/bin/python"), "-I", "-B", str(worker))
+
+
+@contextmanager
+def segmentation_process():
+    token = _segmenting.set(True)
+    try:
+        yield _segment_argv()
+    finally:
+        _segmenting.reset(token)
+
+
 def _audit(event, args):
+    if event == "subprocess.Popen" and _segmenting.get():
+        expected = _segment_argv()
+        if args[0] == expected[0] and tuple(args[1]) == expected:
+            return
     if event == 'subprocess.Popen' and _execution_process.get() is not None:
         if args[0] == '/usr/bin/python3' and tuple(args[1]) == _execution_process.get():
             return
