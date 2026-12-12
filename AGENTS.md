@@ -1,5 +1,10 @@
 # OpenArm RUA V3.1 offline
 
+## New development session / 新开发会话接管 (2026-12-12)
+
+For a new **development** Codex session, first read [SESSION_HANDOVER](docs/SESSION_HANDOVER.md), [REAL_ROBOT_RUNBOOK](docs/REAL_ROBOT_RUNBOOK.md), and [EXPERIMENT_HANDOVER](docs/EXPERIMENT_HANDOVER.md). On demand consult [ENVIRONMENT_AND_DEPLOYMENT](docs/ENVIRONMENT_AND_DEPLOYMENT.md), [TOOL_AND_EVIDENCE_CONTRACT](docs/TOOL_AND_EVIDENCE_CONTRACT.md), and [TROUBLESHOOTING_AND_DATA](docs/TROUBLESHOOTING_AND_DATA.md). Current priority: stable autonomous real-robot manipulation and V3.1 regression; postpone architecture expansion and developmental learning. The runbook is not motion authorization; local CAN/service startup commands require verification, never invent or test unknown commands on hardware. Preserve existing controls and update handover pointers after material experiments. These development/review files are not task prompts: the armed robot-agent session follows the existing operating rules below and must not look up blinded task answers, source or historical logs.
+
+
 Read docs/RUA_V31.md first on this branch. Shadow grasp_geometry and support completion never authorize execution. Preserve original receipts and distinguish empty closure from contact.
 
 Read README.md, docs/RUA_V3.md and archive/README.md. The project root is /home/yjd/openarm_rua. Use the Codex native Agent with the MCP adapter. Keep prior GPTBackend, demo and graph paths out of production. The model selects information, action granularity, feedback review, recovery and termination. No mandatory task template. Do not inject experimental expectations into prompts.
