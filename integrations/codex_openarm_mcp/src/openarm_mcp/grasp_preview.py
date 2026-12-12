@@ -43,6 +43,27 @@ def preload_geometry():
     return cv2,np,preview_object_grasp,model,hand,base_camera
 
 
+def support_summary(candidates, support, requested):
+    """Summarize optional evidence without selecting or authorizing a pose."""
+    counts = {kind: sum(c.get('pose_estimate_kind') == kind for c in candidates)
+              for kind in ('raw', 'support_constrained')}
+    summary = dict(candidate_counts=counts, execution_authorized=False)
+    if not requested:
+        summary.update(status='not_requested', hint=(
+            'If visibly resting flat, an optional separate tabletop support_region_1000 '
+            'and support_reason in this camera can add a comparison. Omit if uncertain.'))
+    elif not support.get('accepted'):
+        summary.update(status='unavailable', reasons=support.get('rejection_reasons')
+                       or ['target_surface_unavailable'])
+    else:
+        metrics = support.get('metrics', {})
+        summary.update(status='hypothesis', differences={
+            k: metrics[k] for k in ('translation_norm_mm', 'rotation_delta_deg',
+                                    'original_top_plane_rms_mm', 'support_top_plane_rms_mm')
+            if k in metrics})
+    return summary
+
+
 def schema(name):
     if name=='prepare_grasp_preview':
         p={'snapshot_id':{'type':'string'},'camera_name':{'type':'string','enum':['d415','d435']},
@@ -54,20 +75,21 @@ def schema(name):
         p['camera_name']['enum'].append('auto')
         p['camera_regions'] = {'type':'object','additionalProperties':False,
             'properties':{c:{'type':'object','required':['bbox_1000'],'additionalProperties':False,
-                'properties':{'bbox_1000':deepcopy(p['bbox_1000']),
-                    'support_region_1000':deepcopy(p['bbox_1000']),
-                    'support_reason':{'type':'string','minLength':1,'maxLength':2048}}}
+                'properties':{'bbox_1000':deepcopy(p['bbox_1000'])}}
                 for c in ('d415','d435')},
             'description':'Per-camera target regions from this snapshot. Required for auto; never reuse pixel coordinates across cameras. An omitted camera remains explicitly unassessed.'}
         p['preferred_camera']={'type':'string','enum':['d415','d435'],
             'description':'Optional Agent preference; used only if that camera passes original geometry checks. No forced fusion or new disagreement threshold.'}
         p['calibration_mode'] = {'type': 'string', 'enum': ['sealed_replay', 'historical_reference_diagnostic'],
             'description': 'Normally omit: live uses operator-approved working calibration; replay keeps sealed transforms. Explicit historical diagnostic remains available. No mode grants execution clearance.'}
-        p['support_region_1000'] = {'type': 'array', 'minItems': 4, 'maxItems': 4,
-            'items': {'type': 'number', 'minimum': 0, 'maximum': 1000},
-            'description': 'Separate visible flat supporting tabletop patch [xmin,ymin,xmax,ymax], same image.'}
-        p['support_reason'] = {'type': 'string', 'minLength': 1, 'maxLength': 2048,
-            'description': 'Visual evidence that the complete cube rests flat on the selected table. Omit when uncertain.'}
+        p['support_region_1000'] = dict(deepcopy(p['bbox_1000']), description=(
+            'Optional clear tabletop patch separate from the target, same image, '
+            '[xmin,ymin,xmax,ymax] normalized 0..1000. Pair with support_reason.'))
+        p['support_reason'] = {'type':'string','minLength':1,'maxLength':2048,
+            'description':'Visual evidence for flat support on that tabletop. Omit both support fields when uncertain.'}
+        for region in p['camera_regions']['properties'].values():
+            for key in ('support_region_1000','support_reason'):
+                region['properties'][key] = deepcopy(p[key])
     result={'type':'object','properties':p,'required':required,'additionalProperties':False}
     if name=='prepare_grasp_preview':
         result['allOf']=[{
@@ -250,7 +272,9 @@ class GraspPreview(CameraCalibration):
               current_tcp=tcp,geometry_verified=False)
         for candidate in result['candidates']:candidate['pose_estimate_kind']='raw'
         support = {'accepted': False, 'rejection_reasons': ['support_region_or_visual_relation_not_provided']}
-        if 'support_region_1000' in args or 'support_reason' in args:
+        requested = 'support_region_1000' in args or 'support_reason' in args
+        if requested:
+            support['rejection_reasons'] = ['target_surface_unavailable']
             table_box = args.get('support_region_1000'); reason = args.get('support_reason')
             if (type(table_box) is not list or len(table_box) != 4
                 or any(type(v) not in (int, float) or not np.isfinite(v) or not 0 <= v <= 1000 for v in table_box)
@@ -271,7 +295,8 @@ class GraspPreview(CameraCalibration):
                     support = {'accepted': False, 'rejection_reasons': [str(error)]}
         pid=uuid4().hex
         for i,c in enumerate(result['candidates']):c['candidate_id']=pid+':'+str(i)
-        body.update(preview_id=pid,geometry_evidence=result,candidates=result['candidates'],
+        body.update(support_summary=support_summary(result['candidates'], support, requested),
+            preview_id=pid,geometry_evidence=result,candidates=result['candidates'],
             support_comparison=support,
             candidate_generated=bool(result['candidates']),blockers=result.get('blockers',[]),
             failure_type=None if result['candidates'] else 'geometry_evidence_insufficient',
@@ -343,6 +368,7 @@ class GraspPreview(CameraCalibration):
             geometries[camera]=result.get('geometry_evidence',{})
             evidence[camera].update(candidate_generated=result['candidate_generated'],preview_id=result.get('preview_id'),
                 failure_type=result.get('failure_type'),blockers=result.get('blockers',[]),
+                support_summary=deepcopy(result.get('support_summary')),
                 geometry=deepcopy(result.get('geometry_evidence')),
                 support_comparison=deepcopy(result.get('support_comparison')),
                 provenance=deepcopy(result.get('provenance')))

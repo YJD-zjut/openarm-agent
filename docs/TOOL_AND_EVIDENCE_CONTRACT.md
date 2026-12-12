@@ -43,3 +43,6 @@ E1 001 后，武装 basic actions 会话的 get_adapter_status / get_adapter_cap
 2026-12-12 现场人员补充，当前 D435 安装位置下夹爪全开时右指在视野外。E2 的开爪样本与此一致。右指不可见时记录不可见，另列滑块实测、指爪几何预测及图像证据。不能因缺失右指画面判定打开失败，也不能据此认定指间无接触。
 
 规划端 endpoint_*.json 的 accepted 仅指名义 FK 终点一致。attempts 中的 refinement 记录精修前后残差及是否采用。此证据不代表路径有效、动作执行或物理到位。MCP 参数和拒绝码保持不变。
+
+### 支撑面候选对比
+prepare_grasp_preview 的 support_summary 说明是否请求支撑、拒绝原因或几何差异。仅在有平放证据时成对提供 support_region_1000 与 support_reason。auto 模式在各自 camera_regions 内独立提供。hypothesis 仅代表几何假设，不能证明路径可行或授权执行。

@@ -161,6 +161,11 @@ def test_same_frame_support_candidates_keep_raw_immutable(geometry):
     combined = g.call('prepare_grasp_preview', {
         **request(snapshot, 'top_down'), 'support_region_1000': [350,350,950,950],
         'support_reason': 'Replay cube visibly resting on surrounding table; independently depth checked.'})
+    assert before['support_summary']['status'] == 'not_requested'
+    info = combined['support_summary']
+    assert info['status'] == 'hypothesis' and not info['execution_authorized']
+    assert info['candidate_counts'] == {'raw':4,'support_constrained':4}
+    assert 'rotation_delta_deg' in info['differences']
     assert combined['support_comparison']['accepted']
     assert before['geometry_evidence']['surface'] == combined['support_comparison']['original_surface']
     assert {c['pose_estimate_kind'] for c in combined['candidates']} == {'raw','support_constrained'}
@@ -236,3 +241,15 @@ def test_working_dual_live_preserves_per_camera_transforms(geometry):
     with patch.object(Path, 'read_text', return_value=json.dumps(config)):
         reference, error = g.working_calibration(frames['d415'])
     assert reference is None and error == 'working_calibration_source_mismatch'
+
+
+def test_support_fields_and_rejection_summary():
+    from openarm_mcp.grasp_preview import schema, support_summary
+    p = schema('prepare_grasp_preview')['properties']
+    for region in p['camera_regions']['properties'].values():
+        for key in ('support_region_1000', 'support_reason'):
+            assert region['properties'][key] == p[key]
+        assert 'tabletop' in region['properties']['support_region_1000']['description']
+    info = support_summary([{'pose_estimate_kind':'raw'}], {'rejection_reasons':['bad_plane']}, True)
+    assert info['status'] == 'unavailable' and info['reasons'] == ['bad_plane']
+    assert info['candidate_counts'] == {'raw':1, 'support_constrained':0}
