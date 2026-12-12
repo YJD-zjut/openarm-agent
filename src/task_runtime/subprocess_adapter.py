@@ -17,19 +17,32 @@ class ExistingCommand:
     def run(self, argv, result_path, *, context):
         # No subprocess timeout that could silently abandon a still-running motor
         # skill. The existing skill owns its finite execution/stop rules.
+        result_path=Path(result_path)
+        if result_path.exists() or result_path.is_symlink():
+            raise FileExistsError('prior_executor_result_not_reusable')
         name=context['request']['request_id']+'-'+str(len(context['results']))+'-'+Path(result_path).parent.name
         with (self.directory/(name+'.log')).open('x') as stream:
             completed=subprocess.run([str(x) for x in argv],cwd=self.root,
                 stdout=stream,stderr=subprocess.STDOUT,check=False)
-        result_path=Path(result_path)
         if not result_path.exists():
             return {'status':'unknown','error':'executor_result_missing','exit_code':completed.returncode}
-        data=json.loads(result_path.read_text())
-        fault=data.get('guard_fault') or data.get('correction',{}).get('guard_fault')
-        if fault is not None:return {'status':'aborted','evidence':data,'error':'existing_guard_stop'}
-        if data.get('success') is True:return {'status':'succeeded','evidence':data}
-        # A negative exit after a possible command cannot prove zero physical effect.
-        return {'status':'unknown','evidence':data,'exit_code':completed.returncode}
+        unknown={'status':'unknown','exit_code':completed.returncode}
+        try:
+            data=json.loads(result_path.read_text())
+            if not isinstance(data,dict):raise ValueError('expected_result_object')
+            json.dumps(data,allow_nan=False)
+        except (OSError,ValueError):
+            return {**unknown,'error':'executor_result_invalid'}
+        correction=data.get('correction')
+        if data.get('guard_fault') is not None or (
+                isinstance(correction,dict) and correction.get('guard_fault') is not None):
+            return {'status':'aborted','evidence':data,'error':'existing_guard_stop'}
+        if completed.returncode!=0:
+            return {**unknown,'evidence':data,'error':data.get('error') or 'executor_nonzero_exit'}
+        if correction is not None and not isinstance(correction,dict):
+            return {**unknown,'error':'invalid_correction_evidence'}
+        if data.get('success') is True:return {'status':'succeeded','evidence':data,'exit_code':0}
+        return {**unknown,'evidence':data}
 
     def pose(self, prepared, context):
         out=self.directory/(context['request']['request_id']+'-pose-'+str(len(context['results'])))
@@ -57,9 +70,18 @@ class ExistingCommand:
         argv=[sys.executable,self.root/'scripts/execute_agent_closure_once.py',
               '--decision',prepared['decision'],'--output',out,'--execute']
         result=self.run(argv,out/'outcome.json',context=context)
-        # Existing closure returns contact_candidate, never physical grasp success.
-        if 'evidence' in result and result['evidence'].get('ok') is True and result['status']!='aborted':
-            result.update(status='succeeded',verdict='contact_candidate')
+        # A completed close can end with no evidence of contact.
+        evidence=result.get('evidence') or {}
+        outcome=evidence.get('outcome')
+        if result['status']=='aborted':
+            return result
+        if (result.get('exit_code')==0 and evidence.get('ok') is True
+                and evidence.get('success',True) is True and isinstance(outcome,dict)
+                and outcome.get('retained_target_replaced') is True
+                and outcome.get('state') in ('contact_candidate','contact_or_empty_close_unconfirmed')):
+            result.update(status='succeeded',verdict=outcome['state'])
+        else:
+            result.update(status='unknown',error=result.get('error') or 'closure_evidence_unconfirmed')
         return result
 
     def gripper(self, prepared, context):

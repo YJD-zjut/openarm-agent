@@ -319,11 +319,12 @@ def test_handoff_and_pose_logs_are_distinct_with_same_stage_index(tmp_path,monke
     calls=[]
     def run(argv,**kw):
         calls.append(argv)
+        result.write_text('{"success":true}')
         return SimpleNamespace(returncode=0)
     monkeypatch.setattr('task_runtime.subprocess_adapter.subprocess.run',run)
     context={'request':{'request_id':'fixture'},'results':[]}
     for stage in ('handoff','pose'):
-        result=tmp_path/stage/'result.json';result.parent.mkdir();result.write_text('{"success":true}')
+        result=tmp_path/stage/'result.json';result.parent.mkdir()
         assert command.run(['fixture'],result,context=context)['status']=='succeeded'
     assert len(list((tmp_path/'logs').glob('*.log')))==2 and len(calls)==2
     with pytest.raises(FileExistsError):
@@ -434,4 +435,36 @@ def test_worker_receipt_failure_is_unknown_never_retried(monkeypatch,reply):
     out=RobotActions(store,armed=True).call(motion())
     assert out['status']=='unknown' and out['partial_motion_possible']
     assert out['bundle_id']==run.call_args.args[0][-2]
+    run.assert_called_once()
+
+
+@pytest.mark.parametrize('raw,code,status',[
+    ('{"ok":true,"outcome":{"retained_target_replaced":true,"state":"contact_candidate"}}',0,'succeeded'),
+    ('{"ok":true,"outcome":{"retained_target_replaced":true,"state":"contact_or_empty_close_unconfirmed"}}',0,'succeeded'),
+    ('{"ok":true,"outcome":{"retained_target_replaced":false,"state":"contact_candidate"}}',0,'unknown'),
+    ('{"ok":true}',0,'unknown'),('{"ok":true}',1,'unknown'),
+    ('{"success":true,"ok":true}',-9,'unknown'),
+    ('{"ok":true,"guard_fault":{}}',0,'aborted'),
+    ('{"ok":true,"guard_fault":"stop"}',1,'aborted'),
+    ('{"ok":true,"finger_final_m":NaN}',0,'unknown'),
+    ('truncated',0,'unknown')])
+def test_closure_exit_evidence(tmp_path,monkeypatch,raw,code,status):
+    from task_runtime.subprocess_adapter import ExistingCommand
+    cmd=ExistingCommand(tmp_path,tmp_path/'logs')
+    def fake(argv,**kw):
+        folder=Path(argv[argv.index('--output')+1])
+        folder.mkdir()
+        (folder/'outcome.json').write_text(raw)
+        return SimpleNamespace(returncode=code)
+    run=Mock(side_effect=fake)
+    monkeypatch.setattr('task_runtime.subprocess_adapter.subprocess.run',run)
+    ctx={'request':{'request_id':'fixture'},'results':[]}
+    result=cmd.closure({'decision':'test'},ctx)
+    assert result['status']==status
+    if status=='succeeded':
+        assert result['verdict']==json.loads(raw)['outcome']['state']
+    else:
+        assert 'verdict' not in result
+    with pytest.raises(FileExistsError):
+        cmd.closure({'decision':'test'},ctx)
     run.assert_called_once()
