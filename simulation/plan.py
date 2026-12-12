@@ -12,11 +12,16 @@ def fk(d):
     return pose(b.xpos, b.xmat.reshape(3, 3))
 
 
-def collisions(m, d):
+PADS = {f"openarm_right_{s}_finger_collision" for s in ("left", "right")}
+
+
+def collisions(m, d, allowed=None):
     bad = []
     for c in d.contact:
         a, b = sorted([m.geom(i).name for i in c.geom])
-        if a.startswith("block") and (b == "front_table" or "finger" in b):
+        if a.startswith("block") and (
+            b == "front_table" or (a == allowed and b in PADS)
+        ):
             continue
         bad.append((a, b, float(c.dist)))
     return bad
@@ -24,6 +29,9 @@ def collisions(m, d):
 
 class Planner:
     def __init__(self, m):
+        self.allowed = None
+        self.payload = None
+        self.support = False
         self.m = m
         self.test = mj.MjData(m)
 
@@ -54,11 +62,27 @@ class Planner:
 
     def check(self, d, path):
         self.test.qpos[:] = d.qpos
+        # A rigid sweep on scratch data only. Dynamics never attach the payload.
+        if self.payload:
+            addr, rel = self.payload
         for a, b in zip(path, path[1:]):
             for q in np.linspace(a, b, 2 + int(np.max(abs(a - b)) / 0.015)):
                 self.test.qpos[9:16] = q
+                if self.payload:
+                    mj.mj_kinematics(self.m, self.test)
+                    T = fk(self.test) @ rel
+                    self.test.qpos[addr : addr + 7] = np.r_[
+                        T[:3, 3], np.roll(Rot.from_matrix(T[:3, :3]).as_quat(), 1)
+                    ]
                 mj.mj_forward(self.m, self.test)
-                bad = collisions(self.m, self.test)
+                bad = collisions(self.m, self.test, self.allowed)
+                if self.payload:
+                    for c in self.test.contact:
+                        if {self.m.geom(i).name for i in c.geom} == {
+                            self.allowed,
+                            "front_table",
+                        } and (not self.support or c.dist < -0.0015):
+                            bad.append(("payload", "support", float(c.dist)))
                 if bad:
                     return bad
         return []

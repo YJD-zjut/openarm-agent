@@ -39,8 +39,9 @@ with mujoco.viewer.launch_passive(m, d, show_left_ui=False, show_right_ui=False)
                 t = min(i / n, 1)
                 d.ctrl[8:] = a + (np.r_[u, f] - a) * t * t * (3 - 2 * t)
                 mj.mj_step(m, d)
-                if collisions(m, d):
-                    raise RuntimeError(collisions(m, d))
+                allowed = "block0" if f == 0.012 or a[-1] == 0.012 else None
+                if collisions(m, d, allowed):
+                    raise RuntimeError(collisions(m, d, allowed))
                 if i % 16 == 0:
                     if not ui.is_running():
                         raise SystemExit

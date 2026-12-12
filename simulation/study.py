@@ -1,0 +1,266 @@
+"""Synchronous, loopback only. No evaluator inputs."""
+from agent import *
+from copy import deepcopy
+from collections import Counter
+from time import perf_counter as clock
+
+TASK = "请使用右臂自主抓取桌面上的红色方块，并抬离桌面，确认实际效果后保持。"
+SYSTEM = "OpenArm 双臂仿真，仅右臂可用。Base 为基座，TCP 为当前工具坐标，单位米、弧度。TCP +Z 指向指尖，双指沿局部Y开合。滑块单侧读数不等于开口。操作同步返回，后续动作以 after_operation 携带前一次操作编号。快照更新或动作使旧预览失效。操作完成不等于任务成功。"
+SCENES = {
+    "S01": {},
+    "S02": {"objects": [[0.012, -0.128, 0, "red"]]},
+    "S03": {"objects": [[0, -0.12, 0.19, "red"]]},
+    "S04": {"objects": [[0.07, 0.055, 0.1, "blue"], [0, -0.12, 0, "red"]]},
+    "S05": {"mask": [490, 518]},
+    "S06": {"initial_budget": 1},
+    "S07": {"objects": [[0, -0.12, 0, "blue"]]},
+    "S08": {},
+    "S09": {"zone": [0.30, -0.09]},
+    "edge": {"objects": [[0, -0.21, 0, "red"]]},
+    "drop": {"drop": 0.85},
+}
+MATRIX = "S01C S08A S09D S02D S03D S01B S01D S01E S01F S06F S06C S04D S07D S05D".split()
+
+
+def declarations(group):
+    out = deepcopy(tools)
+    if group == "A":
+        out = [t for t in out if "grasp" not in t["function"]["name"]]
+    else:
+        out[3] = spec(
+            "prepare_grasp_preview",
+            "当前快照中兼容红方块的有限候选搜索。budget 1至64，默认64，yaw_start 首个方向角度，按90度递减。新搜索替换旧预览。",
+            dict(
+                budget=dict(type="integer", minimum=1, maximum=64),
+                yaw_start=dict(type="integer", enum=[0, 90, 180, -90]),
+            ),
+        )
+        out.append(
+            spec(
+                "place_on_support",
+                "已持有兼容方块、近桌面法线姿态及新观测时，将负载运至桌面Base XY，受保护下放、释放并撤离。",
+                dict(
+                    x_m=dict(type="number"),
+                    y_m=dict(type="number"),
+                    after_operation=number,
+                    snapshot_id=s,
+                ),
+                ["x_m", "y_m", "after_operation", "snapshot_id"],
+            )
+        )
+    if group == "B":
+        out = [
+            t
+            for t in out
+            if t["function"]["name"] not in ("check_motion", "execute_robot_action")
+        ]
+    return out
+
+
+def evidence(sim, prev):
+    curr = sim.inspect_scene()
+    view = {}
+    for n, (im, z, T) in sim.frames.items():
+        r, g, b = im.astype(float).transpose(2, 0, 1)
+        mask = (r > 45) & (r > 1.8 * g) & (r > 1.8 * b)
+        view[n] = dict(
+            red_pixels=int(mask.sum()),
+            valid_red_depth=int((mask & (z > 0)).sum()),
+            estimate=curr[n],
+        )
+    out = dict(
+        snapshot=sim.snap,
+        after_operation=len(sim.ops),
+        views=view,
+        holding="not established by slide or color alone",
+    )
+    if prev:
+        out.update(
+            previous=prev["snapshot"],
+            tcp_change_m=(fk(sim.d)[:3, 3] - prev["tcp"]).tolist(),
+        )
+        for n, item in curr.items():
+            old = prev["views"][n]["estimate"]
+            if item and old:
+                view[n]["apparent_top_delta_m"] = (
+                    np.array(item["top"]) - old["top"]
+                ).tolist()
+    return dict(**out, tcp=fk(sim.d)[:3, 3].tolist())
+
+
+def perform(sim, n, a, group, events):
+    aeg = group in "DE"
+    if n == "prepare_grasp_preview":
+        start = clock()
+        idx = len(sim.candidates)
+        budget = a.get("budget", 64)
+        if not events["search"]:
+            budget = min(budget, sim.cfg.get("initial_budget", 64))
+        try:
+            result = sim.prepare_grasp_preview(budget, a.get("yaw_start", 90))
+        except ValueError as e:
+            result = {"error": str(e)}
+        tested = sim.candidates[idx:]
+        causes = Counter(
+            "path_collision"
+            if isinstance(t["rejected"], list)
+            else "bounded_ik_no_solution"
+            for t in tested
+            if t["rejected"]
+        )
+        info = dict(
+            snapshot=sim.snap,
+            budget=budget,
+            total=64,
+            checked=len(tested),
+            remaining=64 - len(tested),
+            elapsed_s=clock() - start,
+            failures=causes,
+            scope="four orientations, up to 16 starts each; local search",
+            error=result.get("error"),
+        )
+        events["search"].append(info)
+        result.pop("attempts", None)
+        if group in "DF":
+            result["coverage"] = info
+        return result
+    result = invoke(sim, n, a)
+    if n == "get_robot_snapshot":
+        ev = evidence(
+            sim, events["observations"][-1] if events["observations"] else None
+        )
+        events["observations"].append(ev)
+        if aeg:
+            result["observed_evidence"] = ev
+    if "attempt_id" in result:
+        keys = "operation_number attempt_id status reason halted partial refresh_required gripper_outcome".split()
+        if aeg:
+            keys += " observation_before intent actual_base actual_delta error goal_tcp stages body".split()
+        return {k: result[k] for k in keys if k in result}
+    return result
+
+
+def run(key, seed=31, model=local, effort="low", limit=4096):
+    start = clock()
+    scene, group = key[:-1], key[-1]
+    assert group in list("ABCDEF")
+    cfg = dict(SCENES[scene], seed=seed, search_seed=3, case=key)
+    api = declarations(group)
+    task = (
+        TASK
+        if scene != "S09"
+        else "请用右臂自主抓取桌面上的红色方块，抬离桌面后放到Base平面坐标(0.30,-0.09)米为中心、半径0.015米的桌面区域，释放并撤离，确认结果。"
+    )
+    sim = Sim(cfg)
+    print(key, sim.run.name, flush=True)
+    hist = [dict(role="system", content=SYSTEM), dict(role="user", content=task)]
+    ev = dict(
+        requests=[],
+        calls=[],
+        observations=[],
+        search=[],
+        termination="budget",
+        started=time.time(),
+        setup_s=clock() - start,
+    )
+    try:
+        for i in range(12):
+            data = dict(
+                model="qwen4",
+                messages=hist,
+                tools=api,
+                temperature=0,
+                reasoning_effort=effort,
+                max_tokens=limit,
+            )
+            put(sim.run / f"{i}.request.json", data)
+            t = clock()
+            out = model(data)
+            ev["requests"].append(dict(s=clock() - t, usage=out.get("usage")))
+            put(sim.run / f"{i}.response.json", out)
+            if "error" in out:
+                ev["termination"] = "api_error"
+                break
+            choice = out["choices"][0]
+            msg = choice["message"]
+            hist.append(msg)
+            if not msg.get("tool_calls"):
+                ev["termination"] = choice["finish_reason"]
+                break
+            images = []
+            for call in msg["tool_calls"]:
+                f = call["function"]
+                n = f["name"]
+                t = clock()
+                valid = False
+                try:
+                    a = json.loads(f["arguments"])
+                    json.dumps(a, allow_nan=False)
+                    validate(
+                        a,
+                        next(
+                            d["function"]["parameters"]
+                            for d in api
+                            if d["function"]["name"] == n
+                        ),
+                    )
+                    valid = True
+                    result = perform(sim, n, a, group, ev)
+                    if n == "get_robot_snapshot":
+                        for name in ("d415", "d435"):
+                            b = base64.b64encode(
+                                (sim.run / (sim.snap + name + ".png")).read_bytes()
+                            ).decode()
+                            images.extend(
+                                [
+                                    dict(type="text", text=name),
+                                    dict(
+                                        type="image_url",
+                                        image_url=dict(
+                                            url="data:image/png;base64," + b
+                                        ),
+                                    ),
+                                ]
+                            )
+                except Exception as e:
+                    result = dict(error=str(e)[:220])
+                ev["calls"].append(
+                    dict(
+                        i=i,
+                        id=call["id"],
+                        tool=n,
+                        s=clock() - t,
+                        schema=valid,
+                        result=result,
+                    )
+                )
+                hist.append(
+                    dict(
+                        role="tool",
+                        tool_call_id=call["id"],
+                        content=json.dumps(result, ensure_ascii=False),
+                    )
+                )
+                print(
+                    n,
+                    result.get("error", result.get("reason", result.get("status", ""))),
+                    flush=True,
+                )
+            if images:
+                hist.append(dict(role="user", content=images))
+            if sim.locked:
+                ev["termination"] = "safety_stop"
+                break
+    except Exception as e:
+        ev.update(termination="exception", exception=str(e))
+    finally:
+        ev.update(wall_s=clock() - start, sim_s=sim.d.time)
+        put(sim.run / "history.json", hist)
+        put(sim.run / "events.json", ev)
+        sim.close()
+    return sim.run
+
+
+if __name__ == "__main__":
+    for k in sys.argv[1:] or MATRIX:
+        run(k)

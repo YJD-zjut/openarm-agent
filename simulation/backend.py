@@ -1,4 +1,5 @@
 """In-process simulation only. No network or device dispatch."""
+from plan import PADS
 import ast, sys, time, uuid
 from PIL import Image
 from jsonschema import validate
@@ -57,6 +58,9 @@ class Sim:
         if collisions(m, d):
             raise ValueError("initial collision")
         self.planner = planner(m)
+        self.search_rng = np.random.default_rng(
+            cfg.get("search_seed", cfg.get("seed", 3))
+        )
         self.renderer = None
         self.frames = {}
         self.snap = None
@@ -65,6 +69,14 @@ class Sim:
         self.trace = []
         self.stages = []
         self.candidates = []
+        self.layout = {
+            f"block{i}": int(m.jnt_qposadr[m.body(f"object{i}").jntadr[0]])
+            for i in range(len(cfg.get("objects", [0])))
+        }
+        put(self.run / "layout.json", self.layout)
+        self.locked = False
+        self.latest = None
+        self.lost = 0
         self.step(450)
 
     def step(self, n):
@@ -72,8 +84,31 @@ class Sim:
             mj.mj_step(self.m, self.d)
             if self.d.time < 0 or not np.isfinite(self.d.qpos).all():
                 raise ValueError("instability")
-            if collisions(self.m, self.d):
+            if collisions(self.m, self.d, self.planner.allowed):
+                self.locked = True
+                put(self.run / "collision.json", [self.d.time, self.contacts()])
+
                 raise ValueError("collision_stop")
+            if self.planner.payload:
+                addr, rel = self.planner.payload
+                names = self.touch()
+                self.lost = 0 if PADS <= names else self.lost + 1
+                slip = np.linalg.norm(
+                    (fk(self.d) @ rel)[:3, 3] - self.d.qpos[addr : addr + 3]
+                )
+                if (
+                    self.lost > 8
+                    or slip > 0.005
+                    or ("front_table" in names and not self.planner.support)
+                    or any(
+                        c.dist < -0.0015
+                        and {self.m.geom(i).name for i in c.geom}
+                        == {self.planner.allowed, "front_table"}
+                        for c in self.d.contact
+                    )
+                ):
+                    self.locked = True
+                    raise ValueError("load_guard_stop")
             if round(self.d.time * 1000) % 10 == 0:
                 self.trace.append(
                     (
@@ -85,6 +120,77 @@ class Sim:
                     )
                 )
         mj.mj_forward(self.m, self.d)
+
+    def touch(self):
+        return {
+            x for pair in self.contacts() if self.planner.allowed in pair for x in pair
+        }
+
+    def arm_contact(self):
+        if self.planner.allowed:
+            raise ValueError("already_armed")
+        if self.latest is None:
+            return
+        # private safety association; only the observed red target can be pinched
+        for i, (_, _, _, color) in enumerate(
+            self.cfg.get("objects", [[0, 0, 0, "red"]])
+        ):
+            if (
+                color == "red"
+                and np.linalg.norm(self.d.body(f"object{i}").xpos - self.latest) < 0.017
+            ):
+                self.planner.allowed = f"block{i}"
+                return
+
+    def latch_guard(self):
+        if PADS <= self.touch():
+            addr = self.layout[self.planner.allowed]
+            b = self.d.body("object" + self.planner.allowed[5:])
+            self.planner.payload = (
+                addr,
+                np.linalg.inv(fk(self.d)) @ pose(b.xpos, b.xmat.reshape(3, 3)),
+            )
+            self.planner.support = "front_table" in self.touch()
+        elif self.touch() & PADS or self.d.qpos[16] > 0.016:
+            self.locked = True
+            raise ValueError("uncertain_closure_stop")
+        else:
+            self.planner.allowed = None
+
+    def release(self):
+        if self.planner.payload and (
+            "front_table" not in self.touch() or not PADS <= self.touch()
+        ):
+            raise ValueError("release_interlock")
+        self.planner.payload = None
+        self.move(self.d.ctrl[8:15].copy(), 0.044, "release")
+        self.planner.allowed = None
+        self.planner.support = False
+
+    def place(self, x_m, y_m):
+        if not self.snap or not self.planner.payload or not PADS <= self.touch():
+            raise ValueError("placement_precondition")
+        surface = table + axes[:, 2] * half[2]
+        xy = np.array([x_m, y_m])
+        z = surface[2] - np.dot(axes[:2, 2], xy - surface[:2]) / axes[2, 2]
+        T = fk(self.d)
+        if np.dot(T[:3, 2], axes[:, 2]) > -0.999:
+            raise ValueError("unsupported_orientation")
+        T[:2, 3] = xy
+        T[2, 3] = z + 0.121
+        u = self.planner.ik(T, self.d.qpos[9:16])
+        if u is None:
+            raise ValueError("transport_ik")
+        T[2, 3] = z + 0.03945
+        q = self.planner.ik(T, u)
+        if q is None:
+            raise ValueError("support_ik")
+        self.move(u, 0.012, "carry")
+        self.planner.support = True
+        self.move(q, 0.012, "lower")
+        self.release()
+        self.move(u, 0.044, "withdraw")
+        self.step(1100)
 
     def contacts(self):
         return [
@@ -132,6 +238,13 @@ class Sim:
                     ),
                     0,
                 ).astype("f")
+            if n == "d415":
+                if "mask" in self.cfg:
+                    l, h = self.cfg["mask"]
+                    rgb[:, l:h] = 0
+                    z[:, l:h] = 0
+                if "drop" in self.cfg:
+                    z[self.rng.random(z.shape) < self.cfg["drop"]] = 0
             self.frames[n] = rgb, z, T
             stem = self.snap + n
             Image.fromarray(rgb).save(self.run / (stem + ".png"))
@@ -149,6 +262,9 @@ class Sim:
                     invalid_depth=0,
                 ),
             )
+        est = self.inspect_scene()
+        item = est["d415"] or est["d435"]
+        self.latest = np.array(item["top"]) - axes[:, 2] * 0.025 if item else None
         put(self.run / (self.snap + ".json"), out)
         return out
 
@@ -191,16 +307,26 @@ class Sim:
             slide_goal=f,
             duration_ms=n,
         )
+        self.goal_R(q)
+        stage["nominal_tcp"] = fk(self.planner.test).tolist()
+        stage["peak_joint_tracking_rad"] = 0.0
         self.stages.append(stage)
         self.step(self.cfg.get("latency_steps", 0))
         for i in range(1, n + 1):
             t = i / n
             d.ctrl[8:] = a + (b - a) * t * t * (3 - 2 * t)
             self.step(1)
+            stage["peak_joint_tracking_rad"] = max(
+                stage["peak_joint_tracking_rad"],
+                float(np.max(abs(d.ctrl[8:15] - d.qpos[9:16]))),
+            )
         self.step(450)
         stage.update(
             actual_tcp=fk(d).tolist(), finished_time=d.time, slide_m=float(d.qpos[16])
         )
+        stage["residual"] = delta(np.array(stage["nominal_tcp"]), fk(d), "base")
+        if self.planner.payload and "front_table" not in self.touch():
+            self.planner.support = False
         if np.max(abs(d.qpos[9:16] - q)) > 0.012:
             raise ValueError("tracking_error")
 
@@ -220,7 +346,9 @@ class Sim:
         T, q = self.solve(a)
         return dict(feasible=True, goal_tcp=T.tolist(), executed=False)
 
-    def prepare_grasp_preview(self):
+    def prepare_grasp_preview(self, budget=64, yaw_start=90):
+        offset = len(self.candidates)
+        self.plans.clear()
         item = self.inspect_scene()["d415"]
         if not item:
             raise ValueError("insufficient RGB-D evidence")
@@ -230,7 +358,7 @@ class Sim:
         center = np.array(item["top"]) - axes[:, 2] * 0.010
         if self.d.qpos[16] < 0.038:
             raise ValueError("not open")
-        for yaw in (90, 0, -90, 180):
+        for yaw in (yaw_start - i * 90 for i in range(4)):
             R = (
                 axes
                 @ Rot.from_euler(
@@ -238,7 +366,11 @@ class Sim:
                 ).as_matrix()
             )
             for i in range(16):
-                seed = q0 if not i else self.rng.uniform(*self.m.jnt_range[9:16].T)
+                if len(self.candidates) - offset >= budget:
+                    raise ValueError("candidate_search_exhausted")
+                seed = (
+                    q0 if not i else self.search_rng.uniform(*self.m.jnt_range[9:16].T)
+                )
                 q = self.planner.ik(pose(center, R), seed)
                 u = (
                     self.planner.ik(pose(center + axes[:, 2] * 0.081, R), q)
@@ -261,13 +393,19 @@ class Sim:
                         preview_id=key,
                         estimate=item,
                         feasible=True,
-                        attempts=len(self.candidates),
+                        attempts=len(self.candidates) - offset,
                         executed=False,
                     )
         raise ValueError("candidate_search_exhausted")
 
     def dispatch(self, tool, **args):
-        if tool not in ("execute_robot_action", "execute_grasp_attempt"):
+        if self.locked:
+            raise ValueError("halted")
+        if tool not in (
+            "execute_robot_action",
+            "execute_grasp_attempt",
+            "place_on_support",
+        ):
             raise ValueError("unsupported")
         req = args.copy()
         after = args.pop("after_operation", None)
@@ -285,7 +423,9 @@ class Sim:
             raise ValueError("operation_identity")
         if args.get("snapshot_id") and args["snapshot_id"] != self.snap:
             raise ValueError("stale_snapshot")
+        stage0 = len(self.stages)
         op = dict(
+            observation_before=self.snap,
             operation_number=len(self.ops) + 1,
             attempt_id=uid(),
             tool=tool,
@@ -297,7 +437,13 @@ class Sim:
         start = fk(self.d)
         d = self.d
         try:
-            if tool == "execute_grasp_attempt":
+            if tool == "place_on_support":
+                if args.pop("snapshot_id") != self.snap:
+                    raise ValueError("stale_snapshot")
+                self.place(**args)
+            elif tool == "execute_grasp_attempt":
+                if self.planner.payload:
+                    raise ValueError("loaded")
                 sid, u, q, center = self.plans.pop(args["preview_id"])
                 if sid != self.snap:
                     raise ValueError("stale")
@@ -319,7 +465,9 @@ class Sim:
                 if q2 is None:
                     raise ValueError("alignment_ik")
                 self.move(q2, 0.044, "alignment")
+                self.arm_contact()
                 self.move(q2, 0.012, "close")
+                self.latch_guard()
                 if d.qpos[16] < 0.016:
                     raise ValueError("closure_unconfirmed")
                 self.move(u, 0.012, "lift")
@@ -328,6 +476,11 @@ class Sim:
                 validate(args, SCHEMA)
                 a = args["assessment"]
                 if args["action"] == "move_relative":
+                    if self.planner.payload and a["holding_state"] not in (
+                        "holding",
+                        "candidate",
+                    ):
+                        raise ValueError("assessment_conflict")
                     T, q = self.solve(args)
                     op["goal_tcp"] = T.tolist()
                     self.move(q, d.ctrl[15], "relative")
@@ -343,7 +496,8 @@ class Sim:
                     ):
                         raise ValueError("closure_not_ready")
                     if cmd == "open" and (
-                        a["holding_state"] != "empty"
+                        self.planner.payload
+                        or a["holding_state"] != "empty"
                         or d.ctrl[15] < 0.02
                         and d.qpos[16] > 0.016
                     ):
@@ -352,12 +506,18 @@ class Sim:
                         not self.snap or a["holding_state"] == "unknown"
                     ):
                         raise ValueError("release_requires_observation")
-                    if cmd == "release" and d.ctrl[15] < 0.02 and d.qpos[16] > 0.016:
-                        # Loaded release needs verified support, currently not modeled.
-                        raise ValueError("loaded_release_unsupported")
-                    self.move(
-                        d.ctrl[8:15].copy(), 0.012 if cmd == "close" else 0.044, cmd
-                    )
+                    if cmd == "release":
+                        if self.planner.payload and a["holding_state"] != "holding":
+                            raise ValueError("assessment_conflict")
+                        self.release()
+                    else:
+                        if cmd == "close":
+                            self.arm_contact()
+                        self.move(
+                            d.ctrl[8:15].copy(), 0.012 if cmd == "close" else 0.044, cmd
+                        )
+                        if cmd == "close":
+                            self.latch_guard()
                     op["gripper_outcome"] = (
                         "closure_unconfirmed" if cmd == "close" else "opened"
                     )
@@ -365,6 +525,20 @@ class Sim:
         except (ValueError, KeyError) as exc:
             op.update(status="stopped", reason=str(exc))
         finally:
+            op.update(
+                partial=op["status"] == "stopped"
+                and d.time > op["actual_before"]["sim_time"],
+                refresh_required=True,
+                stages=[x["label"] for x in self.stages[stage0:]],
+                body=dict(
+                    start_tcp=start.tolist(),
+                    end_tcp=fk(d).tolist(),
+                    slide_m=float(d.qpos[16]),
+                    stage_errors=[x.get("residual") for x in self.stages[stage0:]],
+                ),
+                actual_base=delta(start, fk(d), "base"),
+                halted=self.locked,
+            )
             self.snap = None
             self.plans.clear()
             op["actual_after"] = self.get_robot_state()
