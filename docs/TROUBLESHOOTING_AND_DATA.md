@@ -47,3 +47,5 @@
 2026-12-12 原位启动失败于 watch_encoder_static_candidate.py 的 sealed_files 检查。迁移时旧观察器 YAML 和新驱动 YAML 原先内容相同，迁移仅更新后者路径，摘要误同步。已逐项核对迁移前 172 条记录，仅恢复旧观察器对应的备份摘要，控制配置未变。check_deployment.py 增加全量 sealed_files 预查。保持检查独立通过不等于已完成参考绑定，不能手工补签或在 active 状态重新使能。
 
 Live 01 E1 001 站端场景 verified 与 Agent 未确认可同时成立。对照私有 d1a8653 的独立回读和 MCP 工具记录，区分未获得证据、检查失败、规划拒绝。不要据 Agent 表述重复恢复已存在的保护物。
+
+E1-002 的首个修正点查询发出约 100 ms 后，move_group 报 failed to send response to /check_state_validity，客户端 3 s 后超时。不要据此断言物理碰撞或简单提高等待值。规划起点对应 wire_q，解释实测方向必须另取 actual_reference_tcp。专用事后复核 capture 返回 ndarray 和 list，现统一校验并记录七轴数值。review_only 使用独立时间目录，原 100 ms 新鲜度与碰撞检查均保留。过期反馈不得用于对账。详见私有 9ec2797。

@@ -49,6 +49,14 @@ def inspect_post_moveit_failure(directory,result):
     # or success of the interrupted collision review.
     return path,{**handoff,'retained_wire_rad':handoff['retained_reference_rad']}
 
+def hold_record(actual, wire):
+    import numpy as np
+    vectors = [np.asarray(v, dtype=float) for v in (actual, wire)]
+    if any(v.shape != (7,) or not np.isfinite(v).all() for v in vectors):
+        raise ValueError('invalid_hold_record')
+    return dict(actual_rad=vectors[0].tolist(), wire_rad=vectors[1].tolist())
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--apply',action='store_true');ap.add_argument('--post-moveit',action='store_true');args=ap.parse_args()
     from openarm_mcp.stage_evidence import GENERAL,RETAINED,BASE,StageEvidence
@@ -68,7 +76,8 @@ def main():
     from scene.ros_backend import MoveItSceneBackend
     from scene.manager import SceneManager
     from position_code_math import intended_position_code as position_code
-    out=directory/'handoff_reconciliation';out.mkdir(exist_ok=True)
+    out=directory/('handoff_reconciliation' if args.apply else f'handoff_review_{time.time_ns()}')
+    out.mkdir(exist_ok=args.apply)
     rclpy.init();node=rclpy.create_node('reconcile_known_basic_handoff');reader=None
     try:
         model=SerialChainKinematics.from_urdf_file(ROOT/'generated/v10_bimanual_stock_gravity.urdf','right')
@@ -90,7 +99,7 @@ def main():
             sys.path.insert(0,str(ROOT/'scripts'))
             from run_right_pose6d_steps import capture
             actual_anchor,wire=capture(out/'current_hold_receiver',h['retained_wire_rad'])
-            (out/'current_hold.json').write_text(json.dumps({'actual_rad':actual_anchor.tolist(),'wire_rad':wire.tolist()}))
+            (out/'current_hold.json').write_text(json.dumps(hold_record(actual_anchor,wire)))
         if args.post_moveit:
             actual=reader();(out/'actual_after_hold.json').write_text(json.dumps(actual,indent=2))
         backend=MoveItSceneBackend(node,timeout_sec=4.);scene=backend.read(planning_context=True)
