@@ -4,17 +4,17 @@ from scipy.spatial.transform import Rotation
 from plan import pose, Planner, mj
 
 
-def routes(m, start, R, xy, z, seed, planner, log):
+def routes(m, start, R, xy, z, seed, planner, log, height=.05):
     """Same waypoint heights, joint bounds and IK tolerances as place()."""
     for deg in [0, 10, -10, 20, -20, 30, -30, 45, -45]:
         rot = Rotation.from_euler("z", deg, degrees=True).as_matrix() @ R
         step = dict(yaw_delta_deg=deg)
         log.append(step)
-        u = planner.ik(pose([*xy, z + 0.121], rot), seed)
+        u = planner.ik(pose([*xy, z + height + .071], rot), seed)
         if u is None:
             step["result"] = "transport_ik"
             continue
-        q = planner.ik(pose([*xy, z + 0.03945], rot), u)
+        q = planner.ik(pose([*xy, z + height - .01055], rot), u)
         if q is None:
             step["result"] = "support_ik"
             continue

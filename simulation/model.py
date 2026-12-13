@@ -183,12 +183,16 @@ def make(cfg, *, backdrop=False):
                 rgba=".13 .14 .15 1",
             )
     for i, (u, v, yaw, color) in enumerate(cfg.get("objects", [[0, -0.12, 0, "red"]])):
+        shape, dims = cfg["shapes09"][i] if "shapes09" in cfg else ("box",[.05]*3)
+        size = np.asarray(dims) / 2
+        if shape not in ("box","cylinder") or len(size)!=(3 if shape=="box" else 2) or not np.all(size>0):
+            raise ValueError("invalid full dimensions")
         r = axes @ Rotation.from_euler("z", yaw).as_matrix()
         b = ET.SubElement(
             world,
             "body",
             name=f"object{i}",
-            pos=fmt(table + axes @ [u, v, half[2] + 0.0255]),
+            pos=fmt(table + axes @ [u, v, half[2] + size[-1] + .0005]),
             quat=quat(r),
         )
         ET.SubElement(b, "freejoint")
@@ -196,11 +200,11 @@ def make(cfg, *, backdrop=False):
             b,
             "geom",
             name=f"block{i}",
-            type="box",
-            size=".025 .025 .025",
+            type=shape,
+            size=fmt(size),
             mass=str(cfg.get("mass", 0.055)),
             friction="1 .005 .0001",
-            rgba={"red": ".85 .04 .03 1", "blue": ".04 .1 .8 1", "grey": ".5 .5 .5 1"}[
+            rgba={"green": ".03 .72 .12 1", "yellow": ".9 .7 .04 1", "red": ".85 .04 .03 1", "blue": ".04 .1 .8 1", "grey": ".5 .5 .5 1"}[
                 color
             ],
         )

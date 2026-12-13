@@ -126,6 +126,9 @@ class Sim:
             x for pair in self.contacts() if self.planner.allowed in pair for x in pair
         }
 
+    def association_center(self, item):
+        return np.array(item["top"]) - axes[:,2]*.025
+
     def arm_contact(self):
         if self.planner.allowed:
             raise ValueError("already_armed")
@@ -179,7 +182,7 @@ class Sim:
         if self.cfg.get("free_yaw08"):
             from transport08 import routes
             log = []
-            route = routes(self.m, self.d, T[:3,:3], xy, z, self.d.qpos[9:16], self.planner, log)
+            route = routes(self.m, self.d, T[:3,:3], xy, z, self.d.qpos[9:16], self.planner, log, getattr(self,"grasp_height",.05))
             put(self.run / f"transport-{len(self.ops)}.json", log)
             if route is None:
                 raise ValueError("bounded_transport_search_failed")
@@ -279,7 +282,7 @@ class Sim:
             )
         est = self.inspect_scene()
         item = est["d415"] or est["d435"]
-        self.latest = np.array(item["top"]) - axes[:, 2] * 0.025 if item else None
+        self.latest = self.association_center(item) if item else None
         put(self.run / (self.snap + ".json"), out)
         return out
 
@@ -370,19 +373,21 @@ class Sim:
         item = item if item is not None else self.inspect_scene()["d415"]
         if not item:
             raise ValueError("insufficient RGB-D evidence")
-        if np.max(abs(np.array(item["span"]) - 0.05)) > 0.009:
+        if not hasattr(self, "orientations") and np.max(abs(np.array(item["span"]) - 0.05)) > 0.009:
             raise ValueError("incompatible surface")
         q0 = self.d.qpos[9:16]
         center = np.array(item["top"]) - axes[:, 2] * 0.010
         if self.d.qpos[16] < 0.038:
             raise ValueError("not open")
-        for yaw in (yaw_start - i * 90 for i in range(4)):
+        angles = self.orientations(item) if hasattr(self,"orientations") else [yaw_start - i*90 for i in range(4)]
+        for yaw in angles:
             R = (
                 axes
                 @ Rot.from_euler(
                     "ZX", [item["yaw"] + np.deg2rad(yaw), np.pi]
                 ).as_matrix()
             )
+            rise = self.clearance(item, center, R) if hasattr(self,"clearance") else .081
             for i in range(16):
                 if len(self.candidates) - offset >= budget:
                     if found:
@@ -393,11 +398,12 @@ class Sim:
                 )
                 q = self.planner.ik(pose(center, R), seed)
                 u = (
-                    self.planner.ik(pose(center + axes[:, 2] * 0.081, R), q)
+                    self.planner.ik(pose(center + axes[:, 2] * .081, R), q)
                     if q is not None
                     else None
                 )
-                why = "ik" if u is None else self.planner.check(self.d, [q0, u, q, u])
+                view = u if rise==.081 or u is None else self.planner.ik(pose(center + axes[:,2]*rise,R),u)
+                why = "ik" if view is None else self.planner.check(self.d, [q0, u, view, q, u])
                 self.candidates.append(
                     dict(
                         snapshot_id=self.snap,
@@ -409,6 +415,8 @@ class Sim:
                 if not why:
                     key = uid()
                     self.plans[key] = (self.snap, u, q, center)
+                    if rise!=.081:
+                        self.view_plans[key]=view
                     if alternatives:
                         row = dict(
                             preview_id=key,
@@ -439,16 +447,16 @@ class Sim:
         z = t[2] - np.dot(axes[:2, 2], np.array(xy) - t[:2]) / axes[2, 2]
         if self.cfg.get("free_yaw08"):
             from transport08 import routes
-            approx = np.array(item["top"]) - axes[:, 2] * 0.025
+            approx = self.association_center(item)
             matches = [(b,adr) for b,adr in self.layout.items()
                        if np.linalg.norm(self.d.qpos[adr:adr+3]-approx)<0.017]
             if len(matches)!=1:
                 return "association_uncertain"
             proxy = Planner(self.m)
             proxy.allowed,addr = matches[0]
-            proxy.payload = (addr,pose([0,0,.015],R.T @ axes @ Rot.from_euler("z",item["yaw"]).as_matrix()))
+            proxy.payload = (addr,pose([0,0,getattr(self,"grasp_height",.05)/2-.010],R.T @ axes @ Rot.from_euler("z",item["yaw"]).as_matrix()))
             log = []
-            route = routes(self.m,self.d,R,xy,z,u,proxy,log)
+            route = routes(self.m,self.d,R,xy,z,u,proxy,log,getattr(self,"grasp_height",.05))
             if route is None:
                 return "bounded_transport_search_failed"
             return "nominal_path_clear"
@@ -568,6 +576,9 @@ class Sim:
                 if sid != self.snap:
                     raise ValueError("stale")
                 self.move(u, 0.044, "approach")
+                view = getattr(self,"view_plans",{}).get(args["preview_id"])
+                if view is not None:
+                    self.move(view,.044,"inspect")
                 fresh = self.get_robot_snapshot()
                 visual = self.inspect_scene()
                 op["alignment"] = dict(
@@ -577,6 +588,8 @@ class Sim:
                 item = visual["d435"]
                 if not item:
                     raise ValueError("wrist_visibility")
+                if hasattr(self,"observe_alignment"):
+                    self.observe_alignment(item)
                 corr = np.array(item["top"]) - axes[:, 2] * 0.010
                 if np.linalg.norm(corr - center) > 0.009:
                     raise ValueError("view_disagreement")

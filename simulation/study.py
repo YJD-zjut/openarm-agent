@@ -156,7 +156,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
     budget = 12
     if experiment:
         cfg, api, task, budget = experiment.setup()
-    sim = Sim(cfg)
+    sim = getattr(experiment,"sim_class",Sim)(cfg)
     print(key, sim.run.name, flush=True)
     if hasattr(experiment, "started"):
         experiment.started(sim)
