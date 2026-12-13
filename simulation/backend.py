@@ -75,6 +75,9 @@ class Sim:
         }
         put(self.run / "layout.json", self.layout)
         self.locked = False
+        if cfg.get("margin11"):
+            self.planner.clearance = (m.geom("barrier").id,
+                [j for j in range(m.ngeom) if contact_name(m,j).startswith("block") or contact_name(m,j) in PADS], cfg["margin11"])
         self.latest = None
         self.lost = 0
         self.step(450)
@@ -458,6 +461,7 @@ class Sim:
                 return "association_uncertain"
             proxy = Planner(self.m)
             proxy.allowed,addr = matches[0]
+            proxy.clearance = self.planner.clearance
             proxy.payload = (addr,pose([0,0,item["height"]/2-getattr(self,"insertion",.010)],R.T @ axes @ Rot.from_euler("z",item["yaw"]).as_matrix()))
             log = []
             route = routes(self.m,self.d,R,xy,z,u,proxy,log,getattr(self,"grasp_height",.05),self.cfg.get("hybrid11"))

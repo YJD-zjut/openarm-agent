@@ -19,6 +19,7 @@ def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False):
             step["result"] = "support_ik"
             continue
         proxy = Planner(m)
+        proxy.clearance = getattr(planner,"clearance",None)
         proxy.allowed, proxy.payload = planner.allowed, planner.payload
         if hybrid:
             from motion10 import connect

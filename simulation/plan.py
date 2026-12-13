@@ -37,6 +37,7 @@ class Planner:
         self.allowed = None
         self.payload = None
         self.support = False
+        self.clearance = None
         self.m = m
         self.test = mj.MjData(m)
 
@@ -88,6 +89,12 @@ class Planner:
                             "front_table",
                         } and (not self.support or c.dist < -0.0015):
                             bad.append(("payload", "support", float(c.dist)))
+                if self.clearance and self.payload:
+                    barrier, bodies, gap = self.clearance
+                    for body in bodies:
+                        dist = mj.mj_geomDistance(self.m, self.test, barrier, body, gap, None)
+                        if dist < gap:
+                            bad.append(("swept_to_barrier_margin", body, float(dist)))
                 if bad:
                     return bad
         return []
