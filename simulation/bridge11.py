@@ -29,7 +29,9 @@ class Arm(Panda):
                 base / "v10/benchmark/bin/python",
                 HERE / "panda11.py",
                 self.run,
-                base / "v11/pruned_init.npy",
+                base / "v12" / (cfg["suite12"] + ".npy")
+                if "suite12" in cfg
+                else base / "v11/pruned_init.npy",
                 str(cfg["initial"]),
             ],
             env=dict(

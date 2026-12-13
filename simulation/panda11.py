@@ -15,6 +15,9 @@ def worker(out, states, index):
             "*from_table_center*"
         )
     )
+    if Path(states).parent.name == "v12":
+        from suite12 import TASKS
+        task = Path(get_libero_path("bddl_files")) / (TASKS[Path(states).stem]+".bddl")
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
