@@ -4,7 +4,7 @@ from scipy.spatial.transform import Rotation
 from plan import pose, Planner, mj
 
 
-def routes(m, start, R, xy, z, seed, planner, log, height=.05):
+def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False):
     """Same waypoint heights, joint bounds and IK tolerances as place()."""
     for deg in [0, 10, -10, 20, -20, 30, -30, 45, -45]:
         rot = Rotation.from_euler("z", deg, degrees=True).as_matrix() @ R
@@ -20,7 +20,14 @@ def routes(m, start, R, xy, z, seed, planner, log, height=.05):
             continue
         proxy = Planner(m)
         proxy.allowed, proxy.payload = planner.allowed, planner.payload
-        if proxy.check(start, [seed, u]):
+        if hybrid:
+            from motion10 import connect
+            route = connect(proxy, start, seed.copy(), u, seconds=2)
+            step["carry"] = route
+            if not route["path"]:
+                step["result"] = "carry_blocked"
+                continue
+        elif proxy.check(start, [seed, u]):
             step["result"] = "carry_blocked"
             continue
         proxy.support = True

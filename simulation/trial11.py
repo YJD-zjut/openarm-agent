@@ -7,7 +7,7 @@ import sys
 class PandaTask(Task):
     sim_class = Arm
     cameras = CAMS
-    system = "仅Panda仿真，双相机顺序agentview、robot0_eye_in_hand。世界坐标米，平行夹爪开度约78mm，opening_m为双指反馈间距，不能单独证明持物。每次观察更新快照及关联定位和预览，每次运动使其失效。动作回执不代表物体效果。依据视觉和反馈自主操作并报告结果。"
+    system = "仅Panda仿真，双相机顺序agentview、robot0_eye_in_hand。世界坐标米，平行夹爪开度约78mm，opening_m为双指反馈间距，不能单独证明持物。每次观察更新快照及关联定位和预览，每次运动使其失效。图像左边和上边数字为0–1000坐标刻度。after_operation必须等于最新反馈中的operation_number，初始为0。动作回执不代表物体效果。依据视觉和反馈自主操作并报告结果。"
 
     def setup(self):
         _, api, _, _ = super().setup()
@@ -47,7 +47,7 @@ class PandaTask(Task):
             or a.get("snapshot_id", s.snap) != s.snap
             or a.get("after_operation", s.ops) != s.ops
         ):
-            raise ValueError("expired")
+            raise ValueError(f"snapshot_or_operation_mismatch: current operation_number={s.ops}")
         if n == "execute_grasp_attempt":
             key = a["preview_id"]
             if key not in s.plans or s.carry is not None:

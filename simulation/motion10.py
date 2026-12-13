@@ -16,7 +16,12 @@ def connect(planner, d, a, b, seconds=1):
     lo, hi = planner.m.jnt_range[9:16].T
 
     def valid(q):
-        return np.all((lo <= q) & (q <= hi)) and not planner.check(d, [q, q])
+        if not np.all((lo <= q) & (q <= hi)) or planner.check(d, [q, q]):
+            return False
+        if planner.payload:
+            from plan import fk
+            return bool(fk(planner.test)[2,2] < -.94)
+        return True
 
     if not valid(a) or not valid(b):
         return result("invalid_endpoint")
@@ -45,7 +50,10 @@ def connect(planner, d, a, b, seconds=1):
             u[i] = float(q[i])
         nodes.append(u)
     ss.setStartAndGoalStates(*nodes)
-    ss.setPlanner(og.RRTConnect(si))
+    algorithm = og.RRTConnect(si)
+    if planner.payload:
+        algorithm.setRange(.14)
+    ss.setPlanner(algorithm)
     ss.solve(float(seconds))
     if not ss.haveExactSolutionPath():
         return result("bounded_path_failure")

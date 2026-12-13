@@ -143,6 +143,11 @@ def make(cfg, *, backdrop=False):
         quat=quat(axes),
         rgba=".65 .61 .52 1",
     )
+    if "barrier11" in cfg:
+        u, v, a, b, height = cfg["barrier11"]
+        ET.SubElement(world, "geom", name="barrier", type="box",
+                      size=fmt([a,b,height/2]), quat=quat(axes),
+                      pos=fmt(table+axes@[u,v,half[2]+height/2]), rgba=".4 .4 .4 1")
     p, R, h = box(scene["right_d435_bracket_envelope"]["value"]["object"])
     ET.SubElement(
         link("hand"),

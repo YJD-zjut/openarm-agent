@@ -55,9 +55,22 @@ class Arm(Panda):
         self.items.clear()
         self.plans.clear()
         for name in CAMS:
-            Image.fromarray(self.data[name]).save(
-                self.run / (self.snap + name + ".png")
-            )
+            from PIL import ImageDraw
+
+            im = Image.fromarray(self.data[name])
+            draw = ImageDraw.Draw(im)
+            for tick in range(100, 1000, 100):
+                j = round(im.width * tick / 1000)
+                for pt in [(j, 9), (15, j)]:
+                    draw.text(
+                        pt,
+                        str(tick),
+                        anchor="mm",
+                        fill="white",
+                        stroke_width=1,
+                        stroke_fill="black",
+                    )
+            im.save(self.run / (self.snap + name + ".png"))
         return dict(snapshot_id=self.snap, **self.state())
 
     def state(self):
@@ -134,7 +147,9 @@ class Arm(Panda):
                 )
             )
         return dict(
-            options=options, scope="visible geometry; runtime tracking required"
+            after_operation=self.ops,
+            options=options,
+            scope="visible geometry; runtime tracking required",
         )
 
     def grasp(self, preview_id):
