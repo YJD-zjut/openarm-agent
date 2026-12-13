@@ -15,7 +15,9 @@ def check(phase):
         counts["complete"] += int(r["status"] == "completed")
         counts["wall_s"] += r["wall"]
         counts["sim_s"] += r["t"]
-        key = (r["seed"], r["gain"], r["width"])
+        width = read(d / "config.json")["shapes09"][0][1][0] * 1000
+        assert width == r.get("width", 44)
+        key = (r["seed"], r["gain"], width)
         if r["status"] == "completed":
             close = next(s for s in read(d / "stages.json") if s["label"] == "close")
             i = np.searchsorted(q["time"], close["initial_time"]) - 1
