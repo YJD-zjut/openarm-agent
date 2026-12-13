@@ -71,11 +71,32 @@ def box(o):
 table, axes, half = box(scene["front_table"]["value"])
 
 
-def make(cfg):
+def make(cfg, *, backdrop=False):
     x = inline(ASSETS / "pedestal/bimanual.xml")
     x.find("compiler").set("meshdir", str(ASSETS / "meshes"))
     x.remove(x.find("keyframe"))
+    if backdrop:
+        # Viewer-only assets. Keep the ground out of contact detection.
+        asset = ET.SubElement(x, "asset")
+        ET.SubElement(
+            asset, "texture", type="skybox",
+            builtin="gradient", rgb1=".24 .34 .46", rgb2=".78 .83 .86",
+            width="512", height="3072",
+        )
+        ET.SubElement(
+            asset, "texture", name="tiles", type="2d", builtin="checker",
+            rgb1=".26 .32 .40", rgb2=".40 .47 .55", width="512", height="512",
+        )
+        ET.SubElement(
+            asset, "material", name="floor", texture="tiles", texuniform="true",
+            emission=".67", texrepeat="2.5 2.5", specular="0", reflectance="0",
+        )
     world = x.find("worldbody")
+    if backdrop:
+        ET.SubElement(
+            world, "geom", name="display_floor", type="plane", size="0 0 .1",
+            pos="0 0 -.0001", material="floor", contype="0", conaffinity="0",
+        )
     ET.SubElement(world, "light", pos="0 0 1.7", dir=".2 0 -1", diffuse=".6 .6 .6")
     # Legacy URDF places 2,4,6 link origins along the revolute axis.
     joints = {j.find("child").get("link"): j for j in ET.parse(URDF).findall("joint")}
@@ -185,6 +206,10 @@ def make(cfg):
         )
     m = mj.MjModel.from_xml_string(ET.tostring(x, encoding="unicode"))
     m.vis.map.znear = 0.004
+    if backdrop:
+        m.vis.rgba.haze[:] = [.53, .61, .69, 1]
+        m.vis.rgba.fog[:] = m.vis.rgba.haze
+        m.vis.map.fogstart, m.vis.map.fogend = 1.8, 8
     if "pad_mu" in cfg:
         for side in ["left", "right"]:
             m.geom("openarm_right_" + side + "_finger_collision").friction[0] = cfg[

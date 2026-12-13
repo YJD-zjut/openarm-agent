@@ -71,3 +71,10 @@ Read EXPERIMENT_PROTOCOL.md, EVALUATION_PROTOCOL.md and TOOL_CONTRACT.md. Local 
 
 ## Desktop 04
 Use the same local environment as V0.3. From simulation run ./sim check04, ./sim fixtures04 (developer controls only), ./sim formal04 body0 judge0 aeg0 or ./sim formal04 for all registered blocks. Use ./sim score04 runs/UUID and ./sim replay runs/UUID. Results under runs/desktop04 hold slot indexes; individual natural runs and fixtures remain under runs/UUID. Never delete a slot to force a repeat. Interrupted entries are preserved. Use an independent workspace with the same local calibration for replication. See EXPERIMENT_PROTOCOL.md, EVALUATION_PROTOCOL.md and TOOL_CONTRACT.md.
+
+### Spectator background
+
+The viewer and replay (including exported frames) use a blue-grey sky and 20 cm checker tiles.
+The ground mesh has both collision masks set to zero. The camera and trial code use
+the plain model by default. Run `OPENARM_SIM_ROOT=$(realpath .external) .external/env/bin/python check_view.py`
+to compare 500 steps with and without the background. Replay still uses recorded states.

@@ -4,7 +4,7 @@ import mujoco.viewer
 from model import *
 from plan import *
 
-m = make({})
+m = make({}, backdrop=True)
 d = mj.MjData(m)
 P = Planner(m)
 R = axes @ Rot.from_euler("x", 180, degrees=True).as_matrix()

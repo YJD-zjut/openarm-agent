@@ -5,7 +5,7 @@ import time, sys
 
 def replay(folder, export=False):
     f = Path(folder)
-    m = make(read(f / "config.json"))
+    m = make(read(f / "config.json"), backdrop=True)
     d = mj.MjData(m)
     a = np.load(f / "physics.npz")
 
