@@ -17,6 +17,7 @@ def summarize(group):
                 "requests",
                 "calls",
                 "prompt_tokens",
+                "missing_usage",
                 "cached",
                 "completion_tokens",
                 "reasoning",

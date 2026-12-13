@@ -20,7 +20,8 @@ def audit(f):
         tool_s=sum(c["s"] for c in calls),
         report=last.get("content") if last["role"] == "assistant" else None,
     )
-    usage = [t["usage"] for t in e["requests"]]
+    usage = [t["usage"] for t in e["requests"] if t.get("usage") is not None]
+    r["missing_usage"] = len(e["requests"]) - len(usage)
     for field in ["prompt_tokens", "completion_tokens"]:
         r[field] = sum(u[field] for u in usage)
     r["cached"] = sum(u["prompt_tokens_details"]["cached_tokens"] for u in usage)
