@@ -185,7 +185,7 @@ def make(cfg, *, backdrop=False):
     for i, (u, v, yaw, color) in enumerate(cfg.get("objects", [[0, -0.12, 0, "red"]])):
         shape, dims = cfg["shapes09"][i] if "shapes09" in cfg else ("box",[.05]*3)
         size = np.asarray(dims) / 2
-        if shape not in ("box","cylinder") or len(size)!=(3 if shape=="box" else 2) or not np.all(size>0):
+        if shape not in ("box","cylinder","fruit","arc","flask") or len(size)!=(2 if shape=="cylinder" else 3) or not np.all(size>0):
             raise ValueError("invalid full dimensions")
         r = axes @ Rotation.from_euler("z", yaw).as_matrix()
         b = ET.SubElement(
@@ -196,6 +196,10 @@ def make(cfg, *, backdrop=False):
             quat=quat(r),
         )
         ET.SubElement(b, "freejoint")
+        if shape in ("fruit","arc","flask"):
+            from assets10 import add
+            add(b,shape,size,{"yellow":"1 .77 .03 1","red":".89 .045 .025 1","blue":".03 .18 .84 1","orange":"1 .35 .01 1"}[color],i,cfg.get("mass",.055))
+            continue
         ET.SubElement(
             b,
             "geom",

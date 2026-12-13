@@ -15,10 +15,15 @@ def fk(d):
 PADS = {f"openarm_right_{s}_finger_collision" for s in ("left", "right")}
 
 
+def contact_name(m,i):
+    name=m.geom(i).name
+    return name.partition("__")[0] if name.startswith("block") else name
+
+
 def collisions(m, d, allowed=None):
     bad = []
     for c in d.contact:
-        a, b = sorted([m.geom(i).name for i in c.geom])
+        a, b = sorted([contact_name(m,i) for i in c.geom])
         if a.startswith("block") and (
             b == "front_table" or (a == allowed and b in PADS)
         ):
@@ -78,7 +83,7 @@ class Planner:
                 bad = collisions(self.m, self.test, self.allowed)
                 if self.payload:
                     for c in self.test.contact:
-                        if {self.m.geom(i).name for i in c.geom} == {
+                        if {contact_name(self.m,i) for i in c.geom} == {
                             self.allowed,
                             "front_table",
                         } and (not self.support or c.dist < -0.0015):

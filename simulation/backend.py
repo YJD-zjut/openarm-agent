@@ -1,5 +1,5 @@
 """In-process simulation only. No network or device dispatch."""
-from plan import PADS
+from plan import PADS, contact_name
 import ast, sys, time, uuid
 from PIL import Image
 from jsonschema import validate
@@ -102,7 +102,7 @@ class Sim:
                     or ("front_table" in names and not self.planner.support)
                     or any(
                         c.dist < -0.0015
-                        and {self.m.geom(i).name for i in c.geom}
+                        and {contact_name(self.m,i) for i in c.geom}
                         == {self.planner.allowed, "front_table"}
                         for c in self.d.contact
                     )
@@ -206,7 +206,7 @@ class Sim:
 
     def contacts(self):
         return [
-            (self.m.geom(c.geom1).name, self.m.geom(c.geom2).name)
+            (contact_name(self.m,c.geom1), contact_name(self.m,c.geom2))
             for c in self.d.contact
         ]
 
@@ -410,6 +410,7 @@ class Sim:
                         yaw_deg=yaw,
                         seed=seed.tolist(),
                         rejected=why,
+                        stage=("contact_ik" if q is None else "approach_ik" if u is None else "inspection_ik" if view is None else "collision" if why else "clear"),
                     )
                 )
                 if not why:
