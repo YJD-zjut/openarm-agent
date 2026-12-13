@@ -7,7 +7,7 @@ from libero.libero.envs import OffScreenRenderEnv
 from PIL import Image
 
 
-def scene(folder, seed, swap):
+def scene(folder, seed, swap, names=("alphabet_soup", "tomato_sauce"), offset=0):
     folder.mkdir(parents=True)
     regs = []
     for i, y in enumerate([-0.115, 0.115, 0.32]):
@@ -28,6 +28,13 @@ def scene(folder, seed, swap):
  (:goal (And (In alphabet_soup_1 basket_1_contain_region)))
  )"""
     )
+    if names != ("alphabet_soup", "tomato_sauce"):
+        b.write_text(
+            b.read_text()
+            .replace("alphabet_soup", names[0])
+            .replace("tomato_sauce", names[1])
+            .replace("cans", "objects")
+        )
     env = OffScreenRenderEnv(
         hard_reset=False,
         bddl_file_name=str(b),
@@ -39,11 +46,11 @@ def scene(folder, seed, swap):
         env.seed(seed)
         env.reset()
         # Modify only initial yaw, before any rollout, composing in world axes
-        for name in ("alphabet_soup_1", "tomato_sauce_1"):
+        for name in [k + "_1" for k in names]:
             joint = env.env.objects_dict[name].joints[-1]
             pose = env.sim.data.get_joint_qpos(joint).copy()
             r = Rotation.from_euler(
-                "z", seed % 8 * 45, degrees=True
+                "z", seed % 8 * 45 + offset, degrees=True
             ) * Rotation.from_quat(np.roll(pose[3:], -1))
             pose[3:] = np.roll(r.as_quat(), 1)
             env.sim.data.set_joint_qpos(joint, pose)

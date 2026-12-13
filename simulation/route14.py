@@ -53,24 +53,50 @@ def path(data, goal):
         @ T[:3, :3].T
         + T[:3, 3]
     )
-    d = pts[:, :, :2] - start[:2]
-    u = d @ p / (p @ p)
-    use = (
-        (np.linalg.norm(d - u[:, :, None] * p, axis=2) < 0.075)
-        & (u > 0.19)
-        & (u < 1.06)
-        & (z > 0)
-        & np.isfinite(pts).all(2)
-    )
-    if any(not np.any(use & (u >= i) & (u < i + 0.1)) for i in np.arange(0.2, 1, 0.1)):
-        raise ValueError("corridor_unknown")
-    top = float(pts[use, 2].max())
-    lift = max(top + 0.10, start[2], goal[2])
-    pts = [np.r_[xy, lift] for xy in (start[:2], start[:2] + p / 2, goal[:2])]
-    if lift > goal[2] + 0.001:
-        pts.append(goal)
-    preflight(start, pts, float(data["base_z"]), float(data["surface"]))
-    return pts, top
+    normal = np.array([p[1], -p[0]]) / np.linalg.norm(p)
+    choices = []
+    for offset in (0, 0.04, -0.04, 0.08, -0.08, 0.12, -0.12, 0.16, -0.16):
+        mid = start[:2] + p / 2 + offset * normal
+        peaks = []
+        for a, b in ((start[:2], mid), (mid, goal[:2])):
+            v = b - a
+            d = pts[:, :, :2] - a
+            u = d @ v / (v @ v)
+            low = 0.095 / np.linalg.norm(v) if a is not mid else -0.12
+            use = (
+                (np.linalg.norm(d - u[:, :, None] * v, axis=2) < 0.075)
+                & (u > low)
+                & (u < 1.12)
+                & (z > 0)
+                & np.isfinite(pts).all(2)
+            )
+            if any(
+                not np.any(use & (u >= r) & (u < r + 0.12))
+                for r in np.arange(low, 1, 0.12)
+            ):
+                break
+            peaks.append(float(pts[use, 2].max()))
+        if len(peaks) != 2:
+            continue
+        top = max(peaks)
+        lift = max(top + 0.10, start[2], goal[2])
+        points = [np.r_[xy, lift] for xy in (start[:2], mid, goal[:2])]
+        if lift > goal[2] + 0.001:
+            points.append(goal)
+        try:
+            preflight(start, points, float(data["base_z"]), float(data["surface"]))
+        except ValueError:
+            continue
+        choices.append(
+            (
+                sum(np.linalg.norm(b - a) for a, b in zip([start] + points, points)),
+                points,
+                top,
+            )
+        )
+    if not choices:
+        raise ValueError("no_observed_corridor")
+    return min(choices, key=lambda c: c[0])[1:]
 
 
 def trial(key, src):
@@ -126,7 +152,7 @@ def trial(key, src):
 
 if __name__ == "__main__":
     root = Path("runs")
-    with (root / "route14.jsonl").open("x") as out:
+    with (root / "detour14.jsonl").open("x") as out:
         for key in ("D8", "D17", "D44", "D39"):
             f = next(
                 p
