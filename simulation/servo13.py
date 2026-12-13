@@ -18,6 +18,8 @@ class Servo:
         gain = 16 if near and self.mode != "old" else 38
         base = np.clip(gain * d, -0.53, 0.53)
         u = base.copy()
+        if self.mode == "pd" and near:
+            u = np.clip(38 * d - 24 * self.lag, -0.53, 0.53)
         if self.model.size and near and not self.off:
             # One-step translation prediction. Minimize residual plus bounded
             # deviation from feedback over a short deterministic candidate set.
