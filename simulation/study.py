@@ -156,11 +156,14 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
     budget = 12
     if experiment:
         cfg, api, task, budget = experiment.setup()
-    sim = getattr(experiment,"sim_class",Sim)(cfg)
+    sim = getattr(experiment, "sim_class", Sim)(cfg)
     print(key, sim.run.name, flush=True)
     if hasattr(experiment, "started"):
         experiment.started(sim)
-    hist = [dict(role="system", content=SYSTEM), dict(role="user", content=task)]
+    hist = [
+        dict(role="system", content=getattr(experiment, "system", SYSTEM)),
+        dict(role="user", content=task),
+    ]
     ev = dict(
         requests=[],
         calls=[],
@@ -221,7 +224,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                         else perform(sim, n, a, group, ev)
                     )
                     if n == "get_robot_snapshot":
-                        for name in ("d415", "d435"):
+                        for name in getattr(experiment, "cameras", ("d415", "d435")):
                             b = base64.b64encode(
                                 (sim.run / (sim.snap + name + ".png")).read_bytes()
                             ).decode()
