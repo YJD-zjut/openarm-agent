@@ -158,6 +158,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
         cfg, api, task, budget = experiment.setup()
     sim = Sim(cfg)
     print(key, sim.run.name, flush=True)
+    if hasattr(experiment, "started"):
+        experiment.started(sim)
     hist = [dict(role="system", content=SYSTEM), dict(role="user", content=task)]
     ev = dict(
         requests=[],
@@ -269,6 +271,10 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
         ev.update(wall_s=clock() - start, sim_s=sim.d.time)
         put(sim.run / "history.json", hist)
         put(sim.run / "events.json", ev)
+        if cfg.get("window04"):
+            from timing04 import follow
+
+            follow(sim)
         sim.close()
     return sim.run
 

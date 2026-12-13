@@ -68,3 +68,6 @@ study 使用独立同步上下文和本机服务。记录包含完整图像、�
 
 ## Simulation V0.3
 Read EXPERIMENT_PROTOCOL.md, EVALUATION_PROTOCOL.md and TOOL_CONTRACT.md. Local only. Start Basalt separately. From simulation run `./sim probe03` for historical checks when authorized local runs are available, `./sim constraints03` for FK-derived constraint probes, `./sim research P4:S08:31:12 F2:S09:31:16` for development and `./sim formal03` for a fresh pilot. The lab data and historical IDs are private. Restore requires the original runs under runs/ and matching intrinsics, assets and Python dependencies. Do not feed docs into the model.
+
+## Desktop 04
+Use the same local environment as V0.3. From simulation run ./sim check04, ./sim fixtures04 (developer controls only), ./sim formal04 body0 judge0 aeg0 or ./sim formal04 for all registered blocks. Use ./sim score04 runs/UUID and ./sim replay runs/UUID. Results under runs/desktop04 hold slot indexes; individual natural runs and fixtures remain under runs/UUID. Never delete a slot to force a repeat. Interrupted entries are preserved. Use an independent workspace with the same local calibration for replication. See EXPERIMENT_PROTOCOL.md, EVALUATION_PROTOCOL.md and TOOL_CONTRACT.md.

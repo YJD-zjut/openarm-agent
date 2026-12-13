@@ -185,6 +185,11 @@ def make(cfg):
         )
     m = mj.MjModel.from_xml_string(ET.tostring(x, encoding="unicode"))
     m.vis.map.znear = 0.004
+    if "pad_mu" in cfg:
+        for side in ["left", "right"]:
+            m.geom("openarm_right_" + side + "_finger_collision").friction[0] = cfg[
+                "pad_mu"
+            ]
     for i in range(m.nu):
         if "finger" in m.actuator(i).name:
             continue

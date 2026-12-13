@@ -14,3 +14,8 @@ study.declarations(group) 是模型实际可见定义。原始声明随每次 re
 P1 原始基础动作，K1 仅补身体先验，P2 增加绝对旋转向量，P3 增加自由姿态和单轴约束，P4 增加多候选，P5 同时允许组合。query_pose 使用 Base 系 TCP 位置米，旋转向量为绝对弧度，approach 和 closing 分别约束 TCP 的 +Z、+Y。最多 24 个起点、4 个候选。execute_pose 校验 plan_id 与操作身份、夹持判断、路径和执行残差。几何查询不读目标，不含夹爪操作。P 组中的组合工具只在 P5 提供。绝对带载运动有额外保持，历史相对运动保持原步数。
 
 F1 返回每个方向的首个局部可行项，F2 接受可选 destination，并以估计负载和独立规划副本检查搬运、下降及松爪撤离路径。未模拟摩擦滑动。V1/V3 禁用自主基础动作，V3/V4 可用新鲜单视角或一致双视角。仅对单红块表面用 7 mm 中心和 0.14 rad 方位容差，尺寸偏差上限 9 mm。证据冲突不融合。E1 加身体响应，E2 加红色表面表观共同运动，E3 加最近四次证据。共同运动是几何比较，无法单独证明稳定持有。R 恢复任务不提供正确动作。
+
+## V0.4 evidence
+B0 retains ordinary V0.2 execution receipts, identity and safety, aligned observation, inspect_scene and state access. B1 adds detailed body/observation pairs. B2 keeps only measured action delta, slide, endpoint error if available and compact view comparisons. B3 has the same inline payload plus get_action_evidence(evidence_id) for actual returned snapshot_id or attempt_id. Strictly read-only; missing IDs give errors. Pulling history neither revalidates a preview nor obtains new observations. Full and compact are projections of the same public data. No truth-based routing. B2/B3 comparison includes cost of tool declaration.
+
+Transform prior visible surface point using T_new inv(T_old); compare Euclidean residual to static displacement. At least 8 mm excitation, fit under 5 mm, advantage over 3 mm. Neither fit when both exceed 8 mm. Mark uncertain above 0.12 rad rotation, >9 mm span discrepancy or >7 mm inter-view center discrepancy. Otherwise retain ambiguity. Heuristic for visible red planes only, no persistent tracking, no held flag. All thresholds are simulation hypotheses.

@@ -8,3 +8,6 @@
 
 ## V0.3
 Use branch feature/rua-mujoco-v0.3. Entry points research.py, cartesian.py, restore.py, formal03.py. Study profiles and stopping rules are in the frozen protocols. Raw private runs belong under research/mujoco/desktop_03. Never overwrite source runs, substitute replay success for agent completion, or feed evaluation into decisions. Check prefix.json, events.json and history.json before interpreting a recovered session. Keep developer settings and answers out of prompts.
+
+## V0.4
+feature/rua-mujoco-v0.4. Review formal04.py, trial04.py, evidence04.py, timing04.py, score04.py and judge04.py. Never expose window.json or truth04.json. AEG comparisons, primitive and transfer tasks and short frozen judgments have separate denominators. Resume with the same revision; verify each indexed run has events and completed files. An interrupted slot must remain in the denominator. Archive only to private research/mujoco/desktop_04. Do not inject these instructions into model sessions.

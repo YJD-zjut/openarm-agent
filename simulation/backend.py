@@ -638,6 +638,12 @@ class Sim:
             self.snap = None
             self.plans.clear()
             op["actual_after"] = self.get_robot_state()
+            if self.cfg.get("window04"):
+                from timing04 import instant
+
+                if not hasattr(self, "ends"):
+                    self.ends = []
+                self.ends.append(instant(self))
         return op
 
     def goal_R(self, q):
