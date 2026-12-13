@@ -13,8 +13,10 @@ def folder(group, key):
     return root / load(root / group / key / "run.json")["run"]
 
 
-def goal(k):
-    h = load(folder("engine13" if k != "A17" else "resume13", k) / "history.json")
+def goal(k, src=None):
+    h = load(
+        folder(src or ("engine13" if k != "A17" else "resume13"), k) / "history.json"
+    )
     plans = {}
     for m in h:
         if m["role"] == "tool":
