@@ -3,9 +3,11 @@ import json, sys, time
 from general09 import Body, Monitor, np, HERE
 from state05 import gap
 
-def trial(seed,width,color):
+def trial(seed,width,color,narrow=False):
     rng=np.random.default_rng(seed)
     obj=[*rng.uniform([-.009,-.13,-.18],[.009,-.11,.18]),color]
+    if narrow:
+        obj=[*rng.uniform([-.009,-.131,-.04],[-.004,-.126,.04]),color]
     start=time.perf_counter()
     s=Body(dict(objects=[obj],shapes09=[["box",[width*.001,.084,.052]]],
         free_yaw08=True,window04=True,seed=seed,search_seed=3,predict09=True))
@@ -33,9 +35,9 @@ def trial(seed,width,color):
 if __name__=='__main__':
     phase=sys.argv[1]
     with (HERE/'runs'/('scope15'+phase+'.jsonl')).open('x') as out:
-        for seed in {'dev2':[1500],'test':range(1511,1519)}[phase]:
+        for seed in {'dev2':[1500],'test':range(1511,1519),'local':range(1521,1529)}[phase]:
             for w in [44,60]:
                 for c in ['blue','red']:
-                    r=trial(seed,w,c)
+                    r=trial(seed,w,c,phase=='local')
                     print(json.dumps(r),file=out,flush=True)
                     print(seed,w,c,r['status'],r['gap'],flush=True)
