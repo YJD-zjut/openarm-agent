@@ -22,6 +22,10 @@ def worker(out, states, index):
         task = Path(get_libero_path("bddl_files")) / (
             TASKS[Path(states).stem] + ".bddl"
         )
+    fixture = Path(states).parent.parent.name == "cross14"
+    if fixture:
+        task = Path(states).with_name("task.bddl")
+        assert index == 0
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
@@ -39,6 +43,13 @@ def worker(out, states, index):
         env.reset()
         obs = env.set_init_state(np.load(states, allow_pickle=False)[index])
 
+        if fixture:
+            cam = json.loads(Path(states).with_name("cameras.json").read_text())["far"]
+            idx = env.sim.model.camera_name2id("agentview")
+            env.sim.model.cam_pos[idx] = cam["pos"]
+            env.sim.model.cam_quat[idx] = cam["quat"]
+            env.sim.model.cam_fovy[idx] = cam["fovy"]
+            env.sim.forward()
         base = float(env.robots[0].base_pos[2])
         surface = None
 

@@ -12,15 +12,16 @@ def read(p):
     return json.loads(p.read_text())
 
 
-def labels(i):
+def labels(i, base=base, names=("alphabet_soup", "tomato_sauce")):
     f = base / str(i)
     views = read(f / "cameras.json")
     xyz = read(f / "oracle.json")["xyz"]
-    assert abs(xyz["alphabet_soup_1"][2] - 0.038) < 0.003
+    if "alphabet_soup_1" in xyz:
+        assert abs(xyz["alphabet_soup_1"][2] - 0.038) < 0.003
     result = {}
     for cam, cfg in views.items():
         uv = {}
-        for k in ("alphabet_soup", "tomato_sauce"):
+        for k in names:
             q = (
                 Rotation.from_quat(np.roll(cfg["quat"], -1))
                 .inv()
