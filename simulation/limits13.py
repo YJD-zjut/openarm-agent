@@ -35,3 +35,16 @@ def check(x, base, surface):
     lo, hi = bounds(base, surface)
     if not lo <= x[2] <= hi:
         raise ValueError("outside_body_or_support_clearance")
+
+
+def preflight(start, points, base, surface):
+    """Necessary waypoint conditions only. Recheck actual state in the worker."""
+    prior = np.asarray(start)
+    for target in points:
+        target = np.asarray(target)
+        if any(p.shape != (3,) or not np.isfinite(p).all() for p in (prior, target)):
+            raise ValueError("invalid_endpoint")
+        check(target, base, surface)
+        if np.linalg.norm(target - prior) > 0.5:
+            raise ValueError("segment_exceeds_500mm")
+        prior = target

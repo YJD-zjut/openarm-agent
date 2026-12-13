@@ -59,6 +59,15 @@ class PandaTask(Task):
             key = a["target_id"]
             if key not in s.items or s.carry is None:
                 raise ValueError("invalid_target_or_no_load_estimate")
+            try:
+                s.placement(key)
+            except ValueError as exc:
+                return dict(
+                    status="not_started",
+                    reason=str(exc),
+                    operation_number=s.ops,
+                    refresh_required=False,
+                )
             fn = s.place
         else:
             raise ValueError("unsupported")
