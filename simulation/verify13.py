@@ -30,6 +30,14 @@ class Contract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bounds(0, val)
 
+    def test_segment(self):
+        from limits13 import preflight
+
+        preflight([0, 0, 0.1], [[0.5, 0, 0.1]], 0, 0)
+        with self.assertRaisesRegex(ValueError, "segment_exceeds"):
+            preflight([0, 0, 0.1], [[0.501, 0, 0.1]], 0, 0)
+        self.assertEqual(Servo({}).mode, "old")
+
     def test_gate(self):
         s = Servo(dict(recover=True, coeff=np.zeros((6, 3)).tolist()))
         a = np.zeros(3)
