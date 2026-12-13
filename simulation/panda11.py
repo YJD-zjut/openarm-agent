@@ -28,6 +28,9 @@ def worker(out, states, index):
         camera_widths=384,
         camera_depths=True,
     )
+    from servo13 import Servo
+
+    servo = Servo(json.loads((out / "config.json").read_text()))
     priv = out / "evaluation"
     priv.mkdir()
     count = 0
@@ -92,6 +95,7 @@ def worker(out, states, index):
                             or np.linalg.norm(target - state()["eef"]) > 0.5
                         ):
                             raise ValueError("range")
+                        servo.lag = np.zeros(3)
                         for j in range(54):
                             s = state()
                             delta = target - s["eef"]
@@ -102,18 +106,10 @@ def worker(out, states, index):
                                 and np.linalg.norm(w) < 0.045
                             ):
                                 break
-                            step(
-                                np.r_[
-                                    np.clip(
-                                        delta
-                                        * (16 if np.linalg.norm(delta) < 0.035 else 38),
-                                        -0.53,
-                                        0.53,
-                                    ),
-                                    np.clip(w * 3.5, -0.35, 0.35),
-                                    g,
-                                ]
-                            )
+                            b, u = servo.propose(delta)
+                            prior = s["eef"].copy()
+                            step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
+                            servo.record(b, u, state()["eef"] - prior)
                         else:
                             error = "endpoint_residual"
             except ValueError as exc:
@@ -141,6 +137,7 @@ def worker(out, states, index):
             np.savez_compressed(out / f"{i}.npz", **data)
             print("READY", i, flush=True)
     finally:
+        (out / "servo.json").write_text(json.dumps(servo.log))
         env.close()
 
 
