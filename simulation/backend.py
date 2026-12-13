@@ -176,15 +176,24 @@ class Sim:
         T = fk(self.d)
         if np.dot(T[:3, 2], axes[:, 2]) > -0.999:
             raise ValueError("unsupported_orientation")
-        T[:2, 3] = xy
-        T[2, 3] = z + 0.121
-        u = self.planner.ik(T, self.d.qpos[9:16])
-        if u is None:
-            raise ValueError("transport_ik")
-        T[2, 3] = z + 0.03945
-        q = self.planner.ik(T, u)
-        if q is None:
-            raise ValueError("support_ik")
+        if self.cfg.get("free_yaw08"):
+            from transport08 import routes
+            log = []
+            route = routes(self.m, self.d, T[:3,:3], xy, z, self.d.qpos[9:16], self.planner, log)
+            put(self.run / f"transport-{len(self.ops)}.json", log)
+            if route is None:
+                raise ValueError("bounded_transport_search_failed")
+            u, q = route
+        else:
+            T[:2, 3] = xy
+            T[2, 3] = z + 0.121
+            u = self.planner.ik(T, self.d.qpos[9:16])
+            if u is None:
+                raise ValueError("transport_ik")
+            T[2, 3] = z + 0.03945
+            q = self.planner.ik(T, u)
+            if q is None:
+                raise ValueError("support_ik")
         self.move(u, 0.012, "carry")
         self.planner.support = True
         self.move(q, 0.012, "lower")
@@ -428,6 +437,21 @@ class Sim:
         R = self.goal_R(u)
         t = table + axes[:, 2] * half[2]
         z = t[2] - np.dot(axes[:2, 2], np.array(xy) - t[:2]) / axes[2, 2]
+        if self.cfg.get("free_yaw08"):
+            from transport08 import routes
+            approx = np.array(item["top"]) - axes[:, 2] * 0.025
+            matches = [(b,adr) for b,adr in self.layout.items()
+                       if np.linalg.norm(self.d.qpos[adr:adr+3]-approx)<0.017]
+            if len(matches)!=1:
+                return "association_uncertain"
+            proxy = Planner(self.m)
+            proxy.allowed,addr = matches[0]
+            proxy.payload = (addr,pose([0,0,.015],R.T @ axes @ Rot.from_euler("z",item["yaw"]).as_matrix()))
+            log = []
+            route = routes(self.m,self.d,R,xy,z,u,proxy,log)
+            if route is None:
+                return "bounded_transport_search_failed"
+            return "nominal_path_clear"
         p = self.planner.ik(pose([*xy, z + 0.121], R), u)
         if p is None:
             return "transport_ik_failed"

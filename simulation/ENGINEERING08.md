@@ -1,0 +1,3 @@
+# Bounded transport regression
+
+Only in optional free_yaw08 compatible cube placements with no goal yaw. Keep V0.7 control and IK. Try original orientation, then bounded yaw around Base Z. Stop at first path with carry, lower and withdrawal checks. Preview uses nominal load, execution uses current guarded payload. No retries after physical motion. Unchanged runtime protection, including release. No permission for orientation-specific tasks. Historical 2502 and 2508 get separate deterministic initial-seed diagnostics plus model trials. Three new placement seeds and one absent seed. Independent prior controller S0, fixed request budgets 12 (absence 10), outcomes per V0.4 plus explicit answer and fresh view. No specific recovery instruction.
