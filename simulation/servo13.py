@@ -7,6 +7,8 @@ class Servo:
         self.mode = cfg.get("servo", "feedback")
         self.model = np.asarray(cfg.get("coeff", []))
         self.off = False
+        self.good = 0
+        self.recover = cfg.get("recover", False)
         self.log = []
         self.lag = np.zeros(3)
         self.strikes = 0
@@ -43,6 +45,9 @@ class Servo:
             err = float(np.linalg.norm(pred - y))
             row.update(pred=pred.tolist(), error=err)
             self.strikes = self.strikes + 1 if err > 0.002 else 0
+            self.good = self.good + 1 if err < 0.001 else 0
+            if self.recover and self.good >= 4:
+                self.off = False
             if self.strikes >= 2:
                 self.off = True
         self.lag = y

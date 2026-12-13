@@ -79,7 +79,12 @@ def worker(out, states, index):
             history = []
             try:
                 if cmd:
-                    if "grip" in cmd:
+                    if "settle" in cmd:
+                        if g != -1 or cmd != {"settle": 6} or count + 6 > 230:
+                            raise ValueError("invalid_sampling_window")
+                        for _ in range(6):
+                            step(np.r_[np.zeros(6), g])
+                    elif "grip" in cmd:
                         g = float(cmd["grip"])
                         if g not in (-1, 1):
                             raise ValueError("grip")

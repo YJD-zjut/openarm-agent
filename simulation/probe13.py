@@ -37,11 +37,11 @@ def loss(x, m):
     )
 
 
-def main():
+def main(recover=False):
     start = time.perf_counter()
     train = samples(folder("fused11", "p3"))
     init = adapt = fit(train)["6"]
-    with (root / "servo13.jsonl").open("x") as out:
+    with (root / ("restore13.jsonl" if recover else "servo13.jsonl")).open("x") as out:
         for k in ("A8", "B8", "C8", "D8", "B17", "C17", "D17", "A17"):
             x, q = goal(k)
             for mode, m in [
@@ -50,12 +50,15 @@ def main():
                 ("fixed", init),
                 ("adaptive", adapt),
             ]:
+                if recover and m is None:
+                    continue
                 t = time.perf_counter()
                 a = Arm(
                     dict(
                         suite12=k[0],
                         initial=int(k[1:]),
                         servo=mode,
+                        recover=recover,
                         coeff=[] if m is None else m.tolist(),
                     )
                 )
@@ -104,4 +107,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main("--recover" in sys.argv)
