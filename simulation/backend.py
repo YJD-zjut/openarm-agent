@@ -245,6 +245,12 @@ class Sim:
                     z[:, l:h] = 0
                 if "drop" in self.cfg:
                     z[self.rng.random(z.shape) < self.cfg["drop"]] = 0
+            if (
+                self.cfg.get("occlude_after")
+                and self.ops
+                and self.ops[-1]["status"] != "started"
+            ):
+                z[:] = 0
             self.frames[n] = rgb, z, T
             stem = self.snap + n
             Image.fromarray(rgb).save(self.run / (stem + ".png"))
@@ -346,10 +352,13 @@ class Sim:
         T, q = self.solve(a)
         return dict(feasible=True, goal_tcp=T.tolist(), executed=False)
 
-    def prepare_grasp_preview(self, budget=64, yaw_start=90):
+    def prepare_grasp_preview(
+        self, budget=64, yaw_start=90, item=None, alternatives=False, destination=None
+    ):
         offset = len(self.candidates)
         self.plans.clear()
-        item = self.inspect_scene()["d415"]
+        found = []
+        item = item if item is not None else self.inspect_scene()["d415"]
         if not item:
             raise ValueError("insufficient RGB-D evidence")
         if np.max(abs(np.array(item["span"]) - 0.05)) > 0.009:
@@ -367,6 +376,8 @@ class Sim:
             )
             for i in range(16):
                 if len(self.candidates) - offset >= budget:
+                    if found:
+                        return dict(options=found, executed=False)
                     raise ValueError("candidate_search_exhausted")
                 seed = (
                     q0 if not i else self.search_rng.uniform(*self.m.jnt_range[9:16].T)
@@ -389,6 +400,18 @@ class Sim:
                 if not why:
                     key = uid()
                     self.plans[key] = (self.snap, u, q, center)
+                    if alternatives:
+                        row = dict(
+                            preview_id=key,
+                            yaw_deg=yaw,
+                            joint_travel_rad=float(np.linalg.norm(u - q0)),
+                        )
+                        if destination is not None:
+                            row["nominal_transport"] = self.lookahead(
+                                u, destination, item
+                            )
+                        found.append(row)
+                        break
                     return dict(
                         preview_id=key,
                         estimate=item,
@@ -396,12 +419,52 @@ class Sim:
                         attempts=len(self.candidates) - offset,
                         executed=False,
                     )
+        if found:
+            return dict(options=found, executed=False)
         raise ValueError("candidate_search_exhausted")
+
+    def lookahead(self, u, xy, item):
+        # Sweep a sensed box on independent planning data. No live qpos edits.
+        R = self.goal_R(u)
+        t = table + axes[:, 2] * half[2]
+        z = t[2] - np.dot(axes[:2, 2], np.array(xy) - t[:2]) / axes[2, 2]
+        p = self.planner.ik(pose([*xy, z + 0.121], R), u)
+        if p is None:
+            return "transport_ik_failed"
+        q = self.planner.ik(pose([*xy, z + 0.03945], R), p)
+        if q is None:
+            return "lower_ik_failed"
+        approx = np.array(item["top"]) - axes[:, 2] * 0.025
+        nearby = [
+            b
+            for b, adr in self.layout.items()
+            if np.linalg.norm(self.d.qpos[adr : adr + 3] - approx) < 0.017
+        ]
+        if len(nearby) != 1:
+            return "association_uncertain"
+        proxy = Planner(self.m)
+        proxy.allowed = nearby[0]
+        addr = self.layout[proxy.allowed]
+        box_R = axes @ Rot.from_euler("z", item["yaw"]).as_matrix()
+        proxy.payload = (addr, pose([0, 0, 0.015], R.T @ box_R))
+        if proxy.check(self.d, [u, p]):
+            return "nominal_carry_blocked"
+        proxy.support = True
+        if proxy.check(self.d, [p, q]):
+            return "nominal_lower_blocked"
+        after = mj.MjData(self.m)
+        after.qpos[:] = proxy.test.qpos
+        proxy.payload = None
+        proxy.allowed = None
+        if proxy.check(after, [q, p]):
+            return "nominal_retreat_blocked"
+        return "nominal_path_clear"
 
     def dispatch(self, tool, **args):
         if self.locked:
             raise ValueError("halted")
         if tool not in (
+            "execute_pose",
             "execute_robot_action",
             "execute_grasp_attempt",
             "place_on_support",
@@ -437,13 +500,46 @@ class Sim:
         start = fk(self.d)
         d = self.d
         try:
-            if tool == "place_on_support":
+            if tool == "execute_pose":
+                plan = self.plans.get(args["plan_id"])
+                if (
+                    not plan
+                    or len(plan) != 4
+                    or not isinstance(plan[1], int)
+                    or plan[:2] != (self.snap, len(self.ops) - 1)
+                ):
+                    raise ValueError("stale_plan")
+                if self.planner.payload and args["holding_state"] not in (
+                    "candidate",
+                    "holding",
+                ):
+                    raise ValueError("assessment_conflict")
+                _, _, q, T = plan
+                op["goal_tcp"] = T.tolist()
+                self.move(q, d.ctrl[15], "absolute")
+                if self.planner.payload:
+                    self.step(1200)
+                end = fk(d)
+                op["error"] = dict(
+                    distance_m=float(np.linalg.norm(end[:3, 3] - T[:3, 3])),
+                    angle_rad=float(
+                        Rot.from_matrix(end[:3, :3] @ T[:3, :3].T).magnitude()
+                    ),
+                )
+                if (
+                    op["error"]["distance_m"] > 0.003
+                    or op["error"]["angle_rad"] > 0.025
+                ):
+                    raise ValueError("endpoint_error")
+            elif tool == "place_on_support":
                 if args.pop("snapshot_id") != self.snap:
                     raise ValueError("stale_snapshot")
                 self.place(**args)
             elif tool == "execute_grasp_attempt":
                 if self.planner.payload:
                     raise ValueError("loaded")
+                if isinstance(self.plans[args["preview_id"]][1], int):
+                    raise ValueError("wrong_plan_type")
                 sid, u, q, center = self.plans.pop(args["preview_id"])
                 if sid != self.snap:
                     raise ValueError("stale")

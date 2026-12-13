@@ -140,9 +140,11 @@ def perform(sim, n, a, group, events):
     return result
 
 
-def run(key, seed=31, model=local, effort="low", limit=4096):
+def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
     start = clock()
     scene, group = key[:-1], key[-1]
+    if experiment:
+        scene, group = "S01", "C"
     assert group in list("ABCDEF")
     cfg = dict(SCENES[scene], seed=seed, search_seed=3, case=key)
     api = declarations(group)
@@ -151,6 +153,9 @@ def run(key, seed=31, model=local, effort="low", limit=4096):
         if scene != "S09"
         else "请用右臂自主抓取桌面上的红色方块，抬离桌面后放到Base平面坐标(0.30,-0.09)米为中心、半径0.015米的桌面区域，释放并撤离，确认结果。"
     )
+    budget = 12
+    if experiment:
+        cfg, api, task, budget = experiment.setup()
     sim = Sim(cfg)
     print(key, sim.run.name, flush=True)
     hist = [dict(role="system", content=SYSTEM), dict(role="user", content=task)]
@@ -164,7 +169,10 @@ def run(key, seed=31, model=local, effort="low", limit=4096):
         setup_s=clock() - start,
     )
     try:
-        for i in range(12):
+        if experiment:
+            hist = experiment.begin(sim, hist, ev)
+            ev.update(started=time.time(), setup_s=clock() - start)
+        for i in range(budget):
             data = dict(
                 model="qwen4",
                 messages=hist,
@@ -205,7 +213,11 @@ def run(key, seed=31, model=local, effort="low", limit=4096):
                         ),
                     )
                     valid = True
-                    result = perform(sim, n, a, group, ev)
+                    result = (
+                        experiment.call(sim, n, a, ev)
+                        if experiment
+                        else perform(sim, n, a, group, ev)
+                    )
                     if n == "get_robot_snapshot":
                         for name in ("d415", "d435"):
                             b = base64.b64encode(

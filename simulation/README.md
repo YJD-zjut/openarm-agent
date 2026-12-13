@@ -65,3 +65,6 @@ Sim(cfg,planner) 可替换规划器。cfg 可设 seed、q0（18 维）、objects
 ~~~
 
 study 使用独立同步上下文和本机服务。记录包含完整图像、推理和反馈，默认保存在忽略目录，不要上传到公开仓库。物理时间不含模型推理。相同调用参数计数包括合理复查，不能直接视为无效操作。场景字典还支持 edge 和 drop，分别为位置偏移及合成深度丢失。固定条带 mask 是传感器遮挡代理，不能代表场景物理遮挡。
+
+## Simulation V0.3
+Read EXPERIMENT_PROTOCOL.md, EVALUATION_PROTOCOL.md and TOOL_CONTRACT.md. Local only. Start Basalt separately. From simulation run `./sim probe03` for historical checks when authorized local runs are available, `./sim constraints03` for FK-derived constraint probes, `./sim research P4:S08:31:12 F2:S09:31:16` for development and `./sim formal03` for a fresh pilot. The lab data and historical IDs are private. Restore requires the original runs under runs/ and matching intrinsics, assets and Python dependencies. Do not feed docs into the model.
