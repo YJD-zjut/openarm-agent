@@ -6,7 +6,7 @@ unset PYTHONPATH ROS_MASTER_URI ROS_DISCOVERY_SERVER
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=187
 case "$1" in
  viewer|replay) export MUJOCO_GL=glfw;;
- formal04|fixtures04|check04|score04|formal03|constraints03|baseline03|probe03|stability03|compact03|wrist03|research|study|dev|summarize|tests|agent|batch|trial|evaluate|smoke) export MUJOCO_GL=egl;;
+ formal05|probe05|check05|formal04|fixtures04|check04|score04|formal03|constraints03|baseline03|probe03|stability03|compact03|wrist03|research|study|dev|summarize|tests|agent|batch|trial|evaluate|smoke) export MUJOCO_GL=egl;;
  *) echo 'Choose viewer replay tests agent batch trial evaluate smoke'; exit 2;;
 esac
 file="$1.py";shift

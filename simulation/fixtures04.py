@@ -3,7 +3,19 @@ from timing04 import *
 from study import perform
 
 
-def fixture(seed, mu=1.0, height=0.0, mass=0.055, mask=False, offset=0.0):
+def fixture(
+    seed,
+    mu=1.0,
+    height=0.0,
+    mass=0.055,
+    mask=False,
+    offset=0.0,
+    *,
+    xy_yaw=(0, -0.12, 0),
+    rise=0.063,
+    slot=None,
+    open_control=False
+):
     cfg = dict(
         seed=seed,
         search_seed=3,
@@ -13,9 +25,12 @@ def fixture(seed, mu=1.0, height=0.0, mass=0.055, mask=False, offset=0.0):
         occlude_after=mask,
         fixture_height=height,
         offset=offset,
-        objects=[[0, -0.12, 0, "red"]],
+        objects=[[*xy_yaw, "red"]],
+        **({"rise": rise, "open_control": open_control} if slot else {}),
     )
     sim = Sim(cfg)
+    if slot:
+        put(slot / "fixture.json", dict(run=sim.run.name))
     log = dict(observations=[], search=[])
 
     def snap():
@@ -37,11 +52,11 @@ def fixture(seed, mu=1.0, height=0.0, mass=0.055, mask=False, offset=0.0):
         o = sim.dispatch(
             "execute_robot_action",
             action="gripper",
-            gripper_command="close",
+            gripper_command="open" if open_control else "close",
             assessment=dict(
-                holding_state="unknown",
+                holding_state="empty" if open_control else "unknown",
                 reason="fixture",
-                ready_to_close=True,
+                ready_to_close=not open_control,
                 concrete_blockers=[],
             ),
         )
@@ -52,7 +67,7 @@ def fixture(seed, mu=1.0, height=0.0, mass=0.055, mask=False, offset=0.0):
                 after_operation=1,
                 action="move_relative",
                 frame="base",
-                translation_m=[0, 0, 0.063],
+                translation_m=[0, 0, rise],
                 rotation_vector_rad=[0, 0, 0],
                 assessment=dict(holding_state="candidate", reason="fixture"),
             )

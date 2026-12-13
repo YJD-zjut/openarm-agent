@@ -78,3 +78,7 @@ The viewer and replay (including exported frames) use a blue-grey sky and 20 cm 
 The ground mesh has both collision masks set to zero. The camera and trial code use
 the plain model by default. Run `OPENARM_SIM_ROOT=$(realpath .external) .external/env/bin/python check_view.py`
 to compare 500 steps with and without the background. Replay still uses recorded states.
+
+### Simulation V0.5
+
+See [PROTOCOL05.md](PROTOCOL05.md) for frozen readings, low-cost baselines and paired transfer. Use ./sim formal05 for a fresh acquisition. The optional ./sim probe05 and ./sim check05 require the V0.4 private runs tree. Prior reports and private evaluation data are never included in model requests.
