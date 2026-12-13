@@ -72,7 +72,7 @@ if __name__ == "__main__":
                 experiment=Evidence(
                     root,
                     label,
-                    dict(initial=int(key[1:]), suite12=k, mode=mode),
+                    dict(initial=int(key[1:]), suite12=k, mode=mode, servo="feedback"),
                     task,
                     None,
                 ),

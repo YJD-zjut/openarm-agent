@@ -1,4 +1,4 @@
-from limits13 import bounds, check
+from limits13 import bounds, check, preflight
 from transfer10 import (
     Panda,
     CAMS,
@@ -128,6 +128,7 @@ class Arm(Panda):
     def preview(self, object_id):
         center, high, items = self.items[object_id]
         options = []
+        rejected = {}
         for o in sorted(
             items,
             key=lambda p: (
@@ -144,6 +145,16 @@ class Arm(Panda):
             if contact + 0.085 > upper or high - contact < 0.003:
                 continue
             x = np.r_[o["xy"], contact]
+            try:
+                preflight(
+                    self.data["eef"],
+                    [x + [0, 0, 0.085], x],
+                    float(self.data["base_z"]),
+                    floor,
+                )
+            except ValueError as exc:
+                rejected[str(exc)] = rejected.get(str(exc), 0) + 1
+                continue
             key = uid()
             self.plans[key] = (x, q, center)
             options.append(
@@ -158,7 +169,12 @@ class Arm(Panda):
         return dict(
             after_operation=self.ops,
             options=options,
-            rejection=None if options else "insufficient_section_or_clearance",
+            excluded=rejected,
+            rejection=None
+            if options
+            else (
+                "waypoint_filter" if rejected else "insufficient_section_or_clearance"
+            ),
             scope="visible geometry; runtime tracking required",
         )
 
@@ -177,13 +193,23 @@ class Arm(Panda):
         else:
             raise ValueError("no_gap_after_lift")
 
-    def place(self, target_id):
+    def placement(self, target_id):
         if self.carry is None:
             raise ValueError("no_load_estimate")
         center, high, _ = self.items[target_id]
         delta, q = self.carry
         x = np.r_[center + delta, high + 0.037]
         up = np.array([0, 0, 0.065])
+        preflight(
+            self.data["eef"],
+            [x + up, x, x + up],
+            float(self.data["base_z"]),
+            float(self.data["surface"]),
+        )
+        return x, q, up
+
+    def place(self, target_id):
+        x, q, up = self.placement(target_id)
         self.go(x + up, q)
         if self.gap() < 0.003:
             raise ValueError("loss_suspected")

@@ -4,7 +4,7 @@ import numpy as np
 
 class Servo:
     def __init__(self, cfg):
-        self.mode = cfg.get("servo", "feedback")
+        self.mode = cfg.get("servo", "old")
         self.model = np.asarray(cfg.get("coeff", []))
         self.off = False
         self.good = 0
