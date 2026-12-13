@@ -47,7 +47,9 @@ class PandaTask(Task):
             or a.get("snapshot_id", s.snap) != s.snap
             or a.get("after_operation", s.ops) != s.ops
         ):
-            raise ValueError(f"snapshot_or_operation_mismatch: current operation_number={s.ops}")
+            raise ValueError(
+                f"snapshot_or_operation_mismatch: current operation_number={s.ops}"
+            )
         if n == "execute_grasp_attempt":
             key = a["preview_id"]
             if key not in s.plans or s.carry is not None:
@@ -96,6 +98,15 @@ if __name__ == "__main__":
         ),
     )
     for key in sys.argv[2:]:
+        if key.startswith("c"):
+            from curved11 import CurvedTask
+
+            _, cfg, text = list(jobs())[int(key[1:])]
+            cfg["settle11"] = 4000
+            cfg["objects"] = cfg["objects"][:1]
+            cfg["shapes09"] = cfg["shapes09"][:1]
+            run(key, experiment=CurvedTask(root, key, cfg, text, Monitor()))
+            continue
         if key.startswith("p"):
             task = PandaTask(
                 root,
