@@ -1,0 +1,1 @@
+Engineering only. Paired V12 A–D historical IDs then reserved 39 per task. Same model, messages, 14 requests, 230 steps, no learned control. Count exceptions. Official endpoint separate from withdrawal and explicit claims. Dominant RGB-D plane for horizontal floor/table only. No inference of local obstacles or load safety. No leaderboard comparison. Development probes separate.

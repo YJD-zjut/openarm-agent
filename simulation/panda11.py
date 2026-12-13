@@ -1,5 +1,6 @@
 """LIBERO simulation process. Only RGB-D, calibration and proprioception exit via wire."""
 import json, sys
+from limits13 import check, support
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation as R
@@ -17,7 +18,10 @@ def worker(out, states, index):
     )
     if Path(states).parent.name == "v12":
         from suite12 import TASKS
-        task = Path(get_libero_path("bddl_files")) / (TASKS[Path(states).stem]+".bddl")
+
+        task = Path(get_libero_path("bddl_files")) / (
+            TASKS[Path(states).stem] + ".bddl"
+        )
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
@@ -31,6 +35,9 @@ def worker(out, states, index):
         env.seed(101)
         env.reset()
         obs = env.set_init_state(np.load(states, allow_pickle=False)[index])
+
+        base = float(env.robots[0].base_pos[2])
+        surface = None
 
         def state():
             return dict(
@@ -77,8 +84,7 @@ def worker(out, states, index):
                             step(np.r_[np.zeros(6), g])
                     else:
                         target = np.array(cmd["xyz"])
-                        if not 0.90 <= target[2] <= 1.35:
-                            raise ValueError("z_range")
+                        check(target, base, surface)
                         rot = R.from_quat(cmd["quat"])
                         if (
                             target.shape != (3,)
@@ -98,7 +104,12 @@ def worker(out, states, index):
                                 break
                             step(
                                 np.r_[
-                                    np.clip(delta * 38, -0.53, 0.53),
+                                    np.clip(
+                                        delta
+                                        * (16 if np.linalg.norm(delta) < 0.035 else 38),
+                                        -0.53,
+                                        0.53,
+                                    ),
                                     np.clip(w * 3.5, -0.35, 0.35),
                                     g,
                                 ]
@@ -107,7 +118,13 @@ def worker(out, states, index):
                             error = "endpoint_residual"
             except ValueError as exc:
                 error = str(exc)
-            data = dict(**state(), history=np.array(history), error=error, steps=count)
+            data = dict(
+                base_z=base,
+                **state(),
+                history=np.array(history),
+                error=error,
+                steps=count,
+            )
             if cmd is None:
                 for name in ["agentview", "robot0_eye_in_hand"]:
                     data[name] = obs[name + "_image"][::-1]
@@ -118,6 +135,9 @@ def worker(out, states, index):
                     data[name + "_K"] = cu.get_camera_intrinsic_matrix(
                         env.sim, name, 384, 384
                     )
+            if cmd is None:
+                surface = support(data)
+            data["surface"] = surface
             np.savez_compressed(out / f"{i}.npz", **data)
             print("READY", i, flush=True)
     finally:

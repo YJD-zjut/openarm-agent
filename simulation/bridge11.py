@@ -1,3 +1,4 @@
+from limits13 import bounds, check
 from transfer10 import (
     Panda,
     CAMS,
@@ -114,6 +115,7 @@ class Arm(Panda):
         )
 
     def go(self, x, q):
+        check(x, float(self.data["base_z"]), float(self.data["surface"]))
         self.frame(dict(xyz=list(x), quat=list(q)))
         if self.data["error"]:
             raise ValueError(str(self.data["error"]))
@@ -136,7 +138,12 @@ class Arm(Panda):
             a = o["axis"]
             yaw = (np.arctan2(-a[0], a[1]) + np.pi / 2) % np.pi - np.pi / 2
             q = R.from_euler("ZX", [yaw, np.pi]).as_quat()
-            x = np.r_[o["xy"], high - 0.025]
+            floor = float(self.data["surface"])
+            low, upper = bounds(float(self.data["base_z"]), floor)
+            contact = max(low, high - min(0.025, 0.5 * (high - floor)))
+            if contact + 0.085 > upper or high - contact < 0.003:
+                continue
+            x = np.r_[o["xy"], contact]
             key = uid()
             self.plans[key] = (x, q, center)
             options.append(
@@ -151,6 +158,7 @@ class Arm(Panda):
         return dict(
             after_operation=self.ops,
             options=options,
+            rejection=None if options else "insufficient_section_or_clearance",
             scope="visible geometry; runtime tracking required",
         )
 
