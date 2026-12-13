@@ -1,0 +1,125 @@
+"""LIBERO simulation process. Only RGB-D, calibration and proprioception exit via wire."""
+import json, sys
+from pathlib import Path
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+
+
+def worker(out, states, index):
+    from libero.libero import get_libero_path
+    from libero.libero.envs import OffScreenRenderEnv
+    from robosuite.utils import camera_utils as cu
+
+    task = next(
+        (Path(get_libero_path("bddl_files")) / "libero_spatial").glob(
+            "*from_table_center*"
+        )
+    )
+    env = OffScreenRenderEnv(
+        bddl_file_name=str(task),
+        camera_heights=384,
+        camera_widths=384,
+        camera_depths=True,
+    )
+    priv = out / "evaluation"
+    priv.mkdir()
+    count = 0
+    try:
+        env.seed(101)
+        env.reset()
+        obs = env.set_init_state(np.load(states, allow_pickle=False)[index])
+
+        def state():
+            return dict(
+                eef=obs["robot0_eef_pos"],
+                quat=obs["robot0_eef_quat"],
+                jaw=obs["robot0_gripper_qpos"],
+                time=float(env.sim.data.time),
+            )
+
+        def step(a):
+            nonlocal obs, count
+            if count >= 230:
+                raise ValueError("step_budget")
+            obs, _, done, _ = env.step(a)
+            count += 1
+            with (priv / "trace.jsonl").open("a") as f:
+                f.write(
+                    json.dumps(
+                        dict(
+                            step=count,
+                            success=bool(env.check_success()),
+                            done=bool(done),
+                            state=env.get_sim_state().tolist(),
+                            u=a.tolist(),
+                        )
+                    )
+                    + "\n"
+                )
+
+        g = -1.0
+        for _ in range(10):
+            step(np.r_[np.zeros(6), g])
+        for i, line in enumerate(sys.stdin):
+            cmd = json.loads(line)
+            error = ""
+            history = []
+            try:
+                if cmd:
+                    if "grip" in cmd:
+                        g = float(cmd["grip"])
+                        if g not in (-1, 1):
+                            raise ValueError("grip")
+                        for _ in range(12):
+                            step(np.r_[np.zeros(6), g])
+                    else:
+                        target = np.array(cmd["xyz"])
+                        if not 0.90 <= target[2] <= 1.35:
+                            raise ValueError("z_range")
+                        rot = R.from_quat(cmd["quat"])
+                        if (
+                            target.shape != (3,)
+                            or not np.isfinite(target).all()
+                            or np.linalg.norm(target - state()["eef"]) > 0.5
+                        ):
+                            raise ValueError("range")
+                        for j in range(54):
+                            s = state()
+                            delta = target - s["eef"]
+                            w = (rot * R.from_quat(s["quat"]).inv()).as_rotvec()
+                            history.append([*s["eef"], *s["quat"]])
+                            if (
+                                np.linalg.norm(delta) < 0.003
+                                and np.linalg.norm(w) < 0.045
+                            ):
+                                break
+                            step(
+                                np.r_[
+                                    np.clip(delta * 38, -0.53, 0.53),
+                                    np.clip(w * 3.5, -0.35, 0.35),
+                                    g,
+                                ]
+                            )
+                        else:
+                            error = "endpoint_residual"
+            except ValueError as exc:
+                error = str(exc)
+            data = dict(**state(), history=np.array(history), error=error, steps=count)
+            if cmd is None:
+                for name in ["agentview", "robot0_eye_in_hand"]:
+                    data[name] = obs[name + "_image"][::-1]
+                    data[name + "_z"] = cu.get_real_depth_map(
+                        env.sim, obs[name + "_depth"][::-1].squeeze()
+                    )
+                    data[name + "_T"] = cu.get_camera_extrinsic_matrix(env.sim, name)
+                    data[name + "_K"] = cu.get_camera_intrinsic_matrix(
+                        env.sim, name, 384, 384
+                    )
+            np.savez_compressed(out / f"{i}.npz", **data)
+            print("READY", i, flush=True)
+    finally:
+        env.close()
+
+
+if __name__ == "__main__":
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]))

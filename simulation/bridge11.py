@@ -1,0 +1,168 @@
+from transfer10 import (
+    Panda,
+    CAMS,
+    Scene,
+    MetricView,
+    HERE,
+    uid,
+    Image,
+    put,
+    subprocess,
+    os,
+    json,
+    np,
+    SimpleNamespace,
+)
+from skills11 import sections
+from scipy.spatial.transform import Rotation as R
+
+
+class Arm(Panda):
+    def __init__(self, cfg):
+        self.run = HERE / "runs" / uid()
+        self.run.mkdir()
+        put(self.run / "config.json", cfg)
+        print(self.run, flush=True)
+        base = HERE.parent.parent
+        self.p = subprocess.Popen(
+            [
+                base / "v10/benchmark/bin/python",
+                HERE / "panda11.py",
+                self.run,
+                base / "v11/pruned_init.npy",
+                str(cfg["initial"]),
+            ],
+            env=dict(
+                os.environ, LIBERO_CONFIG_PATH=str(base / "v10/lcfg"), PYTHONPATH=""
+            ),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        self.d = SimpleNamespace(time=0.0)
+        self.locked = False
+        self.snap = None
+        self.scene = Scene()
+        self.i = self.ops = 0
+        self.frame(None)
+        self.items = {}
+        self.plans = {}
+        self.carry = None
+
+    def observe(self):
+        self.frame(None)
+        self.snap = uid()
+        self.items.clear()
+        self.plans.clear()
+        for name in CAMS:
+            Image.fromarray(self.data[name]).save(
+                self.run / (self.snap + name + ".png")
+            )
+        return dict(snapshot_id=self.snap, **self.state())
+
+    def state(self):
+        return dict(
+            super().state(),
+            opening_m=self.gap(),
+            steps=int(self.data["steps"]),
+            quat_xyzw=self.data["quat"].tolist(),
+        )
+
+    def gap(self):
+        return float(np.ptp(self.data["jaw"]))
+
+    def measure(self, camera, query, box, snapshot_id):
+        if not self.snap or snapshot_id != self.snap:
+            raise ValueError("stale")
+        c = camera
+        k = self.data[c + "_K"]
+        v = MetricView(
+            self.data[c],
+            self.data[c + "_z"],
+            self.data[c + "_T"],
+            dict(fx=k[0, 0], fy=k[1, 1], ppx=k[0, 2] + 0.5, ppy=k[1, 2] + 0.5),
+            self.snap,
+            c,
+            "libero",
+            "world",
+        )
+        row, mask = self.scene.measure(v, query, box, self.run)
+        pts = v.xyz[mask & v.valid]
+        center, high, choices = sections(pts, 0.078)
+        self.items[row["id"]] = (center, high, choices)
+        return dict(
+            id=row["id"],
+            center_xy_m=center.tolist(),
+            high_m=high,
+            pixels=row["region"]["pixels"],
+            uncertainty="visible geometry only",
+        )
+
+    def go(self, x, q):
+        self.frame(dict(xyz=list(x), quat=list(q)))
+        if self.data["error"]:
+            raise ValueError(str(self.data["error"]))
+
+    def grip(self, s):
+        self.frame(dict(grip=s))
+        if self.data["error"]:
+            raise ValueError(str(self.data["error"]))
+
+    def preview(self, object_id):
+        center, high, items = self.items[object_id]
+        options = []
+        for o in sorted(
+            items,
+            key=lambda p: (
+                abs(p["axis"][0]),
+                np.linalg.norm(p["xy"] - self.data["eef"][:2]),
+            ),
+        ):
+            a = o["axis"]
+            yaw = (np.arctan2(-a[0], a[1]) + np.pi / 2) % np.pi - np.pi / 2
+            q = R.from_euler("ZX", [yaw, np.pi]).as_quat()
+            x = np.r_[o["xy"], high - 0.025]
+            key = uid()
+            self.plans[key] = (x, q, center)
+            options.append(
+                dict(
+                    preview_id=key,
+                    contact_m=x.tolist(),
+                    mode=o["kind"],
+                    width_m=o["width"],
+                    yaw_rad=yaw,
+                )
+            )
+        return dict(
+            options=options, scope="visible geometry; runtime tracking required"
+        )
+
+    def grasp(self, preview_id):
+        if self.carry is not None:
+            raise ValueError("already_loaded")
+        x, q, center = self.plans[preview_id]
+        up = np.array([0, 0, 0.085])
+        self.grip(-1)
+        self.go(x + up, q)
+        self.go(x, q)
+        self.grip(1)
+        self.go(x + up, q)
+        if self.gap() > 0.003:
+            self.carry = (x[:2] - center, q)
+        else:
+            raise ValueError("no_gap_after_lift")
+
+    def place(self, target_id):
+        if self.carry is None:
+            raise ValueError("no_load_estimate")
+        center, high, _ = self.items[target_id]
+        delta, q = self.carry
+        x = np.r_[center + delta, high + 0.037]
+        up = np.array([0, 0, 0.065])
+        self.go(x + up, q)
+        if self.gap() < 0.003:
+            raise ValueError("loss_suspected")
+        self.go(x, q)
+        self.grip(-1)
+        self.carry = None
+        self.go(x + up, q)
