@@ -121,7 +121,7 @@ def search():
             t = now()
             status = perform(s, dict(action="move", delta=D[best].tolist()))
             put(
-                f / "rule.json", dict(run=s.run.name, status=status, action_s=now() - t)
+                f / "rule_action.json", dict(run=s.run.name, status=status, action_s=now() - t)
             )
             if status == "completed":
                 view(s, i, f, "rule")
