@@ -1,7 +1,7 @@
 """Offline prefix audit, goal persistence at recorded end, and intervention usage."""
 from stats17b import *
 old='45591f5d5a534ffc83951a94389b9c5b'
-groups=['A017c','A117c','P17c','matchedP17c','matchedA117c']
+groups=['A017c','A117c','P17c','matchedP17c','matchedA117c','late17c']
 def trace(k):return lines(R/k/'evaluation/trace.jsonl')
 def analyze():
     out={}

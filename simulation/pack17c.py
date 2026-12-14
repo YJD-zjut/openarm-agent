@@ -9,7 +9,7 @@ def collect(p):
         if not f.is_file():continue
         assert not f.is_symlink() and f.suffix in ('.json','.jsonl','.npz','.npy','.png')
         files.append(f)
-for g in ('A017c','A117c','P17c','matchedP17c','matchedA117c'):
+for g in ('A017c','A117c','P17c','matchedP17c','matchedA117c','late17c'):
     collect(R/g)
     for p in sorted((R/g).glob('*/run.json')):
         f=R/json.loads(p.read_text())['run']
