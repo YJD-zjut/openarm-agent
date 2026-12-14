@@ -3,7 +3,7 @@ from track18j import *
 def measure(p,d):
     g=next(x for x in read(p/'events.json')['calls'] if x['tool']=='execute_grasp_attempt')
     f=next(x for x in read(p/'events.json')['calls'] if x['tool']=='place_on_support')
-    oid=f['args']['target_id']
+    oid=f['args']['target_id'] if 'args' in f else next(json.loads(x['function']['arguments'])['target_id'] for m in read(p/'history.json') for x in m.get('tool_calls',[]) if x['id']==f['id'])
     assert read(p/(oid+'.json'))['source']['camera']=='agentview'
     for path in p.glob('*.npz'):
         with np.load(path) as a:
