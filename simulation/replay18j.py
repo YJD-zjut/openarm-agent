@@ -4,7 +4,7 @@ from natural18j import new
 from recover18h import R,read,uid,put,Image,json
 import sys,time
 def replay(mode,k):
-    source={'J':'IV','J3':'IX','J4':'JB'}[k]
+    source={'J':'IV','J3':'IX','J4':'JB','J5':'JB'}[k]
     p=R/read(R/(source+'18f')/k/'run.json')['run']
     task=Higher(mode,k)
     cfg,*_=task.setup();s=task.sim_class(cfg);task.sim=s
