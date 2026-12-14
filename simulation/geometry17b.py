@@ -9,7 +9,7 @@ def inspect(p):
         with np.load(f) as d:
             for c in ('agentview','robot0_eye_in_hand'):
                 if c in d:frames.setdefault((c,d[c].tobytes()),f)
-    for file in p.glob('*.json'):
+    for file in sorted(p.glob('*.json')):
         if len(file.stem)!=32:continue
         m=read(file)
         if 'region' not in m:continue
