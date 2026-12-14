@@ -153,6 +153,16 @@ def worker(out, states, index):
             np.savez_compressed(out / f"{i}.npz", **data)
             print("READY", i, flush=True)
     finally:
+        if fixture and 1700 <= int(Path(states).parent.name) <= 1715:
+            # Terminal RGB only. Physics and controller have already stopped.
+            from PIL import Image
+            cam = json.loads(Path(states).with_name("cameras.json").read_text())["close"]
+            env.sim.model.cam_pos[idx] = cam["pos"]
+            env.sim.model.cam_quat[idx] = cam["quat"]
+            env.sim.model.cam_fovy[idx] = cam["fovy"]
+            env.sim.forward()
+            rgb = env.sim.render(camera_name="agentview", width=384, height=384)
+            Image.fromarray(rgb[::-1]).save(out / "terminal17.png")
         (out / "servo.json").write_text(json.dumps(servo.log))
         env.close()
 
