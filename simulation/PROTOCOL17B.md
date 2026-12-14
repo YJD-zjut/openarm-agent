@@ -3,3 +3,6 @@ V17A parent. Internal LIBERO subset, one initialization (index 31, outside engin
 
 ## Exploratory transfer, after baseline audit
 V13 C motion-complete cases lifted distractors. C31 repeated this. Test one fixed external visual reference from the first V17A near query, including both products and the model's original tentative association. No oracle labels, no current scene positions, no steps or controller changes. Same budget. Source chosen after prior results, not a blind memory test. Compare C31 existing base and reference, then C12 base/reference, C41 reference/base in independent sessions. Never pool repeated C31 with prospective pairs. Primary final predicate, secondary physical target lift above 50mm at grasp receipt, wrong object, final claim, costs. No updates across these trials.
+
+## Engineering-only arm
+C31 ref first mask. Scene geometry rejects 116 points; downstream sections reintroduced them. Compare existing depth inliers (exact Scene rule) vs raw in simulation only. Replay original reference C31 complete task with inliers, then reference-free B31 and D31 regression (all known). Retain worker and safety checks. Exploratory, no knowledge update. Any geometry gains count as engineering only. Offline mask reconstruction is diagnostic and includes matched frames only.

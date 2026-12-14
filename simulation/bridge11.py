@@ -105,7 +105,9 @@ class Arm(Panda):
             "world",
         )
         row, mask = self.scene.measure(v, query, box, self.run)
-        pts = v.xyz[mask & v.valid]
+        # Opt-in paired engineering study. Keep original behavior by default.
+        valid = v.inliers(mask)[0] if getattr(self, "scene_inliers17", False) else mask & v.valid
+        pts = v.xyz[valid]
         center, high, choices = sections(pts, 0.078)
         self.items[row["id"]] = (center, high, choices)
         return dict(
