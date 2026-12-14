@@ -8,7 +8,7 @@ for line in Path(sys.argv[1]).read_text().splitlines():
     if r.get('q'):
         pre=load(p.parent/r['q']['run']/'events.json')['requests'][:r['forced']]
         if (p/'review.response.json').exists():review=load(p/'review.response.json')
-    used=review.get('response',{}).get('usage',{}).get('total_tokens')
+    used=review['response'].get('usage',{}).get('total_tokens') if isinstance(review.get('response'),dict) else None
     obj=r['objects'];rel=None
     if 'cream_cheese_1' in obj and 'akita_black_bowl_1' in obj:
         rel=1000*math.dist(*[obj[n]['end'][:2] for n in ('cream_cheese_1','akita_black_bowl_1')])

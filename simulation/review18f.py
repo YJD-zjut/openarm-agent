@@ -11,7 +11,7 @@ class Branch(Replay):
             view=hist[-1]
             assert view['role']=='user' and len(view['content'])==4
             x=dict(model='qwen4',messages=[dict(role='user',content=view['content']+[dict(type='text',text='Identify the object currently in the gripper from the images. Give its name or unknown.')])],max_tokens=1536,reasoning_effort='low',temperature=0)
-            g=self.task.mode=='G'
+            g=self.task.mode in ('G','T')
             if g:
                 x.update(model='gpt-6.3-astra',max_completion_tokens=x.pop('max_tokens'))
                 x.pop('temperature')

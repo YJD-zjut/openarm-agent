@@ -24,7 +24,7 @@ def emit(audit,out):
                 if (p/'review.response.json').exists():
                     v=get(p/'review.request.json');ans=get(p/'review.response.json')
                     assert len(v['messages'])==1 and images(v)==images(fork)[-2:] and len(images(v))==2
-                    pair.update(reviewer=v['model'],seconds=ans['seconds'],tokens=ans['response'].get('usage',{}).get('total_tokens'),status=ans['status'])
+                    pair.update(reviewer=v['model'],seconds=ans['seconds'],tokens=ans['response'].get('usage',{}).get('total_tokens') if isinstance(ans['response'],dict) else None,status=ans['status'])
                 print(json.dumps(pair),file=c)
             for j in range(n,len(e['requests'])):
                 src=p/('actor.sent.json' if n and j==n and (p/'actor.sent.json').exists() else f'{j}.request.json')
