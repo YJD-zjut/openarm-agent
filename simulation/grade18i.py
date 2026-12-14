@@ -33,7 +33,7 @@ for d in map(json.loads,(root/'audit.jsonl').read_text().splitlines()):
     rows.append(dict(g=g,k=k,success=d['official'],lift=first,steps=d['steps'],calls=d['calls'],auto=dict(auto),termination=d['termination'],
         requests=d['attempts'],tokens=d['tokens'],model_s=d['model_s'],wall_s=d['wall_s'],tool_s=d['tool_s'],initial=state,run=p.name))
     print(g,k,int(d['official']),first,d['attempts'],d['tokens'],d['steps'],d['termination'],dict(auto),[v['reason'] for v in d['motion']],str(d['final'])[-65:])
-for g in ['IB','II','IE']:
+for g in ['IB','II','IE','IV']:
     a=[x for x in rows if x['g']==g and x['k']!='J']
     print(g,len(a),*[round(sum(x[q] for x in a),2) for q in ['success','requests','tokens','steps','calls','model_s','tool_s','wall_s']])
 print(Counter(x['label'] for x in labels),sum(x['review_candidate'] for x in labels))

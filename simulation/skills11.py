@@ -2,13 +2,13 @@
 import numpy as np
 
 
-def sections(points, opening):
+def sections(points, opening, *, band_depth=0.010):
     # Rotate into caller's support frame before calling.
     p = points[np.isfinite(points).all(1)]
     if len(p) < 80:
         raise ValueError("depth_sparse")
     high = np.percentile(p[:, 2], 98)
-    top = p[p[:, 2] > high - 0.010]
+    top = p[p[:, 2] > high - band_depth]
     if len(top) < 25:
         raise ValueError("no_upper_samples")
     xy = top[:, :2]
