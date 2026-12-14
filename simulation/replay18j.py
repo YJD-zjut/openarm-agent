@@ -1,9 +1,10 @@
 """Force archived approved prefix; no labels or model calls. Same RGB, masks and plans."""
 from route18j import *
+from natural18j import new
 from recover18h import R,read,uid,put,Image,json
 import sys,time
 def replay(mode,k):
-    source={'J':'IV','J3':'IX'}[k]
+    source={'J':'IV','J3':'IX','J4':'JB'}[k]
     p=R/read(R/(source+'18f')/k/'run.json')['run']
     task=Higher(mode,k)
     cfg,*_=task.setup();s=task.sim_class(cfg);task.sim=s
