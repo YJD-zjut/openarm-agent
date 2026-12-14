@@ -212,3 +212,7 @@ stat "$L/$component.log"
 Live 01 首次记录到迁移后右臂空载自然下垂、现场监护、无任务在途且保持目标与本次使能前记录一致时，用户明确授权关闭驱动。在其他服务均未运行的条件下，执行一次 `systemctl --user stop openarm-driver.service`。本机 SIGINT 正常退出，控制器关闭、硬件 deactivate、右臂七轴及夹爪末次反馈状态码全部为 0，服务 inactive/success。证据见私有 live_validation_01/e1_001/stop。仅此工况，不能外推至抬臂、持物、动作中或异常退出。旧编码器单次脚本未使用。未断电或关闭 CAN。
 
 19:38:44 已按第 2–5 节通过新驱动启动、原位保持及参考绑定。生产 MoveIt 首读缺桌面和 D435 支架，经独立补缺、确认及只读复查得到 verified。Bridge 双路八项 MCP 读取通过。历史验收不能替代下次现场检查。驱动日志有 FIFO 调度权限警告。
+
+## 独立仿真服务器
+
+学校服务器仅用于离线仿真，见[部署指南](../deploy/server/SERVER_DEPLOYMENT_GUIDE.md)。该入口不连接设备、不改变真机授权与启动方式。
