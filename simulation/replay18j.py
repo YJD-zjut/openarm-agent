@@ -7,6 +7,7 @@ def replay(mode,k):
     p=R/read(R/(source+'18f')/k/'run.json')['run']
     task=Higher(mode,k)
     cfg,*_=task.setup();s=task.sim_class(cfg);task.sim=s
+    put(task.slot/"run.json",dict(run=s.run.name))
     ev=dict(calls=[],termination='replay')
     args={c['id']:json.loads(c['function']['arguments']) for m in read(p/'history.json') for c in m.get('tool_calls',[]) if c['function']['name'] in ['locate_object','execute_grasp_attempt','place_on_support']}
     ids={}
