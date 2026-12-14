@@ -1,4 +1,5 @@
 """Lossless archive of allowlisted simulation outputs."""
+from pathlib import Path
 from replay16 import R, rows
 import hashlib
 import subprocess, sys
