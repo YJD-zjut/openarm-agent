@@ -34,4 +34,4 @@ def branch(k,mode):
     run(k,model=model,experiment=exp)
 if __name__=='__main__':
     for k in sys.argv[1:]:
-        for m in ('LG' if k=='J' else 'GL'):branch(k,m)
+        for m in ('LG' if k in ('J','P2','C2') else 'GL'):branch(k,m)

@@ -15,4 +15,4 @@ class Review(Table):
         return z
 def base(k):run(k,experiment=Review('Q',k))
 if __name__=='__main__':
-    for k in cases:base(k)
+    for k in sys.argv[1:] or original:base(k)

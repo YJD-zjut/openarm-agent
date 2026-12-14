@@ -10,7 +10,7 @@ def collect(p):
         assert not f.is_symlink() and f.suffix in ('.json','.jsonl','.npz','.npy','.png','.bddl')
         files.append(f)
 if group=='Q18f':
-    for i in range(3):collect(R/'cross14'/str(1810+i))
+    for i in range(6):collect(R/'cross14'/str(1810+i))
 collect(R/group)
 for p in sorted((R/group).glob('*/run.json')):
     f=R/json.loads(p.read_text())['run']
