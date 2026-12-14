@@ -3,7 +3,7 @@ from trial18c import *
 from route17c import Auto
 from stats17b import R,read
 from scipy.ndimage import distance_transform_edt, binary_closing
-import numpy as np
+import numpy as np,sys
 def region(d):
     z=d['agentview_z'];T=d['agentview_T'];K=d['agentview_K']
     y,x=np.indices(z.shape)
@@ -16,11 +16,14 @@ def region(d):
     dist=distance_transform_edt(binary_closing(grid,iterations=1))
     pos=np.array(np.unravel_index(dist.argmax(),grid.shape))
     if dist.max()<16:raise ValueError('insufficient visible clearance')
-    return dict(center_xy_m=((pos-200)/200).tolist(),high_m=surf,visible_radius_m=float(dist.max()/200),uncertainty='visible plane only, support and reach not guaranteed')
+    if "near" in sys.argv:
+        cells=np.argwhere(dist>=16)
+        pos=cells[np.linalg.norm((cells-200)/200-d["eef"][:2],axis=1).argmin()]
+    return dict(center_xy_m=((pos-200)/200).tolist(),high_m=surf,visible_radius_m=float(dist[tuple(pos)]/200),uncertainty='visible plane only, support and reach not guaranteed')
 src=R/read(R/'B18c/D1/run.json')['run']
 h=read(src/'history.json')
 t={x['id']:x['function'] for m in h for x in m.get('tool_calls') or []}
-root=R/'surface18d';root.mkdir()
+root=R/('near18d' if 'near' in sys.argv else 'surface18d');root.mkdir()
 cfg=dict(initial=0,fixture14=1801)
 task=Planned(root,'D1',cfg,'forced',None);task.setup()
 s=Auto(cfg);ids={};row=dict(run=s.run.name,calls=[])
