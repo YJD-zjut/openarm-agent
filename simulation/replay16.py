@@ -59,7 +59,10 @@ def train():
     bank = rows("load15btest.jsonl")
     cases = list(filter(good, bank))
     random.Random(16001).shuffle(cases)
-    history = []
+    return base, append([], cases, base, bank)
+
+
+def append(history, cases, base, bank):
     for r in cases:
         for coarse in [False, True]:
             probes = {
@@ -83,7 +86,7 @@ def train():
                     probes=probes,
                 )
             )
-    return base, history
+    return history
 
 
 def main():
@@ -96,6 +99,16 @@ def main():
     ids = {r["run"]: r for r in bank}
     policies = {k: [] for k in ["reuse", "reread", "cal", "both", "rule"]}
     policies.update(memory=h, learn=h, early=h[:16])
+    evaluate(test, refs, base, h, policies, "esl16")
+
+
+def evaluate(test, refs, base, h, policies, folder):
+    ids = {r["run"]: r for r in test}
+    assert not set(ids) & (
+        {r["run"] for r in refs}
+        | {x["run"] for x in h}
+        | {ref for x in h for p in x["probes"].values() for ref in p["refs"]}
+    )
     decisions = []
     for r in test:
         if not good(r):
@@ -109,7 +122,11 @@ def main():
                         refs,
                         coarse,
                         t,
-                        "learn" if name == "early" else name,
+                        "learn"
+                        if name in ("early", "updated", "recent")
+                        else "memory"
+                        if name == "memory_new"
+                        else name,
                         hist,
                     )
                     decisions.append(
@@ -121,7 +138,7 @@ def main():
                             **d
                         )
                     )
-    dest = R / "esl16"
+    dest = R / folder
     dest.mkdir()
 
     def save(path, x):
