@@ -43,6 +43,9 @@ class Branch(Review):
             z['independent_visual_estimate']=self.review.copy()
             if self.mode=='HC':
                 z['independent_visual_estimate']['crop_answer']=verify(s.run,oid,s.run/'crop','crop')
+            if self.mode=='HA':
+                from alternative18h import alternative
+                z['alternative_from_other_camera']=alternative(s,oid,self.text)
             if self.mode=='HS':
                 z['scope']=dict(object_id=oid,applies_to='all poses of this region',geometry='options do not verify identity',remaining_requests=14-len(e['requests']))
         return z
