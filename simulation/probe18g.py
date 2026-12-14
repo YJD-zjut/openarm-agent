@@ -10,11 +10,11 @@ def main(old):
     key='J2'
     f=old/read(old/'Q18f'/key/'run.json')['run']
     g=Path('runs')/read(Path('runs/V18f')/key/'run.json')['run']
-    task=Review('probeG',key)
+    task=Review('probeG2',key)
     cfg,*_=task.setup()
     s=Segment(cfg)
     task.sim=s
-    ev={'calls':[],'termination':'diagnostic'}
+    ev={'requests':[], 'calls':[],'termination':'diagnostic'}
     def tool(n,**kw):
         r=task.call(s,n,kw,ev)
         ev['calls'].append(dict(tool=n,args=kw,result=r))
