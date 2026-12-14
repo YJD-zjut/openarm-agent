@@ -25,3 +25,10 @@ if __name__=='__main__':
             for pair in rows(Path('runs/M18/pairs.jsonl')):
                 print(json.dumps(compare(env,pair)),file=f)
     finally:env.close()
+    # Independent identity and lift audit for the final D4 box only.
+    probe=Path('runs')/json.loads(Path('runs/probe18.json').read_text())['run']
+    e=OffScreenRenderEnv(bddl_file_name=str(Path(get_libero_path('bddl_files'))/(TASKS['D']+'.bddl')),camera_heights=384,camera_widths=384,camera_depths=True)
+    try:
+        e.seed(101);e.reset()
+        with open('runs/probe18.audit.json','x') as f:json.dump(report(e,probe),f)
+    finally:e.close()

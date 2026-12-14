@@ -18,6 +18,8 @@ for g in ('V18','M18'):
 for r in map(json.loads,(R/'M18/pairs.jsonl').read_text().splitlines()):
     collect(R/r['run'])
     if r['key'] in ('D31','D23'):collect(R/r['source'])
+files.append(R/"probe18.json")
+collect(R/json.loads((R/"probe18.json").read_text())["run"])
 assert len(files)==len(set(files))
 with (out/'raw.sha256').open('x') as manifest,tarfile.open(fileobj=sys.stdout.buffer,mode='w|') as tar:
     for f in files:
