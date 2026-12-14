@@ -25,10 +25,10 @@ for line in Path(sys.argv[1]).read_text().splitlines():
         prior=[m for m in a['motion'] if m['request']<j]
         stage='before_motion' if not prior else 'after_'+prior[-1]['name']
         req=p/f'{j}.request.json';ans=p/f'{j}.response.json'
-        answer=read(ans)['choices'][0]['message']
+        resp=read(ans);answer=resp['choices'][0]['message'] if 'choices' in resp else {}
         tools=[c['tool'] for c in rows if c['i']==j]
         print(json.dumps(dict(family='D7_cycle',layout=a['key'],group=a['group'],run=p.name,
-            source='model',phase=stage,request=j,input=str(req),output=str(ans),
+            source='api_error' if 'error' in resp else 'model',phase=stage,request=j,input=str(req),output=str(ans),
             tools=tools,claim_needs_review=bool(answer.get('content')),
             previous_motion_call=prior[-1]['call'] if prior else None,
             training_allowed=False,supervision='none_until_review')))
