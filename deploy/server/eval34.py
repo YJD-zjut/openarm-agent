@@ -46,7 +46,7 @@ def components(m):
     return [l==i for i in sorted(range(1,n),key=lambda i:-s[i,4]) if s[i,4]>=20][:3]
 rows=[]
 for j,(d,cam,q) in enumerate(items):
-    if mode=='masks':
+    if mode in ('masks','native'):
         import cv2
         cv2.setRNGSeed(101)
         data=np.load(d/(cam+'.npz'))
@@ -54,7 +54,13 @@ for j,(d,cam,q) in enumerate(items):
         assert a['rgb']==b['rgb']==hashlib.sha256(data['rgb'].tobytes()).hexdigest()
         masks=dict(B=components(np.load(f'{j}.npy')>=.5),A=[],C=[])
         try:
-            box=json.loads(b['raw'].strip().removeprefix('```json').removesuffix('```'))['box']
+            obj=json.loads(b['raw'].strip().removeprefix('```json').removesuffix('```'))
+            if mode=='native':
+                if isinstance(obj,list):
+                    assert len(obj)<=1
+                    obj=obj[0] if obj else {'box':None}
+                box=obj['box'] if 'box' in obj else obj['bbox_2d']
+            else:box=obj['box']
             if box is not None:
                 assert len(box)==4 and all(0<=r<=1000 for r in box)
                 x,y,u,v=np.rint(np.array(box)*.384).astype(int)
