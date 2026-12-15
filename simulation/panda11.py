@@ -124,7 +124,10 @@ def worker(out, states, index):
                         ):
                             raise ValueError("range")
                         servo.lag = np.zeros(3)
-                        for j in range(54):
+                        limit = cmd.get("prefix", 54)
+                        if "prefix" in cmd and not (fixture and type(limit) is int and limit in (4,6,7,8,10,14)):
+                            raise ValueError("invalid_prefix")
+                        for j in range(limit):
                             s = state()
                             delta = target - s["eef"]
                             w = (rot * R.from_quat(s["quat"]).inv()).as_rotvec()
@@ -139,7 +142,10 @@ def worker(out, states, index):
                             step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
                             servo.record(b, u, state()["eef"] - prior)
                         else:
-                            error = "endpoint_residual"
+                            if limit == 54:
+                                error = "endpoint_residual"
+                            else:
+                                (priv/"interrupt.json").write_text(json.dumps([count,cmd]))
             except ValueError as exc:
                 error = str(exc)
             data = dict(
