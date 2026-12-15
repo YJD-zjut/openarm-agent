@@ -41,6 +41,7 @@ s=inst.sim_class(read(p/'config.json'));ids={};events={'requests':[],'calls':[]}
 def bind(ref,actual):
  for k in ['id','snapshot_id','preview_id']:
   if k in ref:ids[ref[k]]=actual[k]
+ if 'additional_visible_table_region' in ref:bind(ref['additional_visible_table_region'],actual['additional_visible_table_region'])
  if 'fresh_snapshot' in ref:bind(ref['fresh_snapshot'],actual['fresh_snapshot'])
  for u,v in zip(ref.get('preview',{}).get('options',[]),actual.get('preview',{}).get('options',[]),strict=True):
   assert u['contact_m']==v['contact_m']
