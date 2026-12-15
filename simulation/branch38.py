@@ -25,6 +25,9 @@ if __name__=='__main__':
     assert src in ['XACP','XRCP','XACG','XPFI'] and mode in ['L','M']
     d=Path('runs')/read(Path('runs')/(src+'18f')/'U3/run.json')['run']
     t=task(mode+src,'U3')
+    setup=t.setup
+    rounds=len(read(d/'events.json')['requests'])
+    t.setup=lambda:(*setup()[:3],rounds)
     if mode=='M':t.sim_class=Joined
     c=Cards(t,'CA')
     attach(t,'deterministic')
