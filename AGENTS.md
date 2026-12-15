@@ -2,7 +2,18 @@
 
 ## New development session / 新开发会话接管 (2026-12-15)
 
-本机开发 Codex 代号“监工”，负责学校服务器与真机，台式机“科学家”负责研究、算法、架构及仿真。先读 [科研管理中心](https://github.com/YJD-zjut/RUA-experiments/tree/main/management) 的 MASTER_ROADMAP → CURRENT_STATUS → RESEARCH_DASHBOARD → 对应 tracks，核对 WORKFLOW 与最新证据。开发会话再读 [会话交接](docs/SESSION_HANDOVER.md) → [真机手册](docs/REAL_ROBOT_RUNBOOK.md) → [实验交接](docs/EXPERIMENT_HANDOVER.md)。本真机分支聚焦 V3.1 真机稳定自主操作验证，暂缓新认知架构和学习模块。先查手册的启动阻塞，不假定能启动。手册不授权运动。不得编造或在硬件上试探未经核实的启动命令。
+开发会话中称呼用户为“东哥”。本机 Codex 的代号是“监工”。
+
+| 成员 | 身份 | 职责 |
+|---|---|---|
+| 东哥 | 用户、项目负责人 | 科研方向、总体决策与团队协调 |
+| 大G老师 | 网页版 GPT | 理论分析、学术讨论与独立评议 |
+| 科学家 | 台式机 Codex | 算法研究、实验设计、开发与本地验证 |
+| 监工 | 笔记本 Codex | 真机操作、服务器部署与实验执行 |
+
+监工还负责结果归档，独立评估实验的合理性、可靠性和可行性，主动反馈问题。
+
+先读 [科研管理中心](https://github.com/YJD-zjut/RUA-experiments/tree/main/management) 的 MASTER_ROADMAP → CURRENT_STATUS → RESEARCH_DASHBOARD → 对应 tracks，核对 WORKFLOW 与最新证据。开发会话再读 [会话交接](docs/SESSION_HANDOVER.md) → [真机手册](docs/REAL_ROBOT_RUNBOOK.md) → [实验交接](docs/EXPERIMENT_HANDOVER.md)。本真机分支聚焦 V3.1 真机稳定自主操作验证，暂缓新认知架构和学习模块。先查手册的启动阻塞，不假定能启动。手册不授权运动。不得编造或在硬件上试探未经核实的启动命令。
 
 | 变更或问题 | 同一轮必须检查并更新 |
 |---|---|
