@@ -12,7 +12,12 @@ exec 9>"$P/runtime/s9c-gpu3.lock"
 flock -n 9
 nvidia-smi -i 3 --query-gpu=index,name,uuid,memory.free --format=csv
 busy=$(nvidia-smi -i 3 --query-compute-apps=pid --format=csv,noheader)
-[[ -z "$busy" ]] || { echo "GPU3 busy";exit 1; }
+if [[ -n "$busy" ]]; then
+  [[ ${A3_SHARED_GPU3:-0} == 1 && ( $mode == collect || $mode == base ) ]] || { echo "GPU3 busy";exit 1; }
+  free=$(nvidia-smi -i 3 --query-gpu=memory.free --format=csv,noheader,nounits)
+  [[ $free =~ ^[0-9]+$ && $free -ge 20480 ]] || { echo "GPU3 insufficient headroom";exit 1; }
+  echo "A3 shared GPU3: $free MiB free; timing is contended"
+fi
 V=$P/envs/vlm-s9; M=$P/models/Qwen3.5-4B
 [[ $(realpath -e "$V") == "$V" && $(realpath -e "$M") == "$M" ]]
 cd "$D"
