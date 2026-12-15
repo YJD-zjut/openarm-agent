@@ -17,7 +17,7 @@ if mode=='prepare':
                 i=c['i']
                 if c['tool']!='locate_object':continue
                 a=json.loads(read(p/f'{i}.response.json')['choices'][0]['message']['tool_calls'][0]['function']['arguments'])
-                if i!=1 and a['query']!='basket':continue
+                if i!=1 and (key!='J73' or a['query']!='basket'):continue
                 cam=a['camera']
                 assert cam=='agentview'
                 s=10 if i==1 else 104
