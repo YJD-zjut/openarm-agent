@@ -1,4 +1,5 @@
 from adapter19a import *
+stage=sys.argv[1]
 import random
 B=D.parent/'v19b'
 def pool(test):
