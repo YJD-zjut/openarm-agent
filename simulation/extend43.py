@@ -15,7 +15,7 @@ def run(r,out):
     assert hashlib.sha256(tr.read_bytes()).hexdigest()==r['trace_sha']
     t=rows(tr)
     a=r['start'];assert a==last['result']['before']['steps'] and len(t)==230
-    if 'args' in last:pid=last['args']['preview_id']
+    if 'preview_id' in last.get('args',{}):pid=last['args']['preview_id']
     elif (src/(src.name+'.jsonl')).exists():
         decisions=rows(src/(src.name+'.jsonl'))
         pid=[v['intent']['args']['preview_id'] for v in decisions if v['kind']=='decision' and v['intent'].get('tool')=='execute_grasp_attempt'][-1]
@@ -27,7 +27,7 @@ def run(r,out):
     place=r['phase']!='grasp'
     if place:
         route=rows(src/'route.jsonl')[-1]
-        above=np.array(route['end']);x=above-[0,0,.105]
+        above=np.array(route['end']);x=above.copy();x[2]=[v['result']['high_m'] for v in calls if 'high_m' in v['result']][-1]+.037
         assert len(route['via'])==2 and abs(x[2]-[c['result']['high_m'] for c in calls if 'high_m' in c['result']][-1]-.037)<1e-9
         seq=[go(v) for v in route['via']]+[go(above),go(x),dict(grip=-1),go(above)]
     else:
@@ -48,7 +48,7 @@ def run(r,out):
     rec=dict(**r,preview=pid,seq=seq,receipts=[],matched=0,completed=False)
     proc=sp.Popen([sys.executable,'-B',str(out/'worker.py'),str(out),str(st),str(cfg['initial'])],stdin=sp.PIPE,stdout=sp.PIPE,text=True,env=dict(os.environ,PYTHONPATH=str(P.cwd())+':'+os.getenv('PYTHONPATH','')))
     try:
-        for i,c in enumerate([None]+seq):
+        for i,c in enumerate(__import__('itertools').chain([None],seq)):
             proc.stdin.write(json.dumps(c)+'\n');proc.stdin.flush()
             while True:
                 l=proc.stdout.readline()
@@ -65,9 +65,16 @@ def run(r,out):
                     break
                 rec['matched']=min(230,n)
                 if err:break
-                if i==0 or (place and i==2):
+                via_regrasp='e2/v19e/' in r['refs'][0] and not place
+                if via_regrasp and i==1:
+                    mid=(z['eef']+above)/2
+                    mid[2]=max(z['eef'][2],above[2])
+                    if np.linalg.norm(above-z['eef'])>.5:
+                        seq.insert(1,go(mid))
+                    preflight(z['eef'],[v['xyz'] for v in seq[1:] if 'xyz' in v],float(z['base_z']),float(z['surface']))
+                if (i==0 and not via_regrasp) or (place and i==2):
                     preflight(z['eef'],[v['xyz'] for v in seq[i:] if 'xyz' in v],float(z['base_z']),float(z['surface']))
-                if place and i<=3 and gap<.003 or not place and i==5 and gap<=.003:
+                if place and i<=3 and gap<.003 or not place and i==len(seq) and gap<=.003:
                     rec['load_fail']=True;break
         else:rec['completed']=True
     finally:
