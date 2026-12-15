@@ -3,7 +3,33 @@ import base64,copy,io,json,re,sys,time
 from pathlib import Path
 from s9 import verify,models
 
+def boundaries(tokenizer,default):
+    # Qwen3.5 native atomic delimiters, common to template and decoding.
+    markers={}
+    for name in ('</tool_call>','<|im_end|>','<|im_start|>','<tool_response>'):
+        ids=tokenizer.encode(name,add_special_tokens=False)
+        if len(ids)!=1 or tokenizer.decode(ids,skip_special_tokens=False)!=name:
+            raise ValueError('non-atomic boundary '+name)
+        markers[ids[0]]=name
+    if len(markers)!=4:raise ValueError('overlapping boundaries')
+    for n in ([default] if isinstance(default,int) else default or [])+[tokenizer.eos_token_id]:
+        if n is not None:markers.setdefault(n,'eos')
+    return markers
+
+def parse_turn(raw,stop,tools):
+    if stop in ('<|im_start|>','<tool_response>'):raise ValueError('model attempted role change')
+    if stop=='length':raise ValueError('length')
+    if stop=='<|im_end|>':
+        if not raw.endswith(stop):raise ValueError('missing end')
+        raw=raw[:-len(stop)]
+    if '<|im_' in raw or '<tool_response>' in raw:raise ValueError('unexpected role')
+    msg=parse(raw,tools)
+    if bool(msg.get('tool_calls'))!=(stop=='</tool_call>'):raise ValueError('turn boundary mismatch')
+    return msg
+
 def parse(text,tools):
+    if text.count('<tool_call>')>1 or text.count('</tool_call>')>1:
+        raise ValueError('multiple calls')
     if not re.search(r'</?(?:tool_call|function|parameter)',text):
         if not text.strip():raise ValueError('empty')
         return dict(role='assistant',content=text)
@@ -51,21 +77,25 @@ def main(path,device):
     dtype=torch.float16 if device=='cuda' else torch.bfloat16
     proc=AutoProcessor.from_pretrained(path,local_files_only=True)
     net=AutoModelForImageTextToText.from_pretrained(path,local_files_only=True,dtype=dtype,attn_implementation='eager',use_safetensors=True,device_map={'':device}).eval()
-    print(json.dumps(dict(ready=True,torch=torch.__version__,transformers=transformers.__version__,device=device,revision=models['4B']['revision'])),file=channel,flush=True)
+    stops=boundaries(proc.tokenizer,net.generation_config.eos_token_id)
+    print(json.dumps(dict(ready=True,stops=stops,torch=torch.__version__,transformers=transformers.__version__,device=device,revision=models['4B']['revision'])),file=channel,flush=True)
     for i,line in enumerate(sys.stdin):
         d=json.loads(line);t=time.monotonic()
         x,prompt,n=inputs(proc,d);x=x.to(device)
         if n:x['pixel_values']=x['pixel_values'].to(dtype)
         length=x.input_ids.shape[-1]
         if length+512>16384:print(json.dumps(dict(error='context limit')),file=channel,flush=True);continue
-        with torch.inference_mode():ids=net.generate(**x,do_sample=False,max_new_tokens=512,use_cache=True)[0,length:]
-        text=proc.decode(ids,skip_special_tokens=True)
-        out=dict(model='Qwen3.5-4B',raw=text,images=n,seconds=time.monotonic()-t,template=prompt,
+        with torch.inference_mode():ids=net.generate(**x,do_sample=False,max_new_tokens=512,use_cache=True,eos_token_id=list(stops))[0,length:]
+        tokens=ids.tolist()
+        end=stops.get(tokens[-1],'length')
+        text=proc.tokenizer.decode(tokens,skip_special_tokens=True,clean_up_tokenization_spaces=False)
+        raw=proc.tokenizer.decode(tokens,skip_special_tokens=False,clean_up_tokenization_spaces=False)
+        out=dict(model='Qwen3.5-4B',raw=text,raw_with_special=raw,token_ids=tokens,stop=end,boundaries=stops,images=n,seconds=time.monotonic()-t,template=prompt,
                  peak_bytes=torch.cuda.max_memory_allocated() if device=='cuda' else None,
                  usage=dict(prompt_tokens=length,completion_tokens=len(ids),total_tokens=length+len(ids)))
         try:
-            if len(ids)==512:raise ValueError('length')
-            msg=parse(text,d['tools'])
+            if any(t in stops for t in tokens[:-1]):raise ValueError('generation crossed boundary')
+            msg=parse_turn(text if end=='eos' else raw,end,d['tools'])
             for call in msg.get('tool_calls',[]):call['id']='native_'+str(i)
             out['choices']=[dict(message=msg,finish_reason='tool_calls' if msg.get('tool_calls') else 'stop')]
         except (ValueError,KeyError) as err:out['error']='native format '+str(err)
