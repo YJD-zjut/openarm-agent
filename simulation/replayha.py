@@ -15,7 +15,7 @@ def bind(old,new,ids):
 
 def main(k):
     root=Path('runs')
-    orig=root/read(root/'H018f'/k/'run.json')['run']
+    orig=root/read(root/('QA18f' if k.startswith('J') else 'H018f')/k/'run.json')['run']
     t=task('HR',k)
     attach(t,'replay')
     ids={}

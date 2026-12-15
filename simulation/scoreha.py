@@ -10,7 +10,7 @@ for arg in sys.argv[1:]:
  p=R/read(slot/'run.json')['run'];t=trace(p);events=read(p/'events.json')
  if mode not in ('H0','HA','HR'): raise ValueError(mode)
  cfg=read(p/'config.json');scene=R/'cross14'/str(cfg['fixture14'])
- target={'U':'butter_1','K':'ketchup_1'}[k[0]]
+ target={'U':'butter_1','K':'ketchup_1','J':'orange_juice_1'}[k[0]]
  assert target in (scene/'task.bddl').read_text().split('(:goal')[-1]
  env=OffScreenRenderEnv(bddl_file_name=str((scene/'task.bddl').resolve()),camera_heights=384,camera_widths=384,camera_depths=True)
  try:
