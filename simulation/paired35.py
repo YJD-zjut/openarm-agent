@@ -11,7 +11,12 @@ source=Path('runs')/read(Path('runs')/(m+'18f')/k/'run.json')['run']
 i=next(r['turn'] for r in map(json.loads,open(source/(source.name+'.jsonl'))) if r['kind']=='presented')
 t=L.task('B'+arm[1],k)
 c=L.Cards(t,arm)
-attach(t,'mixed_replay_then_self')
+from types import SimpleNamespace
+replay=SimpleNamespace(started=t.started,call=t.call,cameras=t.cameras)
+attach(replay,'replay')
+attach(t,'self')
+live=t.call
+t.call=lambda s,n,a,e:(replay.call if len(e['requests'])<=i else live)(s,n,a,e)
 old=L.invoke
 def invoke(d,p,send):
  j=c.i
