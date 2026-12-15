@@ -4,7 +4,7 @@ D=$(cd "$(dirname "$0")" && pwd -P)
 source "$D/isolate.sh"
 mode=${1:?collect|base|local|success}
 card=${CUDA_VISIBLE_DEVICES:-}
-[[ $card =~ ^[0-3]$ && $mode == base ]]
+[[ $card =~ ^[0-3]$ && $mode == local ]]
 unset A3_ADAPTER
 export MUJOCO_EGL_DEVICE_ID="$card" TOKENIZERS_PARALLELISM=false
 rev=$(git -C "$D" rev-parse HEAD)
@@ -13,11 +13,7 @@ exec 9>"$P/runtime/s9c-gpu$card.lock"
 flock -n 9
 nvidia-smi -i "$card" --query-gpu=index,name,uuid,memory.free --format=csv
 busy=$(nvidia-smi -i "$card" --query-compute-apps=pid --format=csv,noheader)
-if [[ -n "$busy" ]]; then
-  free=$(nvidia-smi -i "$card" --query-gpu=memory.free --format=csv,noheader,nounits)
-  [[ ${A3_SHARED_BASE:-0} == 1 && $free =~ ^[0-9]+$ && $free -ge 23040 ]] || { echo "GPU busy";exit 1; }
-  echo "Shared Base GPU $card: $free MiB free; timing is contended"
-fi
+[[ -z "$busy" ]] || exit 1
 export PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.60
 V=$P/envs/vlm-s9; M=$P/models/Qwen3.5-4B
 [[ $(realpath -e "$V") == "$V" && $(realpath -e "$M") == "$M" ]]
@@ -41,14 +37,6 @@ echo "$mode" >"$out/arm"
 letters=ABCDEFGHIJKLMNOPQRSTUVWXYZ
 phase=eval
 if [[ $mode == collect ]];then phase=collect; fi
-if [[ $mode == local || $mode == success ]]; then
- src=$(realpath -e "${2:?collection path}")
- [[ $src == "$P/results/A3-collect-"???????? && $(cat "$src/commit") == "$rev" && $(cat "$src/exit-code") == 0 && $(cat "$src/arm") == collect ]]
- (cd "$src"; sha256sum -c SHA256SUMS --quiet)
- echo "$src" >"$out/source"
- "$V/bin/python" -Bu "$D/a3fit.py" "$M" "$src" "$mode" "$out"
- export A3_ADAPTER="$out/adapter"
-fi
  W=$P/releases/b0836c03ace87745a5d9142bfeba4fe4d8fe3027
  [[ $(realpath -e "$W") == "$W" ]]
  A=$W/env; B=$W/v10/benchmark
@@ -66,8 +54,8 @@ fi
  grep -q '^        check_display()' panda11.py
  read -ra keys <<< "$("$A/bin/python" -B "$D/a3split.py" "$phase")"
  [[ ${#keys[@]} == 16 ]]
- prev=$(realpath -e "${A3_PREVIOUS:?sealed interrupted Base required}")
- [[ $prev == "$P/results/A3-base-"???????? && $(cat "$prev/arm") == base && $(cat "$prev/exit-code") != 0 ]]
+ prev=$(realpath -e "${A3_PREVIOUS:?sealed interrupted Local required}")
+ [[ $prev == "$P/results/A3-local-"???????? && $(cat "$prev/arm") == local && $(cat "$prev/exit-code") != 0 ]]
  old=$(cat "$prev/commit")
  [[ $old =~ ^[0-9a-f]{40}$ ]]
  git -C "$D" diff --quiet "$old" HEAD -- ../../simulation ../../src ../../external ../../config ../../assets ../../integrations . ':(exclude)a3.sh'
@@ -76,6 +64,14 @@ fi
  cmp "$prev/packages.json" "$out/packages.json"
  cmp "$prev/physics-env.json" "$out/physics-env.json"
  cmp "$prev/actor-env.json" "$out/actor-env.json"
+ src=$(realpath -e "$(cat "$prev/source")")
+ [[ $src == "$P/results/A3-collect-"???????? && $(cat "$src/arm") == collect && $(cat "$src/exit-code") == 0 && $(cat "$src/commit") == 842308764c36589e4a65b3951d01426ef18bddc2 ]]
+ (cd "$src";sha256sum -c SHA256SUMS --quiet)
+ test "$(git -C "$D" diff --name-only "$(cat "$src/commit")" HEAD)" = deploy/server/a3.sh
+ cp "$prev/source" "$out/"
+ cp -a "$prev/adapter" "$out/"
+ export A3_ADAPTER="$out/adapter"
+ echo "b0394e52d54bd82414db801d10a3b4a3b04277a672ad8a8b338c19b16f3e9e81  $A3_ADAPTER/adapter_model.safetensors" | sha256sum -c -
  n=0
  for k in "${keys[@]}";do
    slot="$prev/a21/simulation/runs/QA18f/$k"
