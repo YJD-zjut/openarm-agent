@@ -47,7 +47,10 @@ try:
         put(s.run/(token+'.json'),row)
         s.scene.cache[rev,a['query'],tuple(a['box'])]=row,np.asarray(Image.open(s.run/(token+'.png')))>0
     if i==end:a['preview_id']=ids[opts[rank]['preview_id']]
-    z=inst.call(s,name,a,events)
+    try:z=inst.call(s,name,a,events)
+    except ValueError as err:
+        if i>=end or name!="locate_object" or ref.get("error")!=str(err):raise
+        z=dict(error=str(err))
     if i<end:
         for field in ['id','snapshot_id']:
             if field in ref:ids[ref[field]]=z[field]

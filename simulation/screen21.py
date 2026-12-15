@@ -29,7 +29,7 @@ def score(k,m):
    f=p/f'{i}.request.json'
    return dict(path=str(f),sha=sha(f),response=sha(p/f'{i}.response.json'))
   a['first']=dict(ground=ref(u['i']),action=ref(t),camera=loc['camera'],box=loc['box'],query=loc['query'],
-     xy=u['result']['center_xy_m'],rank=rank,choice=pick,count=len(opts),effect=a['actions'][0],
+     mask_sha=sha(p/(u['result']['id']+'.png')),xy=u['result']['center_xy_m'],rank=rank,choice=pick,count=len(opts),effect=a['actions'][0],
      before=c['result']['before']['steps'],prefix_tokens=sum(q['usage']['total_tokens'] for q in req[:t+1]))
   break
  snaps=[c['result']['snapshot_id'] for c in e['calls'] if c['tool']=='get_robot_snapshot' and 'snapshot_id' in c['result']]
@@ -71,7 +71,7 @@ def pair(k):
    effect=next(iter(z['actions']),None)
    upstream=delta(x['effect'],effect)
    detail=dict(source='fixed QB prefix QA rank',run=z['run'],trace=z['trace_sha'],effect=effect)
- return dict(key=k,upstream=upstream,detail=detail,split='dev',fixture=src,matched_views=same,low=a,none=b,forks=forks,
+ return dict(key=k,qb_rank_change=delta(y['effect'],detail['effect']) if detail and detail['source'].startswith('fixed') else 'unpaired',upstream=upstream,detail=detail,split='dev',fixture=src,matched_views=same,low=a,none=b,forks=forks,
              local=local,low_to_none=cross,review_local=local in ['gain','harm'],
              review_prefix=cross in ['gain','harm'],preserve=bool(a['strict'] or b['strict']),
              training_allowed=False,reason='dev only, observation sufficiency not certified')
