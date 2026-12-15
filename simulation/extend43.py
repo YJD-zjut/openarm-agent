@@ -36,6 +36,12 @@ def run(r,out):
     assert t[a-1]['u'][-1]==(1 if place else -1)
     base=P('panda11.py').read_text();worker=P('long38.py').read_text()
     assert worker.replace('280','230')==base
+    if 'evidence13/' in r['refs'][0]:
+        def historical(name):return sp.check_output(['git','show','5fd7789:simulation/'+name])
+        for name in ('servo13.py','limits13.py','suite12.py'):(out/name).write_bytes(historical(name))
+        base=historical('panda11.py').decode()
+        assert base.count('230')==2
+        worker=base.replace('230','280')
     site='        for i, line in enumerate(sys.stdin):'
     assert worker.count(site)==1
     worker=worker.replace(site,'''        for u in json.loads((out/'prefix.json').read_text()):
