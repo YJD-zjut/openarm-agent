@@ -1,4 +1,4 @@
-"""Require an explicit single GPU and verify EGL's CUDA ordinal before rendering."""
+"""Check the assigned physical PCI address, CUDA ordinal and EGL display."""
 import ctypes as c
 import os
 import subprocess
@@ -30,21 +30,50 @@ def devices():
     return result
 
 
+def pci(s):
+    return tuple(int(x, 16) for x in s.replace(".", ":").split(":"))
+
+
+def validate(card, index, mapping, count, physical, logical):
+    require(card in ("0","1","2","3") and int(card) == index, "robosuite requires matching numeric selector")
+    require(count == 1 and mapping.get(index) == 0 and list(mapping.values()).count(0) == 1,
+            "selected EGL device must map uniquely to visible CUDA ordinal 0")
+    require(pci(physical) == pci(logical), "physical allocation and CUDA PCI differ")
+
+
 def check():
     card = os.environ["CUDA_VISIBLE_DEVICES"]
-    require(card.isdigit(), "one numeric scheduler GPU required")
     index = int(os.environ["MUJOCO_EGL_DEVICE_ID"])
+    require(card in ("0","1","2","3") and str(index) == card, "one matching numeric selector required")
+    row = subprocess.check_output(["nvidia-smi","-i",card,"--query-gpu=index,uuid,pci.bus_id",
+                                  "--format=csv,noheader"],text=True).strip()
+    idx, uuid, bus = map(str.strip, row.split(","))
+    require(idx == card and uuid.startswith("GPU-"), "allocation identity")
+    cu = c.CDLL("libcuda.so.1")
+    n, dev, addr = c.c_int(), c.c_int(), c.create_string_buffer(64)
+    require(cu.cuInit(0)==0 and cu.cuDeviceGetCount(c.byref(n))==0 and n.value==1,
+            "single CUDA device required")
+    require(cu.cuDeviceGet(c.byref(dev),0)==0 and cu.cuDeviceGetPCIBusId(addr,64,dev)==0,"PCI unavailable")
     mapping = devices()
-    print("EGL -> CUDA", mapping, "selected", index, flush=True)
-    require(index >= 0 and card == str(index), "require canonical GPU index")
-    require(index == int(card) and mapping.get(index) == index,
-            "ambiguous physical or remapped device, stop for manual review")
-    print(subprocess.check_output(["nvidia-smi", "-i", card, "--query-gpu=index,uuid,name,pci.bus_id",
-                                  "--format=csv"], text=True))
+    print(row, "EGL -> CUDA", mapping, "CUDA0 PCI", addr.value, flush=True)
+    validate(card,index,mapping,n.value,bus,addr.value.decode())
+
+
+def check_display():
+    lib = c.CDLL("libEGL.so.1")
+    p = c.c_void_p
+    lib.eglGetCurrentDisplay.restype = p
+    lib.eglGetProcAddress.restype = p
+    d = lib.eglGetCurrentDisplay()
+    q = lib.eglGetProcAddress(b"eglQueryDisplayAttribEXT")
+    a = lib.eglGetProcAddress(b"eglQueryDevicesEXT")
+    require(d and q and a, "cannot identify active EGL display")
+    value, buf, n = p(), (p*64)(), c.c_int()
+    require(c.CFUNCTYPE(c.c_int,p,c.c_int,c.POINTER(p))(q)(d,0x322C,c.byref(value)), "EGL_DEVICE_EXT")
+    i = int(os.environ["MUJOCO_EGL_DEVICE_ID"])
+    require(c.CFUNCTYPE(c.c_int,c.c_int,c.POINTER(p),c.POINTER(c.c_int))(a)(64,buf,c.byref(n))
+            and i < n.value and value.value == buf[i], "wrong actual EGL display")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["list"]:
-        print(devices())
-    else:
-        check()
+    print(devices()) if sys.argv[1:] == ["list"] else check()

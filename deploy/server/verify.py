@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path.cwd()))
 
 
 def camera(name, rgb, depth, size):
+    from egl import check_display
+    check_display()
     from OpenGL.GL import glGetString, GL_RENDERER, GL_VENDOR
     vendor = glGetString(GL_VENDOR)
     require(vendor and b"NVIDIA" in vendor, "non-NVIDIA context")
@@ -60,6 +62,8 @@ def panda(number, replay):
         ref = [json.loads(s) for s in (WS/"reference/P.jsonl").read_text().splitlines()]
         require(len(ref) == 227 and (not replay or number == 1810), "reference")
         peak, flips = 0., []
+        import replay_trace
+        rows = []
         for i in range(227 if replay else 10):
             u = np.r_[np.zeros(6), -1.] if i < 10 else np.asarray(ref[i]["u"])
             ob, _, _, _ = env.step(u)
@@ -68,13 +72,15 @@ def panda(number, replay):
             if number == 1810:
                 require(np.array_equal(u, ref[i]["u"]), "control mismatch")
                 peak = max(peak, float(np.max(np.abs(state - np.asarray(ref[i]["state"])))))
-                if bool(env.check_success()) != ref[i]["success"]:
+                rows.append(replay_trace.sample(env.sim,state,ref[i],i,env.check_success()))
+                if rows[-1]["success"] != ref[i]["success"]:
                     flips.append(i+1)
             if i == 9 or (replay and i == 226):
                 for n in ("agentview", "robot0_eye_in_hand"):
                     z = get_real_depth_map(env.sim, ob[n+"_depth"][::-1].squeeze())
                     camera(f"{number}_{i+1}_{n}", ob[n+"_image"][::-1], z, (384, 384))
         if number == 1810:
+            replay_trace.save(Path(sys.argv[2]),m._model,rows)
             print("P steps", i+1, "max_abs_state_delta", peak, "predicate_mismatch_steps", flips)
             require(peak <= 1e-6 and not flips, "historical replay divergence")
     finally:
