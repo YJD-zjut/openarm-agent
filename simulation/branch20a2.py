@@ -1,6 +1,6 @@
 """Offline-only first-grasp alternatives. No model calls or evaluation access."""
 from fork19d import *
-assert Path.cwd().parent.name in ('a20','a21')
+assert Path.cwd().parent.name in ('a20','a21','a22')
 k=sys.argv[1]
 cases[k]=2000+int(k[1:]),cases[k[0]][1],0
 base=R/read(R/'QA18f'/k/'run.json')['run']
