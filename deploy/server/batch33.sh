@@ -41,7 +41,10 @@ trap seal EXIT
 echo "$rev $(date -Is)"
 (cd "$P/models/clipseg-a33";sha256sum -c "$D/weights33.sha256")
 acquire 0 1 2 3
-for mode in prepare infer masks oracle score;do
+parent=$P/results/A33-2BhgqaXG
+(cd "$parent";sha256sum --quiet -c SHA256SUMS)
+cp "$parent"/{rows.json,*.npz} .
+for mode in oracle score;do
  py=$A
  if [[ $mode == infer ]];then py=$V;fi
  if [[ $mode == oracle ]];then py=$B;fi

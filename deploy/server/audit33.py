@@ -76,7 +76,8 @@ if mode=='masks':
 if mode=='oracle':
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
-    for key in ['P72','J73','J74','P75']:
+    for j,r in enumerate(rows):
+        key=r['key']
         task=run('base1',key).parent/'cross14'/str(2000+int(key[1:]))
         env=OffScreenRenderEnv(bddl_file_name=str(task/'task.bddl'),camera_heights=384,camera_widths=384,camera_depths=True)
         env.seed(101)
@@ -88,11 +89,15 @@ if mode=='oracle':
         m.cam_pos[idx]=cam['pos']
         m.cam_quat[idx]=cam['quat']
         m.cam_fovy[idx]=cam['fovy']
-        for j,r in enumerate(rows):
-            if r['key']!=key:continue
+        if True:
             p=run(r['arm'],key)
             trace=(p/'evaluation/trace.jsonl').read_text().splitlines()
-            env.set_init_state(np.array(json.loads(trace[r['step']-1])['state']))
+            env.set_init_state(np.load(task/'states.npy')[0])
+            sim.forward()
+            for line in trace[:r['step']]:
+                record=json.loads(line)
+                env.step(np.array(record['u']))
+            assert np.allclose(env.get_sim_state(),record['state'],rtol=0,atol=1e-10)
             kw=dict(width=384,height=384,camera_name='agentview')
             rgb,depth=sim.render(**kw,depth=True)
             seg=sim.render(**kw,segmentation=True)[::-1]
