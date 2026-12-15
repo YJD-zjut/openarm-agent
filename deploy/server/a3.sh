@@ -3,21 +3,17 @@ set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd -P)
 source "$D/isolate.sh"
 mode=${1:?collect|base|local|success}
-[[ $mode =~ ^(collect|base|local|success)$ && ${CUDA_VISIBLE_DEVICES:-} == 3 ]]
+card=${CUDA_VISIBLE_DEVICES:-}
+[[ $card =~ ^[0-3]$ && $mode == base ]]
 unset A3_ADAPTER
-export MUJOCO_EGL_DEVICE_ID=3 TOKENIZERS_PARALLELISM=false
+export MUJOCO_EGL_DEVICE_ID="$card" TOKENIZERS_PARALLELISM=false
 rev=$(git -C "$D" rev-parse HEAD)
 [[ $D == "$P/releases/$rev/prod/deploy/server" && -z $(git -C "$D" status --porcelain) ]]
-exec 9>"$P/runtime/s9c-gpu3.lock"
+exec 9>"$P/runtime/s9c-gpu$card.lock"
 flock -n 9
-nvidia-smi -i 3 --query-gpu=index,name,uuid,memory.free --format=csv
-busy=$(nvidia-smi -i 3 --query-compute-apps=pid --format=csv,noheader)
-if [[ -n "$busy" ]]; then
-  [[ ${A3_SHARED_GPU3:-0} == 1 && ( $mode == collect || $mode == base ) ]] || { echo "GPU3 busy";exit 1; }
-  free=$(nvidia-smi -i 3 --query-gpu=memory.free --format=csv,noheader,nounits)
-  [[ $free =~ ^[0-9]+$ && $free -ge 20480 ]] || { echo "GPU3 insufficient headroom";exit 1; }
-  echo "A3 shared GPU3: $free MiB free; timing is contended"
-fi
+nvidia-smi -i "$card" --query-gpu=index,name,uuid,memory.free --format=csv
+busy=$(nvidia-smi -i "$card" --query-compute-apps=pid --format=csv,noheader)
+[[ -z "$busy" ]] || { echo "GPU busy";exit 1; }
 V=$P/envs/vlm-s9; M=$P/models/Qwen3.5-4B
 [[ $(realpath -e "$V") == "$V" && $(realpath -e "$M") == "$M" ]]
 cd "$D"
