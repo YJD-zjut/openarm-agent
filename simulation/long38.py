@@ -1,0 +1,171 @@
+"""LIBERO simulation process. Only RGB-D, calibration and proprioception exit via wire."""
+import json, sys
+from limits13 import check, support
+from pathlib import Path
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+
+
+def worker(out, states, index):
+    from libero.libero import get_libero_path
+    from libero.libero.envs import OffScreenRenderEnv
+    from robosuite.utils import camera_utils as cu
+
+    task = next(
+        (Path(get_libero_path("bddl_files")) / "libero_spatial").glob(
+            "*from_table_center*"
+        )
+    )
+    if Path(states).parent.name == "v12":
+        from suite12 import TASKS
+
+        task = Path(get_libero_path("bddl_files")) / (
+            TASKS[Path(states).stem] + ".bddl"
+        )
+    fixture = Path(states).parent.parent.name == "cross14"
+    if fixture:
+        task = Path(states).with_name("task.bddl")
+        assert index == 0
+    env = OffScreenRenderEnv(
+        bddl_file_name=str(task),
+        camera_heights=384,
+        camera_widths=384,
+        camera_depths=True,
+    )
+    from servo13 import Servo
+
+    servo = Servo(json.loads((out / "config.json").read_text()))
+    priv = out / "evaluation"
+    priv.mkdir()
+    count = 0
+    try:
+        env.seed(101)
+        env.reset()
+        obs = env.set_init_state(np.load(states, allow_pickle=False)[index])
+
+        if fixture:
+            cam = json.loads(Path(states).with_name("cameras.json").read_text())["far"]
+            idx = env.sim.model.camera_name2id("agentview")
+            env.sim.model.cam_pos[idx] = cam["pos"]
+            env.sim.model.cam_quat[idx] = cam["quat"]
+            env.sim.model.cam_fovy[idx] = cam["fovy"]
+            env.sim.forward()
+        base = float(env.robots[0].base_pos[2])
+        surface = None
+
+        def state():
+            return dict(
+                eef=obs["robot0_eef_pos"],
+                quat=obs["robot0_eef_quat"],
+                jaw=obs["robot0_gripper_qpos"],
+                time=float(env.sim.data.time),
+            )
+
+        def step(a):
+            nonlocal obs, count
+            if count >= 280:
+                raise ValueError("step_budget")
+            obs, _, done, _ = env.step(a)
+            count += 1
+            with (priv / "trace.jsonl").open("a") as f:
+                f.write(
+                    json.dumps(
+                        dict(
+                            step=count,
+                            success=bool(env.check_success()),
+                            done=bool(done),
+                            state=env.get_sim_state().tolist(),
+                            u=a.tolist(),
+                        )
+                    )
+                    + "\n"
+                )
+
+        g = -1.0
+        for _ in range(10):
+            step(np.r_[np.zeros(6), g])
+        for i, line in enumerate(sys.stdin):
+            cmd = json.loads(line)
+            error = ""
+            history = []
+            try:
+                if cmd:
+                    if "settle" in cmd:
+                        if g != -1 or cmd != {"settle": 6} or count + 6 > 280:
+                            raise ValueError("invalid_sampling_window")
+                        for _ in range(6):
+                            step(np.r_[np.zeros(6), g])
+                    elif "grip" in cmd:
+                        g = float(cmd["grip"])
+                        if g not in (-1, 1):
+                            raise ValueError("grip")
+                        for _ in range(12):
+                            step(np.r_[np.zeros(6), g])
+                    else:
+                        target = np.array(cmd["xyz"])
+                        check(target, base, surface)
+                        rot = R.from_quat(cmd["quat"])
+                        if (
+                            target.shape != (3,)
+                            or not np.isfinite(target).all()
+                            or np.linalg.norm(target - state()["eef"]) > 0.5
+                        ):
+                            raise ValueError("range")
+                        servo.lag = np.zeros(3)
+                        for j in range(54):
+                            s = state()
+                            delta = target - s["eef"]
+                            w = (rot * R.from_quat(s["quat"]).inv()).as_rotvec()
+                            history.append([*s["eef"], *s["quat"]])
+                            if (
+                                np.linalg.norm(delta) < 0.003
+                                and np.linalg.norm(w) < 0.045
+                            ):
+                                break
+                            b, u = servo.propose(delta)
+                            prior = s["eef"].copy()
+                            step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
+                            servo.record(b, u, state()["eef"] - prior)
+                        else:
+                            error = "endpoint_residual"
+            except ValueError as exc:
+                error = str(exc)
+            data = dict(
+                base_z=base,
+                **state(),
+                history=np.array(history),
+                error=error,
+                steps=count,
+            )
+            if cmd is None:
+                for name in ["agentview", "robot0_eye_in_hand"]:
+                    data[name] = obs[name + "_image"][::-1]
+                    data[name + "_z"] = cu.get_real_depth_map(
+                        env.sim, obs[name + "_depth"][::-1].squeeze()
+                    )
+                    data[name + "_T"] = cu.get_camera_extrinsic_matrix(env.sim, name)
+                    data[name + "_K"] = cu.get_camera_intrinsic_matrix(
+                        env.sim, name, 384, 384
+                    )
+            if cmd is None:
+                surface = support(data)
+            data["surface"] = surface
+            np.savez_compressed(out / f"{i}.npz", **data)
+            print("READY", i, flush=True)
+    finally:
+        if fixture and 1700 <= int(Path(states).parent.name) <= 1715:
+            # Terminal RGB only. Physics and controller have already stopped.
+            from PIL import Image
+            cam = json.loads(Path(states).with_name("cameras.json").read_text())["close"]
+            env.sim.model.cam_pos[idx] = cam["pos"]
+            env.sim.model.cam_quat[idx] = cam["quat"]
+            env.sim.model.cam_fovy[idx] = cam["fovy"]
+            env.sim.forward()
+            rgb = env.sim.render(camera_name="agentview", width=384, height=384)
+            Image.fromarray(rgb[::-1]).save(out / "terminal17.png")
+        (out / "servo.json").write_text(json.dumps(servo.log))
+        env.close()
+
+
+if __name__ == "__main__":
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]))
