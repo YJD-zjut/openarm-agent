@@ -66,8 +66,32 @@ fi
  grep -q '^        check_display()' panda11.py
  read -ra keys <<< "$("$A/bin/python" -B "$D/a3split.py" "$phase")"
  [[ ${#keys[@]} == 16 ]]
+ prev=$(realpath -e "${A3_PREVIOUS:?sealed interrupted Base required}")
+ [[ $prev == "$P/results/A3-base-"???????? && $(cat "$prev/arm") == base && $(cat "$prev/exit-code") != 0 ]]
+ old=$(cat "$prev/commit")
+ [[ $old =~ ^[0-9a-f]{40}$ ]]
+ git -C "$D" diff --quiet "$old" HEAD -- ../../simulation ../../src ../../external ../../config ../../assets ../../integrations . ':(exclude)a3.sh'
+ (cd "$prev";sha256sum -c SHA256SUMS --quiet)
+ printf '%s\n' "$prev" > "$out/previous"
+ cmp "$prev/packages.json" "$out/packages.json"
+ cmp "$prev/physics-env.json" "$out/physics-env.json"
+ cmp "$prev/actor-env.json" "$out/actor-env.json"
+ n=0
+ for k in "${keys[@]}";do
+   slot="$prev/a21/simulation/runs/QA18f/$k"
+   [[ -d $slot ]] || break
+   id=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["run"])' "$slot/run.json")
+   [[ $id =~ ^[0-9a-f]{32}$ ]]
+   test -s "$prev/a21/simulation/runs/$id/events.json"
+   mkdir -p runs/QA18f
+   cp -a "$slot" runs/QA18f/
+   cp -a "$prev/a21/simulation/runs/$id" runs/
+   n=$((n+1))
+ done
+ [[ $n -gt 0 && $n -lt 16 && $(find "$prev/a21/simulation/runs/QA18f" -mindepth 1 -maxdepth 1 -type d|wc -l) == "$n" ]]
+ echo "Sealed prefix $n including interruptions. No resampling."
  rc=0
- "$A/bin/python" -Bu "$D/actorA3.py" "$V/bin/python|-Bu" "$M" cuda "${keys[@]}" || rc=$?
+ "$A/bin/python" -Bu "$D/actorA3.py" "$V/bin/python|-Bu" "$M" cuda "${keys[@]:n}" || rc=$?
  for k in "${keys[@]}";do
    if [[ ! -s runs/QA18f/$k/run.json ]];then rc=1;continue;fi
    "$A/bin/python" -B check21.py QA "$k"
