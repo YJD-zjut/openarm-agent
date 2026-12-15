@@ -109,6 +109,21 @@ class Arm(Panda):
         valid = v.inliers(mask)[0] if getattr(self, "scene_inliers17", False) else mask & v.valid
         pts = v.xyz[valid]
         center, high, choices = sections(pts, 0.078)
+        if getattr(self, "contact_section", False) and not choices and self.carry is None:
+            low, _ = bounds(float(self.data["base_z"]), float(self.data["surface"]))
+            depth = min(high - low, .025, .5 * (high - float(self.data["surface"])))
+            if depth > .010:
+                # Use the visible envelope down to the intended finger contact.
+                # Reject offsets and spans without sufficient opening margin.
+                _, _, extra = sections(pts, .078, band_depth=depth)
+                upper = pts[pts[:, 2] > high - depth, :2]
+                for item in extra:
+                    if item["kind"] != "section":
+                        continue
+                    span = np.abs((upper - item["xy"]) @ item["axis"])
+                    width = 2 * float(np.max(span))
+                    if .008 < width < .078 - .005:
+                        choices.append(dict(item, width=width, kind="contact_envelope"))
         self.items[row["id"]] = (center, high, choices)
         return dict(
             id=row["id"],
