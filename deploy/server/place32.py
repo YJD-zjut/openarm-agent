@@ -17,6 +17,22 @@ def source(i):
  start=next(j for j,x in enumerate(c) if x['result'].get('id')==args(end)['target_id'])
  assert start+1==end and c[start]['tool']=='locate_object' and args(start)['query']=='basket' and args(start)['camera']=='agentview'
  return p,c,args,start,end
+# The original actor served P72 immediately before J73 in the same process.
+# Restore the exact prior GrabCut input, without any model or physical steps.
+from viewpoint10 import MetricView
+from PIL import Image
+import numpy as np
+r0=old/names[row]/'a21/simulation/runs'
+p0=r0/read(r0/'QA18f/P72/run.json')['run']
+calls=[q for q in read(p0/'events.json')['calls'] if q['tool']=='locate_object']
+assert len(calls)==1 and calls[0]['i']==1
+q0=json.loads(read(p0/'1.response.json')['choices'][0]['message']['tool_calls'][0]['function']['arguments'])
+c0=q0['camera']
+with np.load(p0/'0.npz') as v:
+ k=v[c0+'_K']
+ view=MetricView(v[c0],v[c0+'_z'],v[c0+'_T'],dict(fx=k[0,0],fy=k[1,1],ppx=k[0,2]+.5,ppy=k[1,2]+.5),q0['snapshot_id'],c0,'libero','world')
+ _,mask=view.locate(q0['query'],q0['box'])
+ assert np.array_equal(mask,np.asarray(Image.open(p0/(calls[0]['result']['id']+'.png')))>0)
 p,c,args,start,end=source(row)
 _,_,aa,i,_=source(col);box=aa(i)['box']
 cases['J73']=2073,cases['J'][1],0
