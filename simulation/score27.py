@@ -4,7 +4,7 @@ test=range(3200,3216)
 fit=read(R/'fit.json')
 def predict():
  out={}
- for m in ['base','paired','cross']:
+ for m in ['base','paired','cross','swap']:
   rows=list(map(json.loads,open(R/(m+'.jsonl'))))
   data={(x['i'],x['g'],x['rev']):x['choice'] for x in rows}
   assert len(data)==len(rows)==(128 if m=='base' else 96)
