@@ -11,6 +11,8 @@ def predict():
   print(m,'fit',sum(eff(fit,i,data[i,g,0])==[g] for i in train for g in (0,1)))
   for rev in [0,1]:
    out[m+str(rev)]=[[data[i,g,rev] for g in (0,1)] for i in test]
+   margins={(x['i'],x['g']):(1-2*rev)*(x['logits'][0]-x['logits'][1]) for x in rows if x['rev']==rev}
+   out[m+'Joint'+str(rev)]=[[int(margins[i,0]<margins[i,1])^g for g in (0,1)] for i in test]
    if m=='base':out['name'+str(rev)]=[[data[i,2,rev]^g for g in (0,1)] for i in test]
  for k in ['hsv','rgb']:
   start=time.monotonic()
