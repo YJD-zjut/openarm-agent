@@ -1,8 +1,8 @@
 # OpenArm RUA V3.1 offline
 
-## New development session / 新开发会话接管 (2026-12-12)
+## New development session / 新开发会话接管 (2026-12-15)
 
-开发会话先读 [会话交接](docs/SESSION_HANDOVER.md) → [真机手册](docs/REAL_ROBOT_RUNBOOK.md) → [实验交接](docs/EXPERIMENT_HANDOVER.md)。当前只聚焦 V3.1 真机稳定自主操作验证，暂缓新认知架构和学习模块。先查手册的启动阻塞，不假定能启动。手册不授权运动。不得编造或在硬件上试探未经核实的启动命令。
+本机开发 Codex 代号“监工”，负责学校服务器与真机，台式机“科学家”负责研究、算法、架构及仿真。先读 [科研管理中心](https://github.com/YJD-zjut/RUA-experiments/tree/main/management) 的 MASTER_ROADMAP → CURRENT_STATUS → RESEARCH_DASHBOARD → 对应 tracks，核对 WORKFLOW 与最新证据。开发会话再读 [会话交接](docs/SESSION_HANDOVER.md) → [真机手册](docs/REAL_ROBOT_RUNBOOK.md) → [实验交接](docs/EXPERIMENT_HANDOVER.md)。本真机分支聚焦 V3.1 真机稳定自主操作验证，暂缓新认知架构和学习模块。先查手册的启动阻塞，不假定能启动。手册不授权运动。不得编造或在硬件上试探未经核实的启动命令。
 
 | 变更或问题 | 同一轮必须检查并更新 |
 |---|---|

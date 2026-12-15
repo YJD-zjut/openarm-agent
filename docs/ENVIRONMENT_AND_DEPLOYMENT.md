@@ -1,6 +1,9 @@
 # 环境、部署与路径索引
 2026-12-12｜V3.1。供开发者维护，不是现场动作授权。现场命令与启动依赖见 [运行手册](REAL_ROBOT_RUNBOOK.md)。
 
+## 2026-12-15 分支与环境核对
+代码默认 master 仍为 V1。用 git fetch origin、git worktree list、git status -sb 和 git rev-parse HEAD 对照会话交接表。真机保留原目录，研究及冻结版本使用独立工作树。服务器根目录下 code 为检出目录，releases 为按完整 SHA 隔离的运行版本，experiments-lite 为稀疏归档。code 的 HEAD 不能证明实验实际使用的版本，应交叉核对运行 commit 与归档校验和。不要把稀疏目录缺文件当成远端缺失。站点连接细节只存本地。
+
 ## 1. 站点分工
 学校 ROS2 笔记本负责真实 OpenArm、相机、驱动、规划、执行、RobotBridge 和当前 Codex MCP。台式机的本地模型及仿真是独立科研线，不是当前真机控制前置依赖。除非明确要求，不为切换模型或账号改动现场硬件配置。
 
