@@ -94,13 +94,21 @@ if mode=='oracle':
             trace=(p/'evaluation/trace.jsonl').read_text().splitlines()
             env.set_init_state(np.load(task/'states.npy')[0])
             sim.forward()
+            original=sim.render
+            capture=[]
+            def hook(*args,**kwargs):
+                result=original(*args,**kwargs)
+                if kwargs.get('camera_name')=='agentview' and kwargs.get('depth'):
+                    capture.append((result,original(width=384,height=384,camera_name='agentview',segmentation=True)[::-1]))
+                return result
             for line in trace[:r['step']]:
                 record=json.loads(line)
+                if record['step']==r['step']:sim.render=hook
                 env.step(np.array(record['u']))
+            sim.render=original
             assert np.allclose(env.get_sim_state(),record['state'],rtol=0,atol=1e-10)
             kw=dict(width=384,height=384,camera_name='agentview')
-            rgb,depth=sim.render(**kw,depth=True)
-            seg=sim.render(**kw,segmentation=True)[::-1]
+            (rgb,depth),seg=capture[-1]
             obj=r['args']['query'].replace(' ','_')+'_1'
             bid=env.env.obj_body_id[obj]
             ids=[i for i in range(m.ngeom) if m.geom_bodyid[i]==bid or (m.body_id2name(m.geom_bodyid[i]) or '').startswith(obj+'_')]
