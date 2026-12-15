@@ -84,6 +84,18 @@ def worker(out, states, index):
         g = -1.0
         for _ in range(10):
             step(np.r_[np.zeros(6), g])
+        # Independent desktop experiment: patch contact material after shared initial settling.
+        material = Path(states).with_name("condition26.txt")
+        if fixture and material.exists():
+            m = env.sim.model
+            body = env.env.obj_body_id["alphabet_soup_1"]
+            ids = [j for j,b in enumerate(m.geom_bodyid) if b==body]
+            assert ids
+            mu = float(material.read_text())
+            assert 0.05 <= mu <= 1.5
+            m.geom_priority[ids] = 2
+            m.geom_friction[ids,0] = mu
+            (priv/"material.json").write_text(json.dumps([ids,mu]))
         for i, line in enumerate(sys.stdin):
             cmd = json.loads(line)
             error = ""
