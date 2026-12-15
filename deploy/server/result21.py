@@ -8,7 +8,11 @@ for k in sys.argv[1:]:
  e=json.loads((p/'events.json').read_text())
  h=json.loads((p/'history.json').read_text())
  a.pop('track',None)
- a.update(source='self/Qwen3.5-4B/base',split='development',training_allowed=False,
+ native=bool(e['requests']) and all(
+     json.loads((p/f"{i}.response.json").read_text()).get("model")=="Qwen3.5-4B"
+     and "template" in json.loads((p/f"{i}.response.json").read_text())
+     for i in range(len(e["requests"])))
+ a.update(source='self/Qwen3.5-4B/base' if native else 'unverified', split='development',training_allowed=False,
           fixture_sha=hashlib.sha256((Path('simulation/runs/cross14')/('20'+k[1:])/'states.npy').read_bytes()).hexdigest(),
           terminal=h[-1]['content'] if h[-1]['role']=='assistant' else None,termination=e['termination'],
           requests=len(e['requests']),tokens=sum(q['usage']['total_tokens'] for q in e['requests'] if q['usage']),
