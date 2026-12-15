@@ -8,7 +8,7 @@ for arg in sys.argv[1:]:
  mode,k=arg.split('/')
  slot=R/(mode+'18f')/k
  p=R/read(slot/'run.json')['run'];t=trace(p);events=read(p/'events.json')
- if mode not in ('H0','HA','HR','HB','HF','HD','HP','CR','CC','CP','CQ','CA','CG','DN','DI','BP','BR','TA','TR','TC','TG','TP','TQ'): raise ValueError(mode)
+ if mode not in ('H0','HA','HR','HB','HF','HD','HP','CR','CC','CP','CQ','CA','CG','FN','FI','DN','DI','BP','BR','TA','TR','TC','TG','TP','TQ'): raise ValueError(mode)
  cfg=read(p/'config.json');scene=R/'cross14'/str(cfg['fixture14'])
  target={'U':'butter_1','K':'ketchup_1','J':'orange_juice_1'}[k[0]]
  assert target in (scene/'task.bddl').read_text().split('(:goal')[-1]
