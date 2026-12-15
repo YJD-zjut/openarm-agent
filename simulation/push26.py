@@ -4,7 +4,7 @@ R=Path('runs')
 def gen(i):
  from capture14 import scene
  scene(R/'cross14'/str(i),i,0,offset=8)
-def trial(i,mm):
+def trial(i,mm,mode):
  from bridge11 import Arm,np,R as Rot,preflight
  start=time.monotonic()
  a=Arm(dict(initial=0,fixture14=i))
@@ -12,14 +12,15 @@ def trial(i,mm):
  try:
   a.observe()
   item=a.measure('agentview','can',[323,430,427,570],a.snap)
-  c=np.r_[item['center_xy_m'],float(a.data['surface'])+.028]
+  c=np.r_[item['center_xy_m'],float(a.data['surface'])+(.028 if mode=="std" else .016)]
   rec['center']=c.tolist()
   q=Rot.from_euler('ZX',[0,np.pi]).as_quat()
   x=c+[-.085,0,0];up=np.array([0.,0.,.10])
   y=c+[mm*.001,0,0]
-  preflight(a.data['eef'],[x+up,x,y,x,x+up],float(a.data['base_z']),float(a.data['surface']))
+  path=[x+up,x]+([x+(y-x)*j/10 for j in range(1,10)] if mode=="slow" else [])+[y,x,x+up]
+  preflight(a.data['eef'],path,float(a.data['base_z']),float(a.data['surface']))
   a.grip(1)
-  for v in [x+up,x,y,x,x+up]:a.go(v,q)
+  for v in path:a.go(v,q)
   a.observe()
   rec['status']='done'
  except ValueError as err:rec['status']=str(err)
@@ -28,15 +29,15 @@ def trial(i,mm):
   a.close()
   rec['sec']=time.monotonic()-start
  return rec
-def run(i,mu,mm):
+def run(i,mu,mm,mode="std"):
  mat=R/'cross14'/str(i)/'condition26.txt'
  with mat.open('x') as f:f.write(str(mu))
  try:
-  r=trial(i,mm)
+  r=trial(i,mm,mode)
   print(r,flush=True)
-  with (R/f'{i}_{mu}_{mm}.json').open('x') as f:json.dump(r,f)
+  with (R/f'{i}_{mu}_{mm}_{mode}.json').open('x') as f:json.dump(r,f)
  finally:mat.unlink()
 if __name__=='__main__':
  op,i,*args=sys.argv[1:]
  if op=='gen':gen(int(i))
- else:run(int(i),float(args[0]),int(args[1]))
+ else:run(int(i),float(args[0]),int(args[1]),*args[2:])
