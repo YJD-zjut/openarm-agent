@@ -13,7 +13,12 @@ exec 9>"$P/runtime/s9c-gpu$card.lock"
 flock -n 9
 nvidia-smi -i "$card" --query-gpu=index,name,uuid,memory.free --format=csv
 busy=$(nvidia-smi -i "$card" --query-compute-apps=pid --format=csv,noheader)
-[[ -z "$busy" ]] || { echo "GPU busy";exit 1; }
+if [[ -n "$busy" ]]; then
+  free=$(nvidia-smi -i "$card" --query-gpu=memory.free --format=csv,noheader,nounits)
+  [[ ${A3_SHARED_BASE:-0} == 1 && $free =~ ^[0-9]+$ && $free -ge 23040 ]] || { echo "GPU busy";exit 1; }
+  echo "Shared Base GPU $card: $free MiB free; timing is contended"
+fi
+export PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.60
 V=$P/envs/vlm-s9; M=$P/models/Qwen3.5-4B
 [[ $(realpath -e "$V") == "$V" && $(realpath -e "$M") == "$M" ]]
 cd "$D"
