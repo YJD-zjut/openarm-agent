@@ -1,12 +1,14 @@
 """Offline-only first-grasp alternatives. No model calls or evaluation access."""
 from fork19d import *
-assert Path.cwd().parent.name=='a20'
+assert Path.cwd().parent.name in ('a20','a21')
 k=sys.argv[1]
-cases[k]=2000+int(k[1:]),cases['P'][1],0
-p=R/read(R/'QA18f'/k/'run.json')['run']
+cases[k]=2000+int(k[1:]),cases[k[0]][1],0
+base=R/read(R/'QA18f'/k/'run.json')['run']
+cross=len(sys.argv)>3 and sys.argv[3]=='QB'
+p=R/read(R/'QB18f'/k/'run.json')['run'] if cross else base
 old=read(p/'events.json')['calls']
 end=next((i for i,c in enumerate(old) if c['tool']=='execute_grasp_attempt' and 'after' in c['result']),None)
-if end is None:sys.exit()
+if end is None or old[end]['result']['before']['steps']!=10:sys.exit()
 assert old[end]['result']['before']['steps']==10
 def arg(i):
  c=old[i]
@@ -16,10 +18,11 @@ pick=arg(end)['preview_id']
 groups=[c['result'].get('preview',c['result']).get('options',[]) for c in old[:end]]
 opts=next(g for g in groups[::-1] if any(u['preview_id']==pick for u in g))
 if len(sys.argv)==2:
- for j in range(len(opts)):print(j)
+ j=next(i for i,u in enumerate(opts) if u['preview_id']==pick)
+ for r in ([j,(j+1)%len(opts)] if Path.cwd().parent.name=='a21' else range(len(opts))):print(r)
  sys.exit()
 rank=int(sys.argv[2])
-mode='X'+chr(65+rank)
+mode='YZ' if cross else 'X'+chr(65+rank)
 inst=task(mode,k)
 inst.setup()
 s=inst.sim_class(read(p/'config.json'))
@@ -56,7 +59,7 @@ finally:
  s.close()
  put(s.run/'events.json',events)
  put(inst.slot/'run.json',dict(run=s.run.name))
- put(inst.slot/'fork.json',dict(parent=p.name,step=10,rank=rank,choice=opts[rank]['preview_id'],original=pick))
+ put(inst.slot/'fork.json',dict(parent=base.name,donor=p.name,step=10,rank=rank,choice=opts[rank]['preview_id'],original=pick))
 if opts[rank]['preview_id']==pick:
  t='evaluation/trace.jsonl'
  assert (p/t).read_bytes().startswith((s.run/t).read_bytes())

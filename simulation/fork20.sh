@@ -7,6 +7,7 @@ for k in "$@";do
  ranks=$(../../env/bin/python -B branch20a2.py "$k")
  for j in $ranks;do
   mode=X${letters:$j:1}
+  if [[ -s ../$mode$k.audit ]];then continue;fi
   ../../env/bin/python -B branch20a2.py "$k" "$j"
   bash ../../v18j/bench audit19d.py "$mode/$k" > "../$mode$k.audit"
  done

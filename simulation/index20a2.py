@@ -16,10 +16,10 @@ def audit(f):
   t=track[g['steps']-14:g['steps']-9]
   assert len(t)==5 and t[-1]['step']==g['steps']
   g['held']=[n for n in t[0]['rise'] if all(n+'_main' in v['gripped'] and v['rise'][n]>50 for v in t)]
-  wrong|=any(n!='chocolate_pudding_1' for n in g['held'])
+  wrong|=any(n!={'P':'chocolate_pudding_1','J':'orange_juice_1'}[a['key'][0]] for n in g['held'])
  a['strict']=bool(a['actions'] and a['actions'][-1].get('placed') and not wrong)
  return a
-for k in sys.argv[1:]:
+for k in (sys.argv[1:] if __name__=='__main__' else []):
  a=audit(P(k+'.audit'));p=R/a['run']
  e=read(p/'events.json');h=read(p/'history.json')[-1];req=e['requests']
  a.update(termination=e['termination'],answer=h.get('content') if h['role']=='assistant' else None,wall_s=e['wall_s'],requests=len(req),request_s=sum(q['s'] for q in req),tokens=sum(q['usage']['total_tokens'] for q in req))
