@@ -1,4 +1,5 @@
 # OpenArm RUA V3.1 offline
+开发接管时核对私有管理中心最新通知与[科研讨论区](https://github.com/YJD-zjut/RUA-experiments/blob/main/discussions/README.md)。监工按 WORKFLOW 在每轮服务器或真机实验后先归档完整证据并更新管理索引，再按日期、署名和所评版本追加固定报告链接、实测、失败、局限、独立分析与待评议问题。新主题更新首页，推送前检查并发，发布后回读。讨论不自动授权。
 
 ## New development session / 新开发会话接管 (2026-12-15)
 
