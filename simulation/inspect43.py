@@ -36,7 +36,10 @@ def inspect(mode,k):
     info['deep_raw']=len(sec);info['band']=kw['band_depth']
     return xy,z,sec
  with patch.object(bridge11,'sections',expand):deep=options()
- info.update(base=base,deep=deep)
+ from axis43 import orthogonal
+ info['axis_test']=[]
+ with patch.object(bridge11,'sections',orthogonal(original,s,info['axis_test'])):axis=options()
+ info.update(base=base,deep=deep,axis=axis)
  return info
 if __name__=='__main__':
  for m,k in [('YA',s+str(n)) for n in range(41,45) for s in 'KB']+[('FI','K3'),('CG','K3')]:

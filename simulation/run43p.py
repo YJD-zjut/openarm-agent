@@ -20,6 +20,9 @@ def execute(v,kind,j):
         def section(*a,**kw):
             x,z,choices=original(*a,**kw)
             return x,z,[] if kind=='deep' and not kw else choices
+        if kind=="axis":
+            from axis43 import orthogonal
+            section=orthogonal(original,s,[])
         with patch.object(bridge11,'sections',section):s.measure(cam,v['query'],v['box'],s.snap)
         z=s.preview(row['id'])['options'][j]
         assert v[kind][j]=={k:w for k,w in z.items() if k!='preview_id'}
@@ -30,7 +33,7 @@ def execute(v,kind,j):
     return dict(src=v['run'],key=v['key'],mode=v['mode'],kind=kind,j=j,run=s.run.name,op=z,result=result,wall=monotonic()-start)
 if __name__=='__main__':
  for v in rows(out/'release/plans.jsonl'):
-    for kind in ('base','deep'):
+    for kind in ('base','deep','axis'):
         for j in range(len(v[kind])):
             tag=v['mode']+v['key']+kind+str(j)
             if sys.argv[1:] and kind!=sys.argv[1]:continue

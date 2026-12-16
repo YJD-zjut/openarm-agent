@@ -33,7 +33,7 @@ for v in rows(root/'release/plans.jsonl'):
     env=OffScreenRenderEnv(bddl_file_name=str(scene.resolve()),camera_heights=384,camera_widths=384,camera_depths=True)
     try:
         env.seed(101);env.reset()
-        for kind in ('base','deep'):
+        for kind in ('base','deep','axis'):
             for j in range(len(v[kind])):
                 r=read(root/(v['mode']+v['key']+kind+str(j)+'.json'))
                 assert r['src']==v['run'] and r['kind']==kind and r['j']==j
