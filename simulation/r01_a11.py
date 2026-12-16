@@ -71,6 +71,10 @@ def point(s, a):
     return dict(
         status="read",
         query=a,
+        **(dict(state_id=sn["state_id"],measured_sim_s=s.current()["time"],
+            types=dict(world_m="world point m; move world absolute reference, not a grasp center",
+                       world_delta_m="world vector m; no direct move mode",
+                       tcp_delta_m="local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id")) if s.window46 else {}),
         axial_m=float(z[y, x]),
         world_m=p.tolist(),
         world_delta_m=delta.tolist(),
@@ -124,6 +128,8 @@ class Local(Session):
             raise ValueError("invalid tool id")
         if name != "surface_point":
             r = self.call(cid, name, a, self.current()["id"])
+            if self.window46 and name=="move" and "resolved" in r:
+                r=dict(r,original_move=a,resolved_frame="world point m, orientation xyzw")
             if r["status"] == "not_started":
                 r = dict(
                     r, remaining_actor_steps=self.current()["remaining_actor_steps"]
@@ -160,7 +166,7 @@ class Local(Session):
 
 def trial(s, task, deadline):
     messages = [
-        dict(role="system", content=PROMPT),
+        dict(role="system", content=PROMPT + (" Partial means endpoint missed, execution ended. Previous images are historical after motion. World XYZ is a point; TCP XYZ is a displacement. Never reuse a stale snapshot." if s.window46 else "")),
         dict(role="user", content=task),
         view(s),
     ]
