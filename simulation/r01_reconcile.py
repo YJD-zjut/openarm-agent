@@ -85,7 +85,12 @@ def verify(history, worker, trace):
             require(args['xyz_m']==target['xyz'] and target['snapshot_id'] is None)
             half=args['yaw_world_rad']/2
             q=[math.cos(half),math.sin(half),0,0]
-            require(len(target['quat'])==4 and all(abs(a-b)<1e-12 for a,b in zip(q,target['quat'])))
+            # Same unit rotation, two signs. Keep exact wire hashes below.
+            # Absolute 1e-12 covers trig rounding (incl. cos(pi/2)), not servo error.
+            actual=target['quat']
+            require(len(actual)==4 and all(type(v) in (int,float) and math.isfinite(v) for v in actual))
+            require(abs(math.hypot(*actual)-1)<1e-12)
+            require(any(all(abs(a-sign*b)<1e-12 for a,b in zip(q,actual)) for sign in (1,-1)))
             expected=dict(xyz=target['xyz'],quat=target['quat'])
         else:
             require(intent['name']=='gripper')
