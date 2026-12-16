@@ -76,6 +76,8 @@ def transferable(a):
         and x["g"] in (-1.0, 1.0)
         and x["op"] == a["op46"]
         and x["empty"]
+        and x["track"]["empty"]
+        and x["actuator_target"] == x["ctrl"][-2:]
         and len(x["qvel"]) >= 9
         and len(x["qpos"]) >= 9
         and np.isfinite(x["qvel"] + x["qpos"]).all()
@@ -130,10 +132,34 @@ def verify(run, prefix, data, proof):
         if i and partial(rows[i - 1]):
             require(a["from46"] == digest(rows[i - 1]["state46"]))
             if a["end"] > a["start"]:
-                require(a["cycle46"] is not None)
+                cycle = a["cycle46"]
+                require(cycle is not None)
+                prev = rows[i - 1]["state46"]
+                live = cycle["after_policy"]
+                require(
+                    all(
+                        live[k] == prev[k]
+                        for k in (
+                            "pid",
+                            "instance",
+                            "controller",
+                            "time",
+                            "qpos",
+                            "qvel",
+                        )
+                    )
+                )
+                require(live["op"] == i and len(cycle["input"]) == 7)
     end = rows[-1]["end46"]
     require(all(data[k].tolist() == end[k] for k in ("eef", "quat", "jaw", "time")))
     require(end["empty"] == json.loads(str(data["contact_facts"]))["empty"])
+    if partial(rows[-1]):
+        raw = run / "evaluation/a11.jsonl"
+        score_history(
+            run / "evaluation",
+            [json.loads(line) for line in raw.read_bytes().splitlines()],
+            prefix + [proof["audit_hash"]],
+        )
     prefix.append(proof["audit_hash"])
     return rows[-1]["decision46"]
 
@@ -162,6 +188,7 @@ def score_history(folder, scans, prefix):
                 x["index"] == ([j // 25 + 1, j % 25 + 1] if j < n else [r["steps"], 26])
             )
             if a["error"]:
+                require(abs(x["time"] - (a["start"] * 25 + j) * 0.002) < 1e-8)
                 require(
                     not x["fingers"]
                     and x["facts"]["empty"]
@@ -201,6 +228,9 @@ class Window(A1Scope):
             jaw_target=np.asarray(robot.gripper.current_action).tolist(),
             lag=self.servo.lag.tolist(),
             g=self.g,
+            jaw=self.d.qpos[7:9].tolist(),
+            track=dict(self.track.facts),
+            actuator_target=self.fixed.tolist(),
             empty=self.track.facts["empty"] and self.track.body is None,
         )
 
@@ -238,7 +268,7 @@ class Window(A1Scope):
                 eef=e["eef"].tolist(),
                 quat=e["quat"].tolist(),
                 jaw=e["jaw"].tolist(),
-                time=e["time"],
+                time=float(e["time"]),
                 empty=self.track.facts["empty"] and self.track.body is None,
             ),
             from46=self.link,
