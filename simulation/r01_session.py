@@ -72,7 +72,11 @@ class Session:
                 cmd=dict(grip=grip_command(args['command']))
                 target=cmd
                 reserve=12
+            elif name=='_evaluation' and getattr(self,'_extending',False):
+                cmd=target={'maintain':5}
+                reserve=5
             else:raise ValueError('unsupported')
+            if hasattr(self,'a11_check'):self.a11_check(cmd,reserve)
             if s['steps']+reserve>self.limit:raise ValueError('insufficient_segment_budget')
         except (ValueError,OverflowError,TypeError) as e:
             self.event('refused',decision=decision,reason=str(e))
@@ -88,6 +92,8 @@ class Session:
                 from r01_ack import confirm
                 try:
                     confirm(self.arm.run,binding,cmd,s['steps'],self.arm.data,proof)
+                    if 'maintain' in cmd and not self.arm.data['error'] and proof['steps']!=5:
+                        raise RuntimeError('short evaluation')
                 except Exception:
                     self.event('unverified_ack',execution=ex,received_digest=digest(repr(proof).encode()))
                     raise

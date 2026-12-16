@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 
 
-def worker(out, states, index, isolated=False, first=False):
+def worker(out, states, index, isolated=False, first=False,a11=None):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -67,12 +67,16 @@ def worker(out, states, index, isolated=False, first=False):
         scope=None
         if isolated:
             from r01_scope import Scope, REV
+            if a11:
+                from r01_a11_guard import A1Scope as Scope, budget, EXT
+                if not first or not fixture or Path(states).parent.name!='3302' or a11 not in (189,375):
+                    raise ValueError('A1 scope')
             scope=Scope(env,priv/'boundary.jsonl')
             scope.begin(('init',REV),'reset',None,0)
 
         def step(a):
             nonlocal obs, count
-            if count >= 230:
+            if count >= (a11 or 230):
                 raise ValueError("step_budget")
             if scope:
                 scope.step+=1
@@ -107,12 +111,16 @@ def worker(out, states, index, isolated=False, first=False):
             if scope and cmd is not None:
                 key,center,cmd=cmd
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
+                if a11:budget(a11,count,cmd)
                 scope.begin(tuple(key),action,center,count,cmd)
             error = ""
             history = []
             try:
                 if cmd:
-                    if "settle" in cmd:
+                    if a11 and 'maintain' in cmd:
+                        for _ in range(EXT):
+                            step(np.zeros(7))
+                    elif "settle" in cmd:
                         if g != -1 or cmd != {"settle": 6} or count + 6 > 230:
                             raise ValueError("invalid_sampling_window")
                         for _ in range(6):
@@ -183,6 +191,7 @@ def worker(out, states, index, isolated=False, first=False):
                     if sys.argv[4:]==["--r01-v2-witness"]:
                         np.save(out/f"optical-{i}.npy",env.get_sim_state())
                 surface = support(data)
+            if a11:data["contact_facts"]=json.dumps(scope.track.facts)
             if receipt:data['boundary']=receipt
             data["surface"] = surface
             np.savez_compressed(out / f"{i}.npz", **data)
@@ -204,4 +213,6 @@ def worker(out, states, index, isolated=False, first=False):
 
 if __name__ == "__main__":
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first)
+    a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
+    first=first or bool(a11)
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11)

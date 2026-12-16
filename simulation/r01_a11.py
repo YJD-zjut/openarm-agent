@@ -1,0 +1,357 @@
+"""Isolated A1.1. Run from simulation only after case-specific clearance."""
+import json, sys, time, shutil, subprocess, urllib.request
+from pathlib import Path
+import numpy as np
+from bridge11 import MetricView
+from r01_first import First, Session
+from r01_short import tools, tool, view, CAMS
+from r01_api import pose
+from r01_a11_guard import TOTAL, EXT, reserve, precheck
+from r01_v2_agent import send_http, remaining, sha, compact, count, usage
+
+ROOT = Path("../../R01")
+TASK = {
+    "01": "Pick up the BBQ sauce bottle and keep holding it.",
+    "02": "Pick up the ketchup bottle and keep holding it.",
+}
+TOOLS = tools + [
+    tool(
+        "surface_point",
+        "Visible surface point, NOT grasp center. Current snapshot only. Integer pixels from top left (x right, y down), 384x384. Axial depth m, world point and TCP offsets in metres. Neighbourhood may mix surfaces.",
+        dict(
+            snapshot_id=dict(type="string"),
+            camera=dict(type="string", enum=list(CAMS)),
+            x=dict(type="integer", minimum=0, maximum=383),
+            y=dict(type="integer", minimum=0, maximum=383),
+        ),
+        ["snapshot_id", "camera", "x", "y"],
+    )
+]
+PROMPT = """Panda simulation. Return one tool call or finish in plain text reporting your judgment, evidence and any uncertainty. Never invent feedback. At most 20 responses including final. Motion invalidates snapshot; observe samples both cameras without advancing simulation. Body eef is grip site in world m, quat xyzw is tool body orientation (not site rotation), local Y is jaw opening axis, gap_m measured. Absolute top-down yaw 0 aligns tool X with world X. Segment completion and contact checks do not establish identity or success. Loaded motion requires current opposed contact evidence; opening with load requires verified support. After final report the evaluator may independently advance 0.25 s with unchanged jaw target and zero OSC increments. No automatic corrective action."""
+
+
+def point(s, a):
+    if not isinstance(a, dict) or set(a) != {"snapshot_id", "camera", "x", "y"}:
+        raise ValueError("arguments")
+    sn = s.snapshot
+    if (
+        not sn
+        or sn["state_id"] != s.current()["id"]
+        or sn["snapshot_id"] != a["snapshot_id"]
+    ):
+        raise ValueError("stale_snapshot")
+    c, x, y = a["camera"], a["x"], a["y"]
+    if c not in CAMS or not all(type(i) is int and 0 <= i < 384 for i in (x, y)):
+        raise ValueError("camera_or_pixel")
+    d = s.arm.data
+    k, t, z = [d[c + i] for i in ("_K", "_T", "_z")]
+    if (
+        z.shape != (384, 384)
+        or not np.isfinite(k).all()
+        or not np.isfinite(t).all()
+        or min(k[0, 0], k[1, 1]) <= 0
+    ):
+        raise RuntimeError("invalid calibration")
+    v = MetricView(
+        d[c],
+        z,
+        t,
+        dict(fx=k[0, 0], fy=k[1, 1], ppx=k[0, 2] + 0.5, ppy=k[1, 2] + 0.5),
+        sn["snapshot_id"],
+        c,
+        "libero",
+        "world",
+    )
+    p = v.xyz[y, x]
+    if not v.valid[y, x] or not np.isfinite(p).all() or z[y, x] <= 0:
+        raise ValueError("invalid depth")
+    sl = np.s_[max(y - 1, 0) : y + 2, max(x - 1, 0) : x + 2]
+    valid = z[sl][v.valid[sl] & np.isfinite(z[sl]) & (z[sl] > 0)]
+    delta = p - np.array(sn["eef"])
+    return dict(
+        status="read",
+        query=a,
+        axial_m=float(z[y, x]),
+        world_m=p.tolist(),
+        world_delta_m=delta.tolist(),
+        tcp_delta_m=pose(sn["quat"]).inv().apply(delta).tolist(),
+        valid_3x3=len(valid),
+        edge_or_missing=len(valid) != 9,
+        depth_span_m=float(np.ptp(valid)),
+        quality="surface only; mixed pixels or occlusion possible",
+    )
+
+
+class Local(Session):
+    _extending = False
+
+    def current(self):
+        x = super().current()
+        return dict(
+            x,
+            remaining_actor_steps=max(0, self.actor_limit - x["steps"]),
+            contact_checks=json.loads(str(self.arm.data["contact_facts"])),
+        )
+
+    def __init__(self, arm, kind):
+        self.actor_limit = TOTAL[kind] - EXT
+        super().__init__(
+            arm,
+            "reference" if kind == "witness" else "qwen4",
+            "deterministic" if kind == "witness" else "self",
+            self.actor_limit,
+        )
+
+    def a11_check(self, cmd, n):
+        if reserve(cmd) != n:
+            raise RuntimeError("reservation")
+        precheck(self.current()["contact_checks"], cmd)
+
+    def capture(self):
+        r = super().capture()
+        for c in CAMS:
+            image = self.arm.data[c]
+            if (
+                image.shape != (384, 384, 3)
+                or image.dtype != np.uint8
+                or not np.ptp(image)
+            ):
+                raise RuntimeError("render invalid")
+        return r
+
+    def actor(self, cid, name, a):
+        if type(cid) != str or not cid or cid in self.seen:
+            raise ValueError("invalid tool id")
+        if name != "surface_point":
+            r = self.call(cid, name, a, self.current()["id"])
+            if r["status"] == "not_started":
+                r = dict(
+                    r, remaining_actor_steps=self.current()["remaining_actor_steps"]
+                )
+            return r
+        self.seen.add(cid)
+        if self.unknown:
+            raise RuntimeError("unknown")
+        ref = self.log.decide(
+            self.log.obs,
+            self.source,
+            dict(call_id=cid, name=name, args=a, state_id=self.current()["id"]),
+        )
+        try:
+            r = point(self, a)
+        except ValueError as e:
+            r = dict(status="not_started", reason=str(e))
+        self.event("metric", decision=ref, result=r)
+        return self.feedback(cid, r)
+
+    def extend(self):
+        import uuid
+
+        self.source = "deterministic"
+        self._extending = True
+        self.limit = self.actor_limit + EXT
+        try:
+            return self.call(uuid.uuid4().hex, "_evaluation", {}, self.current()["id"])
+        finally:
+            self.readonly = True
+            self._extending = False
+            self.limit = self.actor_limit
+
+
+def trial(s, task, deadline):
+    messages = [
+        dict(role="system", content=PROMPT),
+        dict(role="user", content=task),
+        view(s),
+    ]
+    spent = 0
+    for turn in range(1, 21):
+        remaining(deadline)
+        wire = compact(
+            dict(
+                model="qwen4",
+                temperature=0,
+                reasoning_effort="low",
+                max_tokens=4096,
+                messages=messages,
+                tools=TOOLS,
+            )
+        )
+        raw = json.dumps(wire).encode()
+        (s.arm.run / f"{turn}.wire").write_bytes(raw)
+        audit = {}
+        n = count(wire, audit)
+        s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
+        if not 0 < n <= 32768 - 4096 or spent + n + 4096 > 160000:
+            raise RuntimeError("token reservation")
+        status, b = send_http(raw, remaining(deadline))
+        (s.arm.run / f"{turn}.response").write_bytes(b)
+        out = json.loads(b)
+        s.delivery(wire, out)
+        spent += usage(n, out)
+        s.event("charge", turn=turn, spent=spent, status=status)
+        remaining(deadline)
+        if status != 200 or out.get("error") or out.get("model") != "qwen4":
+            raise ValueError("response")
+        (choice,) = out["choices"]
+        m = choice["message"]
+        if m["role"] != "assistant":
+            raise ValueError("role")
+        calls = m.get("tool_calls") or []
+        if not calls:
+            if (
+                choice["finish_reason"] != "stop"
+                or not isinstance(m.get("content"), str)
+                or not m["content"].strip()
+            ):
+                raise ValueError("missing final")
+            s.event("answer", turn=turn, text=m["content"])
+            return m["content"]
+        if (
+            choice["finish_reason"] != "tool_calls"
+            or len(calls) != 1
+            or calls[0]["type"] != "function"
+        ):
+            raise ValueError("incomplete or concurrent")
+        cid = calls[0]["id"]
+        fn = calls[0]["function"]
+        name = fn["name"]
+        a = json.loads(fn["arguments"])
+        if not isinstance(a, dict):
+            raise ValueError("invalid arguments")
+        if name in ("move", "gripper", "observe") and s.arm.wait_seconds >= remaining(
+            deadline
+        ):
+            raise TimeoutError("worker reservation")
+        r = s.actor(cid, name, a)
+        if r["status"] not in ("read", "motion_completed", "not_started") or s.unknown:
+            raise RuntimeError(r)
+        messages.extend([m, dict(role="tool", tool_call_id=cid, content=json.dumps(r))])
+        if name == "observe" and r["status"] == "read":
+            messages.append(view(s))
+    raise RuntimeError("no final within budget")
+
+
+def reference(s):
+    path = ROOT / "audit2/3302-1.json"
+    if (
+        sha(path.read_bytes())
+        != "9dcc7c2b49301129239a4b0c65341d4f7ba5d5433c9158b77500121b0f10b964"
+    ):
+        raise ValueError("reference")
+    for i, c in enumerate(CAMS):
+        result = s.actor(
+            "q" + str(i),
+            "surface_point",
+            dict(snapshot_id=s.snapshot["snapshot_id"], camera=c, x=192, y=192),
+        )
+        if result["status"] != "read":
+            raise RuntimeError(result)
+    for i, (wire, _) in enumerate(json.loads(path.read_text())["results"][:4]):
+        args = json.loads(wire)
+        r = s.actor(str(i), "gripper" if "command" in args else "move", args)
+        if r["status"] != "motion_completed":
+            raise RuntimeError(r)
+        if s.actor("obs" + str(i), "observe", {})["status"] != "read":
+            raise RuntimeError("sample")
+
+
+def pins():
+    checks = ROOT / "a1local/backend.sha256"
+    if (
+        sha(checks.read_bytes())
+        != "adfbea55f1f61359e4bead26f6b140ae52cba343c024e2ed124a8d8a82d93664"
+    ):
+        raise RuntimeError("backend manifest")
+    for line in checks.read_text().splitlines():
+        h, name = line.split()
+        if (
+            sha(
+                (
+                    Path("../../v10/benchmark/lib/python3.10/site-packages") / name
+                ).read_bytes()
+            )
+            != h
+        ):
+            raise RuntimeError(name)
+    start = ROOT / "first"
+    file = start / "inputs.json"
+    if (
+        sha(file.read_bytes())
+        != "47711b5a67f080c72d409604d27f01444022264f565505ace4ac21b3e3ab2165"
+    ):
+        raise RuntimeError("inputs")
+    for path, h in json.loads(file.read_text()).items():
+        if sha(Path(path).read_bytes()) != h:
+            raise RuntimeError(path)
+    p = start / "start.json"
+    if (
+        sha(p.read_bytes())
+        != "a55b1813bdde39d6c371bedcb8e464a5443ecab225c5b6820049878a24b0a5d2"
+    ):
+        raise RuntimeError("start")
+    return json.loads(p.read_bytes())
+
+
+def main(kind):
+    from r01_a11_score import evaluate
+
+    start = pins()
+    cap = TOTAL[kind]
+    if shutil.disk_usage(".").free < 16 * 2 ** 30:
+        raise RuntimeError("disk")
+    gpu = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=name,memory.free", "--format=csv"]
+    ).decode()
+    model = None
+    if kind != "witness":
+        model = json.load(
+            urllib.request.urlopen("http://127.0.0.1:11439/v1/models", timeout=5)
+        )
+        if not any(
+            x["id"] == "qwen4"
+            and x["status"]["value"] == "loaded"
+            and x["meta"]["n_ctx"] == 32768
+            for x in model["data"]
+        ):
+            raise RuntimeError("model identity")
+    marker = ROOT / ("a11-attempt-" + kind)
+    with marker.open("x") as f:
+        print(
+            json.dumps(dict(gpu=gpu, model=model, start=time.time(), cap=cap)), file=f
+        )
+    deadline = time.monotonic() + 900
+
+    class Body(First):
+        worker_flags = (f"--r01-a11-{cap}",)
+
+    arm = Body(dict(fixture14=3302, initial=0))
+    try:
+        with marker.open("a") as f:
+            print(arm.run, file=f)
+        s = Local(arm, kind)
+        try:
+            if s.current()["locked"] or any(
+                arm.data[k].tolist() != v for k, v in start.items()
+            ):
+                raise RuntimeError("start mismatch")
+            if kind == "witness":
+                reference(s)
+            else:
+                trial(s, TASK[kind], deadline)
+            remaining(deadline)
+            evaluate(s, kind, deadline)
+            remaining(deadline)
+        except Exception as e:
+            s.event("stopped", reason=repr(e))
+            raise
+        finally:
+            s.close()
+    finally:
+        arm.close()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "--independently-cleared":
+        raise SystemExit("case-specific clearance required")
+    main(sys.argv[2])
