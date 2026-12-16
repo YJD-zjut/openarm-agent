@@ -4,13 +4,13 @@ from libero.libero.envs import OffScreenRenderEnv
 from pathlib import Path
 from r01_effect import effect
 root=Path('../../R01/lift08/release')
-def audit(d):
+def audit(d,trace=None):
     task=Path('runs/cross14')/str(d['key'])/'task.bddl'
     env=OffScreenRenderEnv(bddl_file_name=str(task.resolve()),camera_heights=384,camera_widths=384,camera_depths=True)
     try:
         env.seed(101);env.reset();sim=env.sim;m=sim.model
         bodies={m.body_id2name(i):i for i in range(m.nbody) if (m.body_id2name(i) or '').endswith('_main')}
-        trace=list(map(json.loads,(Path('runs')/d['run']/'evaluation/trace.jsonl').read_text().splitlines()))
+        if trace is None:trace=list(map(json.loads,(Path('runs')/d['run']/'evaluation/trace.jsonl').read_text().splitlines()))
         assert len(trace)==d['steps']
         frames=[]
         for i,t in enumerate(trace,1):
@@ -43,7 +43,8 @@ def audit(d):
         return dict(run=d['run'],frames=frames,official_source_final=trace[-1]['success'],strict_legacy=None,
                     scores={n:score(n) for n in ['ketchup','bbq_sauce']})
     finally:env.close()
-for p in sorted(root.glob('????-?.json')):
-    d=json.loads(p.read_text());r=audit(d);s=r['scores'][d['target']]
-    print(p.stem,d['steps'],d['stop'],s['valid'],round(s['last']['lift_mm'],2),s['events'],flush=True)
-    (root/(p.stem+'.audit.json')).write_text(json.dumps(r))
+if __name__=='__main__':
+    for p in sorted(root.glob('????-?.json')):
+        d=json.loads(p.read_text());r=audit(d);s=r['scores'][d['target']]
+        print(p.stem,d['steps'],d['stop'],s['valid'],round(s['last']['lift_mm'],2),s['events'],flush=True)
+        (root/(p.stem+'.audit.json')).write_text(json.dumps(r))

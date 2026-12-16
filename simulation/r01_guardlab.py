@@ -67,14 +67,14 @@ def audit(key,mode):
             a=np.load(p/'1.npz');z=a['agentview_z'];T=a['agentview_T'];K=a['agentview_K']
             y,u=np.indices(z.shape);l,t,h,b=np.rint(np.array(d['box'])*384/1000).astype(int)
             H=T[2,3]+z*(T[2,0]*(u-K[0,2])/K[0,0]+T[2,1]*(y-K[1,2])/K[1,1]+T[2,2])
-            roi=H[t:b,l:h];x[2]+=np.percentile(roi[np.isfinite(roi)],90)-d['obj']['high_m']
+            roi=H[t:b,l:h];x[2]+=np.percentile(roi[np.isfinite(roi)],98 if mode[0]=='2' else 90)-d['obj']['high_m']
         if mode!='retry' and mode[1]=='1':yaw+=.20
         base=float(env.robots[0].base_pos[2]);surface=float(np.load(p/'1.npz')['surface'])
         def move(goal):
             # JSON boundary conversion only. Strict resolve remains unchanged.
             req=dict(frame='world',xyz_m=goal.tolist(),yaw_world_rad=float(yaw))
             pose=resolve(req,dict(id=str(len(rows)),status='confirmed',locked=False,base_z=base,surface=surface,eef=obs['robot0_eef_pos'].tolist()))
-            servo=Servo(dict(servo='old' if mode=='retry' or mode[2]=='0' else 'near'))
+            servo=Servo(dict(servo='old' if mode=='retry' or phase!='descent' or mode[2]=='0' else 'near'))
             for j in range(55):
                 delta=goal-obs['robot0_eef_pos']
                 w=(R.from_quat(pose['quat'])*R.from_quat(obs['robot0_eef_quat']).inv()).as_rotvec()
@@ -82,7 +82,7 @@ def audit(key,mode):
                 if j==54:return 'residual'
                 if step(np.r_[servo.propose(delta)[1],np.clip(w*3.5,-.35,.35),1 if phase=='carry' else -1]):return 'contact_stop'
         up=x+[0,0,.085]
-        for phase in (['approach','descent','close','carry','hold'] if mode=='retry' else ['descent']):
+        for phase in (['approach','descent','close','carry','hold'] if mode=='retry' else (['descent','close','carry','hold'] if mode[0]=='2' else ['descent'])):
             if phase in ('close','hold'):
                 for _ in range(12):
                     if step(np.r_[np.zeros(6),1]):return 'contact_stop'
