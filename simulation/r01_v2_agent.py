@@ -1,4 +1,4 @@
-"""R01 A0-V2 S1 only. Requires a separate start decision."""
+"""R01 A0-V2 S2/S3. Requires a separate start decision."""
 import hashlib
 import http.client
 import json
@@ -18,6 +18,8 @@ LIMIT={'review':10,'fixed':64,'choice':118}
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
+SCENES={'S2':('blue',True),'S3':('red',False)}
+
 def optical(s):
     a=s.arm
     path=a.run/f'optical-{a.i-1}.npy'
@@ -26,7 +28,7 @@ def optical(s):
         raise ValueError('observation clock or state')
     old=a.data
     try:
-        a.data=dict(old,**render(x,'red',True))
+        a.data=dict(old,**render(x,*SCENES[s.scene]))
         parts=view(s)['content'][1:]
     finally:
         a.data=old
@@ -109,7 +111,8 @@ def trial(s,group,deadline,send=send_http):
 
     raise RuntimeError('request budget exhausted, no terminal answer')
 
-def main(group):
+def main(group,scene):
+    if scene not in SCENES: raise ValueError('scene')
     limit=LIMIT[group]
     pins=json.loads((START/'inputs.json').read_text())
     pins[str(START.parent/'a0/views.json')]='b558e8543980686b375878c8df44de4ba07cf452bcdc0eed33ffb644dc474770'
@@ -122,13 +125,14 @@ def main(group):
     for path,h in pins.items():
         if sha(Path(path).read_bytes())!=h:
             raise ValueError(path)
-    (START.parent/f'v2-S1-attempt-{group}').touch(exist_ok=False)
+    (START.parent/f'v2-{scene}-attempt-{group}').touch(exist_ok=False)
     deadline=time.monotonic()+600
     arm=Witness(dict(fixture14=3302,initial=0))
     try:
         s=Session(arm,'qwen4','self',limit)
         try:
-            s.event('condition',group=group)
+            s.scene=scene
+            s.event('condition',group=group,scene=scene)
             if s.current()['steps']!=10 or s.current()['locked'] or any(
                     arm.data[k].tolist()!=v for k,v in json.loads((START/'start.json').read_text()).items()):
                 raise ValueError('start mismatch')
@@ -142,6 +146,6 @@ def main(group):
         arm.close()
 
 if __name__=='__main__':
-    if sys.argv[1:2]!=['--approved-S1'] or len(sys.argv)!=3:
-        raise SystemExit('requires S1 approval and group')
-    main(sys.argv[2])
+    if sys.argv[1:2]!=['--approved'] or len(sys.argv)!=4:
+        raise SystemExit('requires approval, scene and group')
+    main(sys.argv[3],sys.argv[2])
