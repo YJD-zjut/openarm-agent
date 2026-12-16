@@ -85,8 +85,12 @@ class Session:
             if getattr(self.arm,'isolated_r01',False):
                 binding=dict(execution=ex,revision=self.arm.audit_revision)
                 proof=self.arm.dispatch_checked(ex,cmd,s['steps'])
-                if any(proof.get(k)!=v for k,v in binding.items()):
-                    raise RuntimeError('unauthenticated response')
+                from r01_ack import confirm
+                try:
+                    confirm(self.arm.run,binding,cmd,s['steps'],self.arm.data,proof)
+                except Exception:
+                    self.event('unverified_ack',execution=ex,received_digest=digest(repr(proof).encode()))
+                    raise
                 self.event('boundary',execution=ex,proof=proof)
                 if proof['status']=='unknown':raise RuntimeError('uncertain coverage')
             else:

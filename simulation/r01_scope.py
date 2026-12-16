@@ -30,6 +30,8 @@ class Scope:
         if not FINGERS|{'gripper0_right_gripper'} <= {m.body(i).name for i in self.parts}:
             raise RuntimeError('unverified gripper topology')
         self.path=path
+        self.journal=path.parent.parent/'control'/'audit.jsonl'
+        self.journal.parent.mkdir()
         self.seen=set()
         self.block=False
         self.bound=None
@@ -103,6 +105,7 @@ class Scope:
                    samples=self.samples,cmd=self.cmd,center=self.center,
                    action=self.review.action,sim_time=float(self.d.time))
         with self.path.open('a') as f:f.write(json.dumps(audit)+'\n')
+        with self.journal.open('a') as f:f.write(json.dumps(audit)+'\n')
         return json.dumps(dict(command_hash=digest(self.cmd),audit_hash=digest(audit),
                               execution=r.execution,revision=REV,steps=n,status=r.status,
                               first=r.first.reason if r.first else None,stop_confirmed=None))
