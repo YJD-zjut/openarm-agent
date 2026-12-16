@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -69,9 +69,15 @@ def worker(out, states, index, isolated=False, first=False,a11=None):
             from r01_scope import Scope, REV
             if a11:
                 from r01_a11_guard import A1Scope as Scope, budget, EXT
-                if not first or not fixture or Path(states).parent.name!='3302' or a11 not in (189,375):
+                if d46:
+                    from r01_d046 import Window as Scope
+                if not first or not fixture or Path(states).parent.name!='3302' or a11 not in ((172,375) if d46 else (189,375)):
                     raise ValueError('A1 scope')
             scope=Scope(env,priv/'boundary.jsonl')
+            if d46:
+                scope.attach(env,servo,a11)
+                scope.measured=state
+                scope.g=-1.
             scope.begin(('init',REV),'reset',None,0)
 
         def step(a):
@@ -81,6 +87,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None):
             if scope:
                 scope.step+=1
                 scope.sub=0
+            if d46:scope.input46=a.tolist()
             obs, _, done, _ = env.step(a)
             count += 1
             with (priv / "trace.jsonl").open("a") as f:
@@ -111,7 +118,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None):
             if scope and cmd is not None:
                 key,center,cmd=cmd
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
-                if a11:budget(a11,count,cmd)
+                if a11 and not d46:budget(a11,count,cmd)
                 scope.begin(tuple(key),action,center,count,cmd)
             error = ""
             history = []
@@ -162,10 +169,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None):
                             delta = target - final["eef"]
                             w = (rot * R.from_quat(final["quat"]).inv()).as_rotvec()
                             if not (np.linalg.norm(delta) < 0.003 and np.linalg.norm(w) < 0.045):
+                                if d46:scope.post54=True
                                 error = "endpoint_residual"
             except ValueError as exc:
                 error = str(exc)
             if scope and cmd is not None:
+                if d46:scope.g=g
                 receipt=scope.finish(count,error)
                 if scope.block and not error:error='contact_latch'
             data = dict(
@@ -214,5 +223,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None):
 if __name__ == "__main__":
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
+    cap={'--d046-172':172,'--d046-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
+    a11=cap or a11
     first=first or bool(a11)
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11)
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap))

@@ -63,13 +63,14 @@ class Episode:
         _,decision,obs=self.inflight
         end=result.get("operation_number",self.op)
         status=result["status"]
-        if status not in ("read","motion_completed","interrupted","not_started","unknown"):
+        partial=status=="partial" and getattr(self,"window46",False)
+        if not partial and status not in ("read","motion_completed","interrupted","not_started","unknown"):
             raise ValueError("invalid status")
-        if end-self.op != int(status in ("motion_completed","interrupted")) and status!="unknown":
+        if end-self.op != int(partial or status in ("motion_completed","interrupted")) and status!="unknown":
             raise ValueError("operation discontinuity")
         if status in ("interrupted","unknown"):
             self.locked=True
-        if status in ("interrupted","unknown","motion_completed"):
+        if partial or status in ("interrupted","unknown","motion_completed"):
             self.obs=None
         self.op=end
         self.inflight=None

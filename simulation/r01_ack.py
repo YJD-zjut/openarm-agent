@@ -3,7 +3,7 @@ import json
 from r01_reconcile import REV, digest, require
 
 
-def confirm(run, binding, cmd, start, data, proof):
+def confirm(run, binding, cmd, start, data, proof, *, window=False):
     # Single writer, one fresh run directory. Worker closes before READY.
     # No polling: missing, stale and ambiguous records fail this dispatch.
     path = run/'control'/'audit.jsonl'
@@ -21,7 +21,11 @@ def confirm(run, binding, cmd, start, data, proof):
         require(row['start']==end and row['end']==end+r['steps'])
         end=row['end']
         if i<len(rows)-1:
-            require(not row['error'] and not row['errors'] and not r['first'])
+            if window and row['error']:
+                from r01_d046 import partial,transferable
+                require(partial(row) and transferable(row))
+            else:require(not row['error'])
+            require(not row['errors'] and not r['first'])
             require(r['status']=='segment_finished')
     require(binding==dict(execution=r['execution'],revision=REV))
     require(row['start']==start and end==int(data['steps']))

@@ -99,11 +99,12 @@ class Scope:
         d.mocap_quat[:]=self.d.mocap_quat
         mujoco.mj_fwdPosition(self.m,d)
         r=self.review.seal(self.key,n,True,self.sample(d,(n,self.width+1),terminal=True))
-        self.block=bool(error or r.status!='segment_finished')
-        if self.review.action=='release' and not self.block:self.bound=None
         audit=dict(self.review.audit(),start=self.start,end=count,error=error,
                    samples=self.samples,cmd=self.cmd,center=self.center,
                    action=self.review.action,sim_time=float(self.d.time))
+        accepted=self.decorate(audit) if hasattr(self,'decorate') else False
+        self.block=bool((error and not accepted) or r.status!='segment_finished')
+        if self.review.action=='release' and not self.block:self.bound=None
         with self.path.open('a') as f:f.write(json.dumps(audit)+'\n')
         with self.journal.open('a') as f:f.write(json.dumps(audit)+'\n')
         return json.dumps(dict(command_hash=digest(self.cmd),audit_hash=digest(audit),

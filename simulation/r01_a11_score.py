@@ -9,7 +9,7 @@ def read(path):
     return list(map(json.loads, path.read_text().splitlines()))
 
 
-def evidence(folder, n):
+def evidence(folder, n, prefix=None):
     rows = read(folder / "a11.jsonl")
     trace = read(folder / "trace.jsonl")
     require(len(trace) == n and len([x for x in rows if not x["terminal"]]) == 25 * n)
@@ -18,6 +18,10 @@ def evidence(folder, n):
         require(not x["error"] and abs(x["time"] - i * 0.002) < 1e-8)
         if not x["terminal"]:
             i += 1
+    if prefix is not None:
+        from r01_d046 import score_history
+        score_history(folder,rows,prefix)
+        return rows
     require(
         rows[-1]["terminal"]
         and not any(
@@ -102,19 +106,19 @@ def evaluate(s, kind, deadline):
     folder = s.arm.run / "evaluation"
     target = "19" if kind == "02" else "21"
     n = s.current()["steps"]
-    rows = evidence(folder, n)
+    rows = evidence(folder, n,getattr(s,"prefix46",None))
     start = next(
         i for i, x in enumerate(rows) if x["terminal"] and x["key"][0] == "init"
     )
     rows = rows[start:]
     result = assess(rows, target)
     (folder / "t0.json").write_text(json.dumps(result))
-    if result["reason"] != "eligible":
+    if s.readonly or result["reason"] != "eligible":
         return
     require(time.monotonic() + s.arm.wait_seconds < deadline)
     r = s.extend()
     require(r["status"] == "motion_completed" and r["steps"] == n + EXT)
-    tail = evidence(folder, n + EXT)[start + len(rows) :]
+    tail = evidence(folder, n + EXT,getattr(s,"prefix46",None))[start + len(rows) :]
     require(all(x["u"] == [0] * 7 for x in read(folder / "trace.jsonl")[-EXT:]))
     verdict = extension(rows[-1], tail, target)
     if verdict == "short_hold" and any(

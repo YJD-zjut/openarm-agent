@@ -94,11 +94,11 @@ class Local(Session):
         )
 
     def __init__(self, arm, kind):
-        self.actor_limit = TOTAL[kind] - EXT
+        self.actor_limit = 172 if kind=="S4" else TOTAL["01" if kind=="S5" else kind] - EXT
         super().__init__(
             arm,
-            "reference" if kind == "witness" else "qwen4",
-            "deterministic" if kind == "witness" else "self",
+            "reference" if kind in ("witness","S4") else "qwen4",
+            "deterministic" if kind in ("witness","S4") else "self",
             self.actor_limit,
         )
 
@@ -174,7 +174,7 @@ def trial(s, task, deadline):
                 reasoning_effort="low",
                 max_tokens=4096,
                 messages=messages,
-                tools=TOOLS,
+                tools=[t for t in TOOLS if not s.readonly or t["function"]["name"] not in ("move","gripper")],
             )
         )
         raw = json.dumps(wire).encode()
@@ -224,7 +224,11 @@ def trial(s, task, deadline):
         ):
             raise TimeoutError("worker reservation")
         r = s.actor(cid, name, a)
-        if r["status"] not in ("read", "motion_completed", "not_started") or s.unknown:
+        if s.window46 and r["status"]=="partial":
+            r.update(requests_left=20-turn,tokens_left=160000-spent,seconds_left=remaining(deadline),
+                protection="empty, no robot contact recorded; previous execution ended",
+                choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
+        elif r["status"] not in ("read", "motion_completed", "not_started") or s.unknown:
             raise RuntimeError(r)
         messages.extend([m, dict(role="tool", tool_call_id=cid, content=json.dumps(r))])
         if name == "observe" and r["status"] == "read":
@@ -297,14 +301,15 @@ def main(kind):
     from r01_a11_score import evaluate
 
     start = pins()
-    cap = TOTAL[kind]
+    newer=kind in ("S4","S5")
+    cap = {"S4":172,"S5":375}[kind] if newer else TOTAL[kind]
     if shutil.disk_usage(".").free < 16 * 2 ** 30:
         raise RuntimeError("disk")
     gpu = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=name,memory.free", "--format=csv"]
     ).decode()
     model = None
-    if kind != "witness":
+    if kind not in ("witness","S4"):
         model = json.load(
             urllib.request.urlopen("http://127.0.0.1:11439/v1/models", timeout=5)
         )
@@ -323,7 +328,8 @@ def main(kind):
     deadline = time.monotonic() + 900
 
     class Body(First):
-        worker_flags = (f"--r01-a11-{cap}",)
+        window46=newer
+        worker_flags = (f"--d046-{cap}" if newer else f"--r01-a11-{cap}",)
 
     arm = Body(dict(fixture14=3302, initial=0))
     try:
@@ -335,10 +341,14 @@ def main(kind):
                 arm.data[k].tolist() != v for k, v in start.items()
             ):
                 raise RuntimeError("start mismatch")
+            if kind=="S4":
+                from r01_d046 import witness
+                witness(s)
+                return
             if kind == "witness":
                 reference(s)
             else:
-                trial(s, TASK[kind], deadline)
+                trial(s, TASK["01" if kind=="S5" else kind], deadline)
             remaining(deadline)
             evaluate(s, kind, deadline)
             remaining(deadline)

@@ -17,6 +17,11 @@ class Session:
         self.snapshot=None
         self.readonly=False
         self.unknown=False
+        self.window46=getattr(arm,'window46',False)
+        if self.window46:
+            from r01_d046 import init_prefix
+            self.log.window46=True
+            self.prefix46=init_prefix(arm.run)
         self.capture()
 
     def event(self,kind,**data):
@@ -85,13 +90,18 @@ class Session:
         ex=self.log.begin(decision,self.log.op)
         self.event('dispatch',execution=ex,cmd=cmd)
         binding = {}
+        outcome='ordinary'
         try:
             if getattr(self.arm,'isolated_r01',False):
                 binding=dict(execution=ex,revision=self.arm.audit_revision)
+                if self.window46:
+                    from r01_d046 import check_prefix,verify
+                    check_prefix(self.arm.run,self.prefix46)
                 proof=self.arm.dispatch_checked(ex,cmd,s['steps'])
                 from r01_ack import confirm
                 try:
-                    confirm(self.arm.run,binding,cmd,s['steps'],self.arm.data,proof)
+                    confirm(self.arm.run,binding,cmd,s['steps'],self.arm.data,proof,window=self.window46)
+                    if self.window46:outcome=verify(self.arm.run,self.prefix46,self.arm.data,proof)
                     if 'maintain' in cmd and not self.arm.data['error'] and proof['steps']!=5:
                         raise RuntimeError('short evaluation')
                 except Exception:
@@ -110,8 +120,15 @@ class Session:
             self.log.finish(ex,result)
             return self.feedback(call_id,result)
         status='interrupted' if error else 'motion_completed'
+        if outcome!='ordinary':
+            status='partial'
+            self.readonly=outcome=='read_only'
         result=dict(**binding,status=status,reason=error,steps=n,operation_number=self.log.op+1,
                     stage='partial' if error and n>s['steps'] else 'no_step' if n==s['steps'] else 'complete')
+        if self.window46 and name=='move':
+            from r01_d046 import residual
+            result.update(residual(cmd,self.arm.data),resolved=cmd,actual_steps=n-s['steps'],
+                permission=outcome,prior_snapshot='historical',measured_time=float(self.arm.data['time']))
         self.event('effect',execution=ex,sim_time=float(self.arm.data['time']),result=result)
         self.log.finish(ex,result)
         self.arm.ops=self.log.op
