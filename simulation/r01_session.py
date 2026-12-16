@@ -81,7 +81,12 @@ class Session:
         ex=self.log.begin(decision,self.log.op)
         self.event('dispatch',execution=ex,cmd=cmd)
         try:
-            self.arm.frame(cmd)
+            if getattr(self.arm,'isolated_r01',False):
+                proof=self.arm.dispatch_checked(ex,cmd,s['steps'])
+                self.event('boundary',execution=ex,proof=proof)
+                if proof['status']=='unknown':raise RuntimeError('uncertain coverage')
+            else:
+                self.arm.frame(cmd)
             n=int(self.arm.data['steps'])
             if not 0<=n-s['steps']<=reserve:raise RuntimeError('invalid step count')
             error=str(self.arm.data['error'])

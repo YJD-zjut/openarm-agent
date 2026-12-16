@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 
 
-def worker(out, states, index):
+def worker(out, states, index, isolated=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -61,10 +61,19 @@ def worker(out, states, index):
                 time=float(env.sim.data.time),
             )
 
+        scope=None
+        if isolated:
+            from r01_scope import Scope, REV
+            scope=Scope(env,priv/'boundary.jsonl')
+            scope.begin(('init',REV),'reset',None,0)
+
         def step(a):
             nonlocal obs, count
             if count >= 230:
                 raise ValueError("step_budget")
+            if scope:
+                scope.step+=1
+                scope.sub=0
             obs, _, done, _ = env.step(a)
             count += 1
             with (priv / "trace.jsonl").open("a") as f:
@@ -81,11 +90,21 @@ def worker(out, states, index):
                     + "\n"
                 )
 
+            if scope:scope.boundary(count)
+
         g = -1.0
         for _ in range(10):
             step(np.r_[np.zeros(6), g])
+        if scope:
+            scope.finish(count,'')
+            if scope.block:raise RuntimeError('reset blocked')
         for i, line in enumerate(sys.stdin):
             cmd = json.loads(line)
+            receipt=None
+            if scope and cmd is not None:
+                key,center,cmd=cmd
+                action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
+                scope.begin(tuple(key),action,center,count)
             error = ""
             history = []
             try:
@@ -135,6 +154,9 @@ def worker(out, states, index):
                                 error = "endpoint_residual"
             except ValueError as exc:
                 error = str(exc)
+            if scope and cmd is not None:
+                receipt=scope.finish(count,error)
+                if scope.block and not error:error='contact_latch'
             data = dict(
                 base_z=base,
                 **state(),
@@ -154,6 +176,7 @@ def worker(out, states, index):
                     )
             if cmd is None:
                 surface = support(data)
+            if receipt:data['boundary']=receipt
             data["surface"] = surface
             np.savez_compressed(out / f"{i}.npz", **data)
             print("READY", i, flush=True)
@@ -173,4 +196,4 @@ def worker(out, states, index):
 
 
 if __name__ == "__main__":
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]))
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),sys.argv[4:]==["--r01-isolated"])

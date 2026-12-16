@@ -36,6 +36,7 @@ class Arm(Panda):
                 if "suite12" in cfg
                 else base / "v11/pruned_init.npy",
                 str(cfg["initial"]),
+                *getattr(self,"worker_flags",()),
             ],
             env=dict(
                 os.environ, LIBERO_CONFIG_PATH=str(base / "v10/lcfg"), PYTHONPATH=""
