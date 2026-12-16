@@ -104,7 +104,7 @@ def extension(a, tail, target):
 
 def evaluate(s, kind, deadline):
     folder = s.arm.run / "evaluation"
-    target = "19" if kind == "02" else "21"
+    target = "19" if kind in ("02", "K1W", "K1") else "21"
     n = s.current()["steps"]
     rows = evidence(folder, n,getattr(s,"prefix46",None))
     start = next(

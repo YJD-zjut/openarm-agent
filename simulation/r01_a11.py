@@ -11,6 +11,7 @@ from r01_v2_agent import send_http, remaining, sha, compact, count, usage
 
 ROOT = Path("../../R01")
 TASK = {
+    "K1": "Pick up the tall orange-red bottle with the light gray cap and keep holding it.",
     "01": "Pick up the BBQ sauce bottle and keep holding it.",
     "02": "Pick up the ketchup bottle and keep holding it.",
 }
@@ -242,12 +243,13 @@ def trial(s, task, deadline):
     raise RuntimeError("no final within budget")
 
 
-def reference(s):
-    path = ROOT / "audit2/3302-1.json"
-    if (
-        sha(path.read_bytes())
-        != "9dcc7c2b49301129239a4b0c65341d4f7ba5d5433c9158b77500121b0f10b964"
-    ):
+def reference(s, kind="witness"):
+    filename, digest = {
+        "witness": ("3302-1.json", "9dcc7c2b49301129239a4b0c65341d4f7ba5d5433c9158b77500121b0f10b964"),
+        "K1W": ("3302-0.json", "a9cd84f03f04de3ecfacc01bd6efbb24f21a92ac2a12234b9bf751ff29c8c9e2"),
+    }[kind]
+    raw = (ROOT / "audit2" / filename).read_bytes()
+    if sha(raw) != digest:
         raise ValueError("reference")
     for i, c in enumerate(CAMS):
         result = s.actor(
@@ -257,7 +259,7 @@ def reference(s):
         )
         if result["status"] != "read":
             raise RuntimeError(result)
-    for i, (wire, _) in enumerate(json.loads(path.read_text())["results"][:4]):
+    for i, (wire, _) in enumerate(json.loads(raw)["results"][:4]):
         args = json.loads(wire)
         r = s.actor(str(i), "gripper" if "command" in args else "move", args)
         if r["status"] != "motion_completed":
@@ -307,15 +309,17 @@ def main(kind):
     from r01_a11_score import evaluate
 
     start = pins()
-    newer=kind in ("S4","S5")
-    cap = {"S4":172,"S5":375}[kind] if newer else TOTAL[kind]
+    # Reuse the existing transport profiles, never the case identity or score.
+    profile = {"K1W": "witness", "K1": "S5"}.get(kind, kind)
+    newer=profile in ("S4","S5")
+    cap = {"S4":172,"S5":375}[profile] if newer else TOTAL[profile]
     if shutil.disk_usage(".").free < 16 * 2 ** 30:
         raise RuntimeError("disk")
     gpu = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=name,memory.free", "--format=csv"]
     ).decode()
     model = None
-    if kind not in ("witness","S4"):
+    if profile not in ("witness","S4"):
         model = json.load(
             urllib.request.urlopen("http://127.0.0.1:11439/v1/models", timeout=5)
         )
@@ -341,7 +345,7 @@ def main(kind):
     try:
         with marker.open("a") as f:
             print(arm.run, file=f)
-        s = Local(arm, kind)
+        s = Local(arm, profile)
         try:
             if s.current()["locked"] or any(
                 arm.data[k].tolist() != v for k, v in start.items()
@@ -351,8 +355,8 @@ def main(kind):
                 from r01_d046 import witness
                 witness(s)
                 return
-            if kind == "witness":
-                reference(s)
+            if profile == "witness":
+                reference(s, kind)
             else:
                 trial(s, TASK["01" if kind=="S5" else kind], deadline)
             remaining(deadline)
