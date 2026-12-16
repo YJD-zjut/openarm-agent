@@ -18,7 +18,7 @@ def witness(s,row):
     o=row['preview']['options'][0]
     x,y,z=o['contact_m']
     def move(h):
-        return 'move',dict(frame='world',xyz_m=[x,y,h],yaw_world_rad=o['yaw_rad'])
+        return 'move',dict(frame='world',xyz_m=[x,y,h],yaw_world_rad=float(o['yaw_rad']))
     close=('gripper',dict(command='close'))
     for i,(name,args) in enumerate([move(z+.085),move(z),close,move(z+.085),close]):
         b=s.current()
