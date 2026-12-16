@@ -74,13 +74,13 @@ def trial(session,group,deadline):
     elif group=='review':
         messages.append(initial)
     messages.append(dict(role='user',content=TASK+' You may answer now or use available tools. '+FORMAT))
-    for turn in range(2,6):
+    for turn in range(2,5):
         available=TOOLS if group=='choice' else TOOLS[:1]
-        msg=ask(session,messages,available if turn<5 else [],turn,deadline)
+        msg=ask(session,messages,available if turn<4 else [],turn,deadline)
         calls=msg.get('tool_calls') or []
         if not calls:
             return
-        if len(calls)!=1 or turn==5:
+        if len(calls)!=1 or turn==4:
             raise ValueError('invalid turn')
         call=calls[0]
         fn=call['function']
