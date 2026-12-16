@@ -1,0 +1,54 @@
+"""Restricted A0-V2 Qwen4 counter. Python system helper loads only Basalt frontend."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+def spans():
+    sys.path.insert(0,str(Path.home()/'openarm_agent/openarm-rua-local/runtime/basalt'))
+    from serve.frontend import openai_to_messages
+    from serve.models.qwen4 import Qwen4Template
+    m,t,k=openai_to_messages(json.load(sys.stdin))
+    print(json.dumps(Qwen4Template().render_spans(m,t,**k)))
+
+def count(w, audit=None):
+    from harness01.context import post, count as flat
+    if w.get('reasoning_effort')!='low' or w.get('tool_choice') or w.get('max_tokens')!=4096:
+        raise ValueError('outside V2 contract')
+    old=flat(w)  # validates model, PNG dimensions and number of placeholders
+    p,plain,cuts=json.loads(subprocess.check_output(['/usr/bin/python3',__file__],
+        input=json.dumps(w).encode(),timeout=10))
+    if p!=post('/apply-template',w)['prompt']:
+        raise ValueError('renderer mismatch')
+    start=0
+    ids=[]
+    parts=[]
+    for end in sorted(set(cuts+[len(p)])):
+        special=[start,end] not in plain
+        seq=post('/tokenize',dict(content=p[start:end],parse_special=special))['tokens']
+        parts.append([start,end,special,len(seq)])
+        ids.extend(seq)
+        start=end
+    images=p.count('<|image_pad|>')
+    if start!=len(p) or not images or ids.count(248056)!=images:
+        raise ValueError('invalid segments or pads')
+    n=len(ids)+(144-1)*images
+    if audit is not None:
+        audit.update(flat=old,segments=parts,images=images,expected=n,
+                     template=hashlib.sha256(p.encode()).hexdigest())
+    return n
+
+def check(n,spent):
+    if not 0<n<=32768-4096 or not 0<=spent<=100000-n-4096:
+        raise ValueError('budget')
+
+def usage(n,out):
+    u=out['usage']
+    a,b,c=[u[k] for k in ('prompt_tokens','completion_tokens','total_tokens')]
+    if not all(type(x) is int for x in (a,b,c)) or a!=n or not 0<=b<=4096 or a+b!=c:
+        raise ValueError('token_count_drift')
+    return c
+
+if __name__=='__main__':
+    spans()
