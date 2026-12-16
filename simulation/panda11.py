@@ -127,7 +127,12 @@ def worker(out, states, index):
                             step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
                             servo.record(b, u, state()["eef"] - prior)
                         else:
-                            error = "endpoint_residual"
+                            # R01-05: inspect update 54 without another action.
+                            final = state()
+                            delta = target - final["eef"]
+                            w = (rot * R.from_quat(final["quat"]).inv()).as_rotvec()
+                            if not (np.linalg.norm(delta) < 0.003 and np.linalg.norm(w) < 0.045):
+                                error = "endpoint_residual"
             except ValueError as exc:
                 error = str(exc)
             data = dict(
