@@ -1,0 +1,113 @@
+"""Single-writer R01 simulation session. No evaluation or physical truth imports."""
+from harness01.ledger import Episode
+from r01_api import resolve, grip_command
+import time, hashlib, json, uuid
+
+CAMS=('agentview','robot0_eye_in_hand')
+def digest(x):
+    return hashlib.sha256(x).hexdigest()
+
+class Session:
+    def __init__(self,arm,policy,source,limit=230):
+        self.arm=arm
+        self.log=Episode(arm.run,body='Panda.sim',policy=policy,capability='R01')
+        self.source=source
+        self.limit=limit
+        self.seen=set()
+        self.snapshot=None
+        self.readonly=False
+        self.unknown=False
+        self.capture()
+
+    def event(self,kind,**data):
+        return self.log.emit(kind,wall_ns=time.monotonic_ns(),**data)
+
+    def current(self):
+        d=self.arm.data
+        return dict(id=self.log.id+str(self.log.op),eef=d['eef'].tolist(),
+                    quat=d['quat'].tolist(),surface=float(d['surface']),base_z=float(d['base_z']),
+                    gap_m=float(self.arm.gap()),steps=int(d['steps']),time=float(d['time']),
+                    locked=self.log.locked or self.arm.locked or self.readonly,
+                    status='unknown' if self.unknown else 'confirmed')
+
+    def capture(self):
+        if self.unknown:raise RuntimeError('unknown execution')
+        self.arm.frame(None)
+        d=self.arm.data
+        sn=uuid.uuid4().hex
+        s=self.current()
+        self.snapshot=dict(snapshot_id=sn,state_id=s['id'],eef=s['eef'],quat=s['quat'])
+        fields={c+suffix:d[c+suffix] for c in CAMS for suffix in ('','_z','_T','_K')}
+        self.log.observe(sn,list(CAMS),s['steps'])
+        self.event('sample',state=s,snapshot_id=sn,obs=self.log.obs,
+                   source_index=self.arm.i-1,hashes={k:digest(v.tobytes()) for k,v in fields.items()})
+        return dict(snapshot_id=sn,body=s)
+
+    def feedback(self,call_id,result):
+        self.event('receipt',call_id=call_id,result=result)
+        return result
+
+    def call(self,call_id,name,args,state_id):
+        if not call_id or call_id in self.seen:
+            return self.feedback(call_id,dict(status='not_started',reason='duplicate_or_missing_id'))
+        self.seen.add(call_id)
+        if self.unknown:
+            return self.feedback(call_id,dict(status='unknown',reason='reconcile_before_retry'))
+        s=self.current()
+        raw=dict(name=name,args=args,call_id=call_id,state_id=state_id)
+        decision=self.log.decide(self.log.obs,self.source,raw)
+        self.event('decision_time',decision=decision)
+        if name in ('observe','read_body_state') and args=={}:
+            result=self.capture() if name=='observe' else dict(body=s)
+            self.event('read',decision=decision,obs=self.log.obs)
+            return self.feedback(call_id,dict(status='read',**result))
+        try:
+            if state_id!=s['id']:raise ValueError('stale_state')
+            if s['locked']:raise ValueError('locked')
+            if name=='move':
+                target=resolve(args,s,self.snapshot)
+                cmd=dict(xyz=target['xyz'],quat=target['quat'])
+                reserve=54
+            elif name=='gripper' and type(args) is dict and set(args)=={'command'}:
+                cmd=dict(grip=grip_command(args['command']))
+                target=cmd
+                reserve=12
+            else:raise ValueError('unsupported')
+            if s['steps']+reserve>self.limit:raise ValueError('insufficient_segment_budget')
+        except (ValueError,OverflowError,TypeError) as e:
+            self.event('refused',decision=decision,reason=str(e))
+            return self.feedback(call_id,dict(status='not_started',reason=str(e)))
+        self.event('authorized',decision=decision,before=s,target=target)
+        ex=self.log.begin(decision,self.log.op)
+        self.event('dispatch',execution=ex,cmd=cmd)
+        try:
+            self.arm.frame(cmd)
+            n=int(self.arm.data['steps'])
+            if not 0<=n-s['steps']<=reserve:raise RuntimeError('invalid step count')
+            error=str(self.arm.data['error'])
+        except Exception as exc:
+            self.unknown=True
+            result=dict(status='unknown',reason=type(exc).__name__)
+            self.log.finish(ex,result)
+            return self.feedback(call_id,result)
+        status='interrupted' if error else 'motion_completed'
+        result=dict(status=status,reason=error,steps=n,operation_number=self.log.op+1,
+                    stage='partial' if error and n>s['steps'] else 'no_step' if n==s['steps'] else 'complete')
+        self.event('effect',execution=ex,sim_time=float(self.arm.data['time']),result=result)
+        self.log.finish(ex,result)
+        self.arm.ops=self.log.op
+        self.snapshot=None
+        # Internal measured sample for the next decision. Not an image delivered to the model.
+        self.log.observe(uuid.uuid4().hex,['proprioception'],n)
+        return self.feedback(call_id,dict(**result,body=self.current()))
+
+    def delivery(self,wire,response):
+        # A request alone cannot prove receipt. No invented server receive timestamp.
+        ids=[m['tool_call_id'] for m in wire['messages'] if 'tool_call_id' in m]
+        ok=bool(response.get('choices')) and not response.get('error')
+        self.event('delivery',receipt_ids=ids,accepted_response=ok,receive_time=None,
+                   wire=digest(json.dumps(wire).encode()))
+
+    def close(self):
+        self.event('end',locked=self.log.locked,unknown=self.unknown)
+        self.log.file.close()
