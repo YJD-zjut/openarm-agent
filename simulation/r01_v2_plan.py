@@ -30,7 +30,13 @@ def check_budget(payload,used):
     return tokens
 
 def allowed(group,pose):
-    return TOOLS if group=='choice' and pose in ('start','A') else TOOLS[:2]
+    if group!='choice' or pose=='B':
+        return TOOLS[:2]
+    if pose=='start':
+        return TOOLS
+    if pose=='A':
+        return TOOLS[:2]+[tool('move_view','Move to the other checked empty-arm view B, toward the foreground of the initial external image. Images require observe.',{'view':dict(type='string',enum=['B'])},['view'])]
+    raise ValueError('unknown pose')
 
 if __name__=='__main__':
     for pose in ('start','A'):
