@@ -63,13 +63,14 @@ def audit(key,mode):
             if step(np.array(t['u'])) and mode!='shadow':return 'prefix_stop'
         if mode=='shadow':return 'shadow'
         o=d['preview']['options'][0];x=np.array(o['contact_m']);yaw=np.float64(o['yaw_rad'])
-        if mode!='retry' and mode[0]=='1':
+        if mode!='retry' and mode[0] in ('1','2'):
             a=np.load(p/'1.npz');z=a['agentview_z'];T=a['agentview_T'];K=a['agentview_K']
             y,u=np.indices(z.shape);l,t,h,b=np.rint(np.array(d['box'])*384/1000).astype(int)
             H=T[2,3]+z*(T[2,0]*(u-K[0,2])/K[0,0]+T[2,1]*(y-K[1,2])/K[1,1]+T[2,2])
             roi=H[t:b,l:h];x[2]+=np.percentile(roi[np.isfinite(roi)],98 if mode[0]=='2' else 90)-d['obj']['high_m']
         if mode!='retry' and mode[1]=='1':yaw+=.20
         base=float(env.robots[0].base_pos[2]);surface=float(np.load(p/'1.npz')['surface'])
+        if mode.startswith('2'): assert x[2]>o['contact_m'][2], 'inactive height intervention'
         def move(goal):
             # JSON boundary conversion only. Strict resolve remains unchanged.
             req=dict(frame='world',xyz_m=goal.tolist(),yaw_world_rad=float(yaw))
