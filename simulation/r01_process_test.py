@@ -30,9 +30,9 @@ def worker(root, source):
         print('READY', index, flush=True)
 
 
-def check(root, source):
+def check(root, source, backend=Witness):
     root.mkdir()
-    arm = Witness.__new__(Witness)
+    arm = backend.__new__(backend)
     arm.run, arm.i, arm.locked = root, 0, False
     arm.d = SimpleNamespace()
     with subprocess.Popen([sys.executable, __file__, str(root), str(source), 'worker'],

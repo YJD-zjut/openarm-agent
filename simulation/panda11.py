@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 
 
-def worker(out, states, index, isolated=False):
+def worker(out, states, index, isolated=False, first=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -26,6 +26,9 @@ def worker(out, states, index, isolated=False):
     if fixture:
         task = Path(states).with_name("task.bddl")
         assert index == 0
+    if first:
+        import r01_first_record
+        r01_first_record.bind(out)
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
@@ -175,6 +178,8 @@ def worker(out, states, index, isolated=False):
                         env.sim, name, 384, 384
                     )
             if cmd is None:
+                if first:
+                    r01_first_record.images(out,i,count,obs,data['time'])
                 surface = support(data)
             if receipt:data['boundary']=receipt
             data["surface"] = surface
@@ -196,4 +201,5 @@ def worker(out, states, index, isolated=False):
 
 
 if __name__ == "__main__":
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),sys.argv[4:]==["--r01-isolated"])
+    first = sys.argv[4:]==["--r01-first"]
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first)
