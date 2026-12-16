@@ -12,15 +12,16 @@ class Backend(Stub):
 
     def dispatch_checked(self,ex,cmd,start):
         self.moves+=1
-        self.data['steps']+=2
+        n = 0 if self.fail=='zero' else 2 if self.fail=='short' else 12
+        self.data['steps']+=n
         def record(e,s,n):
             return dict(receipt=dict(execution=e,status='segment_finished',first=None,
                         steps=n,stop_confirmed=None),revision=REV,cmd=cmd,start=s,end=s+n,
                         error='',errors=[])
-        row=record(ex,start,2)
+        row=record(ex,start,n)
         lines=[record('init',0,10),row]
         proof=dict(command_hash=digest(cmd),audit_hash=digest(row),execution=ex,
-                   revision=REV,steps=2,status='segment_finished',first=None,stop_confirmed=None)
+                   revision=REV,steps=n,status='segment_finished',first=None,stop_confirmed=None)
         if self.fail=='digest':proof['audit_hash']='0'*64
         if self.fail=='missing':del proof['audit_hash']
         if self.fail=='foreign':row['receipt']['execution']='old'
@@ -32,7 +33,7 @@ class Backend(Stub):
         return proof
 
 
-for case in ('digest','missing','foreign','duplicate','order','late','wrongcmd',None):
+for case in ('digest','missing','foreign','duplicate','order','late','wrongcmd','zero','short',None):
     with tempfile.TemporaryDirectory() as tmp:
         a=Backend(Path(tmp))
         a.fail=case

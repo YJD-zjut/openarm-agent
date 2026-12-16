@@ -33,3 +33,6 @@ def confirm(run, binding, cmd, start, data, proof):
     require(not row['errors'] and r['stop_confirmed'] is None)
     require(r['status']==('interrupted' if r['first'] else 'segment_finished'))
     require(str(data['error'])==(row['error'] or ('contact_latch' if r['first'] else '')))
+    # Panda worker always issues 12 updates for an uninterrupted gripper command.
+    if 'grip' in cmd and not data['error'] and r['status']=='segment_finished':
+        require(r['steps']==12)
