@@ -2,18 +2,20 @@
 import sys,json,time,cv2
 from pathlib import Path
 from bridge11 import Arm
+from r01_reconcile import REV, digest
 from r01_session import Session
 
 
 class Witness(Arm):
     isolated_r01=True
+    audit_revision=REV
     worker_flags=('--r01-isolated',)
     center=None
 
     def dispatch_checked(self,ex,cmd,start):
-        self.frame([[ex,'panda-bound-1'],self.center,cmd])
+        self.frame([[ex,REV],self.center,cmd])
         p=json.loads(str(self.data['boundary']))
-        if (p['execution']!=ex or p['revision']!='panda-bound-1' or
+        if (p['execution']!=ex or p['revision']!=REV or p['command_hash']!=digest(cmd) or
                 p['steps']!=int(self.data['steps'])-start or
                 p['status'] not in ('unknown','interrupted','segment_finished') or
                 (p['status']=='interrupted' and not str(self.data['error']))):
@@ -25,7 +27,7 @@ def run(key,label):
     root=Path('../../R01')
     src=json.loads((root/'lift08/release'/((key if key!='jaw' else '3302-0')+'.json')).read_text())
     t=time.monotonic()
-    with (root/'bound/release'/(label+'.json')).open('x') as out:
+    with (root/'audit2'/(label+'.json')).open('x') as out:
         a=Witness(dict(fixture14=src['key'],initial=0))
         row=dict(key=key,run=a.run.name,results=[])
         try:

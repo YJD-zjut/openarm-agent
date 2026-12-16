@@ -104,7 +104,7 @@ def worker(out, states, index, isolated=False):
             if scope and cmd is not None:
                 key,center,cmd=cmd
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
-                scope.begin(tuple(key),action,center,count)
+                scope.begin(tuple(key),action,center,count,cmd)
             error = ""
             history = []
             try:

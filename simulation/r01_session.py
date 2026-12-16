@@ -80,9 +80,13 @@ class Session:
         self.event('authorized',decision=decision,before=s,target=target)
         ex=self.log.begin(decision,self.log.op)
         self.event('dispatch',execution=ex,cmd=cmd)
+        binding = {}
         try:
             if getattr(self.arm,'isolated_r01',False):
+                binding=dict(execution=ex,revision=self.arm.audit_revision)
                 proof=self.arm.dispatch_checked(ex,cmd,s['steps'])
+                if any(proof.get(k)!=v for k,v in binding.items()):
+                    raise RuntimeError('unauthenticated response')
                 self.event('boundary',execution=ex,proof=proof)
                 if proof['status']=='unknown':raise RuntimeError('uncertain coverage')
             else:
@@ -92,11 +96,11 @@ class Session:
             error=str(self.arm.data['error'])
         except Exception as exc:
             self.unknown=True
-            result=dict(status='unknown',reason=type(exc).__name__)
+            result=dict(status='unknown',reason=type(exc).__name__,**binding)
             self.log.finish(ex,result)
             return self.feedback(call_id,result)
         status='interrupted' if error else 'motion_completed'
-        result=dict(status=status,reason=error,steps=n,operation_number=self.log.op+1,
+        result=dict(**binding,status=status,reason=error,steps=n,operation_number=self.log.op+1,
                     stage='partial' if error and n>s['steps'] else 'no_step' if n==s['steps'] else 'complete')
         self.event('effect',execution=ex,sim_time=float(self.arm.data['time']),result=result)
         self.log.finish(ex,result)

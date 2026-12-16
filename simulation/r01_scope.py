@@ -4,7 +4,7 @@ import numpy as np
 import mujoco
 from r01_bound import Bound
 
-REV='panda-bound-1'
+from r01_reconcile import REV, digest
 FINGERS={'gripper0_'+s for s in ('leftfinger','rightfinger','finger_joint1_tip','finger_joint2_tip')}
 
 
@@ -36,11 +36,13 @@ class Scope:
         original=s.step
         def integrate():
             self.sub+=1
-            self.review.record(self.key,(self.step,self.sub),self.contacts(self.d))
+            self.sample(self.d,(self.step,self.sub))
             original()
         s.step=integrate
 
-    def begin(self, key, action, center, count):
+    def begin(self, key, action, center, count, cmd=None):
+        self.cmd=cmd
+        self.samples=[]
         if self.block or key[0] in self.seen or key[1]!=REV:
             raise RuntimeError('dispatch blocked')
         self.seen.add(key[0])
@@ -53,7 +55,14 @@ class Scope:
         self.review=Bound(*key,self.width,action,self.parts,grants,
                           [('arm',action),('palm',action)])
 
-    def contacts(self,d):
+    def sample(self,d,index,terminal=False):
+        details=[]
+        pairs=self.contacts(d,details)
+        self.samples.append((*index,float(self.d.time),details if pairs is not None else None))
+        if terminal:return index,pairs
+        self.review.record(self.key,index,pairs)
+
+    def contacts(self,d,details):
         rows=[]
         for c in d.contact[:d.ncon]:
             if min(c.geom1,c.geom2)<0:
@@ -71,6 +80,7 @@ class Scope:
                     self.bound=b
                 ok=b==self.bound
             rows.append((a,'local' if ok else None))
+            details.append((*rows[-1],b,self.parts[a],c.pos.tolist()))
         return rows
 
     def boundary(self, count):
@@ -86,11 +96,13 @@ class Scope:
         d.mocap_pos[:]=self.d.mocap_pos
         d.mocap_quat[:]=self.d.mocap_quat
         mujoco.mj_fwdPosition(self.m,d)
-        r=self.review.seal(self.key,n,True,((n,self.width+1),self.contacts(d)))
+        r=self.review.seal(self.key,n,True,self.sample(d,(n,self.width+1),terminal=True))
         self.block=bool(error or r.status!='segment_finished')
         if self.review.action=='release' and not self.block:self.bound=None
         audit=dict(self.review.audit(),start=self.start,end=count,error=error,
+                   samples=self.samples,cmd=self.cmd,center=self.center,
                    action=self.review.action,sim_time=float(self.d.time))
         with self.path.open('a') as f:f.write(json.dumps(audit)+'\n')
-        return json.dumps(dict(execution=r.execution,revision=REV,steps=n,status=r.status,
+        return json.dumps(dict(command_hash=digest(self.cmd),audit_hash=digest(audit),
+                              execution=r.execution,revision=REV,steps=n,status=r.status,
                               first=r.first.reason if r.first else None,stop_confirmed=None))
