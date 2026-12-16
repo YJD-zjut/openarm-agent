@@ -34,7 +34,7 @@ def optical(s):
             parts_sha=sha(json.dumps(parts).encode()))
     return parts
 
-def http(raw,left):
+def send_http(raw,left):
     c=http.client.HTTPConnection('127.0.0.1',11439,timeout=min(75,left))
     try:
         c.request('POST','/v1/chat/completions',raw,{'Content-Type':'application/json'})
@@ -49,7 +49,7 @@ def remaining(deadline):
         raise TimeoutError('time budget')
     return left
 
-def trial(s,group,deadline,send=http):
+def trial(s,group,deadline,send=send_http):
     pose='start'
     spent=0
     initial=optical(s)
