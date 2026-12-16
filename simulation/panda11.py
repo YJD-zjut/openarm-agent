@@ -180,6 +180,8 @@ def worker(out, states, index, isolated=False, first=False):
             if cmd is None:
                 if first:
                     r01_first_record.images(out,i,count,obs,data['time'])
+                    if sys.argv[4:]==["--r01-v2-witness"]:
+                        np.save(out/f"optical-{i}.npy",env.get_sim_state())
                 surface = support(data)
             if receipt:data['boundary']=receipt
             data["surface"] = surface
@@ -201,5 +203,5 @@ def worker(out, states, index, isolated=False, first=False):
 
 
 if __name__ == "__main__":
-    first = sys.argv[4:]==["--r01-first"]
+    first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first)
