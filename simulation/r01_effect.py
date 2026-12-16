@@ -26,21 +26,21 @@ def effect(kind, rows, *, after, forbidden=None, report=None, control=None, term
         return finish(conjunction(last.get(k) for k in ('frame','identity','jaw_ok','contact_free')))
     if kind=='slide':
         return finish(conjunction([last.get('inside')]+[r.get('supported') for r in rows]))
-    window=[]
-    for r in reversed(rows):
-        if window and (window[-1]['step']!=r['step']+1 or
-                       not math.isclose(window[-1]['time']-r['time'],.05,abs_tol=1e-7)):
-            return finish(None)
-        window.append(r)
-        result['window_s']=last['time']-r['time']
-        if result['window_s']>=.25-1e-8:
-            break
     def frame(x):
         if kind=='place':
             return conjunction(x.get(k) for k in ('inside','basket','free'))
         z=x.get('lift_mm')
         return conjunction([x.get('bilateral'),x.get('unsupported'),
                             z>=30 if z is not None and math.isfinite(z) else None])
+    window=[]
+    for r in reversed(rows):
+        if window and (window[-1]['step']!=r['step']+1 or
+                       not math.isclose(window[-1]['time']-r['time'],.05,abs_tol=1e-7)):
+            return finish(False if frame(last) is False else None)
+        window.append(r)
+        result['window_s']=last['time']-r['time']
+        if result['window_s']>=.25-1e-8:
+            break
     if frame(last) is False:
         return finish(False)
     if result['window_s']<.25-1e-8:

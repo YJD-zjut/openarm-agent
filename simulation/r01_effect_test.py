@@ -19,6 +19,13 @@ def test():
     assert effect('place',rows,after=0)['valid'] is None
     assert score('observe',[dict(step=1,identity=True,frame=True,jaw_ok=True,contact_free=True)])
     assert score('observe',[dict(step=1,identity=True)]) is None
+    gap=[rows[0],rows[2]]
+    for kind,field in [('lift','bilateral'),('place','free')]:
+        for value,expected in [(False,False),(None,None),(True,None)]:
+            pair=[gap[0],dict(gap[1],**{field:value})]
+            assert score(kind,pair) is expected
+            assert score(kind,pair,after=3) is None
+    assert score('lift',[gap[0],dict(gap[1],lift_mm=29)]) is False
 def replay():
     for line in open('../../d41/paired.log'):
         if not line.startswith('MROW '):continue
