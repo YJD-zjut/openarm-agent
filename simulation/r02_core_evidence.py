@@ -68,6 +68,17 @@ def project(raw):
         )
         complete = set(linked) == {"dispatch", "boundary", "effect", "receipt"}
         refs = {kind: event["id"] for kind, event in linked.items()}
+        feedback_requests = []
+        if "receipt" in linked:
+            receipt_pos = indexed[linked["receipt"]["id"]][0]
+            preflight_wires = set()
+            for event in events[receipt_pos + 1:]:
+                if event["kind"] == "preflight":
+                    preflight_wires.add(event["wire"])
+                elif (event["kind"] == "delivery" and event.get("accepted_response") is True
+                      and event.get("wire") in preflight_wires
+                      and call_id in event.get("receipt_ids", [])):
+                    feedback_requests.append(event["wire"])
         records.append({
             "execution_ref": ref,
             "decision": {"ref": decision["id"], "source": decision["source"],
@@ -76,6 +87,7 @@ def project(raw):
                             "effective_input": "unknown"},
             "command": linked.get("dispatch", {}).get("cmd"),
             "receipt": receipt,
+            "accepted_feedback_wires": feedback_requests,
             "evidence_refs": refs,
             "effects": {
                 "body_response": (receipt or {}).get("body"),

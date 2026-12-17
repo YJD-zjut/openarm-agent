@@ -6,6 +6,7 @@ The caller owns evidence review, session identity and experimental split assignm
 import hashlib
 import json
 import math
+from dataclasses import dataclass
 
 
 def freeze(examples):
@@ -18,35 +19,46 @@ def freeze(examples):
                       sort_keys=True, allow_nan=False).encode()
 
 
-def body_response_example(record, *, family, conditions, delivered_receipt_ref,
-                          review_ref):
-    """Project a narrow inference-time example from a reviewed evidence record.
+@dataclass(frozen=True)
+class Conditions:
+    """Pre-action context supplied from the live representation."""
+    body: str
+    controller: str
+    action_frame: str
 
-    delivered_receipt_ref must come from separate verification of the actual
-    model input. A ledger receipt by itself does not establish delivery.
-    """
+
+def body_response_example(record, *, family, conditions, feedback_wire, review_ref):
+    """Project a reviewed endpoint residual that appeared in an accepted request."""
     receipt = record.get("receipt") or {}
-    body = receipt.get("body") or {}
-    eef = body.get("eef")
+    residual = receipt.get("target_minus_actual_world_m")
     intent = record["decision"]["intent"]
     if (record["coverage"] != "linked" or record["decision"]["source"] != "self"
             or receipt.get("status") != "motion_completed"
             or intent.get("name") != "move"
-            or not review_ref or not family or not conditions
-            or not delivered_receipt_ref
-            or delivered_receipt_ref != record["evidence_refs"].get("receipt")
-            or not isinstance(eef, list) or len(eef) != 3
-            or not all(type(x) in (int, float) and math.isfinite(x) for x in eef)):
+            or not review_ref or not family
+            or intent.get("args", {}).get("frame") != conditions.action_frame
+            or not isinstance(residual, list) or len(residual) != 3
+            or not all(type(x) in (int, float) and math.isfinite(x) for x in residual)):
         raise ValueError("body response is unqualified")
-    # Allowlist what crosses the evaluation boundary.
+    digest = hashlib.sha256(feedback_wire).hexdigest()
+    if digest not in record["accepted_feedback_wires"]:
+        raise ValueError("feedback request has no accepted ledger binding")
+    messages = json.loads(feedback_wire)["messages"]
+    visible = [
+        json.loads(message["content"]) for message in messages
+        if message.get("role") == "tool" and message.get("tool_call_id") == intent["call_id"]
+    ]
+    if visible != [receipt]:
+        raise ValueError("receipt is absent, incomplete or ambiguous in request")
     return {
         "execution_ref": record["execution_ref"],
         "session": record["execution_ref"].rsplit("/", 1)[0],
         "family": family,
-        "conditions": conditions,
-        "receipt_ref": delivered_receipt_ref,
+        "conditions": vars(conditions),
+        "receipt_ref": record["evidence_refs"]["receipt"],
+        "feedback_wire_sha256": digest,
         "review_ref": review_ref,
-        "observed_eef_world_m": eef,
+        "observed_residual_world_m": residual,
     }
 
 
@@ -63,12 +75,12 @@ def retrieve(blob, *, expected_sha256, session, family, conditions):
             omitted[ref] = "same_session"
         elif row["family"] == family:
             omitted[ref] = "same_layout_family"
-        elif row["conditions"] != conditions:
+        elif row["conditions"] != vars(conditions):
             omitted[ref] = "conditions_unmatched"
         else:
             candidates.append({
                 "reference": ref,
                 "conditions": row["conditions"],
-                "past_observed_eef_world_m": row["observed_eef_world_m"],
+                "past_target_minus_actual_world_m": row["observed_residual_world_m"],
             })
     return candidates, omitted
