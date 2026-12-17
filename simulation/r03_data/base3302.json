@@ -1,0 +1,525 @@
+{
+  "id": "09e7ffb673d9478f82d5d8085220a117",
+  "wires": 4,
+  "requests": 4,
+  "tokens": 17965,
+  "infer_ms": 13002.1,
+  "file_span_s": 16.669058561325073,
+  "steps": 32,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          -0.105,
+          -0.225,
+          0.14
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 32,
+      "receipt": {
+        "execution": "ec907cbdd5884801982af33bf3640798/35",
+        "status": "interrupted",
+        "first": {
+          "sample": [
+            22,
+            22
+          ],
+          "reason": "unbound",
+          "part": "finger",
+          "binding": null
+        },
+        "steps": 22,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 60.37589762591445,
+      "eef": [
+        -0.1076845470583445,
+        -0.1647344767397751,
+        0.1375283755548777
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "ec907cbdd5884801982af33bf3640798/35",
+      "panda-bound-2"
+    ],
+    "index": [
+      22,
+      22
+    ],
+    "tcp": [
+      -0.10766869595726086,
+      -0.1641960658241008,
+      0.1374933970194907
+    ],
+    "hits": [
+      [
+        78,
+        68,
+        19,
+        14,
+        -5.3377608025015975e-06
+      ]
+    ],
+    "time": 1.5920000000000012
+  },
+  "actions": [
+    {
+      "turn": "1",
+      "tokens": 2953,
+      "calls": [
+        {
+          "name": "detail",
+          "arguments": "{\"snapshot_id\": \"5f07f5bbf7024cbf88518d13c203d93d\", \"camera\": \"agentview\", \"x\": 100, \"y\": 175}"
+        },
+        {
+          "name": "detail",
+          "arguments": "{\"snapshot_id\": \"5f07f5bbf7024cbf88518d13c203d93d\", \"camera\": \"agentview\", \"x\": 155, \"y\": 215}"
+        }
+      ],
+      "answer": null,
+      "ms": 4447.3
+    },
+    {
+      "turn": "2",
+      "tokens": 4039,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"5f07f5bbf7024cbf88518d13c203d93d\", \"camera\": \"agentview\", \"x\": 100, \"y\": 180}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"5f07f5bbf7024cbf88518d13c203d93d\", \"camera\": \"agentview\", \"x\": 100, \"y\": 150}"
+        }
+      ],
+      "answer": null,
+      "ms": 5240.7
+    },
+    {
+      "turn": "3",
+      "tokens": 4893,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1773.9
+    },
+    {
+      "turn": "4",
+      "tokens": 6080,
+      "calls": [
+        {
+          "name": "move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.105, -0.225, 0.14], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 1540.2
+    }
+  ],
+  "terminals": 2,
+  "clock_errors": 0,
+  "target_start": [
+    -0.11999706998666347,
+    -0.23999758536033342,
+    0.07240547317984365
+  ],
+  "target_end": [
+    -0.11999965703912792,
+    -0.24056802400624347,
+    0.07258414386158724
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": "163304f5477cd842c84c231a724e54f703c4cf3e4ccbe222317a3ff8cc711d28",
+  "core": {
+    "version": "r02-core-ledger-preview-1",
+    "source_sha256": "809f060dc970a5ca4b2b678ac01e50333a4949a95d77a2b9bd13d5e654bdf7bc",
+    "records": [
+      {
+        "execution_ref": "ec907cbdd5884801982af33bf3640798/35",
+        "decision": {
+          "ref": "ec907cbdd5884801982af33bf3640798/32",
+          "source": "self",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.105,
+                -0.225,
+                0.14
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "call_178312f20e074bab9fad44e5",
+            "state_id": "ec907cbdd5884801982af33bf36407980"
+          }
+        },
+        "information": {
+          "ref": "ec907cbdd5884801982af33bf3640798/2",
+          "snapshot": "5f07f5bbf7024cbf88518d13c203d93d",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            -0.105,
+            -0.225,
+            0.14
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "ec907cbdd5884801982af33bf3640798/35",
+          "revision": "panda-bound-2",
+          "status": "interrupted",
+          "reason": "contact_latch",
+          "steps": 32,
+          "operation_number": 1,
+          "stage": "partial",
+          "target_minus_actual_world_m": [
+            0.0026845470583445052,
+            -0.06026552326022491,
+            0.0024716244451223057
+          ],
+          "rotation_error_rad": 0.008854923541470584,
+          "resolved": {
+            "xyz": [
+              -0.105,
+              -0.225,
+              0.14
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 22,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 1.6000000000000012,
+          "body": {
+            "id": "ec907cbdd5884801982af33bf36407981",
+            "eef": [
+              -0.1076845470583445,
+              -0.1647344767397751,
+              0.1375283755548777
+            ],
+            "quat": [
+              0.9999901988071445,
+              0.0002738121455376774,
+              0.004317056992115374,
+              0.0009435759018299449
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07910684717329317,
+            "steps": 32,
+            "time": 1.6000000000000012,
+            "locked": true,
+            "status": "confirmed",
+            "remaining_actor_steps": 338,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.09024402001772984,
+              0.07424015975623378,
+              -0.15226459252504518,
+              0.13065900606257463,
+              0.08955148941038339,
+              -0.05777714274227063,
+              -0.3148809391130259
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "ec907cbdd5884801982af33bf3640798/36",
+          "boundary": "ec907cbdd5884801982af33bf3640798/37",
+          "effect": "ec907cbdd5884801982af33bf3640798/38",
+          "receipt": "ec907cbdd5884801982af33bf3640798/41"
+        },
+        "effects": {
+          "body_response": {
+            "id": "ec907cbdd5884801982af33bf36407981",
+            "eef": [
+              -0.1076845470583445,
+              -0.1647344767397751,
+              0.1375283755548777
+            ],
+            "quat": [
+              0.9999901988071445,
+              0.0002738121455376774,
+              0.004317056992115374,
+              0.0009435759018299449
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07910684717329317,
+            "steps": 32,
+            "time": 1.6000000000000012,
+            "locked": true,
+            "status": "confirmed",
+            "remaining_actor_steps": 338,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.09024402001772984,
+              0.07424015975623378,
+              -0.15226459252504518,
+              0.13065900606257463,
+              0.08955148941038339,
+              -0.05777714274227063,
+              -0.3148809391130259
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "ec907cbdd5884801982af33bf3640798/35",
+            "revision": "panda-bound-2",
+            "status": "interrupted",
+            "reason": "contact_latch",
+            "steps": 32,
+            "operation_number": 1,
+            "stage": "partial",
+            "target_minus_actual_world_m": [
+              0.0026845470583445052,
+              -0.06026552326022491,
+              0.0024716244451223057
+            ],
+            "rotation_error_rad": 0.008854923541470584,
+            "resolved": {
+              "xyz": [
+                -0.105,
+                -0.225,
+                0.14
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 22,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 1.6000000000000012
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      }
+    ]
+  },
+  "plans": [],
+  "cost": [
+    {
+      "usage": {
+        "prompt_tokens": 2621,
+        "completion_tokens": 332,
+        "total_tokens": 2953,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 143
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 2621,
+        "prompt_ms": 922.7,
+        "prompt_per_token_ms": 0.352,
+        "prompt_per_second": 2840.6,
+        "predicted_n": 332,
+        "predicted_ms": 3524.6,
+        "predicted_per_token_ms": 10.616,
+        "predicted_per_second": 94.2,
+        "decode_windows": 331,
+        "decode_window_tokens": 332,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 3592,
+        "completion_tokens": 447,
+        "total_tokens": 4039,
+        "prompt_tokens_details": {
+          "cached_tokens": 2617
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 256
+        }
+      },
+      "timings": {
+        "cache_n": 2617,
+        "prompt_n": 975,
+        "prompt_ms": 615.3,
+        "prompt_per_token_ms": 0.631,
+        "prompt_per_second": 1584.6,
+        "predicted_n": 447,
+        "predicted_ms": 4625.4,
+        "predicted_per_token_ms": 10.348,
+        "predicted_per_second": 96.6,
+        "decode_windows": 446,
+        "decode_window_tokens": 447,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 4766,
+        "completion_tokens": 127,
+        "total_tokens": 4893,
+        "prompt_tokens_details": {
+          "cached_tokens": 3588
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 112
+        }
+      },
+      "timings": {
+        "cache_n": 3588,
+        "prompt_n": 1178,
+        "prompt_ms": 412.9,
+        "prompt_per_token_ms": 0.351,
+        "prompt_per_second": 2853.0,
+        "predicted_n": 127,
+        "predicted_ms": 1361.0,
+        "predicted_per_token_ms": 10.717,
+        "predicted_per_second": 93.3,
+        "decode_windows": 126,
+        "decode_window_tokens": 127,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5973,
+        "completion_tokens": 107,
+        "total_tokens": 6080,
+        "prompt_tokens_details": {
+          "cached_tokens": 4762
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 4762,
+        "prompt_n": 1211,
+        "prompt_ms": 395.7,
+        "prompt_per_token_ms": 0.327,
+        "prompt_per_second": 3060.4,
+        "predicted_n": 107,
+        "predicted_ms": 1144.5,
+        "predicted_per_token_ms": 10.696,
+        "predicted_per_second": 93.5,
+        "decode_windows": 106,
+        "decode_window_tokens": 107,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    }
+  ],
+  "stop": "RuntimeError: {'execution': 'ec907cbdd5884801982af33bf3640798/35', 'revision': 'panda-bound-2', 'status': 'int",
+  "review": "Scientist only"
+}

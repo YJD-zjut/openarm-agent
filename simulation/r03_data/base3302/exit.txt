@@ -1,0 +1,12 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/09e7ffb673d9478f82d5d8085220a117
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03_agent.py", line 70, in <module>
+    if __name__=='__main__':run(int(sys.argv[1]),sys.argv[2])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03_agent.py", line 66, in run
+    trial(s,TASK['K1'],time.monotonic()+900)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 269, in trial
+    raise RuntimeError(r)
+RuntimeError: {'execution': 'ec907cbdd5884801982af33bf3640798/35', 'revision': 'panda-bound-2', 'status': 'interrupted', 'reason': 'contact_latch', 'steps': 32, 'operation_number': 1, 'stage': 'partial', 'target_minus_actual_world_m': [0.0026845470583445052, -0.06026552326022491, 0.0024716244451223057], 'rotation_error_rad': 0.008854923541470584, 'resolved': {'xyz': [-0.105, -0.225, 0.14], 'quat': [1.0, 0.0, 0.0, 6.123233995736766e-17], 'motion_criteria': {'position_m': 0.003, 'rotation_rad': 0.045}}, 'actual_steps': 22, 'permission': 'ordinary', 'prior_snapshot': 'historical', 'measured_time': 1.6000000000000012, 'body': {'id': 'ec907cbdd5884801982af33bf36407981', 'eef': [-0.1076845470583445, -0.1647344767397751, 0.1375283755548777], 'quat': [0.9999901988071445, 0.0002738121455376774, 0.004317056992115374, 0.0009435759018299449], 'surface': 0.0, 'base_z': 0.0, 'gap_m': 0.07910684717329317, 'steps': 32, 'time': 1.6000000000000012, 'locked': True, 'status': 'confirmed', 'remaining_actor_steps': 338, 'contact_checks': {'empty': True, 'supported': False, 'opposed_recent': False}, 'measured_joint_velocity_rad_s': [-0.09024402001772984, 0.07424015975623378, -0.15226459252504518, 0.13065900606257463, 0.08955148941038339, -0.05777714274227063, -0.3148809391130259], 'motion_capabilities': {'default_convergence': {'position_m': 0.003, 'rotation_rad': 0.045}, 'segment_steps': 54, 'requested_precision': 'not guaranteed', 'pose_maintenance': True}}, 'original_move': {'frame': 'world', 'xyz_m': [-0.105, -0.225, 0.14], 'yaw_world_rad': 0, 'motion_criteria': {'position_m': 0.003, 'rotation_rad': 0.045}}, 'resolved_frame': 'world point m, orientation xyzw'}
