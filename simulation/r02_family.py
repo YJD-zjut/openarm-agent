@@ -10,6 +10,10 @@ PINS={
 }
 
 def verify(states,config,index,d46,cap):
+    from r02_motion_criteria import criteria
+    config=dict(config)
+    if "r02_motion_criteria" in config:
+        criteria(config.pop("r02_motion_criteria"))
     states=Path(states)
     if (states.name!='states.npy' or states.parent.name!='3502' or index!=0 or not d46 or cap!=375
         or config!={'fixture14':3502,'initial':0,'r02_family':'root6'}):
