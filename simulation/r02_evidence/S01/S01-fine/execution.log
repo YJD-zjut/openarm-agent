@@ -1,0 +1,22 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/b917e16558134d20aabcfe9aff432527
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/panda11.py", line 248, in <module>
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/panda11.py", line 83, in worker
+    verify(states,json.loads((out/'config.json').read_text()),index,d46,a11)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r02_family.py", line 16, in verify
+    raise ValueError('not isolated 3502')
+ValueError: not isolated 3502
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r02_s_precision.py", line 26, in <module>
+    if __name__=='__main__':run(sys.argv[1])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r02_s_precision.py", line 12, in run
+    body=Body(cfg)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/bridge11.py", line 53, in __init__
+    self.frame(None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_deadline.py", line 35, in frame
+    raise EOFError('worker exited')
+EOFError: worker exited
