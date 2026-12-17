@@ -1,0 +1,56 @@
+"""R03-A01/02. Scratch FK and observed depth only. Never authorizes execution."""
+import time, math
+import numpy as np
+import mujoco as mj
+from scipy.spatial.transform import Rotation,Slerp
+from scipy.spatial import cKDTree
+from r01_shadow import Static,cloud
+from r01_b2 import rays,kinds,maximum_filter
+from r01_shadow_check import hand
+
+def predict(xml,p,q,goal):
+    start=time.perf_counter()
+    s=Static(xml)
+    m,d=s.m,s.d
+    q=np.asarray(q,float)
+    if q.shape!=(7,) or not np.isfinite(q).all():raise ValueError('joint state')
+    d.qpos[:7]=q
+    d.qpos[7:9]=p['jaw']
+    s.reset(d.qpos.copy())
+    x,R=s.fk(q)
+    if math.dist(x,p['eef'])>.001 or (R.inv()*Rotation.from_quat(p['quat'])).magnitude()>.01:raise ValueError('FK mismatch')
+    clouds=cloud(p)
+    for c,points in clouds.items():
+        z=p[c+'_z']
+        self_z=rays(s,p,c,0)
+        mask=(kinds(z,self_z,.003)=='occupied') & (z < -maximum_filter(np.where(self_z>0,-self_z,-np.inf),size=3)-.003)
+        clouds[c]=points[mask[np.isfinite(z)&(z>0)]]
+    tree=cKDTree(np.vstack(list(clouds.values())))
+    shapes=hand(m)
+    def sample(j):
+        d.qpos[:7]=j
+        mj.mj_fwdPosition(m,d)
+        own=any(all(int(m.geom_bodyid[g]) in s.robot for g in c.geom) for c in d.contact)
+        count=[0,0]
+        for g,(n,b) in shapes.items():
+            center=d.geom_xpos[g]
+            pts=tree.data[tree.query_ball_point(center,m.geom_rbound[g])]
+            if len(pts):
+                count[int(m.body(m.geom_bodyid[g]).name!='gripper0_right_gripper')]+=int(np.sum((((pts-center)@d.geom_xmat[g].reshape(3,3))@n.T+b<=0).all(axis=1)))
+        return dict(self_contact=own,palm=count[0],finger=count[1])
+    a=np.array(goal['xyz'])
+    rot=Rotation.from_quat(goal['quat'])
+    interp=Slerp([0,1],Rotation.concatenate([R,rot]))
+    N=max(1,math.ceil(math.dist(x,a)/.005),math.ceil((rot.inv()*R).magnitude()/.05))
+    states=[sample(q)]
+    path=[q.tolist()]
+    for u in np.linspace(0,1,N+1)[1:]:
+        j,e,t=s.ik(q,((1-u)*x+u*a,interp(u)))
+        if e>1 or t>.01 or np.max(abs(j-q))>.3:break
+        states.append(sample(j))
+        path.append(j.tolist())
+        q=j
+    return dict(target=goal,current=states[0],end=states[-1] if len(path)==N+1 else None,
+        peak={k:max(r[k] for r in states) for k in states[0]},samples=len(path),expected=N+1,
+        seconds=time.perf_counter()-start,joints=path,visible_points=tree.n,
+        limits='Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.')
