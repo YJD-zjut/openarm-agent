@@ -11,7 +11,7 @@ from r01_shadow import cloud
 from r01_b2 import rays, kinds, maximum_filter
 from types import SimpleNamespace
 
-def compare(model, packet, command, filtered=True, camera=None, arm=None):
+def compare(model, packet, command, filtered=True, camera=None, arm=None, hand_only=False):
     if command['frame']!='world' or command['yaw_world_rad']!=0:
         raise ValueError('only archived top-down yaw zero')
     d=mj.MjData(model)
@@ -41,7 +41,7 @@ def compare(model, packet, command, filtered=True, camera=None, arm=None):
             b=model.geom_bodyid[g]
             d.geom_xpos[g]=packet['eef']+align@(origin(b,model.geom_pos[g])-base)
             d.geom_xmat[g]=(align@rot(b)@Rotation.from_quat(np.roll(model.geom_quat[g],-1)).as_matrix()).ravel()
-        robot={i for i in range(model.nbody) if model.body(i).name.startswith("gripper0_" if arm is None else ("robot0_","gripper0_","mount0_"))}
+        robot={i for i in range(model.nbody) if model.body(i).name.startswith("gripper0_" if arm is None or hand_only else ("robot0_","gripper0_","mount0_"))}
         for c,pts in points.items():
             depth=packet[c+"_z"]
             own=rays(SimpleNamespace(m=model,d=d,robot=robot),packet,c,0)
