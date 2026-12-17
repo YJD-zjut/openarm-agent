@@ -267,6 +267,9 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
             messages.append(dict(role="tool", tool_call_id=cid, content=json.dumps(r)))
             if name == "observe" and r["status"] == "read":
                 messages.append(view(s))
+            if getattr(s,"extra",None):
+                messages.append(s.extra)
+                s.extra=None
     raise RuntimeError("no final within budget")
 
 

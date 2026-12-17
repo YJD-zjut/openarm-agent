@@ -129,7 +129,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
             if scope.block:raise RuntimeError('reset blocked')
         for i, line in enumerate(sys.stdin):
             cmd = json.loads(line)
-            if clock and isinstance(cmd, dict) and set(cmd)=={"r02_detail"}:
+            if (clock or (d46 and cfg.get("r02_hand"))) and isinstance(cmd, dict) and set(cmd)=={"r02_detail"}:
                 from r02_detail import render
                 render(env.sim,cu,out,i,count,state(),cmd["r02_detail"])
                 print("READY",i,flush=True)
@@ -244,6 +244,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 surface = support(data)
             if a11:data["contact_facts"]=json.dumps(scope.track.facts)
             if receipt:data['boundary']=receipt
+            if d46 and cfg.get("r02_hand"):
+                from r02e_hand import boxes
+                data["hand"]=json.dumps(boxes(scope.m,scope.d),allow_nan=False)
             data["surface"] = surface
             np.savez_compressed(out / f"{i}.npz", **data)
             print("READY", i, flush=True)
