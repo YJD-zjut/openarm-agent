@@ -1,0 +1,16 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/abddc56e56234003b0477cc344064287
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b_keep.py", line 65, in <module>
+    if __name__=='__main__':run(autonomous,4102,sys.argv[1],Kept)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b.py", line 98, in run
+    try:f(s)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b.py", line 82, in autonomous
+    trial(s,TASK['K1'],time.monotonic()+900)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 259, in trial
+    parsed = validate_batch(choice, s.snapshot, spatial=getattr(s,"spatial_reads",False))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 187, in validate_batch
+    raise ValueError("unsafe concurrent actions")
+ValueError: unsafe concurrent actions

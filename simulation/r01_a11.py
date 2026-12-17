@@ -256,7 +256,7 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
                     state_id=s.current()["id"])
             messages.extend([m, dict(role="user", content=followup)])
             continue
-        parsed = validate_batch(choice, s.snapshot, spatial=getattr(s,"spatial_reads",False))
+        parsed = getattr(s,"parse_calls",validate_batch)(choice, s.snapshot, spatial=getattr(s,"spatial_reads",False))
         images = []
         messages.append(m)
         for cid, name, a in parsed:

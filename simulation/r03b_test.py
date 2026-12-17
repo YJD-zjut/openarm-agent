@@ -75,3 +75,9 @@ class BatchReads(unittest.TestCase):
         self.assertEqual([x[1] for x in parse(c,None,spatial=True)],['last_receipt','past_view'])
         c['message']['tool_calls'][1]['function']['name']='execute_plan'
         with self.assertRaises(ValueError):parse(c,None,spatial=True)
+
+    def test_third(self):
+        from r03b_batch import parse,json
+        from pathlib import Path
+        c=json.loads(Path('r03b_data/conditional4102/17.response').read_bytes())['choices'][0]
+        self.assertEqual(len(parse(c,None,spatial=True)),4)
