@@ -11,18 +11,20 @@ def clear(s):
         raise RuntimeError('unconfirmed handoff')
     return state
 
-def trial(s,mode):
+def trial(s,mode,*,prefix=None,reader=infer):
     run=s.arm.run
     s.source='replay'
     spent=0
     with ThreadPoolExecutor(1) as pool:
-        f=pool.submit(infer,run) if mode=='D2' else None
-        r=s.actor('prefix','move',dict(frame='world',xyz_m=[.076,-.09,.2],yaw_world_rad=0))
+        f=pool.submit(reader,run) if mode=='D2' else None
+        if prefix is None:
+            r=s.actor('prefix','move',dict(frame='world',xyz_m=[.076,-.09,.2],yaw_world_rad=0))
+        else:r=prefix(s)
         boundary=time.monotonic_ns()
         if r['status']!='motion_completed':
             raise RuntimeError('prefix stopped')
         if f is None:
-            f=pool.submit(infer,run)
+            f=pool.submit(reader,run)
         for turn in range(1,4):
             while mode!='D0' and not f.done():
                 state=clear(s)
