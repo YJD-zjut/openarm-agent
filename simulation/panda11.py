@@ -175,7 +175,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                             history.append([*s["eef"],*s["quat"]])
                             b,u=servo.propose(delta)
                             prior=s["eef"].copy()
-                            step(np.r_[u,np.clip(w*3.5,-.35,.35),g])
+                            step(np.r_[u,np.clip(w*3.5,-.35,.35),0.])
                             servo.record(b,u,state()["eef"]-prior)
                         final=state()
                         if not reached(target-final["eef"],(rot*R.from_quat(final["quat"]).inv()).as_rotvec(),scope):
