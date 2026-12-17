@@ -1,0 +1,3412 @@
+[
+ {
+  "trial": "B01",
+  "calls": [],
+  "total": 0,
+  "steps": 10,
+  "calls_linked": [],
+  "exit": {
+   "id": "e5fc5d1e69cf4d9fa68bbf219c8e331e/18",
+   "kind": "end",
+   "wall_ns": 36223263428870,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": [
+   {
+    "id": "e5fc5d1e69cf4d9fa68bbf219c8e331e/15",
+    "kind": "dependency_check",
+    "wall_ns": 36223263362511,
+    "ref": "p1",
+    "old": false,
+    "new": true,
+    "snapshot": "3ca51276a57841b98be3c6229c2787df"
+   }
+  ]
+ },
+ {
+  "trial": "B05-original",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 5317,
+    "completion": 1205,
+    "cached": 0,
+    "service_ms": 13123.6
+   }
+  ],
+  "total": 6522,
+  "steps": 0
+ },
+ {
+  "trial": "B05-timed",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 5337,
+    "completion": 696,
+    "cached": 0,
+    "service_ms": 7842.3
+   }
+  ],
+  "total": 6033,
+  "steps": 0
+ },
+ {
+  "trial": "D1",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 1241,
+    "completion": 301,
+    "cached": 0,
+    "service_ms": 3743.2
+   },
+   {
+    "turn": "2",
+    "prompt": 2922,
+    "completion": 3143,
+    "cached": 1237,
+    "service_ms": 31016.8
+   }
+  ],
+  "total": 7607,
+  "steps": 314,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_d28ba8c8b76c40f5889236b4",
+    "name": "observe",
+    "args": {},
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_947ba2f4a09f436db0868227",
+    "name": "move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      0.076,
+      -0.09,
+      0.32
+     ],
+     "yaw_world_rad": 0
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   }
+  ],
+  "exit": {
+   "id": "f16cc127cd38484e8090b3425a9f5572/273",
+   "kind": "end",
+   "wall_ns": 37235654737649,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": [],
+  "clock": {
+   "ms_from_step50": [
+    [
+     143.180191,
+     4096.58996
+    ],
+    [
+     4441.393655,
+     35792.164125
+    ]
+   ],
+   "after_last_ms": 21974.101858,
+   "remaining": 56,
+   "late_call": [
+    "call_947ba2f4a09f436db0868227",
+    "move",
+    {
+     "frame": "world",
+     "xyz_m": [
+      0.076,
+      -0.09,
+      0.32
+     ],
+     "yaw_world_rad": 0
+    }
+   ],
+   "handoff": [
+    {
+     "id": "f16cc127cd38484e8090b3425a9f5572/122",
+     "kind": "handoff",
+     "wall_ns": 37204163014445,
+     "turn": 1,
+     "tool": "observe",
+     "status": "read",
+     "steps": 134
+    }
+   ],
+   "lag_ms": 1016.511696,
+   "late_dispatched": false
+  }
+ },
+ {
+  "trial": "D2",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 1241,
+    "completion": 2097,
+    "cached": 1237,
+    "service_ms": 20936.399999999998
+   }
+  ],
+  "total": 3338,
+  "steps": 314,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_58fc5ec4cd9b46c6aa8f208e",
+    "name": "observe",
+    "args": {},
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   }
+  ],
+  "exit": {
+   "id": "e27235fc4c5345d2af70f226c55ef8b6/264",
+   "kind": "end",
+   "wall_ns": 37299669292822,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": [],
+  "clock": {
+   "ms_from_step50": [
+    [
+     -1619.799522,
+     19339.706869
+    ]
+   ],
+   "after_last_ms": 5830.020244,
+   "remaining": 56,
+   "late_call": [
+    "call_58fc5ec4cd9b46c6aa8f208e",
+    "observe",
+    {}
+   ],
+   "handoff": [],
+   "lag_ms": 662.167592,
+   "late_dispatched": false
+  }
+ },
+ {
+  "trial": "M0none",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 8398,
+    "completion": 27,
+    "cached": 0,
+    "service_ms": 1814.1
+   }
+  ],
+  "total": 8425,
+  "steps": 0
+ },
+ {
+  "trial": "M0offer",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 8458,
+    "completion": 27,
+    "cached": 0,
+    "service_ms": 1752.1
+   }
+  ],
+  "total": 8485,
+  "steps": 0
+ },
+ {
+  "trial": "M1none",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 17362,
+    "completion": 27,
+    "cached": 0,
+    "service_ms": 2384.6
+   }
+  ],
+  "total": 17389,
+  "steps": 0
+ },
+ {
+  "trial": "M1offer",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 17422,
+    "completion": 27,
+    "cached": 0,
+    "service_ms": 2410.5
+   }
+  ],
+  "total": 17449,
+  "steps": 0
+ },
+ {
+  "trial": "batch4102",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 3261,
+    "completion": 241,
+    "cached": 0,
+    "service_ms": 3563.1
+   },
+   {
+    "turn": "2",
+    "prompt": 3749,
+    "completion": 96,
+    "cached": 3257,
+    "service_ms": 1425.2
+   },
+   {
+    "turn": "3",
+    "prompt": 5733,
+    "completion": 148,
+    "cached": 3844,
+    "service_ms": 1998.9
+   },
+   {
+    "turn": "4",
+    "prompt": 6218,
+    "completion": 96,
+    "cached": 5729,
+    "service_ms": 1392.5
+   },
+   {
+    "turn": "5",
+    "prompt": 8202,
+    "completion": 134,
+    "cached": 6313,
+    "service_ms": 1865.4
+   },
+   {
+    "turn": "6",
+    "prompt": 8802,
+    "completion": 3100,
+    "cached": 8335,
+    "service_ms": 30756.899999999998
+   },
+   {
+    "turn": "7",
+    "prompt": 8109,
+    "completion": 259,
+    "cached": 0,
+    "service_ms": 4235.6
+   },
+   {
+    "turn": "8",
+    "prompt": 3133,
+    "completion": 807,
+    "cached": 0,
+    "service_ms": 9122.6
+   },
+   {
+    "turn": "9",
+    "prompt": 3241,
+    "completion": 838,
+    "cached": 0,
+    "service_ms": 9245.1
+   },
+   {
+    "turn": "10",
+    "prompt": 3211,
+    "completion": 313,
+    "cached": 0,
+    "service_ms": 4247.6
+   },
+   {
+    "turn": "11",
+    "prompt": 3318,
+    "completion": 16,
+    "cached": 0,
+    "service_ms": 1010.5999999999999
+   },
+   {
+    "turn": "12",
+    "prompt": 3288,
+    "completion": 884,
+    "cached": 0,
+    "service_ms": 9894.1
+   },
+   {
+    "turn": "13",
+    "prompt": 3395,
+    "completion": 353,
+    "cached": 0,
+    "service_ms": 4412.1
+   },
+   {
+    "turn": "14",
+    "prompt": 3365,
+    "completion": 1105,
+    "cached": 0,
+    "service_ms": 12124.5
+   }
+  ],
+  "total": 75415,
+  "steps": 27,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_1261c551bb0f466db39fe3f4",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "9bf1d0d9af314bb2a402533e54468669",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_e57cc60ef2ff4986b9643e82",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "9bf1d0d9af314bb2a402533e54468669",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "3",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_41f55ae3f18846e6b27c3ed7",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "9bf1d0d9af314bb2a402533e54468669",
+     "x": 100,
+     "y": 140
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_8d81bf7ea881423f8476846f",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "9bf1d0d9af314bb2a402533e54468669",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "5",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_f3a2382061bf45baa2dccdef",
+    "name": "preview_move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      -0.1536793860762639,
+      -0.0053260865732901,
+      0.14
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.003,
+      "rotation_rad": 0.045
+     }
+    },
+    "seen": "6",
+    "ref": "p1",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 0,
+     "finger": 297
+    },
+    "delivered": null
+   },
+   {
+    "turn": "6",
+    "call": "call_15649997b6fc40be88e20ee2",
+    "name": "execute_plan",
+    "args": {
+     "ref": "p1"
+    },
+    "seen": "7",
+    "ref": null,
+    "status": "interrupted",
+    "reason": "contact_latch",
+    "execution": "4ddccf95c59b4fb18faa2c6f96971621/50",
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "7",
+    "call": "call_31ad19d511ee4a008dd0bce3",
+    "name": "last_receipt",
+    "args": {},
+    "seen": "8",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "8",
+    "call": "call_30908aaec68d4e989faeaa6d",
+    "name": "past_view",
+    "args": {
+     "index": 2
+    },
+    "seen": "9",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "9",
+    "call": "call_5a27bfbfeaa94526845b587e",
+    "name": "last_receipt",
+    "args": {},
+    "seen": "10",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "10",
+    "call": "call_8efbd4f095db45779436f13f",
+    "name": "past_view",
+    "args": {
+     "index": 2
+    },
+    "seen": "11",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "11",
+    "call": "call_4a62e191867a443ba7895727",
+    "name": "last_receipt",
+    "args": {},
+    "seen": "12",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_17aca8faa9de4d53b247ab79",
+    "name": "past_view",
+    "args": {
+     "index": 2
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_b77210612fdc4e0eb20767ad",
+    "name": "last_receipt",
+    "args": {},
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   }
+  ],
+  "exit": {
+   "id": "4ddccf95c59b4fb18faa2c6f96971621/105",
+   "kind": "end",
+   "wall_ns": 37179166710665,
+   "locked": true,
+   "unknown": false
+  },
+  "evidence": [
+   {
+    "id": "4ddccf95c59b4fb18faa2c6f96971621/46",
+    "kind": "dependency_check",
+    "wall_ns": 37123429293101,
+    "ref": "p1",
+    "old": true,
+    "new": true,
+    "snapshot": "9bf1d0d9af314bb2a402533e54468669"
+   },
+   {
+    "id": "4ddccf95c59b4fb18faa2c6f96971621/57",
+    "kind": "isolated",
+    "wall_ns": 37123858251744,
+    "receipt": {
+     "execution": "4ddccf95c59b4fb18faa2c6f96971621/50",
+     "revision": "panda-bound-2",
+     "status": "interrupted",
+     "reason": "contact_latch",
+     "steps": 27,
+     "operation_number": 1,
+     "stage": "partial",
+     "target_minus_actual_world_m": [
+      -0.0014901581688182286,
+      -7.4492930310287794e-06,
+      -0.010530868479574074
+     ],
+     "rotation_error_rad": 0.004143798041076819,
+     "resolved": {
+      "xyz": [
+       -0.1536793860762639,
+       -0.0053260865732901,
+       0.14
+      ],
+      "quat": [
+       1.0,
+       0.0,
+       0.0,
+       6.123233995736766e-17
+      ],
+      "motion_criteria": {
+       "position_m": 0.003,
+       "rotation_rad": 0.045
+      }
+     },
+     "actual_steps": 17,
+     "permission": "ordinary",
+     "prior_snapshot": "historical",
+     "measured_time": 1.350000000000001,
+     "body": {
+      "id": "4ddccf95c59b4fb18faa2c6f969716211",
+      "eef": [
+       -0.15218922790744568,
+       -0.005318637280259071,
+       0.1505308684795741
+      ],
+      "quat": [
+       0.9999978536179919,
+       -0.00013958544449427235,
+       0.0020670155701818767,
+       -2.686903441752699e-05
+      ],
+      "surface": 0.0,
+      "base_z": 0.0,
+      "gap_m": 0.0787203149097381,
+      "steps": 27,
+      "time": 1.350000000000001,
+      "locked": true,
+      "status": "confirmed",
+      "remaining_actor_steps": 343,
+      "contact_checks": {
+       "empty": true,
+       "supported": false,
+       "opposed_recent": false
+      },
+      "measured_joint_velocity_rad_s": [
+       0.002944325403673338,
+       0.277572204774772,
+       -0.005567177682404369,
+       0.15701440800192099,
+       0.035023669002728325,
+       0.26069668527645967,
+       -0.01777475487984626
+      ],
+      "motion_capabilities": {
+       "default_convergence": {
+        "position_m": 0.003,
+        "rotation_rad": 0.045
+       },
+       "segment_steps": 54,
+       "requested_precision": "not guaranteed",
+       "pose_maintenance": true
+      }
+     },
+     "original_move": {
+      "frame": "world",
+      "xyz_m": [
+       -0.1536793860762639,
+       -0.0053260865732901,
+       0.14
+      ],
+      "yaw_world_rad": 0,
+      "motion_criteria": {
+       "position_m": 0.003,
+       "rotation_rad": 0.045
+      }
+     },
+     "resolved_frame": "world point m, orientation xyzw"
+    },
+    "physical_stop": "not established",
+    "available": "Only read recorded feedback or earlier images, or finish. Never infer zero motion from unknown. No further commands."
+   },
+   {
+    "id": "4ddccf95c59b4fb18faa2c6f96971621/104",
+    "kind": "answer",
+    "wall_ns": 37179166663537,
+    "turn": 14,
+    "text": "**Judgment: task not completed \u2014 the bottle is not held.**\n\n**Evidence:**\n- Last receipt: execution `4ddccf95.../50` ended `interrupted` / `stage: partial` with reason `contact_latch`. The planned move to world point (\u22120.1537, \u22120.0053, 0.140) stopped early at z \u2248 0.1505 (\u22481.05 cm above target in z), physical stop \"not established.\"\n- Contact checks in both the receipt body and the current snapshot: `empty: true`, `supported: false`, `opposed_recent: false` \u2014 no opposed contact with any object, so nothing is grasped.\n- Gap is wide open (~0.077\u20130.079 m) in both records; the gripper never closed on the bottle.\n- The agentview image shows the tall orange-red bottle with the light gray cap still standing on the floor among the other objects, unchanged.\n- The receipt explicitly states \"No further commands,\" and no motion tools are available to me in this turn, so I cannot retry the approach or close the jaws.\n\n**Uncertainty:** The provided snapshot (time 0.5 s, body id \u2026610, eef z \u2248 0.262) appears to predate the receipt record (time 1.35 s, body id \u2026611, eef z \u2248 0.151, locked). I have treated the receipt as the more recent authoritative record; either way, both show an empty gripper and no contact, so the conclusion is unaffected.\n\n**Conclusion:** The pick attempt failed at the approach phase (contact latch interrupted the descent before the grasp pose). The orange-red bottle remains on the floor, unheld. A new command sequence would be needed to re-approach and grasp it."
+   }
+  ]
+ },
+ {
+  "trial": "conditional4102",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 3260,
+    "completion": 426,
+    "cached": 2169,
+    "service_ms": 5050.700000000001
+   },
+   {
+    "turn": "2",
+    "prompt": 3852,
+    "completion": 130,
+    "cached": 3256,
+    "service_ms": 1625.6
+   },
+   {
+    "turn": "3",
+    "prompt": 4342,
+    "completion": 97,
+    "cached": 3848,
+    "service_ms": 1408.9
+   },
+   {
+    "turn": "4",
+    "prompt": 6317,
+    "completion": 917,
+    "cached": 4438,
+    "service_ms": 9583.8
+   },
+   {
+    "turn": "5",
+    "prompt": 6826,
+    "completion": 29,
+    "cached": 6313,
+    "service_ms": 610.3
+   },
+   {
+    "turn": "6",
+    "prompt": 7779,
+    "completion": 15,
+    "cached": 6854,
+    "service_ms": 523.5999999999999
+   },
+   {
+    "turn": "7",
+    "prompt": 9421,
+    "completion": 108,
+    "cached": 0,
+    "service_ms": 2899.6
+   },
+   {
+    "turn": "8",
+    "prompt": 4329,
+    "completion": 186,
+    "cached": 2173,
+    "service_ms": 2846.2
+   },
+   {
+    "turn": "9",
+    "prompt": 4881,
+    "completion": 15,
+    "cached": 2173,
+    "service_ms": 1150.5
+   },
+   {
+    "turn": "10",
+    "prompt": 4593,
+    "completion": 329,
+    "cached": 0,
+    "service_ms": 4574.3
+   },
+   {
+    "turn": "11",
+    "prompt": 5762,
+    "completion": 591,
+    "cached": 2177,
+    "service_ms": 6841.6
+   },
+   {
+    "turn": "12",
+    "prompt": 6743,
+    "completion": 488,
+    "cached": 2177,
+    "service_ms": 6171.9
+   },
+   {
+    "turn": "13",
+    "prompt": 5539,
+    "completion": 912,
+    "cached": 2177,
+    "service_ms": 10220.2
+   },
+   {
+    "turn": "14",
+    "prompt": 6323,
+    "completion": 1254,
+    "cached": 2177,
+    "service_ms": 13639.9
+   },
+   {
+    "turn": "15",
+    "prompt": 5165,
+    "completion": 621,
+    "cached": 2177,
+    "service_ms": 7443.0
+   },
+   {
+    "turn": "16",
+    "prompt": 6742,
+    "completion": 1881,
+    "cached": 2177,
+    "service_ms": 19859.2
+   },
+   {
+    "turn": "17",
+    "prompt": 5364,
+    "completion": 1866,
+    "cached": 2177,
+    "service_ms": 19717.5
+   }
+  ],
+  "total": 107103,
+  "steps": 57,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_632eca429e4b42a983452621",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "8ad0eb11c2b64139a5a31b2022494b22",
+     "camera": "agentview",
+     "x": 150,
+     "y": 210
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_608f248b355944abb99c4bfd",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "8ad0eb11c2b64139a5a31b2022494b22",
+     "camera": "agentview",
+     "x": 150,
+     "y": 210
+    },
+    "seen": "3",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_58f07b2069b84a11ab767c26",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "8ad0eb11c2b64139a5a31b2022494b22",
+     "camera": "agentview",
+     "x": 150,
+     "y": 210
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_8cebc76ae8c54eb7b03827e3",
+    "name": "preview_move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      0.076,
+      -0.09,
+      0.2
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.005,
+      "rotation_rad": 0.05
+     }
+    },
+    "seen": "5",
+    "ref": "p1",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 0,
+     "finger": 0
+    },
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_058f9ae5841f43f28ef864e3",
+    "name": "execute_plan",
+    "args": {
+     "ref": "p1"
+    },
+    "seen": "6",
+    "ref": null,
+    "status": "motion_completed",
+    "reason": "",
+    "execution": "392e6f8e16134feaabcc645e349a04bb/43",
+    "peak": null,
+    "delivered": ""
+   },
+   {
+    "turn": "6",
+    "call": "call_593e4c719d2240c9951abee8",
+    "name": "observe",
+    "args": {},
+    "seen": "7",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "7",
+    "call": "call_1144e543999a4375b415bd21",
+    "name": "preview_move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      0.0713,
+      -0.09,
+      0.145
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.004,
+      "rotation_rad": 0.05
+     }
+    },
+    "seen": "8",
+    "ref": "p2",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 0,
+     "finger": 0
+    },
+    "delivered": null
+   },
+   {
+    "turn": "8",
+    "call": "call_e2479009f5464e6888c492eb",
+    "name": "execute_plan",
+    "args": {
+     "ref": "p2"
+    },
+    "seen": "9",
+    "ref": null,
+    "status": "motion_completed",
+    "reason": "",
+    "execution": "392e6f8e16134feaabcc645e349a04bb/78",
+    "peak": null,
+    "delivered": ""
+   },
+   {
+    "turn": "9",
+    "call": "call_8d40182e14eb4b44a7b62c92",
+    "name": "observe",
+    "args": {},
+    "seen": "10",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "10",
+    "call": "call_e75ef4ad4a0647ab9554d3f2",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "camera": "agentview",
+     "x": 150,
+     "y": 210
+    },
+    "seen": "11",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "10",
+    "call": "call_0fbd6d2908114ca6a3d18fd2",
+    "name": "hand_geometry",
+    "args": {},
+    "seen": "11",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "11",
+    "call": "call_a89d3554fffe486c9966357e",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "camera": "agentview",
+     "x": 190,
+     "y": 200
+    },
+    "seen": "12",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "11",
+    "call": "call_2d7a13c5c683450288e38e65",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "camera": "agentview",
+     "x": 190,
+     "y": 200
+    },
+    "seen": "12",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_24a3c15782404e24b5dc91b3",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "x": 150,
+     "y": 205
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_85e0464c8c4b4475aa823866",
+    "name": "surface_point",
+    "args": {
+     "camera": "robot0_eye_in_hand",
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "x": 192,
+     "y": 270
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_57dedd8bbf8a42d6b9ad9c56",
+    "name": "hand_geometry",
+    "args": {},
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_63bd3d761af6461588c0fcfb",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "x": 150,
+     "y": 222
+    },
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "14",
+    "call": "call_07d6eafcb7a347ba980fe30d",
+    "name": "preview_move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      0.076,
+      -0.091,
+      0.095
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.004,
+      "rotation_rad": 0.05
+     }
+    },
+    "seen": "15",
+    "ref": "p3",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 1974,
+     "finger": 0
+    },
+    "delivered": null
+   },
+   {
+    "turn": "15",
+    "call": "call_ece80bec286744b3a7c2759e",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "5cdf80bbf3044198807ee841aad94540",
+     "x": 150,
+     "y": 210
+    },
+    "seen": "16",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "16",
+    "call": "call_e1707153eaec4bdabf267712",
+    "name": "preview_move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      0.0763,
+      -0.0897,
+      0.115
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.004,
+      "rotation_rad": 0.05
+     }
+    },
+    "seen": "17",
+    "ref": "p4",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 320,
+     "finger": 0
+    },
+    "delivered": null
+   },
+   {
+    "turn": "17",
+    "call": "call_57961481c45548d0bdf1f6a4",
+    "name": "recall",
+    "args": {
+     "index": 40
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "17",
+    "call": "call_54be852ef56a44b5b11bf625",
+    "name": "recall",
+    "args": {
+     "index": 36
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "17",
+    "call": "call_40a39e44be8248258da44dab",
+    "name": "recall",
+    "args": {
+     "index": 35
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "17",
+    "call": "call_18909dc8fcb34710adb8824f",
+    "name": "recall",
+    "args": {
+     "index": 26
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   }
+  ],
+  "exit": {
+   "id": "392e6f8e16134feaabcc645e349a04bb/162",
+   "kind": "end",
+   "wall_ns": 37034127572428,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": [
+   {
+    "id": "392e6f8e16134feaabcc645e349a04bb/39",
+    "kind": "dependency_check",
+    "wall_ns": 36931902282253,
+    "ref": "p1",
+    "old": true,
+    "new": true,
+    "snapshot": "8ad0eb11c2b64139a5a31b2022494b22"
+   },
+   {
+    "id": "392e6f8e16134feaabcc645e349a04bb/74",
+    "kind": "dependency_check",
+    "wall_ns": 36940743836008,
+    "ref": "p2",
+    "old": true,
+    "new": true,
+    "snapshot": "4d53aa1a3ab849d7b9d8e9eed05a1091"
+   }
+  ]
+ },
+ {
+  "trial": "direct",
+  "calls": [],
+  "total": 0,
+  "steps": 47,
+  "calls_linked": [],
+  "exit": {
+   "id": "506389be12fd465094d3af8f0cec6bd3/15",
+   "kind": "end",
+   "wall_ns": 36496073848177,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": []
+ },
+ {
+  "trial": "kept4102",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 3203,
+    "completion": 294,
+    "cached": 0,
+    "service_ms": 4162.0
+   },
+   {
+    "turn": "2",
+    "prompt": 3689,
+    "completion": 95,
+    "cached": 3199,
+    "service_ms": 1386.5
+   },
+   {
+    "turn": "3",
+    "prompt": 5673,
+    "completion": 1263,
+    "cached": 3783,
+    "service_ms": 13050.2
+   },
+   {
+    "turn": "4",
+    "prompt": 6853,
+    "completion": 94,
+    "cached": 5669,
+    "service_ms": 1342.1
+   },
+   {
+    "turn": "5",
+    "prompt": 7342,
+    "completion": 95,
+    "cached": 6946,
+    "service_ms": 1337.6
+   },
+   {
+    "turn": "6",
+    "prompt": 9316,
+    "completion": 94,
+    "cached": 7436,
+    "service_ms": 1402.8
+   },
+   {
+    "turn": "7",
+    "prompt": 9799,
+    "completion": 95,
+    "cached": 9409,
+    "service_ms": 1323.9
+   },
+   {
+    "turn": "8",
+    "prompt": 5832,
+    "completion": 15,
+    "cached": 2108,
+    "service_ms": 1298.3
+   },
+   {
+    "turn": "9",
+    "prompt": 4554,
+    "completion": 289,
+    "cached": 0,
+    "service_ms": 4205.4
+   },
+   {
+    "turn": "10",
+    "prompt": 6486,
+    "completion": 435,
+    "cached": 2112,
+    "service_ms": 5365.8
+   },
+   {
+    "turn": "11",
+    "prompt": 6776,
+    "completion": 467,
+    "cached": 2112,
+    "service_ms": 5981.7
+   },
+   {
+    "turn": "12",
+    "prompt": 6942,
+    "completion": 712,
+    "cached": 2112,
+    "service_ms": 8464.800000000001
+   },
+   {
+    "turn": "13",
+    "prompt": 6219,
+    "completion": 2367,
+    "cached": 2112,
+    "service_ms": 24752.899999999998
+   },
+   {
+    "turn": "14",
+    "prompt": 8573,
+    "completion": 207,
+    "cached": 2112,
+    "service_ms": 3518.8
+   },
+   {
+    "turn": "15",
+    "prompt": 7342,
+    "completion": 959,
+    "cached": 2112,
+    "service_ms": 10847.5
+   },
+   {
+    "turn": "16",
+    "prompt": 7923,
+    "completion": 400,
+    "cached": 2112,
+    "service_ms": 5502.5
+   }
+  ],
+  "total": 114403,
+  "steps": 10,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_3b5f9b373f4c41d7b3daca14",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_bb0c3b494c6048a6a8c216f6",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "3",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_4b0870f1a4a74ffcafac1581",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 190,
+     "y": 150
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_d162fe4255bd43c699af96e5",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 190,
+     "y": 200
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_d886f94048094d01b6adad75",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "5",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_532639d7eac448c6b9a2e923",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 110,
+     "y": 230
+    },
+    "seen": "6",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "6",
+    "call": "call_260392015c8e45cabe2fe9de",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 110,
+     "y": 230
+    },
+    "seen": "7",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "7",
+    "call": "call_2487bcad4e52499687d1f793",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "32d242908bfe4d4e935fec1819fb1f83",
+     "camera": "agentview",
+     "x": 265,
+     "y": 180
+    },
+    "seen": "8",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "8",
+    "call": "call_3f47e48a225041bea7b579f8",
+    "name": "observe",
+    "args": {},
+    "seen": "9",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "9",
+    "call": "call_3ab16a8dcf1c4b09a19e0e47",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "camera": "agentview",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "10",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "9",
+    "call": "call_0a186cffc5ef4000aa3633fd",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "camera": "agentview",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "10",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "10",
+    "call": "call_244aa3df192244c6badbc4d5",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "camera": "agentview",
+     "x": 190,
+     "y": 200
+    },
+    "seen": "11",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "10",
+    "call": "call_31e3affaba704456a9216ed6",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "camera": "agentview",
+     "x": 190,
+     "y": 200
+    },
+    "seen": "11",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "11",
+    "call": "call_a0b8106a092d448a96b2fd95",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "12",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "11",
+    "call": "call_67cdc2b8a9514293a66e9564",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "12",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_e833de974ac0444b91a8d3ad",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_2a829ea80131402890d50f58",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 150,
+     "y": 190
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_a7a1cbc02a3546abb8d7c22c",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 150,
+     "y": 235
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_6bc8ce525315448f92e38dbc",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 190,
+     "y": 140
+    },
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_691bf630b701457496fd9c4d",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 190,
+     "y": 175
+    },
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_eb9a9550964f4359817e6921",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 190,
+     "y": 205
+    },
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_522561b913974ff287f7f49b",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "14",
+    "call": "call_2fd09ed9ad1247ba94a07d03",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "15",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "14",
+    "call": "call_dd72b6474aec4446800d34ef",
+    "name": "detail",
+    "args": {
+     "camera": "robot0_eye_in_hand",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 250,
+     "y": 100
+    },
+    "seen": "15",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "14",
+    "call": "call_3ac86d96af8b4ff0954a4ec2",
+    "name": "hand_geometry",
+    "args": {},
+    "seen": "15",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "15",
+    "call": "call_53aea7ef81a7470a93398c7e",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 110,
+     "y": 230
+    },
+    "seen": "16",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "15",
+    "call": "call_e1881017c52143c688abc175",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "57f3974edf7744b2a349374222b069da",
+     "x": 110,
+     "y": 230
+    },
+    "seen": "16",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "16",
+    "call": "call_12b2d15f0be64c8f8aa683ad",
+    "name": "recall",
+    "args": {
+     "index": 45
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "16",
+    "call": "call_13c75f5afe0248ae8d9a68fb",
+    "name": "recall",
+    "args": {
+     "index": 46
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "16",
+    "call": "call_73ecaac645f74fc9af20ff3a",
+    "name": "recall",
+    "args": {
+     "index": 47
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   }
+  ],
+  "exit": {
+   "id": "186f33964cbe4fb68489c97d0e16b3f9/153",
+   "kind": "end",
+   "wall_ns": 36810834144619,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": []
+ },
+ {
+  "trial": "plan3302",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 3208,
+    "completion": 373,
+    "cached": 0,
+    "service_ms": 5026.6
+   },
+   {
+    "turn": "2",
+    "prompt": 4182,
+    "completion": 273,
+    "cached": 3204,
+    "service_ms": 3368.6
+   },
+   {
+    "turn": "3",
+    "prompt": 4775,
+    "completion": 403,
+    "cached": 4178,
+    "service_ms": 4377.2
+   },
+   {
+    "turn": "4",
+    "prompt": 5951,
+    "completion": 573,
+    "cached": 4771,
+    "service_ms": 6243.2
+   },
+   {
+    "turn": "5",
+    "prompt": 7134,
+    "completion": 107,
+    "cached": 5947,
+    "service_ms": 1544.8
+   },
+   {
+    "turn": "6",
+    "prompt": 7654,
+    "completion": 29,
+    "cached": 7240,
+    "service_ms": 569.8
+   },
+   {
+    "turn": "7",
+    "prompt": 6969,
+    "completion": 191,
+    "cached": 0,
+    "service_ms": 3483.9
+   },
+   {
+    "turn": "8",
+    "prompt": 3449,
+    "completion": 337,
+    "cached": 0,
+    "service_ms": 4321.0
+   },
+   {
+    "turn": "9",
+    "prompt": 3359,
+    "completion": 2438,
+    "cached": 0,
+    "service_ms": 25614.0
+   }
+  ],
+  "total": 51405,
+  "steps": 33,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_caa4983d5fcc46cc8de901c2",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "camera": "agentview",
+     "x": 155,
+     "y": 215
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "1",
+    "call": "call_68fe7511fff64202925aa5f3",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "camera": "agentview",
+     "x": 100,
+     "y": 170
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_3115dd4699574f6d98427922",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "camera": "agentview",
+     "x": 75,
+     "y": 115
+    },
+    "seen": "3",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_f8985ead42ac4428aed3c876",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "camera": "agentview",
+     "x": 75,
+     "y": 100
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_0db9de0e87004b1fa172eeac",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "camera": "agentview",
+     "x": 75,
+     "y": 130
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_2099661959504204b573c860",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "x": 95,
+     "y": 175
+    },
+    "seen": "5",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_e99c3c143df746f8a7a572f7",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "snapshot_id": "4e09f9c91e784627b805129b44a2ecf4",
+     "x": 95,
+     "y": 150
+    },
+    "seen": "5",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_50eec63cca1c48f99dba53f7",
+    "name": "preview_move",
+    "args": {
+     "frame": "world",
+     "xyz_m": [
+      -0.1,
+      -0.233,
+      0.146
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.003,
+      "rotation_rad": 0.045
+     }
+    },
+    "seen": "6",
+    "ref": "p1",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 0,
+     "finger": 1
+    },
+    "delivered": null
+   },
+   {
+    "turn": "6",
+    "call": "call_59495a8df9ce45e89703d3d2",
+    "name": "execute_plan",
+    "args": {
+     "ref": "p1"
+    },
+    "seen": "7",
+    "ref": null,
+    "status": "interrupted",
+    "reason": "contact_latch",
+    "execution": "816d462a879b46ef85c3726606749d13/59",
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "7",
+    "call": "call_5f7993d52a424c139245d02b",
+    "name": "past_view",
+    "args": {
+     "index": 2
+    },
+    "seen": "8",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "8",
+    "call": "call_7530be98c9664246867f1b82",
+    "name": "last_receipt",
+    "args": {},
+    "seen": "9",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   }
+  ],
+  "exit": {
+   "id": "816d462a879b46ef85c3726606749d13/84",
+   "kind": "end",
+   "wall_ns": 36389408523833,
+   "locked": true,
+   "unknown": false
+  },
+  "evidence": [
+   {
+    "id": "816d462a879b46ef85c3726606749d13/55",
+    "kind": "dependency_check",
+    "wall_ns": 36355014760477,
+    "ref": "p1",
+    "old": true,
+    "new": true,
+    "snapshot": "4e09f9c91e784627b805129b44a2ecf4"
+   },
+   {
+    "id": "816d462a879b46ef85c3726606749d13/66",
+    "kind": "isolated",
+    "wall_ns": 36355589460101,
+    "receipt": {
+     "execution": "816d462a879b46ef85c3726606749d13/59",
+     "revision": "panda-bound-2",
+     "status": "interrupted",
+     "reason": "contact_latch",
+     "steps": 33,
+     "operation_number": 1,
+     "stage": "partial",
+     "target_minus_actual_world_m": [
+      0.0024812146515893196,
+      -0.0611185067267524,
+      0.0015762014272803215
+     ],
+     "rotation_error_rad": 0.008467851579087924,
+     "resolved": {
+      "xyz": [
+       -0.1,
+       -0.233,
+       0.146
+      ],
+      "quat": [
+       1.0,
+       0.0,
+       0.0,
+       6.123233995736766e-17
+      ],
+      "motion_criteria": {
+       "position_m": 0.003,
+       "rotation_rad": 0.045
+      }
+     },
+     "actual_steps": 23,
+     "permission": "ordinary",
+     "prior_snapshot": "historical",
+     "measured_time": 1.6500000000000012,
+     "body": {
+      "id": "816d462a879b46ef85c3726606749d131",
+      "eef": [
+       -0.10248121465158933,
+       -0.17188149327324762,
+       0.14442379857271967
+      ],
+      "quat": [
+       0.9999910369495932,
+       0.0002583590380963452,
+       0.004006748810604782,
+       0.0013435903588603832
+      ],
+      "surface": 0.0,
+      "base_z": 0.0,
+      "gap_m": 0.0791415577075635,
+      "steps": 33,
+      "time": 1.6500000000000012,
+      "locked": true,
+      "status": "confirmed",
+      "remaining_actor_steps": 337,
+      "contact_checks": {
+       "empty": true,
+       "supported": false,
+       "opposed_recent": false
+      },
+      "measured_joint_velocity_rad_s": [
+       -0.08859602114002847,
+       0.10498138298469772,
+       -0.1410933187167979,
+       0.16003448458694397,
+       0.08651350039244976,
+       -0.07029443406803934,
+       -0.28918143735216784
+      ],
+      "motion_capabilities": {
+       "default_convergence": {
+        "position_m": 0.003,
+        "rotation_rad": 0.045
+       },
+       "segment_steps": 54,
+       "requested_precision": "not guaranteed",
+       "pose_maintenance": true
+      }
+     },
+     "original_move": {
+      "frame": "world",
+      "xyz_m": [
+       -0.1,
+       -0.233,
+       0.146
+      ],
+      "yaw_world_rad": 0,
+      "motion_criteria": {
+       "position_m": 0.003,
+       "rotation_rad": 0.045
+      }
+     },
+     "resolved_frame": "world point m, orientation xyzw"
+    },
+    "physical_stop": "not established",
+    "available": "Only read recorded feedback or earlier images, or finish. Never infer zero motion from unknown. No further commands."
+   },
+   {
+    "id": "816d462a879b46ef85c3726606749d13/83",
+    "kind": "answer",
+    "wall_ns": 36389408498644,
+    "turn": 9,
+    "text": "**Judgment: task not completed \u2014 the bottle is not being held, and no grasp was ever established.**\n\n**Evidence:**\n- **Current snapshot (both cameras, no motion advanced):** gripper gap 0.0774 m (fully open), `contact_checks: empty=true, supported=false, opposed_recent=false`. Eef is at [-0.157, -0.017, 0.262] m \u2014 raised high above the table, far from any bottle. Agentview shows the tall orange\u2011red bottle with the light gray cap still standing on the floor at the left; wrist view shows only loose objects (green\u2011capped bottle, milk carton, etc.) with nothing between the jaws.\n- **Last receipt (historical):** execution 59 ended `interrupted / contact_latch`, stage `partial`. The approach to the bottle pose [-0.1, -0.233, 0.146] missed the endpoint by \u2248 [0.002, -0.061, 0.002] m (\u22486 cm short in Y), `physical_stop: not established`, and the recorded body was empty (`empty=true`) at the stop.\n- No opposed contact or load has ever been recorded, so there is nothing to keep holding and no verified support to justify opening.\n\n**Uncertainty:** target identity is consistent across views (the tall orange\u2011red bottle with the light gray cap is the leftmost bottle in agentview), but the grasp never closed on it; the current open gap and empty contact checks are unambiguous.\n\n**Conclusion:** the pick attempt failed before contact and the gripper is open and empty. With no further commands available and no automatic corrective action permitted, I stop here: the requirement to keep holding the bottle is not satisfied."
+   }
+  ]
+ },
+ {
+  "trial": "plan4102",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 3195,
+    "completion": 228,
+    "cached": 0,
+    "service_ms": 3571.5
+   },
+   {
+    "turn": "2",
+    "prompt": 3673,
+    "completion": 90,
+    "cached": 3191,
+    "service_ms": 1385.4
+   },
+   {
+    "turn": "3",
+    "prompt": 4153,
+    "completion": 91,
+    "cached": 3762,
+    "service_ms": 1295.6999999999998
+   },
+   {
+    "turn": "4",
+    "prompt": 6117,
+    "completion": 371,
+    "cached": 4243,
+    "service_ms": 4309.2
+   },
+   {
+    "turn": "5",
+    "prompt": 7268,
+    "completion": 415,
+    "cached": 6113,
+    "service_ms": 4590.099999999999
+   },
+   {
+    "turn": "6",
+    "prompt": 8423,
+    "completion": 15,
+    "cached": 7264,
+    "service_ms": 558.2
+   },
+   {
+    "turn": "7",
+    "prompt": 10087,
+    "completion": 94,
+    "cached": 0,
+    "service_ms": 2895.9
+   },
+   {
+    "turn": "8",
+    "prompt": 4381,
+    "completion": 549,
+    "cached": 2112,
+    "service_ms": 6439.0
+   },
+   {
+    "turn": "9",
+    "prompt": 6553,
+    "completion": 477,
+    "cached": 2112,
+    "service_ms": 6085.799999999999
+   },
+   {
+    "turn": "10",
+    "prompt": 4456,
+    "completion": 109,
+    "cached": 2112,
+    "service_ms": 2082.7
+   },
+   {
+    "turn": "11",
+    "prompt": 4759,
+    "completion": 126,
+    "cached": 2112,
+    "service_ms": 2311.3
+   },
+   {
+    "turn": "12",
+    "prompt": 4538,
+    "completion": 33,
+    "cached": 2112,
+    "service_ms": 1278.2
+   },
+   {
+    "turn": "13",
+    "prompt": 4841,
+    "completion": 124,
+    "cached": 2112,
+    "service_ms": 2298.5
+   },
+   {
+    "turn": "14",
+    "prompt": 4620,
+    "completion": 27,
+    "cached": 2112,
+    "service_ms": 1220.9
+   },
+   {
+    "turn": "15",
+    "prompt": 4923,
+    "completion": 211,
+    "cached": 2112,
+    "service_ms": 3199.8999999999996
+   },
+   {
+    "turn": "16",
+    "prompt": 6094,
+    "completion": 479,
+    "cached": 2112,
+    "service_ms": 5870.5
+   },
+   {
+    "turn": "17",
+    "prompt": 7091,
+    "completion": 608,
+    "cached": 2112,
+    "service_ms": 7517.400000000001
+   },
+   {
+    "turn": "18",
+    "prompt": 5870,
+    "completion": 554,
+    "cached": 2112,
+    "service_ms": 6853.099999999999
+   },
+   {
+    "turn": "19",
+    "prompt": 7326,
+    "completion": 278,
+    "cached": 2112,
+    "service_ms": 3914.4
+   },
+   {
+    "turn": "20",
+    "prompt": 6501,
+    "completion": 281,
+    "cached": 2112,
+    "service_ms": 3801.5
+   }
+  ],
+  "total": 120029,
+  "steps": 10,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_8fa3e7d3b2624259a5753ead",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 155,
+     "y": 210,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_6264fdbeef784bc7a63f1f05",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 180,
+     "y": 190,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "3",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_795bee74ea3741cfac21aa27",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 130,
+     "y": 190,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_877e66090b4f4c41ab41495c",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 130,
+     "y": 240,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "5",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_d7d8874f3ce64cabb85ab7b6",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 130,
+     "y": 200,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "5",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_27398b9716f344188cf4e0fa",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 130,
+     "y": 150,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "6",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_d62da09d3e67424391d60ed4",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 130,
+     "y": 170,
+     "snapshot_id": "627cda9dae94414bbfdacf7967dd7837"
+    },
+    "seen": "6",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "6",
+    "call": "call_c902f807dc454225b0f891b7",
+    "name": "observe",
+    "args": {},
+    "seen": "7",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "7",
+    "call": "call_e95d9a22d918400aa57fe9ba",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 200,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "8",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "8",
+    "call": "call_f70603daa5a14951a52264db",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 190,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "9",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "8",
+    "call": "call_ca33de4b82f24c1c9a738acf",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 190,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "9",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "9",
+    "call": "call_6c835844c38442289b49c3f4",
+    "name": "recall",
+    "args": {
+     "index": 21
+    },
+    "seen": "10",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "10",
+    "call": "call_bd157a92b84d44e2afc7eb16",
+    "name": "recall",
+    "args": {
+     "index": 24
+    },
+    "seen": "11",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "11",
+    "call": "call_716cbb0d784945faa6604d7f",
+    "name": "recall",
+    "args": {
+     "index": 21
+    },
+    "seen": "12",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "12",
+    "call": "call_af43adce9bc342b392d29ab5",
+    "name": "recall",
+    "args": {
+     "index": 24
+    },
+    "seen": "13",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "13",
+    "call": "call_9768df73d1dd4e20b0f97c14",
+    "name": "recall",
+    "args": {
+     "index": 21
+    },
+    "seen": "14",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "14",
+    "call": "call_889d20200b7c413b982eb022",
+    "name": "recall",
+    "args": {
+     "index": 24
+    },
+    "seen": "15",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "15",
+    "call": "call_28330d956758443fb1ec5186",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 200,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "16",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "15",
+    "call": "call_941f26ec0b05416cb091ca18",
+    "name": "hand_geometry",
+    "args": {},
+    "seen": "16",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "16",
+    "call": "call_53f3e790a4a945b99d8446b8",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 190,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "17",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "16",
+    "call": "call_e11758dd71b94f038b2e949f",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 190,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "17",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "17",
+    "call": "call_1d7f0080a32449dca0003e03",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "18",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "17",
+    "call": "call_b75b22dac27341708f575dc5",
+    "name": "surface_point",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 230,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "18",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "18",
+    "call": "call_3f65d629822b4896a0774e57",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 200,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "19",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "18",
+    "call": "call_4055de2d38e045ce87dff6cf",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "19",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "19",
+    "call": "call_3b385576873748d4a8b3519e",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 190,
+     "y": 210,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "20",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "19",
+    "call": "call_e085ed16641c4ec9a2e026ca",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 190,
+     "y": 170,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "20",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "19",
+    "call": "call_b430ed391b10499ab518ce53",
+    "name": "detail",
+    "args": {
+     "camera": "agentview",
+     "x": 150,
+     "y": 170,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": "20",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "20",
+    "call": "call_6250d64a5f55432087f6b248",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 110,
+     "y": 200,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": null,
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "20",
+    "call": "call_d2b5dedbc79d4adab298ff24",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 110,
+     "y": 170,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": null,
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "20",
+    "call": "call_fb2609aa89d84c67ba714f2a",
+    "name": "hand_relation",
+    "args": {
+     "camera": "agentview",
+     "x": 110,
+     "y": 140,
+     "snapshot_id": "7cc489b9c7df4494a38c82ef5e8aee17"
+    },
+    "seen": null,
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null
+   }
+  ],
+  "exit": {
+   "id": "18c7fd00af0a40219e420caea74d4b98/175",
+   "kind": "end",
+   "wall_ns": 36479720226539,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": []
+ },
+ {
+  "trial": "raw4102",
+  "calls": [
+   {
+    "turn": "1",
+    "prompt": 3260,
+    "completion": 391,
+    "cached": 0,
+    "service_ms": 5098.2
+   },
+   {
+    "turn": "2",
+    "prompt": 3750,
+    "completion": 97,
+    "cached": 3256,
+    "service_ms": 1450.9
+   },
+   {
+    "turn": "3",
+    "prompt": 5724,
+    "completion": 832,
+    "cached": 3846,
+    "service_ms": 8868.0
+   },
+   {
+    "turn": "4",
+    "prompt": 6906,
+    "completion": 109,
+    "cached": 5720,
+    "service_ms": 1531.6
+   },
+   {
+    "turn": "5",
+    "prompt": 7480,
+    "completion": 3181,
+    "cached": 7014,
+    "service_ms": 31514.6
+   },
+   {
+    "turn": "6",
+    "prompt": 8049,
+    "completion": 3100,
+    "cached": 7476,
+    "service_ms": 30666.4
+   },
+   {
+    "turn": "7",
+    "prompt": 3158,
+    "completion": 959,
+    "cached": 0,
+    "service_ms": 10756.6
+   }
+  ],
+  "total": 46996,
+  "steps": 38,
+  "calls_linked": [
+   {
+    "turn": "1",
+    "call": "call_5f9d2186cf164bcc91779b74",
+    "name": "detail",
+    "args": {
+     "snapshot_id": "639bcb60e12d474697e9d4ad5d7862b9",
+     "camera": "agentview",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "2",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "2",
+    "call": "call_2eec20e5934d45efb45aa217",
+    "name": "hand_relation",
+    "args": {
+     "snapshot_id": "639bcb60e12d474697e9d4ad5d7862b9",
+     "camera": "agentview",
+     "x": 150,
+     "y": 215
+    },
+    "seen": "3",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_b8eb243e1ee6477b97335683",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "639bcb60e12d474697e9d4ad5d7862b9",
+     "camera": "agentview",
+     "x": 190,
+     "y": 190
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "3",
+    "call": "call_55f5f25966f5450cadae0bbe",
+    "name": "surface_point",
+    "args": {
+     "snapshot_id": "639bcb60e12d474697e9d4ad5d7862b9",
+     "camera": "agentview",
+     "x": 185,
+     "y": 130
+    },
+    "seen": "4",
+    "ref": null,
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "4",
+    "call": "call_338388c73a654c6d869618de",
+    "name": "preview_move",
+    "args": {
+     "frame": "current_tcp",
+     "xyz_m": [
+      0.018,
+      -0.012,
+      0.18
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.003,
+      "rotation_rad": 0.045
+     }
+    },
+    "seen": "5",
+    "ref": "p1",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 2005,
+     "finger": 730
+    },
+    "delivered": null
+   },
+   {
+    "turn": "5",
+    "call": "call_17c379ab14b8435d80546134",
+    "name": "preview_move",
+    "args": {
+     "frame": "current_tcp",
+     "xyz_m": [
+      0.233,
+      0.073,
+      0.167
+     ],
+     "yaw_world_rad": 0,
+     "motion_criteria": {
+      "position_m": 0.003,
+      "rotation_rad": 0.045
+     }
+    },
+    "seen": "6",
+    "ref": "p2",
+    "status": "read",
+    "reason": null,
+    "execution": null,
+    "peak": {
+     "self_contact": false,
+     "palm": 986,
+     "finger": 0
+    },
+    "delivered": null
+   },
+   {
+    "turn": "6",
+    "call": "call_8359147668284364b99f429b",
+    "name": "execute_plan",
+    "args": {
+     "ref": "p2"
+    },
+    "seen": "7",
+    "ref": null,
+    "status": "interrupted",
+    "reason": "contact_latch",
+    "execution": "9208462271eb4c79b63da4b170cdf3ea/54",
+    "peak": null,
+    "delivered": null
+   },
+   {
+    "turn": "7",
+    "call": "call_d670c80cd64940fbb6b1858b",
+    "name": "last_receipt",
+    "args": {},
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   },
+   {
+    "turn": "7",
+    "call": "call_39de1a85b8a8478b9aa892bd",
+    "name": "past_view",
+    "args": {
+     "index": 2
+    },
+    "seen": null,
+    "ref": null,
+    "status": null,
+    "reason": null,
+    "execution": null,
+    "peak": null
+   }
+  ],
+  "exit": {
+   "id": "9208462271eb4c79b63da4b170cdf3ea/66",
+   "kind": "end",
+   "wall_ns": 36908323299105,
+   "locked": true,
+   "unknown": false
+  },
+  "evidence": [
+   {
+    "id": "9208462271eb4c79b63da4b170cdf3ea/50",
+    "kind": "dependency_check",
+    "wall_ns": 36896758864418,
+    "ref": "p2",
+    "old": true,
+    "new": true,
+    "snapshot": "639bcb60e12d474697e9d4ad5d7862b9"
+   },
+   {
+    "id": "9208462271eb4c79b63da4b170cdf3ea/61",
+    "kind": "isolated",
+    "wall_ns": 36897455938296,
+    "receipt": {
+     "execution": "9208462271eb4c79b63da4b170cdf3ea/54",
+     "revision": "panda-bound-2",
+     "status": "interrupted",
+     "reason": "contact_latch",
+     "steps": 38,
+     "operation_number": 1,
+     "stage": "partial",
+     "target_minus_actual_world_m": [
+      0.04840059464942242,
+      0.0005352058279444738,
+      0.0021958322650001694
+     ],
+     "rotation_error_rad": 0.00433169016669871,
+     "resolved": {
+      "xyz": [
+       0.06616150514382518,
+       -0.09063744897817523,
+       0.08154482683157452
+      ],
+      "quat": [
+       1.0,
+       0.0,
+       0.0,
+       6.123233995736766e-17
+      ],
+      "motion_criteria": {
+       "position_m": 0.003,
+       "rotation_rad": 0.045
+      }
+     },
+     "actual_steps": 28,
+     "permission": "ordinary",
+     "prior_snapshot": "historical",
+     "measured_time": 1.9000000000000015,
+     "body": {
+      "id": "9208462271eb4c79b63da4b170cdf3ea1",
+      "eef": [
+       0.017760910494402767,
+       -0.0911726548061197,
+       0.07934899456657435
+      ],
+      "quat": [
+       0.9999976545584539,
+       0.0004272113133982902,
+       0.00210085421289182,
+       -0.00030786305421706586
+      ],
+      "surface": 0.0,
+      "base_z": 0.0,
+      "gap_m": 0.0793144671863757,
+      "steps": 38,
+      "time": 1.9000000000000015,
+      "locked": true,
+      "status": "confirmed",
+      "remaining_actor_steps": 332,
+      "contact_checks": {
+       "empty": true,
+       "supported": false,
+       "opposed_recent": false
+      },
+      "measured_joint_velocity_rad_s": [
+       -0.02392379731917508,
+       0.2475802199709447,
+       0.032024214251526885,
+       0.5212573103392981,
+       -0.03251203096852911,
+       -0.28363111213700326,
+       0.05284355935461435
+      ],
+      "motion_capabilities": {
+       "default_convergence": {
+        "position_m": 0.003,
+        "rotation_rad": 0.045
+       },
+       "segment_steps": 54,
+       "requested_precision": "not guaranteed",
+       "pose_maintenance": true
+      }
+     },
+     "original_move": {
+      "frame": "current_tcp",
+      "xyz_m": [
+       0.233,
+       0.073,
+       0.167
+      ],
+      "yaw_world_rad": 0,
+      "motion_criteria": {
+       "position_m": 0.003,
+       "rotation_rad": 0.045
+      }
+     },
+     "resolved_frame": "world point m, orientation xyzw"
+    },
+    "physical_stop": "not established",
+    "available": "Only read recorded feedback or earlier images, or finish. Never infer zero motion from unknown. No further commands."
+   }
+  ]
+ },
+ {
+  "trial": "segments",
+  "calls": [],
+  "total": 0,
+  "steps": 50,
+  "calls_linked": [],
+  "exit": {
+   "id": "cb5174cf20b64cd3a49e0b5fc7209e6c/45",
+   "kind": "end",
+   "wall_ns": 36513326156699,
+   "locked": false,
+   "unknown": false
+  },
+  "evidence": []
+ }
+]
