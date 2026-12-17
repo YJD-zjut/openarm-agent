@@ -87,10 +87,11 @@ def body_response_example(record, *, family, conditions, feedback_wire, review_r
         "feedback_wire_sha256": digest,
         "review_ref": review_ref,
         "observed_residual_world_m": residual,
+        "visible_feedback": visible[0],
     }
 
 
-def retrieve(blob, *, expected_sha256, session, family, conditions):
+def retrieve(blob, *, expected_sha256, session, family, conditions, raw_feedback=False):
     """Return candidates plus omission reasons, leaving use to the Agent."""
     if hashlib.sha256(blob).hexdigest() != expected_sha256:
         raise ValueError("frozen memory checksum mismatch")
@@ -106,9 +107,10 @@ def retrieve(blob, *, expected_sha256, session, family, conditions):
         elif row["conditions"] != vars(conditions):
             omitted[ref] = "conditions_unmatched"
         else:
-            candidates.append({
-                "reference": ref,
-                "conditions": row["conditions"],
-                "past_target_minus_actual_world_m": row["observed_residual_world_m"],
-            })
+            candidate = {"reference": ref, "conditions": row["conditions"]}
+            if raw_feedback:
+                candidate["past_tool_feedback"] = row["visible_feedback"]
+            else:
+                candidate["past_target_minus_actual_world_m"] = row["observed_residual_world_m"]
+            candidates.append(candidate)
     return candidates, omitted
