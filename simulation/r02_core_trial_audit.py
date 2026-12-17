@@ -105,7 +105,7 @@ def audit_followups(trial, events):
         if current["messages"] != expected:
             raise ValueError("follow-up changed retained history or supplied task")
         results.append({"after_turn": prior, "state_id": event["state_id"],
-                        "status": "submitted_request_present"})
+                        "status": "next_request_recorded"})
     return results
 
 
