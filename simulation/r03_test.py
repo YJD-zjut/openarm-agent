@@ -17,3 +17,25 @@ class Contract(unittest.TestCase):
     s.plans={'x':dict(state='old',snapshot='a')}
     self.assertEqual(s.actor('q','execute_plan',dict(ref='x'))['status'],'not_started')
     self.assertFalse(s.actor('r','inspect_plan',dict(ref='x'))['fresh'])
+
+class Recovery(unittest.TestCase):
+ def test_response_states(self):
+    for status in ['not_started','running','partial','unknown','motion_completed']:
+        events=[dict(kind='dispatch',execution='x'),dict(kind='receipt',call_id='a',result=dict(execution='x',status=status))]
+        self.assertEqual(resume(events,'a')['status'],status)
+        self.assertEqual(resume(events+events,'a')['status'],'unknown')
+ def test_original_budget(self):
+    from r03_context import shrink
+    import json
+    from pathlib import Path
+    from r02_pack import restore
+    from tempfile import TemporaryDirectory
+    for k in ['base4102','plan4102']:
+        with TemporaryDirectory() as d:
+            restore(Path('r03_data')/k,Path(d))
+            w=json.loads(max(Path(d).glob('*.wire'),key=lambda f:int(f.stem)).read_bytes())
+            old=w['messages']
+            new=shrink(old)
+            self.assertEqual(new[:2],old[:2])
+            self.assertEqual(new[-1],old[-1])
+            self.assertLess(len(json.dumps(new)),len(json.dumps(old)))
