@@ -186,7 +186,11 @@ def validate_batch(choice, snapshot):
     return parsed
 
 
-def trial(s, task, deadline, *, core_request=None):
+def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
+    """Run the isolated session, optionally presenting new user tasks at terminal replies."""
+    if any(not isinstance(task, str) or not task.strip() for task in followup_tasks):
+        raise ValueError("invalid follow-up task")
+    followups = iter(followup_tasks)
     messages = [
         dict(role="system", content=PROMPT + (" Partial means endpoint missed, execution ended. Previous images are historical after motion. World XYZ is a point; TCP XYZ is a displacement. Never reuse a stale snapshot." if s.window46 else "")),
         dict(role="user", content=task),
@@ -240,7 +244,13 @@ def trial(s, task, deadline, *, core_request=None):
             ):
                 raise ValueError("missing final")
             s.event("answer", turn=turn, text=m["content"])
-            return m["content"]
+            followup = next(followups, None)
+            if followup is None:
+                return m["content"]
+            s.event("research_followup", after_turn=turn, task=followup,
+                    state_id=s.current()["id"])
+            messages.extend([m, dict(role="user", content=followup)])
+            continue
         parsed = validate_batch(choice, s.snapshot)
         messages.append(m)
         for cid, name, a in parsed:
