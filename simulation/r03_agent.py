@@ -24,7 +24,7 @@ class Workspace(Spatial):
         self.event('workspace_request',call_id=cid,tool=name,args=a,state_id=state['id'])
         try:
             if name=='preview_move':
-                if self.snapshot['state_id']!=state['id'] or 'agentview_z' not in self.arm.data:raise ValueError('observe for current depth')
+                if not self.snapshot or self.snapshot['state_id']!=state['id'] or 'agentview_z' not in self.arm.data:raise ValueError('observe for current depth')
                 _,cmd,_=self.prepare_motion('move',a,state)
                 if state['locked']:raise ValueError('locked')
                 pred=predict(self.arm.run/'actual.xml',self.arm.data,self.arm.data['arm_q'],cmd)
@@ -41,7 +41,7 @@ class Workspace(Spatial):
             else:
                 if set(a)!={'ref'} or not isinstance(a['ref'],str) or a['ref'] not in self.plans:raise ValueError('unknown reference')
                 rec=self.plans[a['ref']]
-                fresh=rec['state']==state['id'] and rec['snapshot']==self.snapshot['snapshot_id'] and not state['locked']
+                fresh=self.snapshot is not None and rec['state']==state['id'] and rec['snapshot']==self.snapshot['snapshot_id'] and not state['locked']
                 if name=='execute_plan':
                     if not fresh:raise ValueError('stale or locked')
                     _,cmd,_=self.prepare_motion('move',rec['args'],state)

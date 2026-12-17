@@ -39,3 +39,17 @@ class Recovery(unittest.TestCase):
             self.assertEqual(new[:2],old[:2])
             self.assertEqual(new[-1],old[-1])
             self.assertLess(len(json.dumps(new)),len(json.dumps(old)))
+
+class MissingImage(unittest.TestCase):
+ def test_real_post_motion(self):
+    import json
+    from pathlib import Path
+    s=object.__new__(Workspace)
+    s.unknown=False;s.seen=set();s.log=Mock(inflight=False)
+    s.current=lambda:dict(id='post',locked=False)
+    s.source='self';s.event=Mock();s.snapshot=None
+    s.plans={'old':dict(state='post',snapshot='a')}
+    call=json.loads(Path('r03_data/compact4102/14.response').read_bytes())['choices'][0]['message']['tool_calls'][0]
+    result=s.actor(call['id'],call['function']['name'],json.loads(call['function']['arguments']))
+    self.assertEqual(result,dict(status='not_started',reason='observe for current depth'))
+    self.assertEqual(s.actor('new','execute_plan',dict(ref='old'))['status'],'not_started')
