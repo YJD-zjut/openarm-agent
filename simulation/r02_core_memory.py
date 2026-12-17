@@ -30,6 +30,9 @@ class Conditions:
 def body_response_example(record, *, family, conditions, feedback_wire, review_ref):
     """Project a reviewed endpoint residual that appeared in an accepted request."""
     receipt = record.get("receipt") or {}
+    local = record["effects"].get("local") or {}
+    if not local or any(receipt.get(name) != value for name, value in local.items()):
+        raise ValueError("receipt conflicts with the local execution effect")
     residual = receipt.get("target_minus_actual_world_m")
     intent = record["decision"]["intent"]
     if (record["coverage"] != "linked" or record["decision"]["source"] != "self"
@@ -48,7 +51,14 @@ def body_response_example(record, *, family, conditions, feedback_wire, review_r
         json.loads(message["content"]) for message in messages
         if message.get("role") == "tool" and message.get("tool_call_id") == intent["call_id"]
     ]
-    if visible != [receipt]:
+    allowed = [receipt]
+    if "resolved" in receipt:
+        allowed.append({
+            **receipt,
+            "original_move": intent["args"],
+            "resolved_frame": "world point m, orientation xyzw",
+        })
+    if len(visible) != 1 or visible[0] not in allowed:
         raise ValueError("receipt is absent, incomplete or ambiguous in request")
     return {
         "execution_ref": record["execution_ref"],
