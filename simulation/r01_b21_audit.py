@@ -31,4 +31,4 @@ def audit(run):
                 closing_shift_mm={str(round(1000*(r['time']-end['time']))):((np.array(r['tcp'])-p)*1000).tolist()
                                   for r in closing if r['terminal'] or any(abs(r['time']-end['time']-a)<1e-6 for a in (.02,.05,.1,.2))},
                 final_facts=closing[-1]['facts'])
-print(json.dumps([audit(next(Path('runs').glob(prefix+'*'))) for prefix in ('5ea0ab19','f61836d1')],indent=2))
+print(json.dumps([audit(next(Path('runs').glob(prefix+'*'))) for prefix in ('5ea0ab19','f61836d1','8d06f329')],indent=2))
