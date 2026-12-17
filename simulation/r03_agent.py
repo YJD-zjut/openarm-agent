@@ -33,6 +33,7 @@ class Workspace(Spatial):
                 rec=dict(ref=key,state=state['id'],snapshot=self.snapshot['snapshot_id'],args=copy.deepcopy(a),prediction=pred)
                 self.event('workspace_plan',record=rec,joints=joints)
                 self.plans[key]=rec
+                if hasattr(self,"bind_plan"):self.bind_plan(key,state)
                 result=dict(status='read',**rec)
             elif name=='prior_effect':
                 if self.variant!='memory' or a:raise ValueError('unavailable')
@@ -42,6 +43,7 @@ class Workspace(Spatial):
                 if set(a)!={'ref'} or not isinstance(a['ref'],str) or a['ref'] not in self.plans:raise ValueError('unknown reference')
                 rec=self.plans[a['ref']]
                 fresh=self.snapshot is not None and rec['state']==state['id'] and rec['snapshot']==self.snapshot['snapshot_id'] and not state['locked']
+                if hasattr(self,'check_binding'):fresh=self.check_binding(rec,state,fresh)
                 if name=='execute_plan':
                     if not fresh:raise ValueError('stale or locked')
                     _,cmd,_=self.prepare_motion('move',rec['args'],state)

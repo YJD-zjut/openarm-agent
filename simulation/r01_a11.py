@@ -199,6 +199,7 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
         dict(role="user", content=task),
         view(s),
     ]
+    limit = getattr(s,"trial_tokens",160000)
     spent = 0
     for turn in range(1, 21):
         remaining(deadline)
@@ -224,7 +225,7 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
         audit = {}
         n = count(wire, audit)
         s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
-        if not 0 < n <= 32768 - 4096 or spent + n + 4096 > 160000:
+        if not 0 < n <= 32768 - 4096 or spent + n + 4096 > limit:
             raise RuntimeError("token reservation")
         status, b = send_http(raw, remaining(deadline))
         (s.arm.run / f"{turn}.response").write_bytes(b)
@@ -263,9 +264,11 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
                 raise TimeoutError("worker reservation")
             r = s.actor(cid, name, a)
             if s.window46 and r["status"] == "partial":
-                r.update(requests_left=20-turn,tokens_left=160000-spent,seconds_left=remaining(deadline),
+                r.update(requests_left=20-turn,tokens_left=limit-spent,seconds_left=remaining(deadline),
                          protection="empty, no robot contact recorded; prior execution ended",
                          choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
+            elif hasattr(s,"isolate") and (s.unknown or r["status"] in ("interrupted","unknown")):
+                r=s.isolate(r)
             elif r["status"] not in ("read", "motion_completed", "not_started") or s.unknown:
                 raise RuntimeError(r)
             messages.append(dict(role="tool", tool_call_id=cid, content=json.dumps(r)))

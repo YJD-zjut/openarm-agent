@@ -3,7 +3,7 @@ import json,hashlib
 
 def shrink(messages):
     last=max(i for i,m in enumerate(messages) if m['role']=='assistant')
-    image=max(i for i,m in enumerate(messages) if isinstance(m.get('content'),list) and sum(z['type']=='image_url' for z in m['content'])==2)
+    image=max(i for i,m in enumerate(messages) if isinstance(m.get('content'),list) and not m['content'][0].get('text','').startswith('Historical only.') and sum(z['type']=='image_url' for z in m['content'])==2)
     refs=[]
     for i,m in enumerate(messages[2:last],2):
         if m['role']=='assistant':
