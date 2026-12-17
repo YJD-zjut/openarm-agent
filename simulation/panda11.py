@@ -247,6 +247,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
             if d46 and cfg.get("r02_hand"):
                 from r02e_hand import boxes
                 data["hand"]=json.dumps(boxes(scope.m,scope.d),allow_nan=False)
+                if cfg.get("r03"):data["arm_q"]=scope.d.qpos[:7].copy()
             data["surface"] = surface
             np.savez_compressed(out / f"{i}.npz", **data)
             print("READY", i, flush=True)
