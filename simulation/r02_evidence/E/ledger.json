@@ -2959,6 +2959,241 @@
     "verdict": null,
     "first_wire": "13661a781743e7eb9fff4ad93e24d7b396a198d0cce0f0e86578bfa94e1536c8"
   },
+  "E13302": {
+    "id": "9f1c076bcac34baa9f085d735edecc9b",
+    "wires": 6,
+    "requests": 6,
+    "tokens": 48693,
+    "infer_ms": 91451.4,
+    "file_span_s": 96.7045726776123,
+    "steps": 53,
+    "commands": [
+      {
+        "cmd": {},
+        "end": 10,
+        "receipt": {
+          "execution": "init",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 10,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": null,
+        "eef": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            -0.17,
+            -0.228,
+            0.2
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "end": 41,
+        "receipt": {
+          "execution": "e6e4be9cfb6641d5b37a14e533ba1e2d/41",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 31,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 4.716910743916402,
+        "eef": [
+          -0.1710774199201639,
+          -0.22347359182807916,
+          0.19922537599903167
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            -0.1,
+            -0.228,
+            0.08
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "end": 53,
+        "receipt": {
+          "execution": "e6e4be9cfb6641d5b37a14e533ba1e2d/63",
+          "status": "interrupted",
+          "first": {
+            "sample": [
+              12,
+              22
+            ],
+            "reason": "forbidden",
+            "part": "palm",
+            "binding": null
+          },
+          "steps": 12,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 33.99211879952582,
+        "eef": [
+          -0.10076427397748126,
+          -0.22787768104356657,
+          0.11398330566383028
+        ]
+      }
+    ],
+    "first": {
+      "key": [
+        "e6e4be9cfb6641d5b37a14e533ba1e2d/63",
+        "panda-bound-2"
+      ],
+      "index": [
+        12,
+        22
+      ],
+      "tcp": [
+        -0.1010729123601353,
+        -0.22783623222973062,
+        0.11451423779717089
+      ],
+      "hits": [
+        [
+          81,
+          66,
+          19,
+          12,
+          -5.8955212754411027e-05
+        ]
+      ],
+      "time": 2.6419999999999306
+    },
+    "actions": [
+      {
+        "turn": "1",
+        "tokens": 3015,
+        "calls": [
+          {
+            "name": "detail",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 100, \"y\": 175}"
+          },
+          {
+            "name": "detail",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 152, \"y\": 215}"
+          }
+        ],
+        "answer": null,
+        "ms": 4296.3
+      },
+      {
+        "turn": "2",
+        "tokens": 4370,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 100, \"y\": 190}"
+          },
+          {
+            "name": "hand_relation",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 100, \"y\": 190}"
+          }
+        ],
+        "answer": null,
+        "ms": 7835.7
+      },
+      {
+        "turn": "3",
+        "tokens": 7253,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 100, \"y\": 152}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 100, \"y\": 175}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"a169383fa5a24b9a8e0602be5e74a201\", \"camera\": \"agentview\", \"x\": 100, \"y\": 205}"
+          }
+        ],
+        "answer": null,
+        "ms": 10998.3
+      },
+      {
+        "turn": "4",
+        "tokens": 11175,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.17, -0.228, 0.2], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.05}}"
+          }
+        ],
+        "answer": null,
+        "ms": 33277.399999999994
+      },
+      {
+        "turn": "5",
+        "tokens": 9041,
+        "calls": [
+          {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        ],
+        "answer": null,
+        "ms": 631.1
+      },
+      {
+        "turn": "6",
+        "tokens": 13839,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.1, -0.228, 0.08], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.05}}"
+          }
+        ],
+        "answer": null,
+        "ms": 34412.600000000006
+      }
+    ],
+    "terminals": 3,
+    "clock_errors": 0,
+    "target_start": [
+      -0.11999706998666347,
+      -0.23999758536033342,
+      0.07240547317984365
+    ],
+    "target_end": [
+      -0.1197793966473244,
+      -0.2400367877379817,
+      0.07209480225625274
+    ],
+    "t0": null,
+    "verdict": null,
+    "first_wire": "a116d443c8f17065a65b82cb801b41d9b5738b900dcf31830ea2966febfe01b6"
+  },
   "E14102": {
     "id": "3dfd89d3a77f4fe1bb1341c47b9ad43a",
     "wires": 13,
@@ -3233,6 +3468,1041 @@
     "t0": null,
     "verdict": null,
     "first_wire": "f025c7b3632974eb480558fcb4f0f2ceb555d511b0f8951a76a72d7f0c464350"
+  },
+  "E23302": {
+    "id": "7b14823ebc104fc794c9b30abb5d9b36",
+    "wires": 6,
+    "requests": 6,
+    "tokens": 69503,
+    "infer_ms": 105675.40000000001,
+    "file_span_s": 110.62811636924744,
+    "steps": 56,
+    "commands": [
+      {
+        "cmd": {},
+        "end": 10,
+        "receipt": {
+          "execution": "init",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 10,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": null,
+        "eef": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            -0.104,
+            -0.24,
+            0.19
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "end": 43,
+        "receipt": {
+          "execution": "9637c6ef7fb2483ba9c4d71d7928a52a/47",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 33,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 1.462273972602939,
+        "eef": [
+          -0.10421974455193335,
+          -0.2385577392754802,
+          0.18990079563842616
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            -0.104,
+            -0.24,
+            0.066
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "end": 56,
+        "receipt": {
+          "execution": "9637c6ef7fb2483ba9c4d71d7928a52a/60",
+          "status": "interrupted",
+          "first": {
+            "sample": [
+              13,
+              4
+            ],
+            "reason": "forbidden",
+            "part": "palm",
+            "binding": null
+          },
+          "steps": 13,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 44.929537715031636,
+        "eef": [
+          -0.10342800832615481,
+          -0.23941635841306566,
+          0.11092210533033267
+        ]
+      }
+    ],
+    "first": {
+      "key": [
+        "9637c6ef7fb2483ba9c4d71d7928a52a/60",
+        "panda-bound-2"
+      ],
+      "index": [
+        13,
+        4
+      ],
+      "tcp": [
+        -0.10498440993232096,
+        -0.23883578183331353,
+        0.11454133103761216
+      ],
+      "hits": [
+        [
+          77,
+          66,
+          19,
+          12,
+          -4.521815494055051e-05
+        ],
+        [
+          81,
+          66,
+          19,
+          12,
+          -2.714958992374042e-05
+        ],
+        [
+          82,
+          66,
+          19,
+          12,
+          -3.927807853963678e-05
+        ]
+      ],
+      "time": 2.755999999999918
+    },
+    "actions": [
+      {
+        "turn": "1",
+        "tokens": 3206,
+        "calls": [
+          {
+            "name": "detail",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 95, \"y\": 170, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          },
+          {
+            "name": "detail",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 150, \"y\": 215, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          }
+        ],
+        "answer": null,
+        "ms": 6941.1
+      },
+      {
+        "turn": "2",
+        "tokens": 4628,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 95, \"y\": 152, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 95, \"y\": 178, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 95, \"y\": 198, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          }
+        ],
+        "answer": null,
+        "ms": 11231.8
+      },
+      {
+        "turn": "3",
+        "tokens": 11100,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 86, \"y\": 180, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"x\": 107, \"y\": 180, \"snapshot_id\": \"7844972176314cd0923fbe37a5f7dae6\"}"
+          }
+        ],
+        "answer": null,
+        "ms": 18048.100000000002
+      },
+      {
+        "turn": "4",
+        "tokens": 15516,
+        "calls": [
+          {
+            "name": "hand_geometry",
+            "arguments": "{}"
+          }
+        ],
+        "answer": null,
+        "ms": 23123.3
+      },
+      {
+        "turn": "5",
+        "tokens": 18048,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.104, -0.24, 0.19], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+          }
+        ],
+        "answer": null,
+        "ms": 34709.0
+      },
+      {
+        "turn": "6",
+        "tokens": 17005,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.104, -0.24, 0.066], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+          }
+        ],
+        "answer": null,
+        "ms": 11622.1
+      }
+    ],
+    "terminals": 3,
+    "clock_errors": 0,
+    "target_start": [
+      -0.11999706998666347,
+      -0.23999758536033342,
+      0.07240547317984365
+    ],
+    "target_end": [
+      -0.11915254754350789,
+      -0.24031413177858238,
+      0.07025647808976108
+    ],
+    "t0": null,
+    "verdict": null,
+    "first_wire": "604f379fbdc33a1abf252346fe4f07a38e8426c6852d410a99936d4dba70c236"
+  },
+  "E24102": {
+    "id": "9fe20ef70bad4a19ad73817bdf69da6c",
+    "wires": 4,
+    "requests": 4,
+    "tokens": 28837,
+    "infer_ms": 19457.6,
+    "file_span_s": 23.88003921508789,
+    "steps": 60,
+    "commands": [
+      {
+        "cmd": {},
+        "end": 10,
+        "receipt": {
+          "execution": "init",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 10,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": null,
+        "eef": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            0.074,
+            -0.089,
+            0.19
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "end": 46,
+        "receipt": {
+          "execution": "a9ec36da442b4bf3a789ba32865b5c34/23",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 36,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 3.285021997101654,
+        "eef": [
+          0.07076901574393384,
+          -0.08892541645998388,
+          0.18941131710229275
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            0.074,
+            -0.089,
+            0.115
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "end": 60,
+        "receipt": {
+          "execution": "a9ec36da442b4bf3a789ba32865b5c34/45",
+          "status": "interrupted",
+          "first": {
+            "sample": [
+              14,
+              26
+            ],
+            "reason": "forbidden",
+            "part": "palm",
+            "binding": null
+          },
+          "steps": 14,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 2.6600630055447727,
+        "eef": [
+          0.07141896336516292,
+          -0.08840661051428579,
+          0.11475085345408656
+        ]
+      }
+    ],
+    "first": {
+      "key": [
+        "a9ec36da442b4bf3a789ba32865b5c34/45",
+        "panda-bound-2"
+      ],
+      "index": [
+        14,
+        26
+      ],
+      "tcp": [
+        0.07134850845484526,
+        -0.08839649603417955,
+        0.11438479702106091
+      ],
+      "hits": [
+        [
+          77,
+          66,
+          19,
+          12,
+          -0.00017571120952335575
+        ],
+        [
+          78,
+          66,
+          19,
+          12,
+          -9.412026576321855e-05
+        ],
+        [
+          79,
+          66,
+          19,
+          12,
+          -4.80941552480704e-05
+        ],
+        [
+          81,
+          66,
+          19,
+          12,
+          -0.00014655217388029638
+        ],
+        [
+          82,
+          66,
+          19,
+          12,
+          -0.0001766962121035592
+        ],
+        [
+          85,
+          66,
+          19,
+          12,
+          -0.00012539668314086056
+        ]
+      ],
+      "time": 2.999999999999891
+    },
+    "actions": [
+      {
+        "turn": "1",
+        "tokens": 3020,
+        "calls": [
+          {
+            "name": "detail",
+            "arguments": "{\"snapshot_id\": \"15790a7ef830425c8a173c409a742481\", \"camera\": \"agentview\", \"x\": 150, \"y\": 205}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"15790a7ef830425c8a173c409a742481\", \"camera\": \"agentview\", \"x\": 150, \"y\": 205}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"15790a7ef830425c8a173c409a742481\", \"camera\": \"agentview\", \"x\": 150, \"y\": 185}"
+          }
+        ],
+        "answer": null,
+        "ms": 5341.7
+      },
+      {
+        "turn": "2",
+        "tokens": 7493,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.074, -0.089, 0.19], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.05}}"
+          }
+        ],
+        "answer": null,
+        "ms": 6582.6
+      },
+      {
+        "turn": "3",
+        "tokens": 8045,
+        "calls": [
+          {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        ],
+        "answer": null,
+        "ms": 581.2
+      },
+      {
+        "turn": "4",
+        "tokens": 10279,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.074, -0.089, 0.115], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.05}}"
+          }
+        ],
+        "answer": null,
+        "ms": 6952.1
+      }
+    ],
+    "terminals": 3,
+    "clock_errors": 0,
+    "target_start": [
+      0.056708928548704754,
+      -0.09741593996428992,
+      0.07240547317984355
+    ],
+    "target_end": [
+      0.056708928548139276,
+      -0.0974159399650005,
+      0.07240547676577395
+    ],
+    "t0": null,
+    "verdict": null,
+    "first_wire": "b9e03179789f6f714807b63d7ee88b7f33b489c4fe65446959f884478e5bc231"
+  },
+  "E33302": {
+    "id": "5298e413dd62451d886b5dd2e8af328c",
+    "wires": 8,
+    "requests": 8,
+    "tokens": 50557,
+    "infer_ms": 61711.7,
+    "file_span_s": 66.96802616119385,
+    "steps": 56,
+    "commands": [
+      {
+        "cmd": {},
+        "end": 10,
+        "receipt": {
+          "execution": "init",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 10,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": null,
+        "eef": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            -0.1,
+            -0.235,
+            0.2
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.06
+          }
+        },
+        "end": 42,
+        "receipt": {
+          "execution": "d7d9abb4e8e045428401d9d0fa45b621/38",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 32,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 2.8584648476616166,
+        "eef": [
+          -0.10030340247436353,
+          -0.23216310606823506,
+          0.1998244977385257
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            -0.1,
+            -0.235,
+            0.1
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.06
+          }
+        },
+        "end": 56,
+        "receipt": {
+          "execution": "d7d9abb4e8e045428401d9d0fa45b621/66",
+          "status": "interrupted",
+          "first": {
+            "sample": [
+              14,
+              15
+            ],
+            "reason": "forbidden",
+            "part": "palm",
+            "binding": null
+          },
+          "steps": 14,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 12.180899146662814,
+        "eef": [
+          -0.10097848331736549,
+          -0.23393455916166983,
+          0.11209469760840786
+        ]
+      }
+    ],
+    "first": {
+      "key": [
+        "d7d9abb4e8e045428401d9d0fa45b621/66",
+        "panda-bound-2"
+      ],
+      "index": [
+        14,
+        15
+      ],
+      "tcp": [
+        -0.10133080318502143,
+        -0.23378881576630195,
+        0.11426997110106872
+      ],
+      "hits": [
+        [
+          77,
+          66,
+          19,
+          12,
+          -0.0002527391353906583
+        ],
+        [
+          78,
+          66,
+          19,
+          12,
+          -0.00010607927206288414
+        ],
+        [
+          79,
+          66,
+          19,
+          12,
+          -2.9882998982709326e-05
+        ],
+        [
+          81,
+          66,
+          19,
+          12,
+          -0.0002890734408921659
+        ],
+        [
+          82,
+          66,
+          19,
+          12,
+          -0.0002457512643373119
+        ],
+        [
+          85,
+          66,
+          19,
+          12,
+          -0.0001460402059401031
+        ]
+      ],
+      "time": 2.7779999999999156
+    },
+    "actions": [
+      {
+        "turn": "1",
+        "tokens": 2983,
+        "calls": [
+          {
+            "name": "detail",
+            "arguments": "{\"snapshot_id\": \"14aef92d30474f08bd6b60c84819b18f\", \"camera\": \"agentview\", \"x\": 100, \"y\": 175}"
+          }
+        ],
+        "answer": null,
+        "ms": 3687.9
+      },
+      {
+        "turn": "2",
+        "tokens": 3488,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"14aef92d30474f08bd6b60c84819b18f\", \"camera\": \"agentview\", \"x\": 185, \"y\": 190}"
+          }
+        ],
+        "answer": null,
+        "ms": 3417.1000000000004
+      },
+      {
+        "turn": "3",
+        "tokens": 4513,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"14aef92d30474f08bd6b60c84819b18f\", \"camera\": \"agentview\", \"x\": 97, \"y\": 174}"
+          }
+        ],
+        "answer": null,
+        "ms": 7576.099999999999
+      },
+      {
+        "turn": "4",
+        "tokens": 7677,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"14aef92d30474f08bd6b60c84819b18f\", \"camera\": \"agentview\", \"x\": 97, \"y\": 210}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"14aef92d30474f08bd6b60c84819b18f\", \"camera\": \"agentview\", \"x\": 97, \"y\": 148}"
+          }
+        ],
+        "answer": null,
+        "ms": 33196.899999999994
+      },
+      {
+        "turn": "5",
+        "tokens": 5915,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.1, -0.235, 0.2], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.06}}"
+          }
+        ],
+        "answer": null,
+        "ms": 3770.9
+      },
+      {
+        "turn": "6",
+        "tokens": 6636,
+        "calls": [
+          {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        ],
+        "answer": null,
+        "ms": 548.0
+      },
+      {
+        "turn": "7",
+        "tokens": 8650,
+        "calls": [
+          {
+            "name": "hand_relation",
+            "arguments": "{\"snapshot_id\": \"f8e0890a0aa849ca8668d35900f6cd8f\", \"camera\": \"robot0_eye_in_hand\", \"x\": 200, \"y\": 270}"
+          }
+        ],
+        "answer": null,
+        "ms": 4677.900000000001
+      },
+      {
+        "turn": "8",
+        "tokens": 10695,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.1, -0.235, 0.1], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.06}}"
+          }
+        ],
+        "answer": null,
+        "ms": 4836.9
+      }
+    ],
+    "terminals": 3,
+    "clock_errors": 0,
+    "target_start": [
+      -0.11999706998666347,
+      -0.23999758536033342,
+      0.07240547317984365
+    ],
+    "target_end": [
+      -0.11974087328636136,
+      -0.2400967479709242,
+      0.07091393160525418
+    ],
+    "t0": null,
+    "verdict": null,
+    "first_wire": "ecb0f582efc3cee6405d44be1540295c81477be9a4bde382de3669878f7bf10c"
+  },
+  "E34102": {
+    "id": "3b5f57f90b7d4e948b5dd2135ed1ef37",
+    "wires": 6,
+    "requests": 6,
+    "tokens": 47359,
+    "infer_ms": 62728.399999999994,
+    "file_span_s": 68.37802481651306,
+    "steps": 75,
+    "commands": [
+      {
+        "cmd": {},
+        "end": 10,
+        "receipt": {
+          "execution": "init",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 10,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": null,
+        "eef": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            0.076,
+            -0.09,
+            0.24
+          ],
+          "quat": [
+            0.7072115407678808,
+            0.7070020060825287,
+            4.3291387186986316e-17,
+            4.3304217486072656e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.08
+          }
+        },
+        "end": 57,
+        "receipt": {
+          "execution": "4bddea40631147ff9241aed8716da1f5/38",
+          "status": "segment_finished",
+          "first": null,
+          "steps": 47,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 4.131975534415457,
+        "eef": [
+          0.07855296090198459,
+          -0.09221004050321506,
+          0.2423814561562403
+        ]
+      },
+      {
+        "cmd": {
+          "xyz": [
+            0.076,
+            -0.09,
+            0.105
+          ],
+          "quat": [
+            0.7072115407678808,
+            0.7070020060825287,
+            4.3291387186986316e-17,
+            4.3304217486072656e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.08
+          }
+        },
+        "end": 75,
+        "receipt": {
+          "execution": "4bddea40631147ff9241aed8716da1f5/60",
+          "status": "interrupted",
+          "first": {
+            "sample": [
+              18,
+              18
+            ],
+            "reason": "forbidden",
+            "part": "palm",
+            "binding": null
+          },
+          "steps": 18,
+          "loaded": null,
+          "stop_confirmed": null
+        },
+        "mm": 8.037590852832905,
+        "eef": [
+          0.07651295797459408,
+          -0.09023805418437042,
+          0.11301767242029426
+        ]
+      }
+    ],
+    "first": {
+      "key": [
+        "4bddea40631147ff9241aed8716da1f5/60",
+        "panda-bound-2"
+      ],
+      "index": [
+        18,
+        18
+      ],
+      "tcp": [
+        0.0763419319951311,
+        -0.09022544092170963,
+        0.11441522064563377
+      ],
+      "hits": [
+        [
+          77,
+          66,
+          19,
+          12,
+          -0.0001301626918616031
+        ],
+        [
+          78,
+          66,
+          19,
+          12,
+          -4.825905608897398e-05
+        ],
+        [
+          80,
+          66,
+          19,
+          12,
+          -8.254960030893463e-05
+        ],
+        [
+          81,
+          66,
+          19,
+          12,
+          -0.0001364540623098758
+        ],
+        [
+          82,
+          66,
+          19,
+          12,
+          -6.27968398412012e-05
+        ],
+        [
+          83,
+          66,
+          19,
+          12,
+          -3.457104437138159e-05
+        ]
+      ],
+      "time": 3.7339999999998104
+    },
+    "actions": [
+      {
+        "turn": "1",
+        "tokens": 3259,
+        "calls": [
+          {
+            "name": "detail",
+            "arguments": "{\"snapshot_id\": \"f64d92b138fc4608bcca5a181b7442eb\", \"camera\": \"agentview\", \"x\": 150, \"y\": 210}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"f64d92b138fc4608bcca5a181b7442eb\", \"camera\": \"agentview\", \"x\": 150, \"y\": 210}"
+          }
+        ],
+        "answer": null,
+        "ms": 6792.400000000001
+      },
+      {
+        "turn": "2",
+        "tokens": 3901,
+        "calls": [
+          {
+            "name": "hand_relation",
+            "arguments": "{\"snapshot_id\": \"f64d92b138fc4608bcca5a181b7442eb\", \"camera\": \"agentview\", \"x\": 190, \"y\": 190}"
+          },
+          {
+            "name": "hand_geometry",
+            "arguments": "{}"
+          }
+        ],
+        "answer": null,
+        "ms": 1824.6
+      },
+      {
+        "turn": "3",
+        "tokens": 7529,
+        "calls": [
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"f64d92b138fc4608bcca5a181b7442eb\", \"camera\": \"agentview\", \"x\": 190, \"y\": 210}"
+          },
+          {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"f64d92b138fc4608bcca5a181b7442eb\", \"camera\": \"agentview\", \"x\": 190, \"y\": 150}"
+          }
+        ],
+        "answer": null,
+        "ms": 6678.5
+      },
+      {
+        "turn": "4",
+        "tokens": 11323,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.076, -0.09, 0.24], \"yaw_world_rad\": 1.5705, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.08}}"
+          }
+        ],
+        "answer": null,
+        "ms": 33000.1
+      },
+      {
+        "turn": "5",
+        "tokens": 9239,
+        "calls": [
+          {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        ],
+        "answer": null,
+        "ms": 584.2
+      },
+      {
+        "turn": "6",
+        "tokens": 12108,
+        "calls": [
+          {
+            "name": "move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.076, -0.09, 0.105], \"yaw_world_rad\": 1.5705, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.08}}"
+          }
+        ],
+        "answer": null,
+        "ms": 13848.6
+      }
+    ],
+    "terminals": 3,
+    "clock_errors": 0,
+    "target_start": [
+      0.056708928548704754,
+      -0.09741593996428992,
+      0.07240547317984355
+    ],
+    "target_end": [
+      0.056838087214823585,
+      -0.09742420376529977,
+      0.07145250442896708
+    ],
+    "t0": null,
+    "verdict": null,
+    "first_wire": "6d9c18426d30b3e8f4c0c8e69bcc59a77bd15eecf72e5f7dce239fdf85b97ee6"
   },
   "base3302": {
     "id": "60a70d2138324c369708599253857dd3",
