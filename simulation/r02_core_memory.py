@@ -25,15 +25,23 @@ def freeze(examples, *, review_manifest, expected_review_sha256):
     refs = [row["execution_ref"] for row in rows]
     if len(refs) != len(set(refs)):
         raise ValueError("duplicate acquisition execution")
+    approved = []
     for row in rows:
         review = by_ref.get(row["review_ref"])
         candidate_sha = hashlib.sha256(_canonical(row)).hexdigest()
         if (not review or review.get("disposition") != "eligible"
                 or review.get("candidate_sha256") != candidate_sha):
             raise ValueError("candidate has no matching eligible review")
+        if "approved_views" in row:
+            raise ValueError("candidate cannot assign its own exposure scope")
+        views = review.get("approved_views", ["residual"])
+        if not isinstance(views, list) or views not in (["residual"], ["residual", "raw_feedback"]):
+            raise ValueError("unsupported review exposure scope")
+        # Preserve bytes for originally frozen residual-only experiments.
+        approved.append({**row, "approved_views": views} if "raw_feedback" in views else row)
     return _canonical({
         "review_manifest_sha256": expected_review_sha256,
-        "examples": sorted(rows, key=lambda row: row["execution_ref"]),
+        "examples": sorted(approved, key=lambda row: row["execution_ref"]),
     })
 
 
@@ -106,6 +114,8 @@ def retrieve(blob, *, expected_sha256, session, family, conditions, raw_feedback
             omitted[ref] = "same_layout_family"
         elif row["conditions"] != vars(conditions):
             omitted[ref] = "conditions_unmatched"
+        elif raw_feedback and "raw_feedback" not in row.get("approved_views", []):
+            omitted[ref] = "raw_feedback_unreviewed"
         else:
             candidate = {"reference": ref, "conditions": row["conditions"]}
             if raw_feedback:

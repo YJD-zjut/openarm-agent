@@ -36,7 +36,19 @@ class FrozenMemoryTest(unittest.TestCase):
                                      family=family, conditions=self.conditions)
             self.assertEqual(bool(candidates), offered)
 
+    def test_raw_feedback_requires_explicit_scope(self):
+        blob = self.freeze(self.candidate)
+        candidates, omitted = retrieve(
+            blob, expected_sha256=digest(blob), session="target", family="holdout",
+            conditions=self.conditions, raw_feedback=True,
+        )
+        self.assertEqual(candidates, [])
+        self.assertEqual(omitted, {"source/25": "raw_feedback_unreviewed"})
+
     def test_raw_and_distilled_requests_share_a_source(self):
+        review, = json.loads(self.reviews)
+        review["approved_views"] = ["residual", "raw_feedback"]
+        self.reviews = json.dumps([review]).encode()
         blob = self.freeze(self.candidate)
         request = {"messages": [{"role": "system", "content": "Existing instructions"}], "tools": []}
         outputs = {}
