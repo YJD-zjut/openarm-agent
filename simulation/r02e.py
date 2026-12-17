@@ -9,6 +9,7 @@ from r02_detail import capture
 from r02e_hand import relation
 
 class Spatial(Candidate):
+    spatial_reads=True
     extra=None
     @property
     def model_tools(self):

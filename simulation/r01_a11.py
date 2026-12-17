@@ -165,7 +165,7 @@ class Local(Session):
             self.limit = self.actor_limit
 
 
-def validate_batch(choice, snapshot):
+def validate_batch(choice, snapshot, *, spatial=False):
     """Batch only pure point reads tied to the same existing snapshot."""
     calls = choice["message"].get("tool_calls") or []
     if choice["finish_reason"] != "tool_calls" or not calls:
@@ -181,7 +181,9 @@ def validate_batch(choice, snapshot):
         if not isinstance(args, dict):
             raise ValueError("invalid arguments")
         parsed.append((call["id"], fn["name"], args))
-    if len(parsed)>1 and any(name != "surface_point" or args.get("snapshot_id") != snapshot["snapshot_id"] for _,name,args in parsed):
+    reads = {"surface_point", "hand_relation", "detail"} if spatial else {"surface_point"}
+    if len(parsed)>1 and any(not (spatial and name=="hand_geometry" and not args) and
+            (name not in reads or not snapshot or args.get("snapshot_id") != snapshot["snapshot_id"]) for _,name,args in parsed):
         raise ValueError("unsafe concurrent actions")
     return parsed
 
@@ -252,7 +254,8 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
                     state_id=s.current()["id"])
             messages.extend([m, dict(role="user", content=followup)])
             continue
-        parsed = validate_batch(choice, s.snapshot)
+        parsed = validate_batch(choice, s.snapshot, spatial=getattr(s,"spatial_reads",False))
+        images = []
         messages.append(m)
         for cid, name, a in parsed:
             if name in ("move", "gripper", "observe") and s.arm.wait_seconds >= remaining(deadline):
@@ -268,8 +271,9 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
             if name == "observe" and r["status"] == "read":
                 messages.append(view(s))
             if getattr(s,"extra",None):
-                messages.append(s.extra)
+                images.append(s.extra)
                 s.extra=None
+        messages.extend(images)
     raise RuntimeError("no final within budget")
 
 
