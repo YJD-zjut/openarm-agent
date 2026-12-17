@@ -1,0 +1,96 @@
+"""Frozen cross-session memory for isolated R02 experiments.
+
+Only an explicitly reviewed, model-visible body response is currently supported.
+The caller owns evidence review, session identity and experimental split assignment.
+"""
+import hashlib
+import json
+import math
+from dataclasses import dataclass
+
+
+def freeze(examples):
+    """Freeze acquisition examples as canonical bytes for a separate session."""
+    rows = list(examples)
+    refs = [row["execution_ref"] for row in rows]
+    if len(refs) != len(set(refs)):
+        raise ValueError("duplicate acquisition execution")
+    return json.dumps(sorted(rows, key=lambda row: row["execution_ref"]),
+                      sort_keys=True, allow_nan=False).encode()
+
+
+@dataclass(frozen=True)
+class Conditions:
+    """Pre-action context supplied from the live representation."""
+    body: str
+    controller: str
+    action_frame: str
+
+
+def body_response_example(record, *, family, conditions, feedback_wire, review_ref):
+    """Project a reviewed endpoint residual that appeared in an accepted request."""
+    receipt = record.get("receipt") or {}
+    local = record["effects"].get("local") or {}
+    if not local or any(receipt.get(name) != value for name, value in local.items()):
+        raise ValueError("receipt conflicts with the local execution effect")
+    residual = receipt.get("target_minus_actual_world_m")
+    intent = record["decision"]["intent"]
+    if (record["coverage"] != "linked" or record["decision"]["source"] != "self"
+            or receipt.get("status") != "motion_completed"
+            or intent.get("name") != "move"
+            or not review_ref or not family
+            or intent.get("args", {}).get("frame") != conditions.action_frame
+            or not isinstance(residual, list) or len(residual) != 3
+            or not all(type(x) in (int, float) and math.isfinite(x) for x in residual)):
+        raise ValueError("body response is unqualified")
+    digest = hashlib.sha256(feedback_wire).hexdigest()
+    if digest not in record["accepted_feedback_wires"]:
+        raise ValueError("feedback request has no accepted ledger binding")
+    messages = json.loads(feedback_wire)["messages"]
+    visible = [
+        json.loads(message["content"]) for message in messages
+        if message.get("role") == "tool" and message.get("tool_call_id") == intent["call_id"]
+    ]
+    allowed = [receipt]
+    if "resolved" in receipt:
+        allowed.append({
+            **receipt,
+            "original_move": intent["args"],
+            "resolved_frame": "world point m, orientation xyzw",
+        })
+    if len(visible) != 1 or visible[0] not in allowed:
+        raise ValueError("receipt is absent, incomplete or ambiguous in request")
+    return {
+        "execution_ref": record["execution_ref"],
+        "session": record["execution_ref"].rsplit("/", 1)[0],
+        "family": family,
+        "conditions": vars(conditions),
+        "receipt_ref": record["evidence_refs"]["receipt"],
+        "feedback_wire_sha256": digest,
+        "review_ref": review_ref,
+        "observed_residual_world_m": residual,
+    }
+
+
+def retrieve(blob, *, expected_sha256, session, family, conditions):
+    """Return candidates plus omission reasons, leaving use to the Agent."""
+    if hashlib.sha256(blob).hexdigest() != expected_sha256:
+        raise ValueError("frozen memory checksum mismatch")
+    if not session or not family or not conditions:
+        raise ValueError("current context is incomplete")
+    candidates, omitted = [], {}
+    for row in json.loads(blob):
+        ref = row["execution_ref"]
+        if row["session"] == session:
+            omitted[ref] = "same_session"
+        elif row["family"] == family:
+            omitted[ref] = "same_layout_family"
+        elif row["conditions"] != vars(conditions):
+            omitted[ref] = "conditions_unmatched"
+        else:
+            candidates.append({
+                "reference": ref,
+                "conditions": row["conditions"],
+                "past_target_minus_actual_world_m": row["observed_residual_world_m"],
+            })
+    return candidates, omitted
