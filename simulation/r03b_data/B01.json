@@ -1,0 +1,167 @@
+{
+  "id": "399fe189282647d9b9b64fd64b62c844",
+  "wires": 0,
+  "requests": 0,
+  "tokens": 0,
+  "infer_ms": 0,
+  "file_span_s": 3.643104076385498,
+  "steps": 10,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    }
+  ],
+  "first": null,
+  "actions": [],
+  "terminals": 1,
+  "clock_errors": 0,
+  "target_start": [
+    0.056708928548704754,
+    -0.09741593996428992,
+    0.07240547317984355
+  ],
+  "target_end": [
+    0.056708928548704754,
+    -0.09741593996428992,
+    0.07240547317984355
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": null,
+  "core": {
+    "version": "r02-core-ledger-preview-1",
+    "source_sha256": "487d564c3825900ca9df2fe0acb7829c1749feb070abd9067b5ea7e20756b329",
+    "records": []
+  },
+  "plans": [
+    {
+      "id": "e5fc5d1e69cf4d9fa68bbf219c8e331e/4",
+      "kind": "workspace_request",
+      "wall_ns": 36221859138059,
+      "call_id": "prev",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ],
+        "yaw_world_rad": 0
+      },
+      "state_id": "e5fc5d1e69cf4d9fa68bbf219c8e331e0"
+    },
+    {
+      "id": "e5fc5d1e69cf4d9fa68bbf219c8e331e/5",
+      "kind": "workspace_plan",
+      "wall_ns": 36223205995466,
+      "record": {
+        "ref": "p1",
+        "state": "e5fc5d1e69cf4d9fa68bbf219c8e331e0",
+        "snapshot": "0e5933d6fe634bc387a2165613525516",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            -0.1566629582397618,
+            -0.017463310387169164,
+            0.26182739381818243
+          ],
+          "yaw_world_rad": 0
+        },
+        "prediction": {
+          "target": {
+            "xyz": [
+              -0.1566629582397618,
+              -0.017463310387169164,
+              0.26182739381818243
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ]
+          },
+          "current": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "end": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "peak": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "samples": 3,
+          "expected": 3,
+          "seconds": 1.3399418279950623,
+          "visible_points": 257286,
+          "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance."
+        }
+      },
+      "joints": [
+        [
+          -0.02565995048394433,
+          -0.1842773554414363,
+          -0.012712911105133255,
+          -2.4677192568108595,
+          -0.006504400998001957,
+          2.2251070480622253,
+          0.7521822944091527
+        ],
+        [
+          -0.0256323717149147,
+          -0.1984072710710102,
+          -0.013223438740835269,
+          -2.489406224450638,
+          -0.005240777877913955,
+          2.26184035094745,
+          0.7508673921515671
+        ],
+        [
+          -0.02555334278363357,
+          -0.2120523912052425,
+          -0.01377339131896927,
+          -2.5109430003622637,
+          -0.003883476573791089,
+          2.298906379568287,
+          0.7494568319220978
+        ]
+      ]
+    },
+    {
+      "id": "e5fc5d1e69cf4d9fa68bbf219c8e331e/14",
+      "kind": "workspace_request",
+      "wall_ns": 36223262431288,
+      "call_id": "read",
+      "tool": "inspect_plan",
+      "args": {
+        "ref": "p1"
+      },
+      "state_id": "e5fc5d1e69cf4d9fa68bbf219c8e331e0"
+    }
+  ],
+  "cost": [],
+  "stop": "10 10",
+  "review": "Scientist only"
+}

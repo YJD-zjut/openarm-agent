@@ -90,11 +90,11 @@ def probe(s):
     print(s.actor('read','inspect_plan',dict(ref=r['ref']))['fresh'])
     print(x['steps'],s.current()['steps'])
 
-def run(f,i,variant):
+def run(f,i,variant,session=Bound):
     pins()
     b=Body(dict(fixture14=i,initial=0,r02_hand=True,r03=True))
     try:
-        s=Bound(b,variant)
+        s=session(b,variant)
         try:f(s)
         finally:s.close()
     finally:b.close()

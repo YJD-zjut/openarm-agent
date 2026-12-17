@@ -35,3 +35,16 @@ class Test(unittest.TestCase):
             self.assertTrue(s.readonly)
             self.assertEqual(s.actor('y','last_receipt',{})['record']['receipt']['status'],status)
             with self.assertRaises(RuntimeError):s.actor('y','last_receipt',{})
+
+class History(unittest.TestCase):
+    def test_repeat(self):
+        from r03b_keep import retained,effects
+        import json
+        from pathlib import Path
+        def messages(n):
+            return json.loads(Path(f'r03b_data/plan4102/{n}.wire.refs').read_text())['messages']
+        h=messages(11)
+        self.assertNotIn('origin_native',h[2]['content'])
+        v=retained([{},{}]+messages(10)[-1:]+h[-1:])
+        self.assertEqual(len(v),2)
+        self.assertEqual({x['status'] for x in effects()},{'motion_completed','interrupted'})
