@@ -38,6 +38,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
     from servo13 import Servo
 
     servo = Servo(json.loads((out / "config.json").read_text()))
+    clock = None
+    if d46 and (out / "config.json").exists():
+        mode = json.loads((out / "config.json").read_text()).get("r02_clock")
+        if mode is not None:
+            from r02_clock import Clock
+            clock = Clock(out,mode)
     priv = out / "evaluation"
     priv.mkdir()
     count = 0
@@ -88,6 +94,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 scope.step+=1
                 scope.sub=0
             if d46:scope.input46=a.tolist()
+            if clock and count>=10: clock.before(count,float(env.sim.data.time),a)
             obs, _, done, _ = env.step(a)
             count += 1
             with (priv / "trace.jsonl").open("a") as f:
@@ -105,6 +112,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 )
 
             if scope:scope.boundary(count)
+            if clock and count>10: clock.after(count,obs,state(),cu,env.sim)
 
         g = -1.0
         for _ in range(10):
