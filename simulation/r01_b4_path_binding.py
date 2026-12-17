@@ -5,7 +5,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 
-def bind(proposal, joint_names, actual_q, path, fk, *, position_tol_m, angle_tol_rad):
+def bind(proposal, joint_names, expected_joint_names, actual_q, path, fk, *, position_tol_m, angle_tol_rad):
     if proposal.get('status') != 'proposal_only' or proposal.get('execution_authorized') is not False:
         raise ValueError('invalid_proposal')
     proposal_body=dict(proposal)
@@ -14,6 +14,8 @@ def bind(proposal, joint_names, actual_q, path, fk, *, position_tol_m, angle_tol
         raise ValueError('proposal_changed')
     if not isinstance(joint_names, (list, tuple)) or len(joint_names) != 7 or len(set(joint_names)) != 7 or not all(isinstance(n, str) and n for n in joint_names):
         raise ValueError('invalid_joint_names')
+    if list(joint_names) != list(expected_joint_names):
+        raise ValueError('joint_order_mismatch')
     q=np.asarray(actual_q,dtype=float)
     path=np.asarray(path,dtype=float)
     if q.shape != (7,) or path.ndim != 2 or path.shape[1] != 7 or len(path)<2 or not np.isfinite(path).all() or not np.isfinite(q).all():
