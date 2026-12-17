@@ -94,6 +94,7 @@ class Scope:
     def finish(self,count,error):
         n=count-self.start
         d=self.copy
+        d.time=self.d.time  # Terminal position-only copy, same simulation timestamp.
         d.qpos[:]=self.d.qpos
         d.mocap_pos[:]=self.d.mocap_pos
         d.mocap_quat[:]=self.d.mocap_quat
