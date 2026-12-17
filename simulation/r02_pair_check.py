@@ -48,7 +48,7 @@ def score(run):
         t=offer['turn']
         if incomplete and t==closed['turn']: continue
         row=audit_turn((run/f'{t}.wire').read_bytes(),(run/f'{t}.response').read_bytes(),events,turn=t,offer=offer)
-        assert row['accepted_response'] and bool(offer['offered'])==(p['comparison']=='E3')
+        assert row['accepted_response'] and bool(offer['offered'])==(p['comparison'] in ('E1','E3'))
         turns.append(row)
     return dict(run=run.name,protocol=p,stages=result,turns=turns,
                 total=sum(t['usage']['total_tokens'] for t in turns),
