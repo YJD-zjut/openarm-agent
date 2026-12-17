@@ -22,7 +22,7 @@ def read(run):
             raise ValueError('clock')
         return dict(received=received,captured=int(frame['capture_ns']),eef=frame['eef'].tolist())
 
-def trial(s,mode,delay=2.2):
+def trial(s,mode,delay=2.2,*,absolute=False):
     s.source='replay'
     target=dict(frame='world',xyz_m=[.076,-.09,.2],yaw_world_rad=0)
     def candidate():
@@ -48,8 +48,11 @@ def trial(s,mode,delay=2.2):
             wait+=1
         c=f.result()
         s.event('candidate_control',**c,boundary_ns=boundary,idle_segments=wait)
-        if not s.current()['contact_checks']['empty'] or np.linalg.norm(
-                np.array(s.current()['eef'])-target['xyz_m'])>.003:
+        err=float(np.linalg.norm(np.array(s.current()['eef'])-target['xyz_m']))
+        s.event('dependency_check',absolute=absolute,previous_distance_m=err)
+        if (not s.current()['contact_checks']['empty'] or
+                (absolute and c['target']['frame']!='world') or
+                (not absolute and err>.003)):
             raise RuntimeError('handoff dependency changed')
         s.source='replay'
         dispatch('next','move',c['target'])
