@@ -71,7 +71,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 from r01_a11_guard import A1Scope as Scope, budget, EXT
                 if d46:
                     from r01_d046 import Window as Scope
-                if not first or not fixture or Path(states).parent.name!='3302' or a11 not in ((172,375) if d46 else (189,375)):
+                if not first or not fixture or Path(states).parent.name not in ('3302','4102') or a11 not in ((172,375) if d46 else (189,375)):
                     raise ValueError('A1 scope')
             scope=Scope(env,priv/'boundary.jsonl')
             if d46:
