@@ -30,16 +30,19 @@ def infer(run):
     wire=dict(model='qwen4',temperature=0,reasoning_effort='low',max_tokens=4096,
               messages=[dict(role='system',content=SYSTEM),dict(role='user',content=TASK),image],
               tools=[tools[i] for i in (0,2,3)])
+    return request(run,wire,info,1,0)
+
+def request(run,wire,info,turn,spent):
     raw=json.dumps(wire).encode()
-    (run/'1.wire').write_bytes(raw)
+    (run/f'{turn}.wire').write_bytes(raw)
     audit={}
     n=count(wire,audit)
-    check(n,0)
+    check(n,spent)
     info.update(wire=sha(raw),audit=audit,send_ns=time.monotonic_ns())
-    (run/'inflight.json').write_text(json.dumps(info))
+    (run/f'inflight-{turn}.json').write_text(json.dumps(info))
     status,data=send_http(raw,40)
     info.update(response_ns=time.monotonic_ns(),http=status,response_sha=sha(data))
-    (run/'1.response').write_bytes(data)
+    (run/f'{turn}.response').write_bytes(data)
     out=json.loads(data)
     info['spent']=usage(n,out)
     if status!=200 or out.get('model')!='qwen4' or out.get('error'):
@@ -55,7 +58,7 @@ def infer(run):
     else:
         raise ValueError('incomplete decision')
     info.update(ready_ns=time.monotonic_ns(),call=call)
-    (run/'candidate.json').write_text(json.dumps(info))
+    (run/f'candidate-{turn}.json').write_text(json.dumps(info))
     return info
 
 def handoff(s,c):
