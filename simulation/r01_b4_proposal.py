@@ -20,6 +20,9 @@ def prepare(intent, confirmed_state, waypoints, scene):
         if not isinstance(x, (list, tuple)) or len(x) != 3 or any(type(v) not in (int, float) or not math.isfinite(v) for v in x):
             raise ValueError('invalid_point')
         return list(x)
+    q = intent.get('quat')
+    if not isinstance(q, (list, tuple)) or len(q) != 4 or any(type(v) not in (int, float) or not math.isfinite(v) for v in q) or abs(sum(v*v for v in q) - 1.0) > 1e-6:
+        raise ValueError('invalid_orientation')
     goal = point(intent['xyz'])
     points = [point(x) for x in waypoints]
     if not points or points[-1] != goal:
