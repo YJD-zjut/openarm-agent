@@ -62,6 +62,10 @@ def project(raw):
             raise ValueError(f"receipt and effect mismatch: {ref}")
         if proof and effect and proof["revision"] != effect["revision"]:
             raise ValueError(f"boundary revision mismatch: {ref}")
+        conflict = bool(
+            proof and effect and effect.get("status") == "motion_completed"
+            and (proof.get("status") != "segment_finished" or proof.get("first") is not None)
+        )
         complete = set(linked) == {"dispatch", "boundary", "effect", "receipt"}
         refs = {kind: event["id"] for kind, event in linked.items()}
         records.append({
@@ -80,7 +84,7 @@ def project(raw):
                 "sustained": None,
                 "task": None,
             },
-            "coverage": "linked" if complete else "incomplete",
+            "coverage": "conflict" if conflict else "linked" if complete else "incomplete",
             "experience_qualification": "unreviewed",
         })
     return {"version": "r02-core-ledger-preview-1",
