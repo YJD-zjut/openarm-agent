@@ -67,7 +67,7 @@ def receipt():
             with patch.object(arm, "dispatch_checked", altered):
                 result = session.actor("first", "move", move)
             print("mutated", field, result["status"], session.current()["contact_checks"])
-            if field == "audit_hash":
+            if field in ("audit_hash", "supported", "opposed_recent"):
                 assert session.unknown and result["status"] == "unknown"
                 for name, args in (("read_body_state", {}), ("observe", {}), ("move", move)):
                     assert session.actor(name, name, args)["status"] == "unknown"

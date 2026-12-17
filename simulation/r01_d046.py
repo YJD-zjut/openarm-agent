@@ -152,7 +152,11 @@ def verify(run, prefix, data, proof):
                 require(live["op"] == i and len(cycle["input"]) == 7)
     end = rows[-1]["end46"]
     require(all(data[k].tolist() == end[k] for k in ("eef", "quat", "jaw", "time")))
-    require(end["empty"] == json.loads(str(data["contact_facts"]))["empty"])
+    facts = json.loads(str(data["contact_facts"]))
+    require(set(facts) == {"empty", "supported", "opposed_recent"})
+    require(all(type(value) is bool for value in facts.values()))
+    require(facts == end["contact_facts"])
+    require(end["empty"] == facts["empty"])
     if partial(rows[-1]):
         raw = run / "evaluation/a11.jsonl"
         score_history(
@@ -270,6 +274,7 @@ class Window(A1Scope):
                 jaw=e["jaw"].tolist(),
                 time=float(e["time"]),
                 empty=self.track.facts["empty"] and self.track.body is None,
+                contact_facts=dict(self.track.facts),
             ),
             from46=self.link,
             cycle46=self.cycle,
