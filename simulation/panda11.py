@@ -77,7 +77,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 from r01_a11_guard import A1Scope as Scope, budget, EXT
                 if d46:
                     from r01_d046 import Window as Scope
-                if not first or not fixture or Path(states).parent.name not in ('3302','4102') or a11 not in ((172,375) if d46 else (189,375)):
+                if first and fixture and Path(states).parent.name=='3502':
+                    from r02_family import verify
+                    verify(states,json.loads((out/'config.json').read_text()),index,d46,a11)
+                elif not first or not fixture or Path(states).parent.name not in ('3302','4102') or a11 not in ((172,375) if d46 else (189,375)):
                     raise ValueError('A1 scope')
             scope=Scope(env,priv/'boundary.jsonl')
             if d46:
