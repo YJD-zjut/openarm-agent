@@ -9,16 +9,16 @@ def prepare_request(request, *, arm, session, family, conditions, memory=None,
                     memory_sha256=None):
     """Return a model request and a separate audit record before token counting.
 
-    E0 uses the original request. E3 presents prior observations as optional
+    E0 uses the original request. E1 offers original tool feedback. E3 offers distilled
     context. Submission, response handling and execution remain with Harness.
     """
     if arm == "E0":
         return request, {"arm": arm, "offered": [], "omitted": {}}
-    if arm != "E3" or memory is None or not memory_sha256:
+    if arm not in {"E1", "E3"} or memory is None or not memory_sha256:
         raise ValueError("unknown arm or missing frozen memory")
     candidates, omitted = retrieve(
         memory, expected_sha256=memory_sha256, session=session,
-        family=family, conditions=conditions,
+        family=family, conditions=conditions, raw_feedback=arm == "E1",
     )
     audit = {"arm": arm, "memory_sha256": memory_sha256,
              "offered": [row["reference"] for row in candidates], "omitted": omitted}
@@ -30,7 +30,7 @@ def prepare_request(request, *, arm, session, family, conditions, memory=None,
     context = json.dumps(candidates, ensure_ascii=True, sort_keys=True, allow_nan=False)
     audit["context_sha256"] = hashlib.sha256(context.encode()).hexdigest()
     guidance = (
-        "\n\nPrior-session endpoint observations follow. They are historical readings "
+        "\n\nPrior-session observations follow. They are historical readings "
         "under the listed conditions. You may disregard them or gather current evidence. "
         "Decide independently which previous choices still apply.\n" + context
     )

@@ -9,14 +9,32 @@ import math
 from dataclasses import dataclass
 
 
-def freeze(examples):
-    """Freeze acquisition examples as canonical bytes for a separate session."""
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, allow_nan=False).encode()
+
+
+def freeze(examples, *, review_manifest, expected_review_sha256):
+    """Freeze acquisition examples matched to a separately pinned review manifest."""
+    if hashlib.sha256(review_manifest).hexdigest() != expected_review_sha256:
+        raise ValueError("review manifest checksum mismatch")
+    reviews = json.loads(review_manifest)
+    by_ref = {row["review_ref"]: row for row in reviews}
+    if len(by_ref) != len(reviews):
+        raise ValueError("duplicate review reference")
     rows = list(examples)
     refs = [row["execution_ref"] for row in rows]
     if len(refs) != len(set(refs)):
         raise ValueError("duplicate acquisition execution")
-    return json.dumps(sorted(rows, key=lambda row: row["execution_ref"]),
-                      sort_keys=True, allow_nan=False).encode()
+    for row in rows:
+        review = by_ref.get(row["review_ref"])
+        candidate_sha = hashlib.sha256(_canonical(row)).hexdigest()
+        if (not review or review.get("disposition") != "eligible"
+                or review.get("candidate_sha256") != candidate_sha):
+            raise ValueError("candidate has no matching eligible review")
+    return _canonical({
+        "review_manifest_sha256": expected_review_sha256,
+        "examples": sorted(rows, key=lambda row: row["execution_ref"]),
+    })
 
 
 @dataclass(frozen=True)
@@ -69,17 +87,18 @@ def body_response_example(record, *, family, conditions, feedback_wire, review_r
         "feedback_wire_sha256": digest,
         "review_ref": review_ref,
         "observed_residual_world_m": residual,
+        "visible_feedback": visible[0],
     }
 
 
-def retrieve(blob, *, expected_sha256, session, family, conditions):
+def retrieve(blob, *, expected_sha256, session, family, conditions, raw_feedback=False):
     """Return candidates plus omission reasons, leaving use to the Agent."""
     if hashlib.sha256(blob).hexdigest() != expected_sha256:
         raise ValueError("frozen memory checksum mismatch")
     if not session or not family or not conditions:
         raise ValueError("current context is incomplete")
     candidates, omitted = [], {}
-    for row in json.loads(blob):
+    for row in json.loads(blob)["examples"]:
         ref = row["execution_ref"]
         if row["session"] == session:
             omitted[ref] = "same_session"
@@ -88,9 +107,10 @@ def retrieve(blob, *, expected_sha256, session, family, conditions):
         elif row["conditions"] != vars(conditions):
             omitted[ref] = "conditions_unmatched"
         else:
-            candidates.append({
-                "reference": ref,
-                "conditions": row["conditions"],
-                "past_target_minus_actual_world_m": row["observed_residual_world_m"],
-            })
+            candidate = {"reference": ref, "conditions": row["conditions"]}
+            if raw_feedback:
+                candidate["past_tool_feedback"] = row["visible_feedback"]
+            else:
+                candidate["past_target_minus_actual_world_m"] = row["observed_residual_world_m"]
+            candidates.append(candidate)
     return candidates, omitted
