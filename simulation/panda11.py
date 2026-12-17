@@ -158,6 +158,28 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                             raise ValueError("grip")
                         for _ in range(12):
                             step(np.r_[np.zeros(6), g])
+                    elif "hold_steps" in cmd:
+                        # Explicit world pose maintenance, preserving the existing jaw target.
+                        from r01_a11_guard import reserve
+                        duration=reserve(cmd)
+                        target=np.array(cmd["xyz"])
+                        check(target,base,surface)
+                        rot=R.from_quat(cmd["quat"])
+                        if target.shape!=(3,) or not np.isfinite(target).all() or np.linalg.norm(target-state()["eef"])>.5:
+                            raise ValueError("range")
+                        servo.lag=np.zeros(3)
+                        for _ in range(duration):
+                            s=state()
+                            delta=target-s["eef"]
+                            w=(rot*R.from_quat(s["quat"]).inv()).as_rotvec()
+                            history.append([*s["eef"],*s["quat"]])
+                            b,u=servo.propose(delta)
+                            prior=s["eef"].copy()
+                            step(np.r_[u,np.clip(w*3.5,-.35,.35),g])
+                            servo.record(b,u,state()["eef"]-prior)
+                        final=state()
+                        if not reached(target-final["eef"],(rot*R.from_quat(final["quat"]).inv()).as_rotvec(),scope):
+                            error="hold_endpoint_residual"
                     else:
                         target = np.array(cmd["xyz"])
                         check(target, base, surface)
@@ -200,6 +222,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 base_z=base,
                 **state(),
                 history=np.array(history),
+                measured_qvel=env.sim.data.qvel.copy(),
                 error=error,
                 steps=count,
             )

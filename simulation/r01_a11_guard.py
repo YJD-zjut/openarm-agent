@@ -18,6 +18,10 @@ def budget(cap, steps, cmd):
 
 
 def reserve(cmd):
+    if set(cmd)=={"xyz","quat","hold_steps"}:
+        n=cmd["hold_steps"]
+        if type(n) is not int or not 1<=n<=54:raise ValueError("hold_window")
+        return n
     if cmd == {"maintain": EXT}:
         return EXT
     if set(cmd) == {"grip"} and cmd["grip"] in (-1, 1):
