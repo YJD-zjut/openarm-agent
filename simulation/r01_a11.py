@@ -165,6 +165,27 @@ class Local(Session):
             self.limit = self.actor_limit
 
 
+def validate_batch(choice, snapshot):
+    """Batch only pure point reads tied to the same existing snapshot."""
+    calls = choice["message"].get("tool_calls") or []
+    if choice["finish_reason"] != "tool_calls" or not calls:
+        raise ValueError("incomplete calls")
+    parsed = []
+    ids = set()
+    for call in calls:
+        if call.get("type") != "function" or not isinstance(call.get("id"), str) or not call["id"] or call["id"] in ids:
+            raise ValueError("invalid call identity")
+        ids.add(call["id"])
+        fn = call["function"]
+        args = json.loads(fn["arguments"])
+        if not isinstance(args, dict):
+            raise ValueError("invalid arguments")
+        parsed.append((call["id"], fn["name"], args))
+    if len(parsed)>1 and any(name != "surface_point" or args.get("snapshot_id") != snapshot["snapshot_id"] for _,name,args in parsed):
+        raise ValueError("unsafe concurrent actions")
+    return parsed
+
+
 def trial(s, task, deadline):
     messages = [
         dict(role="system", content=PROMPT + (" Partial means endpoint missed, execution ended. Previous images are historical after motion. World XYZ is a point; TCP XYZ is a displacement. Never reuse a stale snapshot." if s.window46 else "")),
@@ -214,32 +235,21 @@ def trial(s, task, deadline):
                 raise ValueError("missing final")
             s.event("answer", turn=turn, text=m["content"])
             return m["content"]
-        if (
-            choice["finish_reason"] != "tool_calls"
-            or len(calls) != 1
-            or calls[0]["type"] != "function"
-        ):
-            raise ValueError("incomplete or concurrent")
-        cid = calls[0]["id"]
-        fn = calls[0]["function"]
-        name = fn["name"]
-        a = json.loads(fn["arguments"])
-        if not isinstance(a, dict):
-            raise ValueError("invalid arguments")
-        if name in ("move", "gripper", "observe") and s.arm.wait_seconds >= remaining(
-            deadline
-        ):
-            raise TimeoutError("worker reservation")
-        r = s.actor(cid, name, a)
-        if s.window46 and r["status"]=="partial":
-            r.update(requests_left=20-turn,tokens_left=160000-spent,seconds_left=remaining(deadline),
-                protection="empty, no robot contact recorded; previous execution ended",
-                choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
-        elif r["status"] not in ("read", "motion_completed", "not_started") or s.unknown:
-            raise RuntimeError(r)
-        messages.extend([m, dict(role="tool", tool_call_id=cid, content=json.dumps(r))])
-        if name == "observe" and r["status"] == "read":
-            messages.append(view(s))
+        parsed = validate_batch(choice, s.snapshot)
+        messages.append(m)
+        for cid, name, a in parsed:
+            if name in ("move", "gripper", "observe") and s.arm.wait_seconds >= remaining(deadline):
+                raise TimeoutError("worker reservation")
+            r = s.actor(cid, name, a)
+            if s.window46 and r["status"] == "partial":
+                r.update(requests_left=20-turn,tokens_left=160000-spent,seconds_left=remaining(deadline),
+                         protection="empty, no robot contact recorded; prior execution ended",
+                         choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
+            elif r["status"] not in ("read", "motion_completed", "not_started") or s.unknown:
+                raise RuntimeError(r)
+            messages.append(dict(role="tool", tool_call_id=cid, content=json.dumps(r)))
+            if name == "observe" and r["status"] == "read":
+                messages.append(view(s))
     raise RuntimeError("no final within budget")
 
 
