@@ -1,3 +1,6 @@
+## 2026-12-17 latest workflow scope
+Read [monitor handover](docs/EVORUA_MONITOR_HANDOVER.md) and the latest management WORKFLOW / R01 §10.24. Autonomous hardware-disconnected local simulation development (including existing local model inference and physics) is open by default; historical per-trial review/zero-step restrictions below do not reinstate local simulation approval gates. Formal scientific/production adoption remains subject to independent review and Dongge's decision. Hardware, remote resources, paid services and formal training retain separate authorization. Existing hardware protections and original evidence remain binding.
+
 # EvoRUA global development instructions
 ## Required context
 Research authority: https://github.com/YJD-zjut/RUA-experiments (root README, research charter, management/WORKFLOW.md, MASTER_ROADMAP.md, CURRENT_STATUS.md, active stage authorization, ISSUE_REGISTER.md and research/architecture_design/README.md). Read relevant source documents before work; if unavailable do not infer new authorization. V0.2 is a design baseline, not production acceptance.
