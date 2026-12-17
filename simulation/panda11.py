@@ -90,7 +90,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 scope.g=-1.
                 cfg=json.loads((out/"config.json").read_text())
                 if "r02_motion_criteria" in cfg:
-                    scope.motion_criteria=criteria(cfg["r02_motion_criteria"])
+                    scope.base_motion_criteria=criteria(cfg["r02_motion_criteria"])
             scope.begin(('init',REV),'reset',None,0)
 
         def step(a):

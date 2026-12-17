@@ -52,6 +52,21 @@ class Session:
         self.event('receipt',call_id=call_id,result=result)
         return result
 
+    def prepare_motion(self,name,args,state):
+        if name=='move':
+            target=resolve(args,state,self.snapshot)
+            cmd=dict(xyz=target['xyz'],quat=target['quat'])
+            reserve=54
+        elif name=='gripper' and type(args) is dict and set(args)=={'command'}:
+            cmd=dict(grip=grip_command(args['command']))
+            target=cmd
+            reserve=12
+        elif name=='_evaluation' and getattr(self,'_extending',False):
+            cmd=target={'maintain':5}
+            reserve=5
+        else:raise ValueError('unsupported')
+        return target,cmd,reserve
+
     def call(self,call_id,name,args,state_id):
         if not call_id or call_id in self.seen:
             return self.feedback(call_id,dict(status='not_started',reason='duplicate_or_missing_id'))
@@ -69,18 +84,7 @@ class Session:
         try:
             if state_id!=s['id']:raise ValueError('stale_state')
             if s['locked']:raise ValueError('locked')
-            if name=='move':
-                target=resolve(args,s,self.snapshot)
-                cmd=dict(xyz=target['xyz'],quat=target['quat'])
-                reserve=54
-            elif name=='gripper' and type(args) is dict and set(args)=={'command'}:
-                cmd=dict(grip=grip_command(args['command']))
-                target=cmd
-                reserve=12
-            elif name=='_evaluation' and getattr(self,'_extending',False):
-                cmd=target={'maintain':5}
-                reserve=5
-            else:raise ValueError('unsupported')
+            target,cmd,reserve=self.prepare_motion(name,args,s)
             if hasattr(self,'a11_check'):self.a11_check(cmd,reserve)
             if s['steps']+reserve>self.limit:raise ValueError('insufficient_segment_budget')
         except (ValueError,OverflowError,TypeError) as e:

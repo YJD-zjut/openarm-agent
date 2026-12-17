@@ -18,6 +18,10 @@ def budget(cap, steps, cmd):
 
 
 def reserve(cmd):
+    if "motion_criteria" in cmd:
+        from r02_motion_criteria import criteria
+        criteria(cmd["motion_criteria"])
+        cmd={k:v for k,v in cmd.items() if k!="motion_criteria"}
     if set(cmd)=={"xyz","quat","hold_steps"}:
         n=cmd["hold_steps"]
         if type(n) is not int or not 1<=n<=54:raise ValueError("hold_window")

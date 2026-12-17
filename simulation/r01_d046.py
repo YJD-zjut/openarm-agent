@@ -28,7 +28,7 @@ def partial(a):
         and a["error"] == ERROR
         and a["action"] == "move"
         and a["center"] is None
-        and set(a["cmd"]) == {"xyz", "quat"}
+        and set(a["cmd"]) in ({"xyz", "quat"},{"xyz","quat","motion_criteria"})
         and r["status"] == "segment_finished"
         and not r["first"]
         and not r["loaded"]
@@ -255,6 +255,12 @@ class Window(A1Scope):
                 )
                 self.link = digest(self.memory())
                 require(self.link == digest(self.previous["state46"]))
+        if cmd is not None and "motion_criteria" in cmd:
+            self.motion_criteria=criteria(cmd["motion_criteria"])
+        elif hasattr(self,"base_motion_criteria"):
+            self.motion_criteria=criteria(self.base_motion_criteria)
+        elif hasattr(self,"motion_criteria"):
+            del self.motion_criteria
         self.op += 1
         self.cycle = None
         self.post54 = False
