@@ -92,10 +92,14 @@ class Local(Session):
 
     def current(self):
         x = super().current()
+        facts = json.loads(str(self.arm.data["contact_facts"]))
+        if getattr(self, "window46", False):
+            from r01_d046 import contact_facts
+            contact_facts(facts)
         return dict(
             x,
             remaining_actor_steps=max(0, self.actor_limit - x["steps"]),
-            contact_checks=json.loads(str(self.arm.data["contact_facts"])),
+            contact_checks=facts,
         )
 
     def __init__(self, arm, kind):

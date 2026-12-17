@@ -1,3 +1,9 @@
+## 2026-12-17 GitHub角色署名与贡献溯源（最新）
+
+已读取管理中心WORKFLOW角色署名规范（输入a12b600）。所有今后新增提交以实际角色开头：监工使用 `[Monitor]`，保留适用研发归属，如 `[Monitor][H]`、`[Monitor][C]`、`[Monitor][HC]`；科学家 `[Scientist]`、大G `[Advisor]`、东哥本人 `[Owner]`。代记录东哥裁决仍署实际记录者，不冒用Owner；普通管理提交可不标H/C/HC。不改历史提交或Git账号、不增审批/运行时门槛。
+
+重要报告明确实际贡献者、实验执行者、协作者、独立复核者、批准者及固定版本；未参与/未独立复核如实注明。角色前缀和共享Git账号不是独立身份认证，自测不能代签独立复核。保持并行独立分支与来源引用。
+
 # OpenArm RUA V3.1 offline
 
 ## New development session / 新开发会话接管 (2026-12-12)
@@ -46,3 +52,6 @@ Independent execute_robot_action supports move_relative and gripper. Use metres 
 
 ## V3.1 真机位姿运动默认约定（2026-12-12）
 用户确认右臂常规位姿运动（观察位、Base/TCP 相对平移、旋转及组合）默认使用现有 MoveIt + 六维闭环补偿链路。执行层负责补偿，Agent 无须另发修正动作。按补偿后新反馈及原到位标准验收。单独夹爪操作不适用。补偿准备超时或中断保留部分运动证据，禁止自动重放。见 docs/TOOL_AND_EVIDENCE_CONTRACT.md。
+
+## Token与沟通成本（2026-12-17，东哥要求）
+允许的情况下尽量节省东哥的Codex Token：默认简短中文，按需读取与检索，优先增量diff和已有索引，避免重复全仓扫描、无变化轮询及冗长过程输出；详细证据与分析写入Markdown，聊天只报关键结果/异常/下一步。保持必要进度通知，不因省Token省略原始证据、必要验证或不确定性，不把偏好写成Agent运行时思考/调用硬预算。

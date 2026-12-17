@@ -8,6 +8,14 @@ from r01_a11_guard import A1Scope, reserve
 ERROR = "endpoint_residual"
 
 
+def contact_facts(value):
+    """Candidate-only schema validation; consistency is not physical truth."""
+    require(type(value) is dict)
+    require(set(value) == {"empty", "supported", "opposed_recent"})
+    require(all(type(field) is bool for field in value.values()))
+    return value
+
+
 def residual(cmd, end):
     return dict(
         target_minus_actual_world_m=(np.array(cmd["xyz"]) - end["eef"]).tolist(),
@@ -85,6 +93,9 @@ def transferable(a):
 
 
 def check_row(a):
+    facts = contact_facts(a["end46"]["contact_facts"])
+    require(type(a["end46"]["empty"]) is bool)
+    require(a["end46"]["empty"] == facts["empty"])
     require(a["revision"] == REV and a["receipt"]["steps"] == a["end"] - a["start"])
     require(abs(a["sim_time"] - 0.05 * a["end"]) < 1e-8)
     require(
@@ -152,9 +163,7 @@ def verify(run, prefix, data, proof):
                 require(live["op"] == i and len(cycle["input"]) == 7)
     end = rows[-1]["end46"]
     require(all(data[k].tolist() == end[k] for k in ("eef", "quat", "jaw", "time")))
-    facts = json.loads(str(data["contact_facts"]))
-    require(set(facts) == {"empty", "supported", "opposed_recent"})
-    require(all(type(value) is bool for value in facts.values()))
+    facts = contact_facts(json.loads(str(data["contact_facts"])))
     require(facts == end["contact_facts"])
     require(end["empty"] == facts["empty"])
     if partial(rows[-1]):
