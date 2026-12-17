@@ -5,6 +5,8 @@ from scipy.spatial.transform import Rotation
 from r01_reconcile import require, digest, REV
 from r01_a11_guard import A1Scope, reserve
 
+from r02_motion_criteria import criteria
+
 ERROR = "endpoint_residual"
 
 
@@ -53,8 +55,8 @@ def partial(a):
         return False
     d = residual(a["cmd"], e)
     return bool(
-        np.linalg.norm(d["target_minus_actual_world_m"]) >= 0.003
-        or d["rotation_error_rad"] >= 0.045
+        np.linalg.norm(d["target_minus_actual_world_m"]) >= criteria(a.get("motion_criteria"))["position_m"]
+        or d["rotation_error_rad"] >= criteria(a.get("motion_criteria"))["rotation_rad"]
     )
 
 
@@ -281,6 +283,8 @@ class Window(A1Scope):
             decision46="ordinary",
         )
         self.previous = None
+        if hasattr(self,"motion_criteria"):
+            a["motion_criteria"]=criteria(self.motion_criteria)
         if partial(a):
             a["state46"] = self.memory()
             self.previous = a

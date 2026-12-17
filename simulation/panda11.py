@@ -4,6 +4,7 @@ from limits13 import check, support
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation as R
+from r02_motion_criteria import criteria, reached
 
 
 def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
@@ -87,6 +88,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 scope.attach(env,servo,a11)
                 scope.measured=state
                 scope.g=-1.
+                cfg=json.loads((out/"config.json").read_text())
+                if "r02_motion_criteria" in cfg:
+                    scope.motion_criteria=criteria(cfg["r02_motion_criteria"])
             scope.begin(('init',REV),'reset',None,0)
 
         def step(a):
@@ -171,8 +175,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                             w = (rot * R.from_quat(s["quat"]).inv()).as_rotvec()
                             history.append([*s["eef"], *s["quat"]])
                             if (
-                                np.linalg.norm(delta) < 0.003
-                                and np.linalg.norm(w) < 0.045
+                                reached(delta,w,scope)
                             ):
                                 break
                             b, u = servo.propose(delta)
@@ -184,7 +187,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                             final = state()
                             delta = target - final["eef"]
                             w = (rot * R.from_quat(final["quat"]).inv()).as_rotvec()
-                            if not (np.linalg.norm(delta) < 0.003 and np.linalg.norm(w) < 0.045):
+                            if not (reached(delta,w,scope)):
                                 if d46:scope.post54=True
                                 error = "endpoint_residual"
             except ValueError as exc:

@@ -10,6 +10,7 @@ from unittest.mock import patch
 import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation as R
+from r02_motion_criteria import reached
 import r01_a11
 
 
@@ -37,7 +38,7 @@ def endpoint():
         scope = SimpleNamespace(post54=False)
         servo = SimpleNamespace(propose=lambda delta: (None, np.zeros(3)),
                                 record=lambda *args: None)
-        context = dict(np=np, R=R, target=np.zeros(3), rot=R.identity(), state=state,
+        context = dict(reached=reached,np=np, R=R, target=np.zeros(3), rot=R.identity(), state=state,
                        d46=True, history=[], step=calls.append, servo=servo,
                        scope=scope, error="", g=-1.)
         exec(block, context)
