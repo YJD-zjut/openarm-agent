@@ -186,7 +186,7 @@ def validate_batch(choice, snapshot):
     return parsed
 
 
-def trial(s, task, deadline):
+def trial(s, task, deadline, *, core_request=None):
     messages = [
         dict(role="system", content=PROMPT + (" Partial means endpoint missed, execution ended. Previous images are historical after motion. World XYZ is a point; TCP XYZ is a displacement. Never reuse a stale snapshot." if s.window46 else "")),
         dict(role="user", content=task),
@@ -195,18 +195,24 @@ def trial(s, task, deadline):
     spent = 0
     for turn in range(1, 21):
         remaining(deadline)
-        wire = compact(
-            dict(
-                model="qwen4",
-                temperature=0,
-                reasoning_effort="low",
-                max_tokens=4096,
-                messages=messages,
-                tools=[t for t in TOOLS if not s.readonly or t["function"]["name"] not in ("move","gripper")],
-            )
+        payload = dict(
+            model="qwen4",
+            temperature=0,
+            reasoning_effort="low",
+            max_tokens=4096,
+            messages=messages,
+            tools=[t for t in TOOLS if not s.readonly or t["function"]["name"] not in ("move","gripper")],
         )
+        offer = None
+        if core_request is not None:
+            from r02_core_context import prepare_request
+            payload, offer = prepare_request(payload, **core_request)
+        wire = compact(payload)
         raw = json.dumps(wire).encode()
         (s.arm.run / f"{turn}.wire").write_bytes(raw)
+        if offer is not None:
+            from r02_core_context import bind_request
+            s.event("core_offer", turn=turn, **bind_request(raw, offer))
         audit = {}
         n = count(wire, audit)
         s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
