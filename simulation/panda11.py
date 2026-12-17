@@ -122,6 +122,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
             if scope.block:raise RuntimeError('reset blocked')
         for i, line in enumerate(sys.stdin):
             cmd = json.loads(line)
+            if clock and isinstance(cmd, dict) and set(cmd)=={"r02_detail"}:
+                from r02_detail import render
+                render(env.sim,cu,out,i,count,state(),cmd["r02_detail"])
+                print("READY",i,flush=True)
+                continue
             receipt=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
