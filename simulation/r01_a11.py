@@ -214,6 +214,7 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
         if core_request is not None:
             from r02_core_context import prepare_request
             payload, offer = prepare_request(payload, **core_request)
+        if hasattr(s,"prepare_context"):payload=s.prepare_context(payload,spent)
         wire = compact(payload)
         raw = json.dumps(wire).encode()
         (s.arm.run / f"{turn}.wire").write_bytes(raw)
