@@ -1,0 +1,12 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/d67857a032084aee899bbe4b3e5f96e5
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r02e.py", line 56, in <module>
+    if __name__=='__main__':run(int(sys.argv[1]))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r02e.py", line 52, in run
+    trial(s,TASK['K1']+extra,time.monotonic()+900)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 269, in trial
+    raise RuntimeError(r)
+RuntimeError: {'execution': 'ac6f379085f14246a65ef1198ddd42a1/111', 'revision': 'panda-bound-2', 'status': 'interrupted', 'reason': 'contact_latch', 'steps': 65, 'operation_number': 3, 'stage': 'partial', 'body': {'id': 'ac6f379085f14246a65ef1198ddd42a13', 'eef': [0.06477860495625447, -0.08667820453366093, 0.11573336962612896], 'quat': [0.9999920376380715, -0.00032193892578824546, 0.003948071057877909, 0.00048347772109075563], 'surface': 0.0, 'base_z': 0.0, 'gap_m': 0.05081324241912326, 'steps': 65, 'time': 3.2499999999998637, 'locked': True, 'status': 'confirmed', 'remaining_actor_steps': 305, 'contact_checks': {'empty': False, 'supported': True, 'opposed_recent': False}, 'measured_joint_velocity_rad_s': [-0.0042495950508607576, -0.00014918141771633772, 0.0036736850692826134, -0.010620270920434006, -0.0006017492622578602, -0.01921637661734087, -9.444955055254305e-05], 'motion_capabilities': {'default_convergence': {'position_m': 0.003, 'rotation_rad': 0.045}, 'segment_steps': 54, 'requested_precision': 'not guaranteed', 'pose_maintenance': True}}}
