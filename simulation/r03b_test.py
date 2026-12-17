@@ -48,3 +48,30 @@ class History(unittest.TestCase):
         v=retained([{},{}]+messages(10)[-1:]+h[-1:])
         self.assertEqual(len(v),2)
         self.assertEqual({x['status'] for x in effects()},{'motion_completed','interrupted'})
+
+class BatchReads(unittest.TestCase):
+    def test_archived(self):
+        from r03b_batch import parse,paired,validate_batch,json,copy
+        from pathlib import Path
+        p=Path('r03b_data/kept4102')
+        c=json.loads((p/'16.response').read_bytes())['choices'][0]
+        with self.assertRaises(ValueError):validate_batch(c,None,spatial=True)
+        self.assertEqual([v[2]['index'] for v in parse(c,None,spatial=True)],[45,46,47])
+        calls=c['message']['tool_calls']
+        calls[-1]['function']['name']='move'
+        with self.assertRaises(ValueError):parse(c,None,spatial=True)
+        calls[-1]=calls[0]
+        with self.assertRaises(ValueError):parse(c,None,spatial=True)
+        h=json.loads((p/'15.wire.refs').read_bytes())['messages'][-6:]
+        for i in [1,2]:self.assertEqual(paired(h,i),h[i+3])
+        self.assertIsNone(paired(h,3))
+        h[1]['tool_call_id']='bad'
+        with self.assertRaises(ValueError):paired(h,1)
+
+    def test_locked_query(self):
+        from r03b_batch import parse,json
+        from pathlib import Path
+        c=json.loads(Path('r03b_data/raw4102/7.response').read_bytes())['choices'][0]
+        self.assertEqual([x[1] for x in parse(c,None,spatial=True)],['last_receipt','past_view'])
+        c['message']['tool_calls'][1]['function']['name']='execute_plan'
+        with self.assertRaises(ValueError):parse(c,None,spatial=True)
