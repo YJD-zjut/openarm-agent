@@ -206,7 +206,7 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
             reasoning_effort="low",
             max_tokens=4096,
             messages=messages,
-            tools=[t for t in TOOLS if not s.readonly or t["function"]["name"] not in ("move","gripper")],
+            tools=[t for t in getattr(s,"model_tools",TOOLS) if not s.readonly or t["function"]["name"] not in ("move","gripper","maintain_pose")],
         )
         offer = None
         if core_request is not None:

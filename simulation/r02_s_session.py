@@ -18,6 +18,8 @@ def tools():
 
 class Candidate(Local):
     last_motion=None
+    @property
+    def model_tools(self):return tools()
     def current(self):
         state=super().current()
         if 'measured_qvel' in self.arm.data:state['measured_joint_velocity_rad_s']=self.arm.data['measured_qvel'][:7].tolist()
