@@ -49,7 +49,7 @@ def receipt():
     import json
     import tempfile
     from r01_d046_test import Fake
-    for field in ("audit_hash", "supported", "opposed_recent"):
+    for field in ("audit_hash", "supported", "opposed_recent", "missing", "integer", "extra"):
         with tempfile.TemporaryDirectory() as tmp:
             arm = Fake(tmp)
             session = r01_a11.Local(arm, "S5")
@@ -60,14 +60,17 @@ def receipt():
                     proof[field] = "0"*64
                 else:
                     facts = json.loads(str(arm.data["contact_facts"]))
-                    facts[field] = not facts[field]
+                    if field == "missing": del facts["supported"]
+                    elif field == "integer": facts["supported"] = 0
+                    elif field == "extra": facts["unexpected"] = True
+                    else: facts[field] = not facts[field]
                     arm.data["contact_facts"] = np.array(json.dumps(facts))
                 return proof
             move = dict(frame="world", xyz_m=[-.1, -.238, .22], yaw_world_rad=0)
             with patch.object(arm, "dispatch_checked", altered):
                 result = session.actor("first", "move", move)
-            print("mutated", field, result["status"], session.current()["contact_checks"])
-            if field in ("audit_hash", "supported", "opposed_recent"):
+            print("mutated", field, result["status"])
+            if field in ("audit_hash", "supported", "opposed_recent", "missing", "integer", "extra"):
                 assert session.unknown and result["status"] == "unknown"
                 for name, args in (("read_body_state", {}), ("observe", {}), ("move", move)):
                     assert session.actor(name, name, args)["status"] == "unknown"
