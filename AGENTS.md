@@ -1,3 +1,7 @@
+## R02 统一契约、双线并行、增量集成、交叉复核
+
+依据管理中心 f63bce7 的 WORKFLOW 与 R02 §5。监工独立维护 research/r02-core，科学家唯一维护物理执行入口与隔离集成分支。以共同固定基线、Unified Contracts V0.2 语义和真实会话样例对齐，契约变更及时同步。两线分别验证最小成果后增量接线，记录 base/H/C/integration commit、环境、证据身份及未决。Core 经合法认知与行为接口使用经验。科学家复核 Core，监工复核 Harness，共同贡献如实注明。现有本地隔离授权、正式采纳边界及异步人类现实经验校验继续适用。
+
 # OpenArm RUA V3.1 offline
 
 ## New development session / 新开发会话接管 (2026-12-12)
