@@ -188,6 +188,7 @@ def validate_batch(choice, snapshot):
 
 def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
     """Run the isolated session, optionally presenting new user tasks at terminal replies."""
+    followup_tasks = tuple(followup_tasks)
     if any(not isinstance(task, str) or not task.strip() for task in followup_tasks):
         raise ValueError("invalid follow-up task")
     followups = iter(followup_tasks)
