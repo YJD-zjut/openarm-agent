@@ -8,7 +8,7 @@ from r01_shadow import Static,cloud
 from r01_b2 import rays,kinds,maximum_filter
 from r01_shadow_check import hand
 
-def predict(xml,p,q,goal):
+def predict(xml,p,q,goal,*,locate=False):
     start=time.perf_counter()
     s=Static(xml)
     m,d=s.m,s.d
@@ -50,7 +50,24 @@ def predict(xml,p,q,goal):
         states.append(sample(j))
         path.append(j.tolist())
         q=j
-    return dict(target=goal,current=states[0],end=states[-1] if len(path)==N+1 else None,
+    report=dict(target=goal,current=states[0],end=states[-1] if len(path)==N+1 else None,
         peak={k:max(r[k] for r in states) for k in states[0]},samples=len(path),expected=N+1,
         seconds=time.perf_counter()-start,joints=path,visible_points=tree.n,
         limits='Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.')
+
+    if locate:
+        report['overlap_location']=locations(states,path,N,s.fk)
+    return report
+
+def locations(states,path,N,fk):
+    out={'basis':'Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.'}
+    for part in ('palm','finger'):
+        spans=[]
+        for i,r in enumerate(states):
+            if not r[part]:continue
+            if not spans or i>spans[-1]['last']+1:
+                spans.append(dict(first=i,first_tcp_world_m=fk(np.asarray(path[i]))[0].tolist()))
+            spans[-1].update(last=i)
+        out[part]=spans
+    out['goal_index']=N
+    return out

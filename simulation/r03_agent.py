@@ -27,7 +27,7 @@ class Workspace(Spatial):
                 if not self.snapshot or self.snapshot['state_id']!=state['id'] or 'agentview_z' not in self.arm.data:raise ValueError('observe for current depth')
                 _,cmd,_=self.prepare_motion('move',a,state)
                 if state['locked']:raise ValueError('locked')
-                pred=predict(self.arm.run/'actual.xml',self.arm.data,self.arm.data['arm_q'],cmd)
+                pred=getattr(self,"predict_path",predict)(self.arm.run/'actual.xml',self.arm.data,self.arm.data['arm_q'],cmd)
                 joints=pred.pop('joints')
                 key='p'+str(len(self.plans)+1)
                 rec=dict(ref=key,state=state['id'],snapshot=self.snapshot['snapshot_id'],args=copy.deepcopy(a),prediction=pred)
