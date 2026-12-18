@@ -24,6 +24,9 @@ def branch(s):
     if not trace or len(trace.splitlines())!=s.current()['steps'] or trace.splitlines()!=ref[:s.current()['steps']]:
         raise RuntimeError('unmatched prefix')
     s.source='deterministic'
+    if sys.argv[2:]==['settle']:
+        if not do('maintain_pose',dict(reference='last_target',steps=12),'settle'):return
+    elif sys.argv[2:]:raise ValueError('condition')
     if not do('gripper',dict(command='close'),3):return
     if not s.current()['contact_checks']['opposed_recent']:return
     lift=json.loads(Path('r03c_data/C13-original.json').read_bytes())['commands'][4]['cmd']['xyz']
