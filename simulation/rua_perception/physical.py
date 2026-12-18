@@ -57,7 +57,7 @@ class Episode:
     def begin(self, sim, hist, ev):
         put(sim.run/'registration.json',dict(code=subprocess.check_output(
             ['git','rev-parse','HEAD'],cwd=Path(__file__).parent,text=True).strip(),
-            model='Qwen3.5-4B native21+boolean; 512 generated, 16384 context',
+            model='Qwen3.5-4B native21+boolean+query_tiles(512); 512 generated, 16384 context',
             budget='12 responses as study; independent case, no retry',task=hist[-1]['content'],
             scoring='evaluate.py placed for S09, red_lift_hold otherwise; report other_disturbance',
             scope='exploratory serial sim; developer composite execution != model planning'))
