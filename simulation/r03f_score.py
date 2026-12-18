@@ -10,7 +10,7 @@ from rua_f.evidence import assessment
 
 def measure(tag):
     from r03f_free import CASES
-    scene,stable={**{k:(v[0],False) for k,v in CASES.items()},'FS06':('E02',False),'FS07':('E02',True),
+    scene,stable={'FS55':('E02',False),**{k:(v[0],False) for k,v in CASES.items()},'FS06':('E02',False),'FS07':('E02',True),
                   'FS08':('E05',True),'FS09':('E05',False)}[tag]
     e=events(tag)
     d=root/tag
@@ -31,7 +31,7 @@ def measure(tag):
         output=json.loads((d/(stem+'.wire.refs')).read_bytes())['max_tokens']
         n=last['expected']
         assert n>0 and last['spent']==wire['totals']['tokens']
-        assert n+output>32768 or last['spent']+n+output>320000
+        assert n+output>32768 or (tag!='FS55' and last['spent']+n+output>320000)
         reservation=dict(turn=sent+1,prompt=n,max_output=output,spent=last['spent'])
     assert layouts==[stable]*(sent+int(reservation is not None))
     calls=[c for t in wire['turns'] for c in t['calls']]
@@ -65,7 +65,7 @@ def measure(tag):
             assert (f/'boundary.jsonl').read_bytes()==(d/'control/audit.jsonl').read_bytes()
             rows=evidence(f,wire['steps'],[digest(a) for a in cmds])
         rows=rows[next(i for i,x in enumerate(rows) if x['terminal'] and x['key'][0]=='init'):]
-        if scene=='E02' and tag not in CASES:
+        if scene=='E02' and tag not in CASES and tag!='FS55':
             f=d/'evaluation'
             extended=(f/'extension.json').exists()
             base=rows[:-126] if extended else rows
