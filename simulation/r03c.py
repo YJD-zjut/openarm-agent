@@ -6,11 +6,11 @@ from r03b import pins,Body,tool,trial,TASK,evaluate,CAMS
 from r01_short import view
 from r01_a11 import point
 
-def program(code,saved,dispatch,deadline):
+def program(code,saved,dispatch,deadline,*,output_alias=False):
     with subprocess.Popen([sys.executable,'-I','-S',str(Path('r03c_child.py').resolve())],
                           cwd='/',env={},text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as p:
         try:
-            msg=dict(code=code,saved=saved)
+            msg=dict(code=code,saved=saved,output_alias=output_alias)
             while True:
                 try:
                     p.stdin.write(json.dumps(msg,allow_nan=False)+'\n')
@@ -140,7 +140,7 @@ class Workspace(Batch):
                 result=dict(last=self.follow(a,invoke))
             else:
                 if set(a)!={'key','code'} or type(a['key'])!=str or type(a['code'])!=str:raise ValueError('key/code')
-                result=program(a['code'],self.saved,invoke,self.deadline)
+                result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False))
                 if 'result' in result:self.saved[a['key']]=result['result']
         except ValueError as e:
             if self.log.inflight or self.unknown:raise

@@ -47,7 +47,12 @@ def run():
             raise ValueError('reserved')
     env={'__builtins__':{},**funcs,'saved':data['saved'],'result':None}
     exec(compile(tree,'workspace','exec'),env)
-    send(result=env['result'])
+    key='result'
+    if data.get('output_alias') and 'out' in env and not any(
+            isinstance(n,ast.Name) and n.id=='result' and isinstance(n.ctx,ast.Store)
+            for n in ast.walk(tree)):
+        key='out'
+    send(result=env[key])
 if __name__=='__main__':
     try:run()
     except Exception as e:send(error=type(e).__name__+': '+str(e)[:180])
