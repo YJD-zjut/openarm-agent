@@ -219,7 +219,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         if target.shape!=(3,) or not np.isfinite(target).all() or np.linalg.norm(target-state()["eef"])>.5:
                             raise ValueError("range")
                         servo.lag=np.zeros(3)
-                        for _ in range(duration):
+                        for i_hold in range(duration):
                             s=state()
                             delta=target-s["eef"]
                             w=(rot*R.from_quat(s["quat"]).inv()).as_rotvec()
@@ -228,7 +228,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             if damped_hold:
                                 from r03f_damping import corrected
                                 v=env.sim.data.get_site_xvelp('gripper0_grip_site')
-                                u=corrected(env.robots[0].controller,scope.width*scope.m.opt.timestep,v,u)
+                                dt=scope.width*scope.m.opt.timestep
+                                if damped_hold=='handoff':
+                                    from r03f_damping import handoff
+                                    if duration!=2:raise ValueError('two intervals only')
+                                    u=handoff(env.robots[0].controller,dt,v,delta,duration-i_hold)
+                                else:u=corrected(env.robots[0].controller,dt,v,u)
                             prior=s["eef"].copy()
                             step(np.r_[u,np.clip(w*3.5,-.35,.35),0.])
                             servo.record(b,u,state()["eef"]-prior)
@@ -330,7 +335,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 if __name__ == "__main__":
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
-    cap={'--d046-172':172,'--d046-375':375,'--fs-load-375':375,'--fs-clock-375':375,'--fs-hold-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
+    cap={'--d046-172':172,'--d046-375':375,'--fs-load-375':375,'--fs-clock-375':375,'--fs-hold-375':375,'--fs-handoff-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
     a11=cap or a11
     first=first or bool(a11)
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap),sys.argv[4:]==['--fs-load-375'],sys.argv[4:]==['--fs-clock-375'],sys.argv[4:]==['--fs-hold-375'])
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap),sys.argv[4:]==['--fs-load-375'],sys.argv[4:]==['--fs-clock-375'],'handoff' if sys.argv[4:]==['--fs-handoff-375'] else sys.argv[4:]==['--fs-hold-375'])

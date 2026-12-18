@@ -8,6 +8,9 @@ from r01_a11_score import read
 class Damped(Body):
     worker_flags=('--fs-hold-375',)
 
+class Handoff(Body):
+    worker_flags=('--fs-handoff-375',)
+
 def branch(s,tag):
     d=root/tag
     log=events(tag)
@@ -35,7 +38,7 @@ if __name__=='__main__':
     tag,mode=sys.argv[1:]
     if tag not in ('FS06','FS09'):raise ValueError(tag)
     pins()
-    b={'original':Body,'damped':Damped}[mode](config('E02' if tag=='FS06' else 'E05'))
+    b={'original':Body,'damped':Damped,'handoff':Handoff}[mode](config('E02' if tag=='FS06' else 'E05'))
     try:
         s=Feedback(b,'conditional')
         try:branch(s,tag)
