@@ -8,5 +8,33 @@ class Archive(unittest.TestCase):
         self.assertEqual([r['effects'][-1]['status'] for r in records],
                          ['interrupted','motion_completed','unknown','motion_completed'])
         self.assertIsNone(records[2]['effects'][-1]['contacts'])
-        for key in ('xyz','position','target','placement','object_id','verified','eef','lift_mm'):
-            self.assertNotIn(key,json.dumps(records))
+        for record in records:
+            self.assertEqual(set(record),{'id','source','effects'})
+            self.assertRegex(record['id'],r'^[0-9a-f]{32}$')
+            for e in record['effects']:
+                self.assertEqual(set(e),{'measurement','status','contacts','reason'})
+                self.assertIn(e['reason'],('','contact_latch','ValueError'))
+                if e['contacts'] is not None:
+                    self.assertEqual(set(e['contacts']),{'opposed_recent','empty','supported'})
+                    self.assertTrue(all(type(x) is bool for x in e['contacts'].values()))
+
+    def test_historical_read_batch(self):
+        from pathlib import Path
+        from r03d_recall import Recall,Compare
+        s=object.__new__(Recall)
+        c=json.loads(Path('r03c_data/D31/1.response').read_bytes())['choices'][0]
+        names=lambda cls:[name for _,name,_ in cls.parse_calls(s,c,None,spatial=True)]
+        self.assertEqual(names(Compare),['invalid_batch']*2)
+        self.assertEqual(names(Recall),['past_contact_records','surface_point'])
+        for op in ('gripper','move','lower_until_support','workspace','execute_plan'):
+            c['message']['tool_calls'][1]['function']['name']=op
+            self.assertEqual(names(Recall),['invalid_batch']*2)
+
+    def test_delivered(self):
+        from pathlib import Path
+        p=Path('r03c_data/D31')
+        wire=json.loads((p/'3.wire.refs').read_bytes())
+        call=json.loads((p/'2.response').read_bytes())['choices'][0]['message']['tool_calls'][0]
+        receipt,=[json.loads(m['content']) for m in wire['messages'] if m.get('tool_call_id')==call['id']]
+        self.assertEqual(receipt['records'],examples())
+        self.assertTrue(receipt['historical'])

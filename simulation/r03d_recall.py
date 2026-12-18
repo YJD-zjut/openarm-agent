@@ -29,6 +29,15 @@ def examples():
     return records
 
 class Recall(Compare):
+    def parse_calls(self,choice,snapshot,*,spatial):
+        from r03c import protocol
+        calls=choice['message'].get('tool_calls') or []
+        if not self.diagnostic and len(calls)>1 and any(
+                c.get('function',{}).get('name')=='past_contact_records' for c in calls):
+            self.read_ids=set()
+            return protocol(choice,snapshot,spatial=spatial,additional_reads=('past_contact_records',))
+        return super().parse_calls(choice,snapshot,spatial=spatial)
+
     @property
     def model_tools(self):
         tools=super().model_tools

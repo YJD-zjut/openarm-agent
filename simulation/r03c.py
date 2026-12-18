@@ -30,10 +30,11 @@ def program(code,saved,dispatch,deadline,*,output_alias=False):
         finally:
             if p.poll() is None:p.kill()
 
-def protocol(choice,snapshot,*,spatial):
+def protocol(choice,snapshot,*,spatial,additional_reads=()):
     try:
         calls=choice['message'].get('tool_calls') or []
         reads={'surface_point','hand_geometry','hand_relation','detail','camera_state','recall','past_view','last_receipt','read_body_state','inspect_plan','closure_history'}
+        reads.update(additional_reads)
         if len(calls)>1 and all(c['function']['name'] in reads for c in calls):
             batch=[parse(dict(choice,message=dict(choice['message'],tool_calls=[c])),snapshot,spatial=spatial)[0] for c in calls]
             if len(set(v[0] for v in batch))!=len(batch):raise ValueError('duplicate')
