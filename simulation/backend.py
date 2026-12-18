@@ -82,9 +82,12 @@ class Sim:
         self.lost = 0
         self.step(450)
 
+    def _integrate(self):
+        mj.mj_step(self.m, self.d)
+
     def step(self, n):
         for _ in range(n):
-            mj.mj_step(self.m, self.d)
+            self._integrate()
             if self.d.time < 0 or not np.isfinite(self.d.qpos).all():
                 raise ValueError("instability")
             if collisions(self.m, self.d, self.planner.allowed):
