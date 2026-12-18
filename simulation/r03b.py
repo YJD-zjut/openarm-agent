@@ -66,7 +66,14 @@ class Bound(Compact):
             return super().actor(cid,name,a)
         if not cid or cid in self.seen or self.log.inflight:raise RuntimeError('invalid read')
         self.seen.add(cid)
-        self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid))
+        intent=dict(name=name,args=a,call_id=cid)
+        if self.diagnostic and self.unknown and self.log.obs is None and self.log.locked:
+            # No current observation after unknown. Archive access must never
+            # create a pending physical decision or synthesize a fresh sample.
+            self.event('archive_request',source=self.source,intent=intent,
+                       execution=self.diagnostic['receipt']['execution'])
+        else:
+            self.log.decide(self.log.obs,self.source,intent)
         i=a.get('index')
         if name=='last_receipt' and not a and self.diagnostic:
             r=dict(status='read',historical=True,record=self.diagnostic)

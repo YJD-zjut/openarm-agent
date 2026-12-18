@@ -1,0 +1,33 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/817ef134a2854a708ab886bd80be537e
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+prefix0 motion_completed  38
+prefix1 motion_completed  56
+prefix2 motion_completed  68
+prefix3 motion_completed  80
+prefix4 motion_completed  91
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03f_continue.py", line 53, in <module>
+    if __name__=='__main__':run(sys.argv[1])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03f_continue.py", line 50, in run
+    trial(s,task,s.deadline)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 272, in trial
+    r = s.actor(cid, name, a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03e_hold.py", line 16, in actor
+    r=super().actor(cid,name,args)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c_reads.py", line 29, in actor
+    return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c_options.py", line 18, in actor
+    if name!='route_options' or self.diagnostic:return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c.py", line 108, in actor
+    if self.diagnostic:return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b_batch.py", line 47, in actor
+    r=super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b_keep.py", line 56, in actor
+    r=super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b.py", line 69, in actor
+    self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/harness01/ledger.py", line 38, in decide
+    raise ValueError("stale observation")
+ValueError: stale observation
