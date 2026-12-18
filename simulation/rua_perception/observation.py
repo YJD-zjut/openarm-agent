@@ -65,3 +65,31 @@ class Observation:
             except ValueError as e:item['geometry_error']=str(e)
             regions.append(item)
         return dict(source=seg['source'],backend=seg['backend'],regions=regions,region_overlay_rgb=annotated,overlay_meaning='R labels link measured masks to geometry only, not object identities; native ROI, no new capture')
+
+    def project_evidence(self,source,points_m):
+        """Project same-state visible points; nominal coverage is not visibility."""
+        i,j=self.identity,source.identity
+        if (i.state_id,i.frame,i.time_s)!=(j.state_id,j.frame,j.time_s):
+            raise ValueError('unmatched_camera_state')
+        pts=np.asarray(points_m,dtype=float)
+        if pts.ndim!=2 or pts.shape[1]!=3 or not pts.size or not np.isfinite(pts).all():
+            raise ValueError('points_m')
+        T=np.array(self.view.source['T_base_camera'])
+        local=(pts-T[:3,3])@T[:3,:3]
+        h,w=self.view.depth.shape
+        rows=[]
+        for p in local:
+            z=float(p[2])
+            row=dict(z_m=z,uv_px=None,in_frame=False,depth_m=None,depth_minus_expected_m=None)
+            if z>0:
+                u,v=(self.K@p)[:2]/z
+                row['uv_px']=[float(u),float(v)]
+                if -.5<=u<w-.5 and -.5<=v<h-.5:
+                    row['in_frame']=True
+                    ix,iy=int(np.floor(u+.5)),int(np.floor(v+.5))
+                    if self.view.valid[iy,ix]:
+                        depth=float(self.view.depth[iy,ix])
+                        row.update(depth_m=depth,depth_minus_expected_m=depth-z)
+            rows.append(row)
+        return dict(source=source.provenance(),destination=self.provenance(),points=rows,
+                    uncertainty='pinhole projection; nearest depth may be occluder or different surface, no identity verdict')
