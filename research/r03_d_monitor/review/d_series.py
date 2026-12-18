@@ -2,7 +2,7 @@
 import gzip, json, re, subprocess, hashlib
 from functools import lru_cache
 
-REV = subprocess.check_output(['git','rev-parse','b757345^{commit}'],text=True).strip()
+REV = subprocess.check_output(['git','rev-parse','0ffff05^{commit}'],text=True).strip()
 
 def blob(path):
     return subprocess.check_output(['git','show',REV+':simulation/r03c_data/'+path])
@@ -30,10 +30,12 @@ def audit(case):
     ends=[]
     hold=[]
     step_keys=set()
+    samples={}
     for a,b in zip(logs('a11.jsonl'),logs('pairs.jsonl'),strict=True):
         assert [a[k] for k in ('key','index','terminal','time')]==b[:4]
         assert [[p[:2],p[2:4],p[4],p[7]] for p in a['pairs']]==b[4]
         assert abs(a['time']-scans*.002)<1e-8
+        samples[scans]=a['tcp']
         if a['terminal']:
             assert a['index'][1]==26
             tails+=1
@@ -58,6 +60,26 @@ def audit(case):
     if case[:3] in ('D07','D08'):
         n=47 if case.endswith('-1') else 57
         assert trace[:n]==blob('D05/evaluation/trace.jsonl').splitlines()[:n]
+    if case=='D09':
+        assert trace[:47]==blob('D05/evaluation/trace.jsonl').splitlines()[:47]
+    import math
+    ledger,=[k for k in manifest if re.fullmatch('[0-9a-f]{32}.jsonl',k)]
+    bodies={}
+    for line in check(ledger,get(ledger)).splitlines():
+        event=json.loads(line)
+        if event['kind']=='sample':
+            body=event['state']
+        elif event['kind']=='receipt':
+            body=event['result'].get('body') or {}
+        else:continue
+        if 'eef' not in body:continue
+        step=round(body['time']/.002)
+        positions=body['eef']
+        if step not in samples:continue
+        bodies[body['id']]=dict(step=step,time=body['time'],eef=positions,
+            exact_matches_ms=[-j*2 for j in range(6) if samples.get(step-j)==positions],
+            tail_distance_mm=1000*math.dist(positions,samples[step]))
+    offered=0
     calls=[];missing=[];msg={};wire=b'{}'; tokens=0; refs=[]; wires=[]
     for i in range(1,1+sum(k.endswith('.wire') for k in manifest)):
         raw=get(f'{i}.wire.refs')
@@ -65,6 +87,7 @@ def audit(case):
         wire=re.sub(rb'@R02PNG([a-f0-9]{64})@',lambda m:image(m[1].decode()),raw)
         check(f'{i}.wire',wire)
         wires.append(sha(wire))
+        offered+=int(any(t['function']['name']=='closure_history' for t in json.loads(wire).get('tools',[])))
         if f'{i}.response' not in manifest:
             missing.append(i)
             continue
@@ -72,7 +95,7 @@ def audit(case):
         tokens+=d['usage']['total_tokens']
         msg=d['choices'][0]['message']
         calls.extend(c['function']['name'] for c in msg.get('tool_calls') or [])
-    return dict(ends=ends,extension_ok=sum(hold),extension_count=len(hold),missing=missing,scans=scans,tails=tails,first_error=first,requests=len(wires),tokens=tokens,
+    return dict(visible_bodies=bodies,history_offered=offered,ends=ends,extension_ok=sum(hold),extension_count=len(hold),missing=missing,scans=scans,tails=tails,first_error=first,requests=len(wires),tokens=tokens,
                 calls=calls,final_tools=[t['function']['name'] for t in json.loads(wire).get('tools',[])],
                 final_text=msg.get('content'),first_wire=wires[:1],last_wire=wires[-1:],
                 last_images=refs[-1:])
@@ -80,4 +103,4 @@ def audit(case):
 if __name__=='__main__':
     if not __debug__:raise SystemExit('assertions disabled')
     print(json.dumps(dict(version=REV,cases={c:audit(c) for c in
-        ['D01','D02','D03','D04-D0','D04-D1','D04-D2','D05','D06','D07-1','D07-2','D08-1','D08-2']}),ensure_ascii=False,indent=2))
+        ['D01','D02','D03','D04-D0','D04-D1','D04-D2','D05','D06','D07-1','D07-2','D08-1','D08-2','D09','D10']}),ensure_ascii=False,indent=2))
