@@ -1,0 +1,58 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/cbab9752f1f94e04a2a8988ac3248612
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/panda11.py", line 318, in <module>
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/panda11.py", line 38, in worker
+    env = OffScreenRenderEnv(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/env_wrapper.py", line 161, in __init__
+    super().__init__(**kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/env_wrapper.py", line 56, in __init__
+    self.env = TASK_MAPPING[self.problem_name](
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/problems/libero_floor_manipulation.py", line 37, in __init__
+    super().__init__(bddl_file_name, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/bddl_base_domain.py", line 137, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/manipulation/manipulation_env.py", line 162, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/robot_env.py", line 214, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 143, in __init__
+    self._reset_internal()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/bddl_base_domain.py", line 737, in _reset_internal
+    super()._reset_internal()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/robot_env.py", line 510, in _reset_internal
+    super()._reset_internal()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 305, in _reset_internal
+    self._setup_references()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/problems/libero_floor_manipulation.py", line 162, in _setup_references
+    super()._setup_references()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/bddl_base_domain.py", line 414, in _setup_references
+    super()._setup_references()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/robot_env.py", line 313, in _setup_references
+    super()._setup_references()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 206, in _setup_references
+    self.model.generate_id_mappings(sim=self.sim)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/tasks/task.py", line 115, in generate_id_mappings
+    get_ids(sim=sim, elements=model.visual_geoms + model.contact_geoms, element_type="geom"),
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/utils/mjcf_utils.py", line 853, in get_ids
+    elements = [get_ids(sim=sim, elements=ele, element_type=element_type, inplace=True) for ele in elements]
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/utils/mjcf_utils.py", line 853, in <listcomp>
+    elements = [get_ids(sim=sim, elements=ele, element_type=element_type, inplace=True) for ele in elements]
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/utils/mjcf_utils.py", line 842, in get_ids
+    elements = sim.model.geom_name2id(elements)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/utils/binding_utils.py", line 393, in geom_name2id
+    raise ValueError('No "geom" with name %s exists. Available "geom" names = %s.' % (name, self.geom_names))
+ValueError: No "geom" with name ketchup_1_g2 exists. Available "geom" names = ('wall_leftcorner_visual', 'wall_rightcorner_visual', 'wall_left_visual', 'wall_right_visual', 'wall_rear_visual', 'wall_front_visual', 'floor', 'robot0_g0_vis', 'robot0_g1_vis', 'robot0_g2_vis', 'robot0_g3_vis', 'robot0_g4_vis', 'robot0_g5_vis', 'robot0_g6_vis', 'robot0_g7_vis', 'robot0_g8_vis', 'robot0_g9_vis', 'robot0_g10_vis', 'robot0_g11_vis', 'robot0_link0_collision', 'robot0_g12_vis', 'robot0_link1_collision', 'robot0_g13_vis', 'robot0_link2_collision', 'robot0_g14_vis', 'robot0_g15_vis', 'robot0_g16_vis', 'robot0_g17_vis', 'robot0_link3_collision', 'robot0_g18_vis', 'robot0_g19_vis', 'robot0_g20_vis', 'robot0_g21_vis', 'robot0_link4_collision', 'robot0_g22_vis', 'robot0_g23_vis', 'robot0_g24_vis', 'robot0_link5_collision', 'robot0_g25_vis', 'robot0_g26_vis', 'robot0_g27_vis', 'robot0_g28_vis', 'robot0_g29_vis', 'robot0_g30_vis', 'robot0_g31_vis', 'robot0_g32_vis', 'robot0_g33_vis', 'robot0_g34_vis', 'robot0_g35_vis', 'robot0_g36_vis', 'robot0_g37_vis', 'robot0_g38_vis', 'robot0_g39_vis', 'robot0_g40_vis', 'robot0_g41_vis', 'robot0_link6_collision', 'robot0_g42_vis', 'robot0_g43_vis', 'robot0_g44_vis', 'robot0_g45_vis', 'robot0_g46_vis', 'robot0_g47_vis', 'robot0_g48_vis', 'robot0_g49_vis', 'robot0_link7_collision', 'gripper0_hand_visual', 'gripper0_hand_collision', 'gripper0_finger1_visual', 'gripper0_finger1_collision', 'gripper0_finger1_pad_collision', 'gripper0_finger2_visual', 'gripper0_finger2_collision', 'gripper0_finger2_pad_collision', 'ketchup_1_g0', 'ketchup_1_g1', 'basket_1_g0', 'basket_1_g1', 'basket_1_g2', 'basket_1_g3', 'basket_1_g4', 'basket_1_g5', 'bbq_sauce_1_g0', 'bbq_sauce_1_g1', 'salad_dressing_1_g0', 'salad_dressing_1_g1', 'salad_dressing_1_g2', 'salad_dressing_1_g3', 'salad_dressing_1_g4', 'salad_dressing_1_g5', 'salad_dressing_1_g6', 'salad_dressing_1_g7', 'salad_dressing_1_g8', 'salad_dressing_1_g9', 'salad_dressing_1_g10', 'salad_dressing_1_g11', 'salad_dressing_1_g12', 'salad_dressing_1_g13', 'salad_dressing_1_g14', 'salad_dressing_1_g15', 'alphabet_soup_1_g0', 'alphabet_soup_1_g1', 'alphabet_soup_1_g2', 'alphabet_soup_1_g3', 'alphabet_soup_1_g4', 'alphabet_soup_1_g5', 'alphabet_soup_1_g6', 'alphabet_soup_1_g7', 'alphabet_soup_1_g8', 'alphabet_soup_1_g9', 'alphabet_soup_1_g10', 'alphabet_soup_1_g11', 'alphabet_soup_1_g12', 'alphabet_soup_1_g13', 'alphabet_soup_1_g14', 'alphabet_soup_1_g15', 'alphabet_soup_1_g16', 'alphabet_soup_1_g17', 'alphabet_soup_1_g18', 'alphabet_soup_1_g19', 'alphabet_soup_1_g20', 'alphabet_soup_1_g21', 'cream_cheese_1_g0', 'cream_cheese_1_g1', 'milk_1_g0', 'milk_1_g1', 'milk_1_g2', 'milk_1_g3', 'milk_1_g4').
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03e_scene_trial.py", line 23, in <module>
+    if __name__=='__main__':run(*sys.argv[1:])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03e_scene_trial.py", line 11, in run
+    b=Body(config(key))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/bridge11.py", line 53, in __init__
+    self.frame(None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_deadline.py", line 35, in frame
+    raise EOFError('worker exited')
+EOFError: worker exited

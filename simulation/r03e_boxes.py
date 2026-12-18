@@ -47,14 +47,17 @@ def adapt(xml,key):
         geoms=body.findall('geom')
         for g in geoms:body.remove(g)
         size=' '.join(str(x/2) for x in full)
-        for i in (0,1):
+        for i in range(len(geoms)):
             g=geoms[i]
             g.set('type','box')
             g.set('size',size)
             g.set('pos','0 0 0')
             g.set('quat','1 0 0 0')
             for k in ('mesh','material','density'):g.attrib.pop(k,None)
-            g.set('mass','0.055' if i else '0')
+            g.set('mass','0.055' if i==1 else '0')
+            if i>1:
+                # robosuite resolves every legacy geom by name during reset.
+                g.attrib.update(group='5',contype='0',conaffinity='0')
             g.set('rgba',COLORS[cfg['objects'][j][3]] if not i else '0 0 0 0')
             body.insert(i,g)
     return ET.tostring(tree,encoding='unicode')
@@ -63,9 +66,15 @@ def check(m):
     if m.geom_bodyid[6]!=1 or list(m.geom_bodyid[[69,72]])!=[15,17]:raise ValueError('hand binding')
     for j,b in enumerate((19,21)):
         ids=np.where(m.geom_bodyid==b)[0]
-        if m.body(b).name!=SLOTS[j] or len(ids)!=2 or not np.isclose(m.body_mass[b],.055):
+        if m.body(b).name!=SLOTS[j] or len(ids)<2 or not np.isclose(m.body_mass[b],.055):
             raise ValueError('slot binding')
-        a,c=ids
+        a,c=ids[:2]
+        for g in ids[2:]:
+            if (m.geom_contype[g] or m.geom_conaffinity[g] or m.geom_rgba[g,3]!=0 or
+                not np.array_equal(m.geom_size[g],m.geom_size[c]) or
+                not np.array_equal(m.geom_pos[g],m.geom_pos[c]) or
+                not np.array_equal(m.geom_quat[g],m.geom_quat[c])):
+                raise ValueError('inactive alias')
         if not (m.geom_type[a]==m.geom_type[c]==6 and np.array_equal(m.geom_size[a],m.geom_size[c])
                 and m.geom_contype[a]==m.geom_conaffinity[a]==0 and m.geom_contype[c]):
             raise ValueError('collision pairing')
