@@ -1,0 +1,39 @@
+"""Identity-bound RGB-D access, reusing existing MetricView geometry."""
+from dataclasses import dataclass
+import copy
+import numpy as np
+from viewpoint10 import MetricView
+
+@dataclass(frozen=True)
+class Identity:
+    snapshot_id:str
+    state_id:str
+    camera:str
+    time_s:float
+    frame:str
+    source:str
+
+class Observation:
+    def __init__(self,identity,rgb,depth,K,T,body):
+        if not isinstance(identity,Identity) or not all(isinstance(v,str) and v for v in (identity.snapshot_id,identity.state_id,identity.camera,identity.frame,identity.source)):
+            raise ValueError('observation_identity')
+        if not np.isfinite(identity.time_s):raise ValueError('observation_time')
+        rgb=np.array(rgb,copy=True);depth=np.array(depth,copy=True);K=np.array(K,copy=True);T=np.array(T,copy=True)
+        if K.shape!=(3,3) or T.shape!=(4,4) or not np.isfinite(K).all() or not np.isfinite(T).all() or min(K[0,0],K[1,1])<=0:
+            raise ValueError('calibration')
+        if not np.allclose(T[3],[0,0,0,1]) or not np.allclose(T[:3,:3].T@T[:3,:3],np.eye(3)) or np.linalg.det(T[:3,:3])<=0:raise ValueError('rigid_transform')
+        if body.get('state_id')!=identity.state_id or body.get('time_s')!=identity.time_s:raise ValueError('body_pairing')
+        self.identity=identity;self.body=copy.deepcopy(body);self.K=K;self.rgb=rgb
+        self.view=MetricView(rgb,depth,T,dict(fx=K[0,0],fy=K[1,1],ppx=K[0,2]+.5,ppy=K[1,2]+.5),identity.snapshot_id,identity.camera,identity.source,identity.frame)
+    def provenance(self,current_state_id=None):
+        return dict(**self.identity.__dict__,units='m',historical=None if current_state_id is None else current_state_id!=self.identity.state_id,body=copy.deepcopy(self.body))
+    def region(self,box,current_state_id=None):
+        if len(box)!=4 or any(type(v) is not int for v in box):raise ValueError('pixel_box')
+        x0,y0,x1,y1=box;h,w=self.view.depth.shape
+        if not 0<=x0<x1<=w or not 0<=y0<y1<=h:raise ValueError('pixel_box')
+        K=self.K.copy();K[0,2]-=x0;K[1,2]-=y0
+        return dict(source=self.provenance(current_state_id),source_box=list(box),rgb=self.rgb[y0:y1,x0:x1].copy(),depth_m=self.view.depth[y0:y1,x0:x1].copy(),valid=self.view.valid[y0:y1,x0:x1].copy(),K=K,new_information=False,sampling='native pixels, no upscaling or new capture')
+    def geometry(self,mask,current_state_id=None):
+        mask=np.asarray(mask)
+        if mask.dtype!=bool or mask.shape!=self.view.depth.shape or not mask.any():raise ValueError('mask')
+        return dict(source=self.provenance(current_state_id),geometry=self.view.geometry(mask),meaning='visible masked surface; not a grasp center or full object')
