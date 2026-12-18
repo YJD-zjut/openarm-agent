@@ -46,3 +46,22 @@ class Observation:
         return dict(source=self.provenance(current_state_id),backend=info,
                     instances=[dict(mask=mask,features=features) for mask,features in instances],
                     uncertainty="ROI foreground segmentation, not semantic identity verification")
+
+    def region_evidence(self,box,current_state_id=None):
+        """Expose mask-to-measurement linkage; never assign semantic object identity."""
+        import hashlib
+        import cv2
+        seg=self.segment_region(box,current_state_id=current_state_id)
+        annotated=self.region(box,current_state_id)['rgb'];x0,y0,_,_=box
+        regions=[]
+        for index,inst in enumerate(seg['instances'],1):
+            mask=inst['mask'];key=hashlib.sha256((self.identity.snapshot_id+self.identity.camera).encode()+mask.tobytes()).hexdigest()
+            contours,_=cv2.findContours(mask[y0:box[3],x0:box[2]].astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+            cv2.drawContours(annotated,contours,-1,(255,255,255),1)
+            if contours:
+                point=tuple(contours[0][0,0].tolist());cv2.putText(annotated,'R'+str(index),point,cv2.FONT_HERSHEY_SIMPLEX,.45,(255,255,255),1)
+            item=dict(region_id=key,display_label='R'+str(index),semantic_object_id=None,coordinate_frame=self.identity.frame,units='m',features=inst['features'],uncertainty='Unverified foreground mask; may include background, robot or multiple objects.')
+            try:item['visible_geometry']=self.geometry(mask,current_state_id)['geometry']
+            except ValueError as e:item['geometry_error']=str(e)
+            regions.append(item)
+        return dict(source=seg['source'],backend=seg['backend'],regions=regions,region_overlay_rgb=annotated,overlay_meaning='R labels link measured masks to geometry only, not object identities; native ROI, no new capture')
