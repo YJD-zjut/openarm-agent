@@ -33,24 +33,24 @@ def replay(s,tag):
     s.event('matched_prefix',parent=tag,steps=s.current()['steps'])
     return cmds[-3]['xyz'][2],cmds[-1]['xyz']
 
-def fixed(s,tag):
+def fixed(s,tag,*,reference='last_target'):
     z,high=replay(s,tag)
     s.source='deterministic'
     issue(s,'down','lower_until_support',xyz_m=[*high[:2],z],yaw_world_rad=0.)
     if not s.current()['contact_checks']['supported']:
-        issue(s,'settle','maintain_pose',reference='last_target',steps=12)
+        issue(s,'settle','maintain_pose',reference=reference,steps=12)
     if not s.current()['contact_checks']['supported']:return
     issue(s,'release','gripper',command='open')
     if not s.current()['contact_checks']['empty']:return
     issue(s,'retreat','move',frame='world',xyz_m=high,yaw_world_rad=0.)
     issue(s,'tail','maintain_pose',reference='last_target',steps=12)
 
-def run(tag,fn=fixed,*,paced=False):
+def run(tag,fn=fixed,*,paced=False,session=Place):
     pins()
     load(tag)
     b=Body(config(SCENES[tag],paced=paced))
     try:
-        s=Place(b,'conditional')
+        s=session(b,'conditional')
         try:fn(s,tag)
         finally:s.close()
     finally:b.close()
