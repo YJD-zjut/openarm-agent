@@ -209,7 +209,16 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
 def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
     limit = getattr(s,"trial_tokens",160000)
     spent = 0
-    for turn in range(1, slots+1):
+    if slots is None:
+        from itertools import count as turns_from
+        if not getattr(s, "open_simulation", False) or limit is not None or core_request is not None:
+            raise ValueError("open loop requires isolated session")
+        turns = turns_from(1)
+    else:
+        if limit is None:
+            raise ValueError("missing token limit")
+        turns = range(1, slots+1)
+    for turn in turns:
         remaining(deadline)
         payload = dict(
             model="qwen4",
@@ -233,7 +242,7 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
         audit = {}
         n = count(wire, audit)
         s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
-        if not 0 < n <= 32768 - 4096 or spent + n + 4096 > limit:
+        if not 0 < n <= 32768 - 4096 or (limit is not None and spent + n + 4096 > limit):
             raise RuntimeError("token reservation")
         status, b = send_http(raw, remaining(deadline))
         (s.arm.run / f"{turn}.response").write_bytes(b)
@@ -279,7 +288,9 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
                 raise TimeoutError("worker reservation")
             r = s.actor(cid, name, a)
             if s.window46 and r["status"] == "partial":
-                r.update(requests_left=slots-turn,tokens_left=limit-spent,seconds_left=remaining(deadline),
+                r.update(requests_left=None if slots is None else slots-turn,
+                         tokens_left=None if limit is None else limit-spent,
+                         seconds_left=None if slots is None else remaining(deadline),
                          protection="empty, no robot contact recorded; prior execution ended",
                          choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
             elif hasattr(s,"isolate") and (s.unknown or r["status"] in ("interrupted","unknown")):
