@@ -38,3 +38,19 @@ class TestWire(unittest.TestCase):
             self.assertEqual(a[0]['content'],b[0]['content']+' '+b[-1]['content'])
             self.assertIn(RULE,b[0]['content'])
             self.assertNotIn(OLD,a[0]['content'])
+
+class TestDamping(unittest.TestCase):
+    def test_velocity(self):
+        import numpy as np
+        from types import SimpleNamespace
+        from r03f_damping import corrected
+        k=np.full(3,150.)
+        c=SimpleNamespace(kp=k,kd=2*np.sqrt(k),input_max=np.ones(3),input_min=-np.ones(3),
+                          output_max=np.full(3,.05),output_min=np.full(3,-.05))
+        apply=lambda v:corrected(c,.05,np.array(v),np.zeros(3))
+        np.testing.assert_array_equal(apply([0]*3),np.zeros(3))
+        self.assertLess(apply([.1,0,0])[0],0)
+        self.assertEqual(apply([-10,0,0])[0],.53)
+        with self.assertRaises(ValueError):apply([np.nan,0,0])
+        c.kd=k
+        with self.assertRaises(ValueError):apply([0]*3)
