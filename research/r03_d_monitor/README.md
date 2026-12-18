@@ -7,3 +7,7 @@
 实际接口反例测试4项通过：错身体身份/时刻、非法ROI/内参、mask类型/尺寸/空区域拒绝；合法历史ROI仍可访问并明确历史，拷贝返回值不污染源深度。不是强制最新观测或任务阶段门槛。
 
 隔离运行现状：已有lerobot Python3.12/MuJoCo3.6及SciPy/PIL/cv2可复用；Panda的robosuite/LIBERO包缺失。项目另有OpenArm model/vision原生MuJoCo入口，已定位stock.urdf但pedestal/bimanual.xml及关联mesh尚未定位。下一步优先恢复原资产/适配已有环境，不将替换mesh的几何模型当真实机器人碰撞/操作证据。环境缺口只影响对应仿真实验，观测/几何开发继续。
+
+D-M03首个SelfWorld候选提供实测身体记录、观测关联和TCP到可见表面向量查询；身份冲突拒绝，历史样本仍可按ID访问，未知速度/持有/未来不伪造。无任务阶段、动作调度或评价真值输入。状态与观测必须同frame/time以避免混时向量；这是数值结果适用条件，不剥夺Agent继续访问历史原始证据。5项接口测试通过，具体模块见simulation/rua_perception/state.py。后续接真实动态采样及共享Information契约，当前非连续在线身体实验。
+
+已按原simulation/setup.sh固定上游e7deadedb4efab16f7ae9dae0261bcefc726ae6e恢复OpenArm资产至~/evorua-sim-runtime/assets，复用既有stock.urdf和已装MuJoCo，不触碰生产ROS；下载/编译及许可证仍待实际确认，不称仿真就绪。

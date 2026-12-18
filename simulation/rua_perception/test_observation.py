@@ -21,3 +21,11 @@ class Contracts(unittest.TestCase):
   for m in [np.ones((8,10),int),np.ones((2,2),bool),np.zeros((8,10),bool)]:
    with self.assertRaises(ValueError):o.geometry(m)
 if __name__=='__main__':unittest.main()
+
+class StateContracts(unittest.TestCase):
+ def test_history_and_identity(self):
+  from rua_perception.state import SelfWorld
+  w=SelfWorld();s=dict(state_id='b',body_id='panda',frame='world',time_s=1.,tcp_m=[0,0,0],quat_xyzw=[0,0,0,1],velocity_m_s=None)
+  w.record_body(s);w.record_body(s)
+  with self.assertRaises(ValueError):w.record_body(dict(s,time_s=2.))
+  self.assertIsNone(w.body('b')['prediction']);self.assertIsNone(w.body('b')['measurement']['velocity_m_s'])
