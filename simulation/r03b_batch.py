@@ -22,6 +22,14 @@ def paired(history,i):
     calls=history[start].get('tool_calls') or []
     n=start+1+len(calls)
     if not start<i<n:return
+    # New C batches label the tile by receipt id, including mixed historical reads.
+    if history[i].get('tool_call_id') and calls[i-start-1]['function']['name']=='detail':
+        for m in history[n:]:
+            if m['role']!='user':break
+            parts=m.get('content')
+            if isinstance(parts,list) and parts[0].get('text','').startswith('Detail receipt '+history[i]['tool_call_id']+' '):
+                if calls[i-start-1]['id']!=history[i]['tool_call_id']:raise ValueError('unbound receipt')
+                return copy.deepcopy(m)
     for j,call in enumerate(calls,start+1):
         msg=history[j]
         if msg.get('tool_call_id')!=call['id']:raise ValueError('unbound receipt')

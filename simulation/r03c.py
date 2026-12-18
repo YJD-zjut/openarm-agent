@@ -30,7 +30,14 @@ def program(code,saved,dispatch,deadline):
             if p.poll() is None:p.kill()
 
 def protocol(choice,snapshot,*,spatial):
-    try:return parse(choice,snapshot,spatial=spatial)
+    try:
+        calls=choice['message'].get('tool_calls') or []
+        reads={'surface_point','hand_geometry','hand_relation','detail','camera_state','recall','past_view','last_receipt','read_body_state','inspect_plan','closure_history'}
+        if len(calls)>1 and all(c['function']['name'] in reads for c in calls):
+            batch=[parse(dict(choice,message=dict(choice['message'],tool_calls=[c])),snapshot,spatial=spatial)[0] for c in calls]
+            if len(set(v[0] for v in batch))!=len(batch):raise ValueError('duplicate')
+            return batch
+        return parse(choice,snapshot,spatial=spatial)
     except (ValueError,TypeError,KeyError) as e:
         calls=choice['message'].get('tool_calls',[])
         ids=[c['id'] for c in calls]
@@ -51,9 +58,13 @@ class Workspace(Batch):
             tool('workspace','Run your own restricted Python. Assign result (saved by key; read prior saved[key] as historical data). Use call("tool_name", keyword=value) returning a dict. Supports move, gripper, read_body_state, maintain_pose, surface_point, hand_relation, preview_move, execute_plan, follow_plan, observe. Use if, for range, arithmetic, len/min/max/abs/sum/round, lists, dict indexing. No imports, attributes or print. Motion invalidates old views. Observe returns snapshot_id and ends program with images. A refusal or partial stops the program; earlier actions persist.',dict(key=dict(type='string'),code=dict(type='string')),['key','code']),
             tool('follow_plan','Execute your current preview by sampled world waypoints through OSC, same final goal/yaw. Empty hand only. Checks each segment. Direct execute_plan remains available.',dict(ref=dict(type='string'),segments=dict(type='integer',minimum=1)),['ref','segments']),
             tool('camera_state','Current dual calibration, capture pose and time. Use surface_point for depth at selected pixels.',{},[])]
+    def text_call(self,text):
+        return text.lstrip().startswith(('<tool_call>','<function='))
     def prepare_context(self,payload,spent):
         w=super().prepare_context(payload,spent)
         ms=w['messages']
+        if self.saved:
+            ms[0]=dict(ms[0],content=ms[0]['content']+' Historical saved keys: '+json.dumps(list(self.saved)))
         for j,m in enumerate(ms):
             if self.camera_pair(m):
                 meta=json.loads(m['content'][0]['text'])
@@ -96,7 +107,10 @@ class Workspace(Batch):
         if name not in {t["function"]["name"] for t in self.model_tools} and name!="invalid_batch":
             name,a="invalid_batch",dict(error="unavailable tool")
         if name not in ('workspace','follow_plan','camera_state','invalid_batch'):
-            return super().actor(cid,name,a)
+            r=super().actor(cid,name,a)
+            if name=='detail' and self.extra:
+                self.extra['content'].insert(0,dict(type='text',text='Detail receipt '+cid+' snapshot '+str(a.get('snapshot_id'))))
+            return r
         if not cid or cid in self.seen or self.log.inflight or self.unknown:raise RuntimeError('unconfirmed')
         self.seen.add(cid)
         ref=self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid,state_id=self.current()['id']))
@@ -151,7 +165,7 @@ def run(scene,fn):
     finally:b.close()
 
 def autonomous(s):
-    trial(s,TASK['K1'],s.deadline)
+    trial(s,TASK['K1']+(' Try writing your own Python via workspace to organize actions. You may use individual tools, revise, or finish.' if 'program' in sys.argv[2:] else ''),s.deadline)
     if not s.diagnostic:evaluate(s,'K1',time.monotonic()+120)
 
 if __name__=='__main__':run(int(sys.argv[1]),autonomous)

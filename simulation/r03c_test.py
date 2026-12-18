@@ -25,3 +25,9 @@ class Tests(unittest.TestCase):
             self.assertTrue(all(a[1]!='invalid_batch' for a in protocol(c,None,spatial=True)))
             c['message']['tool_calls'][0]['function']['name']='move'
             self.assertTrue(all(a[1]=='invalid_batch' for a in protocol(c,None,spatial=True)))
+    def test_actual_mixed(self):
+        from r03c import Workspace
+        def choice(i):return json.loads(Path(f'r03c_data/C11-3302/{i}.response').read_bytes())['choices'][0]
+        self.assertEqual([t[1] for t in protocol(choice(7),None,spatial=True)],['detail','recall'])
+        self.assertTrue(Workspace.text_call(None,choice(12)['message']['content']))
+        self.assertFalse(Workspace.text_call(None,'Not sure.'))

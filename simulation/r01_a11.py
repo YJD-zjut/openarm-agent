@@ -231,6 +231,9 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
         (s.arm.run / f"{turn}.response").write_bytes(b)
         out = json.loads(b)
         s.delivery(wire, out)
+        if hasattr(s,"text_call") and out.get("error"):
+            s.event("server_error",turn=turn,status=status,error=out["error"],usage=out.get("usage"))
+            raise RuntimeError("server error, no retry")
         spent += usage(n, out)
         s.event("charge", turn=turn, spent=spent, status=status)
         remaining(deadline)
@@ -248,6 +251,10 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
                 or not m["content"].strip()
             ):
                 raise ValueError("missing final")
+            if hasattr(s,"text_call") and s.text_call(m["content"]):
+                s.event("text_not_dispatched",turn=turn)
+                messages.extend([m,dict(role="user",content="Text resembling a tool was not dispatched. Use native calls or report in plain text.")])
+                continue
             s.event("answer", turn=turn, text=m["content"])
             followup = next(followups, None)
             if followup is None:
