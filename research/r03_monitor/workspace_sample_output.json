@@ -1,0 +1,151 @@
+[
+  {
+    "turn": 3,
+    "model_program": {
+      "key": "plan1",
+      "code": "target=[0.0717,-0.0884,0.1286]\neef=[-0.1566629582397618,-0.017463310387169164,0.26182739381818243]\nd=[target[i]-eef[i] for i in range(3)]\nr=call('preview_move',frame='world',xyz_m=target,yaw_world_rad=0.0,motion_criteria={'position_m':0.003,'rotation_rad':0.045})\nresult={'delta':d,'preview':r}"
+    },
+    "dispatches": [
+      {
+        "name": "preview_move",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            0.0717,
+            -0.0884,
+            0.1286
+          ],
+          "yaw_world_rad": 0.0,
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        }
+      }
+    ],
+    "result": {
+      "result": {
+        "delta": [
+          0.22836295823976183,
+          -0.07093668961283084,
+          -0.13322739381818244
+        ],
+        "preview": {
+          "status": "read"
+        }
+      }
+    }
+  },
+  {
+    "turn": 7,
+    "model_program": {
+      "key": "gather1",
+      "code": "snap='fc509a41c82e40aabce7b0c41501d51e'\nsp1=call('surface_point',snapshot_id=snap,camera='agentview',x=150,y=210)\nsp2=call('surface_point',snapshot_id=snap,camera='agentview',x=150,y=198)\nsp3=call('surface_point',snapshot_id=snap,camera='robot0_eye_in_hand',x=192,y=285)\nhg=call('hand_geometry')\nresult={'sp1':sp1,'sp2':sp2,'sp3':sp3,'hg':hg}"
+    },
+    "dispatches": [
+      {
+        "name": "surface_point",
+        "args": {
+          "snapshot_id": "fc509a41c82e40aabce7b0c41501d51e",
+          "camera": "agentview",
+          "x": 150,
+          "y": 210
+        }
+      },
+      {
+        "name": "surface_point",
+        "args": {
+          "snapshot_id": "fc509a41c82e40aabce7b0c41501d51e",
+          "camera": "agentview",
+          "x": 150,
+          "y": 198
+        }
+      },
+      {
+        "name": "surface_point",
+        "args": {
+          "snapshot_id": "fc509a41c82e40aabce7b0c41501d51e",
+          "camera": "robot0_eye_in_hand",
+          "x": 192,
+          "y": 285
+        }
+      },
+      {
+        "name": "hand_geometry",
+        "args": {}
+      }
+    ],
+    "result": {
+      "result": {
+        "sp1": {
+          "status": "read"
+        },
+        "sp2": {
+          "status": "read"
+        },
+        "sp3": {
+          "status": "read"
+        },
+        "hg": {
+          "status": "read"
+        }
+      }
+    }
+  },
+  {
+    "turn": 14,
+    "model_program": {
+      "key": "assess1",
+      "code": "snap='b99b42f79146459497a06226fc81fb95'\nsp1=call('surface_point',snapshot_id=snap,camera='agentview',x=150,y=210)\nsp2=call('surface_point',snapshot_id=snap,camera='agentview',x=150,y=195)\nsp3=call('surface_point',snapshot_id=snap,camera='robot0_eye_in_hand',x=192,y=285)\nhg=call('hand_geometry')\nresult={'sp1':sp1,'sp2':sp2,'sp3':sp3,'hg':hg}"
+    },
+    "dispatches": [
+      {
+        "name": "surface_point",
+        "args": {
+          "snapshot_id": "b99b42f79146459497a06226fc81fb95",
+          "camera": "agentview",
+          "x": 150,
+          "y": 210
+        }
+      },
+      {
+        "name": "surface_point",
+        "args": {
+          "snapshot_id": "b99b42f79146459497a06226fc81fb95",
+          "camera": "agentview",
+          "x": 150,
+          "y": 195
+        }
+      },
+      {
+        "name": "surface_point",
+        "args": {
+          "snapshot_id": "b99b42f79146459497a06226fc81fb95",
+          "camera": "robot0_eye_in_hand",
+          "x": 192,
+          "y": 285
+        }
+      },
+      {
+        "name": "hand_geometry",
+        "args": {}
+      }
+    ],
+    "result": {
+      "result": {
+        "sp1": {
+          "status": "read"
+        },
+        "sp2": {
+          "status": "read"
+        },
+        "sp3": {
+          "status": "read"
+        },
+        "hg": {
+          "status": "read"
+        }
+      }
+    }
+  }
+]

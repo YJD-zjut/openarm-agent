@@ -31,3 +31,7 @@ route_audit.py实际核对C18/C21最初10步trace字节相同，最终命令字�
 ## M-P2 运动与时基口径
 
 time_motion_audit.py已独立从a11相邻2ms采样重算C15/C17-old/C17-pd交接TCP速度，输出明确为后向差分，不冒称瞬时Jacobian速度或外部实测。C12b三模式实际clock输入步号严格递增，按ns/due_ns重算实际滞后及相邻输入间隔；输出保留主机调度偏差，不将“设置50ms”冒称严格实时。完整同图、实际请求/回执、候选就绪与合法派发关系仍需独立核验，不能仅凭本项签Duplex收益。历史模型费用及分母不变。
+
+## Workspace原始程序与环境差异
+
+实际运行`python3 -m unittest r03c_test`在导入链因系统Python缺MuJoCo失败，0个实际测试被执行；不能称测试失败证明实现错误。为避免安装/重建仿真，workspace_sample_audit.py仅AST提取原program函数，调用同一隔离child，读取C14-P第3/7/14轮原response中的模型code，使用只读stub回执记录子调用。实际输出保存，证明这三段代码确来自模型响应、能通过原程序解释器形成调用；stub不证明原物理调用成功，不等同原整套unittest通过。原程序顺序由模型code表达，不能把这些样例全归为后台固定任务脚本；是否实际利用返回值及真实任务效果仍依原wire/事件核。
