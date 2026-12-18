@@ -38,3 +38,29 @@ class RegionLinkage(unittest.TestCase):
   a=o.region_evidence([0,0,10,8]);b=o.region_evidence([0,0,10,8]);r=a['regions'][0]
   self.assertEqual(r['region_id'],b['regions'][0]['region_id']);self.assertIsNone(r['semantic_object_id']);self.assertEqual(r['coordinate_frame'],'world')
   m[1,1]=False;c=o.region_evidence([0,0,10,8]);self.assertNotEqual(r['region_id'],c['regions'][0]['region_id'])
+
+class FrameSemantics(unittest.TestCase):
+ def test_conditional_axes_and_unknown(self):
+  from rua_perception.state import SelfWorld
+  w=SelfWorld()
+  for key,quat in [('before',[0,0,0,1]),('after',[1,0,0,0]),('unknown',None)]:
+   w.record_body(dict(body_id='openarm',state_id=key,time_s=1.,frame='base',quat_xyzw=quat))
+  for key,frame,z in [('before','tcp',1),('after','tcp',-1),('after','base',1)]:
+   r=w.project_translation(key,frame,[0,0,1])
+   self.assertEqual(r['conditional_translation_m'][2],z)
+   self.assertFalse(r['executed']);self.assertIsNone(r['feasible'])
+  for key,frame in [('unknown','tcp'),('before','world')]:
+   with self.assertRaises(ValueError):w.project_translation(key,frame,[0,0,1])
+
+class CameraEvidence(unittest.TestCase):
+ def test_projection_depth_and_time(self):
+  a,b=Contracts().make(),Contracts().make()
+  p=a.view.xyz[2,3].tolist()
+  rows=b.project_evidence(a,[p,[0,0,-1],[100,100,1]])['points']
+  np.testing.assert_allclose(rows[0]['uv_px'],[3,2])
+  self.assertEqual(rows[0]['depth_minus_expected_m'],0)
+  self.assertFalse(rows[1]['in_frame']);self.assertFalse(rows[2]['in_frame'])
+  z=Observation(a.identity,a.rgb,np.zeros_like(a.view.depth),a.K,np.eye(4),a.body)
+  self.assertIsNone(z.project_evidence(a,[p])['points'][0]['depth_m'])
+  b.identity=Identity('other','new','wrist',2.,'world','fixture')
+  with self.assertRaises(ValueError):b.project_evidence(a,[p])

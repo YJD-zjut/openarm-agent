@@ -73,3 +73,13 @@ Observation.region_evidence提供按原观测+camera+实际mask内容散列的re
 第二自主取证试次DM-agent-ccdb02202cd142328ec27bb8920f8837已完成，两响应5590Token/1自主ROI，掩码关联候选未证明改善，完整证据私有实验库归档。实际检查模型可见图确认GrabCut大区域混入桌面/机器人；任务未正确完成，不归因单一模型或工程错误。两闭环均静态取证，未主动运动，累计已知模型12086Token。后继优先核服务器已有clipseg-a33权重与项目原worker，不新下载大模型。
 
 CLIPSeg专业后端实际探针：服务器既有clipseg-a33/model.safetensors SHA d00ca85d6b859f9d07b7cfb8ef26fe9771cb275b34c9368f2ecf603139307f55与原worker固定值一致；使用原worker，仅适配固定模型目录及Python3.10的hashlib.file_digest兼容。CPU推理，两文本blue cube/yellow cube，每项原threshold=.5产生一个候选区域，最大模型响应约.934/.938；这不是校准概率或物理正确证据。返回概率图真实输入原segment(...prediction=...)与MetricView.geometry，结果clipseg_probe.json。不新增下载、不改分割阈值、不从仿真对象状态生成mask；探针query由开发者提供，非Agent自主工具调用。完整原worker执行仅路径/哈希API适配，尚未接入Agent选择；后继核实际mask归属/几何/负控及许可证来源，不以单例分割数宣称通用语义感知完成。
+
+## R03-D 可复用接线与边界（监工，2026-12-18）
+
+监工执行与开发，科学家维护共同入口，未代签独立验收。实验索引见私有 RUA-experiments 的 management/stages/R03.md §13、research/r03_d_monitor。执行环境为隔离 OpenArm v1 MuJoCo 3.6.0，复用原 simulation/model、vision、backend.Sim、study.D 与 evaluate。模拟红块候选及控制内的对准、夹持和抬升是原有组合能力，启动该能力只能计一次模型选择。限已适配物体；不把颜色检测当通用语义；不把仿真触指信号当实机传感器。无 ROS 或真机派发，原规划与保护未改。
+
+- 在仓库根设置 PYTHONPATH=src:integrations/codex_openarm_mcp/src:simulation、OPENARM_SIM_ROOT 指向现有资产、MUJOCO_GL=egl，使用已配置仿真解释器。python -m unittest discover -s simulation/rua_perception 和 python -m unittest discover -s deploy/monitor 为离线测试。命令中的 python 指该解释器。
+- 共同入口可仅导入 rua_perception.observation、state 与 body_profile，无需服务器。Panda 回执与 OpenArm 测量分别适配，禁混 site/工具身体姿态、双滑块与实际开口。project_translation 仅按快照做换系，不猜意图、IK 或真实结果。
+- 可选 professional.delegate 仅在明确启用的试验端使用，固定 SSH 别名与已核 CPU worker，原 worker 由 integrations/codex_openarm_mcp/perception_worker/clipseg.py 结合 deploy/monitor/clipseg-server.patch 生成。参数经 stdin 送入，输入输出及错误存独立目录。CLI agent_trial --professional 为静态条件，图片不随调用更新，运动试次由 physical 或 embodied 复用现有 Sim，随模型请求获得新帧。仿真在调用间暂停；历史回执不作持续时间。代码导入不触发服务。
+- 5cc5865 是原 eager 试次，2de5a23 使用 deploy/monitor/query_tiles.py，ec1887e 为独立开发者固定对照。af8ead5 首次实测触指和轴向，c04d266 仅补明确未分配操作的拒绝详情，9acfd0e 补显式基座方向。不能把版本间差异当成单因素因果。query_tiles 复用已安装 Transformers 5.3.0 的 Qwen3.5 eager 算子（Apache-2.0），沿查询轴分块，未变更键维、上下文和模型权重，非严格数值等价。
+- 复验脚本 review/live_views.py、body_transfer.py、command_effect.py 使用已归档的试次目录；d_series.py 基于固定 0ffff05，需具备对应 Git 对象。前向重算不增加积分。实验证据不回灌模型。运行时无需读科研归档。

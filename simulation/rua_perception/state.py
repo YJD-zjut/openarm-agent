@@ -31,3 +31,20 @@ class SelfWorld:
         if s.get('tcp_m') is None:raise ValueError('tcp_unknown')
         p=o.view.xyz[y,x];delta=p-np.array(s['tcp_m'])
         return dict(source=o.provenance(),surface_m=p.tolist(),tcp_to_visible_surface_world_m=delta.tolist(),distance_m=float(np.linalg.norm(delta)),prediction=None,uncertainty='visible sample; not object identity, grasp point or collision clearance')
+
+    def project_translation(self,state_id,frame,translation_m):
+        """Coordinate expression only. No IK, contact, dispatch or target selection."""
+        from scipy.spatial.transform import Rotation
+        state=self._bodies[state_id]
+        v=np.asarray(translation_m)
+        if v.shape!=(3,) or v.dtype.kind not in 'iuf' or not np.isfinite(v).all():
+            raise ValueError('translation_m')
+        if frame=='tcp':
+            if state.get('quat_xyzw') is None:
+                raise ValueError('orientation_unknown')
+            v=Rotation.from_quat(state['quat_xyzw']).apply(v)
+        elif frame!=state['frame']:
+            raise ValueError('frame_mismatch')
+        return dict(state_id=state_id,time_s=state['time_s'],frame=state['frame'],
+                    conditional_translation_m=v.tolist(),executed=False,feasible=None,
+                    actual_effect=None,assumes='rigid frame at referenced snapshot')
