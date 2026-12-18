@@ -42,6 +42,11 @@ class StateContracts(unittest.TestCase):
   self.assertAlmostEqual(rel['distance_m'],.1)
   self.assertIsNone(rel['semantic_relation'])
   with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('a','other','b',2.,'world',(0,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('c','snap','other',1.,'world',(0,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('c','snap2','b',1.,'camera',(0,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('a','snap','b',1.,'world',(0.2,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):ObjectMeasurement('bad','s','b',1.,'world',(0,0,0.1),None,1,None,'depth')
+  with self.assertRaises(ValueError):w.measured_relation('a','b','missing')
 
 class RegionLinkage(unittest.TestCase):
  def test_measurement_ids_do_not_claim_object_identity(self):

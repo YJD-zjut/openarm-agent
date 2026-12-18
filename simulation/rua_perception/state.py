@@ -36,6 +36,8 @@ class ObjectMeasurement:
             object.__setattr__(self, 'visible_extent_m', e)
         if self.confidence is not None and (not np.isfinite(self.confidence) or not 0 <= self.confidence <= 1):
             raise ValueError('confidence')
+        if type(self.visible) is not bool:
+            raise ValueError('visible')
 
     def as_measurement(self):
         return dict(object_id=self.object_id, snapshot_id=self.snapshot_id,
@@ -80,14 +82,20 @@ class SelfWorld:
         self._objects[key] = value
 
     def object(self, object_id, snapshot_id):
-        value = copy.deepcopy(self._objects[(object_id, snapshot_id)])
+        try:
+            value = copy.deepcopy(self._objects[(object_id, snapshot_id)])
+        except KeyError as error:
+            raise ValueError('unknown_object_snapshot') from error
         value['unknown'] = ['full_shape', 'occluded_surface', 'holding_status']
         return value
 
     def measured_relation(self, object_a, object_b, snapshot_id):
         """Return a same-snapshot relative vector, without semantic labels."""
-        a = self._objects[(object_a, snapshot_id)]
-        b = self._objects[(object_b, snapshot_id)]
+        try:
+            a = self._objects[(object_a, snapshot_id)]
+            b = self._objects[(object_b, snapshot_id)]
+        except KeyError as error:
+            raise ValueError('unknown_object_snapshot') from error
         if (a['state_id'], a['time_s'], a['frame']) != (b['state_id'], b['time_s'], b['frame']):
             raise ValueError('unmatched_object_state')
         delta = (np.asarray(b['position_m']) - np.asarray(a['position_m'])).tolist()
