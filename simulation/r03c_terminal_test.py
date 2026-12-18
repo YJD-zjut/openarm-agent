@@ -27,5 +27,9 @@ class Tests(unittest.TestCase):
             make(dict(finish_reason='tool_calls',message=m))
             with self.assertRaisesRegex(RuntimeError,'no valid report'):run()
             make(dict(finish_reason='stop',message=dict(role='assistant',content='unknown')))
+            with self.assertRaisesRegex(RuntimeError,'already used'):run()
+            s.decision_slots=26
+            (Path(d)/'21.response').read_bytes()
             self.assertEqual(run(),'unknown')
+            self.assertTrue((Path(d)/'27.response').exists())
             self.assertNotIn('tools',json.loads(send.call_args.args[0]))

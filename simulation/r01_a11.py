@@ -202,7 +202,8 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
     if any(not isinstance(task, str) or not task.strip() for task in followup_tasks):
         raise ValueError("invalid follow-up task")
     followups = iter(followup_tasks)
-    return _trial_loop(s, opening(s, task), deadline, core_request, followups)
+    return _trial_loop(s, opening(s, task), deadline, core_request, followups,
+                       slots=getattr(s,"decision_slots",20))
 
 
 def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):

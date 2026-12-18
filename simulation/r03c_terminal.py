@@ -24,19 +24,22 @@ class Reporter(Options):
             raise RuntimeError('missing terminal results')
         w=compact(dict(model='qwen4',temperature=0,reasoning_effort='low',max_tokens=4096,
             messages=ms+[dict(role='user',content='Reporting only. No tools or further actions. Report task status, evidence and uncertainty.')]))
+        turn=getattr(self,'decision_slots',20)+1
+        if any((self.arm.run/f'{turn}.{k}').exists() for k in ('wire','response')):
+            raise RuntimeError('report slot already used')
         raw=json.dumps(w).encode()
         audit={}
         n=count(w,audit)
-        self.event('preflight',turn=21,wire=sha(raw),spent=spent,report_only=True,**audit)
+        self.event('preflight',turn=turn,wire=sha(raw),spent=spent,report_only=True,**audit)
         if not 0<n<=32768-4096 or spent+n+4096>self.trial_tokens:raise RuntimeError('token reservation')
-        (self.arm.run/'21.wire').write_bytes(raw)
+        (self.arm.run/f'{turn}.wire').write_bytes(raw)
         status,b=send_http(raw,remaining(deadline))
-        (self.arm.run/'21.response').write_bytes(b)
+        (self.arm.run/f'{turn}.response').write_bytes(b)
         out=json.loads(b)
         self.delivery(w,out)
         if out.get('usage'):
             spent+=usage(n,out)
-            self.event('charge',turn=21,spent=spent,status=status)
+            self.event('charge',turn=turn,spent=spent,status=status)
         remaining(deadline)
         if status!=200 or out.get('error') or not out.get('usage') or out.get('model')!='qwen4':
             raise RuntimeError('closeout response')
@@ -45,7 +48,7 @@ class Reporter(Options):
         t=m.get('content')
         if c['finish_reason']!='stop' or m.get('tool_calls') or m['role']!='assistant' or not isinstance(t,str) or not t.strip() or self.text_call(t):
             raise RuntimeError('no valid report')
-        self.event('answer',turn=21,text=t,report_only=True)
+        self.event('answer',turn=turn,text=t,report_only=True)
         return t
 if __name__=='__main__':
     pins()

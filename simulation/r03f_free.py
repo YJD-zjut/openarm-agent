@@ -7,6 +7,20 @@ from r03f_exit import Probe
 CASES={'FS33':('E02','paced'),'FS34':('E02','probe'),
        'FS35':('E05','probe'),'FS36':('E05','paced')}
 
+EXTENDED={'FS38':'FS33','FS39':'FS36'}
+CASES.update({k:CASES[v] for k,v in EXTENDED.items()})
+
+class Longer(Agent):
+    decision_slots=26
+    def prepare_context(self,payload,spent):
+        from r03f_agent import RULE
+        data=super().prepare_context(payload,spent)
+        head=data['messages'][0]
+        if head['content'].count(RULE)!=1 or RULE.count('20')!=2:
+            raise ValueError('slot contract')
+        head['content']=head['content'].replace(RULE,RULE.replace('20',str(self.decision_slots)))
+        return data
+
 def main(tag):
     scene,mode=CASES[tag]
     label={'E02':'blue cube','E05':'yellow rectangular box'}[scene]
@@ -15,7 +29,7 @@ def main(tag):
     pins()
     body={'paced':Meter,'probe':Probe}[mode](config(scene,paced=True))
     try:
-        s=Agent(body,'conditional')
+        s=(Longer if tag in EXTENDED else Agent)(body,'conditional')
         try:
             s.event('free_transfer_config',tag=tag,scene=scene,mode=mode,task=task)
             trial(s,task,s.deadline)
