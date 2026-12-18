@@ -39,3 +39,19 @@ def check(tag):
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('assertions required')
     for tag in sys.argv[1:]:print(json.dumps(check(tag),allow_nan=False))
+
+def matched():
+    ref=json.loads((root/'FS13/candidate-1.json').read_bytes())
+    for tag in ('FS14','FS15'):
+        d=root/tag
+        p=json.loads((d/'matched.json').read_bytes())
+        assert p['call']==ref['call'] and p['wire']==ref['wire']
+        assert p['due_ns']-p['received']==ref['ready_ns']-ref['received']
+        assert (root/'FS12/evaluation/trace.jsonl').read_bytes().startswith((d/'evaluation/trace.jsonl').read_bytes())
+        e=events(tag)
+        boundary,=[x for x in e if x['kind']=='loaded_boundary']
+        outcome,=[x for x in e if x['kind']=='loaded_outcome']
+        assert outcome['status']=='read' and (p['received']<boundary['wall_ns'])==(tag=='FS15')
+        assert e[-1]['unknown'] is False and e[-1]['locked'] is False
+        print(tag,'wait steps',outcome['step']-81,'response jitter ms',(p['ready_ns']-p['due_ns'])/1e6,
+            'observe ms from capture',(outcome['wall_ns']-p['captured'])/1e6)
