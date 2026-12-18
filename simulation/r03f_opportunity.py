@@ -31,9 +31,12 @@ class Continued(Agent):
         return prepared
     terminal_report=False
 
-def replay(s,task):
-    d=root/PARENT
-    old=events(PARENT)
+def replay(s,task,*,parent=PARENT):
+    if parent not in (PARENT,'FS46'):raise ValueError('unregistered')
+    carry=parent=='FS46'
+    slots=26 if carry else 20
+    d=root/parent
+    old=events(parent)
     if old[-1]['kind']!='end' or old[-1]['locked'] or old[-1]['unknown']:raise ValueError('source stopped')
     audit_rows=list(map(json.loads,(d/'control/audit.jsonl').read_bytes().splitlines()))
     if any(a['error'] or a['errors'] or a['receipt']['status']!='segment_finished' for a in audit_rows):
@@ -51,16 +54,16 @@ def replay(s,task):
     s.source='replay'
     s.prior=opening(s,task)
     if s.prior[2]!=sample():raise ValueError('opening mismatch')
-    turns=audit(PARENT)['turns']
-    s.prior_cost=sum(x['tokens'] for x in turns[:20])
+    turns=audit(parent)['turns']
+    s.prior_cost=sum(x['tokens'] for x in turns[:slots])
     s.trial_tokens-=s.prior_cost
-    if len(turns)!=21 or turns[20]['tool_count']!=0:raise ValueError('not capped')
-    for i in range(1,21):
+    if len(turns)!=slots+1 or turns[slots]['tool_count']!=0:raise ValueError('not capped')
+    for i in range(1,slots+1):
         choice=json.loads((d/f'{i}.response').read_bytes())['choices'][0]
         m=choice['message']
         for c in m['tool_calls']:
             f=c['function']
-            if f['name'] not in ('surface_point','hand_geometry','hand_relation','preview_move',
+            if not (carry and f['name'] in ('detail','move','maintain_pose')) and f['name'] not in ('surface_point','hand_geometry','hand_relation','preview_move',
                                  'execute_plan','observe','gripper','lower_until_support'):raise ValueError('unsupported replay')
             args=json.loads(f['arguments'])
             if 'snapshot_id' in args:
@@ -73,12 +76,23 @@ def replay(s,task):
                 or r.get('reason')!=receipts[cid].get('reason')):raise RuntimeError('replay changed')
             s.prior.append(dict(role='tool',tool_call_id=cid,content=json.dumps(r)))
             if name=='observe':s.prior.append(sample())
+            if carry and getattr(s,'extra',None):
+                if name!='detail':raise ValueError('unexpected image')
+                original=json.loads((d/f'{i+1}.wire.refs').read_bytes())['messages'][len(s.prior)]
+                import hashlib
+                url=s.extra['content'][-1]['image_url']['url']
+                key=hashlib.sha256(url.split(',',1)[1].encode()).hexdigest()
+                if not original['content'][-1]['image_url']['url'].endswith('@R02PNG'+key+'@'):
+                    raise ValueError('detail mismatch')
+                s.prior.append(s.extra)
+                s.extra=None
     path='evaluation/trace.jsonl'
     if (next(samples,None) is not None or (d/path).read_bytes()!=(s.arm.run/path).read_bytes()
-        or r['physical_feedback']['stop']!='contact_candidate'):raise RuntimeError('unmatched')
+        or (not carry and r['physical_feedback']['stop']!='contact_candidate')
+        or (carry and (name!='observe' or r['status']!='read' or s.current()['steps']!=109))):raise RuntimeError('unmatched')
     s.final_receipt=cid
-    s.event('matched_prefix',parent=PARENT,steps=s.current()['steps'],prior_cost=s.prior_cost,
-            prior_turns=20,extra=EXTRA,reference_ids=ids)
+    s.event('matched_prefix',parent=parent,steps=s.current()['steps'],prior_cost=s.prior_cost,
+            prior_turns=slots,extra=4 if carry else EXTRA,reference_ids=ids)
     s.source='self'
 
 if __name__=='__main__':
