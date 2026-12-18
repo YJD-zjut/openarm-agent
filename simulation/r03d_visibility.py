@@ -15,7 +15,7 @@ def audit(tag):
         assert hashlib.sha256(p.read_bytes()).hexdigest()==hashes[name]
         return p
     xml=ET.parse(verified('actual.xml'))
-    obs=times['frames'][1]['source']
+    obs=next(f['source'] for f in reversed(times['frames'][1:]) if f['source'])
     with np.load(verified(obs)) as z:
         cam='robot0_eye_in_hand'
         K=z[cam+'_K']; T=z[cam+'_T']; stamp=float(z['time'])
@@ -33,8 +33,9 @@ def audit(tag):
     local=(world-T[:3,3])@T[:3,:3]
     assert (local[:,2]>0).all()
     uv=local@K.T
+    x=uv[:,0]/uv[:,2]
     y=uv[:,1]/uv[:,2]
-    return dict(tag=tag,time=stamp,vertices=n,y_pixels=[float(y.min()),float(y.max())],
+    return dict(tag=tag,time=stamp,vertices=n,source=obs,x_pixels=[float(x.min()),float(x.max())],y_pixels=[float(y.min()),float(y.max())],
         entirely_below=bool(y.min()>rgb.shape[0]),mesh_sha=hashlib.sha256(raw).hexdigest(),
         wrist_sha=hashlib.sha256(rgb.tobytes()).hexdigest())
 if __name__=='__main__':print(json.dumps([audit(t) for t in sys.argv[1:]],indent=2))
