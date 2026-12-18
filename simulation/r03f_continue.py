@@ -43,7 +43,10 @@ def run(mode):
     pins()
     b=Body(config('E05'))
     try:
-        s={'plain':Agent,'defined':Defined}[mode](b,'conditional')
+        if mode=='explained':
+            from r03f_clearance import Explained
+            s=Explained(b,'conditional')
+        else:s={'plain':Agent,'defined':Defined}[mode](b,'conditional')
         try:
             prefix(s)
             task=TASK.replace('tall orange-red bottle with the light gray cap','yellow rectangular box')
