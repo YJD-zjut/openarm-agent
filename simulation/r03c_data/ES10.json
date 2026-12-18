@@ -1,0 +1,3205 @@
+{
+  "id": "f6eb76519bb24d9c88428354f046c936",
+  "wires": 21,
+  "requests": 21,
+  "tokens": 174894,
+  "infer_ms": 194269.6,
+  "file_span_s": 206.4269676208496,
+  "steps": 81,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.0553,
+          0.0439,
+          0.12
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 44,
+      "receipt": {
+        "execution": "905d4baebe164e2db9dba579c986c5ed/38",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 34,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 0.26714815157061994,
+      "eef": [
+        0.05505497624783405,
+        0.04399438881239047,
+        0.12004921633730413
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.066,
+          0.045,
+          0.032
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 59,
+      "receipt": {
+        "execution": "905d4baebe164e2db9dba579c986c5ed/80",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 15,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 2.4379457344870823,
+      "eef": [
+        0.06359302197561531,
+        0.04463555319119603,
+        0.032131204870281274
+      ]
+    },
+    {
+      "cmd": {
+        "grip": 1
+      },
+      "end": 71,
+      "receipt": {
+        "execution": "905d4baebe164e2db9dba579c986c5ed/114",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 12,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        0.0633142660473506,
+        0.04476970203802893,
+        0.031854835126476064
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.013,
+          0.0448,
+          0.095
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 81,
+      "receipt": {
+        "execution": "905d4baebe164e2db9dba579c986c5ed/184",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 1.349112090979105,
+      "eef": [
+        0.013345532296604259,
+        0.04465420671457512,
+        0.09629593795528738
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "905d4baebe164e2db9dba579c986c5ed/114",
+      "panda-bound-2"
+    ],
+    "index": [
+      5,
+      17
+    ],
+    "tcp": [
+      0.06309235735942928,
+      0.044756877418013416,
+      0.03172569048715369
+    ],
+    "hits": [
+      [
+        72,
+        74,
+        17,
+        19,
+        -2.0418600768620317e-05
+      ],
+      [
+        72,
+        74,
+        17,
+        19,
+        -5.2672948036038196e-06
+      ]
+    ],
+    "time": 3.181999999999871
+  },
+  "actions": [
+    {
+      "turn": "1",
+      "tokens": 4861,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"476b0881d58643109e74553d3e91d17f\", \"camera\": \"agentview\", \"x\": 210, \"y\": 230}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"476b0881d58643109e74553d3e91d17f\", \"camera\": \"robot0_eye_in_hand\", \"x\": 140, \"y\": 45}"
+        }
+      ],
+      "answer": null,
+      "ms": 7827.599999999999
+    },
+    {
+      "turn": "2",
+      "tokens": 5531,
+      "calls": [
+        {
+          "name": "hand_relation",
+          "arguments": "{\"snapshot_id\": \"476b0881d58643109e74553d3e91d17f\", \"camera\": \"agentview\", \"x\": 210, \"y\": 230}"
+        }
+      ],
+      "answer": null,
+      "ms": 1445.2
+    },
+    {
+      "turn": "3",
+      "tokens": 7523,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0553, 0.0439, 0.12], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 1667.9
+    },
+    {
+      "turn": "4",
+      "tokens": 8221,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p1\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 651.4
+    },
+    {
+      "turn": "5",
+      "tokens": 9301,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1588.9
+    },
+    {
+      "turn": "6",
+      "tokens": 11347,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"79c6164f2b3441ceb865f04b7f8f79a6\", \"x\": 190, \"y\": 250}"
+        }
+      ],
+      "answer": null,
+      "ms": 4159.7
+    },
+    {
+      "turn": "7",
+      "tokens": 6516,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.066, 0.045, 0.032], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 7181.3
+    },
+    {
+      "turn": "8",
+      "tokens": 6921,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p2\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 5927.1
+    },
+    {
+      "turn": "9",
+      "tokens": 6907,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1311.5
+    },
+    {
+      "turn": "10",
+      "tokens": 7358,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"23594ca3865f4d9a8e783c436323b660\", \"x\": 210, \"y\": 235}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"23594ca3865f4d9a8e783c436323b660\", \"x\": 190, \"y\": 290}"
+        }
+      ],
+      "answer": null,
+      "ms": 9590.1
+    },
+    {
+      "turn": "11",
+      "tokens": 7182,
+      "calls": [
+        {
+          "name": "gripper",
+          "arguments": "{\"command\": \"close\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 1479.8
+    },
+    {
+      "turn": "12",
+      "tokens": 7553,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0133, 0.0448, 0.095], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 2405.7
+    },
+    {
+      "turn": "13",
+      "tokens": 6906,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1158.4
+    },
+    {
+      "turn": "14",
+      "tokens": 7935,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"a56a7e60da8049c283aba39f709ebba5\", \"camera\": \"robot0_eye_in_hand\", \"x\": 190, \"y\": 290}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"a56a7e60da8049c283aba39f709ebba5\", \"camera\": \"agentview\", \"x\": 210, \"y\": 235}"
+        }
+      ],
+      "answer": null,
+      "ms": 5401.200000000001
+    },
+    {
+      "turn": "15",
+      "tokens": 11217,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        },
+        {
+          "name": "read_body_state",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 33191.200000000004
+    },
+    {
+      "turn": "16",
+      "tokens": 11411,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.013, 0.0448, 0.095], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 21247.7
+    },
+    {
+      "turn": "17",
+      "tokens": 8607,
+      "calls": [
+        {
+          "name": "inspect_plan",
+          "arguments": "{\"ref\": \"p3\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 2945.6
+    },
+    {
+      "turn": "18",
+      "tokens": 11595,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p3\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 33107.8
+    },
+    {
+      "turn": "19",
+      "tokens": 8965,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1580.6000000000001
+    },
+    {
+      "turn": "20",
+      "tokens": 11799,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"008bd812d3b74170a29a754f71dfc313\", \"camera\": \"agentview\", \"x\": 210, \"y\": 195}"
+        }
+      ],
+      "answer": null,
+      "ms": 34444.799999999996
+    },
+    {
+      "turn": "21",
+      "tokens": 7238,
+      "calls": [],
+      "answer": "**Task status: Partial / not complete.**\n\n**What was achieved (evidence):**\n- The blue cube was grasped and lifted: initial cube surface point measured at world z \u2248 0.050 m (t\u22480.5 s); after the lift-and-translate motions (p1 to z=0.12, then p3 to [0.013, 0.045, 0.095]), the current cube surface point (agentview, same snapshot) measures world \u2248 [0.039, 0.039, 0.108] m at t=4.05 s. That is roughly **7 cm above the tabletop** (table surface measured \u2248 0.036 m), satisfying the >3 cm lift criterion.\n- World X displacement of the measured surface point: \u2248 0.089 \u2192 0.039 m, i.e. about **5 cm in negative X** \u2014 right at the threshold, not clearly exceeded.\n- The hand is currently at [0.013, 0.045, 0.096] with jaws open (gap \u2248 0.052 m), but contact checks show `empty: false` and `opposed_recent: true`, and the cube surface point sits at z \u2248 0.108 m \u2014 **above** the grip site. This indicates the cube is still held (or suspended) by the gripper, not resting on the table.\n\n**What was not achieved:**\n- The cube has **not** been left standing unsupported on the tabletop (`supported: false`, cube still at hand height).\n- The hand has **not** been withdrawn from a released cube.\n\n**Uncertainty:**\n- All position evidence comes from single-pixel surface measurements, not object centers; the two surface queries hit different pixels/faces, so the ~5 cm X displacement is approximate and could be slightly under or over 5 cm.\n- Cube identity is inferred from image context; contact checks confirm opposed contact history but not object identity or successful placement.\n- The gripper state is ambiguous: jaws are open yet `empty: false` with recent opposed contact \u2014 the cube may be trapped between open jaws or resting on the gripper rather than the table.\n\n**Conclusion:** The lift and lateral move were executed, but the release-on-table and hand withdrawal steps were not completed within the response budget. Outcome: partial success with the cube still in the hand; final placement and exact displacement unverified.",
+      "ms": 15956.1
+    }
+  ],
+  "terminals": 5,
+  "clock_errors": 0,
+  "target_start": [
+    0.065,
+    0.045,
+    0.02498547741860806
+  ],
+  "target_end": [
+    0.01495275691438402,
+    0.044596810112027915,
+    0.08958737231152218
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": "c3bb92043200a974bc5675debb7cdf19d94885b4e6a0067e7e3c537d9a888787",
+  "failed_responses": [],
+  "accepted": 21,
+  "core": {
+    "version": "r02-core-ledger-preview-1",
+    "source_sha256": "76897a97e49976d9e64f40702a165e47876f05d05ae89405217822c1900c219b",
+    "records": [
+      {
+        "execution_ref": "905d4baebe164e2db9dba579c986c5ed/38",
+        "decision": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/35",
+          "source": "self",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.0553,
+                0.0439,
+                0.12
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "call_0fddefebc84543538b77ff75",
+            "state_id": "905d4baebe164e2db9dba579c986c5ed0"
+          }
+        },
+        "information": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/2",
+          "snapshot": "476b0881d58643109e74553d3e91d17f",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.0553,
+            0.0439,
+            0.12
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "905d4baebe164e2db9dba579c986c5ed/38",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 44,
+          "operation_number": 1,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.0002450237521659515,
+            -9.43888123904682e-05,
+            -4.921633730413377e-05
+          ],
+          "rotation_error_rad": 0.003054756038479227,
+          "resolved": {
+            "xyz": [
+              0.0553,
+              0.0439,
+              0.12
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 34,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.1999999999999793,
+          "body": {
+            "id": "905d4baebe164e2db9dba579c986c5ed1",
+            "eef": [
+              0.05505497624783405,
+              0.04399438881239047,
+              0.12004921633730413
+            ],
+            "quat": [
+              0.9999988335584195,
+              -7.842965163967763e-05,
+              -0.0015109406540811355,
+              0.00020925804436184355
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07947295010322175,
+            "steps": 44,
+            "time": 2.1999999999999793,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 326,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              0.009750819297526045,
+              0.21105549249891192,
+              -0.008204726763358774,
+              0.45244662915673445,
+              0.007267403322202219,
+              -0.3522252836848588,
+              -0.014748456287431693
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.07658914682584284,
+              0.0015904104535034787,
+              0.016216143518107264
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 44,
+            "this_dispatch": 34
+          }
+        },
+        "accepted_feedback_wires": [
+          "2863fbb69cc10cf675b61fa29f593de2b8356c95b8e9d727b46911fe69fc3252",
+          "f5064c379061f41743fe03a4001a24e09b3c97fc0f84b8b8d02ab128a5abbfb8"
+        ],
+        "evidence_refs": {
+          "dispatch": "905d4baebe164e2db9dba579c986c5ed/39",
+          "boundary": "905d4baebe164e2db9dba579c986c5ed/40",
+          "effect": "905d4baebe164e2db9dba579c986c5ed/41",
+          "receipt": "905d4baebe164e2db9dba579c986c5ed/44"
+        },
+        "effects": {
+          "body_response": {
+            "id": "905d4baebe164e2db9dba579c986c5ed1",
+            "eef": [
+              0.05505497624783405,
+              0.04399438881239047,
+              0.12004921633730413
+            ],
+            "quat": [
+              0.9999988335584195,
+              -7.842965163967763e-05,
+              -0.0015109406540811355,
+              0.00020925804436184355
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07947295010322175,
+            "steps": 44,
+            "time": 2.1999999999999793,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 326,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              0.009750819297526045,
+              0.21105549249891192,
+              -0.008204726763358774,
+              0.45244662915673445,
+              0.007267403322202219,
+              -0.3522252836848588,
+              -0.014748456287431693
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.07658914682584284,
+              0.0015904104535034787,
+              0.016216143518107264
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "905d4baebe164e2db9dba579c986c5ed/38",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 44,
+            "operation_number": 1,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0002450237521659515,
+              -9.43888123904682e-05,
+              -4.921633730413377e-05
+            ],
+            "rotation_error_rad": 0.003054756038479227,
+            "resolved": {
+              "xyz": [
+                0.0553,
+                0.0439,
+                0.12
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 34,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.1999999999999793
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "905d4baebe164e2db9dba579c986c5ed/80",
+        "decision": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/77",
+          "source": "self",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.066,
+                0.045,
+                0.032
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "call_f7e3568567ed4c0dbed50c14",
+            "state_id": "905d4baebe164e2db9dba579c986c5ed1"
+          }
+        },
+        "information": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/52",
+          "snapshot": "79c6164f2b3441ceb865f04b7f8f79a6",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.066,
+            0.045,
+            0.032
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "905d4baebe164e2db9dba579c986c5ed/80",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 59,
+          "operation_number": 2,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.0024069780243846928,
+            0.0003644468088039657,
+            -0.00013120487028127348
+          ],
+          "rotation_error_rad": 0.007846156069841976,
+          "resolved": {
+            "xyz": [
+              0.066,
+              0.045,
+              0.032
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 15,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.9499999999998967,
+          "body": {
+            "id": "905d4baebe164e2db9dba579c986c5ed2",
+            "eef": [
+              0.06359302197561531,
+              0.04463555319119603,
+              0.032131204870281274
+            ],
+            "quat": [
+              0.999992304739235,
+              0.00018232434643833395,
+              0.0038806821555860535,
+              -0.0005454595787038336
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07972692634980402,
+            "steps": 59,
+            "time": 2.9499999999998967,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 311,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              0.009582994166851355,
+              0.15891946594701004,
+              -0.012355951407477389,
+              -0.004760745966688522,
+              -0.003049874546108642,
+              0.19906132758732775,
+              0.003445532422379334
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              -0.009774520522851939,
+              -0.0004218200140064397,
+              -0.08979777032491433
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 59,
+            "this_dispatch": 15
+          }
+        },
+        "accepted_feedback_wires": [
+          "9ad8c2e8af978f7978c1a112f3b240c98b7518f17b6fa92c9e391d0e9efd9ac9"
+        ],
+        "evidence_refs": {
+          "dispatch": "905d4baebe164e2db9dba579c986c5ed/81",
+          "boundary": "905d4baebe164e2db9dba579c986c5ed/82",
+          "effect": "905d4baebe164e2db9dba579c986c5ed/83",
+          "receipt": "905d4baebe164e2db9dba579c986c5ed/86"
+        },
+        "effects": {
+          "body_response": {
+            "id": "905d4baebe164e2db9dba579c986c5ed2",
+            "eef": [
+              0.06359302197561531,
+              0.04463555319119603,
+              0.032131204870281274
+            ],
+            "quat": [
+              0.999992304739235,
+              0.00018232434643833395,
+              0.0038806821555860535,
+              -0.0005454595787038336
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07972692634980402,
+            "steps": 59,
+            "time": 2.9499999999998967,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 311,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              0.009582994166851355,
+              0.15891946594701004,
+              -0.012355951407477389,
+              -0.004760745966688522,
+              -0.003049874546108642,
+              0.19906132758732775,
+              0.003445532422379334
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              -0.009774520522851939,
+              -0.0004218200140064397,
+              -0.08979777032491433
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "905d4baebe164e2db9dba579c986c5ed/80",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 59,
+            "operation_number": 2,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0024069780243846928,
+              0.0003644468088039657,
+              -0.00013120487028127348
+            ],
+            "rotation_error_rad": 0.007846156069841976,
+            "resolved": {
+              "xyz": [
+                0.066,
+                0.045,
+                0.032
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 15,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.9499999999998967
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "905d4baebe164e2db9dba579c986c5ed/114",
+        "decision": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/111",
+          "source": "self",
+          "intent": {
+            "name": "gripper",
+            "args": {
+              "command": "close"
+            },
+            "call_id": "call_a74813a7271d431a89d9eda4",
+            "state_id": "905d4baebe164e2db9dba579c986c5ed2"
+          }
+        },
+        "information": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/93",
+          "snapshot": "23594ca3865f4d9a8e783c436323b660",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "grip": 1
+        },
+        "receipt": {
+          "execution": "905d4baebe164e2db9dba579c986c5ed/114",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 71,
+          "operation_number": 3,
+          "stage": "complete",
+          "body": {
+            "id": "905d4baebe164e2db9dba579c986c5ed3",
+            "eef": [
+              0.0633142660473506,
+              0.04476970203802893,
+              0.031854835126476064
+            ],
+            "quat": [
+              0.999991066760302,
+              9.624591570417396e-05,
+              0.004203117414550591,
+              -0.00043696717843845576
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.05206203397591432,
+            "steps": 71,
+            "time": 3.5499999999998306,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 299,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              -3.811077473500491e-06,
+              8.763724644434277e-06,
+              -3.362332961116658e-05,
+              0.0009874207990147007,
+              7.451309932310409e-05,
+              -0.0015178167485028471,
+              -8.087717660677367e-05
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.00015075280762027178,
+              -3.054452561459213e-05,
+              0.0002348310341857674
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 71,
+            "this_dispatch": null
+          }
+        },
+        "accepted_feedback_wires": [
+          "4c2223b63d317534a55d91885ca7c10468bf5a545fe01e80d4c3e8863378011f"
+        ],
+        "evidence_refs": {
+          "dispatch": "905d4baebe164e2db9dba579c986c5ed/115",
+          "boundary": "905d4baebe164e2db9dba579c986c5ed/116",
+          "effect": "905d4baebe164e2db9dba579c986c5ed/117",
+          "receipt": "905d4baebe164e2db9dba579c986c5ed/120"
+        },
+        "effects": {
+          "body_response": {
+            "id": "905d4baebe164e2db9dba579c986c5ed3",
+            "eef": [
+              0.0633142660473506,
+              0.04476970203802893,
+              0.031854835126476064
+            ],
+            "quat": [
+              0.999991066760302,
+              9.624591570417396e-05,
+              0.004203117414550591,
+              -0.00043696717843845576
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.05206203397591432,
+            "steps": 71,
+            "time": 3.5499999999998306,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 299,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              -3.811077473500491e-06,
+              8.763724644434277e-06,
+              -3.362332961116658e-05,
+              0.0009874207990147007,
+              7.451309932310409e-05,
+              -0.0015178167485028471,
+              -8.087717660677367e-05
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.00015075280762027178,
+              -3.054452561459213e-05,
+              0.0002348310341857674
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": false,
+            "supported": false,
+            "opposed_recent": true
+          },
+          "local": {
+            "execution": "905d4baebe164e2db9dba579c986c5ed/114",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 71,
+            "operation_number": 3,
+            "stage": "complete"
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "905d4baebe164e2db9dba579c986c5ed/184",
+        "decision": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/181",
+          "source": "self",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.013,
+                0.0448,
+                0.095
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "call_6b2c564b72b24d969f77117f",
+            "state_id": "905d4baebe164e2db9dba579c986c5ed3"
+          }
+        },
+        "information": {
+          "ref": "905d4baebe164e2db9dba579c986c5ed/134",
+          "snapshot": "a56a7e60da8049c283aba39f709ebba5",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.013,
+            0.0448,
+            0.095
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "905d4baebe164e2db9dba579c986c5ed/184",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 81,
+          "operation_number": 4,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            -0.00034553229660425934,
+            0.0001457932854248764,
+            -0.001295937955287374
+          ],
+          "rotation_error_rad": 0.0016036099256589481,
+          "resolved": {
+            "xyz": [
+              0.013,
+              0.0448,
+              0.095
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 10,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 4.049999999999776,
+          "body": {
+            "id": "905d4baebe164e2db9dba579c986c5ed4",
+            "eef": [
+              0.013345532296604259,
+              0.04465420671457512,
+              0.09629593795528738
+            ],
+            "quat": [
+              0.9999996785544175,
+              0.00022905998853994802,
+              0.0007668282028714818,
+              -4.896008148741438e-05
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.0518585775574641,
+            "steps": 81,
+            "time": 4.049999999999776,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 289,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.004442686542184376,
+              -0.24447378082125237,
+              0.0017592465717582047,
+              -0.48396948505086285,
+              0.003229092095719374,
+              0.38361151183461006,
+              0.0042210155561295285
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              -0.08923657100971906,
+              -0.0038386822623556567,
+              -0.0003433352042289408
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 81,
+            "this_dispatch": 10
+          }
+        },
+        "accepted_feedback_wires": [
+          "ccdaedb4a0c73f54f1d3b7df7097ec8dcf908b498847f6e50603c16a43f43c7f"
+        ],
+        "evidence_refs": {
+          "dispatch": "905d4baebe164e2db9dba579c986c5ed/185",
+          "boundary": "905d4baebe164e2db9dba579c986c5ed/186",
+          "effect": "905d4baebe164e2db9dba579c986c5ed/187",
+          "receipt": "905d4baebe164e2db9dba579c986c5ed/190"
+        },
+        "effects": {
+          "body_response": {
+            "id": "905d4baebe164e2db9dba579c986c5ed4",
+            "eef": [
+              0.013345532296604259,
+              0.04465420671457512,
+              0.09629593795528738
+            ],
+            "quat": [
+              0.9999996785544175,
+              0.00022905998853994802,
+              0.0007668282028714818,
+              -4.896008148741438e-05
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.0518585775574641,
+            "steps": 81,
+            "time": 4.049999999999776,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 289,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.004442686542184376,
+              -0.24447378082125237,
+              0.0017592465717582047,
+              -0.48396948505086285,
+              0.003229092095719374,
+              0.38361151183461006,
+              0.0042210155561295285
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              -0.08923657100971906,
+              -0.0038386822623556567,
+              -0.0003433352042289408
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": false,
+            "supported": false,
+            "opposed_recent": true
+          },
+          "local": {
+            "execution": "905d4baebe164e2db9dba579c986c5ed/184",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 81,
+            "operation_number": 4,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              -0.00034553229660425934,
+              0.0001457932854248764,
+              -0.001295937955287374
+            ],
+            "rotation_error_rad": 0.0016036099256589481,
+            "resolved": {
+              "xyz": [
+                0.013,
+                0.0448,
+                0.095
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 10,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 4.049999999999776
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      }
+    ]
+  },
+  "plans": [
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/25",
+      "kind": "workspace_request",
+      "wall_ns": 88490949938739,
+      "call_id": "call_d8f68fea91a04a848b614f3b",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          0.0553,
+          0.0439,
+          0.12
+        ],
+        "yaw_world_rad": 0,
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed0"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/26",
+      "kind": "workspace_plan",
+      "wall_ns": 88491898278467,
+      "record": {
+        "ref": "p1",
+        "state": "905d4baebe164e2db9dba579c986c5ed0",
+        "snapshot": "476b0881d58643109e74553d3e91d17f",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            0.0553,
+            0.0439,
+            0.12
+          ],
+          "yaw_world_rad": 0,
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "prediction": {
+          "target": {
+            "xyz": [
+              0.0553,
+              0.0439,
+              0.12
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "current": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "end": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "peak": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "samples": 54,
+          "expected": 54,
+          "seconds": 0.9334898249944672,
+          "visible_points": 257286,
+          "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+          "aperture": {
+            "inner_faces_world_m": [
+              [
+                0.05529999834192116,
+                0.0056791108129889654,
+                0.12360000093367654
+              ],
+              [
+                0.05529999833805841,
+                0.08212461403558856,
+                0.12360000094983463
+              ]
+            ],
+            "gap_m": 0.07644550322259959,
+            "visible_samples": 0,
+            "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+          },
+          "overlap_location": {
+            "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+            "palm": [],
+            "finger": [],
+            "goal_index": 53
+          }
+        }
+      },
+      "joints": [
+        [
+          -0.02565995048394433,
+          -0.1842773554414363,
+          -0.012712911105133255,
+          -2.4677192568108595,
+          -0.006504400998001957,
+          2.2251070480622253,
+          0.7521822944091527
+        ],
+        [
+          -0.024340282301965385,
+          -0.16882658340385526,
+          -0.01120265001385134,
+          -2.4591423073587473,
+          -0.005709908887624828,
+          2.2330724340733132,
+          0.7544678152277127
+        ],
+        [
+          -0.023042428698280142,
+          -0.15341160459259734,
+          -0.00971275487049575,
+          -2.4504037053154124,
+          -0.004977426002166983,
+          2.2408415850935284,
+          0.7567536483473337
+        ],
+        [
+          -0.021764665995063666,
+          -0.13803334718876592,
+          -0.008244379470185284,
+          -2.441504580317117,
+          -0.00430730520841528,
+          2.2484146126795563,
+          0.759040721507991
+        ],
+        [
+          -0.0205052012094514,
+          -0.12269257809170454,
+          -0.006798725898479126,
+          -2.432445997594719,
+          -0.003699754786960741,
+          2.255791723722408,
+          0.7613298425983358
+        ],
+        [
+          -0.01926218510607169,
+          -0.10738991442248803,
+          -0.005377033864746062,
+          -2.4232289597160452,
+          -0.0031548294183146143,
+          2.2629732107892884,
+          0.7636216941564509
+        ],
+        [
+          -0.018033719034012245,
+          -0.09212582833604872,
+          -0.003980574814371909,
+          -2.4138544038797383,
+          -0.0026724208358552973,
+          2.269959445040633,
+          0.7659168271336879
+        ],
+        [
+          -0.016817867876656043,
+          -0.07690065182414048,
+          -0.0026106400438196133,
+          -2.4043231993190495,
+          -0.0022522488687599517,
+          2.276750869325553,
+          0.7682156550014853
+        ],
+        [
+          -0.015612670567272944,
+          -0.061714581488866126,
+          -0.001268531313857812,
+          -2.394636144754268,
+          -0.0018938543810537623,
+          2.2833479914312824,
+          0.7705184493192397
+        ],
+        [
+          -0.014416149782111438,
+          -0.046567683241155594,
+          4.444762086574306e-05,
+          -2.3847939659032957,
+          -0.0015965938038659882,
+          2.2897513775218723,
+          0.7728253365436248
+        ],
+        [
+          -0.013226334999566127,
+          -0.03145989690744946,
+          0.0013270127314473053,
+          -2.374797313054654,
+          -0.0013596345808480855,
+          2.2959616457688266,
+          0.7751362955257808
+        ],
+        [
+          -0.012041261742892514,
+          -0.016391040666910377,
+          0.0025778975706606437,
+          -2.3646467586731594,
+          -0.0011819542926902894,
+          2.301979460220844,
+          0.7774511577553292
+        ],
+        [
+          -0.010859000491466509,
+          -0.0013608153534046086,
+          0.003795880658961263,
+          -2.3543427950238174,
+          -0.0010623400368202055,
+          2.3078055248356097,
+          0.7797696078024402
+        ],
+        [
+          -0.009677658957091955,
+          0.01363119147250391,
+          0.004979786190011825,
+          -2.343885831821182,
+          -0.000999391301322011,
+          2.313440577762676,
+          0.7820911863018453
+        ],
+        [
+          -0.008495409564662335,
+          0.028585501662530204,
+          0.0061285098509298265,
+          -2.3332761938634228,
+          -0.0009915245843708136,
+          2.3188853858016243,
+          0.7844152942223096
+        ],
+        [
+          -0.00731048759368704,
+          0.043502742886124254,
+          0.007241015238693722,
+          -2.322514118644234,
+          -0.0010369801352942216,
+          2.32414073906505,
+          0.786741198624409
+        ],
+        [
+          -0.006121218054709654,
+          0.05838364528443556,
+          0.008316358979841478,
+          -2.3115997539379127,
+          -0.0011338313094112259,
+          2.329207445805312,
+          0.7890680402940762
+        ],
+        [
+          -0.004926022647172048,
+          0.07322903843806791,
+          0.009353695892334151,
+          -2.3005331553166184,
+          -0.001279995739042137,
+          2.334086327413896,
+          0.7913948426303398
+        ],
+        [
+          -0.003723432719047277,
+          0.08803984864168929,
+          0.010352290146090282,
+          -2.2893142835793396,
+          -0.0014732486237996683,
+          2.3387782135560062,
+          0.7937205219886563
+        ],
+        [
+          -0.0025120951793422175,
+          0.10281709646706687,
+          0.011311519370836694,
+          -2.27794300210607,
+          -0.0017112371052448415,
+          2.3432839374236956,
+          0.7960438987385801
+        ],
+        [
+          -0.0012907886507832697,
+          0.11756189467862527,
+          0.012230889069701791,
+          -2.2664190740545154,
+          -0.001991497526940807,
+          2.3476043310681027,
+          0.7983637102934891
+        ],
+        [
+          -5.842432938075199e-05,
+          0.13227544647104114,
+          0.01311003175842377,
+          -2.2547421594277264,
+          -0.002311472303694088,
+          2.3517402208309792,
+          0.800678623765685
+        ],
+        [
+          0.0011859456316955777,
+          0.1469590440292206,
+          0.01394871372367739,
+          -2.242911811961299,
+          -0.00266852881628186,
+          2.3556924227962366,
+          0.8029872499584255
+        ],
+        [
+          0.0024431259923941508,
+          0.16161406742070134,
+          0.014746835614604539,
+          -2.230927475815293,
+          -0.003059978247706357,
+          2.3594617382753595,
+          0.8052881572115159
+        ],
+        [
+          0.003713774495300498,
+          0.17624198384902273,
+          0.015504434960218746,
+          -2.218788482015395,
+          -0.003483095404278487,
+          2.3630489492859525,
+          0.8075798858159688
+        ],
+        [
+          0.0049984063159069034,
+          0.19084434717544363,
+          0.016221680389030678,
+          -2.206494044674217,
+          -0.0039351369413265745,
+          2.3664548140148036,
+          0.8098609611877935
+        ],
+        [
+          0.006297390552168769,
+          0.2054227978429329,
+          0.01689887402883266,
+          -2.194043256895576,
+          -0.004413361468880342,
+          2.3696800622409735,
+          0.8121299082462863
+        ],
+        [
+          0.007610956384226862,
+          0.21997906306370582,
+          0.017536444323221104,
+          -2.181435086371071,
+          -0.00491504715488617,
+          2.3727253906705434,
+          0.8143852639032753
+        ],
+        [
+          0.008939200452294741,
+          0.23451495736906394,
+          0.018134937773233824,
+          -2.1686683706275742,
+          -0.005437508087970713,
+          2.375591458229998,
+          0.8166255885726494
+        ],
+        [
+          0.010282089053948158,
+          0.24903238346798356,
+          0.018695016099461087,
+          -2.155741811893306,
+          -0.005978111527063902,
+          2.3782788812143747,
+          0.8188494781816393
+        ],
+        [
+          0.011639465601586536,
+          0.26353333348495794,
+          0.019217448278301772,
+          -2.142653971530908,
+          -0.006534292733816183,
+          2.38078822837056,
+          0.8210555743853953
+        ],
+        [
+          0.013011067151745182,
+          0.278019890441931,
+          0.01970309351451547,
+          -2.1294032640237077,
+          -0.007103565054115035,
+          2.3831200158051975,
+          0.8232425713661267
+        ],
+        [
+          0.014396523188603677,
+          0.29249423022331605,
+          0.020152902413425898,
+          -2.1159879504306787,
+          -0.00768353518170958,
+          2.3852747017581395,
+          0.8254092261528457
+        ],
+        [
+          0.015795371349308508,
+          0.30695862381374345,
+          0.020567901104490777,
+          -2.1024061313229274,
+          -0.008271910808264659,
+          2.3872526812057817,
+          0.8275543635679559
+        ],
+        [
+          0.0172070670616663,
+          0.32141543997689,
+          0.020949181685023247,
+          -2.088655739065699,
+          -0.008866508831833262,
+          2.3890542802739105,
+          0.8296768814798284
+        ],
+        [
+          0.018630992019047485,
+          0.33586714834432835,
+          0.021297893999766847,
+          -2.0747345294781385,
+          -0.0094652626126757,
+          2.390679750427335,
+          0.8317757553459663
+        ],
+        [
+          0.020066467349295958,
+          0.3503163229508545,
+          0.021615232738385535,
+          -2.0606400727205556,
+          -0.010066225443375487,
+          2.3921292624260277,
+          0.8338500400765787
+        ],
+        [
+          0.02151276508826707,
+          0.3647656462180066,
+          0.021902426348549362,
+          -2.046369743414626,
+          -0.010667572911063516,
+          2.393402900003213,
+          0.8358988711310278
+        ],
+        [
+          0.022969111524106432,
+          0.3792179136018453,
+          0.022160734400131603,
+          -2.031920709819663,
+          -0.011267608078129229,
+          2.394500653225475,
+          0.8379214674421597
+        ],
+        [
+          0.02443470497820779,
+          0.39367603864863604,
+          0.022391430191604098,
+          -2.0172899220673464,
+          -0.011864757507189638,
+          2.395422411525343,
+          0.8399171281320281
+        ],
+        [
+          0.02590872006215735,
+          0.40814305881115387,
+          0.02259579729925845,
+          -2.0024740992961902,
+          -0.012457572906782082,
+          2.396167956304129,
+          0.8418852329765079
+        ],
+        [
+          0.027390316752795543,
+          0.4226221419608353,
+          0.022775121241895995,
+          -1.9874697155339451,
+          -0.013044728958878383,
+          2.3967369530936042,
+          0.8438252402970629
+        ],
+        [
+          0.028878650346388233,
+          0.43711659362249705,
+          0.022930680239666476,
+          -1.9722729842854811,
+          -0.013625019141305867,
+          2.3971289432171483,
+          0.845736683474038
+        ],
+        [
+          0.030372878098090212,
+          0.4516298651396717,
+          0.02306373941409655,
+          -1.956879841569611,
+          -0.014197352304047154,
+          2.397343334833178,
+          0.8476191679829713
+        ],
+        [
+          0.031872164088434345,
+          0.46616556279940446,
+          0.023175546871505175,
+          -1.9412859272919827,
+          -0.014760749396727484,
+          2.397379393320126,
+          0.8494723685042136
+        ],
+        [
+          0.033375685788347875,
+          0.4807274580137452,
+          0.023267328014069617,
+          -1.9254865647161505,
+          -0.015314338219638773,
+          2.3972362308601385,
+          0.8512960247232589
+        ],
+        [
+          0.03488264299290009,
+          0.4953194987285109,
+          0.023340277326892395,
+          -1.9094767377951278,
+          -0.01585734539113117,
+          2.396912795224713,
+          0.8530899353235579
+        ],
+        [
+          0.03639225764058319,
+          0.5099458221808014,
+          0.023395559736497405,
+          -1.8932510661581716,
+          -0.016389094043069586,
+          2.3964078574451544,
+          0.8548539557281787
+        ],
+        [
+          0.037903779144628016,
+          0.5246107692321259,
+          0.02343430618399431,
+          -1.8768037773121964,
+          -0.016908997085645708,
+          2.3957199983891133,
+          0.8565879929482118
+        ],
+        [
+          0.039416488808578565,
+          0.539318900320069,
+          0.02345761013045477,
+          -1.860128675857286,
+          -0.01741655048128952,
+          2.394847594019932,
+          0.8582920004374796
+        ],
+        [
+          0.04092970274744295,
+          0.5540750134714771,
+          0.023466525627377968,
+          -1.8432191091526644,
+          -0.017911327170021894,
+          2.3937887991268103,
+          0.8599659733859386
+        ],
+        [
+          0.0424427745482032,
+          0.5688841644307122,
+          0.023462065640730473,
+          -1.8260679290581432,
+          -0.018392970812349863,
+          2.3925415293122243,
+          0.8616099439208662
+        ],
+        [
+          0.04395509506171722,
+          0.5837516894291785,
+          0.023445203487578038,
+          -1.808667449090004,
+          -0.01886119172395137,
+          2.391103440960186,
+          0.863223977654313
+        ],
+        [
+          0.045466098500918074,
+          0.5986832306746912,
+          0.023416867458414196,
+          -1.7910093964268907,
+          -0.019315757233723342,
+          2.389471908930908,
+          0.864808166729263
+        ]
+      ]
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/33",
+      "kind": "workspace_request",
+      "wall_ns": 88492698199261,
+      "call_id": "call_0fddefebc84543538b77ff75",
+      "tool": "execute_plan",
+      "args": {
+        "ref": "p1"
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed0"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/67",
+      "kind": "workspace_request",
+      "wall_ns": 88507236886752,
+      "call_id": "call_bd8d1a94eaad4d4cae7827f8",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          0.066,
+          0.045,
+          0.032
+        ],
+        "yaw_world_rad": 0,
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed1"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/68",
+      "kind": "workspace_plan",
+      "wall_ns": 88508160543680,
+      "record": {
+        "ref": "p2",
+        "state": "905d4baebe164e2db9dba579c986c5ed1",
+        "snapshot": "79c6164f2b3441ceb865f04b7f8f79a6",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            0.066,
+            0.045,
+            0.032
+          ],
+          "yaw_world_rad": 0,
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "prediction": {
+          "target": {
+            "xyz": [
+              0.066,
+              0.045,
+              0.032
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "current": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "end": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "peak": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "samples": 19,
+          "expected": 19,
+          "seconds": 0.9090628530102549,
+          "visible_points": 249769,
+          "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+          "aperture": {
+            "inner_faces_world_m": [
+              [
+                0.0659999991085845,
+                0.005738713669024581,
+                0.03560000041002726
+              ],
+              [
+                0.0659999991092702,
+                0.08421166377224622,
+                0.03560000043631033
+              ]
+            ],
+            "gap_m": 0.07847295010322164,
+            "visible_samples": 2,
+            "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+          },
+          "overlap_location": {
+            "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+            "palm": [],
+            "finger": [],
+            "goal_index": 18
+          }
+        }
+      },
+      "joints": [
+        [
+          0.02782393372154368,
+          0.6003056695627467,
+          0.042979063554458345,
+          -1.787390574372907,
+          -0.03564391353460498,
+          2.3834621866316246,
+          0.8753096575088458
+        ],
+        [
+          0.028153548859939398,
+          0.6106204219746089,
+          0.04260118305145384,
+          -1.7843907803497658,
+          -0.036129129849020954,
+          2.3909667147581883,
+          0.8756028588124809
+        ],
+        [
+          0.028487140468066146,
+          0.6210283184248766,
+          0.042219038665940935,
+          -1.7811917057881077,
+          -0.03660770939804644,
+          2.39836547853085,
+          0.8758909192144941
+        ],
+        [
+          0.028824456708952544,
+          0.6315283778413552,
+          0.04183303478981055,
+          -1.7777928261565883,
+          -0.03707919474250411,
+          2.4056569754052703,
+          0.8761735241892049
+        ],
+        [
+          0.029165237249872255,
+          0.6421196611603964,
+          0.04144358741173429,
+          -1.774193567311746,
+          -0.03754314722154146,
+          2.412839694019771,
+          0.876450368215313
+        ],
+        [
+          0.029509213750130475,
+          0.6528012717260345,
+          0.04105112311670874,
+          -1.7703933061797925,
+          -0.03799914849321874,
+          2.4199121152498835,
+          0.8767211555747633
+        ],
+        [
+          0.02985611285011768,
+          0.6635723577778003,
+          0.04065607549557335,
+          -1.7663913678649557,
+          -0.03844679972440472,
+          2.4268727119143896,
+          0.8769855997361725
+        ],
+        [
+          0.03020565485986443,
+          0.674432114976153,
+          0.04025888626960822,
+          -1.7621870226686267,
+          -0.038885724915628084,
+          2.433719948223517,
+          0.8772434253015338
+        ],
+        [
+          0.030557555904282163,
+          0.6853797890534742,
+          0.03986000266263642,
+          -1.7577794827628543,
+          -0.039315570758881195,
+          2.440452279183098,
+          0.8774943678029863
+        ],
+        [
+          0.030911530185555428,
+          0.6964146784449068,
+          0.0394598746715229,
+          -1.7531678987375994,
+          -0.03973600609124241,
+          2.447068149866357,
+          0.8777381732644496
+        ],
+        [
+          0.031267289715460285,
+          0.7075361371805633,
+          0.03905895512426098,
+          -1.748351355782518,
+          -0.04014672388772189,
+          2.4535659944499906,
+          0.8779745993250032
+        ],
+        [
+          0.031624546522653826,
+          0.7187435777370603,
+          0.038657697066127636,
+          -1.7433288696875078,
+          -0.040547440492687464,
+          2.4599442351806258,
+          0.8782034146761151
+        ],
+        [
+          0.0319830127825818,
+          0.7300364741040758,
+          0.038256553442791934,
+          -1.7380993824763706,
+          -0.040937896950670585,
+          2.466201281077792,
+          0.8784243997753941
+        ],
+        [
+          0.03234240435715965,
+          0.7414143648801325,
+          0.037855973112842965,
+          -1.73266175779635,
+          -0.04131785631020607,
+          2.4723355265925187,
+          0.8786373450987456
+        ],
+        [
+          0.03270243807584703,
+          0.752876856650893,
+          0.037456403691555756,
+          -1.7270147759186403,
+          -0.04168710789754598,
+          2.4783453498779515,
+          0.8788420536782875
+        ],
+        [
+          0.03306283677258088,
+          0.7644236273603601,
+          0.03705828601427372,
+          -1.7211571284059115,
+          -0.04204546253360687,
+          2.484229111069189,
+          0.8790383380671453
+        ],
+        [
+          0.03342332735982544,
+          0.7760544299796881,
+          0.03666205618891485,
+          -1.715087412361147,
+          -0.04239275563794727,
+          2.489985150158625,
+          0.8792260221529766
+        ],
+        [
+          0.033783644235126795,
+          0.7877690962844154,
+          0.036268141923961154,
+          -1.70880412426976,
+          -0.042728843823020064,
+          2.4956117847760133,
+          0.8794049389841608
+        ],
+        [
+          0.03414352858279331,
+          0.7995675408857985,
+          0.03587696332185195,
+          -1.7023056533954284,
+          -0.04305360633118219,
+          2.501107307627433,
+          0.8795749315436592
+        ]
+      ]
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/75",
+      "kind": "workspace_request",
+      "wall_ns": 88514220965284,
+      "call_id": "call_f7e3568567ed4c0dbed50c14",
+      "tool": "execute_plan",
+      "args": {
+        "ref": "p2"
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed1"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/125",
+      "kind": "workspace_request",
+      "wall_ns": 88530565790585,
+      "call_id": "call_c37e142775524bb7a3b94ff9",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          0.0133,
+          0.0448,
+          0.095
+        ],
+        "yaw_world_rad": 0,
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed3"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/163",
+      "kind": "workspace_request",
+      "wall_ns": 88592549784456,
+      "call_id": "call_163365365b004d8eb43dd01b",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          0.013,
+          0.0448,
+          0.095
+        ],
+        "yaw_world_rad": 0,
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed3"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/164",
+      "kind": "workspace_plan",
+      "wall_ns": 88593525739768,
+      "record": {
+        "ref": "p3",
+        "state": "905d4baebe164e2db9dba579c986c5ed3",
+        "snapshot": "a56a7e60da8049c283aba39f709ebba5",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            0.013,
+            0.0448,
+            0.095
+          ],
+          "yaw_world_rad": 0,
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "prediction": {
+          "target": {
+            "xyz": [
+              0.013,
+              0.0448,
+              0.095
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "current": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "end": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "peak": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "samples": 18,
+          "expected": 18,
+          "seconds": 0.9616328959964449,
+          "visible_points": 250496,
+          "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+          "aperture": {
+            "inner_faces_world_m": [
+              [
+                0.012999998942107434,
+                0.019402916441949653,
+                0.09860000091982594
+              ],
+              [
+                0.012999998924868437,
+                0.0704649504178638,
+                0.09860000095862423
+              ]
+            ],
+            "gap_m": 0.05106203397591415,
+            "visible_samples": 0,
+            "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+          },
+          "overlap_location": {
+            "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+            "palm": [],
+            "finger": [],
+            "goal_index": 17
+          }
+        }
+      },
+      "joints": [
+        [
+          0.038151078274968254,
+          0.7907032495661922,
+          0.031073864645016405,
+          -1.7225701302865133,
+          -0.03735933641219138,
+          2.5211450902866654,
+          0.875924817004725
+        ],
+        [
+          0.038055996486687865,
+          0.7758232788528723,
+          0.03135575317778741,
+          -1.7389190391327898,
+          -0.037229193353133176,
+          2.5221156453562323,
+          0.8762954248557823
+        ],
+        [
+          0.03795819752058375,
+          0.7610138583816084,
+          0.03164860618115443,
+          -1.7550049642358363,
+          -0.037085119041105716,
+          2.5228939490725812,
+          0.8766548681963952
+        ],
+        [
+          0.03785745674408651,
+          0.7462699060267224,
+          0.031952516139133975,
+          -1.7708358294524367,
+          -0.03692669326323692,
+          2.5234828515977283,
+          0.8770030184656905
+        ],
+        [
+          0.03775357420734707,
+          0.7315866568244231,
+          0.03226756332614469,
+          -1.7864189800826802,
+          -0.0367534750339747,
+          2.523884942955345,
+          0.8773397270730167
+        ],
+        [
+          0.03764637492001322,
+          0.7169596316141266,
+          0.032593814255281225,
+          -1.801761238747597,
+          -0.036565002525615585,
+          2.5241025775455714,
+          0.8776648254953864
+        ],
+        [
+          0.03753570918793351,
+          0.702384615031028,
+          0.03293132032158955,
+          -1.8168689473371746,
+          -0.03636079486991178,
+          2.524137894070707,
+          0.8779781267746928
+        ],
+        [
+          0.037421454825278845,
+          0.6878576358737554,
+          0.03328011455223119,
+          -1.8317480045836965,
+          -0.03614035205063098,
+          2.523992833503493,
+          0.8782794257863361
+        ],
+        [
+          0.03730351911165606,
+          0.6733749496458771,
+          0.03364020870471799,
+          -1.8464038997245122,
+          -0.03590315564283832,
+          2.5236691553157655,
+          0.8785684999558465
+        ],
+        [
+          0.03718183750469444,
+          0.6589330230558418,
+          0.034011593762341814,
+          -1.8608417427793775,
+          -0.03564867349389869,
+          2.523168452133625,
+          0.8788451124881752
+        ],
+        [
+          0.03705637817334507,
+          0.6445285200941566,
+          0.03439423444103571,
+          -1.8750662918150673,
+          -0.035376358235770476,
+          2.5224921631695256,
+          0.8791090116422686
+        ],
+        [
+          0.03692714387553351,
+          0.6301582896197947,
+          0.03478806648974354,
+          -1.8890819776114607,
+          -0.035085649353707685,
+          2.5216415864440704,
+          0.8793599322266837
+        ],
+        [
+          0.03679417158011965,
+          0.6158193543656939,
+          0.035192996317520445,
+          -1.9028929259306093,
+          -0.03477597795805108,
+          2.520617889949279,
+          0.8795975988402694
+        ],
+        [
+          0.03665753394171065,
+          0.6015089010197359,
+          0.035608898708178155,
+          -1.916502977770183,
+          -0.03444676975753808,
+          2.5194221219147392,
+          0.8798217279530177
+        ],
+        [
+          0.036517346649616096,
+          0.5872242713032472,
+          0.0360356085606068,
+          -1.9299157077894573,
+          -0.03409744274054033,
+          2.518055220419902,
+          0.8800320265269832
+        ],
+        [
+          0.036373760758900114,
+          0.5729629542812166,
+          0.03647292795148496,
+          -1.943134441007929,
+          -0.03372742010973272,
+          2.5165180220140932,
+          0.880228200558715
+        ],
+        [
+          0.03622697558738415,
+          0.558722579100377,
+          0.0369206122269034,
+          -1.9561622681767883,
+          -0.03333612333472202,
+          2.5148112700744853,
+          0.8804099506625999
+        ],
+        [
+          0.0360772345276928,
+          0.5445009088644364,
+          0.037378373501889564,
+          -1.969002059742101,
+          -0.032922982406180225,
+          2.512935622328093,
+          0.8805769788635452
+        ]
+      ]
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/171",
+      "kind": "workspace_request",
+      "wall_ns": 88596609560291,
+      "call_id": "call_edad38153ccd4be8a8a0956b",
+      "tool": "inspect_plan",
+      "args": {
+        "ref": "p3"
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed3"
+    },
+    {
+      "id": "905d4baebe164e2db9dba579c986c5ed/179",
+      "kind": "workspace_request",
+      "wall_ns": 88629985852630,
+      "call_id": "call_6b2c564b72b24d969f77117f",
+      "tool": "execute_plan",
+      "args": {
+        "ref": "p3"
+      },
+      "state_id": "905d4baebe164e2db9dba579c986c5ed3"
+    }
+  ],
+  "cost": [
+    {
+      "usage": {
+        "prompt_tokens": 4244,
+        "completion_tokens": 617,
+        "total_tokens": 4861,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 420
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4244,
+        "prompt_ms": 1258.7,
+        "prompt_per_token_ms": 0.297,
+        "prompt_per_second": 3371.7,
+        "predicted_n": 617,
+        "predicted_ms": 6568.9,
+        "predicted_per_token_ms": 10.647,
+        "predicted_per_second": 93.9,
+        "decode_windows": 616,
+        "decode_window_tokens": 617,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5432,
+        "completion_tokens": 99,
+        "total_tokens": 5531,
+        "prompt_tokens_details": {
+          "cached_tokens": 4240
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 4240,
+        "prompt_n": 1192,
+        "prompt_ms": 392.8,
+        "prompt_per_token_ms": 0.33,
+        "prompt_per_second": 3034.6,
+        "predicted_n": 99,
+        "predicted_ms": 1052.4,
+        "predicted_per_token_ms": 10.63,
+        "predicted_per_second": 94.1,
+        "decode_windows": 98,
+        "decode_window_tokens": 99,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 7413,
+        "completion_tokens": 110,
+        "total_tokens": 7523,
+        "prompt_tokens_details": {
+          "cached_tokens": 5530
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 5530,
+        "prompt_n": 1883,
+        "prompt_ms": 492.6,
+        "prompt_per_token_ms": 0.262,
+        "prompt_per_second": 3822.6,
+        "predicted_n": 110,
+        "predicted_ms": 1175.3,
+        "predicted_per_token_ms": 10.685,
+        "predicted_per_second": 93.6,
+        "decode_windows": 109,
+        "decode_window_tokens": 110,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8192,
+        "completion_tokens": 29,
+        "total_tokens": 8221,
+        "prompt_tokens_details": {
+          "cached_tokens": 7522
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 7522,
+        "prompt_n": 670,
+        "prompt_ms": 350.9,
+        "prompt_per_token_ms": 0.524,
+        "prompt_per_second": 1909.4,
+        "predicted_n": 29,
+        "predicted_ms": 300.5,
+        "predicted_per_token_ms": 10.362,
+        "predicted_per_second": 96.5,
+        "decode_windows": 28,
+        "decode_window_tokens": 29,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 9286,
+        "completion_tokens": 15,
+        "total_tokens": 9301,
+        "prompt_tokens_details": {
+          "cached_tokens": 3012
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 3012,
+        "prompt_n": 6274,
+        "prompt_ms": 1431.4,
+        "prompt_per_token_ms": 0.228,
+        "prompt_per_second": 4383.1,
+        "predicted_n": 15,
+        "predicted_ms": 157.5,
+        "predicted_per_token_ms": 10.5,
+        "predicted_per_second": 95.2,
+        "decode_windows": 14,
+        "decode_window_tokens": 15,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 11145,
+        "completion_tokens": 202,
+        "total_tokens": 11347,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 103
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 11145,
+        "prompt_ms": 1997.2,
+        "prompt_per_token_ms": 0.179,
+        "prompt_per_second": 5580.3,
+        "predicted_n": 202,
+        "predicted_ms": 2162.5,
+        "predicted_per_token_ms": 10.705,
+        "predicted_per_second": 93.4,
+        "decode_windows": 201,
+        "decode_window_tokens": 202,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5930,
+        "completion_tokens": 586,
+        "total_tokens": 6516,
+        "prompt_tokens_details": {
+          "cached_tokens": 3016
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 478
+        }
+      },
+      "timings": {
+        "cache_n": 3016,
+        "prompt_n": 2914,
+        "prompt_ms": 1040.5,
+        "prompt_per_token_ms": 0.357,
+        "prompt_per_second": 2800.6,
+        "predicted_n": 586,
+        "predicted_ms": 6140.8,
+        "predicted_per_token_ms": 10.479,
+        "predicted_per_second": 95.4,
+        "decode_windows": 585,
+        "decode_window_tokens": 586,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6459,
+        "completion_tokens": 462,
+        "total_tokens": 6921,
+        "prompt_tokens_details": {
+          "cached_tokens": 3016
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 434
+        }
+      },
+      "timings": {
+        "cache_n": 3016,
+        "prompt_n": 3443,
+        "prompt_ms": 1155.6,
+        "prompt_per_token_ms": 0.336,
+        "prompt_per_second": 2979.4,
+        "predicted_n": 462,
+        "predicted_ms": 4771.5,
+        "predicted_per_token_ms": 10.328,
+        "predicted_per_second": 96.8,
+        "decode_windows": 461,
+        "decode_window_tokens": 462,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6892,
+        "completion_tokens": 15,
+        "total_tokens": 6907,
+        "prompt_tokens_details": {
+          "cached_tokens": 3016
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 3016,
+        "prompt_n": 3876,
+        "prompt_ms": 1155.6,
+        "prompt_per_token_ms": 0.298,
+        "prompt_per_second": 3354.1,
+        "predicted_n": 15,
+        "predicted_ms": 155.9,
+        "predicted_per_token_ms": 10.393,
+        "predicted_per_second": 96.2,
+        "decode_windows": 14,
+        "decode_window_tokens": 15,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6581,
+        "completion_tokens": 777,
+        "total_tokens": 7358,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 581
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 6581,
+        "prompt_ms": 1447.8,
+        "prompt_per_token_ms": 0.22,
+        "prompt_per_second": 4545.5,
+        "predicted_n": 777,
+        "predicted_ms": 8142.3,
+        "predicted_per_token_ms": 10.479,
+        "predicted_per_second": 95.4,
+        "decode_windows": 776,
+        "decode_window_tokens": 777,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 7155,
+        "completion_tokens": 27,
+        "total_tokens": 7182,
+        "prompt_tokens_details": {
+          "cached_tokens": 3020
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 3020,
+        "prompt_n": 4135,
+        "prompt_ms": 1195.6,
+        "prompt_per_token_ms": 0.289,
+        "prompt_per_second": 3458.5,
+        "predicted_n": 27,
+        "predicted_ms": 284.2,
+        "predicted_per_token_ms": 10.526,
+        "predicted_per_second": 95.0,
+        "decode_windows": 26,
+        "decode_window_tokens": 27,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 7442,
+        "completion_tokens": 111,
+        "total_tokens": 7553,
+        "prompt_tokens_details": {
+          "cached_tokens": 3020
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 3020,
+        "prompt_n": 4422,
+        "prompt_ms": 1213.6,
+        "prompt_per_token_ms": 0.274,
+        "prompt_per_second": 3643.7,
+        "predicted_n": 111,
+        "predicted_ms": 1192.1,
+        "predicted_per_token_ms": 10.74,
+        "predicted_per_second": 93.1,
+        "decode_windows": 110,
+        "decode_window_tokens": 111,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6891,
+        "completion_tokens": 15,
+        "total_tokens": 6906,
+        "prompt_tokens_details": {
+          "cached_tokens": 3020
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 3020,
+        "prompt_n": 3871,
+        "prompt_ms": 1011.6,
+        "prompt_per_token_ms": 0.261,
+        "prompt_per_second": 3826.6,
+        "predicted_n": 15,
+        "predicted_ms": 146.8,
+        "predicted_per_token_ms": 9.787,
+        "predicted_per_second": 102.2,
+        "decode_windows": 14,
+        "decode_window_tokens": 15,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 7572,
+        "completion_tokens": 363,
+        "total_tokens": 7935,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 175
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7572,
+        "prompt_ms": 1526.9,
+        "prompt_per_token_ms": 0.202,
+        "prompt_per_second": 4959.1,
+        "predicted_n": 363,
+        "predicted_ms": 3874.3,
+        "predicted_per_token_ms": 10.673,
+        "predicted_per_second": 93.7,
+        "decode_windows": 362,
+        "decode_window_tokens": 363,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8116,
+        "completion_tokens": 3101,
+        "total_tokens": 11217,
+        "prompt_tokens_details": {
+          "cached_tokens": 3024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3072
+        }
+      },
+      "timings": {
+        "cache_n": 3024,
+        "prompt_n": 5092,
+        "prompt_ms": 1287.8,
+        "prompt_per_token_ms": 0.253,
+        "prompt_per_second": 3954.0,
+        "predicted_n": 3101,
+        "predicted_ms": 31903.4,
+        "predicted_per_token_ms": 10.341,
+        "predicted_per_second": 96.7,
+        "decode_windows": 3083,
+        "decode_window_tokens": 3085,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 9501,
+        "completion_tokens": 1910,
+        "total_tokens": 11411,
+        "prompt_tokens_details": {
+          "cached_tokens": 3024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1801
+        }
+      },
+      "timings": {
+        "cache_n": 3024,
+        "prompt_n": 6477,
+        "prompt_ms": 1483.7,
+        "prompt_per_token_ms": 0.229,
+        "prompt_per_second": 4365.4,
+        "predicted_n": 1910,
+        "predicted_ms": 19764.0,
+        "predicted_per_token_ms": 10.348,
+        "predicted_per_second": 96.6,
+        "decode_windows": 1909,
+        "decode_window_tokens": 1910,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8462,
+        "completion_tokens": 145,
+        "total_tokens": 8607,
+        "prompt_tokens_details": {
+          "cached_tokens": 3024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 117
+        }
+      },
+      "timings": {
+        "cache_n": 3024,
+        "prompt_n": 5438,
+        "prompt_ms": 1389.1,
+        "prompt_per_token_ms": 0.255,
+        "prompt_per_second": 3914.8,
+        "predicted_n": 145,
+        "predicted_ms": 1556.5,
+        "predicted_per_token_ms": 10.734,
+        "predicted_per_second": 93.2,
+        "decode_windows": 144,
+        "decode_window_tokens": 145,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8495,
+        "completion_tokens": 3100,
+        "total_tokens": 11595,
+        "prompt_tokens_details": {
+          "cached_tokens": 3024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3072
+        }
+      },
+      "timings": {
+        "cache_n": 3024,
+        "prompt_n": 5471,
+        "prompt_ms": 1323.9,
+        "prompt_per_token_ms": 0.242,
+        "prompt_per_second": 4132.5,
+        "predicted_n": 3100,
+        "predicted_ms": 31783.9,
+        "predicted_per_token_ms": 10.306,
+        "predicted_per_second": 97.0,
+        "decode_windows": 3082,
+        "decode_window_tokens": 3084,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8950,
+        "completion_tokens": 15,
+        "total_tokens": 8965,
+        "prompt_tokens_details": {
+          "cached_tokens": 3024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 3024,
+        "prompt_n": 5926,
+        "prompt_ms": 1420.4,
+        "prompt_per_token_ms": 0.24,
+        "prompt_per_second": 4172.1,
+        "predicted_n": 15,
+        "predicted_ms": 160.2,
+        "predicted_per_token_ms": 10.68,
+        "predicted_per_second": 93.6,
+        "decode_windows": 14,
+        "decode_window_tokens": 15,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8631,
+        "completion_tokens": 3168,
+        "total_tokens": 11799,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3072
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 8631,
+        "prompt_ms": 1668.2,
+        "prompt_per_token_ms": 0.193,
+        "prompt_per_second": 5173.8,
+        "predicted_n": 3168,
+        "predicted_ms": 32776.6,
+        "predicted_per_token_ms": 10.399,
+        "predicted_per_second": 96.2,
+        "decode_windows": 3150,
+        "decode_window_tokens": 3152,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5820,
+        "completion_tokens": 1418,
+        "total_tokens": 7238,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 877
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 5820,
+        "prompt_ms": 1316.2,
+        "prompt_per_token_ms": 0.226,
+        "prompt_per_second": 4421.8,
+        "predicted_n": 1418,
+        "predicted_ms": 14639.9,
+        "predicted_per_token_ms": 10.324,
+        "predicted_per_second": 96.9,
+        "decode_windows": 1417,
+        "decode_window_tokens": 1418,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    }
+  ],
+  "stop": "[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-",
+  "review": "Scientist only"
+}
