@@ -17,7 +17,7 @@ class RecordedScope(Scope):
         return super().sample(d,index,terminal)
 
 
-def bind(out):
+def bind(out,boxes=None):
     import r01_scope
     from robosuite.utils.binding_utils import MjSim
     original=MjSim.from_xml_string
@@ -27,6 +27,11 @@ def bind(out):
         (out/'actual.xml').write_bytes(raw)
         if digest!=Path(__file__).with_name('r01_first_xml.sha256').read_text().strip():
             raise RuntimeError('fixture XML changed')
+        if boxes:
+            from r03e_boxes import adapt
+            (out/'source.xml').write_bytes(raw)
+            xml=adapt(xml,boxes)
+            (out/'actual.xml').write_bytes(xml.encode())
         return original(xml)
     MjSim.from_xml_string=staticmethod(verify)
     r01_scope.Scope=RecordedScope

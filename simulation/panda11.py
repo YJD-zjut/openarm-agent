@@ -27,9 +27,14 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
     if fixture:
         task = Path(states).with_name("task.bddl")
         assert index == 0
+    boxes=None
     if first:
+        cfg0=json.loads((out/"config.json").read_text())
+        if 'r03e_boxes' in cfg0:
+            import r03e_boxes
+            boxes=r03e_boxes.verify(cfg0,states,index,d46,a11)
         import r01_first_record
-        r01_first_record.bind(out)
+        r01_first_record.bind(out,boxes)
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
@@ -51,7 +56,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
     try:
         env.seed(101)
         env.reset()
-        obs = env.set_init_state(np.load(states, allow_pickle=False)[index])
+        initial=np.load(states,allow_pickle=False)[index]
+        if boxes:
+            r03e_boxes.check(env.sim.model._model)
+            initial=r03e_boxes.initial(boxes,initial)
+        obs = env.set_init_state(initial)
 
         if fixture:
             cam = json.loads(Path(states).with_name("cameras.json").read_text())["far"]
@@ -96,6 +105,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 scope.measured=state
                 scope.g=-1.
                 cfg=json.loads((out/"config.json").read_text())
+                if boxes:cfg.pop('r03e_boxes')
                 if 'r03d_support' in cfg:
                     from r03d_support import validate_config
                     validate_config(cfg)

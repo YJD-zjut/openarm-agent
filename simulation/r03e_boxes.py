@@ -1,0 +1,71 @@
+"""Isolated Panda fixture adaptation. Slot names are legacy XML links, not semantics."""
+import hashlib,math
+from pathlib import Path
+from xml.etree import ElementTree as ET
+import numpy as np
+from rua_e.tasks import task
+
+ROOT=Path('runs/cross14/4102')
+PINS={'states.npy':'e7c65cd098302ae20fc0402fb6f7b288ef06b524b7e184bafb71f7e9a63f389d',
+      'cameras.json':'9decefb1cb26da71cf58a725b535bdd2eb1e1ecbf0a804af3a234a371cc824dc',
+      'task.bddl':'4a4e545483a3fe30cf0ef3dc05bfe5e6ad5e37c94b4376dfa73fe1b60e75b319'}
+COLORS={'red':'1 .04 .04 1','blue':'.04 .12 1 1','yellow':'1 .85 .02 1'}
+SLOTS=('ketchup_1_main','bbq_sauce_1_main')
+
+def config(key):
+    if key not in ('E02','E05'):raise ValueError('unsupported development scene')
+    return dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03d_close='measured',
+                r03d_support='table_anchor',r03e_boxes=key)
+
+def verify(cfg,states,index,d46,cap):
+    key=cfg['r03e_boxes']
+    if cfg!=config(key) or index!=0 or not d46 or cap!=375 or Path(states).resolve()!=(ROOT/'states.npy').resolve():
+        raise ValueError('isolated fixture')
+    for name,digest in PINS.items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:raise ValueError(name)
+    return key
+
+def initial(key,row):
+    config(key)
+    cfg=task(key,'hold')[0]
+    a=row.copy()
+    for j,(x,y,yaw,color) in enumerate(cfg['objects']):
+        offset=(10,24)[j]
+        a[offset:offset+7]=[x,y,cfg['shapes09'][j][1][2]/2+.001,math.cos(yaw/2),0,0,math.sin(yaw/2)]
+    return a
+
+def adapt(xml,key):
+    config(key)
+    if hashlib.sha256(xml.encode()).hexdigest()!=Path('r01_first_xml.sha256').read_text().strip():
+        raise ValueError('source XML')
+    cfg=task(key,'hold')[0]
+    tree=ET.fromstring(xml)
+    for j,name in enumerate(SLOTS):
+        body=tree.find(f".//body[@name='{name}']")
+        typ,full=cfg['shapes09'][j]
+        if typ!='box':raise ValueError('box clearance only')
+        geoms=body.findall('geom')
+        for g in geoms:body.remove(g)
+        size=' '.join(str(x/2) for x in full)
+        for i in (0,1):
+            g=geoms[i]
+            g.set('type','box')
+            g.set('size',size)
+            g.set('pos','0 0 0')
+            g.set('quat','1 0 0 0')
+            for k in ('mesh','material','density'):g.attrib.pop(k,None)
+            g.set('mass','0.055' if i else '0')
+            g.set('rgba',COLORS[cfg['objects'][j][3]] if not i else '0 0 0 0')
+            body.insert(i,g)
+    return ET.tostring(tree,encoding='unicode')
+
+def check(m):
+    if m.geom_bodyid[6]!=1 or list(m.geom_bodyid[[69,72]])!=[15,17]:raise ValueError('hand binding')
+    for j,b in enumerate((19,21)):
+        ids=np.where(m.geom_bodyid==b)[0]
+        if m.body(b).name!=SLOTS[j] or len(ids)!=2 or not np.isclose(m.body_mass[b],.055):
+            raise ValueError('slot binding')
+        a,c=ids
+        if not (m.geom_type[a]==m.geom_type[c]==6 and np.array_equal(m.geom_size[a],m.geom_size[c])
+                and m.geom_contype[a]==m.geom_conaffinity[a]==0 and m.geom_contype[c]):
+            raise ValueError('collision pairing')
