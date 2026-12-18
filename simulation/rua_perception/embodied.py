@@ -18,12 +18,20 @@ class BodySensors(Sensors):
                     source='simulation contact flags at sample; no object identity, force or hold verdict')
 
 
+def identity_refusal(sim,args):
+    return dict(error='operation_identity',dispatched=False,
+                supplied_after_operation=args.get('after_operation'),
+                last_operation_number=len(sim.ops),sim_time=sim.d.time,
+                detail='after_operation must match the last operation number. '
+                       'A rejected request does not increment it.')
+
+
 class Feedback(Episode):
     sim_class=BodySensors
 
     def setup(self):
         cfg,api,task,budget=super().setup()
-        cfg['condition']='serial-body-feedback-v1'
+        cfg['condition']='serial-body-feedback-v2'
         api.append(spec('express_translation','只读。按指定快照姿态，将自选位移表达为 Base 分量。当前或历史快照，无规划、无运动。',
                         dict(snapshot_id=dict(type='string'),frame=dict(type='string',enum=['base','tcp']),
                              translation_m=dict(type='array',items=dict(type='number'),minItems=3,maxItems=3)),
@@ -35,7 +43,16 @@ class Feedback(Episode):
             sid=a['snapshot_id']
             return dict(**sim.memory.project_translation(sid,a['frame'],a['translation_m']),
                         historical=sim.snap!=sid)
-        result=super().call(sim,n,a,ev)
+        # Only this exact Sim rejection occurs before an operation is allocated.
+        # Never infer non-execution from an arbitrary exception or a stale receipt.
+        count=len(sim.ops)
+        try:
+            result=super().call(sim,n,a,ev)
+        except ValueError as error:
+            if (str(error)!='operation_identity' or len(sim.ops)!=count
+                    or n not in ('execute_robot_action','execute_grasp_attempt','place_on_support')):
+                raise
+            return identity_refusal(sim,a)
         if n in ('get_robot_snapshot','get_robot_state','execute_robot_action',
                  'execute_grasp_attempt','place_on_support'):
             return dict(**result,body_measurement=sim.measured())
