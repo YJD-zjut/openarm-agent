@@ -26,3 +26,5 @@ EM-A06 E03-place 与 A05 同资源一次全程。基于原代码 release_interlo
 `rua_e.moving.frame(memory,session,raw,ticks)` 接收独立 SelfWorld、当前 session 身份、原子发布的 tap.npz 字节及该次 clock.jsonl 已发布行，返回记录和两台相机 Observation。每个 session 的 tap 只登记一次，后续使用 state/region 查询。速度是相邻 EEF 的差商，时间为原 clock 报告值，不等同 OpenArm 瞬时 Jacobian 速度。capture_ns 是工作进程进入 clock.after 的时钟，不代表真实曝光。指位不提供握持或支撑真值，测量仅在关联时刻成立。调用方须从同一运行实例供数，不以 step 唯一标识跨会话记录。
 
 `python -m rua_e.moving` 对 R02 既有六个运动期输入复算。另查当时实际 wire、图像、身份与请求期控制输入数，历史重放不新增动作、不作为 E 轮自主实验。Clock 发布事件略晚于文件 rename，实时读取若事件尚未到位，调用方应保留缺测并允许之后查询，不据此阻止独立动作。
+
+EM-X04 开发探针，监工，2026-12-18。固定 EM-X02 原请求，仅增加可选 patch_ref 及可见区域对应结果，每个同帧中心包含且中心深度有效的表面各一个引用，保留旧入口，不选目标，不遮蔽歧义。检查第一个提案使用的工具、原索引或所引用表面，缺失或超限按原记录，不重试。既有 GPU0 与同 4B 服务配置，新请求一次，零派发。三组可见对应、同掩膜多表面、缺深度、错帧、冲突及旧调用模式见 test_reference.py。Linked 仅供监工隔离试用，未代替共享入口。X02/03 已看过，后验探索，不作独立泛化证据。
