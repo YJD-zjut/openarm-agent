@@ -29,7 +29,7 @@ def retain(note, history, active):
             seen[key] = row['index']
     return prefix+sep+json.dumps(refs)+data[end:]
 
-if __name__ == '__main__':
+def session_type():
     from r03c_delegate import Delegate, Body, pins, autonomous
     class Retained(Delegate):
         def prepare_context(self, payload, spent):
@@ -38,6 +38,11 @@ if __name__ == '__main__':
             if len(ms)>2 and isinstance(ms[2].get('content'),str):
                 ms[2] = dict(ms[2],content=retain(ms[2]['content'],self.history,self.snapshot))
             return w
+    return Retained
+
+if __name__ == "__main__":
+    from r03c_delegate import Body, pins, autonomous
+    Retained=session_type()
     pins()
     b=Body(dict(fixture14=3502,initial=0,r02_hand=True,r03=True,r02_family='root6'))
     try:
