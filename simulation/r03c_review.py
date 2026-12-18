@@ -9,7 +9,9 @@ def review(f):
     if not dest.exists():archive(raw,dest)
     verify(dest)
     (dest/'exit.txt').write_bytes(f.read_bytes())
-    data=inspect(raw)
+    errors=[]
+    data=inspect(raw,errors=errors)
+    data.update(failed_responses=errors,accepted=data["requests"],requests=data["requests"]+len(errors))
     log=next(raw.glob('?'*32+'.jsonl'))
     core=project(log.read_bytes())
     for r in core['records']:
@@ -20,7 +22,7 @@ def review(f):
     data['cost']=[]
     for g in sorted(raw.glob('*.response'),key=lambda x:int(x.stem)):
         r=json.loads(g.read_bytes())
-        data['cost'].append(dict(usage=r['usage'],timings=r.get('timings'),model=r['model']))
+        data['cost'].append(dict(usage=r.get('usage'),timings=r.get('timings'),model=r.get('model')))
     data['stop']=f.read_text().splitlines()[-1][:110]
     data['review']='Scientist only'
     return data

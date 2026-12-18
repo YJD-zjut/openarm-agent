@@ -8,13 +8,16 @@ def rows(p):
         with p.open() as fp:
             for line in fp:yield json.loads(line)
 
-def inspect(p):
+def inspect(p,*,errors=None):
     ev=p/'evaluation'
     a=list(rows(p/'control/audit.jsonl'))
     wires=sorted(p.glob('*.wire'),key=lambda x:int(x.stem))
     actions=[]
     for f in sorted(p.glob('*.response'),key=lambda x:int(x.stem)):
         d=json.loads(f.read_bytes())
+        if errors is not None and d.get('error'):
+            errors.append(dict(turn=f.stem,error=d['error'],usage=d.get('usage')))
+            continue
         m=d['choices'][0]['message']
         actions.append(dict(turn=f.stem,tokens=d['usage']['total_tokens'],calls=[x['function'] for x in m.get('tool_calls',[])],answer=m.get('content') if not m.get('tool_calls') else None,ms=sum(d.get('timings',{}).get(k,0) for k in ['prompt_ms','predicted_ms'])))
     first=None
