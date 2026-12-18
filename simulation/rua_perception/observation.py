@@ -37,3 +37,12 @@ class Observation:
         mask=np.asarray(mask)
         if mask.dtype!=bool or mask.shape!=self.view.depth.shape or not mask.any():raise ValueError('mask')
         return dict(source=self.provenance(current_state_id),geometry=self.view.geometry(mask),meaning='visible masked surface; not a grasp center or full object')
+
+    def segment_region(self,box,description="unspecified foreground",current_state_id=None):
+        # Existing mature GrabCut backend: ROI selection belongs to the caller.
+        from openarm_mcp.segment import segment
+        self.region(box,current_state_id)
+        info,instances=segment(self.view,description,roi=tuple(box))
+        return dict(source=self.provenance(current_state_id),backend=info,
+                    instances=[dict(mask=mask,features=features) for mask,features in instances],
+                    uncertainty="ROI foreground segmentation, not semantic identity verification")
