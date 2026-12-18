@@ -10,22 +10,32 @@ def call(name,**kw):
     send(call=name,args=kw)
     return json.loads(input())
 
+class DataMethods(ast.NodeTransformer):
+    # Only direct calls on exact built-in JSON containers. No method references.
+    def visit_Call(self,node):
+        self.generic_visit(node)
+        if isinstance(node.func,ast.Attribute) and node.func.attr in ('get','append'):
+            node.args.insert(0,node.func.value)
+            node.func=ast.Name(id='_'+node.func.attr,ctx=ast.Load())
+        return node
+
 def run():
     resource.setrlimit(resource.RLIMIT_CPU,(2,2))
     resource.setrlimit(resource.RLIMIT_AS,(96<<20,96<<20))
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     data=json.loads(input())
     tree=ast.parse(data['code'])
+    if any(isinstance(n,ast.Name) and n.id.startswith('_') for n in ast.walk(tree)):raise ValueError('private')
+    tree=ast.fix_missing_locations(DataMethods().visit(tree))
     allowed=(ast.Module,ast.Assign,ast.Expr,ast.Name,ast.Load,ast.Store,ast.Constant,ast.List,
         ast.Tuple,ast.Dict,ast.Subscript,ast.Slice,ast.Call,ast.keyword,ast.If,ast.IfExp,
         ast.ListComp,ast.comprehension,ast.For,ast.Break,ast.Continue,ast.BinOp,ast.UnaryOp,ast.BoolOp,ast.Compare,
         ast.Add,ast.Sub,ast.Mult,ast.Div,ast.FloorDiv,ast.USub,ast.UAdd,ast.Not,
         ast.And,ast.Or,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.Eq,ast.NotEq,ast.In,ast.NotIn,ast.Is,ast.IsNot)
-    funcs=dict(call=call,range=range,abs=abs,min=min,max=max,sum=sum,len=len,round=round,
+    funcs=dict(_get=dict.get,_append=list.append,call=call,range=range,abs=abs,min=min,max=max,sum=sum,len=len,round=round,
                sqrt=math.sqrt,sin=math.sin,cos=math.cos,atan2=math.atan2)
     for node in ast.walk(tree):
         if type(node) not in allowed:raise ValueError(type(node).__name__)
-        if isinstance(node,ast.Name) and node.id.startswith('_'):raise ValueError('private')
         if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in funcs):
             raise ValueError('unsupported function')
         if isinstance(node,ast.Name) and isinstance(node.ctx,ast.Store) and node.id in funcs:
