@@ -71,6 +71,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 time=float(env.sim.data.time),
             )
 
+        jaw_anchor=False
         scope=None
         if isolated:
             from r01_scope import Scope, REV
@@ -92,6 +93,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 scope.measured=state
                 scope.g=-1.
                 cfg=json.loads((out/"config.json").read_text())
+                if 'r03d_close' in cfg:
+                    from r03d_anchor import enabled
+                    jaw_anchor=enabled(cfg,first,fixture,a11,index)
                 if "r02_motion_criteria" in cfg:
                     scope.base_motion_criteria=criteria(cfg["r02_motion_criteria"])
             scope.begin(('init',REV),'reset',None,0)
@@ -159,8 +163,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                         g = float(cmd["grip"])
                         if g not in (-1, 1):
                             raise ValueError("grip")
-                        for _ in range(12):
-                            step(np.r_[np.zeros(6), g])
+                        if jaw_anchor and g==1:
+                            from r03d_anchor import close
+                            close(state,step,servo,base,surface)
+                        else:
+                            for _ in range(12):
+                                step(np.r_[np.zeros(6), g])
                     elif "hold_steps" in cmd:
                         # Explicit world pose maintenance, preserving the existing jaw target.
                         from r01_a11_guard import reserve
