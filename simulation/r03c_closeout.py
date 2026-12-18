@@ -1,7 +1,8 @@
 """Read-only last-turn replay. No worker, no tools, no dispatch."""
-import json,hashlib,time
+import json,time
 from pathlib import Path
-from r01_v2_agent import count,send_http,usage
+from r01_v2_agent import send_http,usage
+from r01_v2_count import count
 from r02e_audit import verify
 
 def build(root):
@@ -28,7 +29,7 @@ if __name__=='__main__':
     w=build(p/'C22')
     assert w['messages'][1]['role']=='user'
     audit={}
-    n=count(w,audit)
+    n=count(w,audit,text_diagnostic=True)
     assert 0<n<=32768-4096
     out=Path('r03c_closeout')
     out.mkdir()
