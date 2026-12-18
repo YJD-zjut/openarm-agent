@@ -1,6 +1,6 @@
 """Check opportunities on actual observed wires. A later stop need not be a better stop."""
 import json,sys
-from r03f_free import EXTENDED,Longer
+from r03f_free import EXTENDED,Longer,FORMATTED
 from r03f_evidence import root,events
 from r03f_score import measure
 from r03f_access import access
@@ -46,9 +46,10 @@ def analyze(tag,slots):
     return out
 
 def compare(tag):
-    base=EXTENDED[tag]
-    assert opening(tag,Longer.decision_slots)==opening(base,20)
-    a,b=analyze(base,20),analyze(tag,Longer.decision_slots)
+    base={**EXTENDED,**FORMATTED}[tag]
+    slots=Longer.decision_slots if tag in FORMATTED else 20
+    assert opening(tag,Longer.decision_slots)==opening(base,slots)
+    a,b=analyze(base,slots),analyze(tag,Longer.decision_slots)
     def cmds(k):return [e['cmd'] for e in events(k) if e['kind']=='dispatch']
     u,v=cmds(base),cmds(tag)
     common=next((i for i,(x,y) in enumerate(zip(u,v)) if x!=y),min(len(u),len(v)))
