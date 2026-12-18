@@ -27,3 +27,7 @@ FM-V02 E04、V03 E01。V01全弃权后新问题：在原光照、无运动的空
 FM-R1 仅离线 EXP01-F3 同输入配对。原 A07 第十请求 context limit。保留旧请求、图像及全部工具和原始响应，只对同一 attempt_id、operation_number、同历史中逐字段 JSON 类型及值相同的重复回读把 body/actual_base/intent/stages 以原 tool_call_id 引用，保留全部其余状态。逐值逆变换核验，历史不作物理续接。原模型同上限一次，比较能否受理、实际用量、终答或后继意图，不派发、不改分。模型是否同等理解引用未知，单例不采纳。
 
 V02、V03 实拍投影均绿右红左，原独立判断无法排除恒答右侧。追加 V04 对应 V02 E04、V05 对应 V03 E01，每个交换两物桌面 u,v，保留身份、朝向、照明、相机和任务、模型、评分。新实例各一次，无物理动作权限，不翻图不改标。位置与阴影会共同变化，不声称隔离光照效应。
+
+### 只读复核入口
+
+在 simulation/ 目录，FM 指向私有证据根。python -m rua_f.ledger "$FM" 对账 wire、响应和图片，python -m rua_f.contrast "$FM" 对账 B/C，python -m rua_f.projection "$FM" 从曝光时的 qpos、物体尺寸和相机外参重建顶面中心，均无推理或积分。panda 模块从4b08d79的 simulation 目录 git archive 4b08d79 r03c_data/FS{02,10,11,12,13,14,15} r03c_data/ES16/evaluation/trace.jsonl 解出后，以 r03c_data 目录及6d94de2为参数。peer_agent 同法指定解出的根路径、提交和标签。不能使用 -O 跳过断言。score 和 analyse 写派生文件，应仅用于独立副本。FM-H02 使用与H01相同的显式 Reserved 实例，普通开发入口继续排除 E06。案例与原件索引见 RUA-experiments/research/r03_f_monitor/FM-01。
