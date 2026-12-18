@@ -1,0 +1,20 @@
+--- a/clipseg.py
++++ b/clipseg.py
+@@ -12,7 +12,7 @@
+ import torch
+ from transformers import CLIPSegForImageSegmentation, CLIPSegProcessor
+ 
+-MODEL = Path.home()/'rua-perception/clipseg'
++MODEL = Path('/data/vla/YJD_rua/models/clipseg-a33')
+ SHA = 'd00ca85d6b859f9d07b7cfb8ef26fe9771cb275b34c9368f2ecf603139307f55'
+ 
+ 
+@@ -26,7 +26,7 @@
+     if image.width*image.height>2_100_000:
+         raise ValueError('image_too_large')
+     with (MODEL/'model.safetensors').open('rb') as stream:
+-        if hashlib.file_digest(stream,'sha256').hexdigest()!=SHA:
++        if __import__('functools').reduce(lambda h,b:(h.update(b) or h),iter(lambda:stream.read(1048576),b''),hashlib.sha256()).hexdigest()!=SHA:
+             raise ValueError('unverified_weights')
+     torch.set_num_threads(3)
+     processor = CLIPSegProcessor.from_pretrained(MODEL,local_files_only=True)
