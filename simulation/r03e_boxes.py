@@ -17,9 +17,14 @@ def config(key):
     return dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03d_close='measured',
                 r03d_support='table_anchor',r03e_boxes=key)
 
+def timed(key,mode):
+    if key!='E02' or mode not in ('D1','D2'):raise ValueError('timed fixture')
+    return dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03e_boxes=key,r02_clock=mode)
+
 def verify(cfg,states,index,d46,cap):
     key=cfg['r03e_boxes']
-    if cfg!=config(key) or index!=0 or not d46 or cap!=375 or Path(states).resolve()!=(ROOT/'states.npy').resolve():
+    expected=timed(key,cfg["r02_clock"]) if "r02_clock" in cfg else config(key)
+    if cfg!=expected or index!=0 or not d46 or cap!=375 or Path(states).resolve()!=(ROOT/'states.npy').resolve():
         raise ValueError('isolated fixture')
     for name,digest in PINS.items():
         if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:raise ValueError(name)

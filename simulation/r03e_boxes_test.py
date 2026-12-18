@@ -17,3 +17,11 @@ class Fixture(unittest.TestCase):
             self.assertTrue(np.array_equal(a[:10],row[:10]))
             self.assertTrue(np.array_equal(a[17:24],row[17:24]))
             self.assertFalse(np.array_equal(a[10:17],row[10:17]))
+
+    def test_timed(self):
+        from r03e_boxes import timed
+        for mode in ('D1','D2'):
+            cfg=timed('E02',mode)
+            self.assertEqual(verify(cfg,ROOT/'states.npy',0,True,375),'E02')
+            for bad in (dict(cfg,r03d_close='measured'),dict(cfg,r02_clock='D0'),dict(cfg,r03e_boxes='E05')):
+                with self.assertRaises(ValueError):verify(bad,ROOT/'states.npy',0,True,375)
