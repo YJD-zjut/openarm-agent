@@ -188,20 +188,27 @@ def validate_batch(choice, snapshot, *, spatial=False):
     return parsed
 
 
+def opening(s, task):
+    return [
+        dict(role="system", content=PROMPT + (" Partial means endpoint missed, execution ended. Previous images are historical after motion. World XYZ is a point; TCP XYZ is a displacement. Never reuse a stale snapshot." if s.window46 else "")),
+        dict(role="user", content=task),
+        view(s),
+    ]
+
+
 def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
     """Run the isolated session, optionally presenting new user tasks at terminal replies."""
     followup_tasks = tuple(followup_tasks)
     if any(not isinstance(task, str) or not task.strip() for task in followup_tasks):
         raise ValueError("invalid follow-up task")
     followups = iter(followup_tasks)
-    messages = [
-        dict(role="system", content=PROMPT + (" Partial means endpoint missed, execution ended. Previous images are historical after motion. World XYZ is a point; TCP XYZ is a displacement. Never reuse a stale snapshot." if s.window46 else "")),
-        dict(role="user", content=task),
-        view(s),
-    ]
+    return _trial_loop(s, opening(s, task), deadline, core_request, followups)
+
+
+def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
     limit = getattr(s,"trial_tokens",160000)
     spent = 0
-    for turn in range(1, 21):
+    for turn in range(1, slots+1):
         remaining(deadline)
         payload = dict(
             model="qwen4",
@@ -271,7 +278,7 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
                 raise TimeoutError("worker reservation")
             r = s.actor(cid, name, a)
             if s.window46 and r["status"] == "partial":
-                r.update(requests_left=20-turn,tokens_left=limit-spent,seconds_left=remaining(deadline),
+                r.update(requests_left=slots-turn,tokens_left=limit-spent,seconds_left=remaining(deadline),
                          protection="empty, no robot contact recorded; prior execution ended",
                          choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
             elif hasattr(s,"isolate") and (s.unknown or r["status"] in ("interrupted","unknown")):

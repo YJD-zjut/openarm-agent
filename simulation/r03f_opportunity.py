@@ -1,7 +1,8 @@
 """Matched, confirmed FS33 tool history. No prior answer or evaluation in the branch."""
 import json
 from r03f_evidence import events,root
-from r03f_free import Meter,Agent,config,pins,trial,TASK
+from r03f_free import Meter,Agent,config,pins,TASK
+from r01_a11 import opening,_trial_loop
 from r03f_agent import RULE
 from r01_short import view
 from r03e_wire import audit
@@ -17,7 +18,7 @@ class Continued(Agent):
         if len(messages)<3 or messages[1]!=self.prior[1]:raise ValueError('task')
         turn=1+sum(m['role']=='assistant' for m in messages)
         if turn>EXTRA:raise WindowEnd
-        # The stock loop builds a fresh opening observation. Discard that placeholder.
+        # Reuse the verified opening, never request an image from a motion receipt.
         full=[messages[0],*self.prior[1:],*messages[3:]]
         prepared=super().prepare_context(dict(payload,messages=full),self.prior_cost+spent)
         system=prepared['messages'][0]
@@ -48,7 +49,8 @@ def replay(s,task):
         ids[x['snapshot_id']]=s.snapshot['snapshot_id']
         return view(s)
     s.source='replay'
-    s.prior=[None,dict(role='user',content=task),sample()]
+    s.prior=opening(s,task)
+    if s.prior[2]!=sample():raise ValueError('opening mismatch')
     turns=audit(PARENT)['turns']
     s.prior_cost=sum(x['tokens'] for x in turns[:20])
     s.trial_tokens-=s.prior_cost
@@ -87,7 +89,9 @@ if __name__=='__main__':
         s=Continued(b,'conditional')
         try:
             replay(s,task)
-            try:trial(s,task,s.deadline)
-            except WindowEnd:s.event('window_end',turns=EXTRA)
+            try:_trial_loop(s,s.prior[:3],s.deadline,None,iter(()),slots=EXTRA)
+            except RuntimeError as exc:
+                if str(exc)!='no final within budget':raise
+                s.event('window_end',turns=EXTRA)
         finally:s.close()
     finally:b.close()
