@@ -33,3 +33,19 @@ class FeedbackTest(unittest.TestCase):
         end=start.copy();end[2,3]=.4
         self.assertAlmostEqual(base_effect(start,end)['delta_z'],-.05)
         self.assertAlmostEqual(base_effect(end,start)['delta_z'],.05)
+
+    def test_compact_full_access(self):
+        import tempfile
+        from pathlib import Path
+        from rua_perception.view_feedback import ViewFeedback
+        trial=ViewFeedback('S04')
+        trial.setup()
+        data=dict(value=.123456789,dispatched=False,state_id='A')
+        with tempfile.TemporaryDirectory() as folder, patch.object(Feedback,'call',return_value=data) as call:
+            sim=SimpleNamespace(run=Path(folder))
+            row=trial.call(sim,'get_robot_state',{},dict(calls=[]))
+            self.assertEqual(row['value'],.123457)
+            self.assertIs(row['dispatched'],False)
+            full=trial.call(sim,'read_exact',dict(record=row['record']),{})
+            self.assertEqual(full['result'],data)
+            self.assertEqual(call.call_count,1)
