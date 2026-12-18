@@ -8,7 +8,7 @@ from r01_shadow import Static,cloud
 from r01_b2 import rays,kinds,maximum_filter
 from r01_shadow_check import hand
 
-def predict(xml,p,q,goal,*,locate=False):
+def predict(xml,p,q,goal,*,locate=False,via=None):
     start=time.perf_counter()
     s=Static(xml)
     m,d=s.m,s.d
@@ -40,16 +40,28 @@ def predict(xml,p,q,goal,*,locate=False):
         return dict(self_contact=own,palm=count[0],finger=count[1])
     a=np.array(goal['xyz'])
     rot=Rotation.from_quat(goal['quat'])
-    interp=Slerp([0,1],Rotation.concatenate([R,rot]))
-    N=max(1,math.ceil(math.dist(x,a)/.005),math.ceil((rot.inv()*R).magnitude()/.05))
+    if via is not None:
+        if np.shape(via)!=(3,) or not np.isfinite(via).all():raise ValueError("via")
+        via=np.array(via,float)
+    goals=[(a,rot)] if via is None else [(via,rot),(a,rot)]
+    start_xyz=x.copy()
+    N=0
     states=[sample(q)]
     path=[q.tolist()]
-    for u in np.linspace(0,1,N+1)[1:]:
-        j,e,t=s.ik(q,((1-u)*x+u*a,interp(u)))
-        if e>1 or t>.01 or np.max(abs(j-q))>.3:break
-        states.append(sample(j))
-        path.append(j.tolist())
-        q=j
+    for endpoint,orientation in goals:
+        interp=Slerp([0,1],Rotation.concatenate([R,orientation]))
+        n=max(1,math.ceil(math.dist(start_xyz,endpoint)/.005),math.ceil((orientation.inv()*R).magnitude()/.05))
+        N+=n
+        for u in np.linspace(0,1,n+1)[1:]:
+            j,e,t=s.ik(q,((1-u)*start_xyz+u*endpoint,interp(u)))
+            if e>1 or t>.01 or np.max(abs(j-q))>.3:break
+            states.append(sample(j))
+            path.append(j.tolist())
+            q=j
+        start_xyz,R=endpoint,orientation
+        if len(path)!=N+1:
+            if endpoint is via:N+=max(1,math.ceil(math.dist(via,a)/.005))
+            break
     report=dict(target=goal,current=states[0],end=states[-1] if len(path)==N+1 else None,
         peak={k:max(r[k] for r in states) for k in states[0]},samples=len(path),expected=N+1,
         seconds=time.perf_counter()-start,joints=path,visible_points=tree.n,
