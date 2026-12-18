@@ -26,6 +26,8 @@ def branch(s):
     s.source='deterministic'
     if sys.argv[2:]==['settle']:
         if not do('maintain_pose',dict(reference='last_target',steps=12),'settle'):return
+    elif sys.argv[2:]==['open']:
+        if not do('gripper',dict(command='open'),'open'):return
     elif sys.argv[2:]:raise ValueError('condition')
     if not do('gripper',dict(command='close'),3):return
     if not s.current()['contact_checks']['opposed_recent']:return
