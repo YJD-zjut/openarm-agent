@@ -3,7 +3,7 @@ import numpy as np
 
 def validate_config(cfg):
     if cfg not in [dict(fixture14=4102,initial=0,r02_hand=True,r03=True,
-                 r03d_close='measured',r03d_support=m) for m in ('table','table_anchor')]:
+                 r03d_close='measured',r03d_support=m) for m in ('table','table_anchor','table_paced')]:
         raise ValueError('unsupported contact profile')
 
 def validate(cmd,state,facts,g):
@@ -22,3 +22,7 @@ def tabletop(x,body):
         if p[i]!=6 or p[7]<0 or not np.allclose(normal,[0,0,1],atol=1e-8,rtol=0):
             return False
     return True
+
+def pace(u):
+    """D35 diagnostic only. Preserve direction and reduce peak OSC translation."""
+    return u * (.24 / max(.24, float(np.max(np.abs(u)))))

@@ -72,6 +72,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
             )
 
         support_mode=False
+        paced=False
         open_anchor=False
         jaw_anchor=False
         scope=None
@@ -99,7 +100,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                     from r03d_support import validate_config
                     validate_config(cfg)
                     support_mode=True
-                    open_anchor=cfg['r03d_support']=='table_anchor'
+                    paced=cfg['r03d_support']=='table_paced'
+                    open_anchor=paced or cfg['r03d_support']=='table_anchor'
                     cfg={k:v for k,v in cfg.items() if k!='r03d_support'}
                 if 'r03d_close' in cfg:
                     from r03d_anchor import enabled
@@ -227,6 +229,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                             ):
                                 break
                             b, u = servo.propose(delta)
+                            if paced and scope.track.until_support:
+                                from r03d_support import pace
+                                u = pace(u)
                             prior = s["eef"].copy()
                             step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
                             servo.record(b, u, state()["eef"] - prior)
