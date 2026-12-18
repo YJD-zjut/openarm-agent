@@ -65,3 +65,7 @@ spatial_controls.py对原构造函数实际验证RGB/深度尺寸不一致、缺
 管理58042285为同步时远端main，已读科研纲领新增原则、WORKFLOW两条新规范、ISSUE_REGISTER闭环字段和原开放技术参考库（稀疏目录未落盘，以git show HEAD读取）。全局~/.codex/AGENTS.md及本工作树AGENTS.md已显式补全技术来源/原创贡献划分、唯一负责人、延期原因、依赖、触发条件、验收标准及最近复查；回读成功。旧有效安全与科研规范均保留。
 
 本轮实际复用MetricView构造函数及现有Workspace解释器；新增贡献是独立原件对账、反例和准备样例，未宣称新感知算法、原创运动规划、SAM部署或机制收益。M-P1缺持物原件仍由监工跟踪取证，Scientist供原件，触发条件为原档交付/相关持物或日志模块变化，验收为原SHA、执行身份、子步覆盖、实际夹爪/对象证据及段尾时标一致性；缺证不关闭，也不阻塞独立M-P3准备。
+
+## 实际模型可见反馈交付
+
+feedback_audit.py对C14-P/C18/C19/C12b-D2实际wire.refs工具消息逐ID匹配事件receipt；无找不到的可见ID。原始整包差异均保留，不简单要求封装字节相等：运动反馈补original_move/resolved_frame、保护反馈包receipt/physical_stop/available会与底层receipt字典不同。展开后核底层已记录字段，不把合法补充误报篡改；实际base_receipt_mismatch详见输出，后续逐差异解释，不根据计数宣称模型因果利用。未出现在后续wire的receipt可能属于Workspace子调用、确定性保持或终答后结果，不能把所有未见都解释为丢反馈；也不把程序内部使用等同模型逐轮亲自看到。
