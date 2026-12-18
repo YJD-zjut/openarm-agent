@@ -4,14 +4,14 @@ import numpy as np
 from r03f_evidence import root,events
 from rua_f.loads import channels
 
-def check(tag,ref):
+def check(tag,ref,*,prefix=False):
     d=root/tag
     e=events(tag)
     file=d/'evaluation/loads.jsonl.gz'
     assert hashlib.sha256(file.read_bytes()).hexdigest()==json.loads((d/'files.json').read_bytes())['evaluation/loads.jsonl.gz']
     trace=(d/'evaluation/trace.jsonl').read_bytes()
     old=(root/ref/'evaluation/trace.jsonl').read_bytes()
-    assert (old.startswith(trace) if ref=='FS02' else old==trace)
+    assert (old.startswith(trace) if prefix or ref=='FS02' else old==trace)
     rows=list(map(json.loads,gzip.open(file)))
     pts=[r for r in map(json.loads,gzip.open(d/'a11.jsonl.gz')) if not r['terminal']]
     assert len(rows)==len(pts)==25*len(trace.splitlines())
