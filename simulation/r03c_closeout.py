@@ -13,7 +13,10 @@ def build(root):
     reply=json.loads((root/'20.response').read_bytes())['choices'][0]['message']
     call,=reply['tool_calls']
     receipt,=[e for e in events if e['kind']=='receipt' and e['call_id']==call['id']]
-    assert receipt['result']==r['receipt']
+    ref=json.loads(call['function']['arguments'])['ref']
+    plan,=[e['record'] for e in events if e['kind']=='workspace_plan' and e['record']['ref']==ref]
+    assert call['function']['name']=='execute_plan'
+    assert dict(receipt['result'],original_move=plan['args'],resolved_frame='world point m, orientation xyzw')==r['receipt']
     wire=json.loads((root/'20.wire.refs').read_bytes())
     return dict(model=wire['model'],temperature=wire['temperature'],reasoning_effort=wire['reasoning_effort'],max_tokens=4096,
         messages=[dict(role='system',content='Read-only session closeout. No tools or further execution. Report task status, evidence and uncertainty.'),
