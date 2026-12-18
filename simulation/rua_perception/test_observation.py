@@ -4,6 +4,21 @@ from rua_perception.observation import Identity,Observation
 class Contracts(unittest.TestCase):
  def make(self,body=None,K=None):
   return Observation(Identity('s','b','camera',1.,'world','fixture'),np.zeros((8,10,3),np.uint8),np.ones((8,10)),np.array([[10,0,5],[0,10,4],[0,0,1.]]) if K is None else K,np.eye(4),body or dict(state_id='b',time_s=1.))
+ def test_region_pairing(self):
+  from rua_perception.state import SelfWorld
+  w=SelfWorld()
+  for sid,t in [('b',1.),('later',2.)]:
+   w.record_body(dict(body_id='arm',state_id=sid,time_s=t,frame='world'))
+  w.attach(self.make())
+  mask=np.ones((8,10),bool)
+  r=w.record_region('a','s','camera',mask)
+  self.assertEqual(r['valid'],80)
+  self.assertEqual(r['measurement']['position_m'][2],1.)
+  with self.assertRaises(ValueError):w.record_region('a','s','camera',~mask)
+  with self.assertRaises(ValueError):w.record_region('a','s','camera',mask.astype(int))
+  with self.assertRaisesRegex(ValueError,'conflicting_snapshot_state'):
+   w.attach(Observation(Identity('s','later','second',2.,'world','fixture'),
+    np.zeros((8,10,3),np.uint8),np.ones((8,10)),np.eye(3),np.eye(4),dict(state_id='later',time_s=2.)))
  def test_body_identity_and_time(self):
   for b in [dict(state_id='other',time_s=1.),dict(state_id='b',time_s=2.)]:
    with self.assertRaises(ValueError):self.make(body=b)
@@ -36,10 +51,17 @@ class StateContracts(unittest.TestCase):
   w.record_body(s)
   w.record_body(dict(s,state_id='b2',time_s=2.))
   a=ObjectMeasurement('a','snap','b',1.,'world',(0,0,0.1),(0.1,0.1,0.1),True,.8,'depth',0)
-  a2=ObjectMeasurement('a','snap','b2',2.,'world',(0.2,0,0.1),None,True,.7,'depth',1)
+  a2=ObjectMeasurement('a','next','b2',2.,'world',(0.2,0,0.1),None,True,.7,'depth',1)
   b=ObjectMeasurement('b','snap','b',1.,'world',(0.1,0,0.1),None,True,None,'depth',0)
-  b2=ObjectMeasurement('b','snap','b2',2.,'world',(0.3,0,0.1),None,True,None,'depth',1)
-  w.record_object(a);w.record_object(a2);w.record_object(b);w.record_object(b2)
+  b2=ObjectMeasurement('b','next','b2',2.,'world',(0.3,0,0.1),None,True,None,'depth',1)
+  from dataclasses import replace
+  w.record_object(a2);w.record_object(a);w.record_object(b);w.record_object(b2)
+  w.record_object(replace(a,revision=1))
+  self.assertEqual([v['time_s'] for v in w.object_history('a')],[1.,1.,2.])
+  with self.assertRaisesRegex(ValueError,'conflicting_snapshot_state'):
+   w.record_object(replace(a2,snapshot_id='snap',revision=2))
+  w.record_object(replace(b2,revision=2,visible=False))
+  with self.assertRaisesRegex(ValueError,'unobserved_object'):w.measured_relation('a','b','next')
   self.assertEqual(w.object('a','snap')['unknown'][0],'full_shape')
   self.assertEqual(w.object('a','snap')['revision'],1)
   self.assertEqual([x['revision'] for x in w.object_history('a','snap')],[0,1])
