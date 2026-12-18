@@ -8,7 +8,7 @@ from r01_shadow import Static,cloud
 from r01_b2 import rays,kinds,maximum_filter
 from r01_shadow_check import hand
 
-def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False):
+def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False,profile=False):
     start=time.perf_counter()
     s=Static(xml)
     m,d=s.m,s.d
@@ -67,6 +67,23 @@ def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False):
         d.qpos[:7]=path[-1]
         mj.mj_fwdPosition(m,d)
         report['aperture']=aperture(m,d,tree.data)
+    if profile:
+        from r03d_path_gap import intervals
+        from r03d_aperture import aperture,PAD
+        counts=[]
+        for j in path:
+            d.qpos[:7]=j
+            mj.mj_fwdPosition(m,d)
+            # A ball containing both complete pad boxes encloses their common gap.
+            centers=d.geom_xpos[list(PAD)]
+            mid=centers.mean(axis=0)
+            radius=np.linalg.norm(centers[0]-mid)+max(m.geom_rbound[g] for g in PAD)
+            gap=aperture(m,d,tree.data[tree.query_ball_point(mid,radius)])
+            counts.append(None if gap is None else gap['visible_samples'])
+        if report.get('aperture') and counts[-1]!=report['aperture']['visible_samples']:
+            raise ValueError('inconsistent aperture counts')
+        report['gap_path']=intervals(states,path,counts,s.fk)
+        report['seconds']=time.perf_counter()-start
     if locate:
         report['overlap_location']=locations(states,path,N,s.fk)
     return report
