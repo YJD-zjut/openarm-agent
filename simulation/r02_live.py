@@ -36,7 +36,7 @@ def request(run,wire,info,turn,spent):
     raw=json.dumps(wire).encode()
     (run/f'{turn}.wire').write_bytes(raw)
     audit={}
-    n=count(wire,audit)
+    n=count(wire,audit,output_limit=wire["max_tokens"])
     check(n,spent)
     info.update(wire=sha(raw),audit=audit,send_ns=time.monotonic_ns())
     (run/f'inflight-{turn}.json').write_text(json.dumps(info))
@@ -45,6 +45,7 @@ def request(run,wire,info,turn,spent):
     (run/f'{turn}.response').write_bytes(data)
     out=json.loads(data)
     info['spent']=usage(n,out)
+    if out['usage']['completion_tokens']>wire['max_tokens']:raise ValueError('output overflow')
     if status!=200 or out.get('model')!='qwen4' or out.get('error'):
         raise ValueError('model response')
     choice,=out['choices']
