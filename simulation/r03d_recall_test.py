@@ -38,3 +38,18 @@ class Archive(unittest.TestCase):
         receipt,=[json.loads(m['content']) for m in wire['messages'] if m.get('tool_call_id')==call['id']]
         self.assertEqual(receipt['records'],examples())
         self.assertTrue(receipt['historical'])
+
+    def test_keep(self):
+        from r03d_history_keep import keep
+        from pathlib import Path
+        def messages(i):
+            return json.loads(Path(f'r03c_data/D31/{i}.wire.refs').read_bytes())['messages']
+        full=messages(3)
+        short=messages(7)
+        self.assertEqual(keep(short,full[:2]),short)
+        self.assertEqual(keep(short,full[:-1]),short)
+        self.assertEqual(keep(full,full),full)
+        extra=keep(short,full)
+        self.assertEqual(extra[:3]+extra[4:],short)
+        self.assertEqual(json.JSONDecoder().raw_decode(extra[3]['content'].partition('instruction. ')[2])[0]['record'],json.loads(full[-1]['content']))
+        self.assertEqual(keep(short+[full[-1]],full),short+[full[-1]])
