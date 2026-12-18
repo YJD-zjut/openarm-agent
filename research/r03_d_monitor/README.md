@@ -17,3 +17,21 @@ D-M03首个SelfWorld候选提供实测身体记录、观测关联和TCP到可见
 运行ID DM-baseline-2b5721e4fdb14d8586620f127191140e，原始位置~/evorua-sim-runtime/experiments/同ID。上游固定e7deaded（Apache-2.0，LICENSE已读），原项目model.make/vision.capture，既有stock.urdf，MuJoCo3.6.0/EGL；不是科学家Panda3.17运行环境，不混合成绩。新建两个初态：单红盒；蓝/黄盒双目标布局。每例使用原backend默认q0及对应位置控制参考，执行500次mj_step后各采d415/d435原生640×480 RGB-D及T，实际物理时长各0.5s，有限状态通过，末帧4/8接触；全程接触/状态trace与NPZ保留原目录，散列见summary。末帧接触不自动等于危险/安全，尚需按实体核。
 
 实测总1000物理积分、4次相机RGB-D采集，模型调用0，无真机。此为固定身体参考的环境/感知基线，不是自主操作、成功抓取或Panda控制回归。仿真源内参当前沿model.K fallback，不能称真机实测标定；双相机capture源与采集时间真实记录。后继接Observation/SelfWorld并做可见对象/遮挡/多视图差异及Agent任务，而非停在环境编译通过。
+
+## 可复现新鲜观测链路（第二批，真实新增1000积分）
+
+已保存实际运行脚本simulation/rua_perception/capture_baseline.py：OPENARM_SIM_ROOT=~/evorua-sim-runtime MUJOCO_GL=egl PYTHONPATH=simulation，使用既有lerobot Python运行，输出独立DM-capture-ID。每例500积分并记录body关节位置/速度、实测TCP、相机RGB-D/K/T与time；summary列完整源配置、物理dt与接触geom名称，不向感知接口传物体状态或评价真值。可复现实验与首批不同ID，原首批不覆盖。
+
+第二阶段analyze_capture.py用系统Python和PYTHONPATH=src:integrations/codex_openarm_mcp/src:simulation运行，调用Observation/SelfWorld和原openarm_mcp.segment GrabCut，再复用View.geometry。四帧调用均正常（d415单物体布局3区域、双物体布局4区域，d435各1区域），**不是物体计数或目标识别成功**。固定诊断ROI来自开发者，不记Agent自主感知；可能含桌面/背景、拆分或合并，未核目标身份和实例几何准确性。没有语言模型推理，也未宣称SAM3等效后端。ROI/GrabCut只是已有成熟可选模块的真实委托，目标描述不经过语义验证。
+
+fresh_perception_output.json记录实测body、来源SHA、区域/可见几何及不确定性；fresh_capture_summary.json记录物理配置与traceSHA。原NPZ/trace在独立runtime目录，不重复入Git。第一批1000+本批1000=累计2000新增OpenArm积分，模型0。原始材质/形状/控制器参数未修改，非抓取成功或跨本体策略迁移；OpenArm/Panda源内参约定差半像素已适配K输出，不照搬本体尺寸/阈值。
+
+## 本体适配与采样缺陷纠正（候选，未重写旧证据）
+
+body_profile.py从实际编译模型查询19个关节的名字、类型、限位单位与TCP，control_authority/执行验证均false。核查发现原capture_baseline最初保存arm_q[:7]实际是**左臂**，而TCP是右臂；旧fresh输出不应被当作右臂关节/TCP一致性证据。该缺陷未影响相机RGB-D、区域几何或物理trace，且旧数据没有进入Agent或学习，但身体关节关系主张受影响。现候选按openarm_right_joint1–7的实际qpos/dof地址采集并携带joint_names，不照搬Panda首7索引。旧原件保留，下一个新ID定向回归。
+
+另在采集前显式mj_forward刷新post-step派生TCP/相机变换，避免mj_step后的qpos与派生几何跨积分时点。原trace联系人来自积分求值而qpos为post-step，现显式标注，不把其混当同瞬时碰撞快照。新增TCP速度J(q)qdot是本体数值推导，非外部实测或停稳认证。两个修正均需新ID验证后再声明实际运行效果。
+
+本机没有发现既有GGUF/相关模型权重，11439未监听；暂不能按现有本地模型授权执行完整Agent自主任务。固定感知/状态实验继续，不能将无模型的固定ROI冒称自主感知。未擅自调用付费API或下载大模型。
+
+修正后新ID定向验证完成：corrected_capture_summary/ corrected_perception_output保留两布局各500积分及四帧查询，实际arm_joint_names均为右臂1–7，TCP速度有限、采集前运动学刷新生效。旧错误映射结果保留且不用于身体关系验收。累计新增3000积分，全部固定参考/诊断、模型0；无自主操作成绩。下一步与共同候选7c77d1b增量接线，不覆盖原控制入口。
