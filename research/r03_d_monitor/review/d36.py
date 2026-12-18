@@ -12,9 +12,12 @@ def audit(trial: Path):
     trace = (trial / "evaluation" / "trace.jsonl").read_text().splitlines()
     control = [json.loads(line) for line in (trial / "control" / "audit.jsonl").read_text().splitlines()]
     tools = []
+    last_response_tools = []
     for path in sorted(trial.glob("*.response"), key=lambda item: int(item.stem)):
         msg = json.loads(path.read_text())["choices"][0]["message"]
-        tools.extend(call.get("function", {}).get("name") for call in msg.get("tool_calls", []))
+        names = [call.get("function", {}).get("name") for call in msg.get("tool_calls", [])]
+        tools.extend(names)
+        last_response_tools = names
     return {
         "a11_rows": len(rows),
         "trace_rows": len(trace),
@@ -29,7 +32,7 @@ def audit(trial: Path):
         "gripper_calls": tools.count("gripper"),
         "a11_errors": [{"index": row.get("index"), "error": row.get("error")} for row in rows if row.get("error")],
         "receipt_statuses": [(item.get("receipt") or {}).get("status") for item in control],
-        "last_response_has_no_tool": bool(list((trial.glob("*.response")))[-1:]) and not tools[-1:],
+        "last_response_has_no_tool": bool(list(trial.glob("*.response"))) and not last_response_tools,
     }
 
 
