@@ -18,6 +18,7 @@ class ObjectMeasurement:
     visible: bool
     confidence: float | None
     source: str
+    revision: int = 0
 
     def __post_init__(self):
         if not all(isinstance(v, str) and v for v in
@@ -38,13 +39,16 @@ class ObjectMeasurement:
             raise ValueError('confidence')
         if type(self.visible) is not bool:
             raise ValueError('visible')
+        if type(self.revision) is not int or self.revision < 0:
+            raise ValueError('revision')
 
     def as_measurement(self):
         return dict(object_id=self.object_id, snapshot_id=self.snapshot_id,
                     state_id=self.state_id, time_s=self.time_s, frame=self.frame,
                     position_m=list(self.position_m),
                     visible_extent_m=None if self.visible_extent_m is None else list(self.visible_extent_m),
-                    visible=self.visible, confidence=self.confidence, source=self.source)
+                    visible=self.visible, confidence=self.confidence, source=self.source,
+                    revision=self.revision)
 
 class SelfWorld:
     def __init__(self):self._bodies={};self._observations={};self._objects={}
@@ -75,27 +79,39 @@ class SelfWorld:
         body = self._bodies[measurement.state_id]
         if body['time_s'] != measurement.time_s or body['frame'] != measurement.frame:
             raise ValueError('object_pairing')
-        key = (measurement.object_id, measurement.snapshot_id)
+        key = (measurement.object_id, measurement.snapshot_id, measurement.revision)
         value = measurement.as_measurement()
         if key in self._objects and self._objects[key] != value:
             raise ValueError('conflicting_object_identity')
         self._objects[key] = value
 
-    def object(self, object_id, snapshot_id):
+    def object(self, object_id, snapshot_id, revision=None):
+        if revision is None:
+            candidates = [key for key in self._objects if key[:2] == (object_id, snapshot_id)]
+            if not candidates:
+                raise ValueError('unknown_object_snapshot')
+            revision = max(key[2] for key in candidates)
         try:
-            value = copy.deepcopy(self._objects[(object_id, snapshot_id)])
+            value = copy.deepcopy(self._objects[(object_id, snapshot_id, revision)])
         except KeyError as error:
             raise ValueError('unknown_object_snapshot') from error
         value['unknown'] = ['full_shape', 'occluded_surface', 'holding_status']
         return value
 
+    def object_history(self, object_id, snapshot_id):
+        """Return immutable measured revisions, newest last."""
+        keys = sorted(key for key in self._objects if key[:2] == (object_id, snapshot_id))
+        if not keys:
+            raise ValueError('unknown_object_snapshot')
+        return [copy.deepcopy(self._objects[key]) for key in keys]
+
     def measured_relation(self, object_a, object_b, snapshot_id):
         """Return a same-snapshot relative vector, without semantic labels."""
         try:
-            a = self._objects[(object_a, snapshot_id)]
-            b = self._objects[(object_b, snapshot_id)]
-        except KeyError as error:
-            raise ValueError('unknown_object_snapshot') from error
+            a = self.object(object_a, snapshot_id)
+            b = self.object(object_b, snapshot_id)
+        except ValueError:
+            raise
         if (a['state_id'], a['time_s'], a['frame']) != (b['state_id'], b['time_s'], b['frame']):
             raise ValueError('unmatched_object_state')
         delta = (np.asarray(b['position_m']) - np.asarray(a['position_m'])).tolist()
