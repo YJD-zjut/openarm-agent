@@ -22,7 +22,7 @@ def audit(path: Path):
             "landing_step": row["landing_steps"] == expected["landing_steps"],
             "support_sample": row["first_support"] == expected["first_support"],
             "post_support_samples": row["samples_after_support"] == expected["samples_after_support"],
-            "stop_status": row["score"]["stop"] == expected["stop"],
+            "stop_status": row["score"].get("stop") == expected["stop"],
         }
         result[tag] = {"checks": checks, "all_match": all(checks.values()),
                        "onset_dz_mps": row["onset_dz_mps"], "score": row["score"]}
