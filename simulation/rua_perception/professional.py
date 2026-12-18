@@ -26,7 +26,7 @@ def decode(raw, shape):
     return meta, p
 
 
-def delegate(o, queries, archive):
+def delegate(o, queries, archive, *, link=None):
     if not isinstance(queries, list) or not 1 <= len(queries) <= 4 or any(
             not isinstance(q, str) or not 0 < len(q.strip()) <= 160 for q in queries):
         raise ValueError('invalid_queries')
@@ -60,6 +60,8 @@ def delegate(o, queries, archive):
                 item['visible_geometry'] = o.geometry(mask)['geometry']
             except ValueError as e:
                 item['geometry_error'] = str(e)
+            if link is not None:
+                item["evidence"] = link(mask)
             regions.append(item)
             contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             cv2.drawContours(overlay, contours, -1, (255,255,255), 1)

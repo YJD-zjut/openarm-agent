@@ -2,3 +2,9 @@
 
 监工独立隔离实例，基线 b9240ff。EM-F01..05 各一次，固定控制 E01-hold E02-place E03-hold E04-place E05-hold。运行前以本次提交固定实现。仅开发者按可见色独选 D415 水平表面、原候选第一、原保护，无额外搜索、无模型、异常不重发。种子31/3，配置、目标索引、指令和 SHA 由 tasks.task 提供，E06 留出，勿预跑。目标与干扰物实际位置见 layout.json 与 physics.npz。按原 evaluate 单体连续100样本、50mm提离、15mm中心落区、稳定支撑释放撤离，另报错物与干扰。旧汇总仅适用于红色，不作本批评分。
 复用项目 model.make/shapes09、general09.Body 与 MuJoCo 3.6.0 原生几何，视觉与碰撞同一 geom，质量55g，未变控制或接触保护。组合能力仍限桌面水平顶面、宽高、腕部重观测和唯一关联，非通用拾取。Panda 可复用 prompt 的物体及意图、几何全尺寸（圆柱为直径和高）、颜色与任务角色，须重绑自身放置区/坐标/身份和保护，不直接传 OpenArm base XY 或接触 ID。任务配置与评分仅供环境侧。
+
+## EM-A01–04 与补充固定对照
+
+以本次提交固定，EM-A01 E05-hold、A02 E03-place、A03 E04-hold、A04 E05-place 各一次独立会话。F06 E03-place、F07 E05-place 为固定比较，开发者按原控制，不给模型历史答案。既有 Qwen3.5-4B 851bf6e8，GPU0，greedy native21 + query_tiles，512输出、16384上下文，沿用 study 12轮开发口径。目标编号与种子按 tasks，未强制使用委托、复合或任何顺序。停止沿原保护、服务异常、终答及试次预算；不自动重发。区分终答与工具结束、T1结束和T2原window04追加1.2s控制不变观测，固定控制没有追加窗。保留真实采样与异常。单次条件只支持存在性/局部反例。
+
+PYTHONPATH=src:integrations/codex_openarm_mcp/src:simulation，python -m rua_e.episode E05-hold。E-I00 可复用 rua_e.evidence.state(memory,snapshot_id,camera,current_state,pixel) 与 region(memory,obs,mask,current_state,surfaces)，复用已 attach 的 d26f686 观测。surfaces 仅同相机同快照可见顶面 uv/top（该观测 frame 米），Panda 无此列表时留空。current_state 传当前身体状态 ID。无对象赋权。CLIPSeg delegate 可选 link 回调，不改变默认行为。
