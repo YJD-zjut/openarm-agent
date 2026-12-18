@@ -51,7 +51,12 @@ class ObjectMeasurement:
                     revision=self.revision)
 
 class SelfWorld:
-    def __init__(self):self._bodies={};self._observations={};self._objects={}
+    def __init__(self):self._bodies={};self._observations={};self._objects={};self._snapshot_states={}
+
+    def _bind(self, snapshot, state):
+        if self._snapshot_states.setdefault(snapshot, state) != state:
+            raise ValueError('conflicting_snapshot_state')
+
     def record_body(self,state):
         s=copy.deepcopy(state)
         if not all(isinstance(s.get(k),str) and s[k] for k in ('state_id','body_id','frame')):raise ValueError('body_identity')
@@ -67,6 +72,7 @@ class SelfWorld:
         if i.state_id not in self._bodies:raise ValueError('unpaired_observation')
         s=self._bodies[i.state_id]
         if s['time_s']!=i.time_s or s['frame']!=i.frame:raise ValueError('observation_pairing')
+        self._bind(i.snapshot_id, i.state_id)
         key=(i.snapshot_id,i.camera)
         if key in self._observations and self._observations[key] is not observation:raise ValueError('conflicting_observation_identity')
         self._observations[key]=observation
@@ -79,6 +85,7 @@ class SelfWorld:
         body = self._bodies[measurement.state_id]
         if body['time_s'] != measurement.time_s or body['frame'] != measurement.frame:
             raise ValueError('object_pairing')
+        self._bind(measurement.snapshot_id, measurement.state_id)
         key = (measurement.object_id, measurement.snapshot_id, measurement.revision)
         value = measurement.as_measurement()
         if key in self._objects and self._objects[key] != value:
@@ -98,25 +105,46 @@ class SelfWorld:
         value['unknown'] = ['full_shape', 'occluded_surface', 'holding_status']
         return value
 
-    def object_history(self, object_id, snapshot_id):
-        """Return immutable measured revisions, newest last."""
-        keys = sorted(key for key in self._objects if key[:2] == (object_id, snapshot_id))
+    def record_region(self, object_id, snapshot_id, camera, mask, revision=0):
+        """Caller supplies the association. Only estimate the visible subset."""
+        obs = self._observations[snapshot_id, camera]
+        i = obs.identity
+        mask = np.asarray(mask)
+        if mask.dtype.kind != 'b' or mask.shape != obs.view.valid.shape:
+            raise ValueError('region_mask')
+        points = obs.view.xyz[mask & obs.view.valid]
+        if not len(points):
+            raise ValueError('no_valid_depth')
+        self.record_object(ObjectMeasurement(
+            object_id, snapshot_id, i.state_id, i.time_s, i.frame,
+            np.median(points, axis=0), np.ptp(points, axis=0), True, None,
+            f'{i.source}/{camera}/visible_median', revision))
+        return dict(measurement=self.object(object_id, snapshot_id, revision),
+                    source=obs.provenance(), selected=int(mask.sum()), valid=len(points),
+                    association='caller supplied, unverified')
+
+    def object_history(self, object_id, snapshot_id=None):
+        """Order by measurement time, then snapshot and within-frame revision."""
+        keys = sorted((k for k in self._objects if k[0] == object_id and
+                       (snapshot_id is None or k[1] == snapshot_id)),
+                      key=lambda k: (self._objects[k]['time_s'], k[1], k[2]))
         if not keys:
             raise ValueError('unknown_object_snapshot')
         return [copy.deepcopy(self._objects[key]) for key in keys]
 
     def measured_relation(self, object_a, object_b, snapshot_id):
         """Return a same-snapshot relative vector, without semantic labels."""
-        try:
-            a = self.object(object_a, snapshot_id)
-            b = self.object(object_b, snapshot_id)
-        except ValueError:
-            raise
+        a = self.object(object_a, snapshot_id)
+        b = self.object(object_b, snapshot_id)
+        if not (a['visible'] and b['visible']):
+            raise ValueError('unobserved_object')
         if (a['state_id'], a['time_s'], a['frame']) != (b['state_id'], b['time_s'], b['frame']):
             raise ValueError('unmatched_object_state')
         delta = (np.asarray(b['position_m']) - np.asarray(a['position_m'])).tolist()
         return dict(snapshot_id=snapshot_id, state_id=a['state_id'], time_s=a['time_s'],
                     frame=a['frame'], from_object=object_a, to_object=object_b,
+                    sources=[v["source"] for v in (a,b)],
+                    revisions=[v["revision"] for v in (a,b)],
                     vector_m=delta, distance_m=float(np.linalg.norm(delta)),
                     semantic_relation=None,
                     uncertainty='measured centers; no support, containment or task relation inferred')
