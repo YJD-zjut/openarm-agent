@@ -1,0 +1,2306 @@
+{
+  "id": "e8f1006a20f8466d9f9815da049759df",
+  "wires": 17,
+  "requests": 17,
+  "tokens": 129319,
+  "infer_ms": 173342.30000000002,
+  "file_span_s": 183.05745196342468,
+  "steps": 57,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1506890079197336,
+        -0.011881690923232985,
+        0.2580356579311622
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          -0.11,
+          -0.229,
+          0.2
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.005,
+          "rotation_rad": 0.05
+        }
+      },
+      "end": 42,
+      "receipt": {
+        "execution": "81893228e403453085cd531c01a3d9cb/41",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 32,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 2.790410531937998,
+      "eef": [
+        -0.11039953272031486,
+        -0.22624911340733117,
+        0.1997563045006096
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          -0.11,
+          -0.238,
+          0.115
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.005,
+          "rotation_rad": 0.05
+        }
+      },
+      "end": 55,
+      "receipt": {
+        "execution": "81893228e403453085cd531c01a3d9cb/140",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 13,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 4.16119302288797,
+      "eef": [
+        -0.11059352262417096,
+        -0.2369278393897047,
+        0.11897664807269388
+      ]
+    },
+    {
+      "cmd": {
+        "grip": 1
+      },
+      "end": 57,
+      "receipt": {
+        "execution": "81893228e403453085cd531c01a3d9cb/174",
+        "status": "interrupted",
+        "first": {
+          "sample": [
+            2,
+            16
+          ],
+          "reason": "forbidden",
+          "part": "palm",
+          "binding": null
+        },
+        "steps": 2,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.11190866895647039,
+        -0.23702215819645778,
+        0.11430282727640699
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "81893228e403453085cd531c01a3d9cb/174",
+      "panda-bound-2"
+    ],
+    "index": [
+      2,
+      16
+    ],
+    "tcp": [
+      -0.11168122747443444,
+      -0.23695185740108385,
+      0.1145475459250857
+    ],
+    "hits": [
+      [
+        77,
+        66,
+        19,
+        12,
+        -1.6484007248297974e-05
+      ],
+      [
+        82,
+        66,
+        19,
+        12,
+        -2.2406656520198986e-05
+      ]
+    ],
+    "time": 2.82999999999991
+  },
+  "actions": [
+    {
+      "turn": "1",
+      "tokens": 4004,
+      "calls": [
+        {
+          "name": "detail",
+          "arguments": "{\"snapshot_id\": \"15240cce23c9435da37acd223e05807b\", \"camera\": \"agentview\", \"x\": 100, \"y\": 170}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"15240cce23c9435da37acd223e05807b\", \"camera\": \"agentview\", \"x\": 100, \"y\": 170}"
+        }
+      ],
+      "answer": null,
+      "ms": 5039.7
+    },
+    {
+      "turn": "2",
+      "tokens": 5917,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"15240cce23c9435da37acd223e05807b\", \"x\": 97, \"y\": 145}"
+        },
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 12398.7
+    },
+    {
+      "turn": "3",
+      "tokens": 7636,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.11, -0.229, 0.2], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.005, \"rotation_rad\": 0.05}}"
+        }
+      ],
+      "answer": null,
+      "ms": 11535.7
+    },
+    {
+      "turn": "4",
+      "tokens": 7085,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p1\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 601.9000000000001
+    },
+    {
+      "turn": "5",
+      "tokens": 8034,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1526.3
+    },
+    {
+      "turn": "6",
+      "tokens": 11271,
+      "calls": [
+        {
+          "name": "workspace",
+          "arguments": "{\"key\": \"pts\", \"code\": \"r1 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=100, y=160)\\nr2 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=100, y=185)\\nr3 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=88, y=172)\\nr4 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=112, y=172)\\nresult = {\\\"body_top\\\": r1.get(\\\"world_m\\\"), \\\"body_low\\\": r2.get(\\\"world_m\\\"), \\\"left\\\": r3.get(\\\"world_m\\\"), \\\"right\\\": r4.get(\\\"world_m\\\")}\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 18068.4
+    },
+    {
+      "turn": "7",
+      "tokens": 5845,
+      "calls": [
+        {
+          "name": "detail",
+          "arguments": "{\"snapshot_id\": \"842fc88e7a70440c8594d2fc2f66f9ec\", \"camera\": \"agentview\", \"x\": 150, \"y\": 210}"
+        },
+        {
+          "name": "detail",
+          "arguments": "{\"snapshot_id\": \"842fc88e7a70440c8594d2fc2f66f9ec\", \"camera\": \"robot0_eye_in_hand\", \"x\": 210, \"y\": 270}"
+        }
+      ],
+      "answer": null,
+      "ms": 9147.8
+    },
+    {
+      "turn": "8",
+      "tokens": 9140,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        },
+        {
+          "name": "workspace",
+          "arguments": "{\"key\": \"geo\", \"code\": \"r1 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=100, y=160)\\nr2 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=100, y=185)\\nr3 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=88, y=172)\\nr4 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=112, y=172)\\nr5 = call(\\\"surface_point\\\", snapshot_id=\\\"842fc88e7a70440c8594d2fc2f66f9ec\\\", camera=\\\"agentview\\\", x=100, y=145)\\nresult = {\\\"top\\\": r1.get(\\\"world_m\\\"), \\\"low\\\": r2.get(\\\"world_m\\\"), \\\"left\\\": r3.get(\\\"world_m\\\"), \\\"right\\\": r4.get(\\\"world_m\\\"), \\\"cap\\\": r5.get(\\\"world_m\\\")}\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 35616.9
+    },
+    {
+      "turn": "9",
+      "tokens": 6289,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1535.7
+    },
+    {
+      "turn": "10",
+      "tokens": 9853,
+      "calls": [
+        {
+          "name": "workspace",
+          "arguments": "{\"key\": \"probe1\", \"code\": \"sid = \\\"842fc88e7a70440c8594d2fc2f66f9ec\\\"\\nr_cap = call(\\\"surface_point\\\", snapshot_id=sid, camera=\\\"robot0_eye_in_hand\\\", x=215, y=275)\\nr_body = call(\\\"surface_point\\\", snapshot_id=sid, camera=\\\"robot0_eye_in_hand\\\", x=205, y=245)\\nr_low = call(\\\"surface_point\\\", snapshot_id=sid, camera=\\\"robot0_eye_in_hand\\\", x=210, y=290)\\nrel = call(\\\"hand_relation\\\", snapshot_id=sid, camera=\\\"robot0_eye_in_hand\\\", x=215, y=275)\\na1 = call(\\\"surface_point\\\", snapshot_id=sid, camera=\\\"agentview\\\", x=100, y=170)\\na2 = call(\\\"surface_point\\\", snapshot_id=sid, camera=\\\"agentview\\\", x=155, y=210)\\nresult = {\\\"cap\\\": r_cap, \\\"body\\\": r_body, \\\"low\\\": r_low, \\\"rel\\\": rel, \\\"agent_left\\\": a1, \\\"agent_mid\\\": a2}\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 35377.799999999996
+    },
+    {
+      "turn": "11",
+      "tokens": 11841,
+      "calls": [
+        {
+          "name": "workspace",
+          "arguments": "{\"key\": \"descend\", \"code\": \"# Bottle cap top ~z=0.146, body point z=0.107, body center y~-0.238, x~-0.110.\\n# Grip site currently z=0.1998, y=-0.226. Descend so jaws straddle body around z~0.115, align y.\\np = call(\\\"preview_move\\\", frame=\\\"world\\\", xyz_m=[-0.110, -0.238, 0.115], yaw_world_rad=0, motion_criteria={\\\"position_m\\\":0.005,\\\"rotation_rad\\\":0.05})\\nresult = p\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 11958.699999999999
+    },
+    {
+      "turn": "12",
+      "tokens": 7053,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p2\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 3683.1
+    },
+    {
+      "turn": "13",
+      "tokens": 6867,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1344.1
+    },
+    {
+      "turn": "14",
+      "tokens": 7017,
+      "calls": [
+        {
+          "name": "hand_relation",
+          "arguments": "{\"snapshot_id\": \"73245b801aeb4772aafde551c3d5e7a1\", \"camera\": \"robot0_eye_in_hand\", \"x\": 205, \"y\": 270}"
+        },
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 6047.099999999999
+    },
+    {
+      "turn": "15",
+      "tokens": 10035,
+      "calls": [
+        {
+          "name": "gripper",
+          "arguments": "{\"command\": \"close\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 9314.8
+    },
+    {
+      "turn": "16",
+      "tokens": 5156,
+      "calls": [
+        {
+          "name": "last_receipt",
+          "arguments": "{}"
+        },
+        {
+          "name": "past_view",
+          "arguments": "{\"index\": 37}"
+        }
+      ],
+      "answer": null,
+      "ms": 5331.5
+    },
+    {
+      "turn": "17",
+      "tokens": 6276,
+      "calls": [],
+      "answer": "**Judgment: The grasp attempt failed \u2014 the bottle is not being held.**\n\n**Evidence:**\n- The recorded close command (execution .../174) ended with status **interrupted**, reason **contact_latch**, stage **partial** \u2014 the gripper stopped before achieving opposed contact.\n- Final recorded gap was **0.0747 m** (barely reduced from 0.0797 m before closing), and the contact checks read `empty: true`, `opposed_recent: false`, `supported: false` \u2014 no evidence the jaws ever contacted the bottle body.\n- The last dual-camera view (index 37) shows the jaws open with the bottle still standing on the table between them, consistent with a failed grasp rather than a lift.\n- The recorded state explicitly says \"No further commands\" are available, so no recovery action can be taken.\n\n**Uncertainty:** The exact cause of the contact_latch interruption (e.g., jaw misalignment relative to the bottle axis vs. an early false contact) cannot be determined from the recorded feedback alone; the eye-in-hand view suggests the bottle was centered between the jaws, so a lateral offset or premature latch trigger is plausible but unconfirmed.\n\n**Conclusion:** The task \"pick up the tall orange-red bottle with the light gray cap and keep holding it\" is **not accomplished**. The bottle remains on the table, ungrasped, and the gripper is latched/interrupted with no further commands permitted.",
+      "ms": 4814.1
+    }
+  ],
+  "terminals": 4,
+  "clock_errors": 0,
+  "target_start": [
+    -0.11999706998666347,
+    -0.23999758536033347,
+    0.07240547317984365
+  ],
+  "target_end": [
+    -0.12011690773026325,
+    -0.24004093593788672,
+    0.07226062941564647
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": "64f42e5b0dfe9ab45bda2f4295393861ed1a495d3f9e3d309013dc3fcd0a47a5",
+  "failed_responses": [],
+  "accepted": 17,
+  "core": {
+    "version": "r02-core-ledger-preview-1",
+    "source_sha256": "cfebd270fd3d5e2bd8f29cad31c3975fb1993fcd36eed2eef725e598a4858f4d",
+    "records": [
+      {
+        "execution_ref": "81893228e403453085cd531c01a3d9cb/41",
+        "decision": {
+          "ref": "81893228e403453085cd531c01a3d9cb/38",
+          "source": "self",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.11,
+                -0.229,
+                0.2
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.005,
+                "rotation_rad": 0.05
+              }
+            },
+            "call_id": "call_fae6da158bc34fcc82f878e8",
+            "state_id": "81893228e403453085cd531c01a3d9cb0"
+          }
+        },
+        "information": {
+          "ref": "81893228e403453085cd531c01a3d9cb/2",
+          "snapshot": "15240cce23c9435da37acd223e05807b",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            -0.11,
+            -0.229,
+            0.2
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "receipt": {
+          "execution": "81893228e403453085cd531c01a3d9cb/41",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 42,
+          "operation_number": 1,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.0003995327203148574,
+            -0.0027508865926688386,
+            0.00024369549939040613
+          ],
+          "rotation_error_rad": 0.0010991629252605016,
+          "resolved": {
+            "xyz": [
+              -0.11,
+              -0.229,
+              0.2
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.005,
+              "rotation_rad": 0.05
+            }
+          },
+          "actual_steps": 32,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.0999999999999903,
+          "body": {
+            "id": "81893228e403453085cd531c01a3d9cb1",
+            "eef": [
+              -0.11039953272031486,
+              -0.22624911340733117,
+              0.1997563045006096
+            ],
+            "quat": [
+              0.9999998489801111,
+              0.00022646335600223777,
+              0.0004902236189216831,
+              0.0001021513851937767
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.0794242775277973,
+            "steps": 42,
+            "time": 2.0999999999999903,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 328,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.06487426083427737,
+              0.12869881291600763,
+              -0.10950318990070586,
+              0.18044074393011675,
+              0.11244770182237095,
+              -0.0984153421147353,
+              -0.266047921554573
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [
+          "df8023bba524f9820edb464e7955f004ef7434b61236b6abbb01858195be6034",
+          "73c31f56649b9c468f6796b1464c5a6c1a05f06842d0a35a401b70a6d7b899a9"
+        ],
+        "evidence_refs": {
+          "dispatch": "81893228e403453085cd531c01a3d9cb/42",
+          "boundary": "81893228e403453085cd531c01a3d9cb/43",
+          "effect": "81893228e403453085cd531c01a3d9cb/44",
+          "receipt": "81893228e403453085cd531c01a3d9cb/47"
+        },
+        "effects": {
+          "body_response": {
+            "id": "81893228e403453085cd531c01a3d9cb1",
+            "eef": [
+              -0.11039953272031486,
+              -0.22624911340733117,
+              0.1997563045006096
+            ],
+            "quat": [
+              0.9999998489801111,
+              0.00022646335600223777,
+              0.0004902236189216831,
+              0.0001021513851937767
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.0794242775277973,
+            "steps": 42,
+            "time": 2.0999999999999903,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 328,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.06487426083427737,
+              0.12869881291600763,
+              -0.10950318990070586,
+              0.18044074393011675,
+              0.11244770182237095,
+              -0.0984153421147353,
+              -0.266047921554573
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "81893228e403453085cd531c01a3d9cb/41",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 42,
+            "operation_number": 1,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0003995327203148574,
+              -0.0027508865926688386,
+              0.00024369549939040613
+            ],
+            "rotation_error_rad": 0.0010991629252605016,
+            "resolved": {
+              "xyz": [
+                -0.11,
+                -0.229,
+                0.2
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.005,
+                "rotation_rad": 0.05
+              }
+            },
+            "actual_steps": 32,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.0999999999999903
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "81893228e403453085cd531c01a3d9cb/140",
+        "decision": {
+          "ref": "81893228e403453085cd531c01a3d9cb/137",
+          "source": "self",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.11,
+                -0.238,
+                0.115
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.005,
+                "rotation_rad": 0.05
+              }
+            },
+            "call_id": "call_a2ca9cc787cd46cebd65849f",
+            "state_id": "81893228e403453085cd531c01a3d9cb1"
+          }
+        },
+        "information": {
+          "ref": "81893228e403453085cd531c01a3d9cb/55",
+          "snapshot": "842fc88e7a70440c8594d2fc2f66f9ec",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            -0.11,
+            -0.238,
+            0.115
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "receipt": {
+          "execution": "81893228e403453085cd531c01a3d9cb/140",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 55,
+          "operation_number": 2,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.000593522624170964,
+            -0.001072160610295303,
+            -0.003976648072693878
+          ],
+          "rotation_error_rad": 0.003484434523990371,
+          "resolved": {
+            "xyz": [
+              -0.11,
+              -0.238,
+              0.115
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.005,
+              "rotation_rad": 0.05
+            }
+          },
+          "actual_steps": 13,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.7499999999999187,
+          "body": {
+            "id": "81893228e403453085cd531c01a3d9cb2",
+            "eef": [
+              -0.11059352262417096,
+              -0.2369278393897047,
+              0.11897664807269388
+            ],
+            "quat": [
+              0.9999984823398895,
+              -0.0005795206741062153,
+              0.0009855503508525857,
+              0.001314596596357754
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07967434425904166,
+            "steps": 55,
+            "time": 2.7499999999999187,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 315,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.059314474367805924,
+              0.2364760831767051,
+              0.08460613619829281,
+              -0.03774723043600141,
+              0.17512084810097586,
+              0.29575624766873176,
+              -0.13157774494364663
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [
+          "6f8bf2090f2d9b9457a38993d3f891beaba48e275772498e83beba88c56f20a4"
+        ],
+        "evidence_refs": {
+          "dispatch": "81893228e403453085cd531c01a3d9cb/141",
+          "boundary": "81893228e403453085cd531c01a3d9cb/142",
+          "effect": "81893228e403453085cd531c01a3d9cb/143",
+          "receipt": "81893228e403453085cd531c01a3d9cb/146"
+        },
+        "effects": {
+          "body_response": {
+            "id": "81893228e403453085cd531c01a3d9cb2",
+            "eef": [
+              -0.11059352262417096,
+              -0.2369278393897047,
+              0.11897664807269388
+            ],
+            "quat": [
+              0.9999984823398895,
+              -0.0005795206741062153,
+              0.0009855503508525857,
+              0.001314596596357754
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07967434425904166,
+            "steps": 55,
+            "time": 2.7499999999999187,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 315,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.059314474367805924,
+              0.2364760831767051,
+              0.08460613619829281,
+              -0.03774723043600141,
+              0.17512084810097586,
+              0.29575624766873176,
+              -0.13157774494364663
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "81893228e403453085cd531c01a3d9cb/140",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 55,
+            "operation_number": 2,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.000593522624170964,
+              -0.001072160610295303,
+              -0.003976648072693878
+            ],
+            "rotation_error_rad": 0.003484434523990371,
+            "resolved": {
+              "xyz": [
+                -0.11,
+                -0.238,
+                0.115
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.005,
+                "rotation_rad": 0.05
+              }
+            },
+            "actual_steps": 13,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.7499999999999187
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "81893228e403453085cd531c01a3d9cb/174",
+        "decision": {
+          "ref": "81893228e403453085cd531c01a3d9cb/171",
+          "source": "self",
+          "intent": {
+            "name": "gripper",
+            "args": {
+              "command": "close"
+            },
+            "call_id": "call_91f63a4204ab47a69c3a85c5",
+            "state_id": "81893228e403453085cd531c01a3d9cb2"
+          }
+        },
+        "information": {
+          "ref": "81893228e403453085cd531c01a3d9cb/153",
+          "snapshot": "73245b801aeb4772aafde551c3d5e7a1",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "grip": 1
+        },
+        "receipt": {
+          "execution": "81893228e403453085cd531c01a3d9cb/174",
+          "revision": "panda-bound-2",
+          "status": "interrupted",
+          "reason": "contact_latch",
+          "steps": 57,
+          "operation_number": 3,
+          "stage": "partial",
+          "body": {
+            "id": "81893228e403453085cd531c01a3d9cb3",
+            "eef": [
+              -0.11190866895647039,
+              -0.23702215819645778,
+              0.11430282727640699
+            ],
+            "quat": [
+              0.9999958076719101,
+              -0.00021386344261664636,
+              0.002849775580992682,
+              0.00046656207349759604
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.0746544521153503,
+            "steps": 57,
+            "time": 2.8499999999999077,
+            "locked": true,
+            "status": "confirmed",
+            "remaining_actor_steps": 313,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.04503379605318689,
+              -0.002044961651734836,
+              0.029191294382338542,
+              -0.0420153915448366,
+              0.044145057489978295,
+              0.06003459721331295,
+              -0.07404400013362808
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [
+          "b1f41da9f482efa408026c9e66cbf3251b8bcad214b064519f56b5e8f70602fe"
+        ],
+        "evidence_refs": {
+          "dispatch": "81893228e403453085cd531c01a3d9cb/175",
+          "boundary": "81893228e403453085cd531c01a3d9cb/176",
+          "effect": "81893228e403453085cd531c01a3d9cb/177",
+          "receipt": "81893228e403453085cd531c01a3d9cb/180"
+        },
+        "effects": {
+          "body_response": {
+            "id": "81893228e403453085cd531c01a3d9cb3",
+            "eef": [
+              -0.11190866895647039,
+              -0.23702215819645778,
+              0.11430282727640699
+            ],
+            "quat": [
+              0.9999958076719101,
+              -0.00021386344261664636,
+              0.002849775580992682,
+              0.00046656207349759604
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.0746544521153503,
+            "steps": 57,
+            "time": 2.8499999999999077,
+            "locked": true,
+            "status": "confirmed",
+            "remaining_actor_steps": 313,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.04503379605318689,
+              -0.002044961651734836,
+              0.029191294382338542,
+              -0.0420153915448366,
+              0.044145057489978295,
+              0.06003459721331295,
+              -0.07404400013362808
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "81893228e403453085cd531c01a3d9cb/174",
+            "revision": "panda-bound-2",
+            "status": "interrupted",
+            "reason": "contact_latch",
+            "steps": 57,
+            "operation_number": 3,
+            "stage": "partial"
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      }
+    ]
+  },
+  "plans": [
+    {
+      "id": "81893228e403453085cd531c01a3d9cb/28",
+      "kind": "workspace_request",
+      "wall_ns": 69758139281907,
+      "call_id": "call_434b8f7aa671460485b319b7",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          -0.11,
+          -0.229,
+          0.2
+        ],
+        "yaw_world_rad": 0,
+        "motion_criteria": {
+          "position_m": 0.005,
+          "rotation_rad": 0.05
+        }
+      },
+      "state_id": "81893228e403453085cd531c01a3d9cb0"
+    },
+    {
+      "id": "81893228e403453085cd531c01a3d9cb/29",
+      "kind": "workspace_plan",
+      "wall_ns": 69759616502355,
+      "record": {
+        "ref": "p1",
+        "state": "81893228e403453085cd531c01a3d9cb0",
+        "snapshot": "15240cce23c9435da37acd223e05807b",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            -0.11,
+            -0.229,
+            0.2
+          ],
+          "yaw_world_rad": 0,
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "prediction": {
+          "target": {
+            "xyz": [
+              -0.11,
+              -0.229,
+              0.2
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.005,
+              "rotation_rad": 0.05
+            }
+          },
+          "current": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "end": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "peak": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "samples": 47,
+          "expected": 47,
+          "seconds": 1.470907069000532,
+          "visible_points": 257163,
+          "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance."
+        }
+      },
+      "joints": [
+        [
+          -0.01777086495291424,
+          -0.16121436035136927,
+          -0.008217743474686526,
+          -2.453939833120774,
+          -0.0032551192143899874,
+          2.234638257640362,
+          0.7630768205187549
+        ],
+        [
+          -0.022345504595801906,
+          -0.15675622483862564,
+          -0.013865668163842115,
+          -2.4530304779801266,
+          -0.005044969791251353,
+          2.2394708257172242,
+          0.7540801913868449
+        ],
+        [
+          -0.026905090356840872,
+          -0.1521543148540503,
+          -0.019496680798830414,
+          -2.4519485517621606,
+          -0.006743493069668908,
+          2.2442824379489275,
+          0.7450570393073734
+        ],
+        [
+          -0.03144897376819108,
+          -0.1474100578848271,
+          -0.025108984570588626,
+          -2.4506941309528902,
+          -0.008346344968800254,
+          2.2490710629548367,
+          0.7360060277953868
+        ],
+        [
+          -0.03597662806494319,
+          -0.14252492098827024,
+          -0.030700707583673013,
+          -2.449267320679068,
+          -0.009849212571127057,
+          2.2538346305891808,
+          0.7269258138743154
+        ],
+        [
+          -0.04048765503913638,
+          -0.13750040721609297,
+          -0.03626989997278113,
+          -2.4476682549611395,
+          -0.011247823071270556,
+          2.2585710354130146,
+          0.7178150532607701
+        ],
+        [
+          -0.04498179225309766,
+          -0.13233805274034835,
+          -0.04181453149226517,
+          -2.4458970953366235,
+          -0.012537954086047064,
+          2.263278137969698,
+          0.7086724060648479
+        ],
+        [
+          -0.04945891956551171,
+          -0.12703942411706723,
+          -0.04733248961801603,
+          -2.4439540294501367,
+          -0.013715444589156304,
+          2.267953765933773,
+          0.6994965430806901
+        ],
+        [
+          -0.05391906749049375,
+          -0.12160611541976067,
+          -0.052821575707769096,
+          -2.441839269409888,
+          -0.014776206237711127,
+          2.2725957153409353,
+          0.690286152468701
+        ],
+        [
+          -0.05836242146302471,
+          -0.11603974565318603,
+          -0.05827950502242407,
+          -2.4395530501202027,
+          -0.015716235855111907,
+          2.2772017516825027,
+          0.681039947428976
+        ],
+        [
+          -0.06278932901555756,
+          -0.11034195607141412,
+          -0.06370390373817683,
+          -2.437095627438817,
+          -0.01653162821043161,
+          2.2817696110313794,
+          0.6717566742065858
+        ],
+        [
+          -0.06720030338800499,
+          -0.10451440771633112,
+          -0.06909230926183045,
+          -2.4344672762342454,
+          -0.01721858972946326,
+          2.2862970011453325,
+          0.6624351209343857
+        ],
+        [
+          -0.07159603126617554,
+          -0.09855877909270262,
+          -0.07444216629147528,
+          -2.431668288389864,
+          -0.01777345236362826,
+          2.2907816025333245,
+          0.6530741266643085
+        ],
+        [
+          -0.07597737450011322,
+          -0.09247676393813865,
+          -0.07975082860090214,
+          -2.428698970665547,
+          -0.018192688766470993,
+          2.2952210695577744,
+          0.6436725915754963
+        ],
+        [
+          -0.08034537366156469,
+          -0.08627006930045117,
+          -0.08501555883317322,
+          -2.425559642538379,
+          -0.01847292776777752,
+          2.2996130315426564,
+          0.6342294874676089
+        ],
+        [
+          -0.08470125085720158,
+          -0.07994041370778991,
+          -0.09023352877022225,
+          -2.422250633979313,
+          -0.018610970393276968,
+          2.3039550939576925,
+          0.6247438687767898
+        ],
+        [
+          -0.08904641261671767,
+          -0.07348952561794425,
+          -0.09540181928429291,
+          -2.4187722831347074,
+          -0.018603806389960245,
+          2.308244839596332,
+          0.6152148841626406
+        ],
+        [
+          -0.0933824483980569,
+          -0.06691914206819573,
+          -0.10051742443580411,
+          -2.4151249340858727,
+          -0.018448631599429707,
+          2.31247982996099,
+          0.6056417887367248
+        ],
+        [
+          -0.09771113098982703,
+          -0.060231007623728045,
+          -0.10557725337280438,
+          -2.4113089344814873,
+          -0.018142865338692884,
+          2.316657606617089,
+          0.5960239565014174
+        ],
+        [
+          -0.1020344150080205,
+          -0.05342687351961133,
+          -0.11057813389887501,
+          -2.4073246332775304,
+          -0.017684168324124092,
+          2.3207756928352015,
+          0.5863608932590718
+        ],
+        [
+          -0.10635443387998492,
+          -0.046508497053651336,
+          -0.11551681724949966,
+          -2.403172378472573,
+          -0.017070460752373635,
+          2.324831595350983,
+          0.5766522497313421
+        ],
+        [
+          -0.11067349552267529,
+          -0.03947764121014384,
+          -0.1203899838604949,
+          -2.3988525148166997,
+          -0.016299940464843315,
+          2.3288228062824574,
+          0.5668978348848044
+        ],
+        [
+          -0.11499407725806737,
+          -0.032336074619208885,
+          -0.12519424962570347,
+          -2.3943653817517814,
+          -0.015371101182312944,
+          2.332746805382133,
+          0.5570976293587193
+        ],
+        [
+          -0.1193188165592745,
+          -0.025085571511039,
+          -0.12992617596214107,
+          -2.3897113112108803,
+          -0.014282750499835366,
+          2.336601062492003,
+          0.5472517988130922
+        ],
+        [
+          -0.12365050408839089,
+          -0.017727912114749042,
+          -0.13458227728730063,
+          -2.384890625747068,
+          -0.013034027394184543,
+          2.340383040304818,
+          0.5373607070272373
+        ],
+        [
+          -0.12799207303302126,
+          -0.010264882979450341,
+          -0.1391590318265045,
+          -2.379903636584502,
+          -0.011624419255617692,
+          2.3440901974958637,
+          0.5274249286844526
+        ],
+        [
+          -0.13234658570257718,
+          -0.00269827758629595,
+          -0.1436528948264749,
+          -2.374750641926887,
+          -0.010053778138332994,
+          2.3477199921005054,
+          0.5174452616563049
+        ],
+        [
+          -0.13671722029191125,
+          0.004970103032371567,
+          -0.1480603112163124,
+          -2.369431925365422,
+          -0.00832233590283733,
+          2.351269885369098,
+          0.5074227385505027
+        ],
+        [
+          -0.1411072566772915,
+          0.012738449672820274,
+          -0.1523777288962345,
+          -2.3639477544346965,
+          -0.006430718102822021,
+          2.354737345926024,
+          0.4973586373491609
+        ],
+        [
+          -0.1455200555825293,
+          0.020604944306708714,
+          -0.15660161822353647,
+          -2.3582983793305834,
+          -0.004379956295338923,
+          2.3581198542866186,
+          0.48725449097506557
+        ],
+        [
+          -0.14995904493710063,
+          0.028567759526038405,
+          -0.16072848396459183,
+          -2.3524840318373146,
+          -0.0021714986456466755,
+          2.361414907817559,
+          0.477112095599136
+        ],
+        [
+          -0.15442769433265066,
+          0.03662505815664878,
+          -0.1647548887261517,
+          -2.346504924380975,
+          0.0001927817592992017,
+          2.3646200259755594,
+          0.4669335173457743
+        ],
+        [
+          -0.15892949516705193,
+          0.044774993088804046,
+          -0.1686774703127755,
+          -2.3403612492496477,
+          0.002710580869277567,
+          2.3677327559279977,
+          0.4567210973013316
+        ],
+        [
+          -0.1634679401875328,
+          0.05301570729188568,
+          -0.1724929592946471,
+          -2.334053178028546,
+          0.005379160041794989,
+          2.370750678437221,
+          0.44647745481343304
+        ],
+        [
+          -0.16804649397539542,
+          0.061345334344934555,
+          -0.1761982052374192,
+          -2.327580861095177,
+          0.008195345852441225,
+          2.373671414011339,
+          0.4362054882841703
+        ],
+        [
+          -0.17266857338860891,
+          0.06976199916780075,
+          -0.17979019260531393,
+          -2.320944427329061,
+          0.011155532217814082,
+          2.3764926292431885,
+          0.4259083742598335
+        ],
+        [
+          -0.1773375188388418,
+          0.07826381934611498,
+          -0.1832660654579421,
+          -2.314143983888911,
+          0.01425568645537047,
+          2.379212043231988,
+          0.4155895636596893
+        ],
+        [
+          -0.18205657047714527,
+          0.0868489069128608,
+          -0.1866231468968878,
+          -2.307179616060741,
+          0.017491358280325473,
+          2.381827434094828,
+          0.4052527758777019
+        ],
+        [
+          -0.1868288403158097,
+          0.09551537071867328,
+          -0.18985896226495064,
+          -2.3000513871986406,
+          0.020857692765048085,
+          2.3843366454032653,
+          0.3949019899768868
+        ],
+        [
+          -0.1916572906762916,
+          0.10426131928918417,
+          -0.19297125571440948,
+          -2.2927593386405642,
+          0.024349446087437665,
+          2.3867375924622998,
+          0.38454143386368406
+        ],
+        [
+          -0.19654470393249288,
+          0.11308486446626383,
+          -0.1959580152525575,
+          -2.2853034896361013,
+          0.027961006112227932,
+          2.389028268355879,
+          0.3741755699496218
+        ],
+        [
+          -0.20149366576840083,
+          0.12198412542004336,
+          -0.19881748404289928,
+          -2.277683837177344,
+          0.03168641456623316,
+          2.3912067496410114,
+          0.36380907963922543
+        ],
+        [
+          -0.20650653980728556,
+          0.13095723343168822,
+          -0.20154818017800433,
+          -2.269900355774589,
+          0.035519393971041695,
+          2.393271201588542,
+          0.3534468443966778
+        ],
+        [
+          -0.21158544723782022,
+          0.14000233723424443,
+          -0.20414891135807667,
+          -2.261952997029069,
+          0.039453377217800616,
+          2.3952198828376847,
+          0.3430939248870086
+        ],
+        [
+          -0.21673225106905203,
+          0.149117608814661,
+          -0.20661878486302812,
+          -2.253841689051607,
+          0.043481539361062464,
+          2.3970511494413835,
+          0.3327555385315173
+        ],
+        [
+          -0.22194854046299067,
+          0.15830124972200316,
+          -0.2089572174596574,
+          -2.245566335655288,
+          0.04759683221331303,
+          2.398763458128641,
+          0.32243703504421256
+        ],
+        [
+          -0.2272356164757299,
+          0.16755149792362836,
+          -0.2111639439581861,
+          -2.237126815243292,
+          0.05179202128541421,
+          2.400355368768992,
+          0.31214387032155644
+        ]
+      ]
+    },
+    {
+      "id": "81893228e403453085cd531c01a3d9cb/36",
+      "kind": "workspace_request",
+      "wall_ns": 69760375825856,
+      "call_id": "call_fae6da158bc34fcc82f878e8",
+      "tool": "execute_plan",
+      "args": {
+        "ref": "p1"
+      },
+      "state_id": "81893228e403453085cd531c01a3d9cb0"
+    },
+    {
+      "id": "81893228e403453085cd531c01a3d9cb/126",
+      "kind": "workspace_request",
+      "wall_ns": 69876288567088,
+      "call_id": "8bff1174f2564854ae2fa72a8ffd5a65",
+      "tool": "preview_move",
+      "args": {
+        "frame": "world",
+        "xyz_m": [
+          -0.11,
+          -0.238,
+          0.115
+        ],
+        "yaw_world_rad": 0,
+        "motion_criteria": {
+          "position_m": 0.005,
+          "rotation_rad": 0.05
+        }
+      },
+      "state_id": "81893228e403453085cd531c01a3d9cb1"
+    },
+    {
+      "id": "81893228e403453085cd531c01a3d9cb/127",
+      "kind": "workspace_plan",
+      "wall_ns": 69877189750793,
+      "record": {
+        "ref": "p2",
+        "state": "81893228e403453085cd531c01a3d9cb1",
+        "snapshot": "842fc88e7a70440c8594d2fc2f66f9ec",
+        "args": {
+          "frame": "world",
+          "xyz_m": [
+            -0.11,
+            -0.238,
+            0.115
+          ],
+          "yaw_world_rad": 0,
+          "motion_criteria": {
+            "position_m": 0.005,
+            "rotation_rad": 0.05
+          }
+        },
+        "prediction": {
+          "target": {
+            "xyz": [
+              -0.11,
+              -0.238,
+              0.115
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.005,
+              "rotation_rad": 0.05
+            }
+          },
+          "current": {
+            "self_contact": false,
+            "palm": 0,
+            "finger": 0
+          },
+          "end": {
+            "self_contact": false,
+            "palm": 1213,
+            "finger": 0
+          },
+          "peak": {
+            "self_contact": false,
+            "palm": 1213,
+            "finger": 0
+          },
+          "samples": 19,
+          "expected": 19,
+          "seconds": 0.8951654779957607,
+          "visible_points": 250008,
+          "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance."
+        }
+      },
+      "joints": [
+        [
+          -0.11290409446877576,
+          0.16926864121236201,
+          -0.32238971267345046,
+          -2.2424361669249984,
+          0.07978292369077102,
+          2.402409845151392,
+          0.2953941330564381
+        ],
+        [
+          -0.11459536138271746,
+          0.17911372470166564,
+          -0.32139053743681834,
+          -2.2438365976726424,
+          0.08507340909114838,
+          2.41297085063796,
+          0.2907101854057852
+        ],
+        [
+          -0.11637609832761774,
+          0.1890809536385664,
+          -0.3202562759505843,
+          -2.2450512694223383,
+          0.09047978878293941,
+          2.423461967671894,
+          0.28595058221057923
+        ],
+        [
+          -0.11825040108874543,
+          0.19916680956139768,
+          -0.3189830260761935,
+          -2.2460797958904877,
+          0.09599647297802226,
+          2.433880894694353,
+          0.2811188547777929
+        ],
+        [
+          -0.12022217783154,
+          0.2093676930759504,
+          -0.3175672503473969,
+          -2.2469218335837824,
+          0.10161719401260814,
+          2.4442254152773217,
+          0.2762189688429388
+        ],
+        [
+          -0.12229510553302095,
+          0.21967993746376943,
+          -0.31600582283098594,
+          -2.2475770894329044,
+          0.1073350176658258,
+          2.4544934122266415,
+          0.2712553179127538
+        ],
+        [
+          -0.12447258184459818,
+          0.23009982460073983,
+          -0.3142960813733954,
+          -2.248045325330627,
+          0.1131423597525123,
+          2.464682878024603,
+          0.2662327132393414
+        ],
+        [
+          -0.12675767594952742,
+          0.24062360212528972,
+          -0.31243587905656356,
+          -2.248326362538482,
+          0.11903101224636421,
+          2.4747919238006166,
+          0.261156367592481
+        ],
+        [
+          -0.1291530858056091,
+          0.2512475015180065,
+          -0.31042362738152385,
+          -2.2484200855844882,
+          0.12499217666667749,
+          2.484818786854808,
+          0.2560318744058872
+        ],
+        [
+          -0.13166109042641794,
+          0.2619677575662816,
+          -0.3082583423107271,
+          -2.2483264456192944,
+          0.1310165093019579,
+          2.4947618360845545,
+          0.2508651791453878
+        ],
+        [
+          -0.13428351430856839,
+          0.2727806276480444,
+          -0.3059396760924066,
+          -2.24804546326523,
+          0.13709417140435867,
+          2.5046195756456613,
+          0.24566254762147596
+        ],
+        [
+          -0.13702168984362628,
+          0.283682411697833,
+          -0.3034679488897269,
+          -2.247577230656883,
+          0.14321488986156078,
+          2.5143906461761953,
+          0.24043052744430868
+        ],
+        [
+          -0.13987642693292693,
+          0.29466947186581904,
+          -0.30084417107060213,
+          -2.246921912733302,
+          0.14936802414069075,
+          2.524073823848716,
+          0.23517590547618367
+        ],
+        [
+          -0.14284798856930062,
+          0.30573825152337764,
+          -0.2980700574479663,
+          -2.246079747725957,
+          0.1555426391966372,
+          2.5336680170667103,
+          0.2299056615004884
+        ],
+        [
+          -0.1459360770955313,
+          0.3168852929583926,
+          -0.29514802900297243,
+          -2.2450510468018776,
+          0.16172758077816995,
+          2.54317226111748,
+          0.22462692051212352
+        ],
+        [
+          -0.1491398176463238,
+          0.328107254619988,
+          -0.2920812154667217,
+          -2.243836192699236,
+          0.1679115592295678,
+          2.5525857101995575,
+          0.21934689935044846
+        ],
+        [
+          -0.15245775723915264,
+          0.3394009259711265,
+          -0.2888734408715596,
+          -2.2424356375857424,
+          0.17408323086268535,
+          2.5619076278436674,
+          0.21407285522133895
+        ],
+        [
+          -0.15588787122861522,
+          0.3507632402904201,
+          -0.28552920048998254,
+          -2.2408499001146938,
+          0.18023127929936428,
+          2.5711373755818983,
+          0.20881203435582726
+        ],
+        [
+          -0.1594275730597187,
+          0.362191285736286,
+          -0.2820536334113471,
+          -2.2390795615988415,
+          0.18634449785798712,
+          2.5802743999755493,
+          0.20357162001723578
+        ]
+      ]
+    },
+    {
+      "id": "81893228e403453085cd531c01a3d9cb/135",
+      "kind": "workspace_request",
+      "wall_ns": 69881005613677,
+      "call_id": "call_a2ca9cc787cd46cebd65849f",
+      "tool": "execute_plan",
+      "args": {
+        "ref": "p2"
+      },
+      "state_id": "81893228e403453085cd531c01a3d9cb1"
+    }
+  ],
+  "cost": [
+    {
+      "usage": {
+        "prompt_tokens": 3641,
+        "completion_tokens": 363,
+        "total_tokens": 4004,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 179
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 3641,
+        "prompt_ms": 1187.3,
+        "prompt_per_token_ms": 0.326,
+        "prompt_per_second": 3066.6,
+        "predicted_n": 363,
+        "predicted_ms": 3852.4,
+        "predicted_per_token_ms": 10.613,
+        "predicted_per_second": 94.2,
+        "decode_windows": 362,
+        "decode_window_tokens": 363,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 4762,
+        "completion_tokens": 1155,
+        "total_tokens": 5917,
+        "prompt_tokens_details": {
+          "cached_tokens": 3637
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1049
+        }
+      },
+      "timings": {
+        "cache_n": 3637,
+        "prompt_n": 1125,
+        "prompt_ms": 609.0,
+        "prompt_per_token_ms": 0.541,
+        "prompt_per_second": 1847.3,
+        "predicted_n": 1155,
+        "predicted_ms": 11789.7,
+        "predicted_per_token_ms": 10.208,
+        "predicted_per_second": 98.0,
+        "decode_windows": 1154,
+        "decode_window_tokens": 1155,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6548,
+        "completion_tokens": 1088,
+        "total_tokens": 7636,
+        "prompt_tokens_details": {
+          "cached_tokens": 4758
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 984
+        }
+      },
+      "timings": {
+        "cache_n": 4758,
+        "prompt_n": 1790,
+        "prompt_ms": 477.1,
+        "prompt_per_token_ms": 0.267,
+        "prompt_per_second": 3751.8,
+        "predicted_n": 1088,
+        "predicted_ms": 11058.6,
+        "predicted_per_token_ms": 10.164,
+        "predicted_per_second": 98.4,
+        "decode_windows": 1087,
+        "decode_window_tokens": 1088,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 7056,
+        "completion_tokens": 29,
+        "total_tokens": 7085,
+        "prompt_tokens_details": {
+          "cached_tokens": 6544
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 6544,
+        "prompt_n": 512,
+        "prompt_ms": 296.3,
+        "prompt_per_token_ms": 0.579,
+        "prompt_per_second": 1728.0,
+        "predicted_n": 29,
+        "predicted_ms": 305.6,
+        "predicted_per_token_ms": 10.538,
+        "predicted_per_second": 94.9,
+        "decode_windows": 28,
+        "decode_window_tokens": 29,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 8019,
+        "completion_tokens": 15,
+        "total_tokens": 8034,
+        "prompt_tokens_details": {
+          "cached_tokens": 2527
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 2527,
+        "prompt_n": 5492,
+        "prompt_ms": 1369.3,
+        "prompt_per_token_ms": 0.249,
+        "prompt_per_second": 4010.8,
+        "predicted_n": 15,
+        "predicted_ms": 157.0,
+        "predicted_per_token_ms": 10.467,
+        "predicted_per_second": 95.5,
+        "decode_windows": 14,
+        "decode_window_tokens": 15,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 9662,
+        "completion_tokens": 1609,
+        "total_tokens": 11271,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1294
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 9662,
+        "prompt_ms": 1769.8,
+        "prompt_per_token_ms": 0.183,
+        "prompt_per_second": 5459.4,
+        "predicted_n": 1609,
+        "predicted_ms": 16298.6,
+        "predicted_per_token_ms": 10.13,
+        "predicted_per_second": 98.7,
+        "decode_windows": 1608,
+        "decode_window_tokens": 1609,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5071,
+        "completion_tokens": 774,
+        "total_tokens": 5845,
+        "prompt_tokens_details": {
+          "cached_tokens": 2531
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 584
+        }
+      },
+      "timings": {
+        "cache_n": 2531,
+        "prompt_n": 2540,
+        "prompt_ms": 1073.0,
+        "prompt_per_token_ms": 0.422,
+        "prompt_per_second": 2367.2,
+        "predicted_n": 774,
+        "predicted_ms": 8074.8,
+        "predicted_per_token_ms": 10.433,
+        "predicted_per_second": 95.9,
+        "decode_windows": 773,
+        "decode_window_tokens": 774,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5672,
+        "completion_tokens": 3468,
+        "total_tokens": 9140,
+        "prompt_tokens_details": {
+          "cached_tokens": 2531
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3072
+        }
+      },
+      "timings": {
+        "cache_n": 2531,
+        "prompt_n": 3141,
+        "prompt_ms": 863.5,
+        "prompt_per_token_ms": 0.275,
+        "prompt_per_second": 3637.5,
+        "predicted_n": 3468,
+        "predicted_ms": 34753.4,
+        "predicted_per_token_ms": 10.068,
+        "predicted_per_second": 99.3,
+        "decode_windows": 3450,
+        "decode_window_tokens": 3452,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6258,
+        "completion_tokens": 31,
+        "total_tokens": 6289,
+        "prompt_tokens_details": {
+          "cached_tokens": 2531
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16
+        }
+      },
+      "timings": {
+        "cache_n": 2531,
+        "prompt_n": 3727,
+        "prompt_ms": 1194.7,
+        "prompt_per_token_ms": 0.321,
+        "prompt_per_second": 3119.6,
+        "predicted_n": 31,
+        "predicted_ms": 341.0,
+        "predicted_per_token_ms": 11.0,
+        "predicted_per_second": 90.9,
+        "decode_windows": 30,
+        "decode_window_tokens": 31,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6474,
+        "completion_tokens": 3379,
+        "total_tokens": 9853,
+        "prompt_tokens_details": {
+          "cached_tokens": 2531
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3072
+        }
+      },
+      "timings": {
+        "cache_n": 2531,
+        "prompt_n": 3943,
+        "prompt_ms": 1163.1,
+        "prompt_per_token_ms": 0.295,
+        "prompt_per_second": 3390.1,
+        "predicted_n": 3379,
+        "predicted_ms": 34214.7,
+        "predicted_per_token_ms": 10.174,
+        "predicted_per_second": 98.3,
+        "decode_windows": 3361,
+        "decode_window_tokens": 3363,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 10883,
+        "completion_tokens": 958,
+        "total_tokens": 11841,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 773
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 10883,
+        "prompt_ms": 2122.4,
+        "prompt_per_token_ms": 0.195,
+        "prompt_per_second": 5127.7,
+        "predicted_n": 958,
+        "predicted_ms": 9836.3,
+        "predicted_per_token_ms": 10.268,
+        "predicted_per_second": 97.4,
+        "decode_windows": 957,
+        "decode_window_tokens": 958,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6868,
+        "completion_tokens": 185,
+        "total_tokens": 7053,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 157
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 6868,
+        "prompt_ms": 1762.5,
+        "prompt_per_token_ms": 0.257,
+        "prompt_per_second": 3896.7,
+        "predicted_n": 185,
+        "predicted_ms": 1920.6,
+        "predicted_per_token_ms": 10.382,
+        "predicted_per_second": 96.3,
+        "decode_windows": 184,
+        "decode_window_tokens": 185,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6852,
+        "completion_tokens": 15,
+        "total_tokens": 6867,
+        "prompt_tokens_details": {
+          "cached_tokens": 2543
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        }
+      },
+      "timings": {
+        "cache_n": 2543,
+        "prompt_n": 4309,
+        "prompt_ms": 1190.1,
+        "prompt_per_token_ms": 0.276,
+        "prompt_per_second": 3620.7,
+        "predicted_n": 15,
+        "predicted_ms": 154.0,
+        "predicted_per_token_ms": 10.267,
+        "predicted_per_second": 97.4,
+        "decode_windows": 14,
+        "decode_window_tokens": 15,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 6564,
+        "completion_tokens": 453,
+        "total_tokens": 7017,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 341
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 6564,
+        "prompt_ms": 1414.2,
+        "prompt_per_token_ms": 0.215,
+        "prompt_per_second": 4641.5,
+        "predicted_n": 453,
+        "predicted_ms": 4632.9,
+        "predicted_per_token_ms": 10.227,
+        "predicted_per_second": 97.8,
+        "decode_windows": 452,
+        "decode_window_tokens": 453,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 9253,
+        "completion_tokens": 782,
+        "total_tokens": 10035,
+        "prompt_tokens_details": {
+          "cached_tokens": 2547
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 756
+        }
+      },
+      "timings": {
+        "cache_n": 2547,
+        "prompt_n": 6706,
+        "prompt_ms": 1433.3,
+        "prompt_per_token_ms": 0.214,
+        "prompt_per_second": 4678.7,
+        "predicted_n": 782,
+        "predicted_ms": 7881.5,
+        "predicted_per_token_ms": 10.079,
+        "predicted_per_second": 99.2,
+        "decode_windows": 781,
+        "decode_window_tokens": 782,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 4756,
+        "completion_tokens": 400,
+        "total_tokens": 5156,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 359
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4756,
+        "prompt_ms": 1209.5,
+        "prompt_per_token_ms": 0.254,
+        "prompt_per_second": 3932.2,
+        "predicted_n": 400,
+        "predicted_ms": 4122.0,
+        "predicted_per_token_ms": 10.305,
+        "predicted_per_second": 97.0,
+        "decode_windows": 399,
+        "decode_window_tokens": 400,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    },
+    {
+      "usage": {
+        "prompt_tokens": 5905,
+        "completion_tokens": 371,
+        "total_tokens": 6276,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 58
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 5905,
+        "prompt_ms": 1051.3,
+        "prompt_per_token_ms": 0.178,
+        "prompt_per_second": 5616.9,
+        "predicted_n": 371,
+        "predicted_ms": 3762.8,
+        "predicted_per_token_ms": 10.142,
+        "predicted_per_second": 98.6,
+        "decode_windows": 370,
+        "decode_window_tokens": 371,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "model": "qwen4"
+    }
+  ],
+  "stop": "[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-",
+  "review": "Scientist only"
+}
