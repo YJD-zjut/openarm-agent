@@ -1,0 +1,23 @@
+import unittest
+import numpy as np
+from rua_perception.observation import Identity,Observation
+class Contracts(unittest.TestCase):
+ def make(self,body=None,K=None):
+  return Observation(Identity('s','b','camera',1.,'world','fixture'),np.zeros((8,10,3),np.uint8),np.ones((8,10)),np.array([[10,0,5],[0,10,4],[0,0,1.]]) if K is None else K,np.eye(4),body or dict(state_id='b',time_s=1.))
+ def test_body_identity_and_time(self):
+  for b in [dict(state_id='other',time_s=1.),dict(state_id='b',time_s=2.)]:
+   with self.assertRaises(ValueError):self.make(body=b)
+ def test_roi_intrinsics_and_history(self):
+  o=self.make();r=o.region([2,1,8,6],'new')
+  self.assertEqual(r['rgb'].shape,(5,6,3));self.assertEqual(r['K'][0,2],3);self.assertTrue(r['source']['historical']);self.assertFalse(r['new_information'])
+  r['depth_m'][:]=0;self.assertTrue((o.view.depth==1).all())
+ def test_invalid_region_and_calibration(self):
+  o=self.make()
+  for box in [[-1,0,5,5],[0,0,11,8],[1,1,1,5],[False,0,5,5]]:
+   with self.assertRaises(ValueError):o.region(box)
+  with self.assertRaises(ValueError):self.make(K=np.zeros((3,3)))
+ def test_mask_requires_observed_support(self):
+  o=self.make()
+  for m in [np.ones((8,10),int),np.ones((2,2),bool),np.zeros((8,10),bool)]:
+   with self.assertRaises(ValueError):o.geometry(m)
+if __name__=='__main__':unittest.main()
