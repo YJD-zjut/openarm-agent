@@ -16,13 +16,13 @@ def reader(run,task=TASK):
                   dict(role='user',content=task),image],tools=[tools[i] for i in (0,2,3)])
     return request(run,wire,info,1,0)
 
-def run(mode,task=TASK):
+def run(mode,task=TASK,report_slot=False):
     if mode not in ('D0','D1','D2'):raise ValueError(mode)
     pins()
     b=Body(dict(fixture14=4102,initial=0,r03=True,r02_hand=True,r02_clock=mode))
     try:
         s=Timed(b,'plan')
-        try:trial(s,mode,prefix=prefix,reader=lambda path:reader(path,task))
+        try:trial(s,mode,prefix=prefix,reader=lambda path:reader(path,task),report_slot=report_slot)
         finally:s.close()
     finally:b.close()
 
@@ -33,5 +33,6 @@ SECOND_VIEW = ('Obtain a different wrist viewpoint for inspecting the short dark
 
 if __name__=='__main__':
     if sys.argv[2:]==['second']:run(sys.argv[1],SECOND_VIEW)
+    elif sys.argv[2:]==['report']:run(sys.argv[1],SECOND_VIEW,True)
     elif len(sys.argv)==2:run(sys.argv[1])
     else:raise ValueError('unknown task')
