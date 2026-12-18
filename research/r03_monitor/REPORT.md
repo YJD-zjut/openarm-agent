@@ -41,3 +41,9 @@ time_motion_audit.py已独立从a11相邻2ms采样重算C15/C17-old/C17-pd交接
 s_runtime_audit.py已检查10组原S运行的完整段落连续性、回执步数/25倍扫描覆盖、trace总步及原响应费用。载荷/旧正控的reported_verdict如实列为原评价输出，尚不能把该字段单独当作独立物理评分；旧B7/B9祖先trace跨目录全字节对照仍需原件。逐调用criteria/hold_steps在实际cmd和回执出现，证明接口并非仅schema。自主3302/4102分母及原失败保留，不用固定命令成功覆盖。
 
 M-P3已执行spatial_sample.py：从原J05 lossless快照0.npz按原SHA取双相机RGB-D/K/T，直接复用已有MetricView的原构造函数（AST隔离其重型导入），核有效深度、可见world点与同K/T反投影回读误差。输出附原件SHA和时刻，未复制规划算法。该代数一致性不证明外参真实精度、完整物体尺寸或安全净空；只是可运行的共享输入/输出准备样例，不是新生产接口或感知能力验收。后继以该证据身份/单位/时刻/有效性契约接C02，保持Agent目标与动作选择权。
+
+## 跨批原件身份抽查及环境补充
+
+archive_audit.py独立选择12组E/A/B/C运行，按原files.json核411份现有文件，其中141份wire由refs及原b64无损重建并核原SHA。123项清单原件当前未提供（逐路径列在输出），主要NPZ/XML及其他未入Git资产，未伪造或把文件清单当原件。原始模型请求的身份可校验不等于所有物理评分已经独立复算；本轮抽查不能签全批泛化/稳定性/机制收益。缺失不妨碍已有实际接触、trace和模型程序的限定结论；需要用未提供图像/几何作新强主张时，应从Scientist既有原目录交接而非重跑。
+
+本机额外只读核lerobot环境：Python3.12.13，可导入MuJoCo和Torch，缺robosuite/LIBERO/SAM3；系统Python3.10有NumPy/SciPy/cv2/jsonschema，无MuJoCo/Torch。两者都不等同Scientist冻结运行环境；未为复核安装依赖或下载模型。不声称SAM服务已部署，专业视觉资产可用性待实际文件/服务核。当前最小几何样例已能在系统Python运行，无需等待重建完整仿真。
