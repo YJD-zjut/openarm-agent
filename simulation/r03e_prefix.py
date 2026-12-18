@@ -45,14 +45,16 @@ def fixed(s,tag):
     issue(s,'retreat','move',frame='world',xyz_m=high,yaw_world_rad=0.)
     issue(s,'tail','maintain_pose',reference='last_target',steps=12)
 
-def run(tag,fn=fixed):
+def run(tag,fn=fixed,*,paced=False):
     pins()
     load(tag)
-    b=Body(config(SCENES[tag]))
+    b=Body(config(SCENES[tag],paced=paced))
     try:
         s=Place(b,'conditional')
         try:fn(s,tag)
         finally:s.close()
     finally:b.close()
 
-if __name__=='__main__':run(sys.argv[1])
+if __name__=='__main__':
+    if sys.argv[2:] not in ([],['--paced']):raise ValueError('mode')
+    run(sys.argv[1],paced=bool(sys.argv[2:]))

@@ -12,10 +12,10 @@ PINS={'states.npy':'e7c65cd098302ae20fc0402fb6f7b288ef06b524b7e184bafb71f7e9a63f
 COLORS={'red':'1 .04 .04 1','blue':'.04 .12 1 1','yellow':'1 .85 .02 1'}
 SLOTS=('ketchup_1_main','bbq_sauce_1_main')
 
-def config(key):
+def config(key,*,paced=False):
     if key not in ('E02','E05'):raise ValueError('unsupported development scene')
     return dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03d_close='measured',
-                r03d_support='table_anchor',r03e_boxes=key)
+                r03d_support='table_paced' if paced else 'table_anchor',r03e_boxes=key)
 
 def timed(key,mode):
     if key!='E02' or mode not in ('D1','D2'):raise ValueError('timed fixture')
@@ -23,7 +23,7 @@ def timed(key,mode):
 
 def verify(cfg,states,index,d46,cap):
     key=cfg['r03e_boxes']
-    expected=timed(key,cfg["r02_clock"]) if "r02_clock" in cfg else config(key)
+    expected=timed(key,cfg["r02_clock"]) if "r02_clock" in cfg else config(key,paced=cfg.get("r03d_support")=="table_paced")
     if cfg!=expected or index!=0 or not d46 or cap!=375 or Path(states).resolve()!=(ROOT/'states.npy').resolve():
         raise ValueError('isolated fixture')
     for name,digest in PINS.items():

@@ -25,3 +25,10 @@ class Fixture(unittest.TestCase):
             self.assertEqual(verify(cfg,ROOT/'states.npy',0,True,375),'E02')
             for bad in (dict(cfg,r03d_close='measured'),dict(cfg,r02_clock='D0'),dict(cfg,r03e_boxes='E05')):
                 with self.assertRaises(ValueError):verify(bad,ROOT/'states.npy',0,True,375)
+
+    def test_paced(self):
+        for k in ('E02','E05'):
+            cfg=config(k,paced=True)
+            self.assertEqual(dict(config(k),r03d_support='table_paced'),cfg)
+            self.assertEqual(verify(cfg,ROOT/'states.npy',0,True,375),k)
+            with self.assertRaises(ValueError):verify(dict(cfg,r03d_support='other'),ROOT/'states.npy',0,True,375)
