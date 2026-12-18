@@ -8,3 +8,5 @@
 以本次提交固定，EM-A01 E05-hold、A02 E03-place、A03 E04-hold、A04 E05-place 各一次独立会话。F06 E03-place、F07 E05-place 为固定比较，开发者按原控制，不给模型历史答案。既有 Qwen3.5-4B 851bf6e8，GPU0，greedy native21 + query_tiles，512输出、16384上下文，沿用 study 12轮开发口径。目标编号与种子按 tasks，未强制使用委托、复合或任何顺序。停止沿原保护、服务异常、终答及试次预算；不自动重发。区分终答与工具结束、T1结束和T2原window04追加1.2s控制不变观测，固定控制没有追加窗。保留真实采样与异常。单次条件只支持存在性/局部反例。
 
 PYTHONPATH=src:integrations/codex_openarm_mcp/src:simulation，python -m rua_e.episode E05-hold。E-I00 可复用 rua_e.evidence.state(memory,snapshot_id,camera,current_state,pixel) 与 region(memory,obs,mask,current_state,surfaces)，复用已 attach 的 d26f686 观测。surfaces 仅同相机同快照可见顶面 uv/top（该观测 frame 米），Panda 无此列表时留空。current_state 传当前身体状态 ID。无对象赋权。CLIPSeg delegate 可选 link 回调，不改变默认行为。
+
+EM-V01 监工开发者只读反例。固定 A01 两次模型主动快照，初始双图和末次腕图，CLIPSeg 三词包含场内黄盒、蓝块和不存在的粉香蕉。对照 D415 人工按第二可见顶面框选 GrabCut、故意跨物体掩膜。保留 mask 响应、不提供给 A01。R02 11871ad4 第3份 Panda 双图验证原哈希和同步单点。仅查接口和可见差异，非自主选择后端或精度真值。
