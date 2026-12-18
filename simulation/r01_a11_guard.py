@@ -18,6 +18,8 @@ def budget(cap, steps, cmd):
 
 
 def reserve(cmd):
+    if set(cmd)=={"xyz","quat","until_support"} and cmd["until_support"] is True:
+        return 54
     if "motion_criteria" in cmd:
         from r02_motion_criteria import criteria
         criteria(cmd["motion_criteria"])
@@ -140,7 +142,16 @@ class Track:
             return "payload collision"
         support = 1 in o["links"]
         if self.air and support and loaded:
-            return "support recontact"
+            if not getattr(self,"until_support",False) or action!="carry":
+                return "support recontact"
+            from r03d_support import tabletop
+            if not tabletop(x,self.body):
+                return "support geometry unknown"
+            self.landed=True
+        if getattr(self,"landed",False):
+            from r03d_support import tabletop
+            if not support or not tabletop(x,self.body):
+                return "support lost or changed"
         self.air = not support
         if action == "release" and not support:
             return "release support lost"

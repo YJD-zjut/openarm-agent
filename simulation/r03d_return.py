@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 from r03c import Body,Workspace,pins
 
-def probe(s):
+def probe(s,landing=False):
     src=Path('r03c_data/D14-1')
     rows=map(json.loads,next(src.glob('?'*32+'.jsonl')).read_bytes().splitlines())
     actions=[e['intent'] for e in rows if e['kind']=='decision' and e['intent']['name'] in ('move','gripper','maintain_pose')]
@@ -20,7 +20,11 @@ def probe(s):
         raise RuntimeError('unmatched start')
     s.source='deterministic'
     # No jaw opening until confirmed support. First return to the original approach pose.
-    if not issue('return','move',actions[0]['args']):return
+    if landing:
+        args={k:actions[0]['args'][k] for k in ('xyz_m','yaw_world_rad')}
+        if not issue('return','lower_until_support',args):return
+        if not s.current()['contact_checks']['supported']:return
+    elif not issue('return','move',actions[0]['args']):return
     if not s.current()['contact_checks']['supported']:
         if not issue('hold','maintain_pose',dict(reference='last_target',steps=12)):return
     if s.current()['contact_checks']['supported']:

@@ -71,6 +71,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 time=float(env.sim.data.time),
             )
 
+        support_mode=False
         jaw_anchor=False
         scope=None
         if isolated:
@@ -93,6 +94,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 scope.measured=state
                 scope.g=-1.
                 cfg=json.loads((out/"config.json").read_text())
+                if 'r03d_support' in cfg:
+                    from r03d_support import validate_config
+                    validate_config(cfg)
+                    support_mode=True
+                    cfg={k:v for k,v in cfg.items() if k!='r03d_support'}
                 if 'r03d_close' in cfg:
                     from r03d_anchor import enabled
                     jaw_anchor=enabled(cfg,first,fixture,a11,index)
@@ -146,6 +152,13 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                 key,center,cmd=cmd
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
+                if "until_support" in cmd:
+                    if not support_mode:raise ValueError('unsupported command')
+                    from r03d_support import validate
+                    validate(cmd,state(),scope.track.facts,g)
+                if support_mode:
+                    scope.track.until_support=cmd.get('until_support') is True
+                    scope.track.landed=False
                 scope.begin(tuple(key),action,center,count,cmd)
             error = ""
             history = []
@@ -215,6 +228,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                             prior = s["eef"].copy()
                             step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
                             servo.record(b, u, state()["eef"] - prior)
+                            if support_mode and scope.track.landed:
+                                break
                         else:
                             # R01-05: inspect update 54 without another action.
                             final = state()
