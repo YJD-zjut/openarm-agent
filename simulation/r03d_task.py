@@ -8,10 +8,10 @@ SCENES={
     'D03':(4102,TASK['K1'],'K1'),
 }
 
-def run(tag):
+def run(tag,agent=None):
     scene,task,score=SCENES[tag]
     pins()
-    agent=session_type()
+    if agent is None:agent=session_type()
     b=Body(dict(fixture14=scene,initial=0,r02_hand=True,r03=True))
     try:
         s=agent(b,'conditional')

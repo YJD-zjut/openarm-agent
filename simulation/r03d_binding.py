@@ -5,7 +5,7 @@ from r01_a11_score import assess
 from r03d_task import SCENES
 
 def binding(tag):
-    scene,task,kind=SCENES[tag]
+    scene,task,kind=SCENES["D03" if tag=="D05" else tag]
     name={'K1':'19','01':'21'}[kind]
     root=Path('r03c_data')/tag
     old=json.loads(root.with_suffix('.json').read_bytes())

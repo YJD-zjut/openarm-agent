@@ -8,7 +8,7 @@ from r01_shadow import Static,cloud
 from r01_b2 import rays,kinds,maximum_filter
 from r01_shadow_check import hand
 
-def predict(xml,p,q,goal,*,locate=False,via=None):
+def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False):
     start=time.perf_counter()
     s=Static(xml)
     m,d=s.m,s.d
@@ -67,6 +67,11 @@ def predict(xml,p,q,goal,*,locate=False,via=None):
         seconds=time.perf_counter()-start,joints=path,visible_points=tree.n,
         limits='Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.')
 
+    if inspect_gap and report['end'] is not None:
+        from r03d_aperture import aperture
+        d.qpos[:7]=path[-1]
+        mj.mj_fwdPosition(m,d)
+        report['aperture']=aperture(m,d,tree.data)
     if locate:
         report['overlap_location']=locations(states,path,N,s.fk)
     return report
