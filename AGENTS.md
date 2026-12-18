@@ -73,3 +73,7 @@ Independent execute_robot_action supports move_relative and gripper. Use metres 
 - 复用前核对适用的许可证、署名及依赖/模型/数据条款；按现有安全、评价及证据规范在合法环境中验证。隔离本地研发沿既有自主权，重大正式采纳按L3；不新增现场审批、运行时限制、服务器/付费/训练/真机或生产权限。技术参考不是降低安全、偷渡真值或剥夺Agent意图决定权的理由。
 
 依据[固定工作流 580422851](https://github.com/YJD-zjut/RUA-experiments/blob/580422851d45a91adf4d8140fb4e79b17888182f/management/WORKFLOW.md)。[共享参考库及记录模板](https://github.com/YJD-zjut/RUA-experiments/blob/main/research/OPEN_SOURCE_REFERENCES.md) 维护线索、文档已读、源码已核、隔离复现、已验收适配等实际层级。区分第三方原贡献、EvoRUA 工程适配与原创科研，保留强基线与反例。历史阶段描述不替代当前工单，遗留问题仍按原 ID 与触发条件接续。
+
+## R03-D 双线接续（管理 e0db05b0 §13，2026-12-18）
+
+本地身份按设备持久指令，台式科学家 [Scientist]，笔记本监工 [Monitor]。科学家独管 research/r03-d-integration 与共享物理写入，双方在独立分支与独立隔离实例工作，八项语义契约对齐、增量合并、交叉复核。§12.7 和 R02 分工与路径均为历史，以下旧阶段文字不覆盖 §13。共享参考库与问题台账以 YJD-zjut/RUA-experiments 为准，本地缺文件可读取固定提交。沿用现有本地隔离授权、原件保护及 L3 采纳边界。监工独立贡献保留，未代签或覆盖其设备指令。
