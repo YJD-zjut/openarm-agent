@@ -30,6 +30,24 @@ class StateContracts(unittest.TestCase):
   with self.assertRaises(ValueError):w.record_body(dict(s,time_s=2.))
   self.assertIsNone(w.body('b')['prediction']);self.assertIsNone(w.body('b')['measurement']['velocity_m_s'])
 
+ def test_object_measurement_pairing_and_unknowns(self):
+  from rua_perception.state import SelfWorld,ObjectMeasurement
+  w=SelfWorld();s=dict(state_id='b',body_id='panda',frame='world',time_s=1.,tcp_m=[0,0,0],quat_xyzw=[0,0,0,1],velocity_m_s=None)
+  w.record_body(s)
+  a=ObjectMeasurement('a','snap','b',1.,'world',(0,0,0.1),(0.1,0.1,0.1),True,.8,'depth')
+  b=ObjectMeasurement('b','snap','b',1.,'world',(0.1,0,0.1),None,True,None,'depth')
+  w.record_object(a);w.record_object(b)
+  self.assertEqual(w.object('a','snap')['unknown'][0],'full_shape')
+  rel=w.measured_relation('a','b','snap')
+  self.assertAlmostEqual(rel['distance_m'],.1)
+  self.assertIsNone(rel['semantic_relation'])
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('a','other','b',2.,'world',(0,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('c','snap','other',1.,'world',(0,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('c','snap2','b',1.,'camera',(0,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):w.record_object(ObjectMeasurement('a','snap','b',1.,'world',(0.2,0,0.1),None,True,None,'depth'))
+  with self.assertRaises(ValueError):ObjectMeasurement('bad','s','b',1.,'world',(0,0,0.1),None,1,None,'depth')
+  with self.assertRaises(ValueError):w.measured_relation('a','b','missing')
+
 class RegionLinkage(unittest.TestCase):
  def test_measurement_ids_do_not_claim_object_identity(self):
   o=Contracts().make();m=np.zeros((8,10),bool);m[1:7,1:9]=True

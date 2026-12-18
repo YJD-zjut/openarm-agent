@@ -1,9 +1,53 @@
 """Measured body/observation relation, without task stages or dispatch authority."""
 import copy
 import numpy as np
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class ObjectMeasurement:
+    """A measured visible object state, never a task truth label."""
+
+    object_id: str
+    snapshot_id: str
+    state_id: str
+    time_s: float
+    frame: str
+    position_m: tuple
+    visible_extent_m: tuple | None
+    visible: bool
+    confidence: float | None
+    source: str
+
+    def __post_init__(self):
+        if not all(isinstance(v, str) and v for v in
+                   (self.object_id, self.snapshot_id, self.state_id, self.frame, self.source)):
+            raise ValueError('object_identity')
+        if not np.isfinite(self.time_s):
+            raise ValueError('object_time')
+        p = tuple(float(v) for v in self.position_m)
+        if len(p) != 3 or not np.isfinite(p).all():
+            raise ValueError('object_position')
+        object.__setattr__(self, 'position_m', p)
+        if self.visible_extent_m is not None:
+            e = tuple(float(v) for v in self.visible_extent_m)
+            if len(e) != 3 or any(v < 0 for v in e) or not np.isfinite(e).all():
+                raise ValueError('visible_extent_m')
+            object.__setattr__(self, 'visible_extent_m', e)
+        if self.confidence is not None and (not np.isfinite(self.confidence) or not 0 <= self.confidence <= 1):
+            raise ValueError('confidence')
+        if type(self.visible) is not bool:
+            raise ValueError('visible')
+
+    def as_measurement(self):
+        return dict(object_id=self.object_id, snapshot_id=self.snapshot_id,
+                    state_id=self.state_id, time_s=self.time_s, frame=self.frame,
+                    position_m=list(self.position_m),
+                    visible_extent_m=None if self.visible_extent_m is None else list(self.visible_extent_m),
+                    visible=self.visible, confidence=self.confidence, source=self.source)
 
 class SelfWorld:
-    def __init__(self):self._bodies={};self._observations={}
+    def __init__(self):self._bodies={};self._observations={};self._objects={}
     def record_body(self,state):
         s=copy.deepcopy(state)
         if not all(isinstance(s.get(k),str) and s[k] for k in ('state_id','body_id','frame')):raise ValueError('body_identity')
@@ -22,6 +66,44 @@ class SelfWorld:
         key=(i.snapshot_id,i.camera)
         if key in self._observations and self._observations[key] is not observation:raise ValueError('conflicting_observation_identity')
         self._observations[key]=observation
+
+    def record_object(self, measurement):
+        if not isinstance(measurement, ObjectMeasurement):
+            raise ValueError('object_measurement')
+        if measurement.state_id not in self._bodies:
+            raise ValueError('unpaired_object')
+        body = self._bodies[measurement.state_id]
+        if body['time_s'] != measurement.time_s or body['frame'] != measurement.frame:
+            raise ValueError('object_pairing')
+        key = (measurement.object_id, measurement.snapshot_id)
+        value = measurement.as_measurement()
+        if key in self._objects and self._objects[key] != value:
+            raise ValueError('conflicting_object_identity')
+        self._objects[key] = value
+
+    def object(self, object_id, snapshot_id):
+        try:
+            value = copy.deepcopy(self._objects[(object_id, snapshot_id)])
+        except KeyError as error:
+            raise ValueError('unknown_object_snapshot') from error
+        value['unknown'] = ['full_shape', 'occluded_surface', 'holding_status']
+        return value
+
+    def measured_relation(self, object_a, object_b, snapshot_id):
+        """Return a same-snapshot relative vector, without semantic labels."""
+        try:
+            a = self._objects[(object_a, snapshot_id)]
+            b = self._objects[(object_b, snapshot_id)]
+        except KeyError as error:
+            raise ValueError('unknown_object_snapshot') from error
+        if (a['state_id'], a['time_s'], a['frame']) != (b['state_id'], b['time_s'], b['frame']):
+            raise ValueError('unmatched_object_state')
+        delta = (np.asarray(b['position_m']) - np.asarray(a['position_m'])).tolist()
+        return dict(snapshot_id=snapshot_id, state_id=a['state_id'], time_s=a['time_s'],
+                    frame=a['frame'], from_object=object_a, to_object=object_b,
+                    vector_m=delta, distance_m=float(np.linalg.norm(delta)),
+                    semantic_relation=None,
+                    uncertainty='measured centers; no support, containment or task relation inferred')
     def body(self,state_id):return dict(measurement=copy.deepcopy(self._bodies[state_id]),prediction=None,unknown=['holding object unless independently evidenced','future motion'])
     def surface_relation(self,snapshot_id,camera,pixel):
         o=self._observations[(snapshot_id,camera)];s=self._bodies[o.identity.state_id]
