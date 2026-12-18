@@ -32,7 +32,16 @@ def infer(run):
               tools=[tools[i] for i in (0,2,3)])
     return request(run,wire,info,1,0)
 
-def request(run,wire,info,turn,spent):
+def reads_or_single(choice):
+    calls=choice['message']['tool_calls']
+    if len(calls)==1:return validate_batch(choice,{})
+    batch=[validate_batch(dict(choice,message=dict(choice['message'],tool_calls=[c])),{})[0] for c in calls]
+    if (len(batch)!=2 or len({c[0] for c in batch})!=2 or
+        {c[1] for c in batch}!={'observe','read_body_state'} or any(c[2] for c in batch)):
+        raise ValueError('unsupported batch')
+    return batch
+
+def request(run,wire,info,turn,spent,*,paired=False):
     raw=json.dumps(wire).encode()
     (run/f'{turn}.wire').write_bytes(raw)
     audit={}
@@ -53,7 +62,10 @@ def request(run,wire,info,turn,spent):
     if msg['role']!='assistant':
         raise ValueError('role')
     if msg.get('tool_calls'):
-        call,=validate_batch(choice,{})
+        if paired:
+            call,*extra=reads_or_single(choice)
+            if extra:info['extra_reads']=extra
+        else:call,=validate_batch(choice,{})
     elif choice['finish_reason']=='stop' and isinstance(msg.get('content'),str) and msg['content'].strip():
         call=None
     else:

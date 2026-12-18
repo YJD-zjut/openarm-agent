@@ -26,3 +26,19 @@ class Wait(unittest.TestCase):
                     go()
                     self.assertEqual(tick[0],370)
                     s.event.assert_called_once_with('truncated',turn=1,reason='no remaining physical wait')
+
+    def test_original_pair(self):
+        import json,copy
+        from pathlib import Path
+        from r02_live import reads_or_single,validate_batch
+        c=json.loads(Path('r03c_data/D24-D1/1.response').read_bytes())['choices'][0]
+        with self.assertRaisesRegex(ValueError,'unsafe concurrent'):validate_batch(c,{})
+        self.assertEqual([x[1] for x in reads_or_single(c)],['observe','read_body_state'])
+        for op in ('move','gripper','observe','duplicate','arguments','incomplete'):
+            q=copy.deepcopy(c)
+            first,last=q['message']['tool_calls']
+            if op=='duplicate':last['id']=first['id']
+            elif op=='arguments':last['function']['arguments']='{"x":0}'
+            elif op=='incomplete':q['finish_reason']='length'
+            else:last['function']['name']=op
+            with self.assertRaises(ValueError):reads_or_single(q)

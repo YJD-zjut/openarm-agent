@@ -11,7 +11,7 @@ def clear(s):
         raise RuntimeError('unconfirmed handoff')
     return state
 
-def trial(s,mode,*,prefix=None,reader=infer,report_slot=False):
+def trial(s,mode,*,prefix=None,reader=infer,report_slot=False,paired=False):
     run=s.arm.run
     s.source='replay'
     spent=0
@@ -61,29 +61,38 @@ def trial(s,mode,*,prefix=None,reader=infer,report_slot=False):
             if turn==4:
                 s.event('declined',turn=turn,reason='report only')
                 return
-            cid,name,args=c['call']
-            if (cid in s.seen or name not in ('observe','read_body_state','move')
-                or (name=='move' and args.get('frame')!='world')):
+            calls=[c['call']]+c.get('extra_reads',[])
+            if len(calls)>1:
+                from r02_live import reads_or_single
+                if not paired or calls!=reads_or_single(response['choices'][0]):
+                    raise RuntimeError('unbound reads')
+            if any(cid in s.seen or name not in ('observe','read_body_state','move')
+                   or (name=='move' and args.get('frame')!='world') for cid,name,args in calls):
                 s.event('declined',turn=turn,reason='identity_or_scope')
                 return
             s.source='self'
-            result=s.actor(cid,name,args)
-            s.event('handoff',turn=turn,tool=name,status=result['status'],steps=s.current()['steps'])
-            if result['status'] not in ('read','motion_completed','not_started'):
-                return
+            replies=[]
+            sample=None
+            for cid,name,args in calls:
+                result=s.actor(cid,name,args)
+                s.event('handoff',turn=turn,tool=name,status=result['status'],steps=s.current()['steps'])
+                if result['status'] not in ('read','motion_completed','not_started'):return
+                if len(calls)>1 and clear(s)['id']!=state['id']:raise RuntimeError('read state changed')
+                replies.append(dict(role='tool',tool_call_id=cid,content=json.dumps(result)))
+                if name=='observe' and result['status']=='read':sample=cid
             if turn==3 and not report_slot:
                 s.event('truncated',reason='decision budget')
                 return
             clear(s)
-            msgs=wire['messages']+[msg,dict(role='tool',tool_call_id=cid,content=json.dumps(result))]
-            if name=='observe' and result['status']=='read':
-                msgs.append(view(s))
+            msgs=wire['messages']+[msg]+replies
+            if sample:msgs.append(view(s))
             wire=compact(dict(wire,messages=msgs))
             if turn==3:
                 wire.pop('tools',None)
                 wire['messages'].append(dict(role='user',content='Report now using the available evidence, including any uncertainty. No more actions.'))
-            info=dict(received=time.monotonic_ns(),receipt_id=cid,sample_steps=s.current()['steps'])
-            f=pool.submit(request,run,wire,info,turn+1,spent)
+            info=dict(received=time.monotonic_ns(),receipt_id=sample or cid,sample_steps=s.current()['steps'])
+            if len(replies)>1:info['receipt_ids']=[r['tool_call_id'] for r in replies]
+            f=pool.submit(request,run,wire,info,turn+1,spent,paired=paired)
 
 if __name__=='__main__':
     main(sys.argv[1],trial)
