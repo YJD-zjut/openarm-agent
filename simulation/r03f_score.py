@@ -17,14 +17,31 @@ def measure(tag):
     assert json.loads((d/'config.json').read_bytes())['r03e_boxes']==scene
     wire=audit(tag)
     layouts=[x['stable'] for x in e if x['kind']=='context_layout']
-    assert layouts==[stable]*len(wire['turns'])
+    sent=len(wire['turns'])
+    reservation=None
+    if len(layouts)==sent+1:
+        # One stored but unsent preflight is not an accepted generation.
+        last=e[-2]
+        assert last['kind']=='preflight' and last['turn']==sent+1 and e[-1]['kind']=='end'
+        stem=str(sent+1)
+        files=json.loads((d/'files.json').read_bytes())
+        assert files[stem+'.wire']==last['wire'] and not (d/(stem+'.response')).exists()
+        assert not any(x['kind']=='delivery' and x['wire']==last['wire'] for x in e)
+        assert (d/'exit.txt').read_text().strip().endswith('RuntimeError: token reservation')
+        output=json.loads((d/(stem+'.wire.refs')).read_bytes())['max_tokens']
+        n=last['expected']
+        assert n>0 and last['spent']==wire['totals']['tokens']
+        assert n+output>32768 or last['spent']+n+output>320000
+        reservation=dict(turn=sent+1,prompt=n,max_output=output,spent=last['spent'])
+    assert layouts==[stable]*(sent+int(reservation is not None))
     calls=[c for t in wire['turns'] for c in t['calls']]
     last=[x['result'] for x in e if x['kind']=='effect']
     result=dict(scene=scene,layout='tail' if stable else 'head',steps=wire['steps'],
-        requests=len(layouts),cost=wire['totals'],span_s=wire['span_s'],
+        requests=sent,cost=wire['totals'],span_s=wire['span_s'],
         exact_repeats=wire['identical_call_count'],tools=[c['name'] for c in calls],
         unoffered=[c['name'] for c in calls if not c['offered']],
         effects=[(r['status'],r.get('reason'),r.get('steps')) for r in last])
+    if reservation:result['unsent_preflight']=reservation
     stop={k:e[-1].get(k) for k in ('kind','unknown','locked')}
     stop['answer']=any(x['kind']=='answer' for x in e)
     cmds=read(d/'control/audit.jsonl')
