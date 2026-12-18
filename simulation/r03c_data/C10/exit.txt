@@ -1,0 +1,13 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/2f746c6702a949f48c8b5472a6e84125
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+unknown {'error': 'subcall halted', 'stop': {'status': 'unknown', 'components': [{'call_id': 'e5650d1083464dc5949c04829e277ee3', 'tool': 'move', 'status': 'unknown', 'execution': '2180a6dd39834704aad3d5dc3c0584bf/19', 'reason': 'TimeoutError'}], 'output': {'last': {'status': 'unknown', 'reason': 'TimeoutError', 'execution': '2180a6dd39834704aad3d5dc3c0584bf/19', 'revision': 'panda-bound-2'}}, 'body': None}} 10
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c_control.py", line 17, in <module>
+    if __name__=='__main__':run(4102,control)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c.py", line 149, in run
+    try:fn(s)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c_control.py", line 13, in control
+    assert r['status']=='read' and s.current()['steps']==62
+AssertionError
