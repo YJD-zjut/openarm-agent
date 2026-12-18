@@ -31,5 +31,10 @@ def audit(tag):
                   tail_max_mm=max(math.dist(xyz(tail[0]),xyz(x))*1000 for x in tail),
                   peak_dz_m=max(xyz(x)[2]-xyz(start)[2] for x in rows),
                   max_other_mm=max(math.dist(start['objects']['21']['xyz'],x['objects']['21']['xyz'])*1000 for x in rows if x['time']>=start['time']))
+    if tag=='D18':
+        last=[r for r in tail if r['time']>=rows[-1]['time']-.6]
+        result['last_12_max_dx_m']=max(xyz(x)[0]-xyz(start)[0] for x in last)
+        assert result['tail_steps']>=12 and result['last_12_max_dx_m']<=-.05
+        assert result['table_all'] and result['released_all'] and result['peak_dz_m']>.03
     return result
 if __name__=='__main__':print(json.dumps({k:audit(k) for k in sys.argv[1:]},indent=2))
