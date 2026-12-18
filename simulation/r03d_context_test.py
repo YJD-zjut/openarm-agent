@@ -21,4 +21,6 @@ class TestRetention(unittest.TestCase):
         self.assertFalse(points(dict(a,snapshot_id='other'))[0]['same_capture'])
         for p in old:
             self.assertIn(p['world_m'],[json.loads(m['content']).get('world_m') for m in full if m['role']=='tool'])
+        suffix=' Recent historical reads (not live): [{"retrieval":25}]'
+        self.assertEqual(retain(original+suffix,full,a),retain(original,full,a)+suffix)
         self.assertEqual(original,shrink(full)[2]['content'])

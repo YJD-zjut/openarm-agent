@@ -33,5 +33,5 @@ class ReadBatch(Reporter):
         for t in tools:
             fn=t['function']
             if fn['name']=='workspace':
-                fn['description']+=' Lists support .append(value), dicts .get(key). In a batch with other reads only surface_point, read_body_state, hand_relation and hand_geometry may run in Python. hand_geometry returns hand with site_world_m and jaw_axis_world nested under hand, gap_m at top level.'
+                fn['description']+=' Use JSON results with string keys, str(scalar) for text. Lists support .append(value), dicts .get(key). In a batch with other reads only surface_point, read_body_state, hand_relation and hand_geometry may run in Python. hand_geometry returns hand with site_world_m and jaw_axis_world nested under hand, gap_m at top level.'
         return tools

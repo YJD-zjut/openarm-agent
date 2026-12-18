@@ -5,7 +5,7 @@ def retain(note, history, active):
     prefix, sep, data = note.partition('record. ')
     if not sep or not prefix.startswith('Historical references '):
         return note
-    refs = json.loads(data)
+    refs, end = json.JSONDecoder().raw_decode(data)
     seen = {}
     for row in refs:
         m = history[row['index']]
@@ -27,7 +27,7 @@ def retain(note, history, active):
         else:
             row['measured_surface_only_not_center'] = fact
             seen[key] = row['index']
-    return prefix+sep+json.dumps(refs)
+    return prefix+sep+json.dumps(refs)+data[end:]
 
 if __name__ == '__main__':
     from r03c_delegate import Delegate, Body, pins, autonomous

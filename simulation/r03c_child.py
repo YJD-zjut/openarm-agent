@@ -19,6 +19,11 @@ class DataMethods(ast.NodeTransformer):
             node.func=ast.Name(id='_'+node.func.attr,ctx=ast.Load())
         return node
 
+def scalar_text(value):
+    if type(value) not in (int, float, str, bool, type(None)):
+        raise ValueError('str expects a JSON scalar')
+    return str(value)
+
 def run():
     resource.setrlimit(resource.RLIMIT_CPU,(2,2))
     resource.setrlimit(resource.RLIMIT_AS,(96<<20,96<<20))
@@ -32,12 +37,12 @@ def run():
         ast.ListComp,ast.comprehension,ast.For,ast.Break,ast.Continue,ast.BinOp,ast.UnaryOp,ast.BoolOp,ast.Compare,
         ast.Add,ast.Sub,ast.Mult,ast.Div,ast.FloorDiv,ast.USub,ast.UAdd,ast.Not,
         ast.And,ast.Or,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.Eq,ast.NotEq,ast.In,ast.NotIn,ast.Is,ast.IsNot)
-    funcs=dict(_get=dict.get,_append=list.append,call=call,range=range,abs=abs,min=min,max=max,sum=sum,len=len,round=round,
+    funcs=dict(str=scalar_text,_get=dict.get,_append=list.append,call=call,range=range,abs=abs,min=min,max=max,sum=sum,len=len,round=round,
                sqrt=math.sqrt,sin=math.sin,cos=math.cos,atan2=math.atan2)
     for node in ast.walk(tree):
         if type(node) not in allowed:raise ValueError(type(node).__name__)
         if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in funcs):
-            raise ValueError('unsupported function')
+            raise ValueError('unsupported function: '+getattr(node.func,'id','indirect call')[:60])
         if isinstance(node,ast.Name) and isinstance(node.ctx,ast.Store) and node.id in funcs:
             raise ValueError('reserved')
     env={'__builtins__':{},**funcs,'saved':data['saved'],'result':None}
