@@ -7,9 +7,13 @@ def probe(s,mode):
     base=Path('r03c_data/D19')
     msg=json.loads((base/'10.response').read_bytes())['choices'][0]['message']
     first,=msg['tool_calls']
-    assert first['function']['name']=='move'
+    assert first['function']['name']=='execute_plan'
+    ref=json.loads(first['function']['arguments'])['ref']
+    rec,=[e['record'] for e in map(json.loads,next(base.glob('?'*32+'.jsonl')).open())
+          if e['kind']=='workspace_plan' and e['record']['ref']==ref]
+    assert rec['args']['frame']=='world'
     s.source='replay'
-    result=s.actor('prefix','move',json.loads(first['function']['arguments']))
+    result=s.actor('prefix','move',rec['args'])
     assert result['status']=='motion_completed'
     trace=lambda root:(root/'evaluation/trace.jsonl').read_bytes().splitlines()
     assert len(trace(s.arm.run))==47 and trace(s.arm.run)==trace(base)[:47]
