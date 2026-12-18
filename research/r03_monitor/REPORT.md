@@ -47,3 +47,9 @@ M-P3已执行spatial_sample.py：从原J05 lossless快照0.npz按原SHA取双相
 archive_audit.py独立选择12组E/A/B/C运行，按原files.json核411份现有文件，其中141份wire由refs及原b64无损重建并核原SHA。123项清单原件当前未提供（逐路径列在输出），主要NPZ/XML及其他未入Git资产，未伪造或把文件清单当原件。原始模型请求的身份可校验不等于所有物理评分已经独立复算；本轮抽查不能签全批泛化/稳定性/机制收益。缺失不妨碍已有实际接触、trace和模型程序的限定结论；需要用未提供图像/几何作新强主张时，应从Scientist既有原目录交接而非重跑。
 
 本机额外只读核lerobot环境：Python3.12.13，可导入MuJoCo和Torch，缺robosuite/LIBERO/SAM3；系统Python3.10有NumPy/SciPy/cv2/jsonschema，无MuJoCo/Torch。两者都不等同Scientist冻结运行环境；未为复核安装依赖或下载模型。不声称SAM服务已部署，专业视觉资产可用性待实际文件/服务核。当前最小几何样例已能在系统Python运行，无需等待重建完整仿真。
+
+## 定向原档交接请求（影响范围明确）
+
+持物S03-loaded当前Git仅有t0/extension/trace，无逐子步a11/pairs/boundary实体。因此可以接受执行对账和“原评分short_hold”的事实，不能独立签真实双指连续性及夹爪控制不变。请Scientist按原files.json交该单例三份原日志的lossless gzip（及对应索引），不重跑、不重复上传全批图像。旧B7/B9逐trace相同主张若需本轮独立通过，请给原两条trace或其既有Git固定路径；缺失时维持原自审归属，不撤销旧成绩。
+
+当前快照源码r01_scope.finish明确增加`d.time=self.d.time`，静态支持修正旧段尾复制态时间缺陷；还需新增可得pairs/a11日志核实际值，不能只看修复代码宣称所有历史/新批时钟均已验。该证据缺口仅限制受影响结论，不阻止M-P3独立准备和科学家在既有权限内研发。
