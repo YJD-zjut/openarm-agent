@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2,numpy as np
 from rua_perception.observation import Identity,Observation
 
-def run(capture,output,*,evidence_labels=False,professional=False):
+def run(capture,output,*,evidence_labels=False,professional=False,metric_task=False):
  root=Path(output)/('DM-agent-'+uuid.uuid4().hex);root.mkdir(parents=True)
  data=np.load(capture);sha=hashlib.sha256(Path(capture).read_bytes()).hexdigest();views={};time_s=float(data['time'])
  def picture(rgb):return dict(type='image_url',image_url=dict(url='data:image/png;base64,'+base64.b64encode(cv2.imencode('.png',rgb[:,:,::-1])[1]).decode()))
@@ -12,7 +12,9 @@ def run(capture,output,*,evidence_labels=False,professional=False):
   views[c]=Observation(Identity(sha,sha,c,time_s,'world',str(capture)),data[c],data[c+'_z'],data[c+'_K'],data[c+'_T'],dict(state_id=sha,time_s=time_s))
  tool=dict(type='function',function=dict(name='inspect_region',description='Inspect caller-selected native-pixel RGB-D region, optionally extracting foreground geometry using GrabCut. Native pixels only; no new viewpoint or capture. Coordinates x right/y down. Geometry is visible surface, not full object or grasp pose.',parameters=dict(type='object',properties=dict(camera=dict(type='string',enum=['d415','d435']),box=dict(type='array',items=dict(type='integer'),minItems=4,maxItems=4),geometry=dict(type='boolean')),required=['camera','box','geometry'],additionalProperties=False)))
  messages=[dict(role='system',content='You control only read-only perception tools for an OpenArm simulation. Identify visible tabletop objects and their spatial relations from evidence. You may inspect any native ROI or stop when evidence suffices. Do not infer actual gripping, hidden sizes or safety from geometry. Tool segmentation is not semantic truth. Images are fixed captures at stated time; tool calls do not move or advance physics.'),dict(role='user',content=[dict(type='text',text='Describe the visible tabletop objects, their colors and relative arrangement. If useful, inspect chosen regions and report approximate visible geometry, with uncertainties. D415 first, D435 second; each 640x480, captured at '+str(time_s)+' simulation seconds. Do not count robot parts as tabletop objects.'),picture(data['d415']),picture(data['d435'])])]
- (root/'protocol.json').write_text(json.dumps(dict(capture=str(capture),capture_sha256=sha,model='Qwen3.5-4B',worker_revision='851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a',condition='read-only static capture, no motion, no object truth in policy',max_turns=12,professional=professional,evidence_labels=evidence_labels,scope='diagnostic resource bound, not body or cognitive limit'),indent=2))
+ if metric_task:
+  messages[1]['content'][0]['text']='For each visible tabletop item estimate its visible surface centroid in world metres and compare their positions. Explain which image evidence supports each association. Abstain where evidence is inadequate. Ignore robot components. D415 then D435, 640x480 at '+str(time_s)+' simulation seconds.'
+ (root/'protocol.json').write_text(json.dumps(dict(capture=str(capture),capture_sha256=sha,model='Qwen3.5-4B',worker_revision='851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a',condition='read-only static capture, no motion, no object truth in policy',max_turns=12,metric_task=metric_task,professional=professional,evidence_labels=evidence_labels,scope='diagnostic resource bound, not body or cognitive limit'),indent=2))
  tools=[tool]
  if professional:
   from rua_perception.professional import delegate,TOOL
@@ -51,4 +53,4 @@ def run(capture,output,*,evidence_labels=False,professional=False):
    if image:messages.append(dict(role='user',content=[dict(type='text',text='Requested image from original capture, no new view. R labels identify masks only, not objects.'),image]+([extra_image] if extra_image else [])))
  (root/'events.json').write_text(json.dumps(events,indent=2));print(root,flush=True)
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('capture');p.add_argument('output');p.add_argument('--professional',action='store_true');a=p.parse_args();run(a.capture,a.output,evidence_labels=a.professional,professional=a.professional)
+ p=argparse.ArgumentParser();p.add_argument('capture');p.add_argument('output');p.add_argument('--professional',action='store_true');p.add_argument('--metric-task',action='store_true');a=p.parse_args();run(a.capture,a.output,evidence_labels=a.professional,professional=a.professional,metric_task=a.metric_task)
