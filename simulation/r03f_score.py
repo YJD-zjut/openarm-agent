@@ -9,7 +9,8 @@ from r03d_place_score import score
 from rua_f.evidence import assessment
 
 def measure(tag):
-    scene,stable={'FS06':('E02',False),'FS07':('E02',True),
+    from r03f_free import CASES
+    scene,stable={**{k:(v[0],False) for k,v in CASES.items()},'FS06':('E02',False),'FS07':('E02',True),
                   'FS08':('E05',True),'FS09':('E05',False)}[tag]
     e=events(tag)
     d=root/tag
@@ -47,7 +48,7 @@ def measure(tag):
             assert (f/'boundary.jsonl').read_bytes()==(d/'control/audit.jsonl').read_bytes()
             rows=evidence(f,wire['steps'],[digest(a) for a in cmds])
         rows=rows[next(i for i,x in enumerate(rows) if x['terminal'] and x['key'][0]=='init'):]
-        if scene=='E02':
+        if scene=='E02' and tag not in CASES:
             f=d/'evaluation'
             extended=(f/'extension.json').exists()
             base=rows[:-126] if extended else rows
