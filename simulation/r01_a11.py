@@ -285,6 +285,8 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
                 images.append(s.extra)
                 s.extra=None
         messages.extend(images)
+    if getattr(s,"terminal_report",False) and not s.unknown and not s.log.inflight and not core_request:
+        return s.closeout(messages,spent,deadline)
     raise RuntimeError("no final within budget")
 
 
