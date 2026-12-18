@@ -1,0 +1,21 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/409ef580a294435891e902d3eed4808e
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+0 motion_completed  38
+1 motion_completed  55
+2 motion_completed  67
+3 motion_completed  79
+4 motion_completed  92
+down motion_completed  106
+here unknown ValueError 111
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03f_transfer.py", line 18, in <module>
+    run(sys.argv[1],probe,paced=True,session=Feedback)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03e_prefix.py", line 54, in run
+    try:fn(s,tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03f_transfer.py", line 15, in probe
+    issue(s,'here','maintain_pose',reference='current_state',steps=12)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03e_prefix.py", line 22, in issue
+    if s.unknown or s.current()['locked'] or r['status']!='motion_completed':raise RuntimeError('stopped')
+RuntimeError: stopped
