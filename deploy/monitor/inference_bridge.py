@@ -1,11 +1,13 @@
 """Loopback bridge to an existing frozen native21 JSON-line model worker."""
-import argparse,json,subprocess,sys,threading,uuid
+import argparse,json,subprocess,sys,threading,uuid,signal
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--worker',required=True);p.add_argument('--model',required=True);p.add_argument('--output',required=True);p.add_argument('--port',type=int,default=18439);a=p.parse_args()
  root=Path(a.output);root.mkdir(parents=True,exist_ok=True)
+ def stop(signum,frame):raise SystemExit(signum)
+ signal.signal(signal.SIGTERM,stop)
  child=subprocess.Popen([sys.executable,a.worker,a.model,'cuda'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
  line=child.stdout.readline()
  if not line:raise RuntimeError('worker exited before readiness')

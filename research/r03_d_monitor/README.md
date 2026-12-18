@@ -49,3 +49,27 @@ body_profile.py从实际编译模型查询19个关节的名字、类型、限位
 东哥确认服务器已连通，并授权“服务器随便用”。2026-12-18只读检查四V100S均空闲，现选择GPU0，未动其他进程。既有本地Qwen3.5-4B权重、vlm-s9环境Torch2.6/cu124/Transformers5.3复用，不安装依赖、不下载模型、不训练。旧固定release a3ff19948acb413416249b2eda850039ea58aa24/native21.py负责processor和原生工具解析；新增loopback JSON桥只接请求并保存wire/response，非机器人写入口。进程由nohup独立启动，服务器PID876048，路径experiments-lite/r03d-monitor-inference；启动不等于模型就绪/推理成功。
 
 原native21单次512输出及16384上下文、原生单工具解析为沿用服务实现范围，后续实验须披露，不把长度/解析拒绝归因Agent认知。与Scientist桌面模型/processor不同，不直接比较成功率证明接口因果收益。桥仅绑定127.0.0.1:18439，SSH访问；未知推理不自动重发，原请求/失败都保留。现授权不扩大为训练/付费/真机或覆盖他人工作。
+
+## 第一轮真实模型自主感知请求（失败保留）
+
+DM-agent-ac385909f44f423c9f83d36e66ac4224，4B服务GPU0实际推理1次，1138输入/184输出/1322总Token，墙钟11.812s。真实任务为双物体布局的视觉识别/关系及按需取证，不提示ROI答案或动作顺序，无运动工具。模型识别蓝/黄物体并自主选择D415 [300,200,600,400]区域且geometry=True；旧native21.parse对非string统一json.loads，Python风格True导致native format拒收，工具未派发。请求意图已出现不等于实际取证成功；该试次标接口解析中断，不作认知负监督。原wire在本地runtime及server experiments-lite均保留，轻量protocol/events/原响应入Git。
+
+准备对schema明确boolean且值精确True/False做局部规范化（不eval、不改变字符串/代码/其他类型），需离线正负控后用新ID试验，不自动重发原未知/失败请求。原生worker仍为固定原件，只在独立runner适配，不改历史成绩或科学家执行入口。首轮不证明空间关系陈述正确或Agent主动运动能力。
+
+## 首个已完成自主取证闭环（不接受正确场景理解）
+
+DM-agent-f82002bf25224d4c9ad0b460fe89f3fe，两轮原始4B响应共5174Token，一次自主inspect_region，实际GrabCut/可见几何/原生ROI图像返回后终答。初始请求与首失败试次一致（解析器类型规范化单因素），但这不是原试次重打分。接受模型自主选工具、相机、区域及停止的存在性证据，未发生观察位运动。
+
+不接受任务正确成功：模型把未经语义确认的GrabCut区域对应蓝/黄目标，报告蓝物体约0.22×0.15×0.10m且把world质心称相机坐标；实际工具source.frame明确world，区域/物体关联未建立。固定仿真配置仅评价侧检查：盒体全尺寸0.05m；局部可见几何不能支持远大于本体尺寸的单物体结论。区域可能含背景/机器人或合并目标，具体mask归属需图像核验，保留“待人类现实经验校验”，不预定单一认知归因，不生成负监督。工具feedback语义与模型证据利用仍需改进，不能用工具调用成功掩盖输出错误。
+
+完整两份wire（原SHA+gzip）、响应、工具events与协议归档至私有RUA-experiments/research/r03_d_monitor/DM-agent-f82002bf；本目录仅摘要，不重复图像大文件。首失败1322+新试次5174=已知6496在线Token，负样本保留。固定接口测试/离线反事实不算新增模型请求；服务器GPU0单卡、其他卡未使用。
+
+## 区域—几何证据关联候选（尚未证明改善模型）
+
+Observation.region_evidence提供按原观测+camera+实际mask内容散列的region_id、R显示标签、显式world坐标/米、semantic_object_id=null及仅掩码轮廓的ROI副本。标签不揭示物体答案、不使用仿真对象状态；原生未标注ROI仍保留。region_id为测量身份，不是持续物体身份，不将不同视角/不同分割自动合并。
+
+实际两次GrabCut重复诊断产生不同mask散列（最初把两次结果必须相同写为检查而失败）；因此不宣称后端确定性或对象身份稳定，不擅自全局设seed掩盖差异。受控相同mask测试验证ID相同，mask改变ID必须改变，语义身份未知/世界系明确。6项接口测试通过。模型试次将用新ID，保持原始两次结果和所有失败，不以本候选视觉标注替代原图或假装获得新视角。
+
+第二自主取证试次DM-agent-ccdb02202cd142328ec27bb8920f8837已完成，两响应5590Token/1自主ROI，掩码关联候选未证明改善，完整证据私有实验库归档。实际检查模型可见图确认GrabCut大区域混入桌面/机器人；任务未正确完成，不归因单一模型或工程错误。两闭环均静态取证，未主动运动，累计已知模型12086Token。后继优先核服务器已有clipseg-a33权重与项目原worker，不新下载大模型。
+
+CLIPSeg专业后端实际探针：服务器既有clipseg-a33/model.safetensors SHA d00ca85d6b859f9d07b7cfb8ef26fe9771cb275b34c9368f2ecf603139307f55与原worker固定值一致；使用原worker，仅适配固定模型目录及Python3.10的hashlib.file_digest兼容。CPU推理，两文本blue cube/yellow cube，每项原threshold=.5产生一个候选区域，最大模型响应约.934/.938；这不是校准概率或物理正确证据。返回概率图真实输入原segment(...prediction=...)与MetricView.geometry，结果clipseg_probe.json。不新增下载、不改分割阈值、不从仿真对象状态生成mask；探针query由开发者提供，非Agent自主工具调用。完整原worker执行仅路径/哈希API适配，尚未接入Agent选择；后继核实际mask归属/几何/负控及许可证来源，不以单例分割数宣称通用语义感知完成。

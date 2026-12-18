@@ -29,3 +29,12 @@ class StateContracts(unittest.TestCase):
   w.record_body(s);w.record_body(s)
   with self.assertRaises(ValueError):w.record_body(dict(s,time_s=2.))
   self.assertIsNone(w.body('b')['prediction']);self.assertIsNone(w.body('b')['measurement']['velocity_m_s'])
+
+class RegionLinkage(unittest.TestCase):
+ def test_measurement_ids_do_not_claim_object_identity(self):
+  o=Contracts().make();m=np.zeros((8,10),bool);m[1:7,1:9]=True
+  def segment(box,current_state_id=None):return dict(source=o.provenance(),backend=dict(backend='controlled test mask'),instances=[dict(mask=m.copy(),features=dict(pixels=int(m.sum())))])
+  o.segment_region=segment
+  a=o.region_evidence([0,0,10,8]);b=o.region_evidence([0,0,10,8]);r=a['regions'][0]
+  self.assertEqual(r['region_id'],b['regions'][0]['region_id']);self.assertIsNone(r['semantic_object_id']);self.assertEqual(r['coordinate_frame'],'world')
+  m[1,1]=False;c=o.region_evidence([0,0,10,8]);self.assertNotEqual(r['region_id'],c['regions'][0]['region_id'])
