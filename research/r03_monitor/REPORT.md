@@ -35,3 +35,9 @@ time_motion_audit.py已独立从a11相邻2ms采样重算C15/C17-old/C17-pd交接
 ## Workspace原始程序与环境差异
 
 实际运行`python3 -m unittest r03c_test`在导入链因系统Python缺MuJoCo失败，0个实际测试被执行；不能称测试失败证明实现错误。为避免安装/重建仿真，workspace_sample_audit.py仅AST提取原program函数，调用同一隔离child，读取C14-P第3/7/14轮原response中的模型code，使用只读stub回执记录子调用。实际输出保存，证明这三段代码确来自模型响应、能通过原程序解释器形成调用；stub不证明原物理调用成功，不等同原整套unittest通过。原程序顺序由模型code表达，不能把这些样例全归为后台固定任务脚本；是否实际利用返回值及真实任务效果仍依原wire/事件核。
+
+## M-P1原S运行对账及M-P3真实快照最小样例
+
+s_runtime_audit.py已检查10组原S运行的完整段落连续性、回执步数/25倍扫描覆盖、trace总步及原响应费用。载荷/旧正控的reported_verdict如实列为原评价输出，尚不能把该字段单独当作独立物理评分；旧B7/B9祖先trace跨目录全字节对照仍需原件。逐调用criteria/hold_steps在实际cmd和回执出现，证明接口并非仅schema。自主3302/4102分母及原失败保留，不用固定命令成功覆盖。
+
+M-P3已执行spatial_sample.py：从原J05 lossless快照0.npz按原SHA取双相机RGB-D/K/T，直接复用已有MetricView的原构造函数（AST隔离其重型导入），核有效深度、可见world点与同K/T反投影回读误差。输出附原件SHA和时刻，未复制规划算法。该代数一致性不证明外参真实精度、完整物体尺寸或安全净空；只是可运行的共享输入/输出准备样例，不是新生产接口或感知能力验收。后继以该证据身份/单位/时刻/有效性契约接C02，保持Agent目标与动作选择权。
