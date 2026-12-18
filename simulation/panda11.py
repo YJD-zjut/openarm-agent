@@ -187,6 +187,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                     scope.track.until_support=cmd.get('until_support') is True
                     scope.track.landed=False
                 scope.begin(tuple(key),action,center,count,cmd)
+                if load_audit=='precision' and cmd and cmd.get('until_support') is True:
+                    from r03f_precision import probe_criteria
+                    scope.motion_criteria=probe_criteria(cmd)
+                    (out/'touch-criteria.json').write_text(json.dumps(dict(key=key,steps=count,criteria=scope.motion_criteria)))
             error = ""
             history = []
             try:
@@ -335,7 +339,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 if __name__ == "__main__":
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
-    cap={'--d046-172':172,'--d046-375':375,'--fs-load-375':375,'--fs-clock-375':375,'--fs-hold-375':375,'--fs-handoff-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
+    cap={'--d046-172':172,'--d046-375':375,'--fs-load-375':375,'--fs-precision-375':375,'--fs-clock-375':375,'--fs-hold-375':375,'--fs-handoff-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
     a11=cap or a11
     first=first or bool(a11)
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap),sys.argv[4:]==['--fs-load-375'],sys.argv[4:]==['--fs-clock-375'],'handoff' if sys.argv[4:]==['--fs-handoff-375'] else sys.argv[4:]==['--fs-hold-375'])
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap),'precision' if sys.argv[4:]==['--fs-precision-375'] else sys.argv[4:]==['--fs-load-375'],sys.argv[4:]==['--fs-clock-375'],'handoff' if sys.argv[4:]==['--fs-handoff-375'] else sys.argv[4:]==['--fs-hold-375'])

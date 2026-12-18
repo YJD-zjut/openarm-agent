@@ -4,10 +4,10 @@ from r03f_load_trial import Meter
 from r03e_prefix import pins,load,config,SCENES,replay
 from r03f_motion import Feedback
 
-def run(tag,pace):
+def run(tag,pace,*,meter=Meter):
     pins()
     load(tag)
-    b=Meter(config(SCENES[tag],paced={'paced':True,'direct':False}[pace]))
+    b=meter(config(SCENES[tag],paced={'paced':True,'direct':False}[pace]))
     try:
         s=Feedback(b,'conditional')
         try:
