@@ -1,0 +1,51 @@
+"""Serial body feedback exploratory contrast; no changes to planner or controller."""
+import argparse
+from rua_perception.physical import Sensors, Episode, infer, run, fk
+from agent import spec
+
+
+def touch_summary(pairs):
+    names={name for pair in pairs for name in pair[:2]}
+    return {side:f'openarm_right_{side}_finger_collision' in names for side in ('left','right')}
+
+
+class BodySensors(Sensors):
+    def measured(self):
+        rot=fk(self.d)[:3,:3]
+        return dict(sim_time=self.d.time,operation_number=len(self.ops),
+                    tcp_axes_in_base={axis:rot[:,i].tolist() for i,axis in enumerate('xyz')},
+                    finger_contacts=touch_summary(self.contacts()),
+                    source='simulation contact flags at sample; no object identity, force or hold verdict')
+
+
+class Feedback(Episode):
+    sim_class=BodySensors
+
+    def setup(self):
+        cfg,api,task,budget=super().setup()
+        cfg['condition']='serial-body-feedback-v1'
+        api.append(spec('express_translation','只读。按指定快照姿态，将自选位移表达为 Base 分量。当前或历史快照，无规划、无运动。',
+                        dict(snapshot_id=dict(type='string'),frame=dict(type='string',enum=['base','tcp']),
+                             translation_m=dict(type='array',items=dict(type='number'),minItems=3,maxItems=3)),
+                        ['snapshot_id','frame','translation_m']))
+        return cfg,api,task,budget
+
+    def call(self,sim,n,a,ev):
+        if n=='express_translation':
+            sid=a['snapshot_id']
+            return dict(**sim.memory.project_translation(sid,a['frame'],a['translation_m']),
+                        historical=sim.snap!=sid)
+        result=super().call(sim,n,a,ev)
+        if n in ('get_robot_snapshot','get_robot_state','execute_robot_action',
+                 'execute_grasp_attempt','place_on_support'):
+            return dict(**result,body_measurement=sim.measured())
+        return result
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('case',choices=['S01','S04','S09'])
+    case=parser.parse_args().case
+    folder=run('DM-feedback-'+case,model=infer,experiment=Feedback(case),limit=512)
+    from evaluate import evaluate
+    print(evaluate(folder))

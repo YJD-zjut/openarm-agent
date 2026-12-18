@@ -38,3 +38,16 @@ class RegionLinkage(unittest.TestCase):
   a=o.region_evidence([0,0,10,8]);b=o.region_evidence([0,0,10,8]);r=a['regions'][0]
   self.assertEqual(r['region_id'],b['regions'][0]['region_id']);self.assertIsNone(r['semantic_object_id']);self.assertEqual(r['coordinate_frame'],'world')
   m[1,1]=False;c=o.region_evidence([0,0,10,8]);self.assertNotEqual(r['region_id'],c['regions'][0]['region_id'])
+
+class FrameSemantics(unittest.TestCase):
+ def test_conditional_axes_and_unknown(self):
+  from rua_perception.state import SelfWorld
+  w=SelfWorld()
+  for key,quat in [('before',[0,0,0,1]),('after',[1,0,0,0]),('unknown',None)]:
+   w.record_body(dict(body_id='openarm',state_id=key,time_s=1.,frame='base',quat_xyzw=quat))
+  for key,frame,z in [('before','tcp',1),('after','tcp',-1),('after','base',1)]:
+   r=w.project_translation(key,frame,[0,0,1])
+   self.assertEqual(r['conditional_translation_m'][2],z)
+   self.assertFalse(r['executed']);self.assertIsNone(r['feasible'])
+  for key,frame in [('unknown','tcp'),('before','world')]:
+   with self.assertRaises(ValueError):w.project_translation(key,frame,[0,0,1])
