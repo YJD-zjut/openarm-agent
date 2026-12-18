@@ -71,3 +71,5 @@ Observation.region_evidence提供按原观测+camera+实际mask内容散列的re
 实际两次GrabCut重复诊断产生不同mask散列（最初把两次结果必须相同写为检查而失败）；因此不宣称后端确定性或对象身份稳定，不擅自全局设seed掩盖差异。受控相同mask测试验证ID相同，mask改变ID必须改变，语义身份未知/世界系明确。6项接口测试通过。模型试次将用新ID，保持原始两次结果和所有失败，不以本候选视觉标注替代原图或假装获得新视角。
 
 第二自主取证试次DM-agent-ccdb02202cd142328ec27bb8920f8837已完成，两响应5590Token/1自主ROI，掩码关联候选未证明改善，完整证据私有实验库归档。实际检查模型可见图确认GrabCut大区域混入桌面/机器人；任务未正确完成，不归因单一模型或工程错误。两闭环均静态取证，未主动运动，累计已知模型12086Token。后继优先核服务器已有clipseg-a33权重与项目原worker，不新下载大模型。
+
+CLIPSeg专业后端实际探针：服务器既有clipseg-a33/model.safetensors SHA d00ca85d6b859f9d07b7cfb8ef26fe9771cb275b34c9368f2ecf603139307f55与原worker固定值一致；使用原worker，仅适配固定模型目录及Python3.10的hashlib.file_digest兼容。CPU推理，两文本blue cube/yellow cube，每项原threshold=.5产生一个候选区域，最大模型响应约.934/.938；这不是校准概率或物理正确证据。返回概率图真实输入原segment(...prediction=...)与MetricView.geometry，结果clipseg_probe.json。不新增下载、不改分割阈值、不从仿真对象状态生成mask；探针query由开发者提供，非Agent自主工具调用。完整原worker执行仅路径/哈希API适配，尚未接入Agent选择；后继核实际mask归属/几何/负控及许可证来源，不以单例分割数宣称通用语义感知完成。
