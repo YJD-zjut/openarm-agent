@@ -10,7 +10,7 @@ def analyze(root):
  out=[]
  for p in sorted(Path(root).glob('*-cameras.npz')):
   d=np.load(p);sha=hashlib.sha256(p.read_bytes()).hexdigest();sid='capture:'+sha;state=SelfWorld();time=float(d['time'])
-  body=dict(state_id=sid,body_id='openarm_v1_sim',frame='world',time_s=time,tcp_m=d['eef'].tolist(),quat_xyzw=Rotation.from_matrix(d['tcp_basis'].reshape(3,3)).as_quat().tolist(),joint_position_rad=d['arm_q'].tolist(),joint_velocity_rad_s=d['arm_qvel'].tolist(),velocity_m_s=None)
+  body=dict(state_id=sid,body_id='openarm_v1_sim',frame='world',time_s=time,tcp_m=d['eef'].tolist(),quat_xyzw=Rotation.from_matrix(d['tcp_basis'].reshape(3,3)).as_quat().tolist(),joint_names=d['arm_joint_names'].tolist() if 'arm_joint_names' in d else None,joint_position_rad=d['arm_q'].tolist(),joint_velocity_rad_s=d['arm_qvel'].tolist(),velocity_m_s=d['tcp_velocity_world_m_s'].tolist() if 'tcp_velocity_world_m_s' in d else None)
   state.record_body(body)
   for cam in ['d415','d435']:
    obs=Observation(Identity(sid,sid,cam,time,'world',str(p)),d[cam],d[cam+'_z'],d[cam+'_K'],d[cam+'_T'],dict(state_id=sid,time_s=time))
