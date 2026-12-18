@@ -9,7 +9,7 @@ from r03f_motion import Feedback
 class Loaded(Body):
     worker_flags=('--fs-clock-375',)
 
-def propose(run,epoch):
+def propose(run,epoch,*,reader=request):
     path=run/'tap.npz'
     until=time.monotonic()+15
     while not path.exists():
@@ -30,7 +30,7 @@ def propose(run,epoch):
     wire=dict(model='qwen4',temperature=0,reasoning_effort='low',max_tokens=1024,
               messages=[dict(role='system',content=system),dict(role='user',content=task),image],
               tools=[tools[i] for i in (0,2,3)])
-    return request(run,wire,info,1,0)
+    return reader(run,wire,info,1,0)
 
 def airborne(s):
     x=s.current()
@@ -40,21 +40,21 @@ def airborne(s):
         raise RuntimeError('no confirmed handoff')
     return x
 
-def deliver(s,proposal,epoch):
+def deliver(s,proposal,epoch,source='self'):
     x=airborne(s)
     if proposal['epoch']!=epoch:return 'cancelled'
     if proposal['call'] is None:return 'answer'
     cid,name,args=proposal['call']
     if name not in ('observe','read_body_state','move') or (name=='move' and args.get('frame')!='world'):
         return 'unsupported'
-    s.source='self'
+    s.source=source
     s.event('consume_candidate',step=x['steps'],epoch=epoch,cid=cid)
     return s.actor(cid,name,args)['status']
 
-def trial(s,mode):
+def trial(s,mode,*,reader=request,source='self'):
     with ThreadPoolExecutor(1) as pool:
         epoch=1
-        def launch():return pool.submit(propose,s.arm.run,epoch)
+        def launch():return pool.submit(propose,s.arm.run,epoch,reader=reader)
         future=launch() if mode=='async' else None
         replay(s,'ES10')
         s.event('loaded_boundary',step=airborne(s)['steps'])
@@ -64,13 +64,13 @@ def trial(s,mode):
             if future.done():
                 proposal=future.result()
                 s.event('loaded_arrival',step=state['steps'],ready_ns=proposal['ready_ns'])
-                status=deliver(s,proposal,epoch)
+                status=deliver(s,proposal,epoch,source)
                 s.event('loaded_outcome',status=status,step=s.current()['steps'])
                 return
             if i==10:
                 epoch+=1
                 s.event('expired',step=state['steps'],epoch=epoch)
-                s.event('loaded_outcome',status=deliver(s,future.result(),epoch),step=state['steps'])
+                s.event('loaded_outcome',status=deliver(s,future.result(),epoch,source),step=state['steps'])
                 return
             s.source='deterministic'
             r=s.actor('wait'+str(i),'maintain_pose',dict(reference='last_target',steps=12))
