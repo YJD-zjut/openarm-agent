@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -50,8 +50,16 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
         if mode is not None:
             from r02_clock import Clock
             clock = Clock(out,mode)
+    if loaded_clock:
+        if not (d46 and boxes=='E02' and a11==375 and clock is None):
+            raise ValueError('isolated clock binding')
+        from r02_clock import Clock
+        clock=Clock(out,'D2',capture_step=75)
     priv = out / "evaluation"
     priv.mkdir()
+    loads=None
+    if load_audit and not (d46 and boxes in ('E02','E05') and a11==375):
+        raise ValueError('isolated boxes required')
     count = 0
     try:
         env.seed(101)
@@ -118,6 +126,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                     jaw_anchor=enabled(cfg,first,fixture,a11,index)
                 if "r02_motion_criteria" in cfg:
                     scope.base_motion_criteria=criteria(cfg["r02_motion_criteria"])
+            if load_audit:
+                from r03f_reaction import attach
+                loads=attach(env,scope,priv/'loads.jsonl.gz')
             scope.begin(('init',REV),'reset',None,0)
 
         def step(a):
@@ -306,13 +317,14 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
             rgb = env.sim.render(camera_name="agentview", width=384, height=384)
             Image.fromarray(rgb[::-1]).save(out / "terminal17.png")
         (out / "servo.json").write_text(json.dumps(servo.log))
+        if loads is not None:loads.close()
         env.close()
 
 
 if __name__ == "__main__":
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
-    cap={'--d046-172':172,'--d046-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
+    cap={'--d046-172':172,'--d046-375':375,'--fs-load-375':375,'--fs-clock-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None
     a11=cap or a11
     first=first or bool(a11)
-    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap))
+    worker(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]),first or sys.argv[4:]==["--r01-isolated"],first,a11,bool(cap),sys.argv[4:]==['--fs-load-375'],sys.argv[4:]==['--fs-clock-375'])

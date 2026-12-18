@@ -10,6 +10,9 @@ def store(f):
     raw=Path(next(x for x in f.read_text().splitlines() if x.startswith('/home/')))
     out=root/tag
     archive(raw,out)
+    load=raw/'evaluation/loads.jsonl.gz'
+    if load.exists():
+        (out/'evaluation'/load.name).write_bytes(load.read_bytes())
     (out/'exit.txt').write_bytes(f.read_bytes())
     errors=[]
     data=inspect(raw,errors=errors)

@@ -4,7 +4,8 @@ import time
 import numpy as np
 
 class Clock:
-    def __init__(self, out, mode):
+    def __init__(self, out, mode, *, capture_step=16):
+        self.capture_step=capture_step
         if mode not in ('D0','D1','D2'):
             raise ValueError('clock mode')
         self.out, self.mode = out, mode
@@ -29,7 +30,7 @@ class Clock:
         pos=state['eef'].copy()
         t=state['time']
         self.record('sample',count,t,eef=pos.tolist(),jaw=state['jaw'].tolist())
-        if count==16:
+        if count==self.capture_step:
             prior,pt=self.previous
             fields=dict(state,capture_ns=stamp,step=count,velocity=(pos-prior)/(t-pt))
             for name in ('agentview','robot0_eye_in_hand'):
