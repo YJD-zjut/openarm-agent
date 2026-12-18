@@ -26,12 +26,18 @@ def identity_refusal(sim,args):
                        'A rejected request does not increment it.')
 
 
+def base_effect(start,goal):
+    # Pure frame expression of the actual planner target or encoder result.
+    return dict(frame='base',unit='m',**{
+        'delta_'+axis:float(goal[i][3]-start[i][3]) for i,axis in enumerate('xyz')})
+
+
 class Feedback(Episode):
     sim_class=BodySensors
 
     def setup(self):
         cfg,api,task,budget=super().setup()
-        cfg['condition']='serial-body-feedback-v2'
+        cfg['condition']='serial-body-feedback-v3'
         api.append(spec('express_translation','只读。按指定快照姿态，将自选位移表达为 Base 分量。当前或历史快照，无规划、无运动。',
                         dict(snapshot_id=dict(type='string'),frame=dict(type='string',enum=['base','tcp']),
                              translation_m=dict(type='array',items=dict(type='number'),minItems=3,maxItems=3)),
@@ -53,6 +59,11 @@ class Feedback(Episode):
                     or n not in ('execute_robot_action','execute_grasp_attempt','place_on_support')):
                 raise
             return identity_refusal(sim,a)
+        if n=='check_motion' and result.get('feasible'):
+            return dict(**result,nominal_base=base_effect(fk(sim.d),result['goal_tcp']))
+        if n=='execute_robot_action' and a.get('action')=='move_relative' and 'body' in result:
+            b=result['body']
+            result['measured_base']=base_effect(b['start_tcp'],b['end_tcp'])
         if n in ('get_robot_snapshot','get_robot_state','execute_robot_action',
                  'execute_grasp_attempt','place_on_support'):
             return dict(**result,body_measurement=sim.measured())

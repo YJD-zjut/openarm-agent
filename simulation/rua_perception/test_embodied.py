@@ -25,3 +25,11 @@ class FeedbackTest(unittest.TestCase):
     def test_contacts_exclude_object_labels(self):
         x=touch_summary([('block7','openarm_right_left_finger_collision'),('front_table','block7')])
         self.assertEqual(x,dict(left=True,right=False))
+
+    def test_base_delta_both_signs(self):
+        from rua_perception.embodied import base_effect
+        import numpy as np
+        start=np.eye(4);start[2,3]=.45
+        end=start.copy();end[2,3]=.4
+        self.assertAlmostEqual(base_effect(start,end)['delta_z'],-.05)
+        self.assertAlmostEqual(base_effect(end,start)['delta_z'],.05)
