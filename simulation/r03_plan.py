@@ -19,12 +19,7 @@ def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False):
     s.reset(d.qpos.copy())
     x,R=s.fk(q)
     if math.dist(x,p['eef'])>.001 or (R.inv()*Rotation.from_quat(p['quat'])).magnitude()>.01:raise ValueError('FK mismatch')
-    clouds=cloud(p)
-    for c,points in clouds.items():
-        z=p[c+'_z']
-        self_z=rays(s,p,c,0)
-        mask=(kinds(z,self_z,.003)=='occupied') & (z < -maximum_filter(np.where(self_z>0,-self_z,-np.inf),size=3)-.003)
-        clouds[c]=points[mask[np.isfinite(z)&(z>0)]]
+    clouds=visible_clouds(s,p)
     tree=cKDTree(np.vstack(list(clouds.values())))
     shapes=hand(m)
     def sample(j):
@@ -88,3 +83,13 @@ def locations(states,path,N,fk):
         out[part]=spans
     out['goal_index']=N
     return out
+
+
+def visible_clouds(s,p):
+    clouds=cloud(p)
+    for c,points in clouds.items():
+        z=p[c+'_z']
+        self_z=rays(s,p,c,0)
+        mask=(kinds(z,self_z,.003)=='occupied') & (z < -maximum_filter(np.where(self_z>0,-self_z,-np.inf),size=3)-.003)
+        clouds[c]=points[mask[np.isfinite(z)&(z>0)]]
+    return clouds
