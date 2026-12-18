@@ -31,3 +31,24 @@ class Tests(unittest.TestCase):
         self.assertEqual([t[1] for t in protocol(choice(7),None,spatial=True)],['detail','recall'])
         self.assertTrue(Workspace.text_call(None,choice(12)['message']['content']))
         self.assertFalse(Workspace.text_call(None,'Not sure.'))
+    def test_real_programs(self):
+        from types import SimpleNamespace
+        from r03c import Workspace
+        def args(i):
+            c=json.loads(Path(f'r03c_data/C14-P/{i}.response').read_bytes())['choices'][0]
+            return json.loads(c['message']['tool_calls'][0]['function']['arguments'])
+        calls=[]
+        def read(cid,k,a):
+            calls.append(k)
+            return dict(status='read')
+        s=SimpleNamespace(diagnostic=None,model_tools=[dict(function=dict(name='workspace'))],
+            unknown=False,readonly=False,seen=set(),log=SimpleNamespace(inflight=False,obs=None,decide=lambda *x:'parent'),
+            source='fixture',current=lambda:dict(id='fixture',locked=False),arm=SimpleNamespace(wait_seconds=0),
+            deadline=time.monotonic()+10,event=lambda *a,**kw:None,actor=read,feedback=lambda cid,r:r,saved={})
+        for i in (3,7,14):
+            r=Workspace.actor(s,str(i),'workspace',args(i))
+            self.assertIn('result',r['output'])
+        self.assertEqual(calls,['preview_move']+(['surface_point']*3+['hand_geometry'])*2)
+        r=Workspace.actor(s,'bad','workspace',dict(key='x',code="call('workspace')"))
+        self.assertEqual(r['status'],'not_started')
+        self.assertIn('error',program("result=[x.__class__ for x in [1]]",{},None,s.deadline))

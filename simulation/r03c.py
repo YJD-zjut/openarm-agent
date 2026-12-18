@@ -24,6 +24,7 @@ def program(code,saved,dispatch,deadline):
                 if 'call' not in v:return v
                 if time.monotonic()>=deadline:return dict(error='session deadline')
                 msg=dispatch(v['call'],v['args'])
+                if msg['status']=='observation':return dict(stop=msg)
                 if msg['status'] not in ('read','motion_completed'):
                     return dict(error='subcall halted',stop=msg)
         finally:
@@ -55,7 +56,7 @@ class Workspace(Batch):
         options=super().model_tools
         if self.diagnostic:return options
         return options+[
-            tool('workspace','Run your own restricted Python. Assign result (saved by key; read prior saved[key] as historical data). Use call("tool_name", keyword=value) returning a dict. Supports move, gripper, read_body_state, maintain_pose, surface_point, hand_relation, preview_move, execute_plan, follow_plan, observe. Use if, for range, arithmetic, len/min/max/abs/sum/round, lists, dict indexing. No imports, attributes or print. Motion invalidates old views. Observe returns snapshot_id and ends program with images. A refusal or partial stops the program; earlier actions persist.',dict(key=dict(type='string'),code=dict(type='string')),['key','code']),
+            tool('workspace','Run your own restricted Python. Assign result (saved by key; read prior saved[key] as historical data). Use call("tool_name", keyword=value) returning a dict. Supports move, gripper, read_body_state, maintain_pose, surface_point, hand_geometry, hand_relation, preview_move, execute_plan, follow_plan, observe. Use if, for range, arithmetic, len/min/max/abs/sum/round, lists, dict indexing. No imports, attributes or print. Motion invalidates old views. Observe returns snapshot_id and ends program with images. A refusal or partial stops the program; earlier actions persist.',dict(key=dict(type='string'),code=dict(type='string')),['key','code']),
             tool('follow_plan','Execute your current preview by sampled world waypoints through OSC, same final goal/yaw. Empty hand only. Checks each segment. Direct execute_plan remains available.',dict(ref=dict(type='string'),segments=dict(type='integer',minimum=1)),['ref','segments']),
             tool('camera_state','Current dual calibration, capture pose and time. Use surface_point for depth at selected pixels.',{},[])]
     def text_call(self,text):
@@ -116,8 +117,8 @@ class Workspace(Batch):
         ref=self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid,state_id=self.current()['id']))
         trail=[]
         def invoke(k,params):
-            if k not in ('move','gripper','read_body_state','maintain_pose','surface_point','hand_relation','preview_move','execute_plan','observe','follow_plan'):
-                return dict(status='not_started',reason='unavailable')
+            if k not in ('move','gripper','read_body_state','maintain_pose','surface_point','hand_geometry','hand_relation','preview_move','execute_plan','observe','follow_plan'):
+                return dict(status='not_started',reason='unavailable',tool=k)
             if self.diagnostic or self.unknown or self.readonly or time.monotonic()+self.arm.wait_seconds>=self.deadline:
                 return dict(status='not_started',reason='locked or deadline')
             key=uuid.uuid4().hex
