@@ -10,3 +10,5 @@
 PYTHONPATH=src:integrations/codex_openarm_mcp/src:simulation，python -m rua_e.episode E05-hold。E-I00 可复用 rua_e.evidence.state(memory,snapshot_id,camera,current_state,pixel) 与 region(memory,obs,mask,current_state,surfaces)，复用已 attach 的 d26f686 观测。surfaces 仅同相机同快照可见顶面 uv/top（该观测 frame 米），Panda 无此列表时留空。current_state 传当前身体状态 ID。无对象赋权。CLIPSeg delegate 可选 link 回调，不改变默认行为。
 
 EM-V01 监工开发者只读反例。固定 A01 两次模型主动快照，初始双图和末次腕图，CLIPSeg 三词包含场内黄盒、蓝块和不存在的粉香蕉。对照 D415 人工按第二可见顶面框选 GrabCut、故意跨物体掩膜。保留 mask 响应、不提供给 A01。R02 11871ad4 第3份 Panda 双图验证原哈希和同步单点。仅查接口和可见差异，非自主选择后端或精度真值。
+
+EM-X01 单次非派发反事实，输入 A02 零基第4请求，仅在最后工具正文首部添加由同一 T_base_tcp 最后一列取得的 tcp_position_base_m.x/y/z，其他状态、工具、模型及配置不变。原请求为对照。核实际引用位置、坐标系、下一动作，不验证可行性，不当作闭环成绩。EM-A01–04 后续登记即便 HEAD 前移仍用 f5ccce4 同一执行文件，无控制代码变动。
