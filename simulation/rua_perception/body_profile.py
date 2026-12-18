@@ -12,11 +12,27 @@ def describe_mujoco(model,body_id,tcp_name,frame,source):
 
 
 def panda_receipt(receipt):
-    """Map only actual agent-visible Panda telemetry; do not invent site orientation."""
+    """Decode a time-bound R01 Panda receipt. Native time is available on move in window46.
+
+    Gripper receipts need a separately verified same-execution effect timestamp
+    (r03d_profile.join). Never infer this from body.time alone.
+    """
     if receipt.get('revision')!='panda-bound-2':
         raise ValueError('wrong_panda_revision')
     b=receipt['body']
-    if b['time']!=receipt['measured_time'] or not receipt.get('execution'):
+    if 'measured_time' not in receipt:
+        raise ValueError('needs_matched_effect_time')
+    execution=receipt.get('execution')
+    operation=receipt.get('operation_number')
+    if not isinstance(execution,str) or '/' not in execution or type(operation) is not int:
+        raise ValueError('execution_identity')
+    # r01_session.current constructs id from session id and actual operation number.
+    session,seq=execution.split('/',1)
+    if not session or not seq.isdecimal() or b.get('id')!=session+str(operation):
+        raise ValueError('body_execution_mismatch')
+    if b.get('status')!='confirmed' or receipt.get('status') not in ('motion_completed','partial','interrupted'):
+        raise ValueError('unknown_execution')
+    if b.get('steps')!=receipt.get('steps') or not np.isfinite(b['time']) or b['time']!=receipt['measured_time']:
         raise ValueError('receipt_identity')
     if np.shape(b['measured_joint_velocity_rad_s'])!=(7,) or not np.isfinite(b['gap_m']):
         raise ValueError('panda_channels')
