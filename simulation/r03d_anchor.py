@@ -9,17 +9,17 @@ def enabled(cfg,first,fixture,cap,index):
         raise ValueError('unsupported D14 scope')
     return True
 
-def close(state,step,servo,base,surface):
+def close(state,step,servo,base,surface,*,jaw=1):
     from r01_a11_guard import reserve
     initial=state()
     target=np.array(initial['eef'],copy=True)
     check(target,base,surface)
     rot=R.from_quat(initial['quat'])
     servo.lag=np.zeros(3)
-    for _ in range(reserve({'grip':1})):
+    for _ in range(reserve({'grip':jaw})):
         now=state()
         prior=now['eef'].copy()
         w=(rot*R.from_quat(now['quat']).inv()).as_rotvec()
         b,u=servo.propose(target-prior)
-        step(np.r_[u,np.clip(w*3.5,-.35,.35),1.])
+        step(np.r_[u,np.clip(w*3.5,-.35,.35),jaw])
         servo.record(b,u,state()['eef']-prior)

@@ -19,8 +19,10 @@ class Landing(Workspace):
         return dict(target,until_support=True),cmd,n
 
 if __name__=='__main__':
+    import sys
+    mode={'original':'table','anchor':'table_anchor'}[sys.argv[1] if len(sys.argv)>1 else 'original']
     pins()
-    b=Body(dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03d_close='measured',r03d_support='table'))
+    b=Body(dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03d_close='measured',r03d_support=mode))
     try:
         s=Landing(b,'conditional')
         try:probe(s,landing=True)

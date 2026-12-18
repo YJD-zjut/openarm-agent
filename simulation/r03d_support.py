@@ -2,8 +2,8 @@
 import numpy as np
 
 def validate_config(cfg):
-    if cfg!=dict(fixture14=4102,initial=0,r02_hand=True,r03=True,
-                 r03d_close='measured',r03d_support='table'):
+    if cfg not in [dict(fixture14=4102,initial=0,r02_hand=True,r03=True,
+                 r03d_close='measured',r03d_support=m) for m in ('table','table_anchor')]:
         raise ValueError('unsupported contact profile')
 
 def validate(cmd,state,facts,g):

@@ -72,6 +72,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
             )
 
         support_mode=False
+        open_anchor=False
         jaw_anchor=False
         scope=None
         if isolated:
@@ -98,6 +99,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                     from r03d_support import validate_config
                     validate_config(cfg)
                     support_mode=True
+                    open_anchor=cfg['r03d_support']=='table_anchor'
                     cfg={k:v for k,v in cfg.items() if k!='r03d_support'}
                 if 'r03d_close' in cfg:
                     from r03d_anchor import enabled
@@ -176,9 +178,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False):
                         g = float(cmd["grip"])
                         if g not in (-1, 1):
                             raise ValueError("grip")
-                        if jaw_anchor and g==1:
+                        if jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
                             from r03d_anchor import close
-                            close(state,step,servo,base,surface)
+                            close(state,step,servo,base,surface,jaw=g)
                         else:
                             for _ in range(12):
                                 step(np.r_[np.zeros(6), g])
