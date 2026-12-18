@@ -60,7 +60,12 @@ def summarize(root):
                 source=str(s['source_index'])+'.npz'
         if source:
             with np.load(io.BytesIO(data(source))) as packet:
-                parts=[p for p in messages[-1]['content'] if p['type']=='image_url']
+                image_message=messages[-1]
+                if i==4 and 'tools' not in json.loads(raw):
+                    require(image_message==dict(role='user',content='Report now using the available evidence, including any uncertainty. No more actions.'))
+                    image_message=messages[-2]
+                require(image_message['role']=='user' and isinstance(image_message['content'],list))
+                parts=[p for p in image_message['content'] if p['type']=='image_url']
                 require(len(parts)==2)
                 for p,cam in zip(parts,('agentview','robot0_eye_in_hand')):
                     png=base64.b64decode(p['image_url']['url'].split(',')[1])
