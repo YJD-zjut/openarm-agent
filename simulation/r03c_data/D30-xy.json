@@ -1,0 +1,931 @@
+{
+  "id": "c716c664fe6a460e8892a75543ae3128",
+  "wires": 0,
+  "requests": 0,
+  "tokens": 0,
+  "infer_ms": 0,
+  "file_span_s": 4.626247406005859,
+  "steps": 78,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.076,
+          -0.09,
+          0.1478588885906249
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 47,
+      "receipt": {
+        "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/7",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 37,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 0.7910707427504396,
+      "eef": [
+        0.07523304996169353,
+        -0.09007164335594207,
+        0.14767875589418478
+      ]
+    },
+    {
+      "cmd": {
+        "grip": 1
+      },
+      "end": 59,
+      "receipt": {
+        "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/18",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 12,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        0.07639227461139042,
+        -0.09171124701411597,
+        0.15110159030275722
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.076,
+          -0.09,
+          0.22785888859062492
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 72,
+      "receipt": {
+        "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/28",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 13,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 0.941671098496088,
+      "eef": [
+        0.07572069582659814,
+        -0.09006954028671807,
+        0.2269622851191916
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.076,
+          -0.09,
+          0.22785888859062492
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        },
+        "hold_steps": 12
+      },
+      "end": 78,
+      "receipt": {
+        "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/38",
+        "status": "unknown",
+        "first": {
+          "sample": [
+            6,
+            1
+          ],
+          "reason": "load continuity unknown",
+          "part": null,
+          "binding": null
+        },
+        "steps": 6,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 1.704440842080365,
+      "eef": [
+        0.07737403376655656,
+        -0.09019715009777528,
+        0.228847969796321
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "fd5a7445f15a4eefa4ff207bd0781f8c/18",
+      "panda-bound-2"
+    ],
+    "index": [
+      8,
+      4
+    ],
+    "tcp": [
+      0.08041101008779561,
+      -0.09099007342210064,
+      0.15170969499168996
+    ],
+    "hits": [
+      [
+        77,
+        68,
+        19,
+        14,
+        -2.0788546983047982e-05
+      ]
+    ],
+    "time": 2.7059999999999236
+  },
+  "actions": [],
+  "terminals": 5,
+  "clock_errors": 0,
+  "target_start": [
+    0.056708928548704754,
+    -0.09741593996428992,
+    0.07240547317984355
+  ],
+  "target_end": [
+    0.04802224436285247,
+    -0.07836665616289885,
+    0.12880853215096333
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": null,
+  "failed_responses": [],
+  "accepted": 0,
+  "core": {
+    "version": "r02-core-ledger-preview-1",
+    "source_sha256": "fdac2b068c3b1e569e3364c567f4409a932cba1ce01d6e69dac6d1a5eae4ac06",
+    "records": [
+      {
+        "execution_ref": "fd5a7445f15a4eefa4ff207bd0781f8c/7",
+        "decision": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/4",
+          "source": "deterministic",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.076,
+                -0.09,
+                0.1478588885906249
+              ],
+              "yaw_world_rad": 0.0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "approach",
+            "state_id": "fd5a7445f15a4eefa4ff207bd0781f8c0"
+          }
+        },
+        "information": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/2",
+          "snapshot": "d1551100273143599bd7d3e4261467ca",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.076,
+            -0.09,
+            0.1478588885906249
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/7",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 47,
+          "operation_number": 1,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.0007669500383064715,
+            7.16433559420776e-05,
+            0.0001801326964401273
+          ],
+          "rotation_error_rad": 0.001895660895455379,
+          "resolved": {
+            "xyz": [
+              0.076,
+              -0.09,
+              0.1478588885906249
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 37,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.349999999999963,
+          "body": {
+            "id": "fd5a7445f15a4eefa4ff207bd0781f8c1",
+            "eef": [
+              0.07523304996169353,
+              -0.09007164335594207,
+              0.14767875589418478
+            ],
+            "quat": [
+              0.9999995508087544,
+              6.424500348700679e-05,
+              -0.0009105959900513549,
+              -0.0002550878496491221
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07953796092560105,
+            "steps": 47,
+            "time": 2.349999999999963,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 323,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.019241024138022738,
+              0.24872985820321006,
+              0.017130993833358674,
+              0.5058931543961185,
+              -0.01067120457094217,
+              -0.36825758805537595,
+              0.029328217244595858
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.0787820138410794,
+              -0.0023161322743371336,
+              0.015866292683229373
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 47,
+            "this_dispatch": 37
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "fd5a7445f15a4eefa4ff207bd0781f8c/8",
+          "boundary": "fd5a7445f15a4eefa4ff207bd0781f8c/9",
+          "effect": "fd5a7445f15a4eefa4ff207bd0781f8c/10",
+          "receipt": "fd5a7445f15a4eefa4ff207bd0781f8c/13"
+        },
+        "effects": {
+          "body_response": {
+            "id": "fd5a7445f15a4eefa4ff207bd0781f8c1",
+            "eef": [
+              0.07523304996169353,
+              -0.09007164335594207,
+              0.14767875589418478
+            ],
+            "quat": [
+              0.9999995508087544,
+              6.424500348700679e-05,
+              -0.0009105959900513549,
+              -0.0002550878496491221
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07953796092560105,
+            "steps": 47,
+            "time": 2.349999999999963,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 323,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.019241024138022738,
+              0.24872985820321006,
+              0.017130993833358674,
+              0.5058931543961185,
+              -0.01067120457094217,
+              -0.36825758805537595,
+              0.029328217244595858
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.0787820138410794,
+              -0.0023161322743371336,
+              0.015866292683229373
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/7",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 47,
+            "operation_number": 1,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0007669500383064715,
+              7.16433559420776e-05,
+              0.0001801326964401273
+            ],
+            "rotation_error_rad": 0.001895660895455379,
+            "resolved": {
+              "xyz": [
+                0.076,
+                -0.09,
+                0.1478588885906249
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 37,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.349999999999963
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "fd5a7445f15a4eefa4ff207bd0781f8c/18",
+        "decision": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/15",
+          "source": "deterministic",
+          "intent": {
+            "name": "gripper",
+            "args": {
+              "command": "close"
+            },
+            "call_id": "jaw",
+            "state_id": "fd5a7445f15a4eefa4ff207bd0781f8c1"
+          }
+        },
+        "information": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/12",
+          "snapshot": "f7e5ef55aa2445538ae09cf1884a4af4",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "grip": 1
+        },
+        "receipt": {
+          "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/18",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 59,
+          "operation_number": 2,
+          "stage": "complete",
+          "body": {
+            "id": "fd5a7445f15a4eefa4ff207bd0781f8c2",
+            "eef": [
+              0.07639227461139042,
+              -0.09171124701411597,
+              0.15110159030275722
+            ],
+            "quat": [
+              0.9999995792673877,
+              0.0001927104739519181,
+              0.0008681640824338361,
+              0.00022498632421634154
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.013775486561046331,
+            "steps": 59,
+            "time": 2.9499999999998967,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 311,
+            "contact_checks": {
+              "empty": false,
+              "supported": true,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.0013349748512907235,
+              -0.07222384126154478,
+              0.008932244061100101,
+              -0.14257422890136384,
+              -0.0030808948356770647,
+              0.15065315531547752,
+              -2.313887910041864e-06
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              -0.01194617279657307,
+              0.003143372634168946,
+              0.0006370878783914928
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 59,
+            "this_dispatch": null
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "fd5a7445f15a4eefa4ff207bd0781f8c/19",
+          "boundary": "fd5a7445f15a4eefa4ff207bd0781f8c/20",
+          "effect": "fd5a7445f15a4eefa4ff207bd0781f8c/21",
+          "receipt": "fd5a7445f15a4eefa4ff207bd0781f8c/24"
+        },
+        "effects": {
+          "body_response": {
+            "id": "fd5a7445f15a4eefa4ff207bd0781f8c2",
+            "eef": [
+              0.07639227461139042,
+              -0.09171124701411597,
+              0.15110159030275722
+            ],
+            "quat": [
+              0.9999995792673877,
+              0.0001927104739519181,
+              0.0008681640824338361,
+              0.00022498632421634154
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.013775486561046331,
+            "steps": 59,
+            "time": 2.9499999999998967,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 311,
+            "contact_checks": {
+              "empty": false,
+              "supported": true,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.0013349748512907235,
+              -0.07222384126154478,
+              0.008932244061100101,
+              -0.14257422890136384,
+              -0.0030808948356770647,
+              0.15065315531547752,
+              -2.313887910041864e-06
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              -0.01194617279657307,
+              0.003143372634168946,
+              0.0006370878783914928
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": false,
+            "supported": true,
+            "opposed_recent": true
+          },
+          "local": {
+            "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/18",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 59,
+            "operation_number": 2,
+            "stage": "complete"
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "fd5a7445f15a4eefa4ff207bd0781f8c/28",
+        "decision": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/25",
+          "source": "deterministic",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.076,
+                -0.09,
+                0.22785888859062492
+              ],
+              "yaw_world_rad": 0.0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "lift",
+            "state_id": "fd5a7445f15a4eefa4ff207bd0781f8c2"
+          }
+        },
+        "information": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/23",
+          "snapshot": "5788f0d52a8e4addbe461dcbf3c30ef9",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.076,
+            -0.09,
+            0.22785888859062492
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/28",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 72,
+          "operation_number": 3,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.0002793041734018564,
+            6.954028671807277e-05,
+            0.0008966034714333326
+          ],
+          "rotation_error_rad": 0.0008810856567966307,
+          "resolved": {
+            "xyz": [
+              0.076,
+              -0.09,
+              0.22785888859062492
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 13,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 3.599999999999825,
+          "body": {
+            "id": "fd5a7445f15a4eefa4ff207bd0781f8c3",
+            "eef": [
+              0.07572069582659814,
+              -0.09006954028671807,
+              0.2269622851191916
+            ],
+            "quat": [
+              0.9999999029610092,
+              0.00019290361669260792,
+              0.0003841164535628552,
+              -9.654385463073704e-05
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.013432218033888558,
+            "steps": 72,
+            "time": 3.599999999999825,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 298,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              5.616681257614436e-06,
+              -0.03395545153176336,
+              -0.004846181410490211,
+              0.14049057585327174,
+              -0.006630167504559898,
+              -0.21258526557737453,
+              0.004632687306775822
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.00822982123432936,
+              -0.0012179658099073795,
+              0.06845696890909041
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "step_scope": {
+            "session_total": 72,
+            "this_dispatch": 13
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "fd5a7445f15a4eefa4ff207bd0781f8c/29",
+          "boundary": "fd5a7445f15a4eefa4ff207bd0781f8c/30",
+          "effect": "fd5a7445f15a4eefa4ff207bd0781f8c/31",
+          "receipt": "fd5a7445f15a4eefa4ff207bd0781f8c/34"
+        },
+        "effects": {
+          "body_response": {
+            "id": "fd5a7445f15a4eefa4ff207bd0781f8c3",
+            "eef": [
+              0.07572069582659814,
+              -0.09006954028671807,
+              0.2269622851191916
+            ],
+            "quat": [
+              0.9999999029610092,
+              0.00019290361669260792,
+              0.0003841164535628552,
+              -9.654385463073704e-05
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.013432218033888558,
+            "steps": 72,
+            "time": 3.599999999999825,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 298,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            },
+            "measured_joint_velocity_rad_s": [
+              5.616681257614436e-06,
+              -0.03395545153176336,
+              -0.004846181410490211,
+              0.14049057585327174,
+              -0.006630167504559898,
+              -0.21258526557737453,
+              0.004632687306775822
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            },
+            "grip_site_velocity_world_m_s": [
+              0.00822982123432936,
+              -0.0012179658099073795,
+              0.06845696890909041
+            ],
+            "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+          },
+          "interaction": {
+            "empty": false,
+            "supported": false,
+            "opposed_recent": true
+          },
+          "local": {
+            "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/28",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 72,
+            "operation_number": 3,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0002793041734018564,
+              6.954028671807277e-05,
+              0.0008966034714333326
+            ],
+            "rotation_error_rad": 0.0008810856567966307,
+            "resolved": {
+              "xyz": [
+                0.076,
+                -0.09,
+                0.22785888859062492
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 13,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 3.599999999999825
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "fd5a7445f15a4eefa4ff207bd0781f8c/38",
+        "decision": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/35",
+          "source": "deterministic",
+          "intent": {
+            "name": "maintain_pose",
+            "args": {
+              "reference": "last_target",
+              "steps": 12
+            },
+            "call_id": "hold",
+            "state_id": "fd5a7445f15a4eefa4ff207bd0781f8c3"
+          }
+        },
+        "information": {
+          "ref": "fd5a7445f15a4eefa4ff207bd0781f8c/33",
+          "snapshot": "22e2dafbda1a4d2485b59d7507e68ebc",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.076,
+            -0.09,
+            0.22785888859062492
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          },
+          "hold_steps": 12
+        },
+        "receipt": {
+          "status": "unknown",
+          "reason": "ValueError",
+          "execution": "fd5a7445f15a4eefa4ff207bd0781f8c/38",
+          "revision": "panda-bound-2"
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "fd5a7445f15a4eefa4ff207bd0781f8c/39",
+          "receipt": "fd5a7445f15a4eefa4ff207bd0781f8c/42"
+        },
+        "effects": {
+          "body_response": null,
+          "interaction": null,
+          "local": null,
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "incomplete",
+        "experience_qualification": "unreviewed",
+        "qualification": "unresolved",
+        "U": []
+      }
+    ]
+  },
+  "plans": [],
+  "cost": [],
+  "stop": "hold maintain_pose unknown 78",
+  "review": "Scientist only"
+}
