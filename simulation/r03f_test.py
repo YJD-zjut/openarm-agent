@@ -24,3 +24,17 @@ class TestFeedback(unittest.TestCase):
         state=dict(eef=[0,0,.08],quat=[1,0,0,0],surface=0.,base_z=0.)
         _,cmd,_=s.prepare_motion('maintain_pose',dict(reference='last_target',steps=5),state)
         self.assertEqual(cmd['xyz'],s.last_motion['xyz'])
+
+class TestWire(unittest.TestCase):
+    def test_metadata(self):
+        from r03f_agent import prepare,OLD,RULE
+        import json
+        from pathlib import Path
+        for i in range(1,22):
+            wire=json.loads(Path('r03c_data/ES09',f'{i}.wire.refs').read_bytes())
+            m=wire['messages']
+            a,b=prepare(m,False),prepare(m,True)
+            self.assertEqual(a[1:],b[1:-1])
+            self.assertEqual(a[0]['content'],b[0]['content']+' '+b[-1]['content'])
+            self.assertIn(RULE,b[0]['content'])
+            self.assertNotIn(OLD,a[0]['content'])
