@@ -8,7 +8,7 @@ def read(tag):
     trace=(p/'evaluation/trace.jsonl').read_bytes().splitlines()
     ledger,=p.glob('?'*32+'.jsonl')
     bodies={}
-    for event in map(json.loads,ledger.open()):
+    for event in map(json.loads,ledger.read_bytes().splitlines()):
         if event['kind']=='receipt' and 'body' in event['result']:
             b=event['result']['body']
             bodies[b['steps']]=b
