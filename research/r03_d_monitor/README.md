@@ -11,3 +11,9 @@
 D-M03首个SelfWorld候选提供实测身体记录、观测关联和TCP到可见表面向量查询；身份冲突拒绝，历史样本仍可按ID访问，未知速度/持有/未来不伪造。无任务阶段、动作调度或评价真值输入。状态与观测必须同frame/time以避免混时向量；这是数值结果适用条件，不剥夺Agent继续访问历史原始证据。5项接口测试通过，具体模块见simulation/rua_perception/state.py。后续接真实动态采样及共享Information契约，当前非连续在线身体实验。
 
 已按原simulation/setup.sh固定上游e7deadedb4efab16f7ae9dae0261bcefc726ae6e恢复OpenArm资产至~/evorua-sim-runtime/assets，复用既有stock.urdf和已装MuJoCo，不触碰生产ROS；下载/编译及许可证仍待实际确认，不称仿真就绪。
+
+## 首次本地实际物理与双相机采集
+
+运行ID DM-baseline-2b5721e4fdb14d8586620f127191140e，原始位置~/evorua-sim-runtime/experiments/同ID。上游固定e7deaded（Apache-2.0，LICENSE已读），原项目model.make/vision.capture，既有stock.urdf，MuJoCo3.6.0/EGL；不是科学家Panda3.17运行环境，不混合成绩。新建两个初态：单红盒；蓝/黄盒双目标布局。每例使用原backend默认q0及对应位置控制参考，执行500次mj_step后各采d415/d435原生640×480 RGB-D及T，实际物理时长各0.5s，有限状态通过，末帧4/8接触；全程接触/状态trace与NPZ保留原目录，散列见summary。末帧接触不自动等于危险/安全，尚需按实体核。
+
+实测总1000物理积分、4次相机RGB-D采集，模型调用0，无真机。此为固定身体参考的环境/感知基线，不是自主操作、成功抓取或Panda控制回归。仿真源内参当前沿model.K fallback，不能称真机实测标定；双相机capture源与采集时间真实记录。后继接Observation/SelfWorld并做可见对象/遮挡/多视图差异及Agent任务，而非停在环境编译通过。
