@@ -4,6 +4,8 @@ from r03f_evidence import events,root
 from r03f_phases import phases
 from rua_f.loads import channels
 
+from r03f_duplex_report import check
+
 def facts(tag):
     d=root/tag
     e=events(tag)
@@ -40,4 +42,6 @@ def facts(tag):
        last=p['phases'][-1],verified=p['registered_detail'])
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('assertions required')
-    for tag in sys.argv[1:]:print(json.dumps(facts(tag),allow_nan=False))
+    for tag in sys.argv[1:]:
+        report=check(tag) if tag in ('FS25','FS26') else facts(tag)
+        print(json.dumps(report,allow_nan=False))
