@@ -1,0 +1,405 @@
+{
+  "id": "3dcd3d6eeb2644a3ae9fdc9bc25206bc",
+  "wires": 21,
+  "requests": 21,
+  "tokens": 165606,
+  "infer_ms": 114426.8,
+  "file_span_s": 124.88855576515198,
+  "steps": 68,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.061,
+          0.0438,
+          0.12
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 45,
+      "receipt": {
+        "execution": "84ce35c6e4de4420b1e617f27811cde3/42",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 35,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 0.3132837685209648,
+      "eef": [
+        0.061248261048073335,
+        0.04391733255951718,
+        0.12015081857347612
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.0723709551350889,
+          0.0452189377359892,
+          0.085
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 56,
+      "receipt": {
+        "execution": "84ce35c6e4de4420b1e617f27811cde3/107",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 11,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 2.754368407999332,
+      "eef": [
+        0.07465311051913064,
+        0.045479987750343794,
+        0.08651992270200809
+      ]
+    },
+    {
+      "cmd": {
+        "grip": 1
+      },
+      "end": 68,
+      "receipt": {
+        "execution": "84ce35c6e4de4420b1e617f27811cde3/164",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 12,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        0.07500747517968873,
+        0.045586460442079445,
+        0.08678987195603009
+      ]
+    }
+  ],
+  "first": null,
+  "actions": [
+    {
+      "turn": "1",
+      "tokens": 4624,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"c55b56c68be744a2b5213f81ad7f32fb\", \"camera\": \"agentview\", \"x\": 210, \"y\": 235}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"c55b56c68be744a2b5213f81ad7f32fb\", \"camera\": \"robot0_eye_in_hand\", \"x\": 140, \"y\": 40}"
+        }
+      ],
+      "answer": null,
+      "ms": 5324.200000000001
+    },
+    {
+      "turn": "2",
+      "tokens": 5469,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 615.8
+    },
+    {
+      "turn": "3",
+      "tokens": 6769,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.061, 0.0438, 0.12], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 1771.1999999999998
+    },
+    {
+      "turn": "4",
+      "tokens": 10533,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p1\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 33331.8
+    },
+    {
+      "turn": "5",
+      "tokens": 9002,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1626.7
+    },
+    {
+      "turn": "6",
+      "tokens": 11904,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"39f0e7cabf1c4c539f45f0fe1581325a\", \"x\": 190, \"y\": 250}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"39f0e7cabf1c4c539f45f0fe1581325a\", \"x\": 210, \"y\": 235}"
+        }
+      ],
+      "answer": null,
+      "ms": 12762.6
+    },
+    {
+      "turn": "7",
+      "tokens": 6501,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1370.6000000000001
+    },
+    {
+      "turn": "8",
+      "tokens": 7301,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"39f0e7cabf1c4c539f45f0fe1581325a\", \"camera\": \"robot0_eye_in_hand\", \"x\": 190, \"y\": 250}"
+        }
+      ],
+      "answer": null,
+      "ms": 2290.6
+    },
+    {
+      "turn": "9",
+      "tokens": 6771,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0723709551350889, 0.0452189377359892, 0.085], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 2635.2
+    },
+    {
+      "turn": "10",
+      "tokens": 7017,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p2\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 1498.8
+    },
+    {
+      "turn": "11",
+      "tokens": 7948,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1474.9
+    },
+    {
+      "turn": "12",
+      "tokens": 7286,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"f2b3cb2376e24b188002ebcb41608efe\", \"camera\": \"robot0_eye_in_hand\", \"x\": 190, \"y\": 280}"
+        }
+      ],
+      "answer": null,
+      "ms": 3539.9
+    },
+    {
+      "turn": "13",
+      "tokens": 7052,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1328.8
+    },
+    {
+      "turn": "14",
+      "tokens": 8034,
+      "calls": [
+        {
+          "name": "past_view",
+          "arguments": "{\"index\": 28}"
+        }
+      ],
+      "answer": null,
+      "ms": 1586.4
+    },
+    {
+      "turn": "15",
+      "tokens": 8679,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 7848.3
+    },
+    {
+      "turn": "16",
+      "tokens": 8111,
+      "calls": [
+        {
+          "name": "gripper",
+          "arguments": "{\"command\": \"close\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 1624.5
+    },
+    {
+      "turn": "17",
+      "tokens": 7878,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1662.8
+    },
+    {
+      "turn": "18",
+      "tokens": 8305,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"c70e539985434f5790662428c5073783\", \"camera\": \"agentview\", \"x\": 210, \"y\": 235}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"c70e539985434f5790662428c5073783\", \"camera\": \"robot0_eye_in_hand\", \"x\": 190, \"y\": 280}"
+        }
+      ],
+      "answer": null,
+      "ms": 7676.5
+    },
+    {
+      "turn": "19",
+      "tokens": 9492,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        },
+        {
+          "name": "hand_relation",
+          "arguments": "{\"snapshot_id\": \"c70e539985434f5790662428c5073783\", \"camera\": \"robot0_eye_in_hand\", \"x\": 190, \"y\": 280}"
+        }
+      ],
+      "answer": null,
+      "ms": 14268.400000000001
+    },
+    {
+      "turn": "20",
+      "tokens": 11109,
+      "calls": [
+        {
+          "name": "lower_until_support",
+          "arguments": "{\"xyz_m\": [0.0775912419992503, 0.0466083351937784, 0.085], \"yaw_world_rad\": 0}"
+        }
+      ],
+      "answer": null,
+      "ms": 2677.8
+    },
+    {
+      "turn": "21",
+      "tokens": 5821,
+      "calls": [],
+      "answer": "**Status: not achieved \u2014 the blue cube was not grasped and is not being held.**\n\n**Evidence**\n- Current snapshot `c70e539985434f5790662428c5073783` (sim t = 3.40 s): body `gap_m = 0.0040 m`, `contact_checks: empty = true, supported = false, opposed_recent = false`. No opposed contact exists, so no load is held and no support is verified.\n- Agentview: the blue cube remains on the table at roughly the same location as in the earlier snapshots; the gripper is above/near it but not enclosing it.\n- Eye-in-hand: the blue cube is visible below the jaws, still resting on the surface, with the \"Cream Cheese\" box behind it \u2014 the jaws are not around the cube.\n- The gripper close command completed, but the resulting gap (4 mm) and empty contact checks show it closed on air, not on the cube.\n- A descent attempt (`lower_until_support` toward the measured cube surface point) was rejected with \"requires descending held motion from air\", so no further approach was executed.\n\n**Assessment**\nThe approach sequence positioned the tool roughly over the cube region (measured surface points drifted from ~[0.061, 0.044, 0.050] to ~[0.078, 0.047, 0.050] in world), but the final close did not capture the cube. The cube appears to sit slightly offset from the gripper centerline, and the measured points are surface-only (not centers), so the true cube center is uncertain.\n\n**Uncertainty**\n- Surface-point measurements are explicitly \"surface only; mixed pixels or occlusion possible\", so the cube's true center and the exact horizontal offset from the jaws are not precisely known.\n- It is unclear whether the cube is directly between the jaws or just behind/below them; the 4 mm gap with empty contact checks indicates no enclosure either way.\n- No identity confirmation of the blue cube's center was ever obtained, only surface pixels.\n\n**Conclusion:** Task incomplete. The cube remains on the table, unheld. A successful attempt would require re-approaching with the jaws centered on the cube's actual center (accounting for the surface-vs-center offset), closing to obtain verified opposed contact, and then lifting only after contact evidence is confirmed.",
+      "ms": 7511.0
+    }
+  ],
+  "terminals": 4,
+  "clock_errors": 0,
+  "target_start": [
+    0.065,
+    0.045,
+    0.02498547741860806
+  ],
+  "target_end": [
+    0.065,
+    0.045,
+    0.024985477418608106
+  ],
+  "t0": {
+    "dz_m": 4.5102810375396984e-17,
+    "above_30mm": false,
+    "clearance": -1.4522581391895883e-05,
+    "tolerance": 1.4522581391940986e-05,
+    "reason": "supported"
+  },
+  "verdict": null,
+  "first_wire": "6612d02791d01238e45dd33cec46dc27b3fc035dd3b4a3afb1b87b0990d8368f",
+  "errors": []
+}
