@@ -12,6 +12,8 @@ PINS={
 def verify(states,config,index,d46,cap):
     from r02_motion_criteria import criteria
     config=dict(config)
+    if config.get("r03") is True and config.get("r02_hand") is True:
+        del config["r03"],config["r02_hand"]
     if "r02_motion_criteria" in config:
         criteria(config.pop("r02_motion_criteria"))
     states=Path(states)
