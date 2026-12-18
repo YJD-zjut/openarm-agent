@@ -49,3 +49,9 @@ body_profile.py从实际编译模型查询19个关节的名字、类型、限位
 东哥确认服务器已连通，并授权“服务器随便用”。2026-12-18只读检查四V100S均空闲，现选择GPU0，未动其他进程。既有本地Qwen3.5-4B权重、vlm-s9环境Torch2.6/cu124/Transformers5.3复用，不安装依赖、不下载模型、不训练。旧固定release a3ff19948acb413416249b2eda850039ea58aa24/native21.py负责processor和原生工具解析；新增loopback JSON桥只接请求并保存wire/response，非机器人写入口。进程由nohup独立启动，服务器PID876048，路径experiments-lite/r03d-monitor-inference；启动不等于模型就绪/推理成功。
 
 原native21单次512输出及16384上下文、原生单工具解析为沿用服务实现范围，后续实验须披露，不把长度/解析拒绝归因Agent认知。与Scientist桌面模型/processor不同，不直接比较成功率证明接口因果收益。桥仅绑定127.0.0.1:18439，SSH访问；未知推理不自动重发，原请求/失败都保留。现授权不扩大为训练/付费/真机或覆盖他人工作。
+
+## 第一轮真实模型自主感知请求（失败保留）
+
+DM-agent-ac385909f44f423c9f83d36e66ac4224，4B服务GPU0实际推理1次，1138输入/184输出/1322总Token，墙钟11.812s。真实任务为双物体布局的视觉识别/关系及按需取证，不提示ROI答案或动作顺序，无运动工具。模型识别蓝/黄物体并自主选择D415 [300,200,600,400]区域且geometry=True；旧native21.parse对非string统一json.loads，Python风格True导致native format拒收，工具未派发。请求意图已出现不等于实际取证成功；该试次标接口解析中断，不作认知负监督。原wire在本地runtime及server experiments-lite均保留，轻量protocol/events/原响应入Git。
+
+准备对schema明确boolean且值精确True/False做局部规范化（不eval、不改变字符串/代码/其他类型），需离线正负控后用新ID试验，不自动重发原未知/失败请求。原生worker仍为固定原件，只在独立runner适配，不改历史成绩或科学家执行入口。首轮不证明空间关系陈述正确或Agent主动运动能力。
