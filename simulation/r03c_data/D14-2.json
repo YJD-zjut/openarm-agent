@@ -1,0 +1,787 @@
+{
+  "id": "d145ee9c614b48cc93daa50ac296984e",
+  "wires": 0,
+  "requests": 0,
+  "tokens": 0,
+  "infer_ms": 0,
+  "file_span_s": 3.4481639862060547,
+  "steps": 60,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.076,
+          -0.09,
+          0.145
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 47,
+      "receipt": {
+        "execution": "e249faad607c41778e81a329e04a6d44/8",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 37,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 0.7996935888387191,
+      "eef": [
+        0.07522406603437916,
+        -0.09007809978613936,
+        0.1448229781357271
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.0754,
+          -0.092,
+          0.115
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 57,
+      "receipt": {
+        "execution": "e249faad607c41778e81a329e04a6d44/19",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 2.012238932378891,
+      "eef": [
+        0.07709139424345449,
+        -0.09252515072303545,
+        0.11595525271645031
+      ]
+    },
+    {
+      "cmd": {
+        "grip": 1
+      },
+      "end": 60,
+      "receipt": {
+        "execution": "e249faad607c41778e81a329e04a6d44/29",
+        "status": "interrupted",
+        "first": {
+          "sample": [
+            3,
+            6
+          ],
+          "reason": "forbidden",
+          "part": "palm",
+          "binding": null
+        },
+        "steps": 3,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        0.0742642525195464,
+        -0.09209685046448167,
+        0.11412084791536134
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "e249faad607c41778e81a329e04a6d44/29",
+      "panda-bound-2"
+    ],
+    "index": [
+      3,
+      6
+    ],
+    "tcp": [
+      0.0748357429207485,
+      -0.09219185580259934,
+      0.1145246257730124
+    ],
+    "hits": [
+      [
+        81,
+        66,
+        19,
+        12,
+        -3.0132611135215217e-05
+      ]
+    ],
+    "time": 2.9599999999998956
+  },
+  "actions": [],
+  "terminals": 4,
+  "clock_errors": 0,
+  "target_start": [
+    0.056708928548704754,
+    -0.09741593996428992,
+    0.07240547317984355
+  ],
+  "target_end": [
+    0.05641228221685387,
+    -0.09736843013844115,
+    0.07216442969087998
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": null,
+  "failed_responses": [],
+  "accepted": 0,
+  "core": {
+    "version": "r02-core-ledger-preview-1",
+    "source_sha256": "b67a28e0fecc7c3fde28b4652b9289636dd6abef078e260b94fb58a98f769a99",
+    "records": [
+      {
+        "execution_ref": "e249faad607c41778e81a329e04a6d44/8",
+        "decision": {
+          "ref": "e249faad607c41778e81a329e04a6d44/5",
+          "source": "replay",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.076,
+                -0.09,
+                0.145
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "fork0",
+            "state_id": "e249faad607c41778e81a329e04a6d440"
+          }
+        },
+        "information": {
+          "ref": "e249faad607c41778e81a329e04a6d44/2",
+          "snapshot": "dc52fb76b3324e3aab37e9cd295b7468",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.076,
+            -0.09,
+            0.145
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "e249faad607c41778e81a329e04a6d44/8",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 47,
+          "operation_number": 1,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            0.0007759339656208397,
+            7.809978613936008e-05,
+            0.00017702186427290267
+          ],
+          "rotation_error_rad": 0.0018964628272245586,
+          "resolved": {
+            "xyz": [
+              0.076,
+              -0.09,
+              0.145
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 37,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.349999999999963,
+          "body": {
+            "id": "e249faad607c41778e81a329e04a6d441",
+            "eef": [
+              0.07522406603437916,
+              -0.09007809978613936,
+              0.1448229781357271
+            ],
+            "quat": [
+              0.9999995504286261,
+              6.894472729751522e-05,
+              -0.0009097093426822218,
+              -0.0002584919354443363
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07953796140594128,
+            "steps": 47,
+            "time": 2.349999999999963,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 323,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.01903876085667097,
+              0.24793406553230224,
+              0.01716120451444966,
+              0.5056303101970911,
+              -0.01151926205109661,
+              -0.3685222954222029,
+              0.03025422327683299
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "e249faad607c41778e81a329e04a6d44/9",
+          "boundary": "e249faad607c41778e81a329e04a6d44/10",
+          "effect": "e249faad607c41778e81a329e04a6d44/11",
+          "receipt": "e249faad607c41778e81a329e04a6d44/14"
+        },
+        "effects": {
+          "body_response": {
+            "id": "e249faad607c41778e81a329e04a6d441",
+            "eef": [
+              0.07522406603437916,
+              -0.09007809978613936,
+              0.1448229781357271
+            ],
+            "quat": [
+              0.9999995504286261,
+              6.894472729751522e-05,
+              -0.0009097093426822218,
+              -0.0002584919354443363
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07953796140594128,
+            "steps": 47,
+            "time": 2.349999999999963,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 323,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.01903876085667097,
+              0.24793406553230224,
+              0.01716120451444966,
+              0.5056303101970911,
+              -0.01151926205109661,
+              -0.3685222954222029,
+              0.03025422327683299
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "e249faad607c41778e81a329e04a6d44/8",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 47,
+            "operation_number": 1,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0007759339656208397,
+              7.809978613936008e-05,
+              0.00017702186427290267
+            ],
+            "rotation_error_rad": 0.0018964628272245586,
+            "resolved": {
+              "xyz": [
+                0.076,
+                -0.09,
+                0.145
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 37,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.349999999999963
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "e249faad607c41778e81a329e04a6d44/19",
+        "decision": {
+          "ref": "e249faad607c41778e81a329e04a6d44/16",
+          "source": "replay",
+          "intent": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                0.0754,
+                -0.092,
+                0.115
+              ],
+              "yaw_world_rad": 0,
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "call_id": "fork1",
+            "state_id": "e249faad607c41778e81a329e04a6d441"
+          }
+        },
+        "information": {
+          "ref": "e249faad607c41778e81a329e04a6d44/13",
+          "snapshot": "b29e91394fd849739bb351e2a742f68d",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "xyz": [
+            0.0754,
+            -0.092,
+            0.115
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ],
+          "motion_criteria": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          }
+        },
+        "receipt": {
+          "execution": "e249faad607c41778e81a329e04a6d44/19",
+          "revision": "panda-bound-2",
+          "status": "motion_completed",
+          "reason": "",
+          "steps": 57,
+          "operation_number": 2,
+          "stage": "complete",
+          "target_minus_actual_world_m": [
+            -0.0016913942434544915,
+            0.000525150723035453,
+            -0.0009552527164503055
+          ],
+          "rotation_error_rad": 0.008023334440905961,
+          "resolved": {
+            "xyz": [
+              0.0754,
+              -0.092,
+              0.115
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ],
+            "motion_criteria": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            }
+          },
+          "actual_steps": 10,
+          "permission": "ordinary",
+          "prior_snapshot": "historical",
+          "measured_time": 2.8499999999999077,
+          "body": {
+            "id": "e249faad607c41778e81a329e04a6d442",
+            "eef": [
+              0.07709139424345449,
+              -0.09252515072303545,
+              0.11595525271645031
+            ],
+            "quat": [
+              0.9999919532738472,
+              4.467869944663194e-05,
+              -0.0039020857682924297,
+              -0.0009301172104884955
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07970194104512238,
+            "steps": 57,
+            "time": 2.8499999999999077,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 313,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.0004993266864944385,
+              -0.10164703055208182,
+              0.012693501971631677,
+              -0.2422698757424488,
+              -0.01083600403481459,
+              0.24588718471094284,
+              0.0007359400738810334
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "e249faad607c41778e81a329e04a6d44/20",
+          "boundary": "e249faad607c41778e81a329e04a6d44/21",
+          "effect": "e249faad607c41778e81a329e04a6d44/22",
+          "receipt": "e249faad607c41778e81a329e04a6d44/25"
+        },
+        "effects": {
+          "body_response": {
+            "id": "e249faad607c41778e81a329e04a6d442",
+            "eef": [
+              0.07709139424345449,
+              -0.09252515072303545,
+              0.11595525271645031
+            ],
+            "quat": [
+              0.9999919532738472,
+              4.467869944663194e-05,
+              -0.0039020857682924297,
+              -0.0009301172104884955
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.07970194104512238,
+            "steps": 57,
+            "time": 2.8499999999999077,
+            "locked": false,
+            "status": "confirmed",
+            "remaining_actor_steps": 313,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.0004993266864944385,
+              -0.10164703055208182,
+              0.012693501971631677,
+              -0.2422698757424488,
+              -0.01083600403481459,
+              0.24588718471094284,
+              0.0007359400738810334
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "e249faad607c41778e81a329e04a6d44/19",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 57,
+            "operation_number": 2,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              -0.0016913942434544915,
+              0.000525150723035453,
+              -0.0009552527164503055
+            ],
+            "rotation_error_rad": 0.008023334440905961,
+            "resolved": {
+              "xyz": [
+                0.0754,
+                -0.092,
+                0.115
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ],
+              "motion_criteria": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              }
+            },
+            "actual_steps": 10,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.8499999999999077
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      },
+      {
+        "execution_ref": "e249faad607c41778e81a329e04a6d44/29",
+        "decision": {
+          "ref": "e249faad607c41778e81a329e04a6d44/26",
+          "source": "deterministic",
+          "intent": {
+            "name": "gripper",
+            "args": {
+              "command": "close"
+            },
+            "call_id": "fork3",
+            "state_id": "e249faad607c41778e81a329e04a6d442"
+          }
+        },
+        "information": {
+          "ref": "e249faad607c41778e81a329e04a6d44/24",
+          "snapshot": "6fc728e7568141f799e8d33bd29bd77c",
+          "effective_input": "unknown"
+        },
+        "command": {
+          "grip": 1
+        },
+        "receipt": {
+          "execution": "e249faad607c41778e81a329e04a6d44/29",
+          "revision": "panda-bound-2",
+          "status": "interrupted",
+          "reason": "contact_latch",
+          "steps": 60,
+          "operation_number": 3,
+          "stage": "partial",
+          "body": {
+            "id": "e249faad607c41778e81a329e04a6d443",
+            "eef": [
+              0.0742642525195464,
+              -0.09209685046448167,
+              0.11412084791536134
+            ],
+            "quat": [
+              0.9999966555813505,
+              0.00015627235950244067,
+              0.0025740785864046575,
+              0.00019627657443042207
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.06791462468945403,
+            "steps": 60,
+            "time": 2.999999999999891,
+            "locked": true,
+            "status": "confirmed",
+            "remaining_actor_steps": 310,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.002169896023725498,
+              -0.0376443244247324,
+              0.0054471091525733085,
+              -0.09071127569270482,
+              -0.0008690749319315191,
+              0.09438343712413741,
+              2.3939630842439212e-05
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          }
+        },
+        "accepted_feedback_wires": [],
+        "evidence_refs": {
+          "dispatch": "e249faad607c41778e81a329e04a6d44/30",
+          "boundary": "e249faad607c41778e81a329e04a6d44/31",
+          "effect": "e249faad607c41778e81a329e04a6d44/32",
+          "receipt": "e249faad607c41778e81a329e04a6d44/35"
+        },
+        "effects": {
+          "body_response": {
+            "id": "e249faad607c41778e81a329e04a6d443",
+            "eef": [
+              0.0742642525195464,
+              -0.09209685046448167,
+              0.11412084791536134
+            ],
+            "quat": [
+              0.9999966555813505,
+              0.00015627235950244067,
+              0.0025740785864046575,
+              0.00019627657443042207
+            ],
+            "surface": 0.0,
+            "base_z": 0.0,
+            "gap_m": 0.06791462468945403,
+            "steps": 60,
+            "time": 2.999999999999891,
+            "locked": true,
+            "status": "confirmed",
+            "remaining_actor_steps": 310,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "measured_joint_velocity_rad_s": [
+              -0.002169896023725498,
+              -0.0376443244247324,
+              0.0054471091525733085,
+              -0.09071127569270482,
+              -0.0008690749319315191,
+              0.09438343712413741,
+              2.3939630842439212e-05
+            ],
+            "motion_capabilities": {
+              "default_convergence": {
+                "position_m": 0.003,
+                "rotation_rad": 0.045
+              },
+              "segment_steps": 54,
+              "requested_precision": "not guaranteed",
+              "pose_maintenance": true
+            }
+          },
+          "interaction": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "local": {
+            "execution": "e249faad607c41778e81a329e04a6d44/29",
+            "revision": "panda-bound-2",
+            "status": "interrupted",
+            "reason": "contact_latch",
+            "steps": 60,
+            "operation_number": 3,
+            "stage": "partial"
+          },
+          "sustained": null,
+          "task": null
+        },
+        "coverage": "linked",
+        "experience_qualification": "unreviewed",
+        "qualification": "historical local observation only",
+        "U": []
+      }
+    ]
+  },
+  "plans": [],
+  "cost": [],
+  "stop": "gripper interrupted 60",
+  "review": "Scientist only"
+}
