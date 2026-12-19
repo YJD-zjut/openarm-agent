@@ -21,9 +21,9 @@ def review():
             # Geometry projection, not a collision certificate.
             points.append(float(center[2]-abs(s.d.geom_xmat[g].reshape(3,3)[2])@size))
         table=s.m.geom(6)
-        assert int(table.bodyid)==1
+        assert int(table.bodyid.item())==1
         results[t]=dict(min_all_robot_aabb_z=min(points),tcp_z=float(x[2]),
-                       table_geom=table.name,table_type=int(table.type),table_normal=s.d.geom_xmat[6].reshape(3,3)[:,2].tolist(),
+                       table_geom=table.name,table_type=int(table.type.item()),table_normal=s.d.geom_xmat[6].reshape(3,3)[:,2].tolist(),
                        installed_base_z=float(d['base_z']),observed_surface=float(d['surface']))
     return results
 if __name__=='__main__':
