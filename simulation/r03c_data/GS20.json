@@ -1,0 +1,390 @@
+{
+  "id": "6711fbe8af5b4be9985d26c6683f311d",
+  "wires": 15,
+  "requests": 15,
+  "tokens": 139545,
+  "infer_ms": 163714.69999999998,
+  "file_span_s": 174.3588011264801,
+  "steps": 59,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.061,
+          0.044,
+          0.062
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "end": 45,
+      "receipt": {
+        "execution": "e6ba82e7fec14801ab4954d2f29a06cc/52",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 35,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 0.29031928477204655,
+      "eef": [
+        0.06092807115318728,
+        0.04411588780275953,
+        0.06225628411046788
+      ]
+    },
+    {
+      "cmd": {
+        "grip": 1
+      },
+      "end": 57,
+      "receipt": {
+        "execution": "e6ba82e7fec14801ab4954d2f29a06cc/68",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 12,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        0.059644621963711245,
+        0.04400036235934547,
+        0.06139684848980352
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.0886,
+          0.039,
+          0.062
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "end": 59,
+      "receipt": {
+        "execution": "e6ba82e7fec14801ab4954d2f29a06cc/170",
+        "status": "interrupted",
+        "first": {
+          "sample": [
+            2,
+            20
+          ],
+          "reason": "unbound",
+          "part": "finger",
+          "binding": null
+        },
+        "steps": 2,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 24.348834674192307,
+      "eef": [
+        0.06453713128349207,
+        0.041284642501431726,
+        0.05906324877391603
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "e6ba82e7fec14801ab4954d2f29a06cc/170",
+      "panda-bound-2"
+    ],
+    "index": [
+      2,
+      20
+    ],
+    "tcp": [
+      0.06400051724392937,
+      0.04153201565570193,
+      0.059292258381942534
+    ],
+    "hits": [
+      [
+        74,
+        68,
+        19,
+        14,
+        -2.7726051642765204e-05
+      ],
+      [
+        74,
+        71,
+        19,
+        16,
+        -1.7889087841754803e-06
+      ]
+    ],
+    "time": 2.937999999999898
+  },
+  "actions": [
+    {
+      "turn": "1",
+      "tokens": 5378,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"1a1f0207fc26411780bae075b24a55b3\", \"camera\": \"agentview\", \"x\": 210, \"y\": 230}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"1a1f0207fc26411780bae075b24a55b3\", \"camera\": \"robot0_eye_in_hand\", \"x\": 140, \"y\": 40}"
+        }
+      ],
+      "answer": null,
+      "ms": 5371.3
+    },
+    {
+      "turn": "2",
+      "tokens": 6494,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.061, 0.044, 0.1], \"yaw_world_rad\": 0}"
+        }
+      ],
+      "answer": null,
+      "ms": 4611.0
+    },
+    {
+      "turn": "3",
+      "tokens": 6816,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1643.6
+    },
+    {
+      "turn": "4",
+      "tokens": 8220,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.061, 0.044, 0.062], \"yaw_world_rad\": 0}"
+        }
+      ],
+      "answer": null,
+      "ms": 4390.099999999999
+    },
+    {
+      "turn": "5",
+      "tokens": 8472,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p2\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 630.1
+    },
+    {
+      "turn": "6",
+      "tokens": 9745,
+      "calls": [
+        {
+          "name": "gripper",
+          "arguments": "{\"command\": \"close\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 1716.6
+    },
+    {
+      "turn": "7",
+      "tokens": 6867,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1273.1
+    },
+    {
+      "turn": "8",
+      "tokens": 8613,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"camera\": \"agentview\", \"x\": 205, \"y\": 225}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"camera\": \"agentview\", \"x\": 218, \"y\": 238}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"camera\": \"robot0_eye_in_hand\", \"x\": 180, \"y\": 270}"
+        },
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 19038.5
+    },
+    {
+      "turn": "9",
+      "tokens": 12634,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"x\": 196, \"y\": 222}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"x\": 212, \"y\": 232}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"x\": 224, \"y\": 226}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"x\": 150, \"y\": 250}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"a60663b7a7fd45ffbf4cdc6e7b08b75c\", \"x\": 210, \"y\": 250}"
+        }
+      ],
+      "answer": null,
+      "ms": 37299.6
+    },
+    {
+      "turn": "10",
+      "tokens": 10333,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 4961.9
+    },
+    {
+      "turn": "11",
+      "tokens": 10188,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"be000f8ef84549c9b9ddcf77c3d328af\", \"camera\": \"agentview\", \"x\": 210, \"y\": 232}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"be000f8ef84549c9b9ddcf77c3d328af\", \"camera\": \"agentview\", \"x\": 200, \"y\": 225}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"be000f8ef84549c9b9ddcf77c3d328af\", \"camera\": \"robot0_eye_in_hand\", \"x\": 190, \"y\": 250}"
+        },
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 9292.699999999999
+    },
+    {
+      "turn": "12",
+      "tokens": 14816,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0886, 0.039, 0.062], \"yaw_world_rad\": 0}"
+        }
+      ],
+      "answer": null,
+      "ms": 33206.2
+    },
+    {
+      "turn": "13",
+      "tokens": 10481,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p3\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 1833.3000000000002
+    },
+    {
+      "turn": "14",
+      "tokens": 10481,
+      "calls": [
+        {
+          "name": "last_receipt",
+          "arguments": "{}"
+        },
+        {
+          "name": "past_view",
+          "arguments": "{\"index\": 32}"
+        }
+      ],
+      "answer": null,
+      "ms": 28017.4
+    },
+    {
+      "turn": "15",
+      "tokens": 10007,
+      "calls": [],
+      "answer": "**Outcome: task not achieved \u2014 partial execution, no verified manipulation.**\n\n**What happened (evidence):**\n- Initial grasp attempt: the hand moved to ~(0.061, 0.044, 0.062) and closed to gap 0.004 m, but the boundary contact checks reported `empty: true, opposed_recent: false` \u2014 no opposed contact evidence, so no verified grasp of the blue cube.\n- A second approach (plan p3 toward ~(0.0886, 0.039, 0.062)) was **interrupted by `contact_latch`** after only 2 steps, ending at eef \u2248 (0.0645, 0.0413, 0.0591), gap 0.0027 m, still `empty/opposed_recent: false`, and the body is now **locked** with residual joint velocity. The endpoint was missed (target error ~2.4 cm in X).\n- Cube position evidence: surface samples at both the start (t\u22480.5 s) and later (t\u22482.85 s) place the blue cube's visible surface near world (0.0886, 0.039), i.e. essentially unchanged. No measurement supports \u22655 cm displacement in \u2212X, and no evidence of a >3 cm lift.\n- No further commands are available (execution locked, \"no further commands\"), so the hand cannot be withdrawn and the cube cannot be repositioned.\n\n**Uncertainty:**\n- All position data are surface-only pixel measurements, not cube centers; mixed-pixel/occlusion quality flags apply, so small displacements (<1\u20132 cm) cannot be excluded, but the required 5 cm \u2212X move is clearly not evidenced.\n- The interrupted motion left the arm with nonzero velocity and a locked body; the final resting state after the evaluator's independent 0.25 s advance is unknown.\n- Whether the cube was touched or nudged during the latched contact is unknown; contact checks never confirmed opposed contact at any point.\n\n**Conclusion:** The blue cube was not moved \u22655 cm in \u2212X, not lifted >3 cm, and not placed standing unsupported on the tabletop. The attempt failed at the grasp stage due to lack of opposed contact evidence and a contact-latch interruption.",
+      "ms": 10429.3
+    }
+  ],
+  "terminals": 4,
+  "clock_errors": 0,
+  "target_start": [
+    0.065,
+    0.045,
+    0.02498547741860806
+  ],
+  "target_end": [
+    0.06531114258812439,
+    0.04488233048982156,
+    0.02497664927862458
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": "056e0eb5def5e48189ab398cb4d51410a8cf272ab2ea81d578481b138c463c83",
+  "errors": []
+}
