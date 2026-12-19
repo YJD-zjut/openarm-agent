@@ -34,3 +34,29 @@ class Boundary(unittest.TestCase):
         a=dict(xyz_m=[0,0,.1])
         self.assertEqual(s.prepare_motion('lower_until_support',a,st)[1]['quat'],START['quat'])
         self.assertRaises(ValueError,s.prepare_motion,'lower_until_support',dict(a,xyz_m=[0,0,.3]),st)
+    def test_progress(self):
+        from r03g2_motion import progress
+        def gap(x,w):return dict(target_minus_actual_world_m=[x,0,0],rotation_error_rad=w)
+        self.assertTrue(progress({},gap(0,.16),gap(.001,.08)))
+        self.assertTrue(progress({},gap(.01,.17),gap(.008,.08)))
+        self.assertFalse(progress({},gap(.01,.17),gap(.012,.08)))
+        self.assertFalse(progress({},gap(0,.16),gap(.004,.08)))
+        self.assertFalse(progress({},gap(.01,.07),gap(.01,.07)))
+    def test_historical_camera(self):
+        s=fake()
+        s.unknown=False
+        s.diagnostic=None
+        s.history=[dict(role='user',content=[dict(type='text',text='{"snapshot":{}}'),*[dict(type='image_url')]*2])]
+        r=s.actor('v','recall',dict(index=0))
+        self.assertTrue(r['historical'])
+        self.assertTrue(s.extra['content'][0]['text'].startswith('Historical only.'))
+        self.assertIsNone(s.snapshot)
+    def test_long_hold_halts(self):
+        s=fake()
+        s.current=lambda:dict(START,steps=0)
+        s.unknown=False
+        s.actor=Mock(return_value=dict(status='unknown'))
+        r=s.hold('h',dict(steps=70,reference='current_state'))
+        self.assertEqual(r['status'],'unknown')
+        self.assertEqual(s.actor.call_count,1)
+        self.assertIsNone(s.held_reference)
