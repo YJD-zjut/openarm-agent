@@ -8,7 +8,18 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag=='G2S18':
+    if tag=='G2S24':
+        issue(s,'first','move',**move([-.12,-.27,.24]))
+        r=s.actor('long','move',move([-.12,.27,.24]))
+        print('long',r['status'],r.get('reason'),s.current()['eef'],len(r.get('components',[])))
+    elif tag in ('G2S25','G2S26'):
+        a=dict(frame='world',xyz_m=[.04,.05,.17],orientation=dict(rotation_frame='world',rotation_vector_rad=[0.,0.,.12]))
+        p=s.actor('p','preview_move',a)
+        assert p['status']=='read'
+        arg=dict(route='auto') if tag=='G2S25' else dict(segments=3)
+        r=s.actor('follow','follow_plan',dict(ref=p['ref'],**arg))
+        print('path',r['status'],r['output'].get('error'),s.current()['eef'])
+    elif tag=='G2S18':
         for i,n in enumerate((1,3,7)):
             issue(s,str(i),'gripper',command='close',drive_steps=n)
             print('gap',n,s.current()['gap_m'])

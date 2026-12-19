@@ -67,7 +67,7 @@ class Extended(Uncapped):
 
     def follow(self,a,invoke):
         rec=self.plans.get(a.get("ref")) if isinstance(a.get("ref"),str) else None
-        if rec and "orientation" in rec["args"]:
+        if rec and "orientation" in rec["args"] and not getattr(self,"g2",False):
             # Resolve relative rotations exactly once; intermediate waypoints must not reapply a delta.
             if a.get("route")!="carry":raise ValueError("use direct execute_plan for extended orientations")
         return super().follow(a,invoke)

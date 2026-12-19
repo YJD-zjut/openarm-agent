@@ -18,6 +18,10 @@ def tools_for(items):
         f=t['function']
         p=f['parameters']
         k=f['name']
+        if k=='move':
+            f['description']+=' Long translations use checked straight subgoals with intermediate feedback. Stops on incomplete segment; inspect remaining goal.'
+        if k=='preview_move':
+            f['description']+=' Single-segment preview only (up to 0.5 m).'
         if k=='gripper':
             p['properties']['drive_steps']=dict(type='integer',minimum=1)
             f['description']=f['description'].replace('12 steps.', 'Default 12 steps, keeps driving during moves. Optional drive_steps pulses open/close for that many control updates, then keeps jaw target in moves. Measure gap; no exact opening guarantee.')
@@ -132,6 +136,31 @@ class Session(Sweep):
             return dict(target,until_support=True),cmd,n
         return super().prepare_motion(name,args,state)
 
+    def long_move(self,cid,cmd):
+        import numpy as np
+        from uuid import uuid4
+        from r03g_delegate import absolute
+        from scipy.spatial.transform import Rotation,Slerp
+        if not cid or cid in self.seen or self.unknown or self.log.inflight:raise RuntimeError('unconfirmed sequence')
+        self.seen.add(cid)
+        x=self.current()
+        start=np.asarray(x['eef'])
+        distance=np.linalg.norm(start-cmd['xyz'])
+        n=int(np.ceil(distance/.5))
+        if distance/n+.003>.5:n+=1
+        rot=Slerp([0,1],Rotation.from_quat([x['quat'],cmd['quat']]))
+        records=[]
+        self.event('split_goal',cid=cid,goal=cmd,count=n)
+        for i in range(1,n+1):
+            goal=cmd if i==n else dict(xyz=(start+(cmd['xyz']-start)*(i/n)).tolist(),quat=rot(i/n).as_quat().tolist())
+            child=uuid4().hex
+            self.event('split_child',parent=cid,child=child,goal=goal)
+            r=super().actor(child,'move',absolute(goal))
+            records.append(dict(status=r['status'],execution=r.get('execution'),goal=goal))
+            if r['status']!='motion_completed' or self.unknown or self.current()['locked']:break
+        return self.feedback(cid,dict(r,components=records,requested_goal=cmd,
+                          status_scope='last subgoal only; earlier effects persist'))
+
     def hold(self,cid,a):
         from uuid import uuid4
         if not cid or cid in self.seen or self.unknown or self.log.inflight:raise RuntimeError('unconfirmed hold')
@@ -165,7 +194,15 @@ class Session(Sweep):
                     and 0<=a['index']<len(self.history) and self.camera_pair(self.history[a['index']])):
                 self.event('historical_alias',cid=cid,via='past_view',index=a['index'])
                 name='past_view'
-            if (name=='maintain_pose' and not self.diagnostic and not self.readonly and not getattr(self,'read_program',False)
+            long=None
+            if (name=='move' and not self.diagnostic and not self.readonly and not self.unknown
+                    and not getattr(self,'read_program',False) and type(a)==dict):
+                from r03g2_motion import split_target
+                try:long=split_target(self,a)
+                except (ValueError,TypeError,OverflowError):pass  # ordinary call reports exact preflight failure
+            if long:
+                r=self.long_move(cid,long)
+            elif (name=='maintain_pose' and not self.diagnostic and not self.readonly and not getattr(self,'read_program',False)
                     and type(a)==dict and set(a)=={'reference','steps'} and type(a['steps'])==int and a['steps']>54):
                 r=self.hold(cid,a)
             else:r=super().actor(cid,name,a)
