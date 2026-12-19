@@ -6,6 +6,8 @@ from r03re_probe import Continuous,Uncapped
 
 CASES={'GS20':('E02','blue cube'),'GS09':('E05','yellow rectangular box'),'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
 
+CASES.update(G2S01=CASES['GS01'],G2S02=CASES['GS09'])
+
 def run(tag):
     scene,label=CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
@@ -21,7 +23,10 @@ def run(tag):
     b=Continuous(config(scene,paced=True))
     try:
         from r03g_delegate import Sweep
-        s=(Sweep if tag=='GS20' else Uncapped)(b,'conditional')
+        if tag.startswith('G2S'):
+            from r03g2 import Session
+            s=Session(b,'conditional')
+        else:s=(Sweep if tag=='GS20' else Uncapped)(b,'conditional')
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')

@@ -12,9 +12,9 @@ def spans():
     m,t,k=openai_to_messages(json.load(sys.stdin))
     print(json.dumps(Qwen4Template().render_spans(m,t,**k)))
 
-def count(w, audit=None, *, output_limit=4096, text_diagnostic=False):
+def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=False):
     from harness01.context import post, count as flat
-    if w.get('reasoning_effort')!='low' or w.get('tool_choice') or output_limit not in (1024,4096) or w.get('max_tokens')!=output_limit:
+    if w.get('reasoning_effort')!='low' or w.get('tool_choice') or (not 1<=output_limit<=4096 if adaptive else output_limit not in (1024,4096)) or w.get('max_tokens')!=output_limit:
         raise ValueError('outside V2 contract')
     old=flat(w)  # validates model, PNG dimensions and number of placeholders
     p,plain,cuts=json.loads(subprocess.check_output(['/usr/bin/python3',__file__],
