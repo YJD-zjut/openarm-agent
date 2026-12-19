@@ -90,3 +90,20 @@ class Route(unittest.TestCase):
         self.assertRaises(ValueError,s.follow,dict(ref='r',route='carry',min_tcp_m=[0]*3,max_tcp_m=[1]*3),writer)
         writer.assert_not_called()
         self.assertEqual(inside(np.array([[0,0,1],[1,0,0]]),np.zeros(3),np.eye(3),[-1,-1,-1],[1,1,0]).tolist(),[False,True])
+
+class ClockBinding(unittest.TestCase):
+    def test_cross_profile(self):
+        from r03re_window import bind,FLAG,CLOCK
+        from r03re_probe import config
+        import tempfile,json
+        from pathlib import Path
+        bind(config('E02',paced=True),'E02',True,True,0,True,375,True,True,False)
+        self.assertRaises(ValueError,bind,config('E05',paced=True),'E05',True,True,0,True,375,True,True,False)
+        with tempfile.TemporaryDirectory() as tmp:
+            arm=Mock(worker_flags=(CLOCK,),isolated_r01=True,window46=True,run=Path(tmp))
+            for clock in [None,75]:
+                (arm.run/'re_window.json').write_text(json.dumps(dict(ignore_done=True,open_steps=True,clock_step=clock)))
+                for flag in [FLAG,CLOCK]:
+                    arm.worker_flags=(flag,)
+                    if (flag==CLOCK)==(clock==75):check_worker(arm)
+                    else:self.assertRaises(ValueError,check_worker,arm)

@@ -71,7 +71,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(profile_receipt(env,continuous)))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -346,10 +346,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
 
 if __name__ == "__main__":
-    from r03re_window import FLAG
-    if sys.argv[4:]==[FLAG]:
+    from r03re_window import FLAG,CLOCK
+    if sys.argv[4:] in ([FLAG],[CLOCK]):
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
-               a11=375,d46=True,load_audit=True,continuous=True)
+               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:]==[CLOCK])
         sys.exit(0)
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None

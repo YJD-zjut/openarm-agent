@@ -41,15 +41,17 @@ def reads_or_single(choice):
         raise ValueError('unsupported batch')
     return batch
 
-def request(run,wire,info,turn,spent,*,paired=False):
+def request(run,wire,info,turn,spent,*,paired=False,open_context=False):
     raw=json.dumps(wire).encode()
     (run/f'{turn}.wire').write_bytes(raw)
     audit={}
     n=count(wire,audit,output_limit=wire["max_tokens"])
-    check(n,spent)
+    if open_context:
+        if not 0<n<=32768-wire['max_tokens'] or spent<0:raise ValueError('context')
+    else:check(n,spent)
     info.update(wire=sha(raw),audit=audit,send_ns=time.monotonic_ns())
     (run/f'inflight-{turn}.json').write_text(json.dumps(info))
-    status,data=send_http(raw,40)
+    status,data=send_http(raw,75 if open_context else 40)
     info.update(response_ns=time.monotonic_ns(),http=status,response_sha=sha(data))
     (run/f'{turn}.response').write_bytes(data)
     out=json.loads(data)
