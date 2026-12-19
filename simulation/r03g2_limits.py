@@ -1,5 +1,6 @@
 """Offline installation envelope review, never authorize from evaluator geometry."""
-import json,numpy as np
+import json,os,numpy as np
+from pathlib import Path
 from r03g_compare import root,events
 from r01_shadow import Static
 from scipy.spatial.transform import Rotation
@@ -7,6 +8,8 @@ def review():
     results={}
     for t in ('G2S03','G2S04','G2S05','G2S09','G2S24','G2S25','G2S26'):
         p=__import__('pathlib').Path(json.loads((root/(t+'-job.json')).read_text())['ledger']['run'])
+        if not p.is_absolute() and os.environ.get('EVORUA_RAW_ROOT'):
+            p=Path(os.environ['EVORUA_RAW_ROOT'])/p
         s=Static(p/'actual.xml')
         d=np.load(p/'0.npz')
         q=d['arm_q']
