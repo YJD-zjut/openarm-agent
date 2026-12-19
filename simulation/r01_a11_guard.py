@@ -186,9 +186,13 @@ class Track:
             if opening:
                 # Opening may remove both hand contacts before soft table
                 # contact resumes. This is not a supported=true observation.
-                if (not hasattr(self,'release_origin') or
-                    np.linalg.norm(np.asarray(x['tcp'])-self.release_origin)>self.release_span):
+                tcp=np.asarray(x['tcp'])
+                if (not hasattr(self,'release_origin') or tcp.shape!=(3,) or not np.isfinite(tcp).all() or
+                    np.linalg.norm(tcp-self.release_origin)>self.release_span):
                     return 'release hand motion outside pad scope'
+                height=o.get('clearance')
+                if not isinstance(height,(int,float,np.floating)) or not np.isfinite(height) or height>self.release_span:
+                    return 'release object outside pad-height scope'
             if not (held_transition or opening):
                 return "release support lost"
 
@@ -275,6 +279,14 @@ class A1Scope(RecordedScope):
                 # Do not roll a stale boundary into the authorization state.
                 # Legacy boolean fields now mean "confirmed"; no claim on unknowns.
                 self.track.facts=dict(empty=False,supported=False,opposed_recent=False)
+        if (self.terminal and self.review.action=='release' and
+                getattr(self.track,'release_continuity',None)=='supported_open' and not error):
+            from r03d_support import tabletop
+            if not tabletop(x,self.track.body):
+                error='release boundary table support unconfirmed'
+                self.track.facts=dict(empty=False,supported=False,opposed_recent=False)
+                if getattr(self,'continuous',False) and not hasattr(self,'first_invalid_contact'):
+                    self.first_invalid_contact=dict(index=self.index,reason=error,last_valid=previous,operation=self.key)
         ctrl = self.d.ctrl[-2:].copy()
         if self.done and not np.array_equal(ctrl, self.fixed):
             error = "changed finger target"

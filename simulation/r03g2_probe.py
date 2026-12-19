@@ -8,10 +8,10 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35','G2S36','G2S37'):
+    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35','G2S36','G2S37','G2S38'):
         from r03g_compare import root,trace
         from r03g_delegate import absolute
-        source='G2S28' if tag=='G2S37' else 'G2S27'
+        source='G2S28' if tag in ('G2S37','G2S38') else 'G2S27'
         src=root/source
         audit=list(map(json.loads,(src/'control/audit.jsonl').read_text().splitlines()))
         end=audit[-1]['start']
@@ -36,10 +36,10 @@ def run(s,tag):
             if r['status']!='motion_completed' or s.unknown:return
         opt=dict(release_control='zero_increment') if tag=='G2S34' else dict(stabilize_release=True) if tag!='G2S32' else {}
         if tag=='G2S35':opt=dict(release_continuity='hand_or_table')
-        if tag in ('G2S36','G2S37'):opt=dict(release_control='zero_increment',release_continuity='supported_open')
+        if tag in ('G2S36','G2S37','G2S38'):opt=dict(release_control='zero_increment',release_continuity='supported_open')
         r=s.actor('open','gripper',dict(command='open',drive_steps=12,**opt))
         print('damped',r['status'],r.get('reason'),s.current()['steps'])
-        if tag in ('G2S36','G2S37') and r['status']=='motion_completed' and not s.unknown:
+        if tag in ('G2S36','G2S37','G2S38') and r['status']=='motion_completed' and not s.unknown:
             x=s.current()
             p=list(x['eef']);p[2]+=.1
             issue(s,'withdraw','move',frame='world',xyz_m=p,orientation=dict(quat_xyzw=x['quat']))
@@ -127,4 +127,4 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
             r=s.actor('track','follow_plan',dict(ref=p['ref'],route='track'))
             print('tracking',r['status'],r['output'].get('error'))
     else:raise ValueError(tag)
-if __name__=='__main__':control(sys.argv[1],run,Session,scene='E05' if sys.argv[1]=='G2S37' else 'E02')
+if __name__=='__main__':control(sys.argv[1],run,Session,scene='E05' if sys.argv[1] in ('G2S37','G2S38') else 'E02')
