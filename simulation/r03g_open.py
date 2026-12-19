@@ -4,7 +4,7 @@ import json,sys,time,urllib.request
 from r03f_open import TASK,trial,pins,config
 from r03re_probe import Continuous,Uncapped
 
-CASES={'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
+CASES={'GS09':('E05','yellow rectangular box'),'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
 
 def run(tag):
     scene,label=CASES[tag]
