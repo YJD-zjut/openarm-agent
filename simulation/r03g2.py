@@ -18,6 +18,13 @@ def tools_for(items):
         f=t['function']
         p=f['parameters']
         k=f['name']
+        if k=='move':
+            f['description']+=' Long translations use checked straight subgoals with intermediate feedback. Stops on incomplete segment; inspect remaining goal.'
+        if k=='preview_move':
+            f['description']+=' Single-segment preview only (up to 0.5 m).'
+        if k=='gripper':
+            p['properties']['drive_steps']=dict(type='integer',minimum=1)
+            f['description']=f['description'].replace('12 steps.', 'Default 12 steps, keeps driving during moves. Optional drive_steps pulses open/close for that many control updates, then keeps jaw target in moves. Measure gap; no exact opening guarantee.')
         if k=='maintain_pose':
             p['properties']['steps'].pop('maximum',None)
             f['description']=f['description'].replace('Finite segment, 1 to 54 control steps','Positive integer steps in reconciled segments of up to 54 control steps')
@@ -34,20 +41,31 @@ def tools_for(items):
         if k=='workspace':
             f['description']=f['description'].replace('latest image delivered','all observed frames delivered')
         if k=='follow_plan':
-            f['description']=f['description'].replace('Assumes contents of initial box move together.', 'Requires one visible connected component near both pads, within the declared box. Attachment is uncertain. Swept convex hulls may overestimate interference.')
+            f['description']=f['description'].replace('Assumes contents of initial box move together.', 'Requires one visible connected component near both pads, within the declared box. Extra fragments need dual prior free space and pad proximity or adjacent color-consistent pixels. Include observed sides in bounds. Attachment is uncertain. Swept convex hulls may overestimate interference.')
             f['description']+=' OSC tracks goals, not exact predicted joints. Carry is a screened direct goal, not obstacle avoidance.'
     return out
 
 class Session(Sweep):
     g2=True
 
-    def __init__(self,*args,**kw):
+    def __init__(self,*args,http_seconds=75,ready_seconds=30,sandbox=(2,96,5,65536),**kw):
+        if len(sandbox)!=4 or any(type(v)!=int or v<=0 for v in (http_seconds,ready_seconds,*sandbox)):
+            raise ValueError('host policy requires finite positive integers')
+        self.request_limits=dict(timeout=http_seconds)
+        self.sandbox_limits=tuple(sandbox)
         self.program_frames=[]
         super().__init__(*args,**kw)
+        self.arm.wait_seconds=ready_seconds
+        self.event('host_limits',http=http_seconds,ready_after_init=ready_seconds,sandbox=list(sandbox))
 
     @property
     def model_tools(self):
-        return tools_for(super().model_tools)
+        out=tools_for(super().model_tools)
+        for item in out:
+            f=item['function']
+            if f['name']=='workspace':
+                f['description']+=' Sandbox CPU %ds, memory %d MiB, output wait %ds, JSON chars %d per message.'%getattr(self,'sandbox_limits',(2,96,5,65536))
+        return out
 
     def current(self):
         x=super().current()
@@ -56,6 +74,14 @@ class Session(Sweep):
             x['contact_validity']=dict(current='unknown',**json.loads(str(self.arm.data['contact_invalid'])))
             x['locked']=True
         return x
+
+    def capture(self):
+        r=super().capture()
+        if r['body']['contact_checks']['empty']:
+            self.background_id=r['snapshot_id']
+            self.load_background={c+i:self.arm.data[c+i].copy() for c in
+                ('agentview','robot0_eye_in_hand') for i in ('_z','_K','_T')}
+        return r
 
     def indexed(self,w):
         head=w['messages'][0]
@@ -80,10 +106,25 @@ class Session(Sweep):
             size=count(compact(short))
             if size<n:
                 w,n=short,size
+        if n+payload['max_tokens']>WINDOW and self.project:
+            # Keep the complete latest round and last dual view. Only shorten
+            # the historical directory, never renumber the recall archive.
+            from r03g2_context import directory
+            candidate=directory(short,self.history)
+            if candidate:
+                size=count(compact(candidate))
+                if size<n:
+                    self.event('paged_history',prior=n,selected=size,records=len(self.history))
+                    w,n=candidate,size
         self.event('capacity_choice',full=orig,selected=n,compressed=n<orig,window=WINDOW,spent_prior=spent)
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
     def prepare_motion(self,name,args,state):
+        if name=='gripper' and isinstance(args,dict) and 'drive_steps' in args:
+            from r01_a11_guard import reserve
+            target,cmd,_=super().prepare_motion(name,{k:v for k,v in args.items() if k!='drive_steps'},state)
+            cmd=dict(cmd,drive_steps=args['drive_steps'])
+            return cmd,cmd,reserve(cmd)
         if name=='maintain_pose' and getattr(self,'held_reference',None) is not None:
             from limits13 import preflight
             import numpy as np
@@ -115,6 +156,31 @@ class Session(Sweep):
             validate(cmd,state,state['contact_checks'],1)
             return dict(target,until_support=True),cmd,n
         return super().prepare_motion(name,args,state)
+
+    def long_move(self,cid,cmd):
+        import numpy as np
+        from uuid import uuid4
+        from r03g_delegate import absolute
+        from scipy.spatial.transform import Rotation,Slerp
+        if not cid or cid in self.seen or self.unknown or self.log.inflight:raise RuntimeError('unconfirmed sequence')
+        self.seen.add(cid)
+        x=self.current()
+        start=np.asarray(x['eef'])
+        distance=np.linalg.norm(start-cmd['xyz'])
+        n=int(np.ceil(distance/.5))
+        if distance/n+.003>.5:n+=1
+        rot=Slerp([0,1],Rotation.from_quat([x['quat'],cmd['quat']]))
+        records=[]
+        self.event('split_goal',cid=cid,goal=cmd,count=n)
+        for i in range(1,n+1):
+            goal=cmd if i==n else dict(xyz=(start+(cmd['xyz']-start)*(i/n)).tolist(),quat=rot(i/n).as_quat().tolist())
+            child=uuid4().hex
+            self.event('split_child',parent=cid,child=child,goal=goal)
+            r=super().actor(child,'move',absolute(goal))
+            records.append(dict(status=r['status'],execution=r.get('execution'),goal=goal))
+            if r['status']!='motion_completed' or self.unknown or self.current()['locked']:break
+        return self.feedback(cid,dict(r,components=records,requested_goal=cmd,
+                          status_scope='last subgoal only; earlier effects persist'))
 
     def hold(self,cid,a):
         from uuid import uuid4
@@ -149,7 +215,15 @@ class Session(Sweep):
                     and 0<=a['index']<len(self.history) and self.camera_pair(self.history[a['index']])):
                 self.event('historical_alias',cid=cid,via='past_view',index=a['index'])
                 name='past_view'
-            if (name=='maintain_pose' and not self.diagnostic and not self.readonly and not getattr(self,'read_program',False)
+            long=None
+            if (name=='move' and not self.diagnostic and not self.readonly and not self.unknown
+                    and not getattr(self,'read_program',False) and type(a)==dict):
+                from r03g2_motion import split_target
+                try:long=split_target(self,a)
+                except (ValueError,TypeError,OverflowError):pass  # ordinary call reports exact preflight failure
+            if long:
+                r=self.long_move(cid,long)
+            elif (name=='maintain_pose' and not self.diagnostic and not self.readonly and not getattr(self,'read_program',False)
                     and type(a)==dict and set(a)=={'reference','steps'} and type(a['steps'])==int and a['steps']>54):
                 r=self.hold(cid,a)
             else:r=super().actor(cid,name,a)

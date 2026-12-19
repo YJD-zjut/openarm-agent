@@ -6,8 +6,10 @@ from r03b import pins,Body,tool,trial,TASK,evaluate,CAMS
 from r01_short import view
 from r01_a11 import point
 
-def program(code,saved,dispatch,deadline,*,output_alias=False):
-    with subprocess.Popen([sys.executable,'-I','-S',str(Path('r03c_child.py').resolve())],
+def program(code,saved,dispatch,deadline,*,output_alias=False,limits=None):
+    cpu,mib,seconds,chars=limits or (2,96,5,65536)
+    if any(type(k)!=int or k<=0 for k in (cpu,mib,seconds,chars)):raise ValueError('sandbox resources')
+    with subprocess.Popen([sys.executable,'-I','-S',str(Path('r03c_child.py').resolve()),str(cpu),str(mib),str(chars)],
                           cwd='/',env={},text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as p:
         try:
             msg=dict(code=code,saved=saved,output_alias=output_alias)
@@ -16,7 +18,7 @@ def program(code,saved,dispatch,deadline,*,output_alias=False):
                     p.stdin.write(json.dumps(msg,allow_nan=False)+'\n')
                     p.stdin.flush()
                 except BrokenPipeError:return dict(error='child exit')
-                if not select.select([p.stdout],[],[],max(0,min(5,deadline-time.monotonic())))[0]:
+                if not select.select([p.stdout],[],[],max(0,min(seconds,deadline-time.monotonic())))[0]:
                     return dict(error='program timeout')
                 line=p.stdout.readline()
                 if not line:return dict(error='worker exited')
@@ -145,7 +147,7 @@ class Workspace(Batch):
                 result=dict(last=self.follow(a,invoke))
             else:
                 if set(a)!={'key','code'} or type(a['key'])!=str or type(a['code'])!=str:raise ValueError('key/code')
-                result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False))
+                result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False),limits=getattr(self,'sandbox_limits',None))
                 if 'result' in result:self.saved[a['key']]=result['result']
         except ValueError as e:
             if self.log.inflight or self.unknown:raise

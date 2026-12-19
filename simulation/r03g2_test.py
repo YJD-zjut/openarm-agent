@@ -91,3 +91,64 @@ class SweepTests(unittest.TestCase):
         _,prev=sweep_links(tree,m,d,a,{})
         d.geom_xpos[0][0]=.1
         self.assertEqual(sweep_links(tree,m,d,a,prev)[0],{'0':1})
+
+class Drive(unittest.TestCase):
+    def test_drive(self):
+        from r01_a11_guard import reserve,precheck
+        from r03re_window import command_allowed
+        s=fake()
+        for n in (0,-1,False,2.5,None):
+            self.assertRaises(ValueError,s.prepare_motion,'gripper',dict(command='close',drive_steps=n),START)
+        for n in (1,12,13):
+            _,cmd,count=s.prepare_motion('gripper',dict(command='open',drive_steps=n),START)
+            self.assertEqual(count,n)
+            self.assertTrue(command_allowed(cmd,370,True))
+            self.assertRaises(ValueError,command_allowed,cmd,10,False)
+            self.assertRaises(ValueError,precheck,dict(empty=False,supported=False),cmd)
+        self.assertEqual(reserve(dict(grip=1)),12)
+
+class DepthChange(unittest.TestCase):
+    def test_occluded_or_outside(self):
+        import numpy as np
+        from r03g2_sweep import newly_occupied
+        p={c+n:a.copy() for c in ('agentview','robot0_eye_in_hand') for n,a in
+           [('_K',np.eye(3)),('_T',np.eye(4)),('_z',np.full((3,3),1.))]}
+        pts=np.array([[0.,0,.5],[0.,0,1.],[-1.,0,.5],[1.,1.,.5]])
+        p['robot0_eye_in_hand_z'][2,2]=.4
+        self.assertEqual(newly_occupied(pts,p,.003).tolist(),[True,False,False,False])
+    def test_grazing(self):
+        import numpy as np
+        from r03g2_sweep import grazing
+        pts=np.array([[i+.5,.5,1.] for i in range(4)])
+        p={c+n:a.copy() for c in ('agentview','robot0_eye_in_hand') for n,a in
+           [('_K',np.eye(3)),('_T',np.eye(4)),('_z',np.ones((1,4))),
+            ('',np.array([[[10,20,40],[20,40,80],[20,40,80],[20,40,80]]]))]}
+        seed=np.array([True,False,False,False])
+        self.assertEqual(grazing(pts,~seed,seed,p).tolist(),[False,True,False,False])
+        for c in ('agentview','robot0_eye_in_hand'):p[c][0,1]=[80,20,10]
+        self.assertFalse(grazing(pts,~seed,seed,p).any())
+
+class Resources(unittest.TestCase):
+    def test_sandbox(self):
+        from r03c import program
+        def run(code,maxchars):
+            return program(code,{},None,float('inf'),limits=(2,96,5,maxchars))
+        self.assertIn('error',run("result='x'*65536",65536))
+        self.assertEqual(len(run("result='x'*65536",70000)['result']),65536)
+        self.assertIn('error',run('import os',65536))
+    def test_history(self):
+        from r03g2_context import directory
+        last=dict(role='assistant',content='test')
+        image=dict(role='user',content=[])
+        p=dict(messages=[{}, {},dict(content='Historical references record. [{"index":2}]'),image,last])
+        w=directory(p,[dict(role='system'),image,dict(role='tool'),last])
+        self.assertEqual(w['messages'][-2:],[image,last])
+        self.assertIn('2 through 2',w['messages'][2]['content'])
+    def test_split_stop(self):
+        s=fake()
+        s.unknown=False
+        s.current=lambda:START
+        with patch('r03g_delegate.Sweep.actor',return_value=dict(status='partial',permission='read_only')) as action:
+            r=s.long_move('long',dict(xyz=[0,.55,.2],quat=START['quat']))
+            self.assertEqual(r['status'],'partial')
+            self.assertEqual(action.call_count,1)

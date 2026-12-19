@@ -8,7 +8,29 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag=='G2S03':
+    if tag=='G2S24':
+        issue(s,'first','move',**move([-.12,-.27,.24]))
+        r=s.actor('long','move',move([-.12,.27,.24]))
+        print('long',r['status'],r.get('reason'),s.current()['eef'],len(r.get('components',[])))
+    elif tag in ('G2S25','G2S26'):
+        a=dict(frame='world',xyz_m=[.04,.05,.17],orientation=dict(rotation_frame='world',rotation_vector_rad=[0.,0.,.12]))
+        p=s.actor('p','preview_move',a)
+        assert p['status']=='read'
+        arg=dict(route='auto') if tag=='G2S25' else dict(segments=3)
+        r=s.actor('follow','follow_plan',dict(ref=p['ref'],**arg))
+        print('path',r['status'],r['output'].get('error'),s.current()['eef'])
+    elif tag=='G2S18':
+        for i,n in enumerate((1,3,7)):
+            issue(s,str(i),'gripper',command='close',drive_steps=n)
+            print('gap',n,s.current()['gap_m'])
+            if not i:
+                issue(s,'pulse_move','move',**move([-.15,-.01,.26]))
+                print('postmove',s.current()['gap_m'])
+        issue(s,'open','gripper',command='open')
+        print('gap restored',s.current()['gap_m'])
+    elif tag=='G2S19':
+        program(s,'GS06')
+    elif tag=='G2S03':
         issue(s,'long','maintain_pose',reference='current_state',steps=120)
         x=s.current()
         issue(s,'rotate','move',frame='world',xyz_m=x['eef'],
@@ -30,6 +52,21 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
         print('lower',r['status'],r.get('reason'),r.get('physical_feedback'),flush=True)
     elif tag=='G2S06':
         program(s,'GS06')
+    elif tag in ('G2S22','G2S23'):
+        prefix(s,5)
+        p=s.current()['eef'].copy()
+        if tag=='G2S22':p[0]-=.03
+        else:p[2]=.022
+        assert s.actor('view','observe',{})['status']=='read'
+        ref=s.actor('preview','preview_move',move(p))['ref']
+        # Enclose the observed grazing surface, including its side beyond
+        # the old nominal box. Symmetric pad extent is a proxy, not truth.
+        r=s.actor('carry','follow_plan',dict(ref=ref,route='carry',
+            min_tcp_m=[-.052,-.034,-.029],max_tcp_m=[.029,.034,.029]))
+        print(r['status'],r['output'].get('error'),s.current()['steps'])
+        if tag=='G2S23':assert s.current()['steps']==100
+    elif tag in ('G2S20','G2S21'):
+        route(s,'GS18' if tag=='G2S20' else 'GS19')
     elif tag in ('G2S07','G2S08'):
         route(s,'GS18' if tag=='G2S07' else 'GS19')
     elif tag=="G2S17":

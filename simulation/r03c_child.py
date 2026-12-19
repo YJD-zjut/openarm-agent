@@ -1,9 +1,11 @@
 """Standalone -I -S subprocess. Only JSON values, no imports or object access in user code."""
 import ast, json, sys, resource, math
 
+CPU,MIB,CHARS=(map(int,sys.argv[1:]) if __name__=='__main__' and len(sys.argv)==4 else (2,96,65536))
+
 def send(**msg):
     line=json.dumps(msg,allow_nan=False)
-    if len(line)>65536:raise ValueError('output too large')
+    if len(line)>CHARS:raise ValueError('output too large')
     print(line,flush=True)
 
 def call(name,**kw):
@@ -25,8 +27,8 @@ def scalar_text(value):
     return str(value)
 
 def run():
-    resource.setrlimit(resource.RLIMIT_CPU,(2,2))
-    resource.setrlimit(resource.RLIMIT_AS,(96<<20,96<<20))
+    resource.setrlimit(resource.RLIMIT_CPU,(CPU,CPU))
+    resource.setrlimit(resource.RLIMIT_AS,(MIB<<20,MIB<<20))
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     data=json.loads(input())
     tree=ast.parse(data['code'])

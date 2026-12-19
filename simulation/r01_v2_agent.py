@@ -36,8 +36,8 @@ def optical(s):
             parts_sha=sha(json.dumps(parts).encode()))
     return parts
 
-def send_http(raw,left):
-    c=http.client.HTTPConnection('127.0.0.1',11439,timeout=min(75,left))
+def send_http(raw,left,*,timeout=75):
+    c=http.client.HTTPConnection('127.0.0.1',11439,timeout=min(timeout,left))
     try:
         c.request('POST','/v1/chat/completions',raw,{'Content-Type':'application/json'})
         r=c.getresponse()

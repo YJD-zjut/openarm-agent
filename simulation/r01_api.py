@@ -16,7 +16,7 @@ def pose(q):
         raise ValueError('nonunit_quaternion')
     return Rotation.from_quat(q)
 
-def resolve(action,current,observation=None):
+def resolve(action,current,observation=None,*,split_goal=False):
     """Resolve after authorization against last confirmed state, before dispatch."""
     if current.get('status')!='confirmed' or not current.get('id'):
         raise ValueError('unconfirmed_state')
@@ -43,7 +43,12 @@ def resolve(action,current,observation=None):
     x=vec(action['xyz_m'],3)
     if k!='world':
         x=vec(ref['eef'],3)+pose(ref['quat']).apply(x)
-    preflight(vec(current['eef'],3),[x],current['base_z'],current['surface'])
+    if split_goal:
+        # Endpoint resolution only. Every real subcommand uses default preflight.
+        if not np.isfinite(x).all():raise ValueError('nonfinite goal')
+        from limits13 import check
+        check(x,current['base_z'],current['surface'])
+    else:preflight(vec(current['eef'],3),[x],current['base_z'],current['surface'])
     # Same top-down convention as the frozen Panda grasp poses.
     q=Rotation.from_euler('ZX',[y,np.pi]).as_quat()
     return dict(state_id=current['id'],snapshot_id=action.get('snapshot_id'),

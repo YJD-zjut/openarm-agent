@@ -41,6 +41,9 @@ class Delegate(ReadBatch):
         via=choose(x['eef'],cmd['xyz'],rows)
         self.event('route_selection',ref=a['ref'],rows=rows,via=via,target=cmd)
         if via is None:raise ValueError('no sampled clear route found; other paths unknown')
+        if getattr(self,'g2',False):
+            from r03g_delegate import absolute
+            args=absolute(cmd)  # resolve relative rotation only once
         for i,g in enumerate((dict(args,xyz_m=via),args)):
             if i:
                 obs=invoke('observe',{})
