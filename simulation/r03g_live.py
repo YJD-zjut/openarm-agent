@@ -34,7 +34,7 @@ def resolve(x,name,a):
     if name in ('observe','read_body_state') and not a:return name,a
     raise ValueError('outside in-air offered interface')
 
-def trial(s,serial=False):
+def trial(s,serial=False,*,waiter=None):
     run=s.arm.run
     with ThreadPoolExecutor(1) as pool:
         future=None if serial else pool.submit(propose,run,1,reader=first)
@@ -59,10 +59,16 @@ def trial(s,serial=False):
         while True:
             if serial:future.result()
             while not future.done():
+                if waiter:
+                    waiter(s,future,i)
+                    continue
                 x=airborne(s)
                 s.source='deterministic'
                 issue(s,'wait'+str(x['steps']),'maintain_pose',reference='last_target',steps=12)
             p=future.result()
+            if p['epoch']!=i:
+                s.event('cancelled',prior_epoch=p['epoch'],current=i)
+                return
             total+=p['spent']
             x=airborne(s)
             s.event('g_current',turn=i,step=x['steps'],ns=time.monotonic_ns(),packet=p)

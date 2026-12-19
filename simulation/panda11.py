@@ -232,6 +232,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         if target.shape!=(3,) or not np.isfinite(target).all() or np.linalg.norm(target-state()["eef"])>.5:
                             raise ValueError("range")
                         servo.lag=np.zeros(3)
+                        hold_start=count
                         for i_hold in range(duration):
                             s=state()
                             delta=target-s["eef"]
@@ -250,6 +251,13 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             prior=s["eef"].copy()
                             step(np.r_[u,np.clip(w*3.5,-.35,.35),0.])
                             servo.record(b,u,state()["eef"]-prior)
+                            if continuous and loaded_clock:
+                                import time
+                                from r03g2_signal import poll
+                                notice=poll(out,hold_start,time.monotonic_ns())
+                                if notice:
+                                    clock.record('yield_hold',count,float(env.sim.data.time),notice=notice)
+                                    break
                         final=state()
                         if not reached(target-final["eef"],(rot*R.from_quat(final["quat"]).inv()).as_rotvec(),scope):
                             error="hold_endpoint_residual"
