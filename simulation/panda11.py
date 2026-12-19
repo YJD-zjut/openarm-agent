@@ -187,7 +187,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             receipt=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
-                if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd) and not continuous:raise ValueError('continuous profile only')
+                if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd or 'continuation' in cmd) and not continuous:raise ValueError('continuous profile only')
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
                 if "until_support" in cmd:

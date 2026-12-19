@@ -22,6 +22,9 @@ def residual(cmd, end):
 
 
 def partial(a):
+    if a.get('cmd',{}).get('continuation')=='contact_checked':
+        from r03g2_carriage import partial as carried
+        return carried(a)
     r = a["receipt"]
     if not (
         a.get("source46") == "post54"
@@ -61,6 +64,9 @@ def partial(a):
 
 
 def transferable(a):
+    if a.get('cmd',{}).get('continuation')=='contact_checked':
+        from r03g2_carriage import transferable as carried
+        return carried(a)
     x = a.get("state46")
     if not x:
         return False
@@ -138,6 +144,8 @@ def verify(run, prefix, data, proof):
                 require(cycle is not None)
                 prev = rows[i - 1]["state46"]
                 live = cycle["after_policy"]
+                if rows[i-1]['cmd'].get('continuation')=='contact_checked':
+                    require(prev['carriage']==live['carriage'] and prev['track']==live['track'])
                 require(
                     all(
                         live[k] == prev[k]
@@ -195,6 +203,10 @@ def score_history(folder, scans, prefix):
             )
             if a["error"]:
                 require(abs(x["time"] - (a["start"] * 25 + j) * 0.002) < 1e-8)
+                if a['cmd'].get('continuation')=='contact_checked':
+                    from r03g2_carriage import scan
+                    require(scan(x,a))
+                    continue
                 require(
                     not x["fingers"]
                     and x["facts"]["empty"]
@@ -220,7 +232,7 @@ class Window(A1Scope):
     def memory(self):
         robot = self.env.robots[0]
         c = robot.controller
-        return dict(
+        state = dict(
             pid=os.getpid(),
             instance=id(self.d),
             controller=id(c),
@@ -239,6 +251,11 @@ class Window(A1Scope):
             actuator_target=self.fixed.tolist(),
             empty=self.track.facts["empty"] and self.track.body is None,
         )
+        if getattr(self,'continuous',False):
+            state['carriage']=dict(body=self.track.body,air=bool(self.track.air),
+                anchor=None if self.track.anchor is None else self.track.anchor.tolist(),
+                prev=None if self.track.prev is None else self.track.prev.tolist())
+        return state
 
     def begin(self, key, action, center, count, cmd=None):
         self.link = None

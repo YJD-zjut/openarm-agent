@@ -8,7 +8,15 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35','G2S36','G2S37','G2S38'):
+    if tag=='G2S39':
+        prefix(s,5)
+        p=s.current()['eef'].copy();p[0]-=.03
+        a=dict(move(p),motion_criteria=dict(position_m=1e-7,rotation_rad=.045),continuation='contact_checked')
+        r=s.actor('precise','move',a)
+        print('loaded54',r['status'],r.get('permission'),r.get('reason'),s.current()['steps'])
+        if r['status']=='partial' and r.get('permission')=='new_check':
+            issue(s,'next','move',**dict(move(p),continuation='contact_checked'))
+    elif tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35','G2S36','G2S37','G2S38'):
         from r03g_compare import root,trace
         from r03g_delegate import absolute
         source='G2S28' if tag in ('G2S37','G2S38') else 'G2S27'
