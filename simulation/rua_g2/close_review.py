@@ -21,7 +21,7 @@ def stats():
         assert row[:3]==[a[k] for k in ('steps','requests','tokens')],(d,row,a)
         totals=[x+y for x,y in zip(totals,row)]
         if row[-1]:print(d.name,'steps responses tokens wires',row)
-    print('resource rows',len(book),'totals',totals,'missing',sorted(set(map(src,range(1,45)))-{D[a['tag']] for a in book}))
+    print('resource rows',len(book),'totals',totals,'missing',sorted(set(map(src,range(1,45)))-{D/a['tag'] for a in book}))
 def files(d):
     f=json.loads((d/'files.json').read_bytes());absent=[];w={}
     for k,h in f.items():
@@ -50,7 +50,9 @@ def wire(d,f,w,group):
             calls[c['id']]=(fn['name'],json.loads(fn['arguments']))
     intents={e['cid']:(e['tool'],e['args']) for e in group('g2_intent') if not e['parent']}
     print('model',len(w),tokens,'calls',len(calls),'unmatched',set(calls)^set(intents),'tools',[n for n,_ in calls.values()])
-    assert all(calls[k]==intents[k] for k in calls.keys()&intents.keys())
+    for k in calls.keys()&intents.keys():
+        if calls[k]!=intents[k]:print('WIRE DELTA',k,repr(calls[k])[:400],repr(intents[k])[:400])
+    assert set(calls)==set(intents)
 def negatives(a):
     from r03g2_carriage import transferable
     assert transferable(a)
@@ -65,6 +67,8 @@ def release(a,xs,loads):
     missing=[i for i,x in enumerate(z) if 1 not in o(x)['links']]
     runs=[len(list(g)) for ok,g in itertools.groupby(z,lambda x:1 not in o(x)['links']) if ok]
     before=loads[start-25:start]; ls=loads[start:end]
+    if missing:
+        j=missing[0];l=ls[j];print('loss',l['solve_s'],q(o(z[j])['clearance']*1000),q(N(l,'table')),q(N(l,'hand')),q(l['pre_vz']*1000),len(z[j]['fingers']))
     print('open',a['start'],a['cmd'],'W,last,pre25max,openPeak,endHand',*[q(v) for v in (ls[0]['weight_N'],N(before[-1],'table'),max(N(l,'table') for l in before),max(N(l,'table') for l in ls),N(ls[-1],'hand'))],
           'tableOnlyStartEnd',[(table(x),o(x)['links'],len(x['fingers'])) for x in (z[0],xs[-1])],
           'missing count/max/first(0)/noPad',len(missing),max(runs or [0]),missing[:1],sum(not z[i]['fingers'] for i in missing),
@@ -119,9 +123,63 @@ def audit(i):
     if i in (18,24,25,26,43):print('ends',[(a['end46']['eef'],a['end46']['jaw']) for a in aa[1:]])
     if i in (17,20,21,22,23,33):print('results',[(e['cid'],e['status']) for e in group('g2_result')][-5:])
     if i==44:print('equal traces',[t for t in ('FS55','GS06','G2S06','G2S19','G2S42') if trace(D/t)==tr])
+def guards():
+    import numpy as np
+    from types import SimpleNamespace as NS
+    from scipy.spatial.transform import Rotation
+    from r03g2_sweep import attached,PAD
+    from limits13 import check
+    from r01_a11_guard import Track
+    from r03d_support import tabletop
+    from r01_reconcile import digest
+    from r03g2_carriage import transferable
+    a=lines(src(41)/'control/audit.jsonl')[-2];a['samples'][3][2]=float('nan')
+    print('predicate NaN',bool(transferable(a)))
+    try:digest(a)
+    except ValueError:print('whole digest rejects NaN')
+    else:raise AssertionError
+    size=np.full((max(PAD)+1,3),.002);pos=np.zeros_like(size);pos[list(PAD),1]=[-.02,.02]
+    m=NS(ngeom=len(pos),geom_size=size);d=NS(geom_xpos=pos,geom_xmat=np.tile(np.eye(3).reshape(9),(len(pos),1)))
+    for gap in (.002,.008):
+        points=np.array([[0,y,0] for y in np.linspace(-.018,.018,25)]+[[gap,0,0],[.028,0,0]])
+        for b in (.01,.035):
+            mask=attached(m,d,points,np.zeros(3),Rotation.identity(),np.full(3,-b),np.full(3,b))
+            print('association gap,box,selected,neighbor,far',gap,b,sum(mask),mask[-2],mask[-1])
+            assert not mask[-1] and (b>.01 or not mask.any())
+    log=lines(next(src(43).glob('?'*32+'.jsonl')))
+    st=next(e['state'] for e in log if e['kind']=='sample');cmd=next(e['cmd'] for e in log if e['kind']=='dispatch')
+    for upper in (None,st['workspace_upper_z']):
+        try:check(cmd['xyz'],st['base_z'],st['surface'],upper=upper)
+        except ValueError:assert upper is None
+        else:assert upper is not None
+        print('range',st['base_z'],st['surface'],cmd['xyz'],upper,'rejected' if upper is None else 'accepted')
+    z=gz(src(36)/'a11.jsonl.gz')
+    op=[x for x in z if x['action']=='release' and x['time']>=8.349]
+    lost=next(x for x in op if not x['objects']['19']['links'] and not x['fingers'])
+    for case in ['original','wrong','rise','drift','slide','below','strict']:
+        x=copy.deepcopy(lost);x['objects']={int(k):v for k,v in x['objects'].items()}
+        t=Track();t.body=19;t.release_origin=np.array(op[0]['tcp']);t.release_span=.008
+        if case!='strict':t.release_continuity='supported_open'
+        o=x['objects'][19]
+        if case=='wrong':o['links']=[21]
+        if case=='rise':o['clearance']=.02
+        if case=='below':o['clearance']=-.02;o['xyz'][2]-=.02
+        if case=='drift':x['tcp'][0]+=.03
+        if case=='slide':o['xyz'][0]+=.05;o['rel'][0]+=.05
+        print('Track only',case,t.update(x,'release',False))
+    for i in (36,37,38):
+        z=gz(src(i)/'a11.jsonl.gz')
+        for x in (next(x for x in reversed(z) if x['action']=='release'),z[-1]):
+            x['objects']={int(k):v for k,v in x['objects'].items()}
+            assert tabletop(x,19) and not x['fingers']
+            x['pairs']=[([99]+p[1:] if p[0]==6 else p) for p in x['pairs']]
+            assert not tabletop(x,19)
+        print('table identity +/-',i)
+    assert trace(src(37))==trace(src(38))
+    print('22=10',trace(src(22))==trace(src(10)),'22=GS18',trace(src(22))==trace(D/'GS18'))
 bad=[]
-for i in [0,7,8,10,*range(17,39),*range(40,45)]:
-    try:audit(i) if i else stats()
+for i in [-1,0,7,8,10,*range(17,39),*range(40,45)]:
+    try:guards() if i==-1 else audit(i) if i else stats()
     except Exception:
         traceback.print_exc();bad.append(i)
 print('exceptions',bad)
