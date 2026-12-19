@@ -8,7 +8,7 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S29','G2S30'):
+    if tag in ('G2S29','G2S30','G2S31'):
         from r03g_compare import root,trace
         from r03g_delegate import absolute
         src=root/'G2S27'
@@ -25,7 +25,7 @@ def run(s,tag):
                     a.pop('frame')
                     issue(s,str(i),'lower_until_support',**a)
                 else:issue(s,str(i),'move',**a)
-        assert trace('G2S27')[:167]==list(map(json.loads,(s.arm.run/'evaluation/trace.jsonl').read_bytes().splitlines()))
+        assert trace('G2S27')[:167]==(s.arm.run/'evaluation/trace.jsonl').read_bytes().splitlines()
         r=s.actor('open','gripper',dict(command='open',drive_steps=12,stabilize_release=True))
         print('damped',r['status'],r.get('reason'),s.current()['steps'])
     elif tag=='G2S24':
