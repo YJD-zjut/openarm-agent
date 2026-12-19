@@ -127,3 +127,28 @@ class DepthChange(unittest.TestCase):
         self.assertEqual(grazing(pts,~seed,seed,p).tolist(),[False,True,False,False])
         for c in ('agentview','robot0_eye_in_hand'):p[c][0,1]=[80,20,10]
         self.assertFalse(grazing(pts,~seed,seed,p).any())
+
+class Resources(unittest.TestCase):
+    def test_sandbox(self):
+        from r03c import program
+        def run(code,maxchars):
+            return program(code,{},None,float('inf'),limits=(2,96,5,maxchars))
+        self.assertIn('error',run("result='x'*65536",65536))
+        self.assertEqual(len(run("result='x'*65536",70000)['result']),65536)
+        self.assertIn('error',run('import os',65536))
+    def test_history(self):
+        from r03g2_context import directory
+        last=dict(role='assistant',content='test')
+        image=dict(role='user',content=[])
+        p=dict(messages=[{}, {},dict(content='Historical references record. [{"index":2}]'),image,last])
+        w=directory(p,[dict(role='system'),image,dict(role='tool'),last])
+        self.assertEqual(w['messages'][-2:],[image,last])
+        self.assertIn('2 through 2',w['messages'][2]['content'])
+    def test_split_stop(self):
+        s=fake()
+        s.unknown=False
+        s.current=lambda:START
+        with patch('r03g_delegate.Sweep.actor',return_value=dict(status='partial',permission='read_only')) as action:
+            r=s.long_move('long',dict(xyz=[0,.55,.2],quat=START['quat']))
+            self.assertEqual(r['status'],'partial')
+            self.assertEqual(action.call_count,1)

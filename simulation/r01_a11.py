@@ -252,7 +252,7 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
         if not 0 < n <= 32768 - wire["max_tokens"] or (limit is not None and spent + n + 4096 > limit):
             raise RuntimeError("token reservation")
         try:
-            status, b = send_http(raw, remaining(deadline))
+            status, b = send_http(raw, remaining(deadline),**getattr(s,'request_limits',{}))
         except OSError as exc:
             s.event("delivery_unknown",turn=turn,wire=sha(raw),error=type(exc).__name__)
             raise

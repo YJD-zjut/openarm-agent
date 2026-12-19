@@ -6,11 +6,13 @@ from r03re_probe import Continuous,Uncapped
 
 CASES={'GS20':('E02','blue cube'),'GS09':('E05','yellow rectangular box'),'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
 
-CASES.update(G2S01=CASES['GS01'],G2S02=CASES['GS09'])
+CASES.update(G2S27=CASES['GS01'],G2S28=CASES['GS09'],G2S01=CASES['GS01'],G2S02=CASES['GS09'])
 
 def run(tag):
     scene,label=CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
+    if tag=='G2S27':
+        task+=' Use your workspace to compute at least one measurement from your chosen observations. Decide how to act yourself.'
     if task==TASK:raise ValueError('task binding')
     pins()
     with urllib.request.urlopen('http://127.0.0.1:11439/v1/models',timeout=5) as api:

@@ -48,13 +48,24 @@ def tools_for(items):
 class Session(Sweep):
     g2=True
 
-    def __init__(self,*args,**kw):
+    def __init__(self,*args,http_seconds=75,ready_seconds=30,sandbox=(2,96,5,65536),**kw):
+        if len(sandbox)!=4 or any(type(v)!=int or v<=0 for v in (http_seconds,ready_seconds,*sandbox)):
+            raise ValueError('host policy requires finite positive integers')
+        self.request_limits=dict(timeout=http_seconds)
+        self.sandbox_limits=tuple(sandbox)
         self.program_frames=[]
         super().__init__(*args,**kw)
+        self.arm.wait_seconds=ready_seconds
+        self.event('host_limits',http=http_seconds,ready_after_init=ready_seconds,sandbox=list(sandbox))
 
     @property
     def model_tools(self):
-        return tools_for(super().model_tools)
+        out=tools_for(super().model_tools)
+        for item in out:
+            f=item['function']
+            if f['name']=='workspace':
+                f['description']+=' Sandbox CPU %ds, memory %d MiB, output wait %ds, JSON chars %d per message.'%getattr(self,'sandbox_limits',(2,96,5,65536))
+        return out
 
     def current(self):
         x=super().current()
@@ -95,6 +106,16 @@ class Session(Sweep):
             size=count(compact(short))
             if size<n:
                 w,n=short,size
+        if n+payload['max_tokens']>WINDOW and self.project:
+            # Keep the complete latest round and last dual view. Only shorten
+            # the historical directory, never renumber the recall archive.
+            from r03g2_context import directory
+            candidate=directory(short,self.history)
+            if candidate:
+                size=count(compact(candidate))
+                if size<n:
+                    self.event('paged_history',prior=n,selected=size,records=len(self.history))
+                    w,n=candidate,size
         self.event('capacity_choice',full=orig,selected=n,compressed=n<orig,window=WINDOW,spent_prior=spent)
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
