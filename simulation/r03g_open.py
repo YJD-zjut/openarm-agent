@@ -1,0 +1,33 @@
+"""G-I00. Free autonomous Panda sessions, no evaluator or action prefix."""
+from pathlib import Path
+import json,sys,time,urllib.request
+from r03f_open import TASK,trial,pins,config
+from r03re_probe import Continuous,Uncapped
+
+CASES={'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
+
+def run(tag):
+    scene,label=CASES[tag]
+    task=TASK.replace('tall orange-red bottle with the light gray cap',label)
+    if task==TASK:raise ValueError('task binding')
+    pins()
+    with urllib.request.urlopen('http://127.0.0.1:11439/v1/models',timeout=5) as api:
+        models=json.load(api)['data']
+    if not any(m['id']=='qwen4' and m['status']['value']=='loaded' and m['meta']['n_ctx']==32768 for m in models):
+        raise RuntimeError('service')
+    if (Path('r03c_data')/tag).exists():raise ValueError('archived')
+    with (Path('runs')/('g-attempt-'+tag)).open('x') as f:
+        json.dump(dict(start=time.time(),scene=scene,model=models),f)
+    b=Continuous(config(scene,paced=True))
+    try:
+        s=Uncapped(b,'conditional')
+        try:
+            if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
+                raise RuntimeError('unexpected cumulative budget')
+            s.event('free_transfer_config',tag=tag,scene=scene,mode='paced',task=task,
+                    decision_cap=None,cumulative_token_cap=None,session_seconds=None,step_cap=None)
+            trial(s,task,s.deadline)
+        finally:s.close()
+    finally:b.close()
+
+if __name__=='__main__':run(sys.argv[1])
