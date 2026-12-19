@@ -23,6 +23,7 @@ def tools_for(items):
             f['description']+=' Optional continuation=contact_checked permits a new decision after a fully audited loaded 54-step convergence miss. All contact samples must confirm the same opposed airborne load, unchanged controller state and no guard error. Partial is not success.'
             f['description']+=' Long translations use checked straight subgoals with intermediate feedback. Stops on incomplete segment; inspect remaining goal.'
         if k=='preview_move':
+            p['properties']['continuation']=dict(type='string',enum=['contact_checked'])
             f['description']+=' Single-segment preview only (up to 0.5 m).'
         if k=='gripper':
             p['properties']['drive_steps']=dict(type='integer',minimum=1)

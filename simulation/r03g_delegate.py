@@ -121,6 +121,7 @@ def loaded(state):
 def absolute(target):
     a=dict(frame='world',xyz_m=target['xyz'],orientation=dict(quat_xyzw=target['quat']))
     if 'motion_criteria' in target:a['motion_criteria']=target['motion_criteria']
+    if 'continuation' in target:a['continuation']=target['continuation']
     return a
 
 def track(s,cmd,invoke):
