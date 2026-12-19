@@ -13,12 +13,16 @@ EXT = 5
 def budget(cap, steps, cmd):
     if cap not in TOTAL.values() or steps < 10:
         raise ValueError("invalid A1 capacity")
-    if 'drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd:raise ValueError('fixed profile')
+    if 'drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd or 'continuation' in cmd:raise ValueError('fixed profile')
     if steps + reserve(cmd) > cap - (0 if "maintain" in cmd else EXT):
         raise ValueError("insufficient_segment_budget")
 
 
 def reserve(cmd):
+    if 'continuation' in cmd:
+        if cmd['continuation']!='contact_checked' or not {'xyz','quat'}<=set(cmd) or 'until_support' in cmd:
+            raise ValueError('unsupported continuation')
+        return reserve({k:v for k,v in cmd.items() if k!='continuation'})
     if 'stabilize_release' in cmd:
         if cmd['stabilize_release'] is not True or cmd.get('grip')!=-1:
             raise ValueError('release damping only')

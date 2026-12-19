@@ -19,6 +19,8 @@ def tools_for(items):
         p=f['parameters']
         k=f['name']
         if k=='move':
+            p['properties']['continuation']=dict(type='string',enum=['contact_checked'])
+            f['description']+=' Optional continuation=contact_checked permits a new decision after a fully audited loaded 54-step convergence miss. All contact samples must confirm the same opposed airborne load, unchanged controller state and no guard error. Partial is not success.'
             f['description']+=' Long translations use checked straight subgoals with intermediate feedback. Stops on incomplete segment; inspect remaining goal.'
         if k=='preview_move':
             f['description']+=' Single-segment preview only (up to 0.5 m).'
@@ -127,6 +129,12 @@ class Session(Sweep):
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
     def prepare_motion(self,name,args,state):
+        if name=='move' and isinstance(args,dict) and 'continuation' in args:
+            if args['continuation']!='contact_checked' or state['contact_checks']!=dict(empty=False,supported=False,opposed_recent=True):
+                raise ValueError('confirmed airborne opposed load required')
+            target,cmd,n=self.prepare_motion(name,{k:v for k,v in args.items() if k!='continuation'},state)
+            cmd=dict(cmd,continuation='contact_checked')
+            return dict(target,continuation='contact_checked'),cmd,n
         if name=='gripper' and isinstance(args,dict) and ('drive_steps' in args or 'stabilize_release' in args or 'release_control' in args or 'release_continuity' in args):
             from r01_a11_guard import reserve
             if 'stabilize_release' in args and 'release_control' in args:raise ValueError('choose one release control')
