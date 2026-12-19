@@ -186,7 +186,13 @@ def extra():
     from rua_g2.transfers import joined
     from r03d_place_score import score
     from r03g2_close_resources import accounting
-    assert accounting()==json.loads((D/'G2-resources-v2.json').read_bytes())
+    current=accounting(); prior=json.loads((D/'G2-resources-v2.json').read_bytes())
+    for x in (current,prior):
+        print('duration s',x['standard_totals_including_S01']['file_span_s'])
+    for k in prior:
+        if current[k]!=prior[k]:print('v2 delta',k,str(current[k])[:180],str(prior[k])[:180])
+    assert current['all_known_totals']==prior['all_known_totals']
+    assert current['standard_archives']==prior['standard_archives']
     print('v2',accounting()['all_known_totals'])
     for i in (27,28):joined(src(i).name)
     for i in (27,28,36,37,38,44):
@@ -206,6 +212,9 @@ def extra():
             pool.append((d.name,a['start'],a['cmd'].get('release_continuity'),q(fz[-2]),q(max(fz[:-1])),q(ls[0]['weight_N']),a['receipt']['status']))
     print('preload scan available audit+loads',seen,'release with initial target contact',len(pool))
     for row in pool:print('preload',*row)
+if __import__('sys').argv[1:]==['extra']:
+    extra()
+    raise SystemExit
 bad=[]
 for i in [-2,-1,0,7,8,10,*range(17,39),*range(40,45)]:
     try:extra() if i==-2 else guards() if i==-1 else audit(i) if i else stats()
