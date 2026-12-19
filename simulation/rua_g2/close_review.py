@@ -57,7 +57,7 @@ def negatives(a):
     from r03g2_carriage import transferable
     assert transferable(a)
     for name,mut in [('replace',lambda v:v['samples'][3][3][0].__setitem__(1,21)),('lost',lambda v:v['samples'][3].__setitem__(3,[])),('drop',lambda v:v['samples'].pop()),('swap',lambda v:v['samples'].reverse()),('nan',lambda v:v['samples'][3].__setitem__(2,float('nan'))),('unknown',lambda v:v['receipt'].update(status='unknown')),('stale',lambda v:v['state46'].update(time=0)),('wrong',lambda v:v['state46']['carriage'].update(body=777))]:
-        v=copy.deepcopy(a);mut(v);print('transferable',name,bool(transferable(v)))
+        v=copy.deepcopy(a);mut(v);print('transferable',name,bool(transferable(v)));assert not transferable(v)
 def release(a,xs,loads):
     from r03d_support import tabletop
     start=a['start']*25; end=a['end']*25
@@ -120,6 +120,10 @@ def audit(i):
             print('partial',a['start'],a['end'],len(xs),a['cmd'],aa[idx+1]['cmd'])
             negatives(a)
     print('verified',i,n*25,len(aa),'loads',len(loads),'terminal19',scans[-1]['objects'].get('19',{}).get('links'))
+    if i in (18,24,25,26,43):
+        for a in aa[1:]:
+            x=next(x for x in scans if x['key'][0]==a['receipt']['execution'] and x['terminal'])
+            print('obs-minus-terminal-mm',i,a['end'],q(1000*math.dist(a['end46']['eef'],x['tcp'])))
     if i in (18,24,25,26,43):print('ends',[(a['end46']['eef'],a['end46']['jaw']) for a in aa[1:]])
     if i in (17,20,21,22,23,33):print('results',[(e['cid'],e['status']) for e in group('g2_result')][-5:])
     if i==44:print('equal traces',[t for t in ('FS55','GS06','G2S06','G2S19','G2S42') if trace(D/t)==tr])
@@ -135,6 +139,7 @@ def guards():
     from r03g2_carriage import transferable
     a=lines(src(41)/'control/audit.jsonl')[-2];a['samples'][3][2]=float('nan')
     print('predicate NaN',bool(transferable(a)))
+    assert not transferable(a)
     try:digest(a)
     except ValueError:print('whole digest rejects NaN')
     else:raise AssertionError
@@ -177,9 +182,33 @@ def guards():
         print('table identity +/-',i)
     assert trace(src(37))==trace(src(38))
     print('22=10',trace(src(22))==trace(src(10)),'22=GS18',trace(src(22))==trace(D/'GS18'))
+def extra():
+    from rua_g2.transfers import joined
+    from r03d_place_score import score
+    from r03g2_close_resources import accounting
+    assert accounting()==json.loads((D/'G2-resources-v2.json').read_bytes())
+    print('v2',accounting()['all_known_totals'])
+    for i in (27,28):joined(src(i).name)
+    for i in (27,28,36,37,38,44):
+        print('strict',i,score(src(i).name))
+    pool=[];seen=0
+    for p in sorted(D.glob('*/evaluation/loads.jsonl.gz')):
+        d=p.parents[1];audit=d/'control/audit.jsonl'
+        if not audit.exists():continue
+        seen+=1
+        for a in lines(audit):
+            if a['action']!='release' or not a['samples'][0][3]:continue
+            k=a['start']*25
+            with gzip.open(p) as f:ls=list(map(json.loads,itertools.islice(f,k-25,k+1)))
+            assert len(ls)==26
+            if not any(hit[1]==int(ls[0]['target']) for hit in a['samples'][0][3]):continue
+            fz=[sum(t['force_N'][2] for t in l['contacts'] if t['role']=='table') for l in ls]
+            pool.append((d.name,a['start'],a['cmd'].get('release_continuity'),q(fz[-2]),q(max(fz[:-1])),q(ls[0]['weight_N']),a['receipt']['status']))
+    print('preload scan available audit+loads',seen,'release with initial target contact',len(pool))
+    for row in pool:print('preload',*row)
 bad=[]
-for i in [-1,0,7,8,10,*range(17,39),*range(40,45)]:
-    try:guards() if i==-1 else audit(i) if i else stats()
+for i in [-2,-1,0,7,8,10,*range(17,39),*range(40,45)]:
+    try:extra() if i==-2 else guards() if i==-1 else audit(i) if i else stats()
     except Exception:
         traceback.print_exc();bad.append(i)
 print('exceptions',bad)
