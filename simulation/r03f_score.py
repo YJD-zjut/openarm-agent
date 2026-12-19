@@ -18,6 +18,16 @@ def measure(tag):
     wire=audit(tag)
     layouts=[x['stable'] for x in e if x['kind']=='context_layout']
     sent=len(wire['turns'])
+    if tag.startswith('G2S'):
+        # Each capacity decision may render a second (projected) alternative.
+        # Only accepted wires are responses; the second render is not a turn.
+        choices=[x for x in e if x['kind']=='capacity_choice']
+        pre=[x for x in e if x['kind']=='preflight']
+        assert len(choices)==len(pre)==sent and len(layouts)==sent+sum(x['full']+4096>x['window'] for x in choices)
+        assert all(not v for v in layouts)
+        for a,b in zip(choices,pre):
+            assert a['selected']==b['expected'] and a['selected']<=a['full']
+        layouts=[False]*sent
     reservation=None
     if len(layouts)==sent+1:
         # One stored but unsent preflight is not an accepted generation.
