@@ -1,0 +1,572 @@
+{
+ "observations": [
+  {
+   "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+   "after_operation": 0
+  },
+  {
+   "snapshot_id": "5f9c977ec2b74f2b80145949ea1beb2b",
+   "after_operation": 0
+  }
+ ],
+ "calls": [
+  {
+   "tool": "get_robot_snapshot",
+   "args": {},
+   "result": {
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "operation_number": 0,
+    "surfaces": {
+     "d415": [
+      {
+       "top": [
+        0.39270619623523384,
+        0.04495420189256603,
+        0.38193799513431226
+       ],
+       "height": 0.05005755103521212,
+       "span": [
+        0.04799550839049463,
+        0.048335731409209826
+       ],
+       "yaw": -0.10471975511965978,
+       "rgb": [
+        11.0,
+        25.0,
+        204.0
+       ],
+       "pixels": 2361,
+       "uv": [
+        299.0,
+        183.0
+       ],
+       "edge": false
+      },
+      {
+       "top": [
+        0.31872868988222836,
+        -0.13482125084463534,
+        0.38114364630070957
+       ],
+       "height": 0.052045243758058385,
+       "span": [
+        0.07600032759734573,
+        0.0474394020083507
+       ],
+       "yaw": -0.15707963267948966,
+       "rgb": [
+        103.0,
+        80.0,
+        5.0
+       ],
+       "pixels": 4252,
+       "uv": [
+        517.5,
+        245.0
+       ],
+       "edge": false
+      }
+     ],
+     "d435": []
+    },
+    "slide_m": 0.04400000002964548,
+    "tcp_pose": {
+     "T_base_tcp": [
+      [
+       0.001065531419475907,
+       -1.3577675526259871e-05,
+       0.999999432229059,
+       0.383080583541779
+      ],
+      [
+       7.1594162767319845e-06,
+       -0.9999999998820908,
+       -1.358531182099218e-05,
+       -0.15350109087422886
+      ],
+      [
+       0.9999994322956071,
+       7.173887788412115e-06,
+       -0.0010655313221419882,
+       0.47759144886888877
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "source": "sim_encoder_FK"
+    },
+    "body_measurement": {
+     "sim_time": 0.45000000000000034,
+     "operation_number": 0,
+     "tcp_axes_in_base": {
+      "x": [
+       0.001065531419475907,
+       7.1594162767319845e-06,
+       0.9999994322956071
+      ],
+      "y": [
+       -1.3577675526259871e-05,
+       -0.9999999998820908,
+       7.173887788412115e-06
+      ],
+      "z": [
+       0.999999432229059,
+       -1.358531182099218e-05,
+       -0.0010655313221419882
+      ]
+     },
+     "finger_contacts": {
+      "left": false,
+      "right": false
+     },
+     "source": "simulation contact flags at sample; no object identity, force or hold verdict"
+    },
+    "tcp_position_base_m": {
+     "x": 0.383080583541779,
+     "y": -0.15350109087422886,
+     "z": 0.47759144886888877
+    }
+   }
+  },
+  {
+   "tool": "select_contact",
+   "args": {
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "camera": "d415",
+    "pixel": [
+     479,
+     259
+    ],
+    "box": [
+     476,
+     256,
+     487,
+     265
+    ],
+    "center_base_m": [
+     0.31976126337062283,
+     -0.1348435424502576,
+     0.35514152822286227
+    ]
+   },
+   "result": {
+    "contact_ref": "ac8b9e013f4945d58bb00f64d75a46cb",
+    "source": {
+     "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+     "state_id": "033334d7b61a47dbaa87a702b46f615e",
+     "camera": "d415",
+     "time_s": 0.45000000000000034,
+     "frame": "base",
+     "source": "OpenArm MuJoCo",
+     "units": "m",
+     "historical": false,
+     "body": {
+      "state_id": "033334d7b61a47dbaa87a702b46f615e",
+      "time_s": 0.45000000000000034
+     }
+    },
+    "calibration_sha256": "409550691a16d2233afc5da7d6d943e7ee22b0d22c678a8f4fcc1cde3ee8c953",
+    "pixel": [
+     479,
+     259
+    ],
+    "box": [
+     476,
+     256,
+     487,
+     265
+    ],
+    "box_center_px": [
+     481.0,
+     260.0
+    ],
+    "surface_base_m": [
+     0.32207717086866755,
+     -0.11056219770444745,
+     0.3505284070767413
+    ],
+    "index": null,
+    "full_width_m": null,
+    "assumed_center_base_m": [
+     0.31976126337062283,
+     -0.1348435424502576,
+     0.35514152822286227
+    ],
+    "center_source": "caller_hypothesis",
+    "limitation": "One visible sample, not whole ROI identity, clearance or contact permission."
+   }
+  },
+  {
+   "tool": "select_contact",
+   "args": {
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "camera": "d415",
+    "pixel": [
+     320,
+     330
+    ],
+    "center_base_m": [
+     0.31976126337062283,
+     -0.1348435424502576,
+     0.35514152822286227
+    ]
+   },
+   "result": {
+    "contact_ref": "032d1cd2de644368a6e3661d61728cf2",
+    "source": {
+     "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+     "state_id": "033334d7b61a47dbaa87a702b46f615e",
+     "camera": "d415",
+     "time_s": 0.45000000000000034,
+     "frame": "base",
+     "source": "OpenArm MuJoCo",
+     "units": "m",
+     "historical": false,
+     "body": {
+      "state_id": "033334d7b61a47dbaa87a702b46f615e",
+      "time_s": 0.45000000000000034
+     }
+    },
+    "calibration_sha256": "409550691a16d2233afc5da7d6d943e7ee22b0d22c678a8f4fcc1cde3ee8c953",
+    "pixel": [
+     320,
+     330
+    ],
+    "box": null,
+    "box_center_px": [
+     320.0,
+     330.0
+    ],
+    "surface_base_m": [
+     0.2719514203899663,
+     0.03224414531722836,
+     0.32721694349463404
+    ],
+    "index": null,
+    "full_width_m": null,
+    "assumed_center_base_m": [
+     0.31976126337062283,
+     -0.1348435424502576,
+     0.35514152822286227
+    ],
+    "center_source": "caller_hypothesis",
+    "limitation": "One visible sample, not whole ROI identity, clearance or contact permission."
+   }
+  },
+  {
+   "tool": "execute_robot_action",
+   "args": {
+    "action": "gripper",
+    "gripper_command": "close",
+    "assessment": {
+     "holding_state": "empty",
+     "reason": "developer empty-hand fixture",
+     "ready_to_close": true,
+     "concrete_blockers": []
+    },
+    "after_operation": 0,
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "contact_ref": "032d1cd2de644368a6e3661d61728cf2"
+   },
+   "result": {
+    "dispatched": false,
+    "error": "association_uncertain",
+    "body_measurement": {
+     "sim_time": 0.45000000000000034,
+     "operation_number": 0,
+     "tcp_axes_in_base": {
+      "x": [
+       0.001065531419475907,
+       7.1594162767319845e-06,
+       0.9999994322956071
+      ],
+      "y": [
+       -1.3577675526259871e-05,
+       -0.9999999998820908,
+       7.173887788412115e-06
+      ],
+      "z": [
+       0.999999432229059,
+       -1.358531182099218e-05,
+       -0.0010655313221419882
+      ]
+     },
+     "finger_contacts": {
+      "left": false,
+      "right": false
+     },
+     "source": "simulation contact flags at sample; no object identity, force or hold verdict"
+    },
+    "current_camera_snapshot_id": "033334d7b61a47dbaa87a702b46f615e"
+   }
+  },
+  {
+   "tool": "execute_robot_action",
+   "args": {
+    "action": "gripper",
+    "gripper_command": "close",
+    "assessment": {
+     "holding_state": "empty",
+     "reason": "developer empty-hand fixture",
+     "ready_to_close": true,
+     "concrete_blockers": []
+    },
+    "after_operation": 0,
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "contact_ref": "ac8b9e013f4945d58bb00f64d75a46cb"
+   },
+   "result": {
+    "dispatched": false,
+    "error": "association_uncertain",
+    "body_measurement": {
+     "sim_time": 0.45000000000000034,
+     "operation_number": 0,
+     "tcp_axes_in_base": {
+      "x": [
+       0.001065531419475907,
+       7.1594162767319845e-06,
+       0.9999994322956071
+      ],
+      "y": [
+       -1.3577675526259871e-05,
+       -0.9999999998820908,
+       7.173887788412115e-06
+      ],
+      "z": [
+       0.999999432229059,
+       -1.358531182099218e-05,
+       -0.0010655313221419882
+      ]
+     },
+     "finger_contacts": {
+      "left": false,
+      "right": false
+     },
+     "source": "simulation contact flags at sample; no object identity, force or hold verdict"
+    },
+    "current_camera_snapshot_id": "033334d7b61a47dbaa87a702b46f615e"
+   }
+  },
+  {
+   "tool": "execute_robot_action",
+   "args": {
+    "action": "gripper",
+    "gripper_command": "close",
+    "assessment": {
+     "holding_state": "empty",
+     "reason": "developer empty-hand fixture",
+     "ready_to_close": true,
+     "concrete_blockers": []
+    },
+    "after_operation": 0,
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "contact_ref": "ac8b9e013f4945d58bb00f64d75a46cb"
+   },
+   "result": {
+    "dispatched": false,
+    "error": "invalid_or_occluded_pixel",
+    "body_measurement": {
+     "sim_time": 0.45000000000000034,
+     "operation_number": 0,
+     "tcp_axes_in_base": {
+      "x": [
+       0.001065531419475907,
+       7.1594162767319845e-06,
+       0.9999994322956071
+      ],
+      "y": [
+       -1.3577675526259871e-05,
+       -0.9999999998820908,
+       7.173887788412115e-06
+      ],
+      "z": [
+       0.999999432229059,
+       -1.358531182099218e-05,
+       -0.0010655313221419882
+      ]
+     },
+     "finger_contacts": {
+      "left": false,
+      "right": false
+     },
+     "source": "simulation contact flags at sample; no object identity, force or hold verdict"
+    },
+    "current_camera_snapshot_id": "033334d7b61a47dbaa87a702b46f615e"
+   }
+  },
+  {
+   "tool": "execute_robot_action",
+   "args": {
+    "action": "gripper",
+    "gripper_command": "close",
+    "assessment": {
+     "holding_state": "empty",
+     "reason": "developer empty-hand fixture",
+     "ready_to_close": true,
+     "concrete_blockers": []
+    },
+    "after_operation": 0,
+    "snapshot_id": "033334d7b61a47dbaa87a702b46f615e",
+    "contact_ref": "ac8b9e013f4945d58bb00f64d75a46cb"
+   },
+   "result": {
+    "dispatched": false,
+    "error": "calibration_changed",
+    "body_measurement": {
+     "sim_time": 0.45000000000000034,
+     "operation_number": 0,
+     "tcp_axes_in_base": {
+      "x": [
+       0.001065531419475907,
+       7.1594162767319845e-06,
+       0.9999994322956071
+      ],
+      "y": [
+       -1.3577675526259871e-05,
+       -0.9999999998820908,
+       7.173887788412115e-06
+      ],
+      "z": [
+       0.999999432229059,
+       -1.358531182099218e-05,
+       -0.0010655313221419882
+      ]
+     },
+     "finger_contacts": {
+      "left": false,
+      "right": false
+     },
+     "source": "simulation contact flags at sample; no object identity, force or hold verdict"
+    },
+    "current_camera_snapshot_id": "033334d7b61a47dbaa87a702b46f615e"
+   }
+  },
+  {
+   "tool": "get_robot_snapshot",
+   "args": {},
+   "result": {
+    "snapshot_id": "5f9c977ec2b74f2b80145949ea1beb2b",
+    "operation_number": 0,
+    "surfaces": {
+     "d415": [
+      {
+       "top": [
+        0.39270619623523384,
+        0.04495420189256603,
+        0.38193799513431226
+       ],
+       "height": 0.05005755103521212,
+       "span": [
+        0.04799550839049463,
+        0.048335731409209826
+       ],
+       "yaw": -0.10471975511965978,
+       "rgb": [
+        11.0,
+        25.0,
+        204.0
+       ],
+       "pixels": 2361,
+       "uv": [
+        299.0,
+        183.0
+       ],
+       "edge": false
+      },
+      {
+       "top": [
+        0.31872868988222836,
+        -0.13482125084463534,
+        0.38114364630070957
+       ],
+       "height": 0.052045243758058385,
+       "span": [
+        0.07600032759734573,
+        0.0474394020083507
+       ],
+       "yaw": -0.15707963267948966,
+       "rgb": [
+        103.0,
+        80.0,
+        5.0
+       ],
+       "pixels": 4252,
+       "uv": [
+        517.5,
+        245.0
+       ],
+       "edge": false
+      }
+     ],
+     "d435": []
+    },
+    "slide_m": 0.04400000002964548,
+    "tcp_pose": {
+     "T_base_tcp": [
+      [
+       0.001065531419475907,
+       -1.3577675526259871e-05,
+       0.999999432229059,
+       0.383080583541779
+      ],
+      [
+       7.1594162767319845e-06,
+       -0.9999999998820908,
+       -1.358531182099218e-05,
+       -0.15350109087422886
+      ],
+      [
+       0.9999994322956071,
+       7.173887788412115e-06,
+       -0.0010655313221419882,
+       0.47759144886888877
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "source": "sim_encoder_FK"
+    },
+    "body_measurement": {
+     "sim_time": 0.45000000000000034,
+     "operation_number": 0,
+     "tcp_axes_in_base": {
+      "x": [
+       0.001065531419475907,
+       7.1594162767319845e-06,
+       0.9999994322956071
+      ],
+      "y": [
+       -1.3577675526259871e-05,
+       -0.9999999998820908,
+       7.173887788412115e-06
+      ],
+      "z": [
+       0.999999432229059,
+       -1.358531182099218e-05,
+       -0.0010655313221419882
+      ]
+     },
+     "finger_contacts": {
+      "left": false,
+      "right": false
+     },
+     "source": "simulation contact flags at sample; no object identity, force or hold verdict"
+    },
+    "tcp_position_base_m": {
+     "x": 0.383080583541779,
+     "y": -0.15350109087422886,
+     "z": 0.47759144886888877
+    }
+   }
+  }
+ ],
+ "search": []
+}
