@@ -1,0 +1,50 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/tmp/r03g/int/simulation/rua_g/native_replay.py", line 48, in <module>
+    for tag,row in read(root/'ledger.json').items():
+  File "/tmp/r03g/int/simulation/model.py", line 17, in read
+    return json.loads(Path(p).read_text())
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r03g/int/simulation/.external/FM-01/ledger.json'
+GS21 steps 388 air 7702 7702 object mm [-30.3838, 0.2134, -1.8891]
+first sample 75 send vs boundary ms -180.65607
+1 delivered step 141 inputs in flight 56
+observe read
+2 delivered step 285 inputs in flight 135
+shift_world motion_completed
+nominal TCP mm [-30.0, 0.0, 0.0] object mm [-29.6741, 0.0214, 0.938]
+3 delivered step 316 inputs in flight 11
+observe read
+4 delivered step 388 inputs in flight 66
+tokens 18203 peak lag ms 7666.888044
+GS23 steps 86 air 127 127 object mm [-31.0538, -0.3203, -0.7816]
+first sample 81 send vs boundary ms 236.956397
+1 delivered step 81 inputs in flight 0
+shift_world motion_completed
+nominal TCP mm [-30.0, 0.0, 0.0] object mm [-31.0538, -0.3203, -0.7816]
+2 delivered step 86 inputs in flight 0
+observe read
+3 delivered step 86 inputs in flight 0
+read_body_state read
+4 delivered step 86 inputs in flight 0
+tokens 16007 peak lag ms 6968.003104
+clear True 0 {'link_hits': {}, 'self_hit': False, 'payload': 0, 'table_gap_m': 0.14}
+table False 0 {'link_hits': {}, 'self_hit': False, 'payload': 0, 'table_gap_m': -0.004999999999999977}
+arm False 0 {'link_hits': {'1': 1}, 'self_hit': False, 'payload': 0, 'table_gap_m': 0.14}
+hand False 0 {'link_hits': {'0': 1}, 'self_hit': False, 'payload': 0, 'table_gap_m': 0.14}
+payload False 0 {'link_hits': {}, 'self_hit': False, 'payload': 1, 'table_gap_m': 0.14}
+oversized_box_same_obstacle True 1 {'link_hits': {}, 'self_hit': False, 'payload': 0, 'table_gap_m': 0.14}
+unsampled_midpoint True 0 {'link_hits': {}, 'self_hit': False, 'payload': 0, 'table_gap_m': 0.14}
+sampled_midpoint False 0 {'link_hits': {}, 'self_hit': False, 'payload': 1, 'table_gap_m': 0.14}
+self False 0 {'link_hits': {}, 'self_hit': True, 'payload': 0, 'table_gap_m': 0.14}
+epoch, unknown, contact gates, single partial handoff passed
+continuous 1 0 0.01 1 False
+continuous 1 1 0.08 0 False
+continuous 2 0 0.01 1 False
+continuous 2 1 0.08 0 True

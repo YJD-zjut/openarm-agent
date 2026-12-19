@@ -1,0 +1,67 @@
+test_accounting (rua_g.test_open.Tests) ... ok
+test_capacity (rua_g.test_open.Tests) ... ok
+test_contract (rua_g.test_open.Tests) ... ok
+test_duplicate (rua_g.test_open.Tests) ... ok
+test_failures (rua_g.test_open.Tests) ... ok
+test_fixed_contract (rua_g.test_open.Tests) ... ok
+test_lost_reply_does_not_prove_non_delivery (rua_g.test_open.Tests) ... ok
+test_open (rua_g.test_open.Tests) ... ok
+test_protection (rua_g.test_open.Tests) ... ok
+test_worker (rua_g.test_open.Tests) ... ok
+test_load (rua_g.test_guards.Checks) ... ok
+test_nearest (rua_g.test_guards.Checks) ... ok
+test_read_only (rua_g.test_guards.Checks) ... ok
+test_release (rua_g.test_guards.Checks) ... ok
+test_width (rua_g.test_guards.Checks) ... ok
+test_edge_sloped_invalid_and_identity (rua_g.test_region.TestRegion) ... ok
+test_real_archive (rua_g.test_region.TestRegion) ... ERROR
+test_effect (rua_f.test_contract.Contract) ... ok
+test_historical (rua_f.test_contract.Contract) ... ok
+test_opposed (rua_f.test_contract.Contract) ... ok
+test_repeat (rua_f.test_contract.Contract) ... ok
+test_visibility (rua_f.test_contract.Contract) ... ok
+test_initial_regression (r03g_test.Advancement) ... ok
+test_cross_profile (r03g_test.ClockBinding) ... ok
+test_frames (r03g_test.Interface) ... ok
+test_openness (r03g_test.Interface) ... ok
+test_partial_axes (r03g_test.Interface) ... ok
+test_support (r03g_test.Interface) ... ok
+test_workspace (r03g_test.Interface) ... ok
+test_frame_phase (r03g_test.LiveReader) ... ok
+test_delegation (r03g_test.Route) ... ok
+test_dispatch (r03g_test.Shift) ... ok
+test_midpoint (r03g_test.Swept) ... ok
+test_binding (r03re_test.Limits) ... ok
+test_boundaries (r03re_test.Limits) ... ok
+test_contact (r03re_test.Limits) ... ok
+test_first_capture (r03re_test.Limits) ... ok
+test_shape (r03re_test.Limits) ... ok
+test_attributes (r03c_reads_test.BatchTest) ... ok
+test_reads (r03c_reads_test.BatchTest) ... ok
+test_actual_mixed (r03c_test.Tests) ... ok
+test_batch (r03c_test.Tests) ... ok
+test_config (r03c_test.Tests) ... ok
+test_python (r03c_test.Tests) ... ok
+test_real_programs (r03c_test.Tests) ... ok
+test_exclusions (r03d_support_test.Surface) ... ok
+test_permission (r03d_support_test.Surface) ... ok
+test_recontact (r03d_support_test.Surface) ... ok
+
+======================================================================
+ERROR: test_real_archive (rua_g.test_region.TestRegion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03g/int/simulation/rua_g/test_region.py", line 48, in test_real_archive
+    p=root/'runs'/read(root/'ledger.json')['A07']['folder']
+  File "/tmp/r03g/int/simulation/model.py", line 17, in read
+    return json.loads(Path(p).read_text())
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r03g/int/simulation/.external/FM-01/ledger.json'
+
+----------------------------------------------------------------------
+Ran 48 tests in 0.518s
+
+FAILED (errors=1)
