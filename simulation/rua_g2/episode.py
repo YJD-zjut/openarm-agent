@@ -9,6 +9,12 @@ class General(RegionQueries):
     sim_class = Bound
     writes = RegionQueries.writes | {'execute_pose'}
 
+    def failure(self,out):
+        if isinstance(out,dict) and out.get('profile')==self.profile and out.get('error') in (
+                'delivery_unknown','accounting_error'):
+            return out['error']
+        return super().failure(out)
+
     def setup(self):
         cfg,tools,task,budget = super().setup()
         txt = dict(type='string')

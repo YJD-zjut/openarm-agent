@@ -77,7 +77,7 @@ def main(path, device):
         use_safetensors=True, device_map={'':device}).eval()
     cap = capacity(net, proc, verified)
     stops = native.boundaries(proc.tokenizer, net.generation_config.eos_token_id)
-    print(json.dumps(dict(ready=True, profile=PROFILE, capacity=cap, verified=verified,
+    print(json.dumps(dict(ready=True, echo_id=True, profile=PROFILE, capacity=cap, verified=verified,
                           revision=native.models['4B']['revision'], stops=stops,
                           torch=torch.__version__, transformers=transformers.__version__)),
           file=channel, flush=True)
@@ -85,11 +85,14 @@ def main(path, device):
         t = time.monotonic()
         try:
             with torch.inference_mode():
-                result = turn(json.loads(line), i, native, proc, net, device, dtype, stops, cap)
+                request = json.loads(line)
+                result = turn(request, i, native, proc, net, device, dtype, stops, cap)
         except Exception as exc:
             print(json.dumps(dict(profile=PROFILE, error='service_exception',
                                   reason=type(exc).__name__)), file=channel, flush=True)
             raise
+        if 'client_request_id' in request:
+            result.update(client_request_id=request['client_request_id'], revision=native.models['4B']['revision'])
         result.update(seconds=time.monotonic()-t, peak_bytes=torch.cuda.max_memory_allocated())
         print(json.dumps(result, allow_nan=False), file=channel, flush=True)
 
