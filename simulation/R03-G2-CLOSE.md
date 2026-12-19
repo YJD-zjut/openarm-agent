@@ -117,3 +117,5 @@ OPENARM_SIM_ROOT=/你的已核验克隆/research/r03_f_monitor python -m unittes
 上述限制不会被本轮测试通过或已取得局部真实成功抵消。原历史分数不改，无新模型/训练/服务器/真机运行。
 
 预载原件扫描最低的是旧FS32约3.756N（物重0.53955N、普通release），不等价于当前supported_open的低预载正控；22段原始数值完整列在latest-peer-full.txt，不人为定义新“低载阈值”。
+
+截至监工8a7ddda的最终共同源码：Panda51项通过（科学家实测），OpenArm34项通过（共同5b58fdc实测，见latest-openarm34.txt），源文件与共同候选一致，套件含交集，不累加。先前50/33输出按当时固定版本保留。
