@@ -13,7 +13,7 @@ def bind(cfg,boxes,first,fixture,index,d46,profile,loads,clock,damping):
         raise ValueError('continuous worker binding')
 
 def command_allowed(cmd,count,continuous):
-    if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd) and not continuous:raise ValueError('continuous profile only')
+    if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd) and not continuous:raise ValueError('continuous profile only')
     steps=reserve(cmd)  # validate even when there is no cumulative cap
     return continuous or count+steps<=375-(0 if 'maintain' in cmd else EXT)
 

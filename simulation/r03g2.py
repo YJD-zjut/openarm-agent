@@ -26,6 +26,8 @@ def tools_for(items):
             p['properties']['drive_steps']=dict(type='integer',minimum=1)
             p['properties']['stabilize_release']=dict(type='boolean')
             p['properties']['release_control']=dict(type='string',enum=['zero_increment'])
+            p['properties']['release_continuity']=dict(type='string',enum=['hand_or_table'])
+            f['description']+=' Optional release_continuity=hand_or_table requires initial table support; during opening permits table or confirmed opposed-hand carriage within existing relative-motion scope. Records actual table support separately; if neither remains confirmed the guard stops.'
             f['description']+=' Optional release_control=zero_increment opens with zero arm increments instead of tracking a fixed measured pose. Supported open only. Motion may drift; independent guard remains.'
             f['description']+=' Supported open may request stabilize_release=true to counter measured velocity using existing OSC dynamics. Same contact guard; success unknown until feedback.'
             f['description']=f['description'].replace('12 steps.', 'Default 12 steps, keeps driving during moves. Optional drive_steps pulses open/close for that many control updates, then keeps jaw target in moves. Measure gap; no exact opening guarantee.')
@@ -124,11 +126,11 @@ class Session(Sweep):
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
     def prepare_motion(self,name,args,state):
-        if name=='gripper' and isinstance(args,dict) and ('drive_steps' in args or 'stabilize_release' in args or 'release_control' in args):
+        if name=='gripper' and isinstance(args,dict) and ('drive_steps' in args or 'stabilize_release' in args or 'release_control' in args or 'release_continuity' in args):
             from r01_a11_guard import reserve
             if 'stabilize_release' in args and 'release_control' in args:raise ValueError('choose one release control')
-            target,cmd,_=super().prepare_motion(name,{k:v for k,v in args.items() if k not in ('drive_steps','stabilize_release','release_control')},state)
-            cmd=dict(cmd,**{k:args[k] for k in ('drive_steps','stabilize_release','release_control') if k in args})
+            target,cmd,_=super().prepare_motion(name,{k:v for k,v in args.items() if k not in ('drive_steps','stabilize_release','release_control','release_continuity')},state)
+            cmd=dict(cmd,**{k:args[k] for k in ('drive_steps','stabilize_release','release_control','release_continuity') if k in args})
             return cmd,cmd,reserve(cmd)
         if name=='maintain_pose' and getattr(self,'held_reference',None) is not None:
             from limits13 import preflight
