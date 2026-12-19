@@ -22,7 +22,7 @@ def residual(cmd, end):
 
 
 def partial(a):
-    if a.get('cmd',{}).get('continuation')=='contact_checked':
+    if (a.get('cmd') or {}).get('continuation')=='contact_checked':
         from r03g2_carriage import partial as carried
         return carried(a)
     r = a["receipt"]
@@ -64,7 +64,7 @@ def partial(a):
 
 
 def transferable(a):
-    if a.get('cmd',{}).get('continuation')=='contact_checked':
+    if (a.get('cmd') or {}).get('continuation')=='contact_checked':
         from r03g2_carriage import transferable as carried
         return carried(a)
     x = a.get("state46")

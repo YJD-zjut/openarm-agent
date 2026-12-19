@@ -209,3 +209,8 @@ class ReleaseRegion(unittest.TestCase):
         self.assertEqual(a.update(v,'release',False),'release hand motion outside pad scope')
         v['tcp']=[0,0,0];v['fingers']=[(14,21,True)]
         self.assertEqual(a.update(v,'release',False),'changed body')
+
+class InitReceipt(unittest.TestCase):
+    def test_none_command(self):
+        from r01_d046 import partial
+        self.assertFalse(partial(dict(cmd=None,source46='other',receipt={})))

@@ -8,7 +8,7 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag=='G2S39':
+    if tag in ('G2S39','G2S40'):
         prefix(s,5)
         p=s.current()['eef'].copy();p[0]-=.03
         a=dict(move(p),motion_criteria=dict(position_m=1e-7,rotation_rad=.045),continuation='contact_checked')
