@@ -7,7 +7,7 @@ from r03g_compare import rows,root
 from r03f_alignment import pair,channels
 def plot():
     fig,ax=plt.subplots(3,1,figsize=(8,7),sharex=True)
-    for tag in ('G2S27','G2S34','G2S35'):
+    for tag in ('G2S27','G2S35','G2S36'):
         r=rows(tag)
         last=max(x['key'][0] for x in r if x['action']=='release') if False else next(x['key'][0] for x in reversed(r) if x['action']=='release')
         loads=list(map(json.loads,gzip.open(root/tag/'evaluation/loads.jsonl.gz')))
