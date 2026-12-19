@@ -41,6 +41,19 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
         print('lower',r['status'],r.get('reason'),r.get('physical_feedback'),flush=True)
     elif tag=='G2S06':
         program(s,'GS06')
+    elif tag in ('G2S22','G2S23'):
+        prefix(s,5)
+        p=s.current()['eef'].copy()
+        if tag=='G2S22':p[0]-=.03
+        else:p[2]=.022
+        assert s.actor('view','observe',{})['status']=='read'
+        ref=s.actor('preview','preview_move',move(p))['ref']
+        # Enclose the observed grazing surface, including its side beyond
+        # the old nominal box. Symmetric pad extent is a proxy, not truth.
+        r=s.actor('carry','follow_plan',dict(ref=ref,route='carry',
+            min_tcp_m=[-.052,-.034,-.029],max_tcp_m=[.029,.034,.029]))
+        print(r['status'],r['output'].get('error'),s.current()['steps'])
+        if tag=='G2S23':assert s.current()['steps']==100
     elif tag in ('G2S20','G2S21'):
         route(s,'GS18' if tag=='G2S20' else 'GS19')
     elif tag in ('G2S07','G2S08'):

@@ -69,7 +69,7 @@ def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False,associate=
     if associate:
         from r03g2_sweep import attached,sweep_links
         if not unbound:raise ValueError("association requires conservative fallback")
-        assumed=attached(m,d,pts,x,r,lo,hi,previous_view)
+        assumed=attached(m,d,pts,x,r,lo,hi,previous_view,data)
         last_links={}
     # Exclusion conditional on a rigid, correctly specified load; never clear
     # the support plane, never exclude additional points as the proxy moves.

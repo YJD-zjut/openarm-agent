@@ -37,7 +37,7 @@ def tools_for(items):
         if k=='workspace':
             f['description']=f['description'].replace('latest image delivered','all observed frames delivered')
         if k=='follow_plan':
-            f['description']=f['description'].replace('Assumes contents of initial box move together.', 'Requires one visible connected component near both pads, within the declared box. Separate pad-local fragments require previous dual free space. Attachment is uncertain. Swept convex hulls may overestimate interference.')
+            f['description']=f['description'].replace('Assumes contents of initial box move together.', 'Requires one visible connected component near both pads, within the declared box. Extra fragments need dual prior free space and pad proximity or adjacent color-consistent pixels. Include observed sides in bounds. Attachment is uncertain. Swept convex hulls may overestimate interference.')
             f['description']+=' OSC tracks goals, not exact predicted joints. Carry is a screened direct goal, not obstacle avoidance.'
     return out
 

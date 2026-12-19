@@ -116,3 +116,14 @@ class DepthChange(unittest.TestCase):
         pts=np.array([[0.,0,.5],[0.,0,1.],[-1.,0,.5],[1.,1.,.5]])
         p['robot0_eye_in_hand_z'][2,2]=.4
         self.assertEqual(newly_occupied(pts,p,.003).tolist(),[True,False,False,False])
+    def test_grazing(self):
+        import numpy as np
+        from r03g2_sweep import grazing
+        pts=np.array([[i+.5,.5,1.] for i in range(4)])
+        p={c+n:a.copy() for c in ('agentview','robot0_eye_in_hand') for n,a in
+           [('_K',np.eye(3)),('_T',np.eye(4)),('_z',np.ones((1,4))),
+            ('',np.array([[[10,20,40],[20,40,80],[20,40,80],[20,40,80]]]))]}
+        seed=np.array([True,False,False,False])
+        self.assertEqual(grazing(pts,~seed,seed,p).tolist(),[False,True,False,False])
+        for c in ('agentview','robot0_eye_in_hand'):p[c][0,1]=[80,20,10]
+        self.assertFalse(grazing(pts,~seed,seed,p).any())

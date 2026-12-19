@@ -4,7 +4,7 @@ from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components
 from r01_a11_guard import PAD
 
-def attached(m,d,pts,x,r,lo,hi,previous=None):
+def attached(m,d,pts,x,r,lo,hi,previous=None,packet=None):
     # Opposed-contact gate enforced by caller. Find one connected visible component
     # supported near BOTH real pads. No class names, body ids or object coordinates.
     keep=np.zeros(len(pts),bool)
@@ -44,6 +44,18 @@ def attached(m,d,pts,x,r,lo,hi,previous=None):
                     ((local[ids]>=lo)&(local[ids]<=hi)).all() and
                     newly_occupied(pts[ids],previous,eps).all()):
                 keep[ids]=True
+        if packet is not None:
+            # Never erase arbitrary points in an expanded proposal. The
+            # fragment must lie beside a pad seed in the image and within
+            # the measured jaw neighborhood, with prior dual free space.
+            seed=pad & keep[select]
+            eligible=~keep[select] & newly_occupied(pts[select],previous,eps)
+            adjacent=grazing(pts[select],eligible,seed,packet)
+            connected=select[adjacent]
+            if not ((local[connected]>=lo)&(local[connected]<=hi)).all():
+                keep[:]=False
+            else:
+                keep[connected]=True
     return keep
 
 def sweep_links(tree,m,d,shapes,prior):
@@ -109,3 +121,28 @@ def newly_occupied(pts,previous,band):
         good[ids] &= np.isfinite(depth)&(depth>q[ids,2]+band)
         result &= good
     return result
+
+def grazing(pts,eligible,seed,packet):
+    """One projected edge only, no chaining. Require indistinguishable RGB
+    under uint8 quantization and common shading change, at measured depth."""
+    out=np.zeros(len(pts),bool)
+    for cam in ('agentview','robot0_eye_in_hand'):
+        z,k,t=(packet[cam+i] for i in ('_z','_K','_T'))
+        q=(pts-t[:3,3])@t[:3,:3]@k.T
+        ij=q[:,:2]/np.where(q[:,2]>0,q[:,2],1)[:,None]
+        uv=np.floor(ij).astype(int)
+        hit=(q[:,2]>0)&(uv>=0).all(1)&(uv<z.shape[::-1]).all(1)
+        ids=np.flatnonzero(hit)
+        x,y=uv[ids].T
+        hit[ids] &= np.isclose(z[y,x],q[ids,2],rtol=0,atol=1e-6)
+        for i in np.flatnonzero(hit&eligible):
+            x,y=uv[i]
+            a=packet[cam][y,x].astype(float)
+            if not a.any():continue
+            for j in np.flatnonzero(hit&seed&(np.abs(uv-uv[i]).sum(1)==1)):
+                u,v=uv[j]
+                b=packet[cam][v,u].astype(float)
+                if b.any() and ((a-.5)/(b+.5)).max()<=((a+.5)/np.maximum(b-.5,1e-12)).min():
+                    out[i]=True
+                    break
+    return out
