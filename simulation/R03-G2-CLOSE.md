@@ -99,3 +99,7 @@ OPENARM_SIM_ROOT=/你的已核验克隆/research/r03_f_monitor python -m unittes
 ```
 
 原测试/接口配置失败、成功输出及实际版本在CLOSE-review中分别保留。33项套件需要模型模块可导入及FM-01路径均正确；这不意味着FM-01目录含OpenArm模型资产，实际物理重跑请勿把它当模型根。共同入口仍保持单写和未知执行隔离。
+
+### 监工最新3a3ef57增量接入与分析器回归
+
+已继承监工112b35e、5f4561a、3a3ef57原提交并保留署名。独立运行其close_review发现两处分析器问题：资源集合使用Path下标导致TypeError；S27将原模型混合多调用与合法的invalid_batch拒绝事件强求相等。已定向修正为Path连接、按原协议复算归一化，并核拒绝调用没有执行授权；原始模型意图仍单列。补丁首次误将无工具终答送入工具解析器的本端测试失败也保留，已仅对tool_calls响应执行归一化，不改实际Agent协议。固定原件全量复算最终exceptions=[]（见peer-close-review-final.txt），不是通过忽略异常变绿。所有147响应实际finish_reason为142 tool_calls、5 stop，无length；这只排除本批4096已发生截断，不能证明未来4096总够。

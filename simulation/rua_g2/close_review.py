@@ -21,7 +21,7 @@ def stats():
         assert row[:3]==[a[k] for k in ('steps','requests','tokens')],(d,row,a)
         totals=[x+y for x,y in zip(totals,row)]
         if row[-1]:print(d.name,'steps responses tokens wires',row)
-    print('resource rows',len(book),'totals',totals,'missing',sorted(set(map(src,range(1,45)))-{D[a['tag']] for a in book}))
+    print('resource rows',len(book),'totals',totals,'missing',sorted(set(map(src,range(1,45)))-{D/a['tag'] for a in book}))
 def files(d):
     f=json.loads((d/'files.json').read_bytes());absent=[];w={}
     for k,h in f.items():
@@ -38,19 +38,31 @@ def files(d):
     return f,w
 def wire(d,f,w,group):
     assert len(w)==len(group('preflight'))==len(group('delivery'))==len(group('charge'))
-    calls={};tokens=0
+    calls={};normalized={};tokens=0
     for j in range(1,len(w)+1):
         p=group('preflight')[j-1]; r=json.loads((d/f'{j}.response').read_bytes())
         assert p['wire']==group('delivery')[j-1]['wire']==f[f'{j}.wire'] and p['spent']==tokens
         assert not any(s in json.dumps(w[j]['messages']) for s in ['solve_z_N','balance_N','evaluation/trace','peak_opposed_air_m'])
         tokens+=r['usage']['total_tokens'];assert tokens==group('charge')[j-1]['spent']
+        from r03c import protocol
+        if r['choices'][0]['finish_reason']=='tool_calls':
+            normalized.update({cid:(name,args) for cid,name,args in protocol(r['choices'][0],None,spatial=True)})
         m=r['choices'][0]['message']
         for c in m.get('tool_calls',[]):
             fn=c['function'];assert c['id'] not in calls and fn['name'] in {t['function']['name'] for t in w[j]['tools']}
             calls[c['id']]=(fn['name'],json.loads(fn['arguments']))
     intents={e['cid']:(e['tool'],e['args']) for e in group('g2_intent') if not e['parent']}
     print('model',len(w),tokens,'calls',len(calls),'unmatched',set(calls)^set(intents),'tools',[n for n,_ in calls.values()])
-    assert all(calls[k]==intents[k] for k in calls.keys()&intents.keys())
+    decisions={x['id']:x['intent'].get('call_id') for x in group('decision')}
+    authorized={decisions[x['decision']] for x in group('authorized')}
+    rejected=[]
+    for k in calls.keys()&intents.keys():
+        if calls[k]==intents[k]:continue
+        # Original model intention and parser rejection are different evidence.
+        assert intents[k][0]=='invalid_batch' and normalized[k]==intents[k],k
+        assert k not in authorized,k
+        rejected.append(k)
+    print('raw calls preserved; parser rejected without authorization',sorted(rejected))
 def negatives(a):
     from r03g2_carriage import transferable
     assert transferable(a)
