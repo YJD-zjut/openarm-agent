@@ -94,7 +94,7 @@ class Local(Session):
         x = super().current()
         return dict(
             x,
-            remaining_actor_steps=max(0, self.actor_limit - x["steps"]),
+            remaining_actor_steps=None if self.actor_limit is None else max(0, self.actor_limit - x["steps"]),
             contact_checks=json.loads(str(self.arm.data["contact_facts"])),
         )
 
@@ -156,7 +156,7 @@ class Local(Session):
 
         self.source = "deterministic"
         self._extending = True
-        self.limit = self.actor_limit + EXT
+        self.limit = None if self.actor_limit is None else self.actor_limit + EXT
         try:
             return self.call(uuid.uuid4().hex, "_evaluation", {}, self.current()["id"])
         finally:

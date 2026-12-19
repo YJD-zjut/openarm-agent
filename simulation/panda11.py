@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -35,11 +35,16 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             boxes=r03e_boxes.verify(cfg0,states,index,d46,a11)
         import r01_first_record
         r01_first_record.bind(out,boxes)
+    if continuous:
+        from r03re_window import bind
+        if not isolated or not first:raise ValueError('isolated only')
+        bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
         camera_widths=384,
         camera_depths=True,
+        **({"ignore_done": True} if continuous else {}),
     )
     from servo13 import Servo
 
@@ -64,6 +69,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         raise ValueError('isolated boxes required')
     count = 0
     try:
+        if load_audit:
+            from r03re_window import receipt as profile_receipt
+            (out/'re_window.json').write_text(json.dumps(profile_receipt(env,continuous)))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -112,6 +120,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             scope=Scope(env,priv/'boundary.jsonl')
             if d46:
                 scope.attach(env,servo,a11)
+                scope.continuous=continuous
                 scope.measured=state
                 scope.g=-1.
                 cfg=json.loads((out/"config.json").read_text())
@@ -135,7 +144,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
         def step(a):
             nonlocal obs, count
-            if count >= (a11 or 230):
+            if not continuous and count >= (a11 or 230):
                 raise ValueError("step_budget")
             if scope:
                 scope.step+=1
@@ -337,6 +346,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
 
 if __name__ == "__main__":
+    from r03re_window import FLAG
+    if sys.argv[4:]==[FLAG]:
+        worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
+               a11=375,d46=True,load_audit=True,continuous=True)
+        sys.exit(0)
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
     cap={'--d046-172':172,'--d046-375':375,'--fs-load-375':375,'--fs-precision-375':375,'--fs-clock-375':375,'--fs-hold-375':375,'--fs-handoff-375':375}.get(sys.argv[4]) if len(sys.argv)==5 else None

@@ -1,0 +1,30 @@
+"""RE-S02. Isolated explicit profile, never a model argument."""
+import json
+from r01_a11_guard import reserve, EXT
+
+FLAG='--re-boxes-continuous'
+
+def bind(cfg,boxes,first,fixture,index,d46,profile,loads,clock,damping):
+    from r03e_boxes import config
+    if not (first and fixture and index==0 and d46 and profile==375 and
+            loads is True and not clock and not damping and boxes in ('E02','E05')
+            and cfg==config(boxes,paced=True)):
+        raise ValueError('continuous worker binding')
+
+def command_allowed(cmd,count,continuous):
+    steps=reserve(cmd)  # validate even when there is no cumulative cap
+    return continuous or count+steps<=375-(0 if 'maintain' in cmd else EXT)
+
+def receipt(env,continuous):
+    inner=env.env
+    if bool(inner.ignore_done)!=continuous:
+        raise RuntimeError('unexpected environment horizon policy')
+    return dict(open_steps=continuous,horizon=inner.horizon,ignore_done=bool(inner.ignore_done),
+                control_freq=inner.control_freq,segment_max=54,evaluation_steps=EXT)
+
+def check_worker(arm):
+    if arm.worker_flags!=(FLAG,) or not arm.isolated_r01 or not arm.window46:
+        raise ValueError('continuous session binding')
+    meta=json.loads((arm.run/'re_window.json').read_bytes())
+    if meta.get('open_steps') is not True or meta.get('ignore_done') is not True:
+        raise ValueError('continuous worker receipt')

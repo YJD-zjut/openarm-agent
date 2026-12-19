@@ -247,7 +247,8 @@ class Window(A1Scope):
             if self.cap == 172:
                 require(set(cmd) == {"xyz", "quat"} and count + 54 <= 172)
             else:
-                require(count + reserve(cmd) <= 375 - (0 if "maintain" in cmd else 5))
+                from r03re_window import command_allowed
+                require(command_allowed(cmd,count,getattr(self,"continuous",False)))
             if self.previous:
                 require(
                     self.previous["decision46"] == "new_check"

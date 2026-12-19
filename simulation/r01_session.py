@@ -86,7 +86,10 @@ class Session:
             if s['locked']:raise ValueError('locked')
             target,cmd,reserve=self.prepare_motion(name,args,s)
             if hasattr(self,'a11_check'):self.a11_check(cmd,reserve)
-            if s['steps']+reserve>self.limit:raise ValueError('insufficient_segment_budget')
+            if self.limit is None:
+                from r03re_window import check_worker
+                check_worker(self.arm)
+            elif s['steps']+reserve>self.limit:raise ValueError('insufficient_segment_budget')
         except (ValueError,OverflowError,TypeError) as e:
             self.event('refused',decision=decision,reason=str(e))
             return self.feedback(call_id,dict(status='not_started',reason=str(e)))
