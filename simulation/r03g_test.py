@@ -107,3 +107,19 @@ class ClockBinding(unittest.TestCase):
                     arm.worker_flags=(flag,)
                     if (flag==CLOCK)==(clock==75):check_worker(arm)
                     else:self.assertRaises(ValueError,check_worker,arm)
+
+class Shift(unittest.TestCase):
+    def test_dispatch(self):
+        from r03g_duplex import delta_goal,dispatch
+        a={'delta_m':[-.03,0,0]}
+        for x in ([.05,0,.05],[.01,0,.1]):
+            state=dict(START,eef=x,contact_checks=dict(empty=False,supported=False,opposed_recent=True))
+            target=delta_goal(state,a)
+            self.assertAlmostEqual(target['xyz_m'][0],x[0]-.03)
+            self.assertEqual(target['xyz_m'][2],x[2])
+            self.assertEqual(target['orientation']['quat_xyzw'],START['quat'])
+            s=Mock(unknown=False)
+            s.current.return_value=state
+            self.assertEqual(dispatch(s,dict(epoch=1,call=['id','shift_world',a]),2,'GS17'),'cancelled')
+            s.actor.assert_not_called()
+        self.assertRaises(ValueError,delta_goal,START,dict(delta_m=[True,0,0]))
