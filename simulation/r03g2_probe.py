@@ -8,7 +8,18 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag=='G2S03':
+    if tag=='G2S18':
+        for i,n in enumerate((1,3,7)):
+            issue(s,str(i),'gripper',command='close',drive_steps=n)
+            print('gap',n,s.current()['gap_m'])
+            if not i:
+                issue(s,'pulse_move','move',**move([-.15,-.01,.26]))
+                print('postmove',s.current()['gap_m'])
+        issue(s,'open','gripper',command='open')
+        print('gap restored',s.current()['gap_m'])
+    elif tag=='G2S19':
+        program(s,'GS06')
+    elif tag=='G2S03':
         issue(s,'long','maintain_pose',reference='current_state',steps=120)
         x=s.current()
         issue(s,'rotate','move',frame='world',xyz_m=x['eef'],

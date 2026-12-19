@@ -91,3 +91,18 @@ class SweepTests(unittest.TestCase):
         _,prev=sweep_links(tree,m,d,a,{})
         d.geom_xpos[0][0]=.1
         self.assertEqual(sweep_links(tree,m,d,a,prev)[0],{'0':1})
+
+class Drive(unittest.TestCase):
+    def test_drive(self):
+        from r01_a11_guard import reserve,precheck
+        from r03re_window import command_allowed
+        s=fake()
+        for n in (0,-1,False,2.5,None):
+            self.assertRaises(ValueError,s.prepare_motion,'gripper',dict(command='close',drive_steps=n),START)
+        for n in (1,12,13):
+            _,cmd,count=s.prepare_motion('gripper',dict(command='open',drive_steps=n),START)
+            self.assertEqual(count,n)
+            self.assertTrue(command_allowed(cmd,370,True))
+            self.assertRaises(ValueError,command_allowed,cmd,10,False)
+            self.assertRaises(ValueError,precheck,dict(empty=False,supported=False),cmd)
+        self.assertEqual(reserve(dict(grip=1)),12)

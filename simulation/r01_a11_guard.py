@@ -13,6 +13,7 @@ EXT = 5
 def budget(cap, steps, cmd):
     if cap not in TOTAL.values() or steps < 10:
         raise ValueError("invalid A1 capacity")
+    if 'drive_steps' in cmd:raise ValueError('fixed profile')
     if steps + reserve(cmd) > cap - (0 if "maintain" in cmd else EXT):
         raise ValueError("insufficient_segment_budget")
 
@@ -31,6 +32,11 @@ def reserve(cmd):
         return n
     if cmd == {"maintain": EXT}:
         return EXT
+    if set(cmd)=={"grip","drive_steps"}:
+        n=cmd['drive_steps']
+        if type(n)!=int or n<=0 or type(cmd['grip'])!=int or cmd['grip'] not in (-1,1):
+            raise ValueError("invalid drive")
+        return n
     if set(cmd) == {"grip"} and cmd["grip"] in (-1, 1):
         return 12
     if set(cmd) == {"xyz", "quat"}:

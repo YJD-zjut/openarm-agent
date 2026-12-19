@@ -170,6 +170,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             if scope:scope.boundary(count)
             if clock and count>10: clock.after(count,obs,state(),cu,env.sim)
 
+        pulse = False
         g = -1.0
         for _ in range(10):
             step(np.r_[np.zeros(6), g])
@@ -186,6 +187,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             receipt=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
+                if 'drive_steps' in cmd and not continuous:raise ValueError('continuous profile only')
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
                 if "until_support" in cmd:
@@ -213,14 +215,17 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         for _ in range(6):
                             step(np.r_[np.zeros(6), g])
                     elif "grip" in cmd:
+                        from r01_a11_guard import reserve
+                        pulse = "drive_steps" in cmd
+                        updates = reserve(cmd) if pulse else 12
                         g = float(cmd["grip"])
                         if g not in (-1, 1):
                             raise ValueError("grip")
                         if jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
                             from r03d_anchor import close
-                            close(state,step,servo,base,surface,jaw=g)
+                            close(state,step,servo,base,surface,jaw=g,updates=updates)
                         else:
-                            for _ in range(12):
+                            for _ in range(updates):
                                 step(np.r_[np.zeros(6), g])
                     elif "hold_steps" in cmd:
                         # Explicit world pose maintenance, preserving the existing jaw target.
@@ -286,7 +291,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 from r03d_support import pace
                                 u = pace(u)
                             prior = s["eef"].copy()
-                            step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), g])
+                            step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), 0. if pulse else g])
                             servo.record(b, u, state()["eef"] - prior)
                             if support_mode and scope.track.landed:
                                 break

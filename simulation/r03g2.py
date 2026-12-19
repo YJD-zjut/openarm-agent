@@ -18,6 +18,9 @@ def tools_for(items):
         f=t['function']
         p=f['parameters']
         k=f['name']
+        if k=='gripper':
+            p['properties']['drive_steps']=dict(type='integer',minimum=1)
+            f['description']=f['description'].replace('12 steps.', 'Default 12 steps, keeps driving during moves. Optional drive_steps pulses open/close for that many control updates, then keeps jaw target in moves. Measure gap; no exact opening guarantee.')
         if k=='maintain_pose':
             p['properties']['steps'].pop('maximum',None)
             f['description']=f['description'].replace('Finite segment, 1 to 54 control steps','Positive integer steps in reconciled segments of up to 54 control steps')
@@ -84,6 +87,11 @@ class Session(Sweep):
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
     def prepare_motion(self,name,args,state):
+        if name=='gripper' and isinstance(args,dict) and 'drive_steps' in args:
+            from r01_a11_guard import reserve
+            target,cmd,_=super().prepare_motion(name,{k:v for k,v in args.items() if k!='drive_steps'},state)
+            cmd=dict(cmd,drive_steps=args['drive_steps'])
+            return cmd,cmd,reserve(cmd)
         if name=='maintain_pose' and getattr(self,'held_reference',None) is not None:
             from limits13 import preflight
             import numpy as np
