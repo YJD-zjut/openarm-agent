@@ -1,0 +1,284 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] ready    http://127.0.0.1:11439/v1  openai+anthropic  stats http://127.0.0.1:11439/
+[server] qwen4  kv=int8 ctx=32768 ple-io=direct max-running=1 spec=0 temp=1.0 top_p=0.95 top_k=20 vision=gpu0
+[server] engine log: /home/yjd/openarm_agent/openarm-rua-local/runtime/home/.cache/basalt/2b6e2668d86e1b56/engine.log
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=11.0GB pool-affinity=auto pool=9
+[server] ram      floor 4.5 GiB (0.0 file cache) of 22.5 GiB free, 0.0 GiB experts on SSD, RAM copy target 5.9 GiB
+[server] placed   cuda0 13.2GiB 3.4s
+[server] placed   ram 6.4GiB 5.8s
+[server] loaded   19.6GiB 9.8s  cuda0=13.2GiB ram=6.4GiB
+[server] kv       0.1/0.4GiB cuda0 elastic slots=1 ceiling=32768
+[server] slots    slots 1 × up to 32768 ctx, others queue
+[server] weights  loaded, ctx=32768 images=on
+[server] video    off, no FFmpeg libraries found (tried libavformat.so.63, libavformat.so.62, libavformat.so.61, libavformat.so.60)
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=190.6
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=172/4096 85.5t/s | total 86t/s
+[server] s1 done  pp=5186/0c 1.3s 3914t/s  tg=225 86.0t/s  ttft=1.3s  end=stop  hit=92.8%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.4
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=137/4096 91.8t/s | total 92t/s
+[server] live | s1 tg=326/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=516/4096 93.4t/s | total 93t/s
+[server] live | s1 tg=710/4096 94.2t/s | total 94t/s
+[server] live | s1 tg=900/4096 94.2t/s | total 94t/s
+[server] live | s1 tg=1092/4096 94.5t/s | total 95t/s
+[server] live | s1 tg=1269/4096 93.6t/s | total 94t/s
+[server] s1 done  pp=6859/5182c 0.5s 3386t/s  tg=1431 93.3t/s  ttft=0.5s  end=stop  hit=98.3%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=47/4096 90.2t/s | total 90t/s
+[server] live | s1 tg=231/4096 91.4t/s | total 91t/s
+[server] live | s1 tg=424/4096 93.3t/s | total 93t/s
+[server] live | s1 tg=616/4096 93.9t/s | total 94t/s
+[server] live | s1 tg=809/4096 94.4t/s | total 94t/s
+[server] live | s1 tg=1000/4096 94.5t/s | total 94t/s
+[server] live | s1 tg=1190/4096 94.5t/s | total 94t/s
+[server] live | s1 tg=1368/4096 93.6t/s | total 94t/s
+[server] s1 done  pp=8472/6855c 0.5s 3429t/s  tg=1380 93.6t/s  ttft=0.5s  end=stop  hit=98.5%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=145/4096 92.2t/s | total 92t/s
+[server] live | s1 tg=338/4096 94.2t/s | total 94t/s
+[server] live | s1 tg=528/4096 94.5t/s | total 94t/s
+[server] live | s1 tg=720/4096 94.8t/s | total 95t/s
+[server] s1 done  pp=9548/8468c 0.4s 2582t/s  tg=782 94.1t/s  ttft=0.4s  end=stop  hit=98.7%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.6
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=76/4096 89.3t/s | total 89t/s
+[server] s1 done  pp=9628/9544c 0.1s  tg=92 89.1t/s  ttft=0.2s  end=stop  hit=96.1%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] s1 done  pp=9742/9719c 0.2s  tg=72 93.0t/s  ttft=0.2s  end=stop  hit=97.8%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] s1 done  pp=10343/9813c 0.3s 1594t/s  tg=29 90.9t/s  ttft=0.3s  end=stop  hit=96.9%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.5
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=11604/3962c 1.7s 4551t/s  tg=15 86.8t/s  ttft=1.7s  end=stop  hit=95.4%  pcie=0.0%
+[server] images=4 videos=0 image_tokens=576 vision_mode=dynamic media_ms=192.8
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=184/4096 91.2t/s | total 91t/s
+[server] live | s1 tg=375/4096 92.8t/s | total 93t/s
+[server] live | s1 tg=565/4096 93.5t/s | total 93t/s
+[server] s1 done  pp=13391/0c 2.1s 6377t/s  tg=693 93.0t/s  ttft=2.1s  end=stop  hit=98.3%  pcie=0.0%
+[server] images=4 videos=0 image_tokens=576 vision_mode=dynamic media_ms=4.2
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] s1 done  pp=14026/13387c 0.4s 1781t/s  tg=29 88.4t/s  ttft=0.4s  end=stop  hit=95.3%  pcie=0.0%
+[server] images=4 videos=0 image_tokens=576 vision_mode=dynamic media_ms=3.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=15297/3966c 1.9s 5900t/s  tg=15 95.4t/s  ttft=1.9s  end=stop  hit=97.2%  pcie=0.0%
+[server] images=6 videos=0 image_tokens=864 vision_mode=dynamic media_ms=197.8
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=191/4096 95.2t/s | total 95t/s
+[server] s1 done  pp=17088/0c 2.5s 6790t/s  tg=315 94.5t/s  ttft=2.5s  end=stop  hit=99.0%  pcie=0.0%
+[server] images=6 videos=0 image_tokens=864 vision_mode=dynamic media_ms=6.1
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=192/4096 95.6t/s | total 96t/s
+[server] s1 done  pp=17940/3970c 2.2s 6294t/s  tg=291 93.8t/s  ttft=2.2s  end=stop  hit=98.5%  pcie=0.0%
+[server] images=6 videos=0 image_tokens=864 vision_mode=dynamic media_ms=5.5
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] s1 done  pp=18063/17936c 0.2s  tg=15 93.7t/s  ttft=0.2s  end=stop  hit=96.4%  pcie=0.0%
+[server] images=8 videos=0 image_tokens=1152 vision_mode=dynamic media_ms=196.4
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=192/4096 95.2t/s | total 95t/s
+[server] live | s1 tg=375/4096 93.0t/s | total 93t/s
+[server] s1 done  pp=19893/0c 2.9s 6911t/s  tg=401 92.5t/s  ttft=2.9s  end=stop  hit=98.1%  pcie=0.0%
+[server] images=8 videos=0 image_tokens=1152 vision_mode=dynamic media_ms=7.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] s1 done  pp=20500/19889c 0.4s 1679t/s  tg=29 89.5t/s  ttft=0.4s  end=stop  hit=94.6%  pcie=0.0%
+[server] images=8 videos=0 image_tokens=1152 vision_mode=dynamic media_ms=8.0
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=21755/3974c 2.7s 6556t/s  tg=15 93.7t/s  ttft=2.7s  end=stop  hit=96.4%  pcie=0.0%
+[server] images=10 videos=0 image_tokens=1440 vision_mode=dynamic media_ms=198.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=23532/0c 3.3s 7031t/s  tg=172 91.9t/s  ttft=3.4s  end=stop  hit=98.0%  pcie=0.0%
+[server] images=10 videos=0 image_tokens=1440 vision_mode=dynamic media_ms=9.7
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=24628/3978c 3.1s 6739t/s  tg=15 96.2t/s  ttft=3.1s  end=stop  hit=97.1%  pcie=0.0%
+[server] images=12 videos=0 image_tokens=1728 vision_mode=dynamic media_ms=198.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=26437/0c 3.7s 7089t/s  tg=95 92.3t/s  ttft=3.8s  end=stop  hit=97.7%  pcie=0.0%
+[server] images=12 videos=0 image_tokens=1728 vision_mode=dynamic media_ms=11.3
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=27297/3982c 3.4s 6865t/s  tg=73 90.6t/s  ttft=3.4s  end=stop  hit=97.4%  pcie=0.0%
+[server] images=12 videos=0 image_tokens=1728 vision_mode=dynamic media_ms=10.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] s1 done  pp=27394/27369c 0.2s  tg=15 97.4t/s  ttft=0.2s  end=stop  hit=97.7%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=189.8
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=185/4096 92.2t/s | total 92t/s
+[server] s1 done  pp=9905/0c 1.9s 5207t/s  tg=205 92.2t/s  ttft=1.9s  end=stop  hit=97.7%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.8
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=9966/3986c 1.4s 4276t/s  tg=29 95.2t/s  ttft=1.4s  end=stop  hit=97.2%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=10650/3986c 1.5s 4488t/s  tg=104 92.5t/s  ttft=1.5s  end=stop  hit=97.9%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=190.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=188/4096 93.1t/s | total 93t/s
+[server] s1 done  pp=10207/0c 1.9s 5514t/s  tg=367 92.0t/s  ttft=1.9s  end=stop  hit=97.7%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=182/4096 90.4t/s | total 90t/s
+[server] s1 done  pp=10176/3990c 1.4s 4438t/s  tg=272 90.2t/s  ttft=1.4s  end=stop  hit=97.1%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.5
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=182/4096 90.1t/s | total 90t/s
+[server] live | s1 tg=373/4096 92.5t/s | total 92t/s
+[server] live | s1 tg=562/4096 93.1t/s | total 93t/s
+[server] live | s1 tg=751/4096 93.3t/s | total 93t/s
+[server] s1 done  pp=11551/3990c 1.6s 4728t/s  tg=799 93.0t/s  ttft=1.6s  end=stop  hit=98.2%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=184/4096 91.6t/s | total 92t/s
+[server] s1 done  pp=11457/3990c 1.6s 4588t/s  tg=373 93.2t/s  ttft=1.6s  end=stop  hit=98.2%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.0
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=192/4096 95.5t/s | total 95t/s
+[server] live | s1 tg=381/4096 94.7t/s | total 95t/s
+[server] live | s1 tg=572/4096 94.9t/s | total 95t/s
+[server] live | s1 tg=762/4096 94.7t/s | total 95t/s
+[server] live | s1 tg=952/4096 94.7t/s | total 95t/s
+[server] live | s1 tg=1140/4096 94.5t/s | total 94t/s
+[server] live | s1 tg=1331/4096 94.6t/s | total 95t/s
+[server] live | s1 tg=1520/4096 94.5t/s | total 95t/s
+[server] live | s1 tg=1702/4096 94.1t/s | total 94t/s
+[server] live | s1 tg=1880/4096 93.5t/s | total 93t/s
+[server] s1 done  pp=11566/0c 2.1s 5636t/s  tg=1988 93.4t/s  ttft=2.1s  end=stop  hit=98.6%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=180/4096 89.7t/s | total 90t/s
+[server] live | s1 tg=366/4096 91.2t/s | total 91t/s
+[server] live | s1 tg=555/4096 92.1t/s | total 92t/s
+[server] live | s1 tg=743/4096 92.5t/s | total 92t/s
+[server] live | s1 tg=932/4096 92.8t/s | total 93t/s
+[server] live | s1 tg=1120/4096 92.9t/s | total 93t/s
+[server] live | s1 tg=1309/4096 93.1t/s | total 93t/s
+[server] live | s1 tg=1494/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=1684/4096 93.1t/s | total 93t/s
+[server] live | s1 tg=1869/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=2056/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=2241/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=2429/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=2618/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=2809/4096 93.2t/s | total 93t/s
+[server] live | s1 tg=2996/4096 93.2t/s | total 93t/s
+[server] thinking budget reached (3056 tokens), wrapping up
+[server] live | s1 tg=3176/4096 93.0t/s | total 93t/s
+[server] s1 done  pp=13159/3994c 1.8s 5017t/s  tg=3180 92.8t/s  ttft=1.8s  end=stop  hit=90.9%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.1
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=187/4096 92.9t/s | total 93t/s
+[server] live | s1 tg=374/4096 93.0t/s | total 93t/s
+[server] live | s1 tg=568/4096 94.1t/s | total 94t/s
+[server] live | s1 tg=764/4096 95.0t/s | total 95t/s
+[server] live | s1 tg=960/4096 95.5t/s | total 96t/s
+[server] live | s1 tg=1155/4096 95.7t/s | total 96t/s
+[server] live | s1 tg=1351/4096 95.9t/s | total 96t/s
+[server] live | s1 tg=1547/4096 96.2t/s | total 96t/s
+[server] live | s1 tg=1736/4096 95.9t/s | total 96t/s
+[server] live | s1 tg=1930/4096 96.0t/s | total 96t/s
+[server] live | s1 tg=2120/4096 95.9t/s | total 96t/s
+[server] live | s1 tg=2311/4096 95.8t/s | total 96t/s
+[server] live | s1 tg=2503/4096 95.8t/s | total 96t/s
+[server] live | s1 tg=2697/4096 95.8t/s | total 96t/s
+[server] live | s1 tg=2890/4096 95.8t/s | total 96t/s
+[server] thinking budget reached (3056 tokens), wrapping up
+[server] live | s1 tg=3084/4096 95.9t/s | total 96t/s
+[server] live | s1 tg=3261/4096 95.4t/s | total 95t/s
+[server] s1 done  pp=14685/3994c 2.1s 5054t/s  tg=3445 95.2t/s  ttft=2.1s  end=stop  hit=95.5%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=185/4096 92.4t/s | total 92t/s
+[server] live | s1 tg=379/4096 94.5t/s | total 94t/s
+[server] live | s1 tg=575/4096 95.5t/s | total 96t/s
+[server] live | s1 tg=771/4096 96.0t/s | total 96t/s
+[server] live | s1 tg=965/4096 96.2t/s | total 96t/s
+[server] live | s1 tg=1160/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=1355/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=1551/4096 96.5t/s | total 96t/s
+[server] live | s1 tg=1747/4096 96.6t/s | total 97t/s
+[server] live | s1 tg=1941/4096 96.6t/s | total 97t/s
+[server] live | s1 tg=2130/4096 96.4t/s | total 96t/s
+[server] s1 done  pp=14499/3994c 2.0s 5231t/s  tg=2278 95.9t/s  ttft=2.0s  end=stop  hit=98.6%  pcie=0.0%
+[server] images=3 videos=0 image_tokens=432 vision_mode=dynamic media_ms=172.5
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=190/4096 94.4t/s | total 94t/s
+[server] live | s1 tg=383/4096 95.2t/s | total 95t/s
+[server] live | s1 tg=577/4096 95.7t/s | total 96t/s
+[server] live | s1 tg=771/4096 95.9t/s | total 96t/s
+[server] live | s1 tg=967/4096 96.2t/s | total 96t/s
+[server] live | s1 tg=1161/4096 96.2t/s | total 96t/s
+[server] live | s1 tg=1356/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=1547/4096 96.1t/s | total 96t/s
+[server] live | s1 tg=1740/4096 96.1t/s | total 96t/s
+[server] live | s1 tg=1934/4096 96.2t/s | total 96t/s
+[server] live | s1 tg=2129/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=2324/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=2518/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=2710/4096 96.2t/s | total 96t/s
+[server] live | s1 tg=2902/4096 96.2t/s | total 96t/s
+[server] thinking budget reached (3056 tokens), wrapping up
+[server] live | s1 tg=3093/4096 96.1t/s | total 96t/s
+[server] s1 done  pp=15964/0c 2.4s 6686t/s  tg=3097 96.0t/s  ttft=2.4s  end=stop  hit=85.9%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.5
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] s1 done  pp=13804/4029c 1.9s 5218t/s  tg=27 90.2t/s  ttft=1.9s  end=stop  hit=93.9%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=2.4
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=192/4096 95.4t/s | total 95t/s
+[server] live | s1 tg=388/4096 96.3t/s | total 96t/s
+[server] live | s1 tg=585/4096 96.7t/s | total 97t/s
+[server] live | s1 tg=781/4096 96.9t/s | total 97t/s
+[server] live | s1 tg=978/4096 97.1t/s | total 97t/s
+[server] live | s1 tg=1173/4096 97.2t/s | total 97t/s
+[server] live | s1 tg=1368/4096 97.2t/s | total 97t/s
+[server] live | s1 tg=1563/4096 97.2t/s | total 97t/s
+[server] live | s1 tg=1758/4096 97.2t/s | total 97t/s
+[server] live | s1 tg=1953/4096 97.2t/s | total 97t/s
+[server] live | s1 tg=2150/4096 97.2t/s | total 97t/s
+[server] s1 done  pp=13843/4029c 1.8s 5342t/s  tg=2328 97.1t/s  ttft=1.9s  end=stop  hit=99.2%  pcie=0.0%
+[server] images=2 videos=0 image_tokens=288 vision_mode=dynamic media_ms=1.9
+[server] thinking budget 3056 tokens, output cap 4096 (answer-room auto)
+[server] live | s1 tg=1/4096 | total 0t/s
+[server] live | s1 tg=194/4096 96.5t/s | total 96t/s
+[server] live | s1 tg=387/4096 96.4t/s | total 96t/s
+[server] live | s1 tg=582/4096 96.6t/s | total 97t/s
+[server] live | s1 tg=779/4096 96.8t/s | total 97t/s
+[server] live | s1 tg=974/4096 96.9t/s | total 97t/s
+[server] live | s1 tg=1171/4096 97.0t/s | total 97t/s
+[server] live | s1 tg=1368/4096 97.1t/s | total 97t/s
+[server] live | s1 tg=1565/4096 97.2t/s | total 97t/s
+[server] live | s1 tg=1759/4096 97.1t/s | total 97t/s
+[server] live | s1 tg=1952/4096 97.0t/s | total 97t/s
+[server] live | s1 tg=2147/4096 97.0t/s | total 97t/s
