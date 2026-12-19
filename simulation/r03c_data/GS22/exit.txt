@@ -1,0 +1,26 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/7e1ebdc69d2e491a84b004ee4f193f82
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+0 motion_completed  44
+1 motion_completed  59
+2 motion_completed  71
+3 motion_completed  81
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_live.py", line 96, in <module>
+    try:trial(s,tag=='GS22')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_live.py", line 60, in trial
+    if serial:future.result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 458, in result
+    return self.__get_result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03f_loaded.py", line 33, in propose
+    return reader(run,wire,info,1,0)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_live.py", line 54, in fresh
+    return first(run,wire,info,*args)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_live.py", line 19, in first
+    if info.get('capture_step')==81:
+NameError: name 'info' is not defined
