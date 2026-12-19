@@ -46,6 +46,8 @@ class Native:
                     wire.get('profile')==PROFILE and wire.get('model')=='qwen4' and 'max_tokens' not in wire):
                 raise ValueError('profile')
         except Exception:
+            # No POST occurred. A later call may revalidate a corrected service.
+            self.blocked = False
             return failure('configuration_error','not_sent')
         try:
             r = self.request('POST','/infer',dict(wire,client_request_id=key))

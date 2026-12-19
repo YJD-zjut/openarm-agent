@@ -6,7 +6,7 @@ def read(p):return json.loads(p.read_bytes())
 def accounting():
  rows=[]
  for p in sorted(ROOT.glob('G2S*.json'),key=lambda p:int(re.search(r'\d+',p.stem).group())):
-  if not re.fullmatch(r'G2S\d+',p.stem):continue
+  if not re.fullmatch(r'G2S\d+',p.stem) or not 1<=int(p.stem[3:])<=44:continue
   tag=p.stem;old=read(p);d=ROOT/tag
   wires=[x for x in d.glob('*.wire.refs') if re.fullmatch(r'\d+\.wire.refs',x.name)]
   responses=[x for x in d.glob('*.response') if re.fullmatch(r'\d+\.response',x.name)]

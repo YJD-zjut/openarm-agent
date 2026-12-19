@@ -18,7 +18,7 @@ def partial(a):
     body=None
     for i,(k,j,t,hits) in enumerate(a['samples']):
         if ((k,j)!=((i//25+1,i%25+1) if i<1350 else (54,26)) or
-                abs(t-.002*(25*a['start']+i))>=1e-8 or not hits):return False
+                not np.isfinite(t) or abs(t-.002*(25*a['start']+i))>=1e-8 or not hits):return False
         bodies={b for g,b,ok in hits}
         if len(bodies)!=1 or any(g not in SIDE or not ok for g,b,ok in hits):return False
         here=next(iter(bodies))
