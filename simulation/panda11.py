@@ -187,7 +187,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             receipt=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
-                if ('drive_steps' in cmd or 'stabilize_release' in cmd) and not continuous:raise ValueError('continuous profile only')
+                if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd) and not continuous:raise ValueError('continuous profile only')
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
                 if "until_support" in cmd:
@@ -228,7 +228,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         g = float(cmd["grip"])
                         if g not in (-1, 1):
                             raise ValueError("grip")
-                        if jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
+                        if cmd.get('release_control'):
+                            if cmd['release_control']!='zero_increment' or g!=-1 or not scope.track.facts['supported']:
+                                raise ValueError('supported release only')
+                            for _ in range(updates):
+                                step(np.r_[np.zeros(6),g])
+                        elif jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
                             from r03d_anchor import close
                             close(state,step,servo,base,surface,jaw=g,updates=updates,damping=damping)
                         else:
