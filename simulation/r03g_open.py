@@ -4,7 +4,7 @@ import json,sys,time,urllib.request
 from r03f_open import TASK,trial,pins,config
 from r03re_probe import Continuous,Uncapped
 
-CASES={'GS09':('E05','yellow rectangular box'),'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
+CASES={'GS20':('E02','blue cube'),'GS09':('E05','yellow rectangular box'),'GS01':('E02','blue cube'),'GS02':('E05','yellow rectangular box')}
 
 def run(tag):
     scene,label=CASES[tag]
@@ -20,7 +20,8 @@ def run(tag):
         json.dump(dict(start=time.time(),scene=scene,model=models),f)
     b=Continuous(config(scene,paced=True))
     try:
-        s=Uncapped(b,'conditional')
+        from r03g_delegate import Sweep
+        s=(Sweep if tag=='GS20' else Uncapped)(b,'conditional')
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')

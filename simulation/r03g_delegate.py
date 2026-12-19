@@ -132,6 +132,7 @@ class Delegate(Extended):
             f=t['function']
             if f['name']=='follow_plan':
                 props=f['parameters']['properties']
+                f['description']=f['description'].replace('Empty hand only.', 'Segments mode requires empty hand.').replace('same final goal/yaw','same final goal and orientation')
                 props['route']['enum']+=['track','carry']
                 for k in ['min_tcp_m','max_tcp_m']:
                     props[k]=dict(type='array',minItems=3,maxItems=3,items=dict(type='number'))
