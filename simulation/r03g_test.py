@@ -131,3 +131,16 @@ class Swept(unittest.TestCase):
         a,b=(np.zeros(3),R),(np.array([.04,0,0]),R)
         tree=cKDTree([[.02,0,0],[.02,0,.1]])
         self.assertEqual(swept(tree,a,b,np.full(3,.01))[0],1)
+
+class LiveReader(unittest.TestCase):
+    def test_frame_phase(self):
+        from unittest.mock import patch
+        from r03g_live import first
+        from r01_short import tools
+        for info in ({},{'capture_step':81}):
+            wire=dict(messages=[dict(content='Panda. Select one next'),dict(content='')],tools=deepcopy([tools[i] for i in (0,2,3)]))
+            with patch('r03g_live.request') as fn:
+                first(None,wire,info,1,0)
+                fn.assert_called_once_with(None,wire,info,1,0,open_context=True)
+            self.assertEqual('pauses' in wire['messages'][0]['content'],bool(info))
+            self.assertNotIn('remaining steps',str(wire))

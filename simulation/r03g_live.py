@@ -7,7 +7,7 @@ from r03g_duplex import Live,config,pins,propose,request,airborne,replay,issue,d
 from r03g_motion import Extended
 from r01_short import tool,view
 
-def first(run,wire,*args):
+def first(run,wire,info,*args):
     wire['max_tokens']=4096
     msg=wire['messages'][0]
     msg['content']=msg['content'].split('Select one next')[0]+(
@@ -26,7 +26,7 @@ def first(run,wire,*args):
     spec.pop('snapshot_id',None)
     wire['tools'].append(tool('shift_world','Displacement along world axes in metres from measured TCP at execution time. Keep measured orientation.',
         dict(delta_m=dict(type='array',items=dict(type='number'),minItems=3,maxItems=3)),['delta_m']))
-    return request(run,wire,*args,open_context=True)
+    return request(run,wire,info,*args,open_context=True)
 
 def resolve(x,name,a):
     if name=='shift_world':return 'move',delta_goal(x,a)
@@ -88,11 +88,11 @@ def trial(s,serial=False):
 
 if __name__=='__main__':
     pins()
-    tag={'serial':'GS22','live':'GS21'}[sys.argv[1]]
+    tag={'serial':'GS23','live':'GS21'}[sys.argv[1]]
     with (Path('runs')/('g-attempt-'+tag)).open('x') as f:f.write(tag)
     b=Live(config('E02',paced=True))
     try:
         s=Extended(b,'conditional')
-        try:trial(s,tag=='GS22')
+        try:trial(s,tag=='GS23')
         finally:s.close()
     finally:b.close()
