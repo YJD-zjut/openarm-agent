@@ -8,7 +8,7 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35'):
+    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35','G2S36'):
         from r03g_compare import root,trace
         from r03g_delegate import absolute
         src=root/'G2S27'
@@ -32,8 +32,15 @@ def run(s,tag):
             if r['status']!='motion_completed' or s.unknown:return
         opt=dict(release_control='zero_increment') if tag=='G2S34' else dict(stabilize_release=True) if tag!='G2S32' else {}
         if tag=='G2S35':opt=dict(release_continuity='hand_or_table')
+        if tag=='G2S36':opt=dict(release_control='zero_increment',release_continuity='supported_open')
         r=s.actor('open','gripper',dict(command='open',drive_steps=12,**opt))
         print('damped',r['status'],r.get('reason'),s.current()['steps'])
+        if tag=='G2S36' and r['status']=='motion_completed' and not s.unknown:
+            x=s.current()
+            p=list(x['eef']);p[2]+=.1
+            issue(s,'withdraw','move',frame='world',xyz_m=p,orientation=dict(quat_xyzw=x['quat']))
+            issue(s,'release_view','observe')
+
     elif tag=='G2S24':
         issue(s,'first','move',**move([-.12,-.27,.24]))
         r=s.actor('long','move',move([-.12,.27,.24]))
