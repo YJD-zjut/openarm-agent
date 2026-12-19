@@ -123,3 +123,11 @@ class Shift(unittest.TestCase):
             self.assertEqual(dispatch(s,dict(epoch=1,call=['id','shift_world',a]),2,'GS17'),'cancelled')
             s.actor.assert_not_called()
         self.assertRaises(ValueError,delta_goal,START,dict(delta_m=[True,0,0]))
+
+class Swept(unittest.TestCase):
+    def test_midpoint(self):
+        from r03g_delegate import swept,cKDTree
+        R=Rotation.identity()
+        a,b=(np.zeros(3),R),(np.array([.04,0,0]),R)
+        tree=cKDTree([[.02,0,0],[.02,0,.1]])
+        self.assertEqual(swept(tree,a,b,np.full(3,.01))[0],1)

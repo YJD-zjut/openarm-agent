@@ -34,7 +34,23 @@ def geometry(s):
             yield g,h[:,:3],h[:,3]
         else:raise ValueError('unmodelled link geometry')
 
-def scan(xml,data,path,lo,hi,surface):
+def swept(tree,p0,p1,size):
+    # Linear interpolation of centers + shortest-arc orientation. A point on a
+    # corner arc differs from the chord by at most radius * (1-cos(theta/2)).
+    # This bounds this Cartesian model only, not the actual OSC path.
+    from itertools import product
+    x,r=p0
+    y,t=p1
+    radius=np.linalg.norm(size)
+    pad=radius*(1-math.cos((r.inv()*t).magnitude()/2))
+    corners=np.array(list(product((-1,1),repeat=3)))*size
+    vertices=np.vstack((x+r.apply(corners),y+t.apply(corners)))
+    hull=ConvexHull(vertices).equations
+    near=tree.data[tree.query_ball_point((x+y)/2,radius+np.linalg.norm(x-y)/2+pad)]
+    count=int(np.sum((near@hull[:,:3].T+hull[:,3]<=pad).all(axis=1)))
+    return count,float(vertices[:,2].min()-pad)
+
+def scan(xml,data,path,lo,hi,surface,*,continuous=False):
     s=Static(xml)
     m,d=s.m,s.d
     if len(path)<1 or not np.array_equal(path[0],data['arm_q']):raise ValueError('path root')
@@ -52,6 +68,7 @@ def scan(xml,data,path,lo,hi,surface):
     center=(lo+hi)/2
     size=(hi-lo)/2
     rows=[]
+    previous=None
     for q in path:
         x,r=s.fk(q)
         R=r.as_matrix()
@@ -67,7 +84,19 @@ def scan(xml,data,path,lo,hi,surface):
         near=tree.data[tree.query_ball_point(pos,np.linalg.norm(size))]
         rows.append(dict(link_hits=hits,self_hit=self_hit,payload=int(inside(near,x,R,lo,hi).sum()),
                          table_gap_m=float(pos[2]-abs(R[2])@size-surface)))
+        if continuous and previous is not None:
+            n,z=swept(tree,previous,(pos,r),size)
+            rows[-1].update(swept=n,low=z-surface)
+        previous=(pos,r)
     clear=all(not (a['link_hits'] or a['self_hit'] or a['payload'] or a['table_gap_m']<=0) for a in rows)
+    if continuous:
+        # Only an existing finger overlap that disappears on departure can
+        # be reported separately. Do not exempt new points or palm/arm.
+        start=rows[0]
+        separating=all('finger' in m.body(m.geom_bodyid[int(g)]).name for g in start['link_hits'])
+        clear=bool(tree.n and len(rows)>1 and separating and not start['self_hit']
+             and start['table_gap_m']>0 and all(not (r['link_hits'] or r['self_hit'] or r['payload']
+             or r['swept'] or r['low']<=0) for r in rows[1:]))
     return dict(rows=rows,clear=clear,geoms=len(shapes),observed=len(pts),excluded=int(assumed.sum()))
 
 def loaded(state):
@@ -95,6 +124,7 @@ def track(s,cmd,invoke):
                 and end['rotation_error_rad']<=start['rotation_error_rad']):return r
 
 class Delegate(Extended):
+    swept=False
     @property
     def model_tools(self):
         tools=deepcopy(super().model_tools)
@@ -125,7 +155,7 @@ class Delegate(Extended):
         if route=='carry':
             if not loaded(x):raise ValueError('airborne opposed load required')
             lo,hi=bounds(a)
-            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'])
+            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept)
             self.event('payload_check',ref=a['ref'],bounds=a,report=report)
             if not report['clear']:raise ValueError('predicted overlap, inspect preview')
             return invoke('execute_plan',dict(ref=a['ref']))
@@ -142,3 +172,8 @@ class Delegate(Extended):
             r=invoke('move',absolute(goal))
             if r['status']!='motion_completed':return r
         return r
+
+
+class Sweep(Delegate):
+    # Development only. Keep original sampled control for paired comparison.
+    swept=True
