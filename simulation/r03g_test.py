@@ -1,0 +1,56 @@
+import unittest
+from unittest.mock import Mock
+from r03g_motion import *
+from r03c import program
+from r01_a11_guard import reserve
+from r03d_support import validate
+from r03re_window import check_worker
+from r03re_probe import Continuous
+from r03g_open import CASES
+
+START=dict(id='a',locked=False,status='confirmed',eef=[0,0,.2],quat=[1,0,0,0],surface=0,base_z=0)
+class Interface(unittest.TestCase):
+    def test_openness(self):
+        s=Extended.__new__(Extended)
+        s.variant='conditional'
+        s.readonly=False
+        self.assertIsNone(s.trial_tokens)
+        self.assertIsNone(s.decision_slots)
+        tools={t['function']['name']:t['function'] for t in s.model_tools}
+        self.assertNotIn('remaining steps',str(tools))
+        self.assertIn('orientation',tools['preview_move']['parameters']['properties'])
+        self.assertIn('lower_until_support',tools['workspace']['description'])
+        self.assertIn('motion_criteria',tools['lower_until_support']['parameters']['properties'])
+        self.assertRaises(ValueError,check_worker,Mock(worker_flags=('--fs-load-375',)))
+    def test_partial_axes(self):
+        old=pose(START['quat'])
+        for axis in ['closing_world','approach_world']:
+            j=1 if axis=='closing_world' else 2
+            got=orientation({axis:[1,0,0]},old)
+            np.testing.assert_allclose(got.as_matrix()[:,j],[1,0,0],atol=1e-12)
+        self.assertRaises(ValueError,orientation,dict(approach_world=[0,0,1]),old)
+        self.assertRaises(ValueError,orientation,dict(approach_world=[0,0,1],closing_world=[0,0,1]),old)
+        self.assertRaises(ValueError,orientation,dict(quat_xyzw=[0,0,0,0]),old)
+    def test_frames(self):
+        a=dict(frame='current_tcp',xyz_m=[0,0,.05],orientation=dict(rotation_vector_rad=[0,0,.2],rotation_frame='tcp'))
+        t=resolve_pose(a,START,None)
+        np.testing.assert_allclose(t['xyz'],[0,0,.15])
+        np.testing.assert_allclose(pose(t['quat']).as_matrix(),(pose(START['quat'])*Rotation.from_rotvec([0,0,.2])).as_matrix())
+        self.assertRaises(ValueError,resolve_pose,dict(a,frame='snapshot_tcp',snapshot_id='old'),START,None)
+        self.assertRaises(ValueError,resolve_pose,dict(a,yaw_world_rad=0),START,None)
+        self.assertRaises(ValueError,resolve_pose,a,dict(START,locked=True),None)
+    def test_support(self):
+        cmd=dict(xyz=[0,0,.07],quat=[1,0,0,0],until_support=True,motion_criteria=criteria(None))
+        f=dict(empty=False,opposed_recent=True,supported=False)
+        self.assertEqual(reserve(cmd),54)
+        validate(cmd,START,f,1)
+        self.assertRaises(ValueError,validate,cmd,START,dict(f,supported=True),1)
+        self.assertRaises(ValueError,reserve,dict(cmd,motion_criteria={}))
+    def test_workspace(self):
+        for status in ('partial','unknown','interrupted','not_started'):
+            fn=Mock(return_value=dict(status=status))
+            result=program('call("move"); call("gripper")',{},fn,float('inf'))
+            self.assertEqual(result['stop']['status'],status)
+            self.assertEqual(fn.call_count,1)
+        for code in ['import os','result=saved.__class__','result="x"*66000']:
+            self.assertIn('error',program(code,{},None,float('inf')))

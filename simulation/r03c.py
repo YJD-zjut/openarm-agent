@@ -118,7 +118,7 @@ class Workspace(Batch):
         ref=self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid,state_id=self.current()['id']))
         trail=[]
         def invoke(k,params):
-            if k not in ('move','gripper','read_body_state','maintain_pose','surface_point','hand_geometry','hand_relation','preview_move','execute_plan','observe','follow_plan'):
+            if not (k=='lower_until_support' and getattr(self,'g_program',False)) and k not in ('move','gripper','read_body_state','maintain_pose','surface_point','hand_geometry','hand_relation','preview_move','execute_plan','observe','follow_plan'):
                 return dict(status='not_started',reason='unavailable',tool=k)
             if self.diagnostic or self.unknown or self.readonly or time.monotonic()+self.arm.wait_seconds>=self.deadline:
                 return dict(status='not_started',reason='locked or deadline')
@@ -128,6 +128,8 @@ class Workspace(Batch):
             trail.append(dict(call_id=key,tool=k,status=r['status'],execution=r.get('execution'),reason=r.get('reason')))
             if k=='observe' and r['status']=='read':
                 self.extra=view(self)
+                if name=='workspace' and getattr(self,'g_program',False):
+                    return dict(status='read',snapshot_id=r['snapshot_id'],body=r['body'])
                 return dict(status='observation',snapshot_id=r['snapshot_id'],body=r['body'])
             return r
         result={}

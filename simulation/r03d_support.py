@@ -7,6 +7,10 @@ def validate_config(cfg):
         raise ValueError('unsupported contact profile')
 
 def validate(cmd,state,facts,g):
+    if 'motion_criteria' in cmd:
+        from r02_motion_criteria import criteria
+        criteria(cmd['motion_criteria'])
+        cmd={k:v for k,v in cmd.items() if k!='motion_criteria'}
     if (set(cmd)!={'xyz','quat','until_support'} or cmd['until_support'] is not True or
         g!=1 or facts['empty'] or not facts['opposed_recent'] or facts['supported'] or
         not cmd['xyz'][2]<state['eef'][2]):
