@@ -60,3 +60,34 @@ class Boundary(unittest.TestCase):
         self.assertEqual(r['status'],'unknown')
         self.assertEqual(s.actor.call_count,1)
         self.assertIsNone(s.held_reference)
+
+class SweepTests(unittest.TestCase):
+    def test_association(self):
+        import numpy as np
+        from types import SimpleNamespace as NS
+        from scipy.spatial.transform import Rotation
+        from r03g2_sweep import attached,PAD
+        size=np.full((max(PAD)+1,3),.002)
+        pos=np.zeros_like(size)
+        pos[list(PAD),1]=[-.02,.02]
+        m=NS(ngeom=len(size),geom_size=size)
+        d=NS(geom_xpos=pos,geom_xmat=np.tile(np.eye(3).reshape(9),(len(size),1)))
+        pts=np.array([[0,y,0] for y in np.linspace(-.018,.018,21)]+[[.025,0,0],[.5,0,0]])
+        def bind(p,b):
+            return attached(m,d,p,np.zeros(3),Rotation.identity(),np.full(3,-b),np.full(3,b))
+        for b in (.03,1.):
+            self.assertEqual(bind(pts,b).tolist(),[True]*21+[False]*2)
+        self.assertFalse(bind(pts,.01).any())
+        self.assertFalse(bind(pts[[0,-1]],1.).any())
+    def test_mid_link(self):
+        import numpy as np
+        from types import SimpleNamespace as NS
+        from scipy.spatial import cKDTree
+        from r03g2_sweep import sweep_links
+        m=NS(geom_dataid=[-1],geom_size=[np.full(3,.01)])
+        d=NS(geom_xmat=[np.eye(3)],geom_xpos=[np.array([-.1,0,0])])
+        tree=cKDTree([[0,0,0],[0,.015,0]])
+        a=[(0,None,None)]
+        _,prev=sweep_links(tree,m,d,a,{})
+        d.geom_xpos[0][0]=.1
+        self.assertEqual(sweep_links(tree,m,d,a,prev)[0],{'0':1})

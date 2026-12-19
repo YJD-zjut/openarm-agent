@@ -32,6 +32,11 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
         program(s,'GS06')
     elif tag in ('G2S07','G2S08'):
         route(s,'GS18' if tag=='G2S07' else 'GS19')
+    elif tag=="G2S10":
+        prefix(s,5)
+        p=s.current()["eef"].copy()
+        p[0]-=.03
+        issue(s,"direct","move",**move(p))
     elif tag=='G2S09':
         x=s.current()
         a=dict(frame='world',xyz_m=[.14,.04,.12],orientation=dict(approach_world=[0,0,-1],free_roll=True))
