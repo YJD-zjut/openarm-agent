@@ -14,7 +14,7 @@ def witness(case):
     if case in ('curved','tight'):
         cfg['shapes09'][0]=['fruit',[.058,.050,.052]]
         cfg['case']='G2M-curved'
-    if case=='no_top':
+    if case in ('no_top','refined'):
         cfg['no_patches']=True
     if case=='pose':
         cfg['objects'][0][0] += .015
@@ -51,7 +51,7 @@ def witness(case):
     try:
         sid = snap()
         cam = dict(snapshot_id=sid,camera='d415')
-        top = None if case in ('curved','tight','no_top') else s.views['d415'][1]
+        top = None if case in ('curved','tight','no_top','refined') else s.views['d415'][1]
         if case=='direct':
             ref = call('select_contact',**cam,index=1)['contact_ref']
             assert not s.plans and not s.focus and s.verified(ref)[0]=='block0'
@@ -113,13 +113,13 @@ def witness(case):
             sid = snap()
             r = call('place_on_support',snapshot_id=sid,after_operation=1,x_m=cfg['zone'][0],y_m=cfg['zone'][1])
             print('place receipt',r['status'],s.locked)
-        elif case in ('independent','curved','tight','no_top'):
+        elif case in ('independent','curved','tight','no_top','refined'):
             # Developer witness only. No preview, planner truth or label-based pixel selection.
             from model import axes
-            if case in ('curved','tight','no_top'):
+            if case in ('curved','tight','no_top','refined'):
                 # Operator's approximate box in the image. Visible bounds only.
                 r = call('visible_regions',**cam,box={'curved':[468,195,566,305],'tight':[482,230,550,304],
-                     'no_top':[470,198,553,316]}[case])
+                     'no_top':[470,198,553,316],'refined':[470,198,553,316]}[case])
                 item, = r['regions']
                 lo,hi = np.array(item['visible_geometry']['aabb_m'])
                 print('visible bounds',lo,hi)
@@ -143,6 +143,9 @@ def witness(case):
                     raise ValueError('motion unfinished')
                 snap()
             move(.071,'empty')
+            if case=='refined':
+                point=call('select_contact',snapshot_id=s.snap,camera='d435',pixel=[416,85])
+                target=np.array(point['surface_base_m'])
             move(-.010,'empty')
             # Closest visible sample to the earlier measured point. Current view required.
             points=[]
