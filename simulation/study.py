@@ -177,7 +177,11 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
         if experiment:
             hist = experiment.begin(sim, hist, ev)
             ev.update(started=time.time(), setup_s=clock() - start)
-        for i in range(budget):
+        opened = getattr(experiment, "open_cognition", False)
+        if opened != (budget is None) or opened and limit is not None:
+            raise ValueError("inconsistent open cognition configuration")
+        from itertools import count
+        for i in (count() if opened else range(budget)):
             data = dict(
                 model="qwen4",
                 messages=hist,
@@ -186,11 +190,26 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                 reasoning_effort=effort,
                 max_tokens=limit,
             )
+            if opened:
+                data.pop("max_tokens")
+                data["profile"] = experiment.profile
             put(sim.run / f"{i}.request.json", data)
             t = clock()
-            out = model(data)
-            ev["requests"].append(dict(s=clock() - t, usage=out.get("usage")))
+            try:
+                out = model(data)
+            except Exception as error:
+                if not opened:
+                    raise
+                ev["requests"].append(dict(s=clock()-t, delivered=False, error=type(error).__name__))
+                ev["termination"] = "delivery_unknown"
+                break
+            ev["requests"].append(dict(s=clock() - t, usage=out.get("usage") if isinstance(out,dict) else None))
             put(sim.run / f"{i}.response.json", out)
+            if opened:
+                failure = experiment.failure(out)
+                if failure:
+                    ev["termination"] = failure
+                    break
             if "error" in out:
                 ev["termination"] = "api_error"
                 break
@@ -241,6 +260,9 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                             )
                 except Exception as e:
                     result = dict(error=str(e)[:220])
+                    if opened and valid and n in experiment.writes:
+                        ev["termination"] = "execution_unknown"
+                        result["execution_unknown"] = True
                 ev["calls"].append(
                     dict(
                         i=i,
@@ -251,6 +273,12 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                         result=result,
                     )
                 )
+                if opened and experiment.unknown(result):
+                    ev["termination"] = "execution_unknown"
+                    break
+                if opened and (sim.locked or result.get('halted')):
+                    ev["termination"] = "safety_stop"
+                    break
                 hist.append(
                     dict(
                         role="tool",
@@ -263,6 +291,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                     result.get("error", result.get("reason", result.get("status", ""))),
                     flush=True,
                 )
+            if ev["termination"] in ("execution_unknown","safety_stop"):
+                break
             if images:
                 hist.append(dict(role="user", content=images))
             if sim.locked:
@@ -274,7 +304,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
         ev.update(wall_s=clock() - start, sim_s=sim.d.time)
         put(sim.run / "history.json", hist)
         put(sim.run / "events.json", ev)
-        if cfg.get("window04"):
+        if cfg.get("window04") and (not getattr(experiment, "open_cognition", False) or ev["termination"] not in ("execution_unknown","safety_stop")):
             from timing04 import follow
 
             follow(sim)

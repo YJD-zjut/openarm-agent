@@ -1,0 +1,98 @@
+"""Isolated R03-G worker for inference_bridge. No fall-back to legacy capacity."""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+PROFILE = 'openarm-g-native'
+
+
+def capacity(net, processor, verified):
+    # Site capacity must come from a validated deployment, not the agent request.
+    text = getattr(net.config, 'text_config', net.config)
+    bounds = [verified, text.max_position_embeddings]
+    size = getattr(processor.tokenizer, 'model_max_length', None)
+    if size is not None:
+        bounds.append(size)
+    if any(type(k) is not int or k <= 0 for k in bounds):
+        raise ValueError('invalid capacity')
+    return min(bounds)
+
+
+def turn(d, i, native, proc, net, device, dtype, stops, cap):
+    result = dict(profile=PROFILE, capacity=cap, model='Qwen3.5-4B')
+    if d.get('profile') != PROFILE or 'max_tokens' in d or d.get('model') != 'qwen4':
+        return dict(result, error='configuration_error')
+    x, template, images = native.inputs(proc, d)
+    length = int(x.input_ids.shape[-1])
+    room = cap - length
+    result.update(template=template, images=images, prompt_tokens=length, available_tokens=room)
+    if room <= 0:
+        return dict(result, error='context_limit')
+    x = x.to(device)
+    if images:
+        x['pixel_values'] = x['pixel_values'].to(dtype)
+    ids = net.generate(**x, do_sample=False, max_new_tokens=room, use_cache=True,
+                       eos_token_id=list(stops))[0, length:].tolist()
+    result.update(token_ids=ids, usage=dict(prompt_tokens=length, completion_tokens=len(ids),
+                                           total_tokens=length+len(ids)))
+    if not ids or len(ids)>room or any(t in stops for t in ids[:-1]):
+        return dict(result, error='format_error')
+    stop = stops.get(ids[-1], 'length')
+    decode = proc.tokenizer.decode
+    raw = decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False)
+    text = decode(ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)
+    result.update(stop=stop, raw=text, raw_with_special=raw)
+    if stop == 'length':
+        return dict(result, error='generation_truncated')
+    try:
+        msg = native.parse_turn(text if stop == 'eos' else raw, stop, d['tools'])
+        for j, call in enumerate(msg.get('tool_calls', [])):
+            call['id'] = f'native_{i}_{j}'
+        result['choices'] = [dict(message=msg, finish_reason='tool_calls' if msg.get('tool_calls') else 'stop')]
+    except (ValueError, KeyError, TypeError) as exc:
+        result.update(error='format_error', reason=str(exc))
+    return result
+
+
+def main(path, device):
+    channel = sys.stdout
+    sys.stdout = sys.stderr
+    import torch
+    import transformers
+    from query_tiles import tiled, qwen
+    from native_boolean_worker import native
+    from egl import check
+    verified = int(os.environ['RUA_VERIFIED_CONTEXT'])
+    native.verify(path, native.models['4B'], False)
+    check()
+    if device != 'cuda' or torch.cuda.device_count()!=1 or torch.cuda.get_device_capability()!=(7,0):
+        raise RuntimeError('unexpected deployment')
+    qwen.eager_attention_forward = tiled
+    proc = transformers.AutoProcessor.from_pretrained(path, local_files_only=True)
+    dtype = torch.float16
+    net = transformers.AutoModelForImageTextToText.from_pretrained(
+        path, local_files_only=True, dtype=dtype, attn_implementation='eager',
+        use_safetensors=True, device_map={'':device}).eval()
+    cap = capacity(net, proc, verified)
+    stops = native.boundaries(proc.tokenizer, net.generation_config.eos_token_id)
+    print(json.dumps(dict(ready=True, profile=PROFILE, capacity=cap, verified=verified,
+                          revision=native.models['4B']['revision'], stops=stops,
+                          torch=torch.__version__, transformers=transformers.__version__)),
+          file=channel, flush=True)
+    for i, line in enumerate(sys.stdin):
+        t = time.monotonic()
+        try:
+            with torch.inference_mode():
+                result = turn(json.loads(line), i, native, proc, net, device, dtype, stops, cap)
+        except Exception as exc:
+            print(json.dumps(dict(profile=PROFILE, error='service_exception',
+                                  reason=type(exc).__name__)), file=channel, flush=True)
+            raise
+        result.update(seconds=time.monotonic()-t, peak_bytes=torch.cuda.max_memory_allocated())
+        print(json.dumps(result, allow_nan=False), file=channel, flush=True)
+
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]), sys.argv[2])
