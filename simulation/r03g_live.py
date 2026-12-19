@@ -16,6 +16,8 @@ def first(run,wire,*args):
         'Use one tool per turn or report your outcome, evidence and uncertainty. '
         'Use only absolute world positions for move. No placement or release.')
     wire['messages'][1]['content']='Once the current move ends, transport the blue cube a further 30 mm in negative world X while keeping it above the table. Report what actually happened.'
+    if info.get('capture_step')==81:
+        msg['content']=msg['content'].replace('First frame is historical after motion.', 'First frame is after the prior move.').replace('During each decision the controller can maintain the last commanded pose, subject to drift.', 'Physics pauses during decisions.')
     move=wire['tools'][0]['function']
     assert move['name']=='move'
     move['description']='Absolute world position (metres) with top-down yaw in radians, zero aligns local X to world X. Physical protection applies.'
@@ -32,14 +34,30 @@ def resolve(x,name,a):
     if name in ('observe','read_body_state') and not a:return name,a
     raise ValueError('outside in-air offered interface')
 
-def trial(s):
+def trial(s,serial=False):
     run=s.arm.run
     with ThreadPoolExecutor(1) as pool:
-        future=pool.submit(propose,run,1,reader=first)
+        future=None if serial else pool.submit(propose,run,1,reader=first)
         replay(s,'ES10')
+        if serial:
+            from r02_live import message
+            import numpy as np
+            x=airborne(s)
+            s.source='deterministic'
+            if s.actor('fresh','observe',{})['status']!='read':raise RuntimeError('fresh capture')
+            frame={k:np.array(s.arm.data[k],copy=True) for k in ('eef','quat','time','jaw','agentview','robot0_eye_in_hand')}
+            frame['velocity']=np.asarray(x['grip_site_velocity_world_m_s'])
+            def fresh(run,wire,info,*args):
+                info.update(captured=stamp,capture_step=81)
+                wire['messages'][2]=message(frame)
+                wire['messages'][0]['content']='Panda simulation. Previous move has ended. Images: agentview then wrist. TCP world m, quaternion xyzw, instantaneous velocity m/s. Select one next action.'
+                return first(run,wire,info,*args)
+            stamp=time.monotonic_ns()
+            future=pool.submit(propose,run,1,reader=fresh)
         total=0
         i=1
         while True:
+            if serial:future.result()
             while not future.done():
                 x=airborne(s)
                 s.source='deterministic'
@@ -70,10 +88,11 @@ def trial(s):
 
 if __name__=='__main__':
     pins()
-    with (Path('runs')/'g-attempt-GS21').open('x') as f:f.write('GS21')
+    tag={'serial':'GS22','live':'GS21'}[sys.argv[1]]
+    with (Path('runs')/('g-attempt-'+tag)).open('x') as f:f.write(tag)
     b=Live(config('E02',paced=True))
     try:
         s=Extended(b,'conditional')
-        try:trial(s)
+        try:trial(s,tag=='GS22')
         finally:s.close()
     finally:b.close()
