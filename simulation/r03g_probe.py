@@ -41,15 +41,20 @@ def prefix(s,count,tilt=0.):
         if not (root/'FS55'/path).read_bytes().startswith((s.arm.run/path).read_bytes()):raise RuntimeError('changed prefix')
 
 def advance(s,a):
-    last=None
+    from r01_d046 import residual
+    state=s.current()
+    target=s.prepare_motion('move',a,state)[1]
+    initial=residual(target,state)
+    last=(np.linalg.norm(initial['target_minus_actual_world_m']),initial['rotation_error_rad'])
     while True:
         r=s.actor(uuid.uuid4().hex,'move',a)
         if r['status']=='motion_completed':return r
         if r['status']!='partial' or r['permission']!='new_check' or s.unknown or s.current()['locked']:
             return r
         gap=(np.linalg.norm(r['target_minus_actual_world_m']),r['rotation_error_rad'])
-        if last is not None and not (gap[0]<last[0] and gap[1]<=last[1]):return r
+        if not (gap[0]<last[0] and gap[1]<=last[1]):return r
         # Same world goal, no reapplication of relative increments.
+        if r['resolved']['xyz']!=target['xyz'] or r['resolved']['quat']!=target['quat']:return r
         last=gap
         a=dict(frame='world',xyz_m=r['resolved']['xyz'],orientation=dict(quat_xyzw=r['resolved']['quat']))
         if 'motion_criteria' in r['resolved']:a['motion_criteria']=r['resolved']['motion_criteria']

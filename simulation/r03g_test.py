@@ -54,3 +54,17 @@ class Interface(unittest.TestCase):
             self.assertEqual(fn.call_count,1)
         for code in ['import os','result=saved.__class__','result="x"*66000']:
             self.assertIn('error',program(code,{},None,float('inf')))
+
+class Advancement(unittest.TestCase):
+    def test_initial_regression(self):
+        from r03g_probe import advance,move
+        s=Mock(unknown=False)
+        s.current.return_value=START
+        cmd=dict(xyz=[.02,0,.2],quat=START['quat'])
+        s.prepare_motion.return_value=(cmd,cmd,54)
+        for gap,n in ((.05,1),(.02,1),(.01,2)):
+            s.actor.reset_mock()
+            s.actor.side_effect=[dict(status='partial',permission='new_check',resolved=cmd,
+                target_minus_actual_world_m=[gap,0,0],rotation_error_rad=0),dict(status='motion_completed')]
+            advance(s,move(cmd['xyz']))
+            self.assertEqual(s.actor.call_count,n)
