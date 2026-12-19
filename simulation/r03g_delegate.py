@@ -124,6 +124,10 @@ def track(s,cmd,invoke):
         if r['status']!='partial' or r.get('permission')!='new_check' or s.unknown:return r
         if r['resolved']!=cmd or r['body']['id']!=s.current()['id']:return r
         end=residual(cmd,r['body'])
+        if getattr(s,'g2',False) is True:
+            from r03g2_motion import progress
+            if not progress(cmd,start,end):return r
+            continue
         if not (np.linalg.norm(end['target_minus_actual_world_m'])<np.linalg.norm(start['target_minus_actual_world_m'])
                 and end['rotation_error_rad']<=start['rotation_error_rad']):return r
 

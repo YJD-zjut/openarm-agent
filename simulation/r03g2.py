@@ -18,8 +18,14 @@ def tools_for(items):
         f=t['function']
         p=f['parameters']
         k=f['name']
+        if k=='maintain_pose':
+            p['properties']['steps'].pop('maximum',None)
+            f['description']=f['description'].replace('Finite segment, 1 to 54 control steps','Positive integer steps in reconciled segments of up to 54 control steps')
+        if k in ('move','preview_move'):
+            f['description']=f['description'].replace('single axis uses minimal rotation','single axis minimizes rotation by default; free_roll=true permits bounded joint IK roll selection')
+            p['properties']['orientation']['properties']['free_roll']=dict(type='boolean')
         if k=='recall':
-            f['description']='Read historical text by index. A successful detail TOOL receipt index also retrieves its original image. Historical only, never current authorization.'
+            f['description']='Read historical text or dual camera observation by original message index (dual indices also work with past_view). A successful detail TOOL receipt index also retrieves its original image. Historical only, never current authorization.'
         if k=='lower_until_support':
             o=next(x['function'] for x in out if x['function']['name']=='move')
             p['properties']['orientation']=deepcopy(o['parameters']['properties']['orientation'])
@@ -52,6 +58,8 @@ class Session(Sweep):
         return x
 
     def indexed(self,w):
+        head=w['messages'][0]
+        head['content']=head['content'].replace('Historical dual view indices:', 'Historical dual views via past_view(index) or recall(index):')
         ids={c['id'] for m in self.history for c in m.get('tool_calls') or [] if c['function']['name']=='detail'}
         refs={i:m['tool_call_id'] for i,m in enumerate(self.history)
               if m['role']=='tool' and m.get('tool_call_id') in ids and json.loads(m['content']).get('status')=='read'}
@@ -76,24 +84,75 @@ class Session(Sweep):
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
     def prepare_motion(self,name,args,state):
+        if name=='maintain_pose' and getattr(self,'held_reference',None) is not None:
+            from limits13 import preflight
+            import numpy as np
+            t,cmd,n=super().prepare_motion(name,args,state)
+            p=deepcopy(self.held_reference)
+            preflight(np.array(state['eef']),[np.array(p['xyz'])],state['base_z'],state['surface'])
+            return dict(p,reference=args['reference']),dict(p,hold_steps=n),n
+        if name=='move' and isinstance(args,dict) and isinstance(args.get('orientation'),dict) and 'free_roll' in args['orientation']:
+            from r03g2_motion import free_roll
+            o=dict(args['orientation'])
+            flag=o.pop('free_roll')
+            if type(flag)!=bool or set(o) not in ({'approach_world'},{'closing_world'}):
+                raise ValueError('free_roll requires exactly one axis')
+            args=dict(args,orientation=o)
+            if flag:
+                t,_,_=super().prepare_motion(name,dict(args,orientation=dict(quat_xyzw=state['quat'])),state)
+                q,audit=free_roll(self.arm.run/'actual.xml',self.arm.data,t['xyz'],*next(iter(o.items())))
+                self.event('axis_resolution',requested=o,selected=q,**audit)
+                args=dict(args,orientation=dict(quat_xyzw=q))
+
         if name=='lower_until_support':
             if not isinstance(args,dict) or set(args)-{'xyz_m','orientation','yaw_world_rad','motion_criteria'}:
                 raise ValueError('world descent only')
             a=dict(args,frame='world')
             if 'orientation' not in a and 'yaw_world_rad' not in a:
                 a['orientation']=dict(quat_xyzw=state['quat'])
-            target,cmd,n=super().prepare_motion('move',a,state)
+            target,cmd,n=self.prepare_motion('move',a,state)
             cmd=dict(cmd,until_support=True)
             validate(cmd,state,state['contact_checks'],1)
             return dict(target,until_support=True),cmd,n
         return super().prepare_motion(name,args,state)
+
+    def hold(self,cid,a):
+        from uuid import uuid4
+        if not cid or cid in self.seen or self.unknown or self.log.inflight:raise RuntimeError('unconfirmed hold')
+        self.seen.add(cid)
+        left=a['steps']
+        records=[]
+        try:
+            x=self.current()
+            if a['reference']=='current_state':
+                self.held_reference=dict(xyz=x['eef'],quat=x['quat'])
+            while left:
+                n=min(54,left)
+                r=self.actor(uuid4().hex,'maintain_pose',dict(a,steps=n))
+                records.append(dict(status=r['status'],execution=r.get('execution'),requested=n))
+                if r['status']!='motion_completed' or self.unknown:break
+                if r['body']['steps']-x['steps']!=n:raise RuntimeError('unconfirmed hold length')
+                left-=n
+                x=r['body']
+                if x['locked']:break
+            return self.feedback(cid,dict(r,components=records,requested_steps=a['steps'],
+                confirmed_whole_segment_steps=a['steps']-left,status_scope='last segment; earlier effects persist'))
+        finally:
+            self.held_reference=None
 
     def actor(self,cid,name,a):
         parent=getattr(self,'active_id',None)
         self.event('g2_intent',cid=cid,parent=parent,tool=name,args=a,source=self.source if not parent else 'delegated')
         self.active_id=cid
         try:
-            r=super().actor(cid,name,a)
+            if (name=='recall' and type(a)==dict and set(a)=={'index'} and type(a['index'])==int
+                    and 0<=a['index']<len(self.history) and self.camera_pair(self.history[a['index']])):
+                self.event('historical_alias',cid=cid,via='past_view',index=a['index'])
+                name='past_view'
+            if (name=='maintain_pose' and not self.diagnostic and not self.readonly and not getattr(self,'read_program',False)
+                    and type(a)==dict and set(a)=={'reference','steps'} and type(a['steps'])==int and a['steps']>54):
+                r=self.hold(cid,a)
+            else:r=super().actor(cid,name,a)
             self.event('g2_result',cid=cid,parent=parent,status=r['status'],execution=r.get('execution'))
             return r
         finally:self.active_id=parent

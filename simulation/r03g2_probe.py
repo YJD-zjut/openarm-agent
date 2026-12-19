@@ -1,0 +1,44 @@
+"""Developer controls. Only completed, reconciled prefix states are continued."""
+import sys,json
+from r03g2 import Session
+from r03g_probe import control,issue,prefix,move
+from r03g_routes import run as route
+from r03g_probe import run as program
+
+def run(s,tag):
+    s.source='deterministic'
+    s.event('g2_control',tag=tag)
+    if tag=='G2S03':
+        issue(s,'long','maintain_pose',reference='current_state',steps=120)
+        x=s.current()
+        issue(s,'rotate','move',frame='world',xyz_m=x['eef'],
+              orientation=dict(rotation_vector_rad=[0,0,.18],rotation_frame='world'))
+        p=s.actor('program','workspace',dict(key='read',code="""a=call('observe')
+b=call('observe')
+r=call('move',frame='current_tcp',xyz_m=[0,0,.01],orientation={'rotation_frame':'tcp','rotation_vector_rad':[0,0,0]})
+result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
+        refs=p['output'].get('result',[])
+        print(p['status'],refs,len(s.program_frames),flush=True)
+        ids=[json.loads(m['content'][0]['text'])['snapshot']['snapshot_id'] for m in s.program_frames]
+        assert len(set(ids))==2 and ids==refs[:2]
+    elif tag in ('G2S04','G2S05'):
+        prefix(s,5,.08 if tag=='G2S04' else 0.)
+        x=s.current()
+        a=dict(xyz_m=[*x['eef'][:2],.02])
+        if tag=='G2S05':a['yaw_world_rad']=0.
+        r=s.actor('down','lower_until_support',a)
+        print('lower',r['status'],r.get('reason'),r.get('physical_feedback'),flush=True)
+    elif tag=='G2S06':
+        program(s,'GS06')
+    elif tag in ('G2S07','G2S08'):
+        route(s,'GS18' if tag=='G2S07' else 'GS19')
+    elif tag=='G2S09':
+        x=s.current()
+        a=dict(frame='world',xyz_m=[.14,.04,.12],orientation=dict(approach_world=[0,0,-1],free_roll=True))
+        p=s.actor('preview','preview_move',a)
+        print('preview',p['status'],p.get('reason'))
+        if p['status']=='read':
+            r=s.actor('track','follow_plan',dict(ref=p['ref'],route='track'))
+            print('tracking',r['status'],r['output'].get('error'))
+    else:raise ValueError(tag)
+if __name__=='__main__':control(sys.argv[1],run,Session)
