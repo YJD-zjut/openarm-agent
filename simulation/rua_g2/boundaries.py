@@ -32,7 +32,7 @@ for i in range(11,17):
         assert p['epoch']==curr['turn'] and p['ready_ns']<=curr['ns']
         assert samples[j]['ns']<=curr['ns']
         assert j==len(trace) or inputs[j+1]['ns']>curr['ns']
-        print('turn / source / consumed / inputs after ready / ms waiting',p['epoch'],p['source_step'],j,
+        print('turn / source / consumed / inputs after ready / ms waiting',p['epoch'],p.get('source_step','unlogged'),j,
               sum(p['ready_ns']<a['ns']<=curr['ns'] for a in inputs.values()),
               (curr['ns']-p['ready_ns'])/1e6)
     for y in (x for x in clock if x['kind']=='yield_hold'):
