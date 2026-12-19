@@ -33,7 +33,7 @@ def check(t):
     def delta(k):return ((xyz(raw[-1])-xyz(next(r for r in raw if abs(r['time']-k*.05)<1e-8)))*1000).tolist()
     air=[r for r in raw if not r['objects']['19']['links'] and {SIDE[g] for g,j,ok in r['fingers'] if ok and j==19}=={0,1}]
     result=dict(delivery_step=step,steps=end['step'],status=end['result'],goal=goal.tolist(),
-        from_capture_mm=((goal-samples[75]['eef'])*1000).tolist(),from_boundary_mm=((goal-samples[81]['eef'])*1000).tolist(),
+        from_capture_mm=((goal-samples[packet.get('capture_step',75)]['eef'])*1000).tolist(),from_boundary_mm=((goal-samples[81]['eef'])*1000).tolist(),
         from_dispatch_mm=((goal-samples[step]['eef'])*1000).tolist(),object_since_boundary_mm=delta(81),
         object_since_dispatch_mm=delta(step),opposed_air=len(air),samples=len(raw),
         worst_lag_ms=max(r['ns']-r['due_ns'] for r in inputs.values())/1e6)
