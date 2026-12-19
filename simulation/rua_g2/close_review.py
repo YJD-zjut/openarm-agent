@@ -79,12 +79,19 @@ def audit(i):
     sends=group('dispatch');assert len(sends)==len(aa)-1
     effects={x['execution']:x for x in group('effect')}
     print('steps',n,'motions',[(a['action'],a['end']-a['start'],a['error']) for a in aa[1:]],'effects',len(effects),'last',str(log[-1])[:150])
-    for x,a in zip(sends,aa[1:]):
+    for j,e in enumerate(log):
+        if e['kind']=='isolated':assert not any(t['kind'] in ('authorized','dispatch') for t in log[j+1:])
+    for auth,ex,x,a in zip(group('authorized'),group('execution'),sends,aa[1:],strict=True):
+        assert auth['decision']==ex['decision'] and ex['id']==x['execution']
+        assert all(auth['target'].get(k)==v for k,v in x['cmd'].items() if k!='hold_steps')
         key=x['execution'];assert key==a['receipt']['execution'] and a['cmd']==x['cmd']
         if a['receipt']['status']=='unknown':
             assert x==sends[-1] and key not in effects
             print('unknown first',a['receipt']['first'])
-        else:assert effects[key]['result']==a['receipt']
+        else:
+            b=effects[key]['result']
+            assert b['execution']==key and b['revision']==a['revision'] and b['steps']==a['end']
+            assert abs(effects[key]['sim_time']-a['sim_time'])<1e-8
     ld=d/'evaluation/loads.jsonl.gz'; loads=gz(ld) if ld.exists() else []
     if loads:assert len(loads)==25*n
     scans=gz(d/'a11.jsonl.gz');assert len(scans)==25*n+len(aa)
