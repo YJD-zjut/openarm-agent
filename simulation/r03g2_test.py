@@ -106,3 +106,13 @@ class Drive(unittest.TestCase):
             self.assertRaises(ValueError,command_allowed,cmd,10,False)
             self.assertRaises(ValueError,precheck,dict(empty=False,supported=False),cmd)
         self.assertEqual(reserve(dict(grip=1)),12)
+
+class DepthChange(unittest.TestCase):
+    def test_occluded_or_outside(self):
+        import numpy as np
+        from r03g2_sweep import newly_occupied
+        p={c+n:a.copy() for c in ('agentview','robot0_eye_in_hand') for n,a in
+           [('_K',np.eye(3)),('_T',np.eye(4)),('_z',np.full((3,3),1.))]}
+        pts=np.array([[0.,0,.5],[0.,0,1.],[-1.,0,.5],[1.,1.,.5]])
+        p['robot0_eye_in_hand_z'][2,2]=.4
+        self.assertEqual(newly_occupied(pts,p,.003).tolist(),[True,False,False,False])

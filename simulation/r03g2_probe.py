@@ -41,6 +41,8 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
         print('lower',r['status'],r.get('reason'),r.get('physical_feedback'),flush=True)
     elif tag=='G2S06':
         program(s,'GS06')
+    elif tag in ('G2S20','G2S21'):
+        route(s,'GS18' if tag=='G2S20' else 'GS19')
     elif tag in ('G2S07','G2S08'):
         route(s,'GS18' if tag=='G2S07' else 'GS19')
     elif tag=="G2S17":

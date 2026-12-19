@@ -50,7 +50,7 @@ def swept(tree,p0,p1,size):
     count=int(np.sum((near@hull[:,:3].T+hull[:,3]<=pad).all(axis=1)))
     return count,float(vertices[:,2].min()-pad)
 
-def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False,associate=False):
+def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False,associate=False,previous_view=None):
     s=Static(xml)
     m,d=s.m,s.d
     if len(path)<1 or not np.array_equal(path[0],data['arm_q']):raise ValueError('path root')
@@ -69,7 +69,7 @@ def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False,associate=
     if associate:
         from r03g2_sweep import attached,sweep_links
         if not unbound:raise ValueError("association requires conservative fallback")
-        assumed=attached(m,d,pts,x,r,lo,hi)
+        assumed=attached(m,d,pts,x,r,lo,hi,previous_view)
         last_links={}
     # Exclusion conditional on a rigid, correctly specified load; never clear
     # the support plane, never exclude additional points as the proxy moves.
@@ -175,8 +175,9 @@ class Delegate(Extended):
         if route=='carry':
             if not loaded(x):raise ValueError('airborne opposed load required')
             lo,hi=bounds(a)
-            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept,unbound=getattr(self,"g2",False),associate=getattr(self,"g2",False))
-            self.event('payload_check',ref=a['ref'],bounds=a,report=report)
+            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept,unbound=getattr(self,"g2",False),associate=getattr(self,"g2",False),previous_view=getattr(self,"load_background",None))
+            self.event('payload_check',ref=a['ref'],bounds=a,report=report,
+                       background=getattr(self,'background_id',None))
             if not report['clear']:raise ValueError('predicted overlap, inspect preview')
             return invoke('execute_plan',dict(ref=a['ref']))
         n=a['segments']

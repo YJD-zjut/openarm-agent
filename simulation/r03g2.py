@@ -37,7 +37,7 @@ def tools_for(items):
         if k=='workspace':
             f['description']=f['description'].replace('latest image delivered','all observed frames delivered')
         if k=='follow_plan':
-            f['description']=f['description'].replace('Assumes contents of initial box move together.', 'Requires one visible connected component near both pads, within the declared box. Attachment is uncertain. Swept convex hulls may overestimate interference.')
+            f['description']=f['description'].replace('Assumes contents of initial box move together.', 'Requires one visible connected component near both pads, within the declared box. Separate pad-local fragments require previous dual free space. Attachment is uncertain. Swept convex hulls may overestimate interference.')
             f['description']+=' OSC tracks goals, not exact predicted joints. Carry is a screened direct goal, not obstacle avoidance.'
     return out
 
@@ -59,6 +59,14 @@ class Session(Sweep):
             x['contact_validity']=dict(current='unknown',**json.loads(str(self.arm.data['contact_invalid'])))
             x['locked']=True
         return x
+
+    def capture(self):
+        r=super().capture()
+        if r['body']['contact_checks']['empty']:
+            self.background_id=r['snapshot_id']
+            self.load_background={c+i:self.arm.data[c+i].copy() for c in
+                ('agentview','robot0_eye_in_hand') for i in ('_z','_K','_T')}
+        return r
 
     def indexed(self,w):
         head=w['messages'][0]
