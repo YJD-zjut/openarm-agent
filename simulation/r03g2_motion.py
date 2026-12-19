@@ -44,6 +44,10 @@ def split_target(s,args):
     x=s.current()
     a=dict(args)
     opts={}
+    if 'continuation' in a:
+        flag=a.pop('continuation')
+        if flag!='contact_checked' or x['contact_checks']!=dict(empty=False,supported=False,opposed_recent=True):raise ValueError('carriage not confirmed')
+        opts['continuation']=flag
     if 'motion_criteria' in a:opts['motion_criteria']=criteria(a.pop('motion_criteria'))
     rot=a.pop('orientation',None)
     if 'orientation' in args:
