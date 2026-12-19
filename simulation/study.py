@@ -200,7 +200,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
             except Exception as error:
                 if not opened:
                     raise
-                ev["requests"].append(dict(s=clock()-t, delivered=False, error=type(error).__name__))
+                ev["requests"].append(dict(s=clock()-t, delivered=None, response_received=False, error=type(error).__name__))
                 ev["termination"] = "delivery_unknown"
                 break
             ev["requests"].append(dict(s=clock() - t, usage=out.get("usage") if isinstance(out,dict) else None))

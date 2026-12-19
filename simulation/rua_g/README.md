@@ -57,3 +57,13 @@ python "$D/tiles.py"
 python "$D/lag.py"
 ```
 The clocks are host-local. The first measured change includes residual motion and is not itself an estimate of causal effect. Compressed solved forces, terminal geometry and wire arguments describe distinct instants. Simulated contact forces are not hardware measurements.
+
+From cf8a213 simulation/ with D pointing at this directory:
+```
+python "$D/gs.py" GS16 GS17 GS18 GS19 GS20 GS21
+python "$D/handoff.py" GS16 GS17 GS18 GS19
+python "$D/live.py" GS21
+python "$D/cases.py"
+python "$D/sweep.py"
+```
+Use all checks together. The legacy printed counter named unknown counts isolation events, including known interruptions. Use the terminal unknown flag and matched receipts for classification. The live checker binds raw shift_world to the resolved absolute execution and checks the latter as original_move in the returned tool message. Original model decisions must be taken from the original response, not this resolved field.

@@ -29,7 +29,7 @@ def audit(tag):
     log=lines(next(d.glob('?'*32+'.jsonl')).name)
     group=lambda k:[e for e in log if e['kind']==k]
     send=group('dispatch')
-    if wires and not group('g_boundary'):
+    if wires and not group('g_boundary') and not group('g_current'):
         assert not group('matched_prefix') and all(e['source']=='self' for e in group('decision'))
         assert all(not e.get('report_only') for e in log)
         assert len(wires)==len(group('preflight'))
@@ -145,7 +145,7 @@ def audit(tag):
         assert all(map(held,scans[-300:]))
         print('last 300 scans held')
     print('peak lift mm, end displacement mm',max((1000*(obj(r)['xyz'][2]-base[2]) for r in rows if held(r)),default=None),[1000*(a-b) for a,b in zip(obj(rows[-1])['xyz'],base)])
-    print('unknown',len(group('isolated')),'unverified_ack',len(group('unverified_ack')))
+    print('isolation events',len(group('isolated')),'unverified_ack',len(group('unverified_ack')))
     if group('isolated') and wires:
         print('isolation actually provided on turns',[i for i,w in wires.items() if 'No further commands' in json.dumps(w['messages'])])
 
