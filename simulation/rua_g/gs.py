@@ -35,7 +35,7 @@ def audit(tag):
         assert len(wires)==len(group('preflight'))
         completed=len(group('delivery'))
         assert completed==len(group('charge'))
-        assert len(wires)==completed+(tag=='GS02')
+        assert len(wires)==completed+(tag in ('GS02','G2S01'))
         tokens=0
         calls=[]
         receipts=[e['call_id'] for e in group('receipt')]
@@ -106,7 +106,7 @@ def audit(tag):
         if e['kind']=='isolated':
             assert not any(r['kind'] in ('dispatch','authorized') for r in log[i+1:])
     rows=gz('a11.jsonl.gz')
-    if tag=='GS02':
+    if tag in ('GS02','G2S01'):
         import zlib
         z=zlib.decompressobj(31)
         decoded=z.decompress((d/'evaluation/loads.jsonl.gz').read_bytes())

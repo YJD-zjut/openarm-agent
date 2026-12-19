@@ -26,6 +26,10 @@ class General(RegionQueries):
                 f['parameters']['properties']['contact_ref'] = txt
                 f['description'] += ' 独立close须当前snapshot_id及select_contact返回的contact_ref，无须试算抓取。'
         tools.extend([
+            spec('visible_regions','只读。当前快照、相机与像素框[左,上,右,下)，GrabCut可见前景、深度、AABB、OBB。非完整物体或许可。',
+                 dict(snapshot_id=txt,camera=dict(type='string',enum=['d415','d435']),
+                      box=dict(type='array',items=integer,minItems=4,maxItems=4)),
+                 ['snapshot_id','camera','box']),
             spec('select_contact','只读。按当前快照选像素[x,y]（可声明所在框[左,上,右,下)，仅选点有效），'
                  '可提供物体中心假设Base米，或单用顶面index假设直立盒。闭合需中心假设及独立核验，引用不授权。',
                  dict(snapshot_id=txt,camera=dict(type='string',enum=['d415','d435']),
@@ -43,6 +47,11 @@ class General(RegionQueries):
         return cfg,tools,task,budget
 
     def call(self,s,n,a,ev):
+        if n=='visible_regions':
+            s.current(a['snapshot_id'])
+            obs=s.cameras_by_id[s.snap,a['camera']]
+            r=obs.region_evidence(a['box'],s.snap)
+            return dict(source=r['source'],box=a['box'],regions=r['regions'],backend=r['backend'])
         if n=='select_contact':
             return s.select(**a)
         if n=='plan_center':

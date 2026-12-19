@@ -26,6 +26,13 @@ class Bound(Sweep,Instrumented):
         self.scene_state = None
         super().__init__(cfg)
 
+    def inspect_scene(self):
+        if self.cfg.get('no_patches'):
+            self.views = {n:[] for n in self.frames}
+            self.stamp = self.snap
+            return {n:None for n in self.frames}
+        return super().inspect_scene()
+
     def current(self, sid):
         if (not sid or sid != self.snap or sid != self.stamp or
                 self.scene_state != (self.d.time, self.d.qpos.tobytes(), len(self.ops))):
@@ -116,7 +123,7 @@ class Bound(Sweep,Instrumented):
                 self.renderer.update_scene(self.d,camera=cam)
                 self.visible_ids[cam] = self.renderer.render().copy()
                 members = self.members[cam] = []
-                if patches(frame,cam,members=members)!=self.views[cam]:
+                if not self.cfg.get('no_patches') and patches(frame,cam,members=members)!=self.views[cam]:
                     raise ValueError('surface_changed')
         finally:
             self.renderer.disable_segmentation_rendering()
