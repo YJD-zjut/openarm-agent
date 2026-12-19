@@ -46,3 +46,14 @@ Query candidates reflect the chosen local axes and assumed geometry. No geometry
 From Scientist dccea03 simulation/ run python /path/to/rua_g/gs.py GS01 GS02 GS03 GS04 GS05 GS06. GS02 is a frozen interrupted run. The checker validates the archived compressed bytes against their manifest and checks complete rows only, without assuming a valid gzip trailer. Run peer.py against c96a340 for the first-partial counterexample. In this branch run python -m rua_g.carry with the same OpenArm FM-01 assets as probe.py. Controls perturb scratch data only. Simultaneously changing the permitted object and retaining the old payload address intentionally creates an inconsistent planner configuration. The resulting support error concerns the neighbour, not the held object.
 
 RegionQueries is a separate opt-in 14-tool condition. project_visible_region projects all valid native depth samples in the selected half-open image rectangle onto a user-provided Base direction. This avoids the top patch eligibility filter only for measurement. It does not segment or grant permission. Historical snapshot provenance is explicit. Reproduce with python -m unittest -v rua_g.test_region using the FM-01 archive. Run routes.py from Scientist simulation/ at 1f09d13. It uses synthetic boxes, two static samples, injected points and a mock actor, distinct from any real task. The missed midpoint is a resolution counterexample, not proof that the real path uses this spacing.
+
+Scientist 3501838 independent review from its simulation/ directory. Set D to the absolute path of this rua_g directory.
+Run both checks, the first authenticates files against Scientist's manifest and the second checks clock and dispatch semantics:
+```
+python "$D/gs.py" GS07 GS08 GS09 GS10 GS11 GS12 GS13 GS14 GS15
+python "$D/handoff.py" GS07 GS08 GS10 GS11 GS12 GS13 GS14 GS15
+python "$D/release.py" GS09
+python "$D/tiles.py"
+python "$D/lag.py"
+```
+The clocks are host-local. The first measured change includes residual motion and is not itself an estimate of causal effect. Compressed solved forces, terminal geometry and wire arguments describe distinct instants. Simulated contact forces are not hardware measurements.

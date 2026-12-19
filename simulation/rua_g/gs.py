@@ -29,7 +29,7 @@ def audit(tag):
     log=lines(next(d.glob('?'*32+'.jsonl')).name)
     group=lambda k:[e for e in log if e['kind']==k]
     send=group('dispatch')
-    if wires:
+    if wires and not group('g_boundary'):
         assert not group('matched_prefix') and all(e['source']=='self' for e in group('decision'))
         assert all(not e.get('report_only') for e in log)
         assert len(wires)==len(group('preflight'))
