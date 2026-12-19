@@ -181,3 +181,31 @@ class ReleaseCarriage(unittest.TestCase):
         b=Track()
         b.body=19;b.anchor=np.zeros(3)
         self.assertEqual(b.update(frame(),'release',False),'release support lost')
+
+class SupportedOpen(unittest.TestCase):
+    def test_scope(self):
+        import numpy as np
+        from r01_a11_guard import Track,reserve
+        self.assertRaises(ValueError,reserve,dict(grip=-1,release_continuity='supported_open'))
+        cmd=dict(grip=-1,release_continuity='supported_open',release_control='zero_increment')
+        self.assertEqual(reserve(cmd),12)
+        a=Track();a.body=19;a.release_continuity='supported_open'
+        a.release_origin=np.zeros(3);a.release_span=.008
+        def f(tcp):return dict(tcp=tcp,fingers=[],objects={19:dict(links=[],rel=[0,0,0],clearance=.0001)})
+        self.assertIsNone(a.update(f([0,0,0]),'release',False))
+        self.assertFalse(a.facts['supported'])
+        self.assertEqual(a.update(f([0,0,.02]),'release',False),'release hand motion outside pad scope')
+
+class ReleaseRegion(unittest.TestCase):
+    def test_vertical_and_identity(self):
+        from r01_a11_guard import Track
+        import numpy as np
+        a=Track();a.body=19;a.release_continuity='supported_open'
+        a.release_origin=np.zeros(3);a.release_span=.008
+        v=dict(tcp=[0,0,0],fingers=[],objects={19:dict(links=[],rel=[0,0,0],clearance=.02)})
+        self.assertEqual(a.update(v,'release',False),'release object outside pad-height scope')
+        v['objects'][19]['clearance']=.0001
+        v['tcp']=[float('nan'),0,0]
+        self.assertEqual(a.update(v,'release',False),'release hand motion outside pad scope')
+        v['tcp']=[0,0,0];v['fingers']=[(14,21,True)]
+        self.assertEqual(a.update(v,'release',False),'changed body')

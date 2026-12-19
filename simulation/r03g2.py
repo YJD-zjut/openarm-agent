@@ -26,7 +26,8 @@ def tools_for(items):
             p['properties']['drive_steps']=dict(type='integer',minimum=1)
             p['properties']['stabilize_release']=dict(type='boolean')
             p['properties']['release_control']=dict(type='string',enum=['zero_increment'])
-            p['properties']['release_continuity']=dict(type='string',enum=['hand_or_table'])
+            p['properties']['release_continuity']=dict(type='string',enum=['hand_or_table','supported_open'])
+            f['description']+=' supported_open additionally requires zero_increment, confirmed table contact at dispatch and measured hand drift within pad half-length. Table support remains measured, not presumed. '
             f['description']+=' Optional release_continuity=hand_or_table requires initial table support; during opening permits table or confirmed opposed-hand carriage within existing relative-motion scope. Records actual table support separately; if neither remains confirmed the guard stops.'
             f['description']+=' Optional release_control=zero_increment opens with zero arm increments instead of tracking a fixed measured pose. Supported open only. Motion may drift; independent guard remains.'
             f['description']+=' Supported open may request stabilize_release=true to counter measured velocity using existing OSC dynamics. Same contact guard; success unknown until feedback.'

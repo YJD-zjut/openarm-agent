@@ -8,11 +8,15 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35'):
+    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35','G2S36','G2S37','G2S38'):
         from r03g_compare import root,trace
         from r03g_delegate import absolute
-        src=root/'G2S27'
-        cmds=list(map(json.loads,(src/'control/audit.jsonl').read_text().splitlines()))[1:-1]
+        source='G2S28' if tag in ('G2S37','G2S38') else 'G2S27'
+        src=root/source
+        audit=list(map(json.loads,(src/'control/audit.jsonl').read_text().splitlines()))
+        end=audit[-1]['start']
+        cmds=audit[1:-1]
+        assert all(not row['error'] and not row['errors'] for row in cmds)
         for i,row in enumerate(cmds):
             cmd=row['cmd']
             if 'grip' in cmd:
@@ -25,15 +29,22 @@ def run(s,tag):
                     a.pop('frame')
                     issue(s,str(i),'lower_until_support',**a)
                 else:issue(s,str(i),'move',**a)
-        assert trace('G2S27')[:167]==(s.arm.run/'evaluation/trace.jsonl').read_bytes().splitlines()
+        assert trace(source)[:end]==(s.arm.run/'evaluation/trace.jsonl').read_bytes().splitlines()
         if tag=='G2S32':
             r=s.actor('wait','maintain_pose',dict(reference='current_state',steps=12))
             print('settle',r['status'],r.get('reason'),s.current()['steps'])
             if r['status']!='motion_completed' or s.unknown:return
         opt=dict(release_control='zero_increment') if tag=='G2S34' else dict(stabilize_release=True) if tag!='G2S32' else {}
         if tag=='G2S35':opt=dict(release_continuity='hand_or_table')
+        if tag in ('G2S36','G2S37','G2S38'):opt=dict(release_control='zero_increment',release_continuity='supported_open')
         r=s.actor('open','gripper',dict(command='open',drive_steps=12,**opt))
         print('damped',r['status'],r.get('reason'),s.current()['steps'])
+        if tag in ('G2S36','G2S37','G2S38') and r['status']=='motion_completed' and not s.unknown:
+            x=s.current()
+            p=list(x['eef']);p[2]+=.1
+            issue(s,'withdraw','move',frame='world',xyz_m=p,orientation=dict(quat_xyzw=x['quat']))
+            assert s.actor('release_view','observe',{})['status']=='read'
+
     elif tag=='G2S24':
         issue(s,'first','move',**move([-.12,-.27,.24]))
         r=s.actor('long','move',move([-.12,.27,.24]))
@@ -116,4 +127,4 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
             r=s.actor('track','follow_plan',dict(ref=p['ref'],route='track'))
             print('tracking',r['status'],r['output'].get('error'))
     else:raise ValueError(tag)
-if __name__=='__main__':control(sys.argv[1],run,Session)
+if __name__=='__main__':control(sys.argv[1],run,Session,scene='E05' if sys.argv[1] in ('G2S37','G2S38') else 'E02')

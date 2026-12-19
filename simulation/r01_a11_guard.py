@@ -23,14 +23,16 @@ def reserve(cmd):
         if cmd['stabilize_release'] is not True or cmd.get('grip')!=-1:
             raise ValueError('release damping only')
         return reserve({k:v for k,v in cmd.items() if k!='stabilize_release'})
+    if 'release_continuity' in cmd:
+        if cmd['release_continuity'] not in ('hand_or_table','supported_open') or cmd.get('grip')!=-1:
+            raise ValueError('unsupported release continuity')
+        if cmd['release_continuity']=='supported_open' and cmd.get('release_control')!='zero_increment':
+            raise ValueError('supported open requires zero arm increments')
+        return reserve({k:v for k,v in cmd.items() if k!='release_continuity'})
     if 'release_control' in cmd:
         if cmd['release_control']!='zero_increment' or cmd.get('grip')!=-1:
             raise ValueError('unsupported release control')
         return reserve({k:v for k,v in cmd.items() if k!='release_control'})
-    if 'release_continuity' in cmd:
-        if cmd['release_continuity']!='hand_or_table' or cmd.get('grip')!=-1:
-            raise ValueError('unsupported release continuity')
-        return reserve({k:v for k,v in cmd.items() if k!='release_continuity'})
     if "motion_criteria" in cmd:
         from r02_motion_criteria import criteria
         criteria(cmd["motion_criteria"])
@@ -179,7 +181,19 @@ class Track:
             rel_now=np.asarray(o['rel'])
             carried=(paired and self.anchor is not None and np.isfinite(rel_now).all()
                      and np.linalg.norm(rel_now-self.anchor)<=0.008)
-            if not (getattr(self,'release_continuity',None)=='hand_or_table' and carried):
+            held_transition=getattr(self,'release_continuity',None)=='hand_or_table' and carried
+            opening=getattr(self,'release_continuity',None)=='supported_open'
+            if opening:
+                # Opening may remove both hand contacts before soft table
+                # contact resumes. This is not a supported=true observation.
+                tcp=np.asarray(x['tcp'])
+                if (not hasattr(self,'release_origin') or tcp.shape!=(3,) or not np.isfinite(tcp).all() or
+                    np.linalg.norm(tcp-self.release_origin)>self.release_span):
+                    return 'release hand motion outside pad scope'
+                height=o.get('clearance')
+                if not isinstance(height,(int,float,np.floating)) or not np.isfinite(height) or height>self.release_span:
+                    return 'release object outside pad-height scope'
+            if not (held_transition or opening):
                 return "release support lost"
 
         opposed = {SIDE[a] for a, b, ok in hits} == {0, 1}
@@ -265,6 +279,14 @@ class A1Scope(RecordedScope):
                 # Do not roll a stale boundary into the authorization state.
                 # Legacy boolean fields now mean "confirmed"; no claim on unknowns.
                 self.track.facts=dict(empty=False,supported=False,opposed_recent=False)
+        if (self.terminal and self.review.action=='release' and
+                getattr(self.track,'release_continuity',None)=='supported_open' and not error):
+            from r03d_support import tabletop
+            if not tabletop(x,self.track.body):
+                error='release boundary table support unconfirmed'
+                self.track.facts=dict(empty=False,supported=False,opposed_recent=False)
+                if getattr(self,'continuous',False) and not hasattr(self,'first_invalid_contact'):
+                    self.first_invalid_contact=dict(index=self.index,reason=error,last_valid=previous,operation=self.key)
         ctrl = self.d.ctrl[-2:].copy()
         if self.done and not np.array_equal(ctrl, self.fixed):
             error = "changed finger target"

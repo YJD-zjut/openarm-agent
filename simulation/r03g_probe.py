@@ -88,10 +88,10 @@ result=[p['status'],b['body']['steps'],d['physical_feedback']['stop']]"""
         print(r['status'],r['output'].get('error'),r['output'].get('result'))
     else:raise ValueError(tag)
 
-def control(tag,fn=run,cls=Extended):
+def control(tag,fn=run,cls=Extended,*,scene='E02'):
     pins()
     with (Path('runs')/('g-attempt-'+tag)).open('x') as f:f.write(tag)
-    b=Continuous(config('E02',paced=True))
+    b=Continuous(config(scene,paced=True))
     try:
         s=cls(b,'conditional')
         try:fn(s,tag)

@@ -201,6 +201,14 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                     scope.track.release_continuity=cmd.get('release_continuity')
                     if scope.track.release_continuity and (action!='release' or not scope.track.facts['supported']):
                         raise ValueError('initial table support required')
+                    if scope.track.release_continuity=='supported_open':
+                        from r01_a11_guard import scan,PAD
+                        from r03d_support import tabletop
+                        _,before=scan(scope.m,scope.d,scope.parts)
+                        if not tabletop(before,scope.track.body):
+                            raise ValueError('table contact identity unconfirmed')
+                        scope.track.release_origin=np.array(before['tcp'])
+                        scope.track.release_span=float(min(scope.m.geom_size[g,2] for g in PAD))
                 scope.begin(tuple(key),action,center,count,cmd)
                 if load_audit=='precision' and cmd and cmd.get('until_support') is True:
                     from r03f_precision import probe_criteria
