@@ -56,7 +56,7 @@ class Trial(Feedback):
     def begin(self,s,h,e):
         put(s.run/'registration.json',dict(config_sha=self.digest,task=h[-1]['content'],
             code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-            model='Qwen3.5-4B 851bf6e8 greedy native21 query_tiles',budget='12 responses, 512 output, 16384 context',
+            model='Qwen3.5-4B 851bf6e8 greedy native21 query_tiles',budget=getattr(self, 'policy_budget', '12 responses, 512 output, 16384 context'),
             scoring='blind to policy; tasks.grade by object; window04 terminal follow separately'))
         return h
 
