@@ -4,7 +4,7 @@ from vision import project, Rotation
 from scipy.ndimage import label, find_objects
 
 
-def patches(frame, name):
+def patches(frame, name, *, members=None):
     rgb, z, T = frame
     xyz = (project(z, T, K[name]) - table) @ axes
     h = xyz[:, :, 2] - half[2]
@@ -39,6 +39,9 @@ def patches(frame, name):
         if min(span) < 0.025 or max(span) > 0.22:
             continue
         ys, xs = sl
+        if members is not None:
+            y, x = np.nonzero(ok)
+            members.append((y+ys.start,x+xs.start))
         out.append(
             dict(
                 top=(table + axes @ np.r_[c, height + half[2]]).tolist(),

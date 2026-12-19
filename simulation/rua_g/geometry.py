@@ -24,7 +24,7 @@ def patch_width(patch, closing):
     return float(abs(unit(closing,'closing') @ axes[:,:2] @ R) @ w)
 
 
-def inspect(model, measured_qpos, config, center, closing=None, approach=None):
+def inspect(model, measured_qpos, config, center, closing=None, approach=None, *, with_solution=False):
     """Position, position + directed closure, or full pose, all in base metres."""
     center=vector(center)
     offset, provenance=contact_offset(config)
@@ -69,7 +69,7 @@ def inspect(model, measured_qpos, config, center, closing=None, approach=None):
         out.update(sampled_conflicts=bad, achieved_tcp=t.tolist(),
                    error_m=float(np.linalg.norm(t[:3,3]+t[:3,:3]@offset-center)),
                    closing_error=None if closing is None else float(np.linalg.norm(t[:3,1]-closing)))
-    return out
+    return (out,q) if with_solution else out
 
 
 def box_query(patch, current_tcp, *, config, mode='auto'):
