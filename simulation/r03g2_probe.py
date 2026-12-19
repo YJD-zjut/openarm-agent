@@ -8,7 +8,7 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34'):
+    if tag in ('G2S29','G2S30','G2S31','G2S32','G2S34','G2S35'):
         from r03g_compare import root,trace
         from r03g_delegate import absolute
         src=root/'G2S27'
@@ -31,6 +31,7 @@ def run(s,tag):
             print('settle',r['status'],r.get('reason'),s.current()['steps'])
             if r['status']!='motion_completed' or s.unknown:return
         opt=dict(release_control='zero_increment') if tag=='G2S34' else dict(stabilize_release=True) if tag!='G2S32' else {}
+        if tag=='G2S35':opt=dict(release_continuity='hand_or_table')
         r=s.actor('open','gripper',dict(command='open',drive_steps=12,**opt))
         print('damped',r['status'],r.get('reason'),s.current()['steps'])
     elif tag=='G2S24':

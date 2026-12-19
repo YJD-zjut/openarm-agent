@@ -13,7 +13,7 @@ EXT = 5
 def budget(cap, steps, cmd):
     if cap not in TOTAL.values() or steps < 10:
         raise ValueError("invalid A1 capacity")
-    if 'drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd:raise ValueError('fixed profile')
+    if 'drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd:raise ValueError('fixed profile')
     if steps + reserve(cmd) > cap - (0 if "maintain" in cmd else EXT):
         raise ValueError("insufficient_segment_budget")
 
@@ -27,6 +27,10 @@ def reserve(cmd):
         if cmd['release_control']!='zero_increment' or cmd.get('grip')!=-1:
             raise ValueError('unsupported release control')
         return reserve({k:v for k,v in cmd.items() if k!='release_control'})
+    if 'release_continuity' in cmd:
+        if cmd['release_continuity']!='hand_or_table' or cmd.get('grip')!=-1:
+            raise ValueError('unsupported release continuity')
+        return reserve({k:v for k,v in cmd.items() if k!='release_continuity'})
     if "motion_criteria" in cmd:
         from r02_motion_criteria import criteria
         criteria(cmd["motion_criteria"])
@@ -169,7 +173,15 @@ class Track:
                 return "support lost or changed"
         self.air = not support
         if action == "release" and not support:
-            return "release support lost"
+            # A declared release starts with confirmed table support. During
+            # opening, distinguish table support from still-carried load.
+            paired={SIDE[a] for a,b,ok in hits if ok}=={0,1}
+            rel_now=np.asarray(o['rel'])
+            carried=(paired and self.anchor is not None and np.isfinite(rel_now).all()
+                     and np.linalg.norm(rel_now-self.anchor)<=0.008)
+            if not (getattr(self,'release_continuity',None)=='hand_or_table' and carried):
+                return "release support lost"
+
         opposed = {SIDE[a] for a, b, ok in hits} == {0, 1}
         rel = np.array(o["rel"])
         if not np.isfinite(rel).all():

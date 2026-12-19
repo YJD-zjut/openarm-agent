@@ -162,3 +162,22 @@ class ReleaseControl(unittest.TestCase):
         self.assertRaises(ValueError,command_allowed,c,10,False)
         for a in [dict(command='close',release_control='zero_increment'),dict(command='open',release_control='random')]:
             self.assertRaises(ValueError,s.prepare_motion,'gripper',a,START)
+
+class ReleaseCarriage(unittest.TestCase):
+    def test_actual_support(self):
+        import numpy as np
+        from r01_a11_guard import Track
+        def frame(pair=True,shift=0.,table=False):
+            return dict(fingers=[(14,19,True),(16,19,True)] if pair else [],
+                        objects={19:dict(links=[1] if table else [],rel=[shift,0,0])})
+        a=Track()
+        a.body=19
+        a.anchor=np.zeros(3)
+        a.release_continuity='hand_or_table'
+        self.assertIsNone(a.update(frame(),'release',False))
+        self.assertFalse(a.facts['supported'])
+        self.assertEqual(a.update(frame(pair=False),'release',False),'release support lost')
+        self.assertEqual(a.update(frame(shift=.02),'release',False),'release support lost')
+        b=Track()
+        b.body=19;b.anchor=np.zeros(3)
+        self.assertEqual(b.update(frame(),'release',False),'release support lost')

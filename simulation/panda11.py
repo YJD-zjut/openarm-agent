@@ -187,7 +187,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             receipt=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
-                if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd) and not continuous:raise ValueError('continuous profile only')
+                if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd) and not continuous:raise ValueError('continuous profile only')
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
                 if "until_support" in cmd:
@@ -197,6 +197,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                 if support_mode:
                     scope.track.until_support=cmd.get('until_support') is True
                     scope.track.landed=False
+                if continuous:
+                    scope.track.release_continuity=cmd.get('release_continuity')
+                    if scope.track.release_continuity and (action!='release' or not scope.track.facts['supported']):
+                        raise ValueError('initial table support required')
                 scope.begin(tuple(key),action,center,count,cmd)
                 if load_audit=='precision' and cmd and cmd.get('until_support') is True:
                     from r03f_precision import probe_criteria
