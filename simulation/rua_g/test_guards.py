@@ -54,3 +54,28 @@ class Checks(TestCase):
             else:
                 Sim.step(s,1)
             self.assertEqual(s.locked,stop)
+
+    def test_read_only(self):
+        from rua_g.queries import Queries
+        from jsonschema import validate
+        import json
+        e=Queries('E05','place')
+        spec=e.setup()[1][-1]['function']
+        patch=dict(yaw=0,span=[.020,.085],height=.041,edge=False,top=[.3,0,.3])
+        state=NS(snap='id',stamp='id',views={'d415':[patch]})
+        a=dict(snapshot_id='id',camera='d415',index=0,closing_base=[0,-1,0],depth_below_top_m=.01)
+        validate(a,spec['parameters'])
+        r=e.call(state,spec['name'],a,{})
+        self.assertFalse(r['execution_authorized'])
+        self.assertIsNone(r['full_width_m'])
+        self.assertNotIn('R_base_tcp',r)
+        self.assertEqual(r['top_projection_m'],abs(axes[1,0])*.020+abs(axes[1,1])*.085)
+        with self.assertRaises(ValueError):
+            Body.orientations(None,patch)
+        r=e.call(state,spec['name'],dict(a,approach_base=[1,0,-1]),{})
+        self.assertAlmostEqual(np.linalg.det(r['R_base_tcp']),1.)
+        json.dumps(r,allow_nan=False)
+        for bad in [dict(snapshot_id='old'),dict(index=-1),dict(approach_base=[0,1,0]),
+                    dict(closing_base=[0]*3),dict(depth_below_top_m=.042)]:
+            with self.assertRaises(ValueError):
+                e.call(state,spec['name'],dict(a,**bad),{})
