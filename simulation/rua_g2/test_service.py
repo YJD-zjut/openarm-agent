@@ -51,3 +51,14 @@ class Service(TestCase):
         with self.assertRaises(RuntimeError):
             self.client(self.wire)
         self.assertEqual(self.client.request.call_count,2)
+
+class DeliveryIsolation(TestCase):
+    def test_readiness_can_recheck_but_unknown_cannot(self):
+        client=Native(32768)
+        ok=dict(profile=PROFILE,revision=REVISION,ready=True,verified=32768,capacity=32768,echo_id=True)
+        client.request=Mock(side_effect=[ConnectionError(),dict(worker=ok,alive=True),TimeoutError()])
+        self.assertEqual(client(Service.wire)['delivery'],'not_sent')
+        self.assertEqual(client(Service.wire)['delivery'],'unknown')
+        with self.assertRaises(RuntimeError):
+            client(Service.wire)
+        self.assertEqual([c.args[0] for c in client.request.call_args_list],['GET','GET','POST'])
