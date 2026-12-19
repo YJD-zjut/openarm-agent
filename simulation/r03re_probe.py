@@ -1,6 +1,6 @@
 """Fresh deterministic empty-hand controls. Not a policy or an autonomous trial."""
 from r03f_open import OpenTrial,Meter,pins,config
-from r03re_window import FLAG,check_worker
+from r03re_window import FLAG
 from r03e_prefix import issue
 import sys
 
@@ -8,10 +8,9 @@ class Continuous(Meter):
     worker_flags=(FLAG,)
 
 class Uncapped(OpenTrial):
+    continuous_steps=True
     def __init__(self,b,variant):
-        check_worker(b)
         super().__init__(b,variant)
-        self.actor_limit=self.limit=None
         self.deadline=float('inf')
 
 def probe(s,open_steps):

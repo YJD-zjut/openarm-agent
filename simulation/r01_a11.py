@@ -100,6 +100,10 @@ class Local(Session):
 
     def __init__(self, arm, kind):
         self.actor_limit = 172 if kind=="S4" else TOTAL["01" if kind=="S5" else kind] - EXT
+        if getattr(self, "continuous_steps", False):
+            from r03re_window import check_worker
+            check_worker(arm)
+            self.actor_limit = None
         super().__init__(
             arm,
             "reference" if kind in ("witness","S4") else "qwen4",
