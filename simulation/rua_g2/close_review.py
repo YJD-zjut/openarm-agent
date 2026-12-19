@@ -13,14 +13,16 @@ def q(x):return round(x,6)
 def stats():
     book=json.loads((D/'G2-resources.json').read_bytes())['complete_archives']
     assert len({a['tag'] for a in book})==len(book)
-    totals=[0]*4
+    totals=[0]*4;finish=Counter()
     for a in sorted(book,key=lambda a:a['tag']):
         d=D/a['tag']; f=json.loads((d/'files.json').read_bytes())
         rs=list(d.glob('*.response'))
+        finish.update(json.loads(p.read_bytes())['choices'][0]['finish_reason'] for p in rs)
         row=[len(trace(d)),len(rs),sum(json.loads(p.read_bytes())['usage']['total_tokens'] for p in rs),sum(k.endswith('.wire') for k in f)]
         assert row[:3]==[a[k] for k in ('steps','requests','tokens')],(d,row,a)
         totals=[x+y for x,y in zip(totals,row)]
         if row[-1]:print(d.name,'steps responses tokens wires',row)
+    print('finish reasons',finish)
     print('resource rows',len(book),'totals',totals,'missing',sorted(set(map(src,range(1,45)))-{D/a['tag'] for a in book}))
 def files(d):
     f=json.loads((d/'files.json').read_bytes());absent=[];w={}
@@ -36,23 +38,35 @@ def files(d):
     print(d.name,'hashed',len(f)-len(absent),'absent',','.join(absent))
     assert all(k.endswith(('.xml','.npz')) for k in absent)
     return f,w
+# Includes Scientist 27eae2c batch normalization cross-check. Keep raw calls separate.
 def wire(d,f,w,group):
     assert len(w)==len(group('preflight'))==len(group('delivery'))==len(group('charge'))
-    calls={};tokens=0
+    calls={};normalized={};tokens=0
     for j in range(1,len(w)+1):
         p=group('preflight')[j-1]; r=json.loads((d/f'{j}.response').read_bytes())
         assert p['wire']==group('delivery')[j-1]['wire']==f[f'{j}.wire'] and p['spent']==tokens
         assert not any(s in json.dumps(w[j]['messages']) for s in ['solve_z_N','balance_N','evaluation/trace','peak_opposed_air_m'])
         tokens+=r['usage']['total_tokens'];assert tokens==group('charge')[j-1]['spent']
+        from r03c import protocol
+        if r['choices'][0]['finish_reason']=='tool_calls':
+            normalized.update({cid:(name,args) for cid,name,args in protocol(r['choices'][0],None,spatial=True)})
         m=r['choices'][0]['message']
         for c in m.get('tool_calls',[]):
             fn=c['function'];assert c['id'] not in calls and fn['name'] in {t['function']['name'] for t in w[j]['tools']}
             calls[c['id']]=(fn['name'],json.loads(fn['arguments']))
     intents={e['cid']:(e['tool'],e['args']) for e in group('g2_intent') if not e['parent']}
     print('model',len(w),tokens,'calls',len(calls),'unmatched',set(calls)^set(intents),'tools',[n for n,_ in calls.values()])
+    decisions={x['id']:x['intent'].get('call_id') for x in group('decision')}
+    authorized={decisions[x['decision']] for x in group('authorized')}
+    rejected=[]
     for k in calls.keys()&intents.keys():
-        if calls[k]!=intents[k]:print('WIRE DELTA',k,repr(calls[k])[:400],repr(intents[k])[:400])
-    assert set(calls)==set(intents)
+        if calls[k]==intents[k]:continue
+        # Original model intention and parser rejection are different evidence.
+        assert intents[k][0]=='invalid_batch' and normalized[k]==intents[k],k
+        assert k not in authorized,k
+        rejected.append(k)
+    print('raw calls preserved; parser rejected without authorization',sorted(rejected))
+    assert calls.keys()==intents.keys()
 def negatives(a):
     from r03g2_carriage import transferable
     assert transferable(a)
@@ -192,10 +206,9 @@ def extra():
     for k in prior:
         if current[k]!=prior[k]:print('v2 delta',k,str(current[k])[:180],str(prior[k])[:180])
     assert current['all_known_totals']==prior['all_known_totals']
-    for x in (current,prior):
-        x['standard_archives'].sort(key=lambda a:a['tag'])
+    # Corrected aggregator orders by S number; compare order, too.
     assert current==prior
-    print('exact v2 match after tag sort')
+    print('exact v2 incl archived tag order')
     for i in (7,8,20,21,22,23):
         d=src(i);e=next(e for e in lines(next(d.glob('?'*32+'.jsonl'))) if e['kind']=='payload_check')
         r=e['report'];steps=next(v for v in r.values() if isinstance(v,list) and v and isinstance(v[0],dict) and 'table_gap_m' in v[0])
