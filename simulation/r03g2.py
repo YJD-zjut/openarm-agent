@@ -21,6 +21,7 @@ def tools_for(items):
         if k=='move':
             p['properties']['continuation']=dict(type='string',enum=['contact_checked'])
             f['description']+=' Optional continuation=contact_checked permits a new decision after a fully audited loaded 54-step convergence miss. All contact samples must confirm the same opposed airborne load, unchanged controller state and no guard error. Partial is not success.'
+            f['description']+=' The lower clearance remains an installation-specific precheck; workspace_upper_z is a conservative robot-link upper bound, not reachable-pose assurance. '
             f['description']+=' Long translations use checked straight subgoals with intermediate feedback. Stops on incomplete segment; inspect remaining goal.'
         if k=='preview_move':
             p['properties']['continuation']=dict(type='string',enum=['contact_checked'])

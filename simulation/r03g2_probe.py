@@ -78,7 +78,7 @@ def run(s,tag):
                 print('postmove',s.current()['gap_m'])
         issue(s,'open','gripper',command='open')
         print('gap restored',s.current()['gap_m'])
-    elif tag in ('G2S19','G2S42'):
+    elif tag in ('G2S19','G2S42','G2S44'):
         program(s,'GS06')
     elif tag=='G2S03':
         issue(s,'long','maintain_pose',reference='current_state',steps=120)
