@@ -1,4 +1,4 @@
-"""Run against Scientist 8714562 simulation/. No live calls or model."""
+"""Run against Scientist 8714562 or c96a340 simulation/. No live calls or model."""
 from types import SimpleNamespace as NS
 import math
 import numpy as np
@@ -73,5 +73,5 @@ def actor(i,k,a):
         return dict(status='partial',permission='new_check',target_minus_actual_world_m=[.05,0,0],
                     rotation_error_rad=0.,resolved=dict(xyz=[.02,0,.18],quat=state['quat']))
     return dict(status='interrupted')
-advance(NS(actor=actor,unknown=False,current=lambda:state),dict(frame='world',xyz_m=[.02,0,.18],orientation=dict(quat_xyzw=state["quat"])))
+advance(NS(actor=actor,prepare_motion=s.prepare_motion,unknown=False,current=lambda:state),dict(frame='world',xyz_m=[.02,0,.18],orientation=dict(quat_xyzw=state["quat"])))
 print('synthetic advance initial gap .02, first residual .05, calls',len(sent))

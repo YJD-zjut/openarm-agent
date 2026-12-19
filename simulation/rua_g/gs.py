@@ -32,7 +32,10 @@ def audit(tag):
     if wires:
         assert not group('matched_prefix') and all(e['source']=='self' for e in group('decision'))
         assert all(not e.get('report_only') for e in log)
-        assert len(wires)==len(group('preflight'))==len(group('delivery'))==len(group('charge'))
+        assert len(wires)==len(group('preflight'))
+        completed=len(group('delivery'))
+        assert completed==len(group('charge'))
+        assert len(wires)==completed+(tag=='GS02')
         tokens=0
         calls=[]
         receipts=[e['call_id'] for e in group('receipt')]
@@ -42,6 +45,11 @@ def audit(tag):
         for i in range(1,len(wires)+1):
             w=wires[i]
             p=group('preflight')[i-1]
+            if i>completed:
+                assert log[-1]==p and p['wire']==files[str(i)+'.wire'] and p['spent']==tokens
+                assert not (d/f'{i}.response').exists() and f'{i}.response' not in files
+                print('preflight only, cost unknown',i)
+                break
             delivery=group('delivery')[i-1]
             assert delivery['accepted_response'] and files[str(i)+'.wire']==p['wire']==delivery['wire']
             seen.update(delivery['receipt_ids'])
@@ -67,24 +75,57 @@ def audit(tag):
         print('remaining steps wording', 'remaining steps' in json.dumps(wires[1]['tools']))
     ctrl=lines('control/audit.jsonl')
     trace=lines('evaluation/trace.jsonl')
+    if tag=='GS06':
+        assert (d/'evaluation/trace.jsonl').read_bytes()==(d.parent/'FS55/evaluation/trace.jsonl').read_bytes()
+        print('trace identical to FS55')
+    if tag=='GS05':
+        print('peak joint4 rad',max(row['state'][4] for row in trace))
+        assert ctrl[1]['cmd']==ctrl[2]['cmd'] and len(ctrl)==3
+        for segment in ctrl[1:]:
+            print('end46 to target mm',1000*math.dist(segment['end46']['eef'],segment['cmd']['xyz']))
     assert gzip.decompress((d/'boundary.jsonl.gz').read_bytes())==(d/'control/audit.jsonl').read_bytes()
     assert len(ctrl)==len(send)+1==len(group('authorized'))+1
     for auth,ex,s,b in zip(group('authorized'),group('execution'),send,ctrl[1:],strict=True):
         assert auth['decision']==ex['decision']
         assert s['execution']==ex['id']==b['receipt']['execution'] and s['cmd']==b['cmd']
-        assert all(auth['target'][k]==v for k,v in s['cmd'].items())
+        expected=dict(auth['target'])
+        if 'hold_steps' in s['cmd']:
+            intent=next(e['intent'] for e in group('decision') if e['id']==auth['decision'])
+            assert intent['name']=='maintain_pose' and expected['reference']==intent['args']['reference']
+            expected['hold_steps']=intent['args']['steps']
+            assert b['end']-b['start']==expected['hold_steps']
+        assert all(expected[k]==v for k,v in s['cmd'].items())
+    for e in group('refused'):
+        assert not any(x['decision']==e['decision'] for x in group('authorized'))
+        print('no authorization',e['reason'])
+    for e in group('receipt'):
+        r=e['result']
+        if isinstance(r,dict) and r.get('status')=='partial' and 'target_minus_actual_world_m' in r:
+            print('receipt residual mm rad',math.hypot(*r['target_minus_actual_world_m'])*1000,r['rotation_error_rad'])
     for i,e in enumerate(log):
         if e['kind']=='isolated':
             assert not any(r['kind'] in ('dispatch','authorized') for r in log[i+1:])
     rows=gz('a11.jsonl.gz')
-    data=gz('evaluation/loads.jsonl.gz')
-    assert len(trace)*25==len(data)==sum(x['scans'] for x in ctrl)
-    print('dispatches, steps, scans',len(send),len(trace),len(data),'end',log[-1]['locked'],log[-1]['unknown'])
+    if tag=='GS02':
+        import zlib
+        z=zlib.decompressobj(31)
+        decoded=z.decompress((d/'evaluation/loads.jsonl.gz').read_bytes())
+        complete,fragment=decoded.rsplit(b'\n',1)
+        assert not z.eof and fragment
+        data=list(map(json.loads,complete.splitlines()))
+        print('incomplete gzip, timestamp prefix',len(data),'fragment bytes',len(fragment),'missing solves',len(trace)*25-len(data))
+    else:
+        data=gz('evaluation/loads.jsonl.gz')
+        assert len(trace)*25==len(data)
+    scans=[x for x in rows if not x['terminal']]
+    assert len(trace)*25==len(scans)==sum(x['scans'] for x in ctrl)
+    print('dispatches, steps, scans',len(send),len(trace),len(scans),'end',log[-1]['kind'],log[-1].get('locked'),log[-1].get('unknown'))
     prev=None
     def force(b):
         return tuple(round(sum(c['force_N'][2] for c in b['contacts'] if c['role']==role and c['force_N'] is not None),7) for role in ('hand','table'))
     first=False
-    for a,b in zip((x for x in rows if not x['terminal']),data,strict=True):
+    assert not any(a['error'] for a in scans[len(data):])
+    for a,b in zip(scans[:len(data)],data,strict=True):
         assert a['time']==b['solve_s']
         if a['error'] and not first:
             print('first',a['index'],a['error'],a['time'],'previous',prev)
@@ -100,6 +141,9 @@ def audit(tag):
     base=obj(terminals[0])['xyz']
     def held(r):
         return not obj(r)['links'] and {g>=16 for g,k,ok in r['fingers'] if ok and k==19 and 14<=g<=17}=={True,False}
+    if tag in ('GS03','GS04'):
+        assert all(map(held,scans[-300:]))
+        print('last 300 scans held')
     print('peak lift mm, end displacement mm',max((1000*(obj(r)['xyz'][2]-base[2]) for r in rows if held(r)),default=None),[1000*(a-b) for a,b in zip(obj(rows[-1])['xyz'],base)])
     print('unknown',len(group('isolated')),'unverified_ack',len(group('unverified_ack')))
     if group('isolated') and wires:
