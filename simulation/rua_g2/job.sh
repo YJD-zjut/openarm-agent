@@ -31,7 +31,9 @@ case "$op" in
     [[ $(git rev-parse HEAD) = "$3" ]] || exit 65
     case "$4" in
        path) "$py" -m rua_g2.path_review runs/df7a878c10fe42ccba07b8dc934172a3 runs/d5396aa462aa4563b2530b904bf1f4a5 ;;
+       extra) cd "/tmp/g-$5/simulation"; export PYTHONDONTWRITEBYTECODE=1 EVORUA_VERIFY_PYTHON="$py" PYTHONPATH="$PWD:$PWD/..:$PWD/../src:$PWD/../deploy/monitor:$PWD/../integrations/codex_openarm_mcp/src:$PWD/rua_g2"; "$py" "$base/rua_g2/close_review.py" extra;;
        close) cd "/tmp/g-$5/simulation"; export PYTHONDONTWRITEBYTECODE=1 EVORUA_VERIFY_PYTHON="$py" PYTHONPATH="$PWD:$PWD/..:$PWD/../src:$PWD/../deploy/monitor:$PWD/../integrations/codex_openarm_mcp/src:$PWD/rua_g2"; "$py" "$base/rua_g2/close_review.py";;
+       fk) cd "/tmp/g-$5/simulation"; export PYTHONDONTWRITEBYTECODE=1 EVORUA_VERIFY_PYTHON="${EVORUA_FK_PYTHON:-$root/closemj327/fk/bin/python}" EVORUA_RAW_ROOT="$dir/raw" PYTHONPATH=.:..:../src:../deploy/monitor:../integrations/codex_openarm_mcp/src:rua_g2; "$EVORUA_VERIFY_PYTHON" r03g2_close_assets.py restore "$EVORUA_RAW_ROOT"; "$EVORUA_VERIFY_PYTHON" -m unittest r03g2_close_test; bash r03g2_verify.sh; "$EVORUA_VERIFY_PYTHON" "$base/rua_g2/close_fk.py";;
        suite) cd "/tmp/g-$5/simulation"; export PYTHONDONTWRITEBYTECODE=1 EVORUA_VERIFY_PYTHON="$py"; bash r03g2_verify.sh || { rc=$?; PYTHONPATH=.:..:../src:../deploy/monitor:../integrations/codex_openarm_mcp/src:rua_g2 "$py" rua_g2/transfers.py; exit "$rc"; };;
        clocks) cd "/tmp/g-$5/simulation"; export PYTHONPATH="$PWD:$PYTHONPATH" PYTHONDONTWRITEBYTECODE=1; "$py" "$base/rua_g2/boundaries.py"; "$py" "$base/rua_g/live.py" G2S11 G2S12 ;;
        peer) bash rua_g2/check_peer.sh "/tmp/g-$5/simulation" G2S02 G2S03 G2S04 G2S05 G2S06 G2S09 ;;
@@ -41,7 +43,7 @@ case "$op" in
        *) exit 64 ;;
     esac
     exit 0 ;;
- clocks|peer|close|suite) [[ $# == 3 && $3 =~ ^[0-9a-f]{7}$ ]] || exit 64 ;;
+ clocks|peer|close|extra|suite|fk) [[ $# == 3 && $3 =~ ^[0-9a-f]{7}$ ]] || exit 64 ;;
  path|check|test) [[ $# == 2 ]] || exit 64 ;;
  witness) [[ $# == 3 && $3 =~ ^(identity|pose|direct|composite|independent|curved|tight|no_top|refined)$ ]] || exit 64 ;;
  *) exit 64 ;;
