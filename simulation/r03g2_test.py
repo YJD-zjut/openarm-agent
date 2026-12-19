@@ -214,3 +214,21 @@ class InitReceipt(unittest.TestCase):
     def test_none_command(self):
         from r01_d046 import partial
         self.assertFalse(partial(dict(cmd=None,source46='other',receipt={})))
+
+class LoadedReceipt(unittest.TestCase):
+    def test_recorded_receipt_faults(self):
+        import json,copy
+        from pathlib import Path
+        from r01_d046 import partial,transferable
+        p=Path('r03c_data/G2S40/control/audit.jsonl')
+        a=next(x for x in map(json.loads,p.read_bytes().splitlines()) if x['error']=='endpoint_residual')
+        self.assertTrue(partial(a) and transferable(a))
+        for field,value in [('errors',['fault']),('late',['late']),('scans',1349)]:
+            b=copy.deepcopy(a);b[field]=value
+            self.assertFalse(partial(b))
+        b=copy.deepcopy(a);b['samples'][50][3][0][1]=21
+        self.assertFalse(partial(b))
+        b=copy.deepcopy(a);b['state46']['carriage']['body']=21
+        self.assertFalse(transferable(b))
+        b=copy.deepcopy(a);b['state46']['track']['supported']=True
+        self.assertFalse(transferable(b))

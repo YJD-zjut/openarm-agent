@@ -1,0 +1,26 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/5f86c48443cc4f588276d46be854e787
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/panda11.py", line 391, in <module>
+    worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/panda11.py", line 178, in worker
+    scope.finish(count,'')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_scope.py", line 106, in finish
+    accepted=self.decorate(audit) if hasattr(self,'decorate') else False
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_d046.py", line 312, in decorate
+    if partial(a):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_d046.py", line 25, in partial
+    if a.get('cmd',{}).get('continuation')=='contact_checked':
+AttributeError: 'NoneType' object has no attribute 'get'
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g2_probe.py", line 138, in <module>
+    if __name__=='__main__':control(sys.argv[1],run,Session,scene='E05' if sys.argv[1] in ('G2S37','G2S38') else 'E02')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_probe.py", line 94, in control
+    b=Continuous(config(scene,paced=True))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/bridge11.py", line 53, in __init__
+    self.frame(None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_deadline.py", line 35, in frame
+    raise EOFError('worker exited')
+EOFError: worker exited
