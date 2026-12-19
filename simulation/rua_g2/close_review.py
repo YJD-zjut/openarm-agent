@@ -192,7 +192,16 @@ def extra():
     for k in prior:
         if current[k]!=prior[k]:print('v2 delta',k,str(current[k])[:180],str(prior[k])[:180])
     assert current['all_known_totals']==prior['all_known_totals']
-    assert current['standard_archives']==prior['standard_archives']
+    for x in (current,prior):
+        x['standard_archives'].sort(key=lambda a:a['tag'])
+    assert current==prior
+    print('exact v2 match after tag sort')
+    for i in (7,8,20,21,22,23):
+        d=src(i);e=next(e for e in lines(next(d.glob('?'*32+'.jsonl'))) if e['kind']=='payload_check')
+        r=e['report'];steps=next(v for v in r.values() if isinstance(v,list) and v and isinstance(v[0],dict) and 'table_gap_m' in v[0])
+        print('sweep',i,r['clear'],len(steps),r.get('excluded'),min(x['table_gap_m'] for x in steps),sum(x['payload'] for x in steps),sum(x['self_hit'] for x in steps))
+        assert r['clear']==(i==22)
+
     print('v2',accounting()['all_known_totals'])
     for i in (27,28):joined(src(i).name)
     for i in (27,28,36,37,38,44):
