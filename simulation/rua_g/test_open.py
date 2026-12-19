@@ -109,6 +109,18 @@ class Tests(unittest.TestCase):
             e,n=self.episode(self.reply,op)
             self.assertEqual((n,e['termination']),(1,'execution_unknown'))
 
+    def test_lost_reply_does_not_prove_non_delivery(self):
+        accepted = []
+        def lost(d):
+            accepted.append(d['profile'])
+            raise TimeoutError()
+        e,n=self.episode(lost)
+        self.assertEqual(accepted,[PROFILE])
+        self.assertEqual((n,e['termination']),(0,'delivery_unknown'))
+        request,=e['requests']
+        self.assertIsNone(request['delivered'])
+        self.assertFalse(request['response_received'])
+
     def test_duplicate(self):
         e,n=self.episode(lambda d:self.reply({'messages':[]}))
         self.assertEqual((n,e['termination']),(1,'invalid_identity'))
