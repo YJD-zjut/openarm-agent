@@ -47,8 +47,14 @@ def joined(tag):
         for c in r['choices'][0]['message'].get('tool_calls') or []:
             x,=[z for z in roots if z['cid']==c['id']]
             f=c['function']
-            assert (x['tool'],x['args'])==(f['name'],json.loads(f['arguments']))
             y,=[z for z in group('g2_result') if z['cid']==x['cid']]
+            if x['tool']=='invalid_batch':
+                assert len(r['choices'][0]['message']['tool_calls'])>1
+                assert y['status']=='not_started' and not y.get('execution')
+                assert x['args']=={'error':'unsafe concurrent actions'}
+                print('raw / normalized',i,f,x['tool'],y['status'])
+            else:
+                assert (x['tool'],x['args'])==(f['name'],json.loads(f['arguments']))
             if x['tool']=='recall':
                 print(i,x['args'],y['status'])
             n+=1
