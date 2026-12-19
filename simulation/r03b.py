@@ -51,9 +51,10 @@ class Bound(Compact):
     def prepare_context(self,payload,spent):
         self.history=copy.deepcopy(payload['messages'])
         views=[i for i,m in enumerate(self.history) if self.camera_pair(m)]
-        messages=shrink(self.history) if spent>=40000 else self.history
+        project=getattr(self,"project",spent>=40000)
+        messages=shrink(self.history) if project else list(self.history)
         messages[0]=dict(messages[0],content=messages[0]['content']+' Historical dual view indices: '+str(views))
-        self.event('references',spent=spent,views=views,compressed=spent>=40000)
+        self.event('references',spent=spent,views=views,compressed=project)
         return dict(payload,messages=messages)
 
     @staticmethod

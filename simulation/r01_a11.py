@@ -244,11 +244,18 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             from r02_core_context import bind_request
             s.event("core_offer", turn=turn, **bind_request(raw, offer))
         audit = {}
-        n = count(wire, audit)
+        if getattr(s,"g2",False):
+            n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=True)
+        else:
+            n = count(wire, audit)
         s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
-        if not 0 < n <= 32768 - 4096 or (limit is not None and spent + n + 4096 > limit):
+        if not 0 < n <= 32768 - wire["max_tokens"] or (limit is not None and spent + n + 4096 > limit):
             raise RuntimeError("token reservation")
-        status, b = send_http(raw, remaining(deadline))
+        try:
+            status, b = send_http(raw, remaining(deadline))
+        except OSError as exc:
+            s.event("delivery_unknown",turn=turn,wire=sha(raw),error=type(exc).__name__)
+            raise
         (s.arm.run / f"{turn}.response").write_bytes(b)
         out = json.loads(b)
         s.delivery(wire, out)
@@ -256,6 +263,7 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             s.event("server_error",turn=turn,status=status,error=out["error"],usage=out.get("usage"))
             raise RuntimeError("server error, no retry")
         spent += usage(n, out)
+        if out['usage']['completion_tokens']>wire['max_tokens']:raise ValueError('output exceeds available context')
         s.event("charge", turn=turn, spent=spent, status=status)
         remaining(deadline)
         if status != 200 or out.get("error") or out.get("model") != "qwen4":
@@ -304,6 +312,9 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             messages.append(dict(role="tool", tool_call_id=cid, content=json.dumps(r)))
             if name == "observe" and r["status"] == "read":
                 messages.append(view(s))
+            if getattr(s,"program_frames",None):
+                images.extend(s.program_frames)
+                s.program_frames.clear()
             if getattr(s,"extra",None):
                 images.append(s.extra)
                 s.extra=None

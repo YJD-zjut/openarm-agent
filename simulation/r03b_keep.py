@@ -39,7 +39,7 @@ class Kept(Bound):
     def prepare_context(self,payload,spent):
         out=super().prepare_context(payload,spent)
         msgs=out['messages']
-        if spent>=40000:
+        if getattr(self,'project',spent>=40000):
             records=retained(self.history)
             if records:msgs[2]['content']+=' Recent historical reads (not live): '+json.dumps(records)
         return out

@@ -50,7 +50,7 @@ def swept(tree,p0,p1,size):
     count=int(np.sum((near@hull[:,:3].T+hull[:,3]<=pad).all(axis=1)))
     return count,float(vertices[:,2].min()-pad)
 
-def scan(xml,data,path,lo,hi,surface,*,continuous=False):
+def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False):
     s=Static(xml)
     m,d=s.m,s.d
     if len(path)<1 or not np.array_equal(path[0],data['arm_q']):raise ValueError('path root')
@@ -61,6 +61,10 @@ def scan(xml,data,path,lo,hi,surface,*,continuous=False):
     if not len(pts):raise ValueError('no visible depth')
     x,r=s.fk(path[0])
     assumed=inside(pts,x,r.as_matrix(),lo,hi)
+    if unbound:
+        # No verified association: a user box is not a segmentation mask.
+        # Keep the points for screening, even at the cost of false alarms.
+        assumed[:]=False
     # Exclusion conditional on a rigid, correctly specified load; never clear
     # the support plane, never exclude additional points as the proxy moves.
     tree=cKDTree(pts[~assumed])
@@ -156,7 +160,7 @@ class Delegate(Extended):
         if route=='carry':
             if not loaded(x):raise ValueError('airborne opposed load required')
             lo,hi=bounds(a)
-            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept)
+            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept,unbound=getattr(self,"g2",False))
             self.event('payload_check',ref=a['ref'],bounds=a,report=report)
             if not report['clear']:raise ValueError('predicted overlap, inspect preview')
             return invoke('execute_plan',dict(ref=a['ref']))

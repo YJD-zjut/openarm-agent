@@ -51,6 +51,8 @@ class Workspace(Spatial):
                 result=dict(status='read',fresh=fresh,**rec)
         except ValueError as e:result=dict(status='not_started',reason=str(e))
         if name=='execute_plan' and result['status']=='read':
+            if getattr(self,'g2',False):
+                self.event('goal_resolution',cid=cid,ref=a['ref'],resolved=cmd,mode='OSC goal only')
             return super().actor(cid,'move',rec['args'])
         self.seen.add(cid)
         self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid,state_id=state['id']))

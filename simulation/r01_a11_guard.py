@@ -229,7 +229,16 @@ class A1Scope(RecordedScope):
 
     def contacts(self, d, details):
         rows, x = scan(self.m, d, self.parts)
+        previous = dict(self.track.facts)
         error = self.track.update(x, self.review.action, self.loaded)
+        if getattr(self,'continuous',False):
+            if error and not hasattr(self,'first_invalid_contact'):
+                self.first_invalid_contact=dict(index=self.index,reason=error,last_valid=previous,operation=self.key)
+            if hasattr(self,'first_invalid_contact'):
+                x.update(contact_invalid_since=self.first_invalid_contact)
+                # Do not roll a stale boundary into the authorization state.
+                # Legacy boolean fields now mean "confirmed"; no claim on unknowns.
+                self.track.facts=dict(empty=False,supported=False,opposed_recent=False)
         ctrl = self.d.ctrl[-2:].copy()
         if self.done and not np.array_equal(ctrl, self.fixed):
             error = "changed finger target"
@@ -237,7 +246,7 @@ class A1Scope(RecordedScope):
             error = "nonfinite target"
         if self.terminal:
             self.fixed = ctrl
-            if self.review.action == "release" and not x["fingers"] and not error:
+            if self.review.action == "release" and not x["fingers"] and not error and not hasattr(self,"first_invalid_contact"):
                 self.track = Track()
         x.update(
             key=self.key,

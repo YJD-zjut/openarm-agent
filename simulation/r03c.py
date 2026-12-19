@@ -127,7 +127,9 @@ class Workspace(Batch):
             r=self.actor(key,k,params)
             trail.append(dict(call_id=key,tool=k,status=r['status'],execution=r.get('execution'),reason=r.get('reason')))
             if k=='observe' and r['status']=='read':
-                self.extra=view(self)
+                if getattr(self,'g2',False) and name=='workspace':
+                    self.program_frames.append(view(self))
+                else:self.extra=view(self)
                 if name=='workspace' and getattr(self,'g_program',False):
                     return dict(status='read',snapshot_id=r['snapshot_id'],body=r['body'])
                 return dict(status='observation',snapshot_id=r['snapshot_id'],body=r['body'])

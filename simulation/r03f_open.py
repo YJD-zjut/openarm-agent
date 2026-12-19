@@ -19,6 +19,8 @@ class OpenTrial(Agent):
         if h['content'].count(RULE)!=1 or not w.get('tools'):
             raise ValueError('unexpected input')
         h['content']=h['content'].replace(RULE,OPEN)
+        if getattr(self,'g2',False):
+            h['content']=h['content'].replace('Return one tool call','Return a single action or batch independent same-frame reads').replace(' After final report the evaluator may independently advance 0.25 s with unchanged jaw target and zero OSC increments.','')
         return keep(compact_records(w),from_history(payload['messages']))
 
 def main():

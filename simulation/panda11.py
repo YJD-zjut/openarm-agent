@@ -320,7 +320,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                     if sys.argv[4:]==["--r01-v2-witness"]:
                         np.save(out/f"optical-{i}.npy",env.get_sim_state())
                 surface = support(data)
-            if a11:data["contact_facts"]=json.dumps(scope.track.facts)
+            if a11:
+                data["contact_facts"]=json.dumps(scope.track.facts)
+                if hasattr(scope,"first_invalid_contact"):
+                    data["contact_invalid"]=json.dumps(scope.first_invalid_contact)
             if receipt:data['boundary']=receipt
             if d46 and cfg.get("r02_hand"):
                 from r02e_hand import boxes
