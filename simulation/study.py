@@ -203,7 +203,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                 ev["requests"].append(dict(s=clock()-t, delivered=False, error=type(error).__name__))
                 ev["termination"] = "delivery_unknown"
                 break
-            ev["requests"].append(dict(s=clock() - t, usage=out.get("usage")))
+            ev["requests"].append(dict(s=clock() - t, usage=out.get("usage") if isinstance(out,dict) else None))
             put(sim.run / f"{i}.response.json", out)
             if opened:
                 failure = experiment.failure(out)
@@ -276,6 +276,9 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                 if opened and experiment.unknown(result):
                     ev["termination"] = "execution_unknown"
                     break
+                if opened and (sim.locked or result.get('halted')):
+                    ev["termination"] = "safety_stop"
+                    break
                 hist.append(
                     dict(
                         role="tool",
@@ -288,7 +291,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                     result.get("error", result.get("reason", result.get("status", ""))),
                     flush=True,
                 )
-            if ev["termination"] == "execution_unknown":
+            if ev["termination"] in ("execution_unknown","safety_stop"):
                 break
             if images:
                 hist.append(dict(role="user", content=images))
@@ -301,7 +304,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
         ev.update(wall_s=clock() - start, sim_s=sim.d.time)
         put(sim.run / "history.json", hist)
         put(sim.run / "events.json", ev)
-        if cfg.get("window04") and ev["termination"] != "execution_unknown":
+        if cfg.get("window04") and (not getattr(experiment, "open_cognition", False) or ev["termination"] not in ("execution_unknown","safety_stop")):
             from timing04 import follow
 
             follow(sim)

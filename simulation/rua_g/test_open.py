@@ -112,3 +112,34 @@ class Tests(unittest.TestCase):
     def test_duplicate(self):
         e,n=self.episode(lambda d:self.reply({'messages':[]}))
         self.assertEqual((n,e['termination']),(1,'invalid_identity'))
+
+    def test_protection(self):
+        e,n=self.episode(self.reply,lambda:dict(halted=True,status='stopped'))
+        self.assertEqual((n,e['termination']),(1,'safety_stop'))
+
+    def test_accounting(self):
+        def invalid(d):
+            r=self.reply(d)
+            r['usage']['completion_tokens']=0
+            return r
+        e,n=self.episode(invalid)
+        self.assertEqual((n,e['termination']),(0,'accounting_error'))
+
+    def test_fixed_contract(self):
+        class Fixed(Client):
+            open_cognition = False
+            def setup(self):
+                cfg,tools,task,_=super().setup()
+                return cfg,tools,task,12
+        def request(d):
+            self.assertEqual(d['max_tokens'],512)
+            self.assertNotIn('profile',d)
+            return self.reply({'messages':[]})
+        e=Fixed('E05','place')
+        e.operation=Mock(return_value=dict(status='ok'))
+        with tempfile.TemporaryDirectory() as d:
+            e.sim_class=lambda cfg:NS(run=Path(d), d=NS(time=0),close=lambda:None,locked=False)
+            with contextlib.redirect_stdout(io.StringIO()):
+                run('mock',model=request,experiment=e,limit=512)
+            self.assertEqual(json.loads((Path(d)/'events.json').read_text())['termination'],'budget')
+            self.assertEqual(e.operation.call_count,12)

@@ -25,6 +25,8 @@ class Open(Context):
             raise
 
     def failure(self, out):
+        if not isinstance(out,dict):
+            return 'invalid_response'
         if out.get('profile') != self.profile:
             return 'profile_mismatch'
         if out.get('error'):
@@ -52,7 +54,7 @@ class Open(Context):
     @staticmethod
     def unknown(result):
         return (result.get('execution_unknown') or result.get('status') in
-                ('unknown','execution_unknown','in_flight') or result.get('halted'))
+                ('unknown','execution_unknown','in_flight'))
 
 
 def execute(tag, case, goal):
