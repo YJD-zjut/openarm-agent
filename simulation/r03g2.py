@@ -126,6 +126,7 @@ class Session(Sweep):
     def prepare_motion(self,name,args,state):
         if name=='gripper' and isinstance(args,dict) and ('drive_steps' in args or 'stabilize_release' in args or 'release_control' in args):
             from r01_a11_guard import reserve
+            if 'stabilize_release' in args and 'release_control' in args:raise ValueError('choose one release control')
             target,cmd,_=super().prepare_motion(name,{k:v for k,v in args.items() if k not in ('drive_steps','stabilize_release','release_control')},state)
             cmd=dict(cmd,**{k:args[k] for k in ('drive_steps','stabilize_release','release_control') if k in args})
             return cmd,cmd,reserve(cmd)
