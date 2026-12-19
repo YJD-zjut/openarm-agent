@@ -8,7 +8,27 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag=='G2S24':
+    if tag in ('G2S29','G2S30','G2S31'):
+        from r03g_compare import root,trace
+        from r03g_delegate import absolute
+        src=root/'G2S27'
+        cmds=list(map(json.loads,(src/'control/audit.jsonl').read_text().splitlines()))[1:-1]
+        for i,row in enumerate(cmds):
+            cmd=row['cmd']
+            if 'grip' in cmd:
+                a=dict(command='close' if cmd['grip']==1 else 'open')
+                if 'drive_steps' in cmd:a['drive_steps']=cmd['drive_steps']
+                issue(s,str(i),'gripper',**a)
+            else:
+                a=absolute(cmd)
+                if 'until_support' in cmd:
+                    a.pop('frame')
+                    issue(s,str(i),'lower_until_support',**a)
+                else:issue(s,str(i),'move',**a)
+        assert trace('G2S27')[:167]==(s.arm.run/'evaluation/trace.jsonl').read_bytes().splitlines()
+        r=s.actor('open','gripper',dict(command='open',drive_steps=12,stabilize_release=True))
+        print('damped',r['status'],r.get('reason'),s.current()['steps'])
+    elif tag=='G2S24':
         issue(s,'first','move',**move([-.12,-.27,.24]))
         r=s.actor('long','move',move([-.12,.27,.24]))
         print('long',r['status'],r.get('reason'),s.current()['eef'],len(r.get('components',[])))

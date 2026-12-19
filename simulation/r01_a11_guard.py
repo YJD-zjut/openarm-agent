@@ -13,12 +13,16 @@ EXT = 5
 def budget(cap, steps, cmd):
     if cap not in TOTAL.values() or steps < 10:
         raise ValueError("invalid A1 capacity")
-    if 'drive_steps' in cmd:raise ValueError('fixed profile')
+    if 'drive_steps' in cmd or 'stabilize_release' in cmd:raise ValueError('fixed profile')
     if steps + reserve(cmd) > cap - (0 if "maintain" in cmd else EXT):
         raise ValueError("insufficient_segment_budget")
 
 
 def reserve(cmd):
+    if 'stabilize_release' in cmd:
+        if cmd['stabilize_release'] is not True or cmd.get('grip')!=-1:
+            raise ValueError('release damping only')
+        return reserve({k:v for k,v in cmd.items() if k!='stabilize_release'})
     if "motion_criteria" in cmd:
         from r02_motion_criteria import criteria
         criteria(cmd["motion_criteria"])

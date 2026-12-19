@@ -187,7 +187,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             receipt=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
-                if 'drive_steps' in cmd and not continuous:raise ValueError('continuous profile only')
+                if ('drive_steps' in cmd or 'stabilize_release' in cmd) and not continuous:raise ValueError('continuous profile only')
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
                 if "until_support" in cmd:
@@ -217,13 +217,20 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                     elif "grip" in cmd:
                         from r01_a11_guard import reserve
                         pulse = "drive_steps" in cmd
-                        updates = reserve(cmd) if pulse else 12
+                        updates = reserve(cmd)
+                        damping=None
+                        if cmd.get('stabilize_release'):
+                            if not continuous or g!=1 or cmd['grip']!=-1 or not scope.track.facts['supported']:
+                                raise ValueError('supported release only')
+                            damping=(env.env.robots[0].controller,
+                                     lambda: env.sim.data.get_site_xvelp('gripper0_grip_site'),
+                                     scope.width*scope.m.opt.timestep)
                         g = float(cmd["grip"])
                         if g not in (-1, 1):
                             raise ValueError("grip")
                         if jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
                             from r03d_anchor import close
-                            close(state,step,servo,base,surface,jaw=g,updates=updates)
+                            close(state,step,servo,base,surface,jaw=g,updates=updates,damping=damping)
                         else:
                             for _ in range(updates):
                                 step(np.r_[np.zeros(6), g])

@@ -9,7 +9,7 @@ def enabled(cfg,first,fixture,cap,index):
         raise ValueError('unsupported D14 scope')
     return True
 
-def close(state,step,servo,base,surface,*,jaw=1,updates=None):
+def close(state,step,servo,base,surface,*,jaw=1,updates=None,damping=None):
     from r01_a11_guard import reserve
     initial=state()
     target=np.array(initial['eef'],copy=True)
@@ -21,5 +21,9 @@ def close(state,step,servo,base,surface,*,jaw=1,updates=None):
         prior=now['eef'].copy()
         w=(rot*R.from_quat(now['quat']).inv()).as_rotvec()
         b,u=servo.propose(target-prior)
+        if damping is not None:
+            from r03f_damping import corrected
+            controller,velocity,dt=damping
+            u=corrected(controller,dt,velocity(),u)
         step(np.r_[u,np.clip(w*3.5,-.35,.35),jaw])
         servo.record(b,u,state()['eef']-prior)
