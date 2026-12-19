@@ -103,3 +103,5 @@ OPENARM_SIM_ROOT=/你的已核验克隆/research/r03_f_monitor python -m unittes
 ### 监工最新3a3ef57增量接入与分析器回归
 
 已继承监工112b35e、5f4561a、3a3ef57原提交并保留署名。独立运行其close_review发现两处分析器问题：资源集合使用Path下标导致TypeError；S27将原模型混合多调用与合法的invalid_batch拒绝事件强求相等。已定向修正为Path连接、按原协议复算归一化，并核拒绝调用没有执行授权；原始模型意图仍单列。补丁首次误将无工具终答送入工具解析器的本端测试失败也保留，已仅对tool_calls响应执行归一化，不改实际Agent协议。固定原件全量复算最终exceptions=[]（见peer-close-review-final.txt），不是通过忽略异常变绿。所有147响应实际finish_reason为142 tool_calls、5 stop，无length；这只排除本批4096已发生截断，不能证明未来4096总够。
+
+共同e93950d实际工作树再次分别执行上述50项与33项均通过，结果见CLOSE-review/common-panda-tests.txt及common-openarm-tests.txt；这是共同版本回归，不是追加自主或物理试次。
