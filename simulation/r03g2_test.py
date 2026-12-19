@@ -152,3 +152,13 @@ class Resources(unittest.TestCase):
             r=s.long_move('long',dict(xyz=[0,.55,.2],quat=START['quat']))
             self.assertEqual(r['status'],'partial')
             self.assertEqual(action.call_count,1)
+
+class ReleaseControl(unittest.TestCase):
+    def test_modes(self):
+        from r03re_window import command_allowed
+        s=fake()
+        _,c,n=s.prepare_motion('gripper',dict(command='open',release_control='zero_increment'),START)
+        self.assertEqual(n,12)
+        self.assertRaises(ValueError,command_allowed,c,10,False)
+        for a in [dict(command='close',release_control='zero_increment'),dict(command='open',release_control='random')]:
+            self.assertRaises(ValueError,s.prepare_motion,'gripper',a,START)
