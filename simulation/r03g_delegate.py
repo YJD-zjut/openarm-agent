@@ -50,14 +50,15 @@ def swept(tree,p0,p1,size):
     count=int(np.sum((near@hull[:,:3].T+hull[:,3]<=pad).all(axis=1)))
     return count,float(vertices[:,2].min()-pad)
 
-def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False):
+def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False,associate=False):
     s=Static(xml)
     m,d=s.m,s.d
     if len(path)<1 or not np.array_equal(path[0],data['arm_q']):raise ValueError('path root')
     d.qpos[:7]=path[0]
     d.qpos[7:9]=data['jaw']
     s.reset(d.qpos.copy())
-    pts=np.vstack(list(visible_clouds(s,data).values()))
+    from r03g2_sweep import pixel_clouds
+    pts=np.vstack(list((pixel_clouds if associate else visible_clouds)(s,data).values()))
     if not len(pts):raise ValueError('no visible depth')
     x,r=s.fk(path[0])
     assumed=inside(pts,x,r.as_matrix(),lo,hi)
@@ -65,6 +66,11 @@ def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False):
         # No verified association: a user box is not a segmentation mask.
         # Keep the points for screening, even at the cost of false alarms.
         assumed[:]=False
+    if associate:
+        from r03g2_sweep import attached,sweep_links
+        if not unbound:raise ValueError("association requires conservative fallback")
+        assumed=attached(m,d,pts,x,r,lo,hi)
+        last_links={}
     # Exclusion conditional on a rigid, correctly specified load; never clear
     # the support plane, never exclude additional points as the proxy moves.
     tree=cKDTree(pts[~assumed])
@@ -88,6 +94,9 @@ def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False):
         near=tree.data[tree.query_ball_point(pos,np.linalg.norm(size))]
         rows.append(dict(link_hits=hits,self_hit=self_hit,payload=int(inside(near,x,R,lo,hi).sum()),
                          table_gap_m=float(pos[2]-abs(R[2])@size-surface)))
+        if associate:
+            links,last_links=sweep_links(tree,m,d,shapes,last_links)
+            rows[-1]['link_sweep']=links
         if continuous and previous is not None:
             n,z=swept(tree,previous,(pos,r),size)
             rows[-1].update(swept=n,low=z-surface)
@@ -101,6 +110,8 @@ def scan(xml,data,path,lo,hi,surface,*,continuous=False,unbound=False):
         clear=bool(tree.n and len(rows)>1 and separating and not start['self_hit']
              and start['table_gap_m']>0 and all(not (r['link_hits'] or r['self_hit'] or r['payload']
              or r['swept'] or r['low']<=0) for r in rows[1:]))
+    if associate:
+        clear=bool(clear and assumed.any() and not any(row['link_sweep'] for row in rows))
     return dict(rows=rows,clear=clear,geoms=len(shapes),observed=len(pts),excluded=int(assumed.sum()))
 
 def loaded(state):
@@ -164,7 +175,7 @@ class Delegate(Extended):
         if route=='carry':
             if not loaded(x):raise ValueError('airborne opposed load required')
             lo,hi=bounds(a)
-            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept,unbound=getattr(self,"g2",False))
+            report=scan(self.arm.run/'actual.xml',self.arm.data,path,lo,hi,x['surface'],continuous=self.swept,unbound=getattr(self,"g2",False),associate=getattr(self,"g2",False))
             self.event('payload_check',ref=a['ref'],bounds=a,report=report)
             if not report['clear']:raise ValueError('predicted overlap, inspect preview')
             return invoke('execute_plan',dict(ref=a['ref']))

@@ -32,6 +32,18 @@ result=[a['snapshot_id'],b['snapshot_id'],r['status']]"""))
         program(s,'GS06')
     elif tag in ('G2S07','G2S08'):
         route(s,'GS18' if tag=='G2S07' else 'GS19')
+    elif tag=="G2S17":
+        prefix(s,5)
+        assert s.actor("view","observe",{})["status"]=="read"
+        for c in ("agentview","robot0_eye_in_hand"):
+            r=s.actor(c,"detail",dict(camera=c,x=192,y=192,snapshot_id=s.snapshot["snapshot_id"]))
+            print(c,r["status"],r.get("packet"))
+            assert r["status"]=="read"
+    elif tag=="G2S10":
+        prefix(s,5)
+        p=s.current()["eef"].copy()
+        p[0]-=.03
+        issue(s,"direct","move",**move(p))
     elif tag=='G2S09':
         x=s.current()
         a=dict(frame='world',xyz_m=[.14,.04,.12],orientation=dict(approach_world=[0,0,-1],free_roll=True))
