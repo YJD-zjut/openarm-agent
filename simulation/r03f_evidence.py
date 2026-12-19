@@ -6,7 +6,7 @@ root=Path('r03c_data')
 
 def store(f):
     tag=f.name
-    if not tag.startswith('FS'):raise ValueError(tag)
+    if not (tag.startswith('FS') or (tag.startswith('GS') and tag[2:].isdigit())):raise ValueError(tag)
     raw=Path(next(x for x in f.read_text().splitlines() if x.startswith('/home/')))
     out=root/tag
     archive(raw,out)
