@@ -19,7 +19,7 @@ def track():
                                   ('translation',.02,0.,0.)]:
         body=dict(status='confirmed',locked=False,contact_checks=dict(empty=True),
                   eef=[offset,0,.2],quat=[0,0,np.sin(start/2),np.cos(start/2)],id=0)
-        session=SimpleNamespace(current=lambda:body,unknown=False)
+        session=SimpleNamespace(g2=True,current=lambda:body,unknown=False)
         calls=[]
         def invoke(tool,a):
             assert tool=='move' and a['xyz_m']==cmd['xyz']
