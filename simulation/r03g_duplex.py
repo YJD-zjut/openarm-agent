@@ -60,7 +60,7 @@ def trial(s,tag):
                     info.update(captured=frame['capture_ns'],received=time.monotonic_ns(),capture_step=81)
                     from r02_live import message
                     wire['messages'][2]=message(frame)
-                    sysmsg['content']=sysmsg['content'].replace('is in progress','has ended')
+                    sysmsg['content']=sysmsg['content'].replace('is in progress','has ended').replace('velocity prior 50ms','instantaneous measured velocity')
                 if tag=='GS17':
                     from r01_short import tool
                     sysmsg['content']=sysmsg['content'].replace('world move only','world move or shift_world')
