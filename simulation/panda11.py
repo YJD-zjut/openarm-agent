@@ -170,6 +170,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             if scope:scope.boundary(count)
             if clock and count>10: clock.after(count,obs,state(),cu,env.sim)
 
+        workspace_upper=None
+        if continuous:
+            from r03g2_workspace import upper
+            workspace_upper=upper(scope.m,scope.d)
         pulse = False
         g = -1.0
         for _ in range(10):
@@ -247,7 +251,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 step(np.r_[np.zeros(6),g])
                         elif jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
                             from r03d_anchor import close
-                            close(state,step,servo,base,surface,jaw=g,updates=updates,damping=damping)
+                            close(state,step,servo,base,surface,jaw=g,updates=updates,damping=damping,upper=workspace_upper)
                         else:
                             for _ in range(updates):
                                 step(np.r_[np.zeros(6), g])
@@ -256,7 +260,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         from r01_a11_guard import reserve
                         duration=reserve(cmd)
                         target=np.array(cmd["xyz"])
-                        check(target,base,surface)
+                        check(target,base,surface,upper=workspace_upper)
                         rot=R.from_quat(cmd["quat"])
                         if target.shape!=(3,) or not np.isfinite(target).all() or np.linalg.norm(target-state()["eef"])>.5:
                             raise ValueError("range")
@@ -292,7 +296,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             error="hold_endpoint_residual"
                     else:
                         target = np.array(cmd["xyz"])
-                        check(target, base, surface)
+                        check(target, base, surface,upper=workspace_upper)
                         rot = R.from_quat(cmd["quat"])
                         if (
                             target.shape != (3,)
@@ -334,6 +338,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                 receipt=scope.finish(count,error)
                 if scope.block and not error:error='contact_latch'
             data = dict(
+                **(dict(workspace_upper_z=workspace_upper) if continuous else {}),
                 base_z=base,
                 **state(),
                 history=np.array(history),

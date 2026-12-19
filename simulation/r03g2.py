@@ -147,7 +147,7 @@ class Session(Sweep):
             import numpy as np
             t,cmd,n=super().prepare_motion(name,args,state)
             p=deepcopy(self.held_reference)
-            preflight(np.array(state['eef']),[np.array(p['xyz'])],state['base_z'],state['surface'])
+            preflight(np.array(state['eef']),[np.array(p['xyz'])],state['base_z'],state['surface'],upper=state.get('workspace_upper_z'))
             return dict(p,reference=args['reference']),dict(p,hold_steps=n),n
         if name=='move' and isinstance(args,dict) and isinstance(args.get('orientation'),dict) and 'free_roll' in args['orientation']:
             from r03g2_motion import free_roll

@@ -8,7 +8,11 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S39','G2S40','G2S41'):
+    if tag=='G2S43':
+        print('upper',s.current().get('workspace_upper_z'))
+        r=s.actor('high','move',move([-.15,-.02,.5]))
+        print('high',r['status'],r.get('reason'),s.current()['eef'])
+    elif tag in ('G2S39','G2S40','G2S41'):
         prefix(s,5)
         p=s.current()['eef'].copy();p[0]-=.03
         a=dict(move(p),motion_criteria=dict(position_m=1e-7,rotation_rad=.045),continuation='contact_checked')
