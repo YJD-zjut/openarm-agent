@@ -68,3 +68,25 @@ class Advancement(unittest.TestCase):
                 target_minus_actual_world_m=[gap,0,0],rotation_error_rad=0),dict(status='motion_completed')]
             advance(s,move(cmd['xyz']))
             self.assertEqual(s.actor.call_count,n)
+
+class Route(unittest.TestCase):
+    def test_delegation(self):
+        from r03g_delegate import Delegate,loaded,bounds,inside
+        s=Delegate.__new__(Delegate)
+        s.variant='conditional'
+        s.readonly=False
+        f=next(t['function'] for t in s.model_tools if t['function']['name']=='follow_plan')
+        self.assertEqual(f['parameters']['properties']['route']['enum'],['auto','track','carry'])
+        self.assertRaises(ValueError,bounds,dict(min_tcp_m=[0]*3,max_tcp_m=[0]*3))
+        x=dict(START,contact_checks=dict(empty=False,supported=False,opposed_recent=True))
+        self.assertTrue(loaded(x))
+        for key in x['contact_checks']:
+            self.assertFalse(loaded(dict(x,contact_checks=dict(x['contact_checks'],**{key:not x['contact_checks'][key]}))))
+        s.plans={'r':dict(snapshot='old',args={})}
+        s.current=Mock(return_value=x)
+        s.snapshot=None
+        s.check_binding=Mock(return_value=False)
+        writer=Mock()
+        self.assertRaises(ValueError,s.follow,dict(ref='r',route='carry',min_tcp_m=[0]*3,max_tcp_m=[1]*3),writer)
+        writer.assert_not_called()
+        self.assertEqual(inside(np.array([[0,0,1],[1,0,0]]),np.zeros(3),np.eye(3),[-1,-1,-1],[1,1,0]).tolist(),[False,True])
