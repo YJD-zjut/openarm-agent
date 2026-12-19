@@ -1,0 +1,822 @@
+{
+  "schema": "G2 FK assets v1",
+  "source": "06b7f2596f304ea26a5053e1b39f4fd56628d7e6",
+  "mujoco": "3.2.7",
+  "cases": {
+    "G2S03": {
+      "run": "43aa9e73e00c48bdada559360ad6d44d",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S04": {
+      "run": "79813017b23444c69cb883a6ce5ec32c",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S05": {
+      "run": "1dea0c771c40430093877f2521867e29",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S09": {
+      "run": "02936a3b7fd24bc197f4e1ba4dc41772",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S24": {
+      "run": "1fecef235cdf4956bf05f4ad9ec1d15e",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S25": {
+      "run": "d66bb95ea8e842ff8ab5b67e405e98bf",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S26": {
+      "run": "b56bfb3b4eb14e3bbce3b2fed0b460eb",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386"
+    },
+    "G2S43": {
+      "run": "c113db1f122a4206a4c9958ab85d4d0c",
+      "xml": "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156",
+      "packet": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812"
+    }
+  },
+  "assets": {
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/scenes/../textures/light-gray-floor-tile.png": {
+      "blob": "a2aae4ba3b38c3ab9851eca9ad6e76cef9357ef75b3e9a4b280f694ca30acbc5",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/scenes/../textures/martin_novak_wood_table.png": {
+      "blob": "9d714fbf44d4d44f279761c0ddd0b2fd7271446cdbb85fcbef8677fe5f929850",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/scenes/../textures/light-gray-plaster.png": {
+      "blob": "d0bdaf13b44ab6ef3122451f6b3853e40bdf20bb9be7662649683ba525dfe191",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/scenes/living_room/living_room_wall_unit.png": {
+      "blob": "7e6f264015ca84d29a2850a7854517d0017ed53902ae3d851ae76441f5644730",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/scenes/living_room/visual/living_room_vis.msh": {
+      "blob": "326c50b18dfce7d338473ab8d99edce64c752cfef0203495faa2471dcafd4f8b",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link0.stl": {
+      "blob": "dfc6d94330de8ddb005b311bfdba9f3b8e1aa7c256b71592ee7ff32cb9a9a5aa",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link1.stl": {
+      "blob": "d24e332dffccf260b91d05dde17c5998bb9559d37da8608a8ee5213d9661f603",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link2.stl": {
+      "blob": "370f7605a0fae3529db169ded50f52f171024aa792d4d773bc84197301f6a039",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link3.stl": {
+      "blob": "0a8d638b9349c6c0eefc4e888636ac4838c4b27170f18a51699321118af709c1",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link4.stl": {
+      "blob": "0180ebb5772ec9840cb049750cffb29a9ddc90311752a16ea34757782ef9e48d",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link5.stl": {
+      "blob": "dd17e688c7870e722283525879643d53a74c0024d328b0e14b034b54c8b6c31a",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link6.stl": {
+      "blob": "20b768e99a0e0440b5754dcca108016434e57937cc356acd9c352ccd3cb27f77",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/meshes/link7.stl": {
+      "blob": "92ac6afcf7574c034d3170d8a68e95ac9048ab9d0dd5bbd8311b86e551b9ab1c",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_0.obj": {
+      "blob": "6c4415add409c161a92dc7cccbecf6819a3a92aba3b0cf043cd513b58aa23257",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_1.obj": {
+      "blob": "ac248e0725c1eb29a0dd6490fc8d349dc57c5c3f51f15752266d4cc55753e1ee",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_2.obj": {
+      "blob": "e112cdf4c9071ae6c277ae9c92b165060d02bc8b954da7df24e67aaf11deede0",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_3.obj": {
+      "blob": "ba273f526f3b3d4e8489ddd89813f5d109f0e289ca993550c9a06beca5a83416",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_4.obj": {
+      "blob": "df932880c83025fdef4a8366926679c924adb395c3313aa445c151387c5a12b3",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_5.obj": {
+      "blob": "ae616a8d11339861af3b83d6bf1d0d1038c61984a7ddae5af93ffb96cc32a122",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_6.obj": {
+      "blob": "d9b40045d90e0202640437e66dc9b02c5c449b9169f97d70099dfc35a88f2eb4",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_7.obj": {
+      "blob": "c61618cad1396e6a134ba8b32ec754fc67bd576d411417142f1a36f4003c7017",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_8.obj": {
+      "blob": "82b9aedf8ff51ebde219529fa366c079311f5528203276cd1eedfcba90574d52",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_9.obj": {
+      "blob": "00b9daacb7c18b0ab071b089515b9e87a8785abafb36cf63355e3b8afdce8022",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_10.obj": {
+      "blob": "b4b1a66f689dededc8c45cc2fc01aa3bdf8f2cf689ee83eb3db0f9400af9883f",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link0_vis/link0_vis_11.obj": {
+      "blob": "3f22c57436629d8f1d06650f105a822cb3b85f071f3c268210561abf2812b809",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link1_vis/link1_vis.obj": {
+      "blob": "912779814d93a7d2c6f0413f6eb5042291b08e11b3dae769019aaa0ddb64e23f",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link2_vis/link2_vis.obj": {
+      "blob": "96c6ea002e2c6474ac1473014e3f0df1f90b7aa2beb5c6182671fda890a3cb74",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link3_vis/link3_vis_0.obj": {
+      "blob": "b2119dee4b4a5e3a5bdac57b7fa04d379da8af502860496946a90c1b904db590",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link3_vis/link3_vis_1.obj": {
+      "blob": "ebfed3850a693ac1a1b97a418742ec98355f7008de1e14037cdbdbc75a0d5fb9",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link3_vis/link3_vis_2.obj": {
+      "blob": "81e20d3187dcafcc4ce8bca69c74d6ad985491d263939a93b6aac8b478a4cc86",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link3_vis/link3_vis_3.obj": {
+      "blob": "53abcab5d93f13797f34450929dfe8c0ddbcd72266130611487d10be23cd736a",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link4_vis/link4_vis_0.obj": {
+      "blob": "591f8533b4020ebbaafc4a4cb62c7e0988f204879dd1cbd30a78c3bc197f380b",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link4_vis/link4_vis_1.obj": {
+      "blob": "3c1a7e83814a54522b91dc069e2448b6f0ca10149869fd68713e97e9f1dd5d05",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link4_vis/link4_vis_2.obj": {
+      "blob": "931bdb58e44e8b328842708e00ef80c0e8e48f47949804b7c8b10dc8e9d8dbf2",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link4_vis/link4_vis_3.obj": {
+      "blob": "dd8ab577710fbe454ca463f0d69edf36f717d2868355288a76b77f586a384aa9",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link5_vis/link5_vis_0.obj": {
+      "blob": "65417fb042a34286b6aa5fee2e0a7ff60a567f1296738f985b666cd319fb3d7a",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link5_vis/link5_vis_1.obj": {
+      "blob": "f61bc98778d9e22a422ac2a339603d606b8e6af7727d8629a442cc04419a2789",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link5_vis/link5_vis_2.obj": {
+      "blob": "ebca16efc559c30fa812168764d0b4b353049965bdc6cbbf25708a945948b2b4",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_0.obj": {
+      "blob": "e66366f5bdd2a04b75d17abd251019bf59b57f3f74dcfdbefa870c437121b790",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_1.obj": {
+      "blob": "05fa8ccb4bc50585862c374a2c1e2a072c6422b6e3088404767d5bb7fc714500",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_2.obj": {
+      "blob": "a7aaca55658be11af36f2388a1c674d6ce09973dd8b9f87c30bf00bb245b55e8",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_3.obj": {
+      "blob": "ad289bd24071568198d907b001ae659676637b6c868212ad1d49177a2352bb7b",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_4.obj": {
+      "blob": "606af8cc5fe30b63a2a28c0c78b423c780ca3b73cc88356570a92145941ffde8",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_5.obj": {
+      "blob": "06d573ce2e042a4ffbf080e79ae1cdc84e3a63e4d1bf72272d81410789bb61d6",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_6.obj": {
+      "blob": "4382b6e12dc5dbcc1ca3fdc595dd82e73e1dc4a6b8ceca545bfdd0338ca12d21",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_7.obj": {
+      "blob": "2777f33115993dec3af8eb6d614af6165ae2836ffd1ea4e41849ed32c5a60326",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_8.obj": {
+      "blob": "aef37fabd21f209461bdb9ed6873ebc3ded6807bb01ec88cf1a002499ae629d2",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_9.obj": {
+      "blob": "c1a7246819060a248d61291ae3a9a629f7e11d866090f32729e6e434eda7cefd",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_10.obj": {
+      "blob": "a846ef010d109e6e66bfd67f995263c4cef5e2e0a56560c3ce6831e0abc8c07b",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_11.obj": {
+      "blob": "ffd2103606b3288c98c3c3f29cccb3e202dc12d92d58225e4fbf5ef023a8c28f",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_12.obj": {
+      "blob": "bc34f87c700531402a64cde7f7f9f25c4f5351ce6ec96f3b078e75a55b70bd42",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_13.obj": {
+      "blob": "a476a77077eeec8bdb0db07163dd20f8213e2106c6d88ac554346293434bd479",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_14.obj": {
+      "blob": "289cbb1e35b09f158dcaf7025d815d76f935e2d5ca956bb03d25c5f10748af51",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_15.obj": {
+      "blob": "f66985ec70db62eec18669848e53c1509ac4e68d6b97a58874fedc180c1cd85c",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link6_vis/link6_vis_16.obj": {
+      "blob": "45af20fc788566fdc76053167264685792f20f22c683dfd0cc382d8c8bbb640a",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_0.obj": {
+      "blob": "2d35397b9d9289e3cfaa9de5cf689185b5d3b0bba7b204efffbc8443ea9c615d",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_1.obj": {
+      "blob": "32ca565d7e3923a9b10a536043845d28911756de976f51c84e426aea3cc719ab",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_2.obj": {
+      "blob": "da959a052900a8d03914b03bf0cd79662a49c2462e1737cc177591be33be5951",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_3.obj": {
+      "blob": "6af51159175526f823c37a59fc22e78ebad90809662d30e154da8cbabf355bd2",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_4.obj": {
+      "blob": "b72d69f2da72512b48c0c418a7169b023d5bcddb12e894fe97bf8eeee57e5090",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_5.obj": {
+      "blob": "d91d2892366a36f82f5bfc7e0fe60b360faf5ace94f8ba1ef38b15d6d9c4ffac",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_6.obj": {
+      "blob": "6f8e94925a34c5e0fecae66c11460d7c4ff70dcf448a5da6de14e1badf0e71da",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/robots/panda/obj_meshes/link7_vis/link7_vis_7.obj": {
+      "blob": "36957666d65f3bee84661c5d8276711b4958aae10c9a5192c0fdfd5a8b7f7770",
+      "suffix": ".obj"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/grippers/meshes/panda_gripper/hand.stl": {
+      "blob": "94493e94f30fe940f2c8ca2f155c3bbe67bbff406d3edf5e261670d2f0f6e2ed",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/grippers/meshes/panda_gripper/hand_vis.stl": {
+      "blob": "fdeb1a924b8d0f1f997f47d6d8af102c7290a1d5144145efdc39501dc13f0fa1",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/grippers/meshes/panda_gripper/finger.stl": {
+      "blob": "2d07a740392f3b9b0816f65d64fff9927d3d57c897870fc4b6ff9c56fff3a0c8",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/grippers/meshes/panda_gripper/finger_vis.stl": {
+      "blob": "e49613148a74f1ba9b5793813078e5becf15833e0296073dc1c523508be35ae4",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/models/assets/grippers/meshes/panda_gripper/finger_longer.stl": {
+      "blob": "8857e33ee59c3a395c3036a11e4f1731c88c203c821bb03ca97737a2d04cba27",
+      "suffix": ".stl"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/ketchup/texture_map.png": {
+      "blob": "01edda2f924589b0a23aac084c1270a4a39afde79131a1bec73f7a23ad592bfe",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/ketchup/visual/textured_vis.msh": {
+      "blob": "52a6903d11261ef819b707241f058de28dced28746f9bbb142649a18f1d48321",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_scanned_objects/basket/texture.png": {
+      "blob": "89c2107a39ce27d7dffc383153153e021958408cd6fffd8bf8f318a0bb2c302b",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_scanned_objects/basket/visual/basket_vis.msh": {
+      "blob": "51ca04e71fbca8a4fdd5fa86362867d414e401923e1cb9b0daed488513b46734",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/bbq_sauce/texture_map.png": {
+      "blob": "be21c2549bc0da64ec29665e3d064fcdb1d42a9f93f89eb38eecc4b08b4a3d39",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/bbq_sauce/visual/bbq_sauce_vis.msh": {
+      "blob": "8c2c8c6238e5b78c50fa7986a6de52f3c437a0e85cc1048760ed1f5fa868480c",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/salad_dressing/texture_map.png": {
+      "blob": "17ac6d99eebf065eaa2243ebc578da65e7d5f112bbff75f083e451578efaae22",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/salad_dressing/visual/textured_vis.msh": {
+      "blob": "11e210c93786626e66c832f1d5a0178eddf88e79775cc8e59cc060b52fc0abab",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/alphabet_soup/texture_map.png": {
+      "blob": "cd47556b3b2916ae138e8fd370d4f5192a2fe100369eec254c3c173409f48674",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/alphabet_soup/visual/textured_vis.msh": {
+      "blob": "a9f36a95f4ad97cb141f134251114d46cc4f3950229d76ac815e751cc0cf121e",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/cream_cheese/texture_map.png": {
+      "blob": "6ef390c92c83f6f27da79df09130e48bda6785f98181942d2ec2548ab2afa814",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/cream_cheese/visual/cream_cheese_vis.msh": {
+      "blob": "0110fcd0351384174e70956ae83c4b30a677bc5673aa8107213b73334efbdf3b",
+      "suffix": ".msh"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/milk/texture_map.png": {
+      "blob": "0e6130ec7a6a611a2574bba4f3d77bfaecd8ff6ed0fd449e34fe8479f4585ec3",
+      "suffix": ".png"
+    },
+    "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/assets/stable_hope_objects/milk/visual/textured_vis.msh": {
+      "blob": "540a0eedb3d483e96dda195f06ce531f9991c9f07fece482f569131ab69a8036",
+      "suffix": ".msh"
+    }
+  },
+  "blobs": {
+    "0e00853a9358a13c665c326005d844b82c08fb343063fcb65089d552e3016156": {
+      "bytes": 64798,
+      "compressed_bytes": 6577,
+      "compressed_sha256": "87ce8186506a084327bfdd9e374609129ca137e4a19307f654bccbc46149d1f1"
+    },
+    "f6b69337fc9de53fdceffb2c85ea89af1b0e83bc8465855d85279c96953c1386": {
+      "bytes": 689850,
+      "compressed_bytes": 669289,
+      "compressed_sha256": "241f3c413a6f5c5dd39b58c378fa7bc5f13ed49ffbcd1a5073d32850ddc28919"
+    },
+    "a2aae4ba3b38c3ab9851eca9ad6e76cef9357ef75b3e9a4b280f694ca30acbc5": {
+      "bytes": 73373,
+      "compressed_bytes": 73040,
+      "compressed_sha256": "41bafd317c1ac70dabc561e8d11b44124a04e267a8233b776154638f4f2f345d"
+    },
+    "9d714fbf44d4d44f279761c0ddd0b2fd7271446cdbb85fcbef8677fe5f929850": {
+      "bytes": 940180,
+      "compressed_bytes": 759509,
+      "compressed_sha256": "08fa38c7acfd1ff8b0925b5d8fcef28ac2705212cafb5f94c6a0e43a6db058f2"
+    },
+    "d0bdaf13b44ab6ef3122451f6b3853e40bdf20bb9be7662649683ba525dfe191": {
+      "bytes": 516639,
+      "compressed_bytes": 424679,
+      "compressed_sha256": "7711e55415bf18579e2e934c35b004b245125286a54d0b99d86f468b6005c7de"
+    },
+    "7e6f264015ca84d29a2850a7854517d0017ed53902ae3d851ae76441f5644730": {
+      "bytes": 65012,
+      "compressed_bytes": 56086,
+      "compressed_sha256": "a3bfb0dd74d4a145615e9a9526ab37f8893aea671a839af36a37d336575d71c9"
+    },
+    "326c50b18dfce7d338473ab8d99edce64c752cfef0203495faa2471dcafd4f8b": {
+      "bytes": 6514576,
+      "compressed_bytes": 1522436,
+      "compressed_sha256": "4618214dd1b55bbe03d4616e305e58fae399dc6d967de910839ab63d8005d7df"
+    },
+    "dfc6d94330de8ddb005b311bfdba9f3b8e1aa7c256b71592ee7ff32cb9a9a5aa": {
+      "bytes": 10084,
+      "compressed_bytes": 4593,
+      "compressed_sha256": "55ef568251f94fa9bd66648c6a24eae3588108475924788645a3fdebe5f5a48d"
+    },
+    "d24e332dffccf260b91d05dde17c5998bb9559d37da8608a8ee5213d9661f603": {
+      "bytes": 625884,
+      "compressed_bytes": 298578,
+      "compressed_sha256": "28233401a13f8e848058b77d4039fb5c1024005ea555db31407c003a8a5bd2ab"
+    },
+    "370f7605a0fae3529db169ded50f52f171024aa792d4d773bc84197301f6a039": {
+      "bytes": 15084,
+      "compressed_bytes": 6954,
+      "compressed_sha256": "c74af9feedab077e9a77a3d1ccf7c3860510cf320f6763e5c494c1f27f695411"
+    },
+    "0a8d638b9349c6c0eefc4e888636ac4838c4b27170f18a51699321118af709c1": {
+      "bytes": 15084,
+      "compressed_bytes": 6989,
+      "compressed_sha256": "90c44fe36291cf7f29adcc4fff061a6f2eb467575c75be8ab8f58dc5cc908726"
+    },
+    "0180ebb5772ec9840cb049750cffb29a9ddc90311752a16ea34757782ef9e48d": {
+      "bytes": 15084,
+      "compressed_bytes": 6979,
+      "compressed_sha256": "7d26d82caf55392b7db4af7cdce8ae6c2701f94b65ff3039d9f693ffa7f7928f"
+    },
+    "dd17e688c7870e722283525879643d53a74c0024d328b0e14b034b54c8b6c31a": {
+      "bytes": 15084,
+      "compressed_bytes": 6985,
+      "compressed_sha256": "f4bbdd346a14fc226fd47e06a995555e9a9a431dfae7a882fbf105a86e3d4b52"
+    },
+    "20b768e99a0e0440b5754dcca108016434e57937cc356acd9c352ccd3cb27f77": {
+      "bytes": 10084,
+      "compressed_bytes": 4704,
+      "compressed_sha256": "b4a515e5f58aa3cf2f0f67cd9331fd51590462486e3724a8fbbc1dee2ff3ad2d"
+    },
+    "92ac6afcf7574c034d3170d8a68e95ac9048ab9d0dd5bbd8311b86e551b9ab1c": {
+      "bytes": 10084,
+      "compressed_bytes": 4678,
+      "compressed_sha256": "912815aa2ee8ca9ba416532185fba8b1b30a4b83525444ce61310cc494db1b79"
+    },
+    "6c4415add409c161a92dc7cccbecf6819a3a92aba3b0cf043cd513b58aa23257": {
+      "bytes": 369249,
+      "compressed_bytes": 51744,
+      "compressed_sha256": "bbb5d447e764914dbe9ebd9f8f52be0784aaec63ae9d6e6c6bcf06efbb45f733"
+    },
+    "ac248e0725c1eb29a0dd6490fc8d349dc57c5c3f51f15752266d4cc55753e1ee": {
+      "bytes": 125712,
+      "compressed_bytes": 18668,
+      "compressed_sha256": "7b5cb06d7b994e84484ca5771a1afb5365b3989a0f0bf17324c1a81250306a22"
+    },
+    "e112cdf4c9071ae6c277ae9c92b165060d02bc8b954da7df24e67aaf11deede0": {
+      "bytes": 752808,
+      "compressed_bytes": 100153,
+      "compressed_sha256": "9a474a08db9f94cbcc3490ba1e53b795a7386d35d73ad74907e17c7c69a9ed50"
+    },
+    "ba273f526f3b3d4e8489ddd89813f5d109f0e289ca993550c9a06beca5a83416": {
+      "bytes": 59762,
+      "compressed_bytes": 9122,
+      "compressed_sha256": "5baf6eb679c47b3b347376d65a7ee7aee0072b99cde4980a47cc0162d2ec2edc"
+    },
+    "df932880c83025fdef4a8366926679c924adb395c3313aa445c151387c5a12b3": {
+      "bytes": 263526,
+      "compressed_bytes": 38112,
+      "compressed_sha256": "ee29b934e4a5f6fcc0364757da8fd15410f8f9f091f355350b2f40ec37031e6a"
+    },
+    "ae616a8d11339861af3b83d6bf1d0d1038c61984a7ddae5af93ffb96cc32a122": {
+      "bytes": 22068,
+      "compressed_bytes": 3257,
+      "compressed_sha256": "0c4233a67e4db169a5ff7617a8359a196270ed433290ab2fa2a8cbdcd9b898a3"
+    },
+    "d9b40045d90e0202640437e66dc9b02c5c449b9169f97d70099dfc35a88f2eb4": {
+      "bytes": 4640,
+      "compressed_bytes": 872,
+      "compressed_sha256": "ce7d031654a7e9f0aeabc9bcb365a5f4db974372a3e42134f085f3316173acbe"
+    },
+    "c61618cad1396e6a134ba8b32ec754fc67bd576d411417142f1a36f4003c7017": {
+      "bytes": 35031,
+      "compressed_bytes": 5190,
+      "compressed_sha256": "6abdfcafb461d7a2cab31b0b31a871682806d5a21975fdc74a65babf438fb821"
+    },
+    "82b9aedf8ff51ebde219529fa366c079311f5528203276cd1eedfcba90574d52": {
+      "bytes": 3724190,
+      "compressed_bytes": 502391,
+      "compressed_sha256": "1cd3d1d8115905f192fd91c92bf89da312f8a2ed6177b922739d1ce0cf7bfb27"
+    },
+    "00b9daacb7c18b0ab071b089515b9e87a8785abafb36cf63355e3b8afdce8022": {
+      "bytes": 128999,
+      "compressed_bytes": 18538,
+      "compressed_sha256": "641bbf4c969333d6d8448ba37a78b1430c9b8b930ce028414f09b0543d107ead"
+    },
+    "b4b1a66f689dededc8c45cc2fc01aa3bdf8f2cf689ee83eb3db0f9400af9883f": {
+      "bytes": 419789,
+      "compressed_bytes": 58960,
+      "compressed_sha256": "a02b9189c3ba41fc8b8a527bfaf7b36b6276fd5a8108376f456eed46f2e76f47"
+    },
+    "3f22c57436629d8f1d06650f105a822cb3b85f071f3c268210561abf2812b809": {
+      "bytes": 25564,
+      "compressed_bytes": 3860,
+      "compressed_sha256": "ecb9092276ea8799c9905c8d9058d22c8ec1301507af15f7721048dd2c8ae0de"
+    },
+    "912779814d93a7d2c6f0413f6eb5042291b08e11b3dae769019aaa0ddb64e23f": {
+      "bytes": 3779935,
+      "compressed_bytes": 499190,
+      "compressed_sha256": "d0e2c59ec487742681da8482983bdb921bcd8e123317c81735fdd84d108bd801"
+    },
+    "96c6ea002e2c6474ac1473014e3f0df1f90b7aa2beb5c6182671fda890a3cb74": {
+      "bytes": 3818503,
+      "compressed_bytes": 509229,
+      "compressed_sha256": "a28d94902b40cdd8c4a54639f100f4b016faad7c650ed9dd29aac391a0bf2b80"
+    },
+    "b2119dee4b4a5e3a5bdac57b7fa04d379da8af502860496946a90c1b904db590": {
+      "bytes": 3598907,
+      "compressed_bytes": 467705,
+      "compressed_sha256": "6f9dbefc77ff6b43b13927e9b3829825f4b7859f22174d649c1d3d23db8dc07a"
+    },
+    "ebfed3850a693ac1a1b97a418742ec98355f7008de1e14037cdbdbc75a0d5fb9": {
+      "bytes": 83763,
+      "compressed_bytes": 11361,
+      "compressed_sha256": "d037fd80515cd6596fdbcb8a581c6d65e41099e23f24c3f9c1d039f7b4143dac"
+    },
+    "81e20d3187dcafcc4ce8bca69c74d6ad985491d263939a93b6aac8b478a4cc86": {
+      "bytes": 100940,
+      "compressed_bytes": 14158,
+      "compressed_sha256": "41f861194b006ef68f249225ff9e5776896c1f894cf6331f8b4777bcf0407cc1"
+    },
+    "53abcab5d93f13797f34450929dfe8c0ddbcd72266130611487d10be23cd736a": {
+      "bytes": 588399,
+      "compressed_bytes": 80883,
+      "compressed_sha256": "df8828c61d1414c71b7f87d2d778a7b9458cc9f3699e6d5b239e153489716b3a"
+    },
+    "591f8533b4020ebbaafc4a4cb62c7e0988f204879dd1cbd30a78c3bc197f380b": {
+      "bytes": 102621,
+      "compressed_bytes": 14554,
+      "compressed_sha256": "0108e9aa9273ccf2a71bfb7c5f115f31ceb0dfd3ae212c88e6560239893dfd63"
+    },
+    "3c1a7e83814a54522b91dc069e2448b6f0ca10149869fd68713e97e9f1dd5d05": {
+      "bytes": 3711222,
+      "compressed_bytes": 480593,
+      "compressed_sha256": "c0c8d58c9410212655b6f943a226f139c399ac1dda9366eccd526f2c2a567f79"
+    },
+    "931bdb58e44e8b328842708e00ef80c0e8e48f47949804b7c8b10dc8e9d8dbf2": {
+      "bytes": 583535,
+      "compressed_bytes": 79048,
+      "compressed_sha256": "a6d0aa0337847d36f157995607f81ac6437b72a8213babd15c88af04af002d62"
+    },
+    "dd8ab577710fbe454ca463f0d69edf36f717d2868355288a76b77f586a384aa9": {
+      "bytes": 82772,
+      "compressed_bytes": 11651,
+      "compressed_sha256": "b101d4342074f10087e4c454d14e6430753d60a86bb706453490222048fa05d7"
+    },
+    "65417fb042a34286b6aa5fee2e0a7ff60a567f1296738f985b666cd319fb3d7a": {
+      "bytes": 933412,
+      "compressed_bytes": 134397,
+      "compressed_sha256": "1ca9483e43275efc3d3af8a1da8fb763d84ffe43e3e53150253e71672d8c7872"
+    },
+    "f61bc98778d9e22a422ac2a339603d606b8e6af7727d8629a442cc04419a2789": {
+      "bytes": 47149,
+      "compressed_bytes": 9162,
+      "compressed_sha256": "92dab9cb8864dd818973d05c28d340fc52fd9c4c1a25250303f580fb49bb539a"
+    },
+    "ebca16efc559c30fa812168764d0b4b353049965bdc6cbbf25708a945948b2b4": {
+      "bytes": 4664101,
+      "compressed_bytes": 595904,
+      "compressed_sha256": "063fa9dd246cb42276ec48a77e9ea37a2bc6fe057bfe91bd9150ab9dc81af9e2"
+    },
+    "e66366f5bdd2a04b75d17abd251019bf59b57f3f74dcfdbefa870c437121b790": {
+      "bytes": 187087,
+      "compressed_bytes": 27453,
+      "compressed_sha256": "bdc7020c942a677a5dbe1229c03e6a226cb6f4228284e57d5e166cd97ca1330c"
+    },
+    "05fa8ccb4bc50585862c374a2c1e2a072c6422b6e3088404767d5bb7fc714500": {
+      "bytes": 24011,
+      "compressed_bytes": 4373,
+      "compressed_sha256": "11ccf5a76a8cc1e2255878c534818326498628d54af99697a9f03c8330272674"
+    },
+    "a7aaca55658be11af36f2388a1c674d6ce09973dd8b9f87c30bf00bb245b55e8": {
+      "bytes": 10567,
+      "compressed_bytes": 1996,
+      "compressed_sha256": "b2af1ab356cd6e0771adca7cf8d79ee3a89411639f18b7b1a34204fde320fe55"
+    },
+    "ad289bd24071568198d907b001ae659676637b6c868212ad1d49177a2352bb7b": {
+      "bytes": 16467,
+      "compressed_bytes": 2252,
+      "compressed_sha256": "f973dc47c1b33c2813fdc822a96450bc42ee8a406c5c4b34751d1eb3f5231cc6"
+    },
+    "606af8cc5fe30b63a2a28c0c78b423c780ca3b73cc88356570a92145941ffde8": {
+      "bytes": 18942,
+      "compressed_bytes": 2586,
+      "compressed_sha256": "f60c936e53e9958ed1bbf5b044119b2def13fe0c0b3561720933ea39d0522b8f"
+    },
+    "06d573ce2e042a4ffbf080e79ae1cdc84e3a63e4d1bf72272d81410789bb61d6": {
+      "bytes": 16175,
+      "compressed_bytes": 2234,
+      "compressed_sha256": "f84b74ae957964b0dd94bc3f5bbe8f3368891004d046f9edbfe6f1303bbfa734"
+    },
+    "4382b6e12dc5dbcc1ca3fdc595dd82e73e1dc4a6b8ceca545bfdd0338ca12d21": {
+      "bytes": 17405,
+      "compressed_bytes": 2288,
+      "compressed_sha256": "25eaa6eaad6c174f1d9a09ff3c51a5a81e18a65cacbd34ffe7a7aed1e960d99f"
+    },
+    "2777f33115993dec3af8eb6d614af6165ae2836ffd1ea4e41849ed32c5a60326": {
+      "bytes": 2543,
+      "compressed_bytes": 618,
+      "compressed_sha256": "f4f756852476d65cd82e17386aef86975905e1de924c70382ebfa07705bdaedc"
+    },
+    "aef37fabd21f209461bdb9ed6873ebc3ded6807bb01ec88cf1a002499ae629d2": {
+      "bytes": 6524,
+      "compressed_bytes": 1469,
+      "compressed_sha256": "62a0238f6bd83591a3d8c204d915ae099e4418061328b8c1ed266d5e98955a2d"
+    },
+    "c1a7246819060a248d61291ae3a9a629f7e11d866090f32729e6e434eda7cefd": {
+      "bytes": 16869,
+      "compressed_bytes": 2929,
+      "compressed_sha256": "fe390b9055edf0f5586aa1dc915aad7f55519652f56b6dd20da6e47c24c4401f"
+    },
+    "a846ef010d109e6e66bfd67f995263c4cef5e2e0a56560c3ce6831e0abc8c07b": {
+      "bytes": 475755,
+      "compressed_bytes": 63615,
+      "compressed_sha256": "c9ca4351a6738f47b1de80d2b84d1f43438f20ceeb913f5daa8f6f1a00c6e049"
+    },
+    "ffd2103606b3288c98c3c3f29cccb3e202dc12d92d58225e4fbf5ef023a8c28f": {
+      "bytes": 31950,
+      "compressed_bytes": 5275,
+      "compressed_sha256": "4bf4e138b6997a80d6bad0ea441432c7aba1c7d85ae67da5b8dbee1ac44fbaee"
+    },
+    "bc34f87c700531402a64cde7f7f9f25c4f5351ce6ec96f3b078e75a55b70bd42": {
+      "bytes": 4345,
+      "compressed_bytes": 777,
+      "compressed_sha256": "2c40e4634ef196e9c3ef231a60b0b0b50efba01e9c28201a5faa732e01693f94"
+    },
+    "a476a77077eeec8bdb0db07163dd20f8213e2106c6d88ac554346293434bd479": {
+      "bytes": 4464,
+      "compressed_bytes": 823,
+      "compressed_sha256": "d3f086206a39bdc1501e2b8db9558a36711cc46053545d6a124c3b2bd01d4732"
+    },
+    "289cbb1e35b09f158dcaf7025d815d76f935e2d5ca956bb03d25c5f10748af51": {
+      "bytes": 549206,
+      "compressed_bytes": 78311,
+      "compressed_sha256": "b3f7408e8cd59af2dfea78595acb12132c0753b5dd2a6f1dc54dce085f97ade6"
+    },
+    "f66985ec70db62eec18669848e53c1509ac4e68d6b97a58874fedc180c1cd85c": {
+      "bytes": 843617,
+      "compressed_bytes": 117480,
+      "compressed_sha256": "8e4065da513d8c528cde643e894b1f362183faa155b9bdf6759e8e497c797f72"
+    },
+    "45af20fc788566fdc76053167264685792f20f22c683dfd0cc382d8c8bbb640a": {
+      "bytes": 4406563,
+      "compressed_bytes": 580099,
+      "compressed_sha256": "6e68877f12585b21b64489f662f979a689fe86ed904af0c32345d7367069ae6b"
+    },
+    "2d35397b9d9289e3cfaa9de5cf689185b5d3b0bba7b204efffbc8443ea9c615d": {
+      "bytes": 1885189,
+      "compressed_bytes": 229745,
+      "compressed_sha256": "8ae22a4296856160c02a417f36dca8b99bf349a4a1e980ec15bbb8bfd5092928"
+    },
+    "32ca565d7e3923a9b10a536043845d28911756de976f51c84e426aea3cc719ab": {
+      "bytes": 167733,
+      "compressed_bytes": 22240,
+      "compressed_sha256": "30480954d69192374f52d91275cfdaf9912d82d65a93799b95cf1d38fddab8a5"
+    },
+    "da959a052900a8d03914b03bf0cd79662a49c2462e1737cc177591be33be5951": {
+      "bytes": 289135,
+      "compressed_bytes": 38864,
+      "compressed_sha256": "0e465cc9a80fc58f82aeea023535fc97afbaadb03af63fc3abb71dbc299798b7"
+    },
+    "6af51159175526f823c37a59fc22e78ebad90809662d30e154da8cbabf355bd2": {
+      "bytes": 169848,
+      "compressed_bytes": 22893,
+      "compressed_sha256": "44a6cee933b981e2cfdd2899f05df66b74ad37560c46d75ef964d742d3bd0137"
+    },
+    "b72d69f2da72512b48c0c418a7169b023d5bcddb12e894fe97bf8eeee57e5090": {
+      "bytes": 117537,
+      "compressed_bytes": 16794,
+      "compressed_sha256": "8f1a484ff1a7d9a9ada460aaa75e3d859e744b48b4b6d8d887d150ef08788f37"
+    },
+    "d91d2892366a36f82f5bfc7e0fe60b360faf5ace94f8ba1ef38b15d6d9c4ffac": {
+      "bytes": 313356,
+      "compressed_bytes": 38543,
+      "compressed_sha256": "b417e54cc6db300235d8befc9e862f71f02ef25b45f34937eb1ff44c0cfd6f50"
+    },
+    "6f8e94925a34c5e0fecae66c11460d7c4ff70dcf448a5da6de14e1badf0e71da": {
+      "bytes": 137916,
+      "compressed_bytes": 18199,
+      "compressed_sha256": "1a8c6219200057f50b2b2ccf4817a534651f0a3fecde5633901ff7dee147371a"
+    },
+    "36957666d65f3bee84661c5d8276711b4958aae10c9a5192c0fdfd5a8b7f7770": {
+      "bytes": 1089226,
+      "compressed_bytes": 135406,
+      "compressed_sha256": "88cbc25515bd7fb08ab44d9bb065115fb8a3171a5740c33aeb4832bf963452fb"
+    },
+    "94493e94f30fe940f2c8ca2f155c3bbe67bbff406d3edf5e261670d2f0f6e2ed": {
+      "bytes": 10084,
+      "compressed_bytes": 4711,
+      "compressed_sha256": "560fcaf60d90f6e3fc09dc76af9ae496e8db59a232fcb343e3e9839c6f44bfe0"
+    },
+    "fdeb1a924b8d0f1f997f47d6d8af102c7290a1d5144145efdc39501dc13f0fa1": {
+      "bytes": 353984,
+      "compressed_bytes": 161060,
+      "compressed_sha256": "e2e816f700d911e0c38a9ec6a921b5c896468cfddbebf00bece43ef91761474f"
+    },
+    "2d07a740392f3b9b0816f65d64fff9927d3d57c897870fc4b6ff9c56fff3a0c8": {
+      "bytes": 1684,
+      "compressed_bytes": 850,
+      "compressed_sha256": "956e6bacc6cdfcbd16586d33a9aee02b8bc4592f9bc23ca5e15529a53de54b06"
+    },
+    "e49613148a74f1ba9b5793813078e5becf15833e0296073dc1c523508be35ae4": {
+      "bytes": 31284,
+      "compressed_bytes": 13601,
+      "compressed_sha256": "0bcb1349ec70f46e235f98bdf7ecb62d93f12126d65faf852b7681fc5775c3fc"
+    },
+    "8857e33ee59c3a395c3036a11e4f1731c88c203c821bb03ca97737a2d04cba27": {
+      "bytes": 2884,
+      "compressed_bytes": 578,
+      "compressed_sha256": "7585c26b7cee7b39153007b512fc8ce512e7f17a549163d2af931b5898972af6"
+    },
+    "01edda2f924589b0a23aac084c1270a4a39afde79131a1bec73f7a23ad592bfe": {
+      "bytes": 1898296,
+      "compressed_bytes": 1837744,
+      "compressed_sha256": "39dc5db0b07ac3d42f4133d0e9cbe9106019768f53dbc34335e49b7df30e43df"
+    },
+    "52a6903d11261ef819b707241f058de28dced28746f9bbb142649a18f1d48321": {
+      "bytes": 1677796,
+      "compressed_bytes": 648336,
+      "compressed_sha256": "40ace8bcac00b20146b2d8cb9ad347a764b8c71dfe1f87efda29e0260f80978a"
+    },
+    "89c2107a39ce27d7dffc383153153e021958408cd6fffd8bf8f318a0bb2c302b": {
+      "bytes": 11112400,
+      "compressed_bytes": 7122905,
+      "compressed_sha256": "8a860b280bdd2e321179718cad66e3162dd25d509cf9b35ab14712dc13dacfce"
+    },
+    "51ca04e71fbca8a4fdd5fa86362867d414e401923e1cb9b0daed488513b46734": {
+      "bytes": 7170136,
+      "compressed_bytes": 2303575,
+      "compressed_sha256": "53b474e0ffd0e3ce4d24c6564e4c7c5c5af2569d5b4bc6241e8a4852c5a6dfd5"
+    },
+    "be21c2549bc0da64ec29665e3d064fcdb1d42a9f93f89eb38eecc4b08b4a3d39": {
+      "bytes": 2089204,
+      "compressed_bytes": 2039713,
+      "compressed_sha256": "ae3ebb82f217408601bc425a3a28483b2e4fd595bd4a669de937eedd59e48c7d"
+    },
+    "8c2c8c6238e5b78c50fa7986a6de52f3c437a0e85cc1048760ed1f5fa868480c": {
+      "bytes": 1737736,
+      "compressed_bytes": 757458,
+      "compressed_sha256": "85a19763fb60637af65b8b0f16a25d92b3f5bfd5751dd0fcf6c92ca2d4c36a8d"
+    },
+    "17ac6d99eebf065eaa2243ebc578da65e7d5f112bbff75f083e451578efaae22": {
+      "bytes": 2721594,
+      "compressed_bytes": 2669044,
+      "compressed_sha256": "0fe31520c96bb0758be83b7be2388dcd96205830b2928a8708a7c8d8dc4465c7"
+    },
+    "11e210c93786626e66c832f1d5a0178eddf88e79775cc8e59cc060b52fc0abab": {
+      "bytes": 2117896,
+      "compressed_bytes": 845247,
+      "compressed_sha256": "626d88fc9c2a4d4bc4c9de3b696cb616f1c06b8f633997a3478557f69c155e0a"
+    },
+    "cd47556b3b2916ae138e8fd370d4f5192a2fe100369eec254c3c173409f48674": {
+      "bytes": 1138366,
+      "compressed_bytes": 1132970,
+      "compressed_sha256": "0da069d0a14143875d614e5e44f60afbcf4c3774614fd225fa8b6354643c014e"
+    },
+    "a9f36a95f4ad97cb141f134251114d46cc4f3950229d76ac815e751cc0cf121e": {
+      "bytes": 1496788,
+      "compressed_bytes": 577599,
+      "compressed_sha256": "57e5accd1340c02deca2b870bae72129c46381d466a6373e3f735c91c6f71ccf"
+    },
+    "6ef390c92c83f6f27da79df09130e48bda6785f98181942d2ec2548ab2afa814": {
+      "bytes": 3071899,
+      "compressed_bytes": 2967794,
+      "compressed_sha256": "e4183039429762fe88c963f3169dc7024e4b66f9b0bc3a644cd3c031723bb2b8"
+    },
+    "0110fcd0351384174e70956ae83c4b30a677bc5673aa8107213b73334efbdf3b": {
+      "bytes": 1753612,
+      "compressed_bytes": 684716,
+      "compressed_sha256": "1e210a63af8a184d3330ace29b7a6c8788879b18c2ec246e1e51d8f0a40e3119"
+    },
+    "0e6130ec7a6a611a2574bba4f3d77bfaecd8ff6ed0fd449e34fe8479f4585ec3": {
+      "bytes": 3384036,
+      "compressed_bytes": 3330123,
+      "compressed_sha256": "c13a8417ef30edfd8a93d4e22cf7d0047e275c7038efa032fc13f8b34c797de6"
+    },
+    "540a0eedb3d483e96dda195f06ce531f9991c9f07fece482f569131ab69a8036": {
+      "bytes": 1578328,
+      "compressed_bytes": 619688,
+      "compressed_sha256": "7f47ec904ee3bfebdd7218a14e81bf8e1f57a2415f663c9dfe224aeba1e500f3"
+    },
+    "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812": {
+      "bytes": 690063,
+      "compressed_bytes": 669361,
+      "compressed_sha256": "51b9db3e0e0bc89ac4a0c578322ad6975718c36420fde2452bf1f15358bad2af"
+    }
+  },
+  "model_signature": {
+    "qpos0": "c31f50569f6462914c6d34a30fc671ab17b9b94b2796962130b918d5f8fadacd",
+    "body_pos": "bcf5b5a9c519baa8db47c7f9391620de7197d9dc71e2cd1948210aa98c440f01",
+    "body_quat": "953a4e9fe2d341aa9da3ba92395a9a8aa13659cf0500f3d3f673ec0e27cdfce4",
+    "body_mass": "a14203d14b0f24a6230398e9ccef4f2b8d811db00d5087bec9660ec654ed1885",
+    "body_inertia": "481fabe39e8725b7aaa32e935b1f4fb1988addaee97b62ecc3eda45e5f1f8843",
+    "jnt_pos": "a1a4f5721c1c4610af7f71078f3a68c330536d679803b0e0507ee8dc10c5dfca",
+    "jnt_axis": "3293cedb313e971198dbadd8731b6b84e43318edfe3244e7b6b71754915184de",
+    "jnt_range": "f6184a71f7f73e6c53833e36e3282f755c8ee2115b37a70de85b7e03cd54071c",
+    "geom_pos": "3534e2d18577b739862f4705d7875f92280a515926a9f1f8ec6172d282b7594e",
+    "geom_quat": "6276983533c327fa769425a96f9362678e656fc3351f957e5513e3e5f4771e23",
+    "geom_size": "9feccbfaf78233098afbd95e3021a486d8d1a1996753166d7b1f4d26ec4d2e15",
+    "geom_type": "fc09a75787a35a2e33baad95d9bc6e299abc4d69ed571f7c4c16a129d733931e",
+    "mesh_vert": "27eae9cea0cd020b44b72879371758c5a9d7fcc01e79ff29b11eb0a27f8884ed",
+    "mesh_face": "f8e5432c661fb2dd86c21fa3b3172058a78471330be0b015d060e71217eae292",
+    "actuator_ctrlrange": "75b8e44e7011102d24b03e3c6993e09dc7587369e9f24903898263737d9d8a5f"
+  },
+  "scope": "Original XML/packets and all XML file dependencies. Restore rebases paths, preserves originals and verifies compiled numeric model. Not a full raw episode or a new physical replay."
+}
