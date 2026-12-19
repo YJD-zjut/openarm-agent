@@ -1,0 +1,63 @@
+2026-12-19T18:18:51,279676790+08:00
+environment 3.6.0 1.26.4
+test_capacity (rua_g2.test_service.Service) ... ok
+test_exhausted (rua_g2.test_service.Service) ... ok
+test_late (rua_g2.test_service.Service) ... ok
+test_mismatch (rua_g2.test_service.Service) ... ok
+test_no_response (rua_g2.test_service.Service) ... ok
+test_wrong_service (rua_g2.test_service.Service) ... ok
+test_once (rua_g2.test_bridge.Bridge) ... ok
+test_nonpoint (rua_g2.test_load.Evidence) ... ok
+test_relift (rua_g2.test_load.Evidence) ... ok
+test_accounting (rua_g.test_open.Tests) ... ok
+test_capacity (rua_g.test_open.Tests) ... ok
+test_contract (rua_g.test_open.Tests) ... ok
+test_duplicate (rua_g.test_open.Tests) ... ok
+test_failures (rua_g.test_open.Tests) ... ok
+test_fixed_contract (rua_g.test_open.Tests) ... ok
+test_lost_reply_does_not_prove_non_delivery (rua_g.test_open.Tests) ... ok
+test_open (rua_g.test_open.Tests) ... ok
+test_protection (rua_g.test_open.Tests) ... ok
+test_worker (rua_g.test_open.Tests) ... ok
+test_load (rua_g.test_guards.Checks) ... ok
+test_nearest (rua_g.test_guards.Checks) ... ok
+test_read_only (rua_g.test_guards.Checks) ... ok
+test_release (rua_g.test_guards.Checks) ... ok
+test_width (rua_g.test_guards.Checks) ... ok
+test_edge_sloped_invalid_and_identity (rua_g.test_region.TestRegion) ... ok
+test_real_archive (rua_g.test_region.TestRegion) ... ERROR
+test_effect (rua_f.test_contract.Contract) ... ok
+test_historical (rua_f.test_contract.Contract) ... ok
+test_opposed (rua_f.test_contract.Contract) ... ok
+test_repeat (rua_f.test_contract.Contract) ... ok
+test_visibility (rua_f.test_contract.Contract) ... ok
+
+======================================================================
+ERROR: test_real_archive (rua_g.test_region.TestRegion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03g/int/simulation/rua_g/test_region.py", line 48, in test_real_archive
+    p=root/'runs'/read(root/'ledger.json')['A07']['folder']
+  File "/tmp/r03g/int/simulation/model.py", line 17, in read
+    return json.loads(Path(p).read_text())
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r03g2close/runtime/FM-01/ledger.json'
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.146s
+
+FAILED (errors=1)
+full_suite_exit=1
+identity 240a4a1e7cfe488ab3cf90b1ec6d6b5b
+get_robot_snapshot   
+select_contact   
+side {'contact_ref': 'ac8b9e013f4945d58bb00f64d75a46cb', 'source': {'snapshot_id': '033334d7b61a47dbaa87a702b46f615e', 'state_id': '033334d7b61a47dbaa87a702b46f615e', 'camera': 'd415', 'time_s': 0.45000000000000034, 'frame': 'base', 'source': 'OpenArm MuJoCo', 'units': 'm', 'historical': False, 'body': {'state_id': '033334d7b61a47dbaa87a702b46f615e', 'time_s': 0.45000000000000034}}, 'calibration_sha256': '409550691a16d2233afc5da7d6d943e7ee22b0d22c678a8f4fcc1cde3ee8c953', 'pixel': [479, 259], 'box': [476, 256, 487, 265], 'box_center_px': [481.0, 260.0], 'surface_base_m': [0.32207717086866755, -0.11056219770444745, 0.3505284070767413], 'index': None, 'full_width_m': None, 'assumed_center_base_m': [0.31976126337062283, -0.1348435424502576, 0.35514152822286227], 'center_source': 'caller_hypothesis', 'limitation': 'One visible sample, not whole ROI identity, clearance or contact permission.'}
+select_contact   
+execute_robot_action  association_uncertain 
+execute_robot_action  association_uncertain 
+execute_robot_action  invalid_or_occluded_pixel 
+execute_robot_action  calibration_changed 
+get_robot_snapshot   

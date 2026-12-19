@@ -1,0 +1,47 @@
+E.EE
+======================================================================
+ERROR: r03g2_close_test (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: r03g2_close_test
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g2_close_test.py", line 4, in <module>
+    from rua_g2.service import Native,PROFILE,REVISION
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/rua_g2/service.py", line 5, in <module>
+    from deploy.monitor.open_worker import PROFILE
+ModuleNotFoundError: No module named 'deploy'
+
+
+======================================================================
+ERROR: test_service (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_service
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/rua_g2/test_service.py", line 3, in <module>
+    from rua_g.test_open import generate
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/rua_g/test_open.py", line 12, in <module>
+    from deploy.monitor.open_worker import capacity, turn, PROFILE
+ModuleNotFoundError: No module named 'deploy'
+
+
+======================================================================
+ERROR: test_bridge (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_bridge
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/rua_g2/test_bridge.py", line 10, in <module>
+    from rua_g2.service import Native,REVISION,PROFILE
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/rua_g2/service.py", line 5, in <module>
+    from deploy.monitor.open_worker import PROFILE
+ModuleNotFoundError: No module named 'deploy'
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.113s
+
+FAILED (errors=3)

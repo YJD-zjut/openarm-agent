@@ -41,4 +41,4 @@ def review(path):
 if __name__=='__main__':
  result=[review(p) for p in sys.argv[1:]]
  print(json.dumps(result,indent=2))
- for r in result:print(r['run'],r['sampled_lift_mm'],r['force_balance_max_abs_N'],r['reversed_force_balance_max_abs_N'])
+ for r in result:print(r['run'],r['sampled_lift_mm'],r['force_balance_max_abs_N'],r['reversed_force_balance_max_abs_N'],file=sys.stderr)
