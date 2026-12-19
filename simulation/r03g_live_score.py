@@ -13,6 +13,10 @@ def audit(tag):
     writes={r['step']:r for r in clock if r['kind']=='input'}
     assert list(samples)==list(writes)==list(range(11,len(trace(tag))+1))
     manifest=json.loads((d/'files.json').read_bytes())
+    first=json.loads((d/'1.wire.refs').read_bytes())
+    frame=json.loads(first['messages'][2]['content'][0]['text'])
+    capture=round(frame['time']/.05)
+    assert samples[capture]['eef']==frame['eef']
     history=[]
     prev=None
     for e in log:
@@ -43,7 +47,7 @@ def audit(tag):
             x=e['step']
             y,=[r['step'] for r in log if r['kind']=='outcome_current' and r['turn']==e['turn']]
             effects.append(dict(start=x,end=y,delta_mm=((pos(y)-pos(x))*1000).tolist()))
-    return dict(turns=history,first_frame_step=75,moves=effects,object_mm=((pos(len(trace(tag)))-pos(81))*1000).tolist(),
+    return dict(turns=history,first_frame_step=capture,moves=effects,object_mm=((pos(len(trace(tag)))-pos(81))*1000).tolist(),
                 n=len(raw),opposed_air=sum(not r['objects']['19']['links'] and {SIDE[g] for g,j,ok in r['fingers'] if ok and j==19}=={0,1} for r in raw),
                 clearance_min_mm=min(r['objects']['19']['clearance'] for r in raw)*1000,
                 max_lag_ms=max(v['ns']-v['due_ns'] for v in writes.values())/1e6)
