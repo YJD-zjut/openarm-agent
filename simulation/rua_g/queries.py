@@ -49,3 +49,51 @@ class Queries(Open):
             raise ValueError('invalid index')
         return dict(snapshot_id=sid,camera=cam,index=i,**measure(
             s.views[cam][i],a['closing_base'],a['depth_below_top_m'],a.get('approach_base')))
+
+
+def visible_projection(obs, box, direction, current_state):
+    """Native pixels only. The caller selects both the image region and axis."""
+    if obs.identity.frame != 'base':
+        raise ValueError('expected base geometry')
+    roi = obs.region(box, current_state)
+    left, top, right, bottom = box
+    valid = roi['valid']
+    points = obs.view.xyz[top:bottom, left:right][valid]
+    axis = unit(vector(direction), 'direction')
+    if not np.isclose(axis @ axis, 1.):
+        raise ValueError('invalid direction norm')
+    out = dict(source=roi['source'], box_xyxy=list(box), axis_base=axis.tolist(),
+               selected=int(valid.size), valid=len(points), full_width_m=None,
+               execution_authorized=False, interval_m=None, visible_span_m=None,
+               limitation='Includes all valid ROI surfaces, possibly background, robot or several objects. '
+                          'Missing surfaces unknown. No identity, clearance or grasp conclusion.')
+    if len(points):
+        distances = points @ axis
+        if not np.isfinite(distances).all():
+            raise ValueError('invalid measured projection')
+        out['interval_m'] = [float(distances.min()), float(distances.max())]
+        out['visible_span_m'] = float(np.ptp(distances))
+    return out
+
+
+class RegionQueries(Queries):
+    """Separate opt-in variant, preserves the earlier 12/13-tool conditions."""
+    def setup(self):
+        cfg, tools, task, budget = super().setup()
+        tools.append(spec('project_visible_region',
+            '只读。选择快照、相机、原图像素框[左,上,右,下)和Base方向。'
+            '返回框内全部有效表面沿此方向的投影区间与跨度米，可能混入背景。无顶面或身份要求，不表示物宽或可抓。',
+            dict(snapshot_id=dict(type='string'), camera=dict(type='string',enum=['d415','d435']),
+                 box=dict(type='array',items=dict(type='integer', minimum=0),minItems=4,maxItems=4),
+                 direction_base=dict(type='array',items=dict(type='number'),minItems=3,maxItems=3)),
+            ['snapshot_id','camera','box','direction_base']))
+        return cfg, tools, task, budget
+
+    def call(self, s, n, a, ev):
+        if n != 'project_visible_region':
+            return super().call(s,n,a,ev)
+        sid, cam = a['snapshot_id'], a['camera']
+        obs = s.cameras_by_id.get((sid,cam))
+        if obs is None or (obs.identity.snapshot_id,obs.identity.camera,obs.identity.state_id)!=(sid,cam,sid):
+            raise ValueError('observation_identity')
+        return visible_projection(obs,a['box'],a['direction_base'],s.snap or '')
