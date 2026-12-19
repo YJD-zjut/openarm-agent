@@ -8,7 +8,7 @@ def explain(name,args,state,result):
         or not isinstance(args,dict) or args.get('frame')!='world'
         or state.get('status')!='confirmed' or state.get('locked') is not False):
         return result
-    lo,hi=bounds(state['base_z'],state['surface'])
+    lo,hi=bounds(state['base_z'],state['surface'],upper=state.get('workspace_upper_z'))
     z=args['xyz_m'][2]
     if lo<=z<=hi:return result
     return dict(result,clearance_check=dict(state_id=state['id'],

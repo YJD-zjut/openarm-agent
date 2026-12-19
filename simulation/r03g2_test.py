@@ -232,3 +232,16 @@ class LoadedReceipt(unittest.TestCase):
         self.assertFalse(transferable(b))
         b=copy.deepcopy(a);b['state46']['track']['supported']=True
         self.assertFalse(transferable(b))
+
+class WorkspaceBound(unittest.TestCase):
+    def test_bound_not_model_argument(self):
+        from r01_api import resolve
+        from limits13 import bounds
+        import numpy as np
+        a=dict(frame='world',xyz_m=[0,0,.5],yaw_world_rad=0)
+        self.assertRaises(ValueError,resolve,a,START)
+        state=dict(START,workspace_upper_z=.9)
+        self.assertEqual(resolve(a,state)['xyz'],a['xyz_m'])
+        self.assertRaises(ValueError,resolve,dict(a,workspace_upper_z=2),START)
+        self.assertRaises(ValueError,bounds,0,0,upper=float('inf'))
+        self.assertRaises(ValueError,resolve,dict(a,xyz_m=[0,0,-.01]),state)

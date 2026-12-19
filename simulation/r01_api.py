@@ -47,8 +47,8 @@ def resolve(action,current,observation=None,*,split_goal=False):
         # Endpoint resolution only. Every real subcommand uses default preflight.
         if not np.isfinite(x).all():raise ValueError('nonfinite goal')
         from limits13 import check
-        check(x,current['base_z'],current['surface'])
-    else:preflight(vec(current['eef'],3),[x],current['base_z'],current['surface'])
+        check(x,current['base_z'],current['surface'],upper=current.get('workspace_upper_z'))
+    else:preflight(vec(current['eef'],3),[x],current['base_z'],current['surface'],upper=current.get('workspace_upper_z'))
     # Same top-down convention as the frozen Panda grasp poses.
     q=Rotation.from_euler('ZX',[y,np.pi]).as_quat()
     return dict(state_id=current['id'],snapshot_id=action.get('snapshot_id'),

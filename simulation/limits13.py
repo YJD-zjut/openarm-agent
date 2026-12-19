@@ -23,28 +23,30 @@ def support(d):
     return float(bins[count.argmax()] * 0.005)
 
 
-def bounds(base, surface):
+def bounds(base, surface, *, upper=None):
     if not np.isfinite([base, surface]).all() or abs(base - surface) > 0.025:
         raise ValueError("mount_support_disagreement")
     # Preserve original mount-relative envelope. Panda pad bottom
     # .0524+.056-.015+.008-.097=.0044 m. Allow mesh, tracking and depth margin.
-    return max(base - 0.012, surface + 0.015), base + 0.438
+    high=base+.438 if upper is None else float(upper)
+    if not np.isfinite(high) or high<=max(base-.012,surface+.015):raise ValueError('invalid upper reach')
+    return max(base - 0.012, surface + 0.015),high
 
 
-def check(x, base, surface):
-    lo, hi = bounds(base, surface)
+def check(x, base, surface, *, upper=None):
+    lo, hi = bounds(base, surface,upper=upper)
     if not lo <= x[2] <= hi:
         raise ValueError("outside_body_or_support_clearance")
 
 
-def preflight(start, points, base, surface):
+def preflight(start, points, base, surface, *, upper=None):
     """Necessary waypoint conditions only. Recheck actual state in the worker."""
     prior = np.asarray(start)
     for target in points:
         target = np.asarray(target)
         if any(p.shape != (3,) or not np.isfinite(p).all() for p in (prior, target)):
             raise ValueError("invalid_endpoint")
-        check(target, base, surface)
+        check(target, base, surface,upper=upper)
         if np.linalg.norm(target - prior) > 0.5:
             raise ValueError("segment_exceeds_500mm")
         prior = target

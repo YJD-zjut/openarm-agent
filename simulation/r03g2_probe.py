@@ -8,7 +8,11 @@ from r03g_probe import run as program
 def run(s,tag):
     s.source='deterministic'
     s.event('g2_control',tag=tag)
-    if tag in ('G2S39','G2S40','G2S41'):
+    if tag=='G2S43':
+        print('upper',s.current().get('workspace_upper_z'))
+        r=s.actor('high','move',move([-.15,-.02,.5]))
+        print('high',r['status'],r.get('reason'),s.current()['eef'])
+    elif tag in ('G2S39','G2S40','G2S41'):
         prefix(s,5)
         p=s.current()['eef'].copy();p[0]-=.03
         a=dict(move(p),motion_criteria=dict(position_m=1e-7,rotation_rad=.045),continuation='contact_checked')
@@ -74,7 +78,7 @@ def run(s,tag):
                 print('postmove',s.current()['gap_m'])
         issue(s,'open','gripper',command='open')
         print('gap restored',s.current()['gap_m'])
-    elif tag in ('G2S19','G2S42'):
+    elif tag in ('G2S19','G2S42','G2S44'):
         program(s,'GS06')
     elif tag=='G2S03':
         issue(s,'long','maintain_pose',reference='current_state',steps=120)

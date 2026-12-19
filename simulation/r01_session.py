@@ -33,7 +33,8 @@ class Session:
                     quat=d['quat'].tolist(),surface=float(d['surface']),base_z=float(d['base_z']),
                     gap_m=float(self.arm.gap()),steps=int(d['steps']),time=float(d['time']),
                     locked=self.log.locked or self.arm.locked or self.readonly,
-                    status='unknown' if self.unknown else 'confirmed')
+                    status='unknown' if self.unknown else 'confirmed',
+                    **({'workspace_upper_z':float(d['workspace_upper_z'])} if 'workspace_upper_z' in d else {}))
 
     def capture(self):
         if self.unknown:raise RuntimeError('unknown execution')

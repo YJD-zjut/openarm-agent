@@ -37,7 +37,7 @@ class Candidate(Local):
             if args['reference']=='current_state':target=dict(xyz=state['eef'],quat=state['quat'])
             elif args['reference']=='last_target' and self.last_motion is not None:target=copy.deepcopy(self.last_motion)
             else:raise ValueError('hold_reference_unavailable')
-            preflight(np.array(state['eef']),[np.array(target['xyz'])],state['base_z'],state['surface'])
+            preflight(np.array(state['eef']),[np.array(target['xyz'])],state['base_z'],state['surface'],upper=state.get('workspace_upper_z'))
             return dict(target,reference=args['reference']),dict(target,hold_steps=n),n
         return super().prepare_motion(name,args,state)
     def actor(self,cid,name,args):
