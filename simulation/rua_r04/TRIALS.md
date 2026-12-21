@@ -84,3 +84,5 @@ R04M-D15 S82首次接触实际对象身份核查，沿7d5aa92固定原XML、r03e
 R04M-SVC04G0–3 / L04P，R04-07-M局部资源候选。L03P已完成，四卡真实OOM均保留，原桥无在途且原raw worker退出，10对wire/response与各清单核齐后只停自己的桥。新ID同模型、环境和原生262144配置，复用已安装Transformers5.3.0 GenerationMixin._prefill的prefill_chunk_size（Apache2）。GPU0原单段，1/2/3为4096/8192/16384分块，仅用于无图请求。原图输入不使用此候选，不改视觉编码，不预设等价已通过。四路同短1K/16K正控比较token ID、原输入和成本，分块路继测64K/128K。分块参数是数值内存实现，不是Agent的思考/输出预算。真实异常即停，未通过前不接正式策略或视觉任务，不安装依赖、不改原环境，全部仅隔离推理。
 
 R04M-T04 C9独立源码故障注入。抽取7d5aa92实际Session.actor与composition_feedback，在不加载仿真/模型/硬件的桩父类下执行真实组合错误路径，验证已有子执行后错误显示partial、只读/未派发不假造执行、完成与unknown/interrupted不提升、重复/unknown不续发。仅合成路径证据，不能代替真实部分后继恢复。L04P驱动显式参数chunk记录同固定源码，不靠未登记shell环境。
+
+R04M-T04A 保留T04装载失败，源文件实际类名Workspace，Session是其后继导入名；更正抽取类名后仍执行同一实际actor方法，零物理/模型。

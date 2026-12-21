@@ -15,7 +15,7 @@ ROOT=Path(os.environ['OPENARM_SIM_ROOT'])/'R04M-sources/7d5aa92'
 scope=dict(deepcopy=deepcopy,time=time,uuid=uuid,view=lambda _:dict(content=[]))
 source=(ROOT/'r03c.py').read_text()
 tree=ast.parse(source)
-original=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='Session')
+original=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='Workspace')
 method=next(n for n in original.body if isinstance(n,ast.FunctionDef) and n.name=='actor')
 
 
