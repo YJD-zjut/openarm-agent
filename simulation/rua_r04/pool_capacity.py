@@ -11,8 +11,9 @@ from rua_g2.service import Native,PROFILE
 
 CAP=262144
 MODE=sys.argv[1] if len(sys.argv)>1 else 'native'
-if MODE not in ('native','chunk'):raise ValueError(MODE)
-PLAN=({0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,65536,131072],
+if MODE not in ('native','chunk','sdpa'):raise ValueError(MODE)
+PLAN=({0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,98304,196608],
+       3:[1000,16384,131072,262126]} if MODE=='sdpa' else {0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,65536,131072],
        3:[1000,16384,65536,131072]} if MODE=='chunk' else
       {0:[32768,49152,65536],1:[65536,81920,98304],2:[98304,114688,131072],3:[131072,196608,262126]})
 
@@ -33,7 +34,7 @@ def run(gpu):
         (folder/(str(size)+'.response')).write_text(json.dumps(reply))
         result=dict(gpu=gpu,sample_size=size,wire=sha256(raw).hexdigest(),start_ns=start,end_ns=end,
                     **{k:reply.get(k) for k in ('delivery','error','transport','seconds','peak_bytes',
-                        'prompt_tokens','available_tokens','usage','bridge_request_id','client_request_id','stop','prefill_chunk_size','prefill_scope','token_ids')})
+                        'prompt_tokens','available_tokens','usage','bridge_request_id','client_request_id','stop','prefill_chunk_size','prefill_scope','token_ids','attention_backend')})
         results.append(result)
         with (folder/'results.jsonl').open('a') as f:print(json.dumps(result),file=f)
         print(json.dumps(result),flush=True)

@@ -86,3 +86,5 @@ R04M-SVC04G0–3 / L04P，R04-07-M局部资源候选。L03P已完成，四卡真
 R04M-T04 C9独立源码故障注入。抽取7d5aa92实际Session.actor与composition_feedback，在不加载仿真/模型/硬件的桩父类下执行真实组合错误路径，验证已有子执行后错误显示partial、只读/未派发不假造执行、完成与unknown/interrupted不提升、重复/unknown不续发。仅合成路径证据，不能代替真实部分后继恢复。L04P驱动显式参数chunk记录同固定源码，不靠未登记shell环境。
 
 R04M-T04A 保留T04装载失败，源文件实际类名Workspace，Session是其后继导入名；更正抽取类名后仍执行同一实际actor方法，零物理/模型。
+
+R04M-SVC05G1–3 / L05P 四卡资源诊断第二候选。保留SVC04G0原eager正控，另外三卡新ID同模型同env，用现有Transformers/PyTorch内建attn_implementation=sdpa（已安装，不下载依赖），无分块、无上下文删减。原chunk候选三路在首个短输入报Cannot use prefill chunking without a cache，均未进入策略。静态另见Qwen3.5 5.3.0多token分块分支initial_state=None，不能仅补cache绕过后声称长上下文等价；取消该候选继续放大。L05P显式sdpa，四路1K/16K原输入、原token比较，1–3各64/96/128K起及更长，真实失败即止。仅推理后端变量，单列新旧成本与语义差异，未通过前不接物理策略，不修改原成绩。
