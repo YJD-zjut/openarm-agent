@@ -1,5 +1,5 @@
 ## R04 监工接续（2026-12-21，管理 319c6e1，认领 9c771a2）
-优先按 ~/evorua-management/management/stages/R04.md 最新单执行。research/r04-monitor 基于 8a7ddda，~/evorua-r04-monitor。监工主责01/02/06/08M及M00/07-M，交叉核03/04/05/07，科学家维护唯一I00。双蓝图，原账原ID，按已授权隔离仿真和现有校服推进，不扩大生产、真机、训练或付费。时间域、身体、可见部分、推断、实际承载和任务效果分记，误归因不训练。保留物理保护和未知隔离，自测不代签。
+优先按 ~/evorua-management/management/stages/R04.md 最新单执行。research/r04-monitor 基于 8a7ddda，~/evorua-r04-monitor。监工主责01/02/06/08M及M00/07-M，交叉核03/04/05/07，科学家维护唯一I00。双蓝图，原账原ID，按已授权隔离仿真和现有学校服务器推进，不扩大生产、真机、训练或付费。时间域、身体、可见部分、推断、实际承载和任务效果分记，误归因不训练。保留物理保护和未知隔离，自测不代签。
 接管核对 simulation/rua_r04/TRIALS.md 与 ~/evorua-sim-runtime/R04M-jobs/<ID> 的 request/start/log/exit、systemd 用户单元 evorua-<ID> 及真实输出。早期D01及以前 exit 误记可能，须核日志与ExecMainStatus。实验用 simulation 下 bash rua_r04/job.sh 唯一ID，服务器 evorua 用独立 tmux -L rua04m、experiments-lite/R04M-SVC01，先查终态与GPU。不要把历史运行当当前状态，不自动重发。
 
 ## R03-F 监工接续（批准 04a8646，§17，2026-12-18）
