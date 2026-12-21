@@ -36,6 +36,21 @@ class TestHistory(TestCase):
             call('get_robot_snapshot')
             sid=s.snap
             initial=s.d.qpos.copy()
+            motion=dict(action='move_relative',frame='base',translation_m=[0.,0.,0.],
+                        rotation_vector_rad=[0.,0.,0.],snapshot_id=sid)
+            plan,_=call('check_motion',**motion)
+            self.assertTrue(plan['snapshot_valid_for_dispatch'])
+            self.assertEqual(plan['query_basis']['operation_count'],0)
+            s.snap=None
+            expired,_=call('check_motion',**motion)
+            self.assertFalse(expired['snapshot_valid_for_dispatch'])
+            self.assertEqual(expired['feasible'],plan['feasible'])
+            self.assertEqual(expired['query_basis'],plan['query_basis'])
+            self.assertRaisesRegex(ValueError,'stale_snapshot',s.dispatch,
+                'execute_robot_action',action='move_relative',frame='base',
+                translation_m=[0.,0.,0.],rotation_vector_rad=[0.,0.,0.],snapshot_id=sid,after_operation=0)
+            self.assertFalse(s.ops)
+            s.snap=sid
             q,images=call('watch_camera',snapshot_id=sid,views=['d435','d415'])
             self.assertFalse(images)
             ref=q['reference']

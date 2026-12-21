@@ -7,6 +7,7 @@ id=${1:-R04M-SVC01}
 case "$id" in
   R04M-SVC01) limit=16384 ;;
   R04M-SVC02) limit=32768 ;;
+  R04M-SVC03) limit=262144 ;; # frozen 4B text_config, not a measured memory guarantee
   *) exit 64 ;;
 esac
 out="$PWD/experiments-lite/$id"
