@@ -138,3 +138,5 @@ R04M-SVC09G0–3/A09/A10/A13/A14 后半预登记任务，原E05黄盒搬放及�
 R04M-D22 独立只读419955d S91–94实际末帧TCP/site basis与请求计算残差，核真实trace逐行一致、完整子步、无模型与实际派发数、auto前置search无执行。S93同目标实际保持0.6s与长期稳定分列。只读取，不重新FK编译或新增积分；报告残差来自原编码器仿真site测量。原首次固定FK报告与当前计算独立对照。
 
 R04M-D22A D22位置与trace一致性已核，但方向计算错误混用site轴和控制器robot0_right_hand轴，不能采用其约1.57rad差。实际r01_shadow.Static.fk明确为grip_site位置+hand方向。按固定原XML SHA的无关节刚性链将site xmat换回hand，再独立算姿态差，保留原错误输出，不把独立reader错误归为控制问题。没有新仿真或模型。
+
+R04M-SCORE07/D23 只读A09、10、14原始终态，用原rua_f.score及autonomy_read核实际物理效果及取证。R04M-SCORE08/D24 仅待A13原始终态后同法单独核验。D25四组原始wire按客户端身份、服务回执和实际工具独立对账，区分外层schema、内层拒绝、实际运动、停止与未知；无新推理、积分或重放。
