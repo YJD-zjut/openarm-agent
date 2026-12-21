@@ -252,3 +252,4 @@ RB31 isolated -m rua_r04b.interval check constant 0，B-M03/06。E05新任务，
 RB36 isolated -m rua_r04b.phase_audit e4d5e90 211–218 221 241–244。原记录独核两相位、原图委托像素、请求时序与体19位移，无重放。
 RB36B 同RB36全量，首轮到S241，242下载不全EOF；从Git补取核验，显式分开81步到首次传送前漂移和实际传送后位移。RB37同程序a2e80f2 S245–248。
 RB38 isolated -m rua_r04b.hinge_check 原RA09四组。开发者选择首个双侧接触采样作条件假设起点，比较RB13原两物种子静止与之后随手，首个接触缺口之后单列。离线掩膜仅评分，非持有判定，反序拒绝。
+RB39 isolated -m rua_r04b.prereq a2e80f2，确认旧轨迹、支撑预检、程序尾读与247/248原点和剩余量。RB40 isolated -m rua_r04b.pair_read next/simulation/runs 原A/C逐轮实际图像差统计。RB35A 先归档 RB32A/C，RB35仅余D。
