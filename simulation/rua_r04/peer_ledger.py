@@ -148,7 +148,17 @@ def read_trial(data,tag):
             assert one(events,'end')['unknown'] and one(events,'end')['locked']
             assert not any(e['kind']=='dispatch' for e in events[ids[exp['id']]:])
         if requests:
-            assert calls[intent['call_id']]==(intent['name'],intent['args'])
+            original=calls[intent['call_id']]
+            logged=one(events,'g2_intent',cid=intent['call_id'])
+            assert original==(logged['tool'],logged['args'])
+            if original[0]=='execute_plan':
+                plan,=[e['result'] for e in events[:ids[decision['id']]] if e['kind']=='receipt'
+                       and e['result'].get('ref')==original[1]['ref']]
+                assert intent['name']=='move' and intent['args']==plan['args']
+                assert plan['state']==auth['before']['id']
+                assert all(target[k]==v for k,v in plan['prediction']['target'].items())
+            else:
+                assert original==(intent['name'],intent['args'])
         delta=None
         if 'xyz' in cmd:
             delta=(1000*np.subtract(sub[-1]['tcp'],cmd['xyz'])).tolist()
