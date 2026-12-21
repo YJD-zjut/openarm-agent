@@ -210,3 +210,5 @@ R04M-RA41 RA40短轴单符号无IK且未运动；开发者新实例按原测量�
 R04M-RA43 RA41离线 -m rua_g2.load_review runs/708729ec7a334edc9a11344d9c38c7b9。RA44 原RA38/39/40/41沿bundle归档。RA45 同法归档RA31所在runs。
 
 R04M-RA46 隔离只读 -m rua_r04a.projection_check，真实E05快照关闭旧顶面，测试自选visible_regions.support_projection与默认关闭、mask身份、点数、旧快照及不产生动作。
+
+R04M-RA47 固定072206b改动113文件核Git blob，沿S101只读核r03c_data/R04S103，按原清单和trace计数，区分指身、局部许可和整次动作、实际回执。
