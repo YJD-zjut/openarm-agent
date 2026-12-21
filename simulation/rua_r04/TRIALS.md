@@ -243,3 +243,4 @@ RB13 isolated -m rua_r04b.anchor_check RA09四组原目录，双假设反投影�
 R04M-RB14 isolated -m rua_r04b.contract、RB15 isolated -m unittest 旧权限与接口回归。学校原锁SVC14G2/3 + SSH08 pair14，仅前项正常释放后在对应卡启动。RB16C/D isolated -m rua_r04b.decision tag change 2 / ordinary 3 单次真实自主全程，C E05既有可操作黄盒放置，初始蓝块在首次提离前短窗外观报告；D E02原提离任务。相机订阅、视场方案、动作选择、恢复和停止均由模型决定，无成功示例或动作序列。多接口干预，不做单因素归因。沿原保护和角色，RB17C/D原评价，保留所有终态。RB18C/D、RB19A/B/C/D 两批终态后原主客端对账及断连副本负控，RB20/21 分层原件。RB22 RB11系列原生测量对账。
 QUEUE14G2/3 独立systemd 执行 bash rua_r04b/queue.sh GPU，预注册RB16C/D。各等唯一前驱终态与释放，无自动重试，独立冻结树。
 RB23A/B isolated -m rua_r04b.center E02 / RB01。开发者独立单次同RB05B/D，比较默认10mm插入与可见桌面高度半值减URDF触点偏置，原控制和保护，不重播旧动作。RB24A/B相同评分，RB25原支撑间隙、负载、全身跟踪与额外压入审计，RB26归档。
+RB23B同布局提离后未获得实际支撑，transport08原下放默认按10mm插入，和本次实测12.60mm不一致。RB27A/B isolated -m rua_r04b.transfer neutral / legacy，RB01新开发者对照。仅将下放TCP高度与同次插入绑定，分别零额外压入与沿用0.55mm名义量（.01055-.010），不调保护或控制，不追加动作重试。RB28A/B原评分，RB25/26合并跟踪归档，历史不改。

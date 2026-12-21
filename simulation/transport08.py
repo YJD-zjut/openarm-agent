@@ -4,7 +4,7 @@ from scipy.spatial.transform import Rotation
 from plan import pose, Planner, mj
 
 
-def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False):
+def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False, *, lower_tcp_above_table=None):
     """Same waypoint heights, joint bounds and IK tolerances as place()."""
     for deg in [0, 10, -10, 20, -20, 30, -30, 45, -45]:
         rot = Rotation.from_euler("z", deg, degrees=True).as_matrix() @ R
@@ -14,7 +14,14 @@ def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False):
         if u is None:
             step["result"] = "transport_ik"
             continue
-        q = planner.ik(pose([*xy, z + height - .01055], rot), u)
+        if lower_tcp_above_table is None:
+            low_z = z + height - .01055  # frozen legacy path, including evaluation controls
+        else:
+            if not np.isfinite(lower_tcp_above_table) or not 0 < lower_tcp_above_table <= height:
+                raise ValueError("invalid_support_geometry")
+            low_z = z + lower_tcp_above_table
+            step["lower_tcp_above_table_m"] = lower_tcp_above_table
+        q = planner.ik(pose([*xy, low_z], rot), u)
         if q is None:
             step["result"] = "support_ik"
             continue
