@@ -51,11 +51,31 @@ class Route(Session):
             f=item['function']
             if f['name']=='follow_plan':
                 f['parameters']['properties']['route']['enum'].append('rotation')
-                f['description']+=' Optional route=rotation with ref alone: empty hand, sample both rotation arcs via an intermediate attitude at goal XYZ, reobserve before final orientation. Useful if direct IK incomplete. Partial movement possible.'
+                f['description']+=' Auto may also search rotation arcs if position bends fail before execution. Optional route=rotation with ref alone: empty hand, sample both rotation arcs via an intermediate attitude at goal XYZ, reobserve before final orientation. Useful if direct IK incomplete. Partial movement possible.'
         return items
 
     def follow(self,a,invoke):
+        if a.get('route')=='auto':
+            before=self.current()
+            called=[]
+            def tracked(name,args):
+                called.append(name)
+                return invoke(name,args)
+            try:
+                return super().follow(a,tracked)
+            except ValueError as exc:
+                after=self.current()
+                if (str(exc)!='no sampled clear route found; other paths unknown' or called or
+                    self.unknown or after['locked'] or
+                    any(before[k]!=after[k] for k in ('id','steps'))):
+                    raise
+                self.event('delegate_search',ref=a.get('ref'),position_result=str(exc),
+                           rotation_requested=True,executed=False)
+                return self.rotation(dict(a,route='rotation'),invoke)
         if a.get('route')!='rotation':return super().follow(a,invoke)
+        return self.rotation(a,invoke)
+
+    def rotation(self,a,invoke):
         if set(a)!={'ref','route'} or type(a['ref'])!=str or a['ref'] not in self.plans:
             raise ValueError('route arguments')
         plan=self.plans[a['ref']]

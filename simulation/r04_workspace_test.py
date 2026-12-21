@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch,Mock
 from r04_workspace import Workspace, Route, composition_feedback, preview_scope
-from r04_route import bends,Rotation
+from r04_route import bends,Rotation,Session
 import numpy as np
 
 
@@ -58,3 +58,26 @@ class Preview(unittest.TestCase):
         self.assertEqual(a['status'],'read')
         self.assertTrue(preview_scope(dict(r,prediction=dict(p,end=dict(palm=0),samples=64)))['preview_scope']['complete'])
         self.assertNotIn('preview_scope',preview_scope(dict(status='not_started')))
+
+
+class Delegation(unittest.TestCase):
+    def test_search_before_execution_only(self):
+        from copy import deepcopy
+        r=object.__new__(Route)
+        state=dict(id='S',steps=10,locked=False)
+        r.current=lambda:deepcopy(state)
+        r.unknown=False;r.event=Mock();r.rotation=Mock(return_value={'status':'read'})
+        message='no sampled clear route found; other paths unknown'
+        with patch.object(Session,'follow',side_effect=ValueError(message)):
+            self.assertEqual(r.follow({'ref':'p','route':'auto'},Mock())['status'],'read')
+        r.rotation.assert_called_once()
+        for mode in ('called','changed','unknown','other_error'):
+            r.rotation.reset_mock();r.unknown=False;state.update(id='S',steps=10)
+            def fail(obj,a,invoke):
+                if mode=='called':invoke('move',{})
+                if mode=='changed':state['steps']=11
+                if mode=='unknown':r.unknown=True
+                raise ValueError('stale preview' if mode=='other_error' else message)
+            with patch.object(Session,'follow',fail):
+                with self.assertRaises(ValueError):r.follow({'ref':'p','route':'auto'},Mock())
+            r.rotation.assert_not_called()
