@@ -8,16 +8,28 @@ from r03g_ledger import audit
 from r04_route import candidates
 
 
+def packet(root, event, step):
+    io=list(map(json.loads,(root/'io.jsonl').read_bytes().splitlines()))
+    for r in reversed(io):
+        if 'ready' not in r or round(r['clock']*1e9)>event['wall_ns']:
+            continue
+        f=root/f"{r['index']}.npz"
+        with np.load(f,allow_pickle=False) as z:
+            if 'agentview' in z and int(z['steps'])==step:
+                return f,dict(z)
+    raise ValueError('no prior RGB-D packet at this exact step')
+
+
 def main(tag):
     record=audit(tag,True)
     root=Path(record['run'])
-    plans=[e['record'] for e in events(tag) if e['kind']=='workspace_plan']
+    logs=events(tag)
+    plans=[e for e in logs if e['kind']=='workspace_plan']
     output=[]
-    for plan in plans:
-        # Original state id has operation suffix. Read exact saved observation index.
-        index=int(plan['state'][32:])
-        f=root/f'{index}.npz'
-        with np.load(f,allow_pickle=False) as z:p=dict(z)
+    for event in plans:
+        plan=event['record']
+        observation=next(e for e in logs if e['kind']=='observation' and e['snapshot']==plan['snapshot'])
+        f,p=packet(root,event,observation['steps'])
         start=time.monotonic()
         found=list(candidates(root/'actual.xml',p,plan['prediction']['target']))
         for r in found:
