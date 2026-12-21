@@ -4,6 +4,18 @@ from r01_short import tool
 from r04_route import Route
 
 
+def composition_feedback(result):
+    """An exception after dispatch cannot erase a completed child execution."""
+    children=[deepcopy(c) for c in result.get('components',[]) if c.get('execution')]
+    if not children:
+        return result
+    out=dict(result,executed_components=children)
+    if result.get('output',{}).get('error') and result.get('status') in ('read','not_started'):
+        out['status']='partial'
+        out['reason']='composition stopped after child execution; see output.error and components'
+    return out
+
+
 class Workspace(Route):
     def __init__(self,*args,**kw):
         self.records=[]
@@ -25,7 +37,7 @@ class Workspace(Route):
         return tools
 
     def feedback(self,cid,result):
-        result=super().feedback(cid,result)  # after contact/effect and scope enrichment
+        result=super().feedback(cid,composition_feedback(result))  # after contact/effect and scope enrichment
         if result.get('execution'):
             record={k:deepcopy(result.get(k)) for k in (
                 'execution','status','reason','actual_steps','prior_snapshot','measured_time',
