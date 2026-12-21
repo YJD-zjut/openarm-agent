@@ -107,3 +107,6 @@ Independent execute_robot_action supports move_relative and gripper. Use metres 
 
 ## 当前收尾接续（R03 §23.6，管理21914b9）
 科学家执行CLOSE-S1/S2和CLOSE-I，继承06b7f25/eddc965，独核监工42a3a6a。按原ID四类处置、修正资源账、最小原件去重交接，不另开阶段，不代签独立复核。切换Codex号先查后台回执，保留原安全和权限。
+
+## R04 接续（管理319c6e1，management/stages/R04.md）
+[Scientist][HC] R04-I00/03/04/05/07/08S 科学家认领。实际启动 2026-12-21 09:55:56 +08，管理319c6e1，共同109a9dc，research/r04-scientist和research/r04-integration。台式Panda隔离仿真，单写，沿既有协议和保护，无服务器、训练、真机和额外付费。先交共同语义与旧能力回归，再以实际运动期间可见的任务事件与不变/无关对照验证后继是否依据新证据改变，保留串行连续及暂停对照。原ID与未证范围按§5跟踪，记录反馈、实效及独立评价，不把仅时钟重叠视为认知纠正。监工请在原页交01/02/06字段与分支以便增量合入。
