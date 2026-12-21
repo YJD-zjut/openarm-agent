@@ -22,6 +22,7 @@ def check(summary):
     consume,=[x for x in logs if x['kind']=='consume_review']
     packet=json.loads((p/'candidate-2.json').read_bytes())
     assert packet==consume['packet']
+    assert sha((p/'1.wire.refs').read_bytes())==summary['first_wire'] and sha((p/'2.wire.refs').read_bytes())==summary['second_wire']
     for f in [raw,p/'candidate-2.json',p/'clock.jsonl',p/'source.jsonl']:
         assert sha(f.read_bytes())==files[f.name],f
     replies=[]
@@ -65,4 +66,4 @@ def check(summary):
           'consume step',n,'end',last,'dispatch',len(out),'dx mm',round(dx,3),'endpoints',held(n),held(last))
 
 
-for row in json.loads((root/'R04_exp02.json').read_bytes()):check(row)
+for row in json.loads((root/('R04_clear.json' if sys.argv[1]=='53c5eeb' else 'R04_exp02.json')).read_bytes()):check(row)
