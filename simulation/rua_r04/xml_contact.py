@@ -27,13 +27,13 @@ for tag in sys.argv[2:]:
     assert names[19]=='ketchup_1_main' and names[21]=='bbq_sauce_1_main'
     assert all('finger' in names[i] for i in (14,15,16,17))
     frames=list(map(json.loads,gzip.open(p/'a11.jsonl.gz')))
-    first=next(f for f in frames if f['error'])
+    first=next((f for f in frames if f['error']),None)
     pairs=[]
-    for g1,g2,a,b,gap,point,normal,active in first['pairs']:
+    for g1,g2,a,b,gap,point,normal,active in first['pairs'] if first else []:
         if not ({a,b}&{12,14,15,16,17}):continue
         pairs.append(dict(bodies=[a,b],names=[names[a],names[b]],geoms=[g1,g2],
                           gap_mm=1000*gap,point_m=point,normal=normal,native_type=active))
-    result=dict(tag=tag,xml=expected,first_index=first['index'],time_s=first['time'],pairs=pairs,
+    result=dict(tag=tag,xml=expected,first_index=first['index'] if first else None,time_s=first['time'] if first else None,pairs=pairs,
                 limitation='Exact archived XML, static body preorder; no model compilation, force or simulation replay')
     print(json.dumps(result))
     (Path(os.environ['R04_OUTPUT'])/(tag+'.xmlcontact.json')).write_text(json.dumps(result,indent=2))
