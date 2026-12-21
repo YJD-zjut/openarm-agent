@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 cd /data/vla/YJD_rua
 id=${1:?}
-[[ "$id" =~ ^R04M-SVC(03|04|05)G([0-3])(A)?$ ]] || exit 64
+[[ "$id" =~ ^R04M-SVC(03|04|05|06)G([0-3])(A)?$ ]] || exit 64
 family=${BASH_REMATCH[1]}
 gpu=${BASH_REMATCH[2]}
 port=$((18440+gpu))
@@ -28,6 +28,9 @@ if [[ "$family" = 04 ]];then
 fi
 if [[ "$family" = 05 ]];then
   export R04_ATTN=sdpa
+fi
+if [[ "$family" = 06 ]];then
+  export R04_ATTN=efficient
 fi
 export RUA_VERIFIED_CONTEXT=262144 # legacy profile field, now native config bound; not memory certification
 export RUA_FROZEN_NATIVE_WORKER=$PWD/releases/07111e1c84a89d8c476e521b29abf221ce0251cf/prod/deploy/server/native21.py

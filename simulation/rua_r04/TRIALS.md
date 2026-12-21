@@ -94,3 +94,7 @@ R04M-SVC05G1A 原G1因上一自有桥退出与锁释放竞争在flock处退出1�
 R04M-D16 只读A05/A06原请求响应、实际动作与模型可见图，逐项核原strict物理成绩和附加过程观察问题。区分订阅实际使用、真实采样时刻、任务意图、错误RGB描述与正确物理效果；不从未订阅推断图像完全无信息，不把后验归因当负监督。
 
 R04M-K01 现有GPU1无模型独立Torch诊断，同锁同tmux托管，确认为空后运行。Qwen3.5形状16 query heads/4 KV heads/256 dim，复用官方repeat_kv与Torch EFFICIENT_ATTENTION（禁止math fallback），比较64/257预填与512键单token解码、FP16数值误差和未来value扰动的因果负控。无物理、无模型任务或依赖安装。依据现有sdpa_attention.py在无mask时自动enable_gqa，PyTorch该GQA后端选择可能退回math，先以实际内核验证，不靠短请求成功宣称长上下文正确。
+
+R04M-T05 合成R04-02正负控：实际TCP90度旋转与平移预测区分、tool-body姿态不冒充TCP、接触丢失、真正首次可见与丢失后重现、回执失效，不给模型或动作权限。本项不替代真实姿态任务。沿T03A原保护回归。
+
+R04M-SVC06G1–3 / L06P。K01原V100强制efficient内核实测3个真实张量前向，预填未来扰动不影响过去；相对eager FP16最大误差0.001953，单步0.000244，非逐位等价。定位已装Transformers5.3.0无mask时enable_gqa=True触发Torch2.5不支持的GQA高效路径而退到大矩阵。最小候选复用原sdpa_attention_forward及repeat_kv，明确禁用GQA标志、用库现有KV复制，Qwen文本强制EFFICIENT_ATTENTION，无math fallback，其余原模型路径保留。内核来源非原创，项目只作既有V100适配。新服务原生262144同冻结4B，先与GPU0原eager同短/1K/16K原请求和token比较，再64/96/128K及更长，异常即止。未验证前不接物理策略。所有上下文、位置、mask、缓存均仍由原库管理，无截断/量化/训练/升级依赖。参考官方Torch SDPA GQA后端支持文档及本机实际源码，日志留存。
