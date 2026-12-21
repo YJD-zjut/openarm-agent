@@ -60,7 +60,10 @@ class Session(Sweep):
     g2=True
 
     def __init__(self,*args,http_seconds=75,ready_seconds=30,sandbox=(2,96,5,65536),**kw):
-        if len(sandbox)!=4 or any(type(v)!=int or v<=0 for v in (http_seconds,ready_seconds,*sandbox)):
+        if http_seconds is None and not getattr(self,'engine_window',False):
+            raise ValueError('unbounded HTTP requires local engine window mode')
+        limits=(ready_seconds,*sandbox) if http_seconds is None else (http_seconds,ready_seconds,*sandbox)
+        if len(sandbox)!=4 or any(type(v)!=int or v<=0 for v in limits):
             raise ValueError('host policy requires finite positive integers')
         self.request_limits=dict(timeout=http_seconds)
         self.sandbox_limits=tuple(sandbox)

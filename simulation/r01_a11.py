@@ -245,7 +245,7 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             s.event("core_offer", turn=turn, **bind_request(raw, offer))
         audit = {}
         if getattr(s,"g2",False):
-            n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=True)
+            n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=True,engine_window=getattr(s,"engine_window",False))
         else:
             n = count(wire, audit)
         s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
@@ -262,7 +262,7 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
         if hasattr(s,"text_call") and out.get("error"):
             s.event("server_error",turn=turn,status=status,error=out["error"],usage=out.get("usage"))
             raise RuntimeError("server error, no retry")
-        spent += usage(n, out)
+        spent += usage(n, out, output_limit=wire["max_tokens"])
         if out['usage']['completion_tokens']>wire['max_tokens']:raise ValueError('output exceeds available context')
         s.event("charge", turn=turn, spent=spent, status=status)
         remaining(deadline)
@@ -303,7 +303,8 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
                 r.update(requests_left=None if slots is None else slots-turn,
                          tokens_left=None if limit is None else limit-spent,
                          seconds_left=None if slots is None else remaining(deadline),
-                         protection="empty, no robot contact recorded; prior execution ended",
+                         protection=("See measured body and component receipts. Partial does not certify an empty hand or absence of contact."
+                                     if getattr(s,"scoped_partial",False) else "empty, no robot contact recorded; prior execution ended"),
                          choices="read or finish only: transfer unconfirmed" if s.readonly else "read, finish or propose fresh action subject to independent checks")
             elif hasattr(s,"isolate") and (s.unknown or r["status"] in ("interrupted","unknown")):
                 r=s.isolate(r)

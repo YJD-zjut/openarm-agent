@@ -12,9 +12,10 @@ def spans():
     m,t,k=openai_to_messages(json.load(sys.stdin))
     print(json.dumps(Qwen4Template().render_spans(m,t,**k)))
 
-def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=False):
+def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=False, engine_window=False):
     from harness01.context import post, count as flat
-    if w.get('reasoning_effort')!='low' or w.get('tool_choice') or (not 1<=output_limit<=4096 if adaptive else output_limit not in (1024,4096)) or w.get('max_tokens')!=output_limit:
+    ceiling = 32768-8 if engine_window else 4096
+    if type(output_limit) is not int or w.get('reasoning_effort')!='low' or w.get('tool_choice') or (not 1<=output_limit<=ceiling if adaptive else output_limit not in (1024,4096)) or w.get('max_tokens')!=output_limit:
         raise ValueError('outside V2 contract')
     old=flat(w)  # validates model, PNG dimensions and number of placeholders
     p,plain,cuts=json.loads(subprocess.check_output(['/usr/bin/python3',__file__],
@@ -34,6 +35,8 @@ def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=F
     if start!=len(p) or (images != 0 if text_diagnostic else not images) or ids.count(248056)!=images:
         raise ValueError('invalid segments or pads')
     n=len(ids)+(144-1)*images
+    if engine_window and n+output_limit>ceiling:
+        raise ValueError('engine reserve exceeded')
     if audit is not None:
         audit.update(flat=old,segments=parts,images=images,expected=n,
                      template=hashlib.sha256(p.encode()).hexdigest())
@@ -43,10 +46,10 @@ def check(n,spent):
     if not 0<n<=32768-4096 or not 0<=spent<=100000-n-4096:
         raise ValueError('budget')
 
-def usage(n,out):
+def usage(n,out,*,output_limit=4096):
     u=out['usage']
     a,b,c=[u[k] for k in ('prompt_tokens','completion_tokens','total_tokens')]
-    if not all(type(x) is int for x in (a,b,c)) or a!=n or not 0<=b<=4096 or a+b!=c:
+    if not all(type(x) is int for x in (a,b,c)) or a!=n or type(output_limit) is not int or not 0<=b<=output_limit<=32768-n or a+b!=c:
         raise ValueError('token_count_drift')
     return c
 

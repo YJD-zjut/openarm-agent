@@ -37,7 +37,10 @@ def optical(s):
     return parts
 
 def send_http(raw,left,*,timeout=75):
-    c=http.client.HTTPConnection('127.0.0.1',11439,timeout=min(timeout,left))
+    # An uncapped local request may wait for service completion. A finite
+    # session deadline, if present, is never overridden.
+    wait=left if timeout is None else min(timeout,left)
+    c=http.client.HTTPConnection('127.0.0.1',11439,timeout=None if wait==float('inf') else wait)
     try:
         c.request('POST','/v1/chat/completions',raw,{'Content-Type':'application/json'})
         r=c.getresponse()
