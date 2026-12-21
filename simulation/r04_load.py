@@ -6,7 +6,8 @@ from r04_workspace import Workspace
 
 
 def run(s, tag):
-    offsets = {'R04S71':[0.], 'R04S72':[.012,.009,.006,.003,0.]}[tag]
+    offsets = {'R04S73':[-.002], 'R04S74':[.012,.009,.006,.003,0.,-.002],
+               'R04S71':[0.], 'R04S72':[.012,.009,.006,.003,0.]}[tag]
     z, high = replay(s,'ES10')
     s.source = 'deterministic'
     s.event('load_probe',tag=tag,offsets=offsets)
