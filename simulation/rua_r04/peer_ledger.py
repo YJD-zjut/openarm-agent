@@ -154,7 +154,9 @@ def read_trial(data,tag):
             if original[0]=='execute_plan':
                 plans=[e['result'] for e in events[:ids[decision['id']]] if e['kind']=='receipt'
                        and e['result'].get('ref')==original[1]['ref']]
-                assert plans and all(p==plans[-1] for p in plans)
+                assert plans and all({k:v for k,v in p.items() if k!='fresh'}==
+                                     {k:v for k,v in plans[-1].items() if k!='fresh'} for p in plans)
+                assert all(type(p.get('fresh',False)) is bool for p in plans)
                 plan=plans[-1]
                 assert intent['name']=='move' and intent['args']==plan['args']
                 assert plan['state']==auth['before']['id']

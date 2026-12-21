@@ -79,12 +79,13 @@ def loads_report(d):
     tilt=np.degrees(np.arccos(np.clip((rot(last)*rot(base).inv()).as_matrix()[2,2],-1,1)))
     first=next(c for c in cmds if (c['cmd'] or {}).get('until_support'))
     times=[c for c in cmds if c['action']=='release']
-    lower_end=(times[0]['start'] if times else cmds[-1]['end'])
+    following=[c for c in times if c['start']>=first['start']]
+    lower_end=(following[0]['start'] if following else cmds[-1]['end'])
     lower=loads[first['start']*25:lower_end*25]
     report=dict(tag=d.name,steps=cmds[-1]['end'],dx_mm=dx,peak_mm=None if peak is None else peak*1000,
                 tilt_deg=tilt,table_end_lower_N=lower[-1]['solve_z_N'][1],
                 lower_peak_table_N=max(r['solve_z_N'][1] for r in lower),releases=[],
-                weight_N=lower[-1]['weight_N'],last_error=cmds[-1]['error'])
+                lower_window_steps=[first['start'],lower_end],weight_N=lower[-1]['weight_N'],last_error=cmds[-1]['error'])
     for c in times:
         indexes=range(c['start']*25,c['end']*25)
         assert all(rows[i]['action']=='release' for i in indexes)
