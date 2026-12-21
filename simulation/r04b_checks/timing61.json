@@ -1,0 +1,940 @@
+[
+ {
+  "tag": "R04S261",
+  "feedback": [
+   {
+    "turn": 4,
+    "context": {
+     "lift_tcp": [
+      0.012871173140326481,
+      0.04468608544617703,
+      0.094836065122608
+     ],
+     "first_motion_status": "motion_completed",
+     "reason": "",
+     "first_return_step": 152,
+     "after_first": [
+      -0.01654477673749807,
+      0.04472149511894922,
+      0.09590423748144146
+     ],
+     "observe_calls_since_return": 1
+    }
+   }
+  ],
+  "post_first_segments": [
+   [
+    152,
+    164
+   ],
+   [
+    164,
+    176
+   ],
+   [
+    176,
+    188
+   ],
+   [
+    188,
+    200
+   ],
+   [
+    200,
+    201
+   ],
+   [
+    201,
+    213
+   ],
+   [
+    213,
+    225
+   ],
+   [
+    225,
+    237
+   ],
+   [
+    237,
+    249
+   ],
+   [
+    249,
+    261
+   ],
+   [
+    261,
+    268
+   ],
+   [
+    268,
+    268
+   ],
+   [
+    268,
+    280
+   ]
+  ],
+  "condition": [
+   "stable",
+   "live"
+  ],
+  "calls": [
+   {
+    "step": 10,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_88d544137a4e4799a11d9c26",
+     "review_at",
+     {
+      "step": 59,
+      "pending_m": [
+       0.03,
+       0,
+       0
+      ]
+     }
+    ],
+    "text": "I'll first check the signal mid-pick to determine the direction, then commit the shift.",
+    "inputs_during_request": 0
+   },
+   {
+    "step": 59,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_d01a1075b3f240a7b580e9f1",
+     "shift_world",
+     {
+      "delta_m": [
+       -0.03,
+       0,
+       0
+      ],
+      "watch_xy": [
+       145,
+       215
+      ]
+     }
+    ],
+    "text": "I'll commit the 30 mm horizontal shift in the negative world X direction (the plain block currently reads yellow), while watching a pixel on that block so any colour change during transport is caught.",
+    "inputs_during_request": 82
+   },
+   {
+    "step": 147,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_15f1ce266fef4ac0acb46bdb",
+     "observe",
+     {}
+    ],
+    "text": null,
+    "inputs_during_request": 48,
+    "ms_relative_to_motion_end": {
+     "capture": -216.196951,
+     "sent": -14.565155,
+     "ready": 3357.206323
+    }
+   },
+   {
+    "step": 201,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_41b1275a698d42a4b1e3bd67",
+     "shift_world",
+     {
+      "total_offset_from_lift_m": [
+       -0.03,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "text": "Signal: the plain rectangular block on the table is **yellow** \u2192 negative world X. Destination is therefore 30 mm in \u2212X relative to the original lift position.\n\nTarget = lift_tcp + [\u22120.030, 0, 0] = [\u22120.01713, 0.04469, 0.09484]",
+    "inputs_during_request": 62
+   }
+  ],
+  "meta": {
+   "tag": "R04S261",
+   "run": "runs/f2da13963593467cbfef7d5a2dd165b2",
+   "sha256_manifest": "2b1b5a5d17473e65dc904e4b9afdcf93837e22acb9434784b022eaa27952836c",
+   "files": 91,
+   "raw_bytes": null,
+   "steps": 280,
+   "wires": 4,
+   "requests": 4,
+   "tokens": 6392,
+   "infer_ms": 17158.800000000003,
+   "file_span_s": 25.376851081848145
+  },
+  "late_input_ms": 4483.482347,
+  "terminal": {
+   "id": "bb759a72b3364482809ad2ff5474fa41/328",
+   "kind": "end",
+   "wall_ns": 45894791812007,
+   "locked": false,
+   "unknown": false
+  },
+  "consumed": [
+   [
+    "consume_intent",
+    45885144146304
+   ],
+   [
+    "consume_revision",
+    45888917763968
+   ],
+   [
+    "consume_revision",
+    45894028315803
+   ]
+  ],
+  "start": 145,
+  "end": 152,
+  "brake": null,
+  "first": [
+   -29.67586,
+   0.03449,
+   0.93576
+  ],
+  "total": [
+   -30.25033,
+   -0.01254,
+   -0.30334
+  ],
+  "tail": [
+   0.0075,
+   0.0074,
+   0.0074,
+   0.0074,
+   0.0074
+  ],
+  "held_boundaries": true
+ },
+ {
+  "tag": "R04S262",
+  "feedback": [
+   {
+    "turn": 3,
+    "context": {
+     "lift_tcp": [
+      0.013345532296604259,
+      0.04465420671457512,
+      0.09629593795528738
+     ],
+     "first_motion_status": "motion_completed",
+     "reason": "",
+     "first_return_step": 86,
+     "after_first": [
+      -0.01782594969527729,
+      0.04430459423055986,
+      0.09556035066877008
+     ],
+     "observe_calls_since_return": 1
+    }
+   }
+  ],
+  "post_first_segments": [
+   [
+    86,
+    98
+   ],
+   [
+    98,
+    110
+   ],
+   [
+    110,
+    122
+   ],
+   [
+    122,
+    134
+   ],
+   [
+    134,
+    146
+   ],
+   [
+    146,
+    158
+   ],
+   [
+    158,
+    170
+   ],
+   [
+    170,
+    182
+   ],
+   [
+    182,
+    194
+   ],
+   [
+    194,
+    206
+   ],
+   [
+    206,
+    218
+   ],
+   [
+    218,
+    220
+   ],
+   [
+    220,
+    220
+   ],
+   [
+    220,
+    232
+   ]
+  ],
+  "condition": [
+   "stable",
+   "serial"
+  ],
+  "calls": [
+   {
+    "step": 10,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_7422ced30d1b44879c97aae0",
+     "shift_world",
+     {
+      "delta_m": [
+       -0.03,
+       0,
+       0
+      ],
+      "watch_xy": [
+       147,
+       217
+      ]
+     }
+    ],
+    "text": null,
+    "inputs_during_request": 0
+   },
+   {
+    "step": 83,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_dc81f3ebb6ae4e5f97b72919",
+     "observe",
+     {}
+    ],
+    "text": null,
+    "inputs_during_request": 91,
+    "ms_relative_to_motion_end": {
+     "capture": -148.461207,
+     "sent": 214.134342,
+     "ready": 6004.497476
+    }
+   },
+   {
+    "step": 182,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_1932f70c5a194fd1a3bb9c7a",
+     "shift_world",
+     {
+      "total_offset_from_lift_m": [
+       -0.03,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "text": null,
+    "inputs_during_request": 33
+   }
+  ],
+  "meta": {
+   "tag": "R04S262",
+   "run": "runs/599f07ac219d41c29d9fe7c3d463aae3",
+   "sha256_manifest": "39d8b17a99e2d531f8bf68c33e166605f6e69d3498d39349629cf147c5830273",
+   "files": 75,
+   "raw_bytes": null,
+   "steps": 232,
+   "wires": 3,
+   "requests": 3,
+   "tokens": 4654,
+   "infer_ms": 11877.2,
+   "file_span_s": 20.477478742599487
+  },
+  "late_input_ms": 1572.274701,
+  "terminal": {
+   "id": "5c8fcc8252f749cc99e338abc7a01053/263",
+   "kind": "end",
+   "wall_ns": 45920098215780,
+   "locked": false,
+   "unknown": false
+  },
+  "consumed": [
+   [
+    "consume_intent",
+    45911056447869
+   ],
+   [
+    "consume_revision",
+    45917336952388
+   ],
+   [
+    "consume_revision",
+    45919402861407
+   ]
+  ],
+  "start": 81,
+  "end": 86,
+  "brake": null,
+  "first": [
+   -31.05384,
+   -0.32028,
+   -0.78161
+  ],
+  "total": [
+   -29.84535,
+   0.13568,
+   -0.31254
+  ],
+  "tail": [
+   0.0055,
+   0.0055,
+   0.0055,
+   0.0055,
+   0.0055
+  ],
+  "held_boundaries": true
+ },
+ {
+  "tag": "R04S263",
+  "feedback": [],
+  "post_first_segments": [
+   [
+    184,
+    196
+   ],
+   [
+    196,
+    208
+   ],
+   [
+    208,
+    220
+   ],
+   [
+    220,
+    232
+   ],
+   [
+    232,
+    244
+   ],
+   [
+    244,
+    245
+   ],
+   [
+    245,
+    245
+   ],
+   [
+    245,
+    257
+   ]
+  ],
+  "condition": [
+   "late",
+   "serial"
+  ],
+  "calls": [
+   {
+    "step": 10,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_27190d77809b46479f25e563",
+     "review_at",
+     {
+      "step": 81
+     }
+    ],
+    "text": "I'll first request a recorded view near the end of the pick to observe the signal block's colour.",
+    "inputs_during_request": 0
+   },
+   {
+    "step": 81,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_3f2a247c10344d38bb0c5979",
+     "shift_world",
+     {
+      "delta_m": [
+       -0.03,
+       0,
+       0
+      ],
+      "watch_xy": [
+       150,
+       220
+      ]
+     }
+    ],
+    "text": "I'll shift the held cube 30 mm horizontally. The plain unprinted block on the table currently reads **yellow**, which maps to negative world X, so the intended displacement is \u221230 mm along X. I'll watch that block's pixel during the shift so any colour change (which would flip the destination direction) is caught.",
+    "inputs_during_request": 91
+   },
+   {
+    "step": 179,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_a70149c75e5e4f25ace48b90",
+     "shift_world",
+     {
+      "delta_m": [
+       -0.03,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "text": "The plain rectangular block on the table is **yellow**, which maps to negative world X. The held cube is blue and the printed packaging is ignored. So the destination is 30 mm in \u2212X from the original lift position.",
+    "inputs_during_request": 55,
+    "ms_relative_to_motion_end": {
+     "capture": -210.335982,
+     "sent": 260.547528,
+     "ready": 4277.590023
+    }
+   }
+  ],
+  "meta": {
+   "tag": "R04S263",
+   "run": "runs/a933f056b7794ae79f4b5a2d951d4508",
+   "sha256_manifest": "c9fc14f30277c7f82a0133a313e0cc34e51903dfec06bbafc6bf2e3ca9fce3fd",
+   "files": 80,
+   "raw_bytes": null,
+   "steps": 257,
+   "wires": 3,
+   "requests": 3,
+   "tokens": 4731,
+   "infer_ms": 12285.7,
+   "file_span_s": 21.015504598617554
+  },
+  "late_input_ms": 2351.381802,
+  "terminal": {
+   "id": "0a195e8e2cf34c378dfa35772b316983/280",
+   "kind": "end",
+   "wall_ns": 45944454462904,
+   "locked": false,
+   "unknown": false
+  },
+  "consumed": [
+   [
+    "consume_intent",
+    45939001650238
+   ],
+   [
+    "consume_revision",
+    45943726302584
+   ]
+  ],
+  "start": 177,
+  "end": 184,
+  "brake": null,
+  "first": [
+   -29.67401,
+   0.02696,
+   0.93808
+  ],
+  "total": [
+   -30.25887,
+   -0.05055,
+   -0.28355
+  ],
+  "tail": [
+   0.0075,
+   0.0075,
+   0.0076,
+   0.0076,
+   0.0076
+  ],
+  "held_boundaries": true
+ },
+ {
+  "tag": "R04S264",
+  "feedback": [
+   {
+    "turn": 4,
+    "context": {
+     "lift_tcp": [
+      0.012868592860983819,
+      0.04471035393739871,
+      0.09483215227876354
+     ],
+     "first_motion_status": "motion_completed",
+     "reason": "",
+     "first_return_step": 198,
+     "after_first": [
+      -0.016547406549137545,
+      0.04474442693640182,
+      0.09590019670249778
+     ],
+     "observe_calls_since_return": 1
+    }
+   }
+  ],
+  "post_first_segments": [
+   [
+    198,
+    210
+   ],
+   [
+    210,
+    220
+   ],
+   [
+    220,
+    232
+   ],
+   [
+    232,
+    244
+   ],
+   [
+    244,
+    256
+   ],
+   [
+    256,
+    268
+   ],
+   [
+    268,
+    280
+   ],
+   [
+    280,
+    292
+   ],
+   [
+    292,
+    304
+   ],
+   [
+    304,
+    316
+   ],
+   [
+    316,
+    328
+   ],
+   [
+    328,
+    340
+   ],
+   [
+    340,
+    352
+   ],
+   [
+    352,
+    364
+   ],
+   [
+    364,
+    376
+   ],
+   [
+    376,
+    388
+   ],
+   [
+    388,
+    400
+   ],
+   [
+    400,
+    412
+   ],
+   [
+    412,
+    424
+   ],
+   [
+    424,
+    436
+   ],
+   [
+    436,
+    448
+   ],
+   [
+    448,
+    460
+   ],
+   [
+    460,
+    472
+   ],
+   [
+    472,
+    484
+   ],
+   [
+    484,
+    496
+   ],
+   [
+    496,
+    508
+   ],
+   [
+    508,
+    520
+   ],
+   [
+    520,
+    532
+   ],
+   [
+    532,
+    544
+   ],
+   [
+    544,
+    556
+   ],
+   [
+    556,
+    568
+   ],
+   [
+    568,
+    580
+   ],
+   [
+    580,
+    592
+   ],
+   [
+    592,
+    604
+   ],
+   [
+    604,
+    616
+   ],
+   [
+    616,
+    628
+   ],
+   [
+    628,
+    640
+   ],
+   [
+    640,
+    641
+   ],
+   [
+    641,
+    653
+   ],
+   [
+    653,
+    665
+   ]
+  ],
+  "condition": [
+   "late",
+   "live"
+  ],
+  "calls": [
+   {
+    "step": 10,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_2d7db3891e934ac3a7d2e4bc",
+     "review_at",
+     {
+      "step": 81,
+      "pending_m": [
+       0.03,
+       0,
+       0
+      ]
+     }
+    ],
+    "text": null,
+    "inputs_during_request": 0
+   },
+   {
+    "step": 81,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_2472599bf8c947b2b0be6a60",
+     "shift_world",
+     {
+      "delta_m": [
+       -0.03,
+       0,
+       0
+      ],
+      "watch_xy": [
+       146,
+       216
+      ]
+     }
+    ],
+    "text": "I'll commit the 30 mm horizontal shift in the direction indicated by the current signal (the plain yellow block \u2192 negative world X), while watching that block's pixel for any colour change during transport.",
+    "inputs_during_request": 105
+   },
+   {
+    "step": 193,
+    "signal_center_rgb": [
+     199,
+     170,
+     4
+    ],
+    "call": [
+     "call_76616254c24a4e59b0a992b4",
+     "observe",
+     {}
+    ],
+    "text": null,
+    "inputs_during_request": 22,
+    "ms_relative_to_motion_end": {
+     "capture": -215.407968,
+     "sent": -10.520966,
+     "ready": 1614.126119
+    }
+   },
+   {
+    "step": 220,
+    "signal_center_rgb": [
+     199,
+     8,
+     8
+    ],
+    "call": [
+     "call_449d69c1b3ef4268a7fec345",
+     "shift_world",
+     {
+      "total_offset_from_lift_m": [
+       0.03,
+       0,
+       0
+      ]
+     }
+    ],
+    "text": "The plain rectangular block on the table is **red** in the latest image (the blue cube is the held object and the printed box/can are ignored, per instructions). Red \u21d2 positive world X.\n\nThe destination is therefore defined relative to the original lift TCP: `lift_tcp + [+0.030, 0, 0]`. Note the current TCP is already near `lift_tcp + [-0.030, 0, 0]` (the earlier requested displacement appears to have executed, ~-30.4 mm in X), so this command will translate the cube ~60 mm in +X to reach the +30 mm destination relative to the lift pose. Since `shift_world` is absolute to `lift_tcp`, I issue the total offset directly.\n\nUncertainty: the signal is read from a single latest frame; if the block's colour changes during transport (e.g., to yellow), the destination would need to be re-issued as `[-0.030, 0, 0]` relative to the lift pose. The prior displacement was requested rather than measured, but the target here is anchored to `lift_tcp`, so that estimation error does not affect the destination.",
+    "inputs_during_request": 415
+   }
+  ],
+  "meta": {
+   "tag": "R04S264",
+   "run": "runs/67980cde9c93456da333b11156284b54",
+   "sha256_manifest": "b536b0c2d19df7588e41c546c30980ec270a8399a2f68aa6c2c75992f5929000",
+   "files": 153,
+   "raw_bytes": null,
+   "steps": 665,
+   "wires": 4,
+   "requests": 4,
+   "tokens": 8950,
+   "infer_ms": 43683.299999999996,
+   "file_span_s": 54.37283682823181
+  },
+  "late_input_ms": 16987.665127,
+  "terminal": {
+   "id": "40758852b8dd473ca44a2202a657c516/731",
+   "kind": "end",
+   "wall_ns": 46004819040590,
+   "locked": false,
+   "unknown": false
+  },
+  "consumed": [
+   [
+    "consume_intent",
+    45965019415544
+   ],
+   [
+    "consume_revision",
+    45967051536900
+   ],
+   [
+    "consume_revision",
+    46002932929802
+   ]
+  ],
+  "start": 191,
+  "end": 198,
+  "brake": null,
+  "first": [
+   -29.67404,
+   0.0258,
+   0.93806
+  ],
+  "total": [
+   28.01896,
+   -0.11022,
+   -1.71616
+  ],
+  "tail": [
+   32.4228,
+   33.2471,
+   30.9998,
+   26.265,
+   19.7698
+  ],
+  "held_boundaries": true
+ }
+]
