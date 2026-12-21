@@ -245,3 +245,4 @@ QUEUE14G2/3 独立systemd 执行 bash rua_r04b/queue.sh GPU，预注册RB16C/D�
 RB23A/B isolated -m rua_r04b.center E02 / RB01。开发者独立单次同RB05B/D，比较默认10mm插入与可见桌面高度半值减URDF触点偏置，原控制和保护，不重播旧动作。RB24A/B相同评分，RB25原支撑间隙、负载、全身跟踪与额外压入审计，RB26归档。
 RB23B同布局提离后未获得实际支撑，transport08原下放默认按10mm插入，和本次实测12.60mm不一致。RB27A/B isolated -m rua_r04b.transfer neutral / legacy，RB01新开发者对照。仅将下放TCP高度与同次插入绑定，分别零额外压入与沿用0.55mm名义量（.01055-.010），不调保护或控制，不追加动作重试。RB28A/B原评分，RB25/26合并跟踪归档，历史不改。
 RB29 isolated -m rua_r04b.depth 3d800b1 90a8e67，25包提取矩阵及原31个测量独核，S201–204逐请求与接触、提离、方向和终止类型。
+RB29B 同RB29，首轮S202工具集变化触发断言，逐轮保留受限权限，不预设全程开放。

@@ -45,7 +45,8 @@ for tag in ('R04S201','R04S202','R04S203','R04S204'):
     turns=[]
     for i in range(1,n+1):
         w=wire(i)
-        assert 'maintain_pose' in [t['function']['name']for t in w['tools']]
+        offered=[t['function']['name'] for t in w.get('tools',[])]
+        if 'maintain_pose' not in offered: print(tag,i,'restricted',offered)
         reply=json.loads((p/f'{i}.response').read_bytes())
         turns.append([i,reply['usage']['total_tokens'],[c['function']['name'] for c in reply['choices'][0]['message'].get('tool_calls',[])]])
     a=data('a11.jsonl')
