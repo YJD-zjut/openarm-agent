@@ -20,6 +20,17 @@ def capacity(net, processor, verified):
     return min(bounds)
 
 
+class Progress:
+    """Transformers LogitsProcessor protocol. Observe length only; no stop or score change."""
+    def __init__(self,turn,length):
+        self.turn,self.length=turn,length
+    def __call__(self,input_ids,scores):
+        generated=input_ids.shape[-1]-self.length
+        if generated%256==0:
+            print('generation',self.turn,self.length,generated,time.monotonic_ns(),file=sys.stderr,flush=True)
+        return scores
+
+
 def turn(d, i, native, proc, net, device, dtype, stops, cap):
     thinking=os.environ.get('R04_THINKING','0')=='1'
     result = dict(profile=PROFILE, capacity=cap, model='Qwen3.5-4B',thinking_mode=thinking)
@@ -36,7 +47,8 @@ def turn(d, i, native, proc, net, device, dtype, stops, cap):
         x['pixel_values'] = x['pixel_values'].to(dtype)
     from r04_thinking import end_ids,parse,parse_answer
     effective_stops={k:stops[k] for k in end_ids(stops)}
-    ids = net.generate(**x, do_sample=False, max_new_tokens=room, use_cache=True,
+    meter=dict(logits_processor=[Progress(i,length)]) if os.getenv("R04_PROGRESS")=="1" else {}
+    ids = net.generate(**x, **meter, do_sample=False, max_new_tokens=room, use_cache=True,
                        eos_token_id=list(effective_stops))[0, length:].tolist()
     result.update(token_ids=ids, usage=dict(prompt_tokens=length, completion_tokens=len(ids),
                                            total_tokens=length+len(ids)))
