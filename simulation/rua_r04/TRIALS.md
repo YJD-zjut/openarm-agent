@@ -192,3 +192,5 @@ R04M-RA26 AB / RA27 C / RA28 D 按各自RA13/14终态离线 -m rua_r04a.episode_
 R04M-RA29 / RA30 离线只读R04M-RA17五例、RA13/14四例终态后分别运行 -m rua_r04a.bundle 生成全清单，原始协议、图与physics.npz压缩回读。本地及校内分层保留大型高频数据。
 
 R04M-RA31 开发者隔离新实例 -m rua_r04a.check_optional，原E05变色，一次既有抓持，验证快照默认不录、可选视角、已有订阅不覆盖、运动后及停订后ROI可回取、动态schema多轮幂等。无模型。
+
+R04M-RA32 A-I00交叉复核，固定760046e改动135文件blob核对，-m rua_r04a.panda_check 其r03c_data/R04S101。逐wire回填核SHA与用量，a11、pairs、loads、实际unknown送达及最后物理派发分读。无新增模型/仿真。
