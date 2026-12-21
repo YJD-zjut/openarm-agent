@@ -198,3 +198,5 @@ R04M-RA32 A-I00交叉复核，固定760046e改动135文件blob核对，-m rua_r0
 R04M-RA33 RA32已核43个wire，回执外层实际含physical_stop与available而非裸回执。核内层完整等值及外层未确停，继续原对账。
 
 R04M-SVC12G0/1 同原11配置，仅0/1已空闲、独立锁，bash rua_r04a/deploy.sh GPU 12，SSH06 pair12，END12各正常终端完整回执才释放自有服务。R04M-RA34A/B 新配对原RA13A/B完全同任务、环境、模型与思考模式，保持原非强制工具。差异为13661e2候选包（快照可选录制、关系反馈、Bound独立close条件及历史身份检查），不单因素归因。目标检验更易发现的可选接口能否改变真实采样覆盖，不预告事件或答案。各一次，-m rua_r04a.optional R04M-RA34A change 0 / R04M-RA34B constant 1，原未知隔离，原评分RA35A/B与RA13完全同口径。RA36 原始对账 -m rua_r04a.episode_read runs AB 34 35 12；RA37 -m rua_r04a.bundle runs RA34A RA34B。无人工动作、轮数或生成截断，已登记结果无论正负均保留。
+
+R04M-RA38 开发者隔离新实例 -m rua_g2.witness footprint。针对RA17N单腕像素偏心及固定偏航，沿原无旧顶面E05胸图ROI与原高度策略，复用GrabCut、原深度inliers与OpenCV minAreaRect实测支撑投影短轴、可见中点作为假设，原保护与新观测核验；不读实际目标位姿、不代Agent选择。实际真值仅离线分析。
