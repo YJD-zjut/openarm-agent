@@ -241,3 +241,4 @@ RB11 8255长例跨时块FP舍入不同，按原规约在模型前退出。RB11B 
 R04M-RB12 isolated -m rua_r04b.replay 3d800b1 7f11841。只读重建科学家R04B201八组原wire、交叉核服务上限与输出，绝不执行工具。
 RB13 isolated -m rua_r04b.anchor_check RA09四组原目录，双假设反投影。固定RA10点299/183及原黄盒种子517/245，所有帧含同色、无关、遮挡，离线像素归属与模型可用信息隔离。
 R04M-RB14 isolated -m rua_r04b.contract、RB15 isolated -m unittest 旧权限与接口回归。学校原锁SVC14G2/3 + SSH08 pair14，仅前项正常释放后在对应卡启动。RB16C/D isolated -m rua_r04b.decision tag change 2 / ordinary 3 单次真实自主全程，C E05既有可操作黄盒放置，初始蓝块在首次提离前短窗外观报告；D E02原提离任务。相机订阅、视场方案、动作选择、恢复和停止均由模型决定，无成功示例或动作序列。多接口干预，不做单因素归因。沿原保护和角色，RB17C/D原评价，保留所有终态。RB18C/D、RB19A/B/C/D 两批终态后原主客端对账及断连副本负控，RB20/21 分层原件。RB22 RB11系列原生测量对账。
+QUEUE14G2/3 独立systemd 执行 bash rua_r04b/queue.sh GPU，预注册RB16C/D。各等唯一前驱终态与释放，无自动重试，独立冻结树。
