@@ -21,7 +21,7 @@ for label in ['RA04G1','RA06G1']:
     try:catalog(dest)
     except ValueError:pass
     else:raise AssertionError('duplicate')
-for label,svc in [('A12','08G3A'),('A08','07G3')]:
+for label,svc in [('A12','08G3A'),('A08','08G1A')]:
     p=Path(sys.argv[1])/(j/('R04M-'+label)/'log').read_text().split()[1]
     i=len(list(p.glob('*.response.json')))-1
     req,rep=read(p/f'{i}.request.json'),read(p/f'{i}.response.json')
