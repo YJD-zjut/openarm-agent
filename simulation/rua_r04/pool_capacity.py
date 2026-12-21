@@ -3,13 +3,15 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 import os
+import sys
 from pathlib import Path
 from time import monotonic_ns
 
 from rua_g2.service import Native,PROFILE
 
 CAP=262144
-MODE=os.environ.get('R04_POOL_MODE','native')
+MODE=sys.argv[1] if len(sys.argv)>1 else 'native'
+if MODE not in ('native','chunk'):raise ValueError(MODE)
 PLAN=({0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,65536,131072],
        3:[1000,16384,65536,131072]} if MODE=='chunk' else
       {0:[32768,49152,65536],1:[65536,81920,98304],2:[98304,114688,131072],3:[131072,196608,262126]})
