@@ -216,3 +216,5 @@ R04M-RA47 固定072206b改动113文件核Git blob，沿S101只读核r03c_data/R0
 R04M-RA48 离线 -m rua_r04a.aggregate 在RA26/27/28/36全部终态后逐组索引服务端原件、每次送达、缺快照与传了快照分列、事件窗快照、用量和未知。RA49 用bundle归档只读候选RA46。
 
 R04M-RA50 S104 fcb6d5d，-m rua_r04a.terminal_review 核55原请求、Workspace父子、直接执行、三次残差送达、末端正净空且升30mm双侧持续；不改原null。RA51 S102 5975cee沿panda_check核未知与接触。
+
+R04M-RA52 补固定提交中复用的两张图，以完整wire SHA继续S104原判据。RA53 -m rua_r04a.peers S111–116首帧承诺与实际位移、121与101前段、102；RA51误用unknown假设，按真实interrupted和locked对账，绝不改原成绩。
