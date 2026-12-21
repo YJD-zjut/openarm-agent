@@ -224,3 +224,5 @@ R04M-RA54/55 RA52/53核到实际wire添加resolved_frame等的外层扩展；改
 R04M-RA56 细分S111–116冻结原档：RA55量的是含末段保持的EEF位移；追加目标物体19在实际shift末及保持后的位移，原三时点分列。RA57 截止RA30终态将已校验子集无损重压，核解压字节相同。
 
 R04M-RA58 -m rua_r04a.grade_review 原RA13与34所在runs，只读核旧red汇总与任务目标物体、扰动。RA59 -m rua_r04a.cue_review S131–136原wire、物体位移、采样与提交，RA60 -m rua_r04a.support_review S141–146原轨迹、反力与间隙。后两项固定共同57194c4的r03c_data，不复演。
+
+R04M-RA61 [Monitor][HC] A-I00 科学家3d800b110fbcd21166990fc4970945f30128b650，原始S151/152。只读 -m rua_r04a.signal_review 固定证据目录，核原双图像素/帧号和有效时序、真实派发/计划来源、末态持续时间、同物位移及两份终报引用。无重演，无新增模型、评分或运动。
