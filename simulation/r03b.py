@@ -72,7 +72,8 @@ class Bound(Compact):
             # No current observation after unknown. Archive access must never
             # create a pending physical decision or synthesize a fresh sample.
             self.event('archive_request',source=self.source,intent=intent,
-                       execution=self.diagnostic['receipt']['execution'])
+                       execution=self.diagnostic['receipt'].get('execution'),
+                       components=copy.deepcopy(self.diagnostic['receipt'].get('components',[])))
         else:
             self.log.decide(self.log.obs,self.source,intent)
         i=a.get('index')
