@@ -5,8 +5,8 @@ from rua_r04.live import Active
 from timing04 import follow
 
 
-def developer():
-    e=Active('E05','place')
+def developer(experiment=Active):
+    e=experiment('E05','place')
     cfg,tools,_,_=e.setup()
     schema={t['function']['name']:t['function']['parameters'] for t in tools}
     s=e.sim_class(cfg)
