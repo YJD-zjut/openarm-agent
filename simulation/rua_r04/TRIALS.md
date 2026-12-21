@@ -254,3 +254,4 @@ RB36B 同RB36全量，首轮到S241，242下载不全EOF；从Git补取核验，
 RB38 isolated -m rua_r04b.hinge_check 原RA09四组。开发者选择首个双侧接触采样作条件假设起点，比较RB13原两物种子静止与之后随手，首个接触缺口之后单列。离线掩膜仅评分，非持有判定，反序拒绝。
 RB39 isolated -m rua_r04b.prereq a2e80f2，确认旧轨迹、支撑预检、程序尾读与247/248原点和剩余量。RB40 isolated -m rua_r04b.pair_read next/simulation/runs 原A/C逐轮实际图像差统计。RB35A 先归档 RB32A/C，RB35仅余D。
 RB41 isolated -m rua_r04b.final_tasks d5a88b2 231，原档按受理与异常分列，四指垫接触、原始回执及终止时间。
+RB42 isolated -m rua_r04b.diverse check E01 0。RB43A/C各一次，非保留集E01绿柱提离保持、E03蓝块提离保持并报告途中相对手的位置变化，沿原严格评分，过程证据与弃权另列，均不施加变色。B-M03/05/06 4B原非思考，SSH10 dual16，QUEUE16G0/2托管bash rua_r04b/queue16.sh g，SVC16G0/2。监工可选compare_motion_interval。只额外记录生成长度（每256 token，不读内容不改分不终止），不接管旧请求。RB44A/C评分、RB45A/C原件核对，RB46归档。无重复试到成功。

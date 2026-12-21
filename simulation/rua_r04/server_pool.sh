@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 cd /data/vla/YJD_rua
 id=${1:?}
-[[ "$id" =~ ^R04M-SVC(03|04|05|06|07|08|09|10|11|12|13|14|15)G([0-3])(A)?$ ]] || exit 64
+[[ "$id" =~ ^R04M-SVC(03|04|05|06|07|08|09|10|11|12|13|14|15|16)G([0-3])(A)?$ ]] || exit 64
 family=${BASH_REMATCH[1]}
 gpu=${BASH_REMATCH[2]}
 port=$((18440+gpu))
@@ -35,10 +35,11 @@ fi
 if [[ "$family" = 08 || "$family" = 09 || "$family" = 10 ]];then
   if [[ "$gpu" -ge 2 ]];then export R04_THINKING=1;else export R04_THINKING=0;fi
 fi
-if [[ "$family" = 11 || "$family" = 12 || "$family" = 13 || "$family" = 14 || "$family" = 15 ]];then
+if [[ "$family" = 11 || "$family" = 12 || "$family" = 13 || "$family" = 14 || "$family" = 15 || "$family" = 16 ]];then
   export R04_ATTN=efficient RUA_ARGUMENT_FEEDBACK=1 R04_THINKING=1
-  if [[ "$gpu" = 3 || "$family" = 15 ]]; then export R04_THINKING=0; fi
+  if [[ "$gpu" = 3 || "$family" = 15 || "$family" = 16 ]]; then export R04_THINKING=0; fi
 fi
+if [[ "$family" = 16 ]]; then export R04_PROGRESS=1;fi
 export RUA_VERIFIED_CONTEXT=262144 # legacy profile field, now native config bound; not memory certification
 export RUA_FROZEN_NATIVE_WORKER=$PWD/releases/07111e1c84a89d8c476e521b29abf221ce0251cf/prod/deploy/server/native21.py
 export PYTHONPATH=$PWD/tmp
