@@ -61,7 +61,11 @@ def review(tag,logs=None):
     ev=events(tag)
     by=lambda k:[e for e in ev if e['kind']==k]
     sample={e['snapshot_id']:e['state'] for e in by('sample')}
-    metrics=[e['result'] for e in by('metric')]
+    metrics=[e['result'] for e in by('metric') if e['result']['status']!='not_started']
+    refused=[e for e in by('metric') if e['result']['status']=='not_started']
+    if refused:
+        assert all('world_m' not in e['result'] and e['result']['reason'] for e in refused)
+        result['refused_metrics']=refused
     steps={b['step']:b for b in ends.values()}
     for x in sample.values():check(steps[x['steps']],x)
     for m in metrics:
