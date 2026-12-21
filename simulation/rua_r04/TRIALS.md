@@ -92,3 +92,5 @@ R04M-SVC05G1–3 / L05P 四卡资源诊断第二候选。保留SVC04G0原eager�
 R04M-SVC05G1A 原G1因上一自有桥退出与锁释放竞争在flock处退出1、无start无模型，保留。确认旧pid已消失和GPU1锁可取得后，新ID同脚本同模型承接端口18441，不关闭任何其他进程。
 
 R04M-D16 只读A05/A06原请求响应、实际动作与模型可见图，逐项核原strict物理成绩和附加过程观察问题。区分订阅实际使用、真实采样时刻、任务意图、错误RGB描述与正确物理效果；不从未订阅推断图像完全无信息，不把后验归因当负监督。
+
+R04M-K01 现有GPU1无模型独立Torch诊断，同锁同tmux托管，确认为空后运行。Qwen3.5形状16 query heads/4 KV heads/256 dim，复用官方repeat_kv与Torch EFFICIENT_ATTENTION（禁止math fallback），比较64/257预填与512键单token解码、FP16数值误差和未来value扰动的因果负控。无物理、无模型任务或依赖安装。依据现有sdpa_attention.py在无mask时自动enable_gqa，PyTorch该GQA后端选择可能退回math，先以实际内核验证，不靠短请求成功宣称长上下文正确。
