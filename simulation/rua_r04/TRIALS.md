@@ -264,3 +264,4 @@ RB56 isolated -m rua_r04b.drift，E03实测邻柱13.06mm，仅与桌接触。相
 RB58 isolated -m rua_r04b.feedback_check 90a8e67的S201–204和d5a88b2的S231，逐份实际wire核原图、重复、回执与派发、已发送未受理分列。
 RB59 isolated -m rua_r04b.cylinder，RB43A已知1号回执停在闭爪后，开发者E01独立首个绿色候选仅一次，原check原样记录拒绝对，不改许可，若同样停且状态已知，Base/TCP±Z规划仅solve不执行。RB60原评分，RB61归档。
 RB62 isolated -m rua_r04b.pressure RB59 实测柱面桌面解析间隙、求解接触和承载历史；RB63 isolated -m rua_r04b.archive_check RB51C 对比索引与实际送达，不动历史。
+RB64 isolated -m rua_r04b.idle_contact。E01/E03空闲参考各9.61s独立内存场景，原MuJoCo 3.6.0与仅打开多点接触对照，保留所有碰撞/控制/评判，不修改运行配置，不作执行许可，核法向与解析间隙/漂移。
