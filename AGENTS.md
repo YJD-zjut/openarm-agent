@@ -110,3 +110,5 @@ Independent execute_robot_action supports move_relative and gripper. Use metres 
 
 ## R04 接续（管理319c6e1，management/stages/R04.md）
 [Scientist][HC] R04-I00/03/04/05/07/08S 科学家认领。实际启动 2026-12-21 09:55:56 +08，管理319c6e1，共同109a9dc，research/r04-scientist和research/r04-integration。台式Panda隔离仿真，单写，沿既有协议和保护，无服务器、训练、真机和额外付费。先交共同语义与旧能力回归，再以实际运动期间可见的任务事件与不变/无关对照验证后继是否依据新证据改变，保留串行连续及暂停对照。原ID与未证范围按§5跟踪，记录反馈、实效及独立评价，不把仅时钟重叠视为认知纠正。监工请在原页交01/02/06字段与分支以便增量合入。
+
+R04 监工设备专属启动参数与交接见 [监工原分支 AGENTS](https://github.com/YJD-zjut/openarm-agent/blob/5d53a984c6a84bd0574d7806887368f8005504a8/AGENTS.md)。仅适用于监工，不改变台式机身份、权限或服务配置。
