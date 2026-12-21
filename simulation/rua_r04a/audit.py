@@ -17,7 +17,7 @@ def audit(tag):
     assert label == 'R04M-'+tag
     p = Path('runs')/rid
     ev = read(p/'events.json')
-    receipts, absent, images = [], [], []
+    receipts, absent, images, hints = [], [], [], []
     rejects, feedback = [], []
     for i in range(len(ev['requests'])):
         q = read(p/f'{i}.request.json')
@@ -28,7 +28,8 @@ def audit(tag):
             absent.append(i)
             continue
         assert all('"name": "'+n+'"' in prompt for n in WATCH)
-        assert '普通get_robot_snapshot只采调用时刻' in prompt
+        assert q['messages'][0]['content'] in prompt
+        if '普通get_robot_snapshot只采调用时刻' in prompt: hints.append(i)
         delivered = [base64.b64decode(part['image_url']['url'].split(',')[1])
                      for m in q['messages'] if isinstance(m['content'],list)
                      for part in m['content'] if part['type']=='image_url']
@@ -52,7 +53,7 @@ def audit(tag):
             if c['i']==i-1 and c['result']['detail'] in prompt:
                 feedback.append(i)
     counts=Counter(c['tool'] for c in ev['calls'] if c['tool'] in WATCH)
-    return dict(run=rid,requests=len(ev['requests']),templates=len(receipts),missing=absent,
+    return dict(run=rid,requests=len(ev['requests']),system_hints=len(hints),templates=len(receipts),missing=absent,
                 frames=images,watch_calls=dict(counts),identity_refusals=len(rejects),
                 unique_arguments=len(set(rejects)),feedback_visible=feedback,
                 termination=ev['termination'])
@@ -62,6 +63,6 @@ if __name__=='__main__':
     for n in range(5,15):
         tag=f'A{n:02}'
         a=rows[tag]=audit(tag)
-        print(tag,a['templates'],a['requests'],a['watch_calls'],a['identity_refusals'],a['unique_arguments'],
+        print(tag,a['system_hints'],a['templates'],a['requests'],a['watch_calls'],a['identity_refusals'],a['unique_arguments'],
               len(a['feedback_visible']),[round(item['t'],3) for item in a['frames']])
     (Path(os.environ['R04_OUTPUT'])/'summary.json').write_text(json.dumps(rows,indent=2))
