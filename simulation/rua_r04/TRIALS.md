@@ -261,3 +261,4 @@ RB49 isolated -m rua_r04b.archive_check RB16C RB16D RB32A RB32C。核完整快�
 RB50 isolated -m rua_r04b.review_trial check change 0，RB51A/C匹配32A/C，唯一策略侧变化为控制器快照索引可见、可自选回看，不披露颜色、目标或答案；生成长度日志沿16。各一次、原保护及原严格评分，另列时窗采集→目录→主动读取→原图送达→回答。非思考，SSH11 dual17、QUEUE17G0/2 bash rua_r04b/queue17.sh g 等对应QUEUE16正常终态与锁释放。SVC17G0/2，RB52评分，RB53原件对账，RB54归档。
 RB55 isolated -m rua_r04b.carry_check。以RB43C实际qpos、接触、阶段和FK，复算提起期间及离桌后手内相对位置、姿态变化，另核邻物轨迹及实际接触。
 RB56 isolated -m rua_r04b.drift，E03实测邻柱13.06mm，仅与桌接触。相同模型、初态、无Agent或臂指令的默认参考自然保持至同末采样时刻，比较逐帧邻物轨迹，不重放动作。RB57 isolated -m rua_r04a.bundle runs RB56。
+RB58 isolated -m rua_r04b.feedback_check 90a8e67的S201–204和d5a88b2的S231，逐份实际wire核原图、重复、回执与派发、已发送未受理分列。
