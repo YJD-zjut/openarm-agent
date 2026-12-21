@@ -90,3 +90,5 @@ R04M-T04A 保留T04装载失败，源文件实际类名Workspace，Session是其
 R04M-SVC05G1–3 / L05P 四卡资源诊断第二候选。保留SVC04G0原eager正控，另外三卡新ID同模型同env，用现有Transformers/PyTorch内建attn_implementation=sdpa（已安装，不下载依赖），无分块、无上下文删减。原chunk候选三路在首个短输入报Cannot use prefill chunking without a cache，均未进入策略。静态另见Qwen3.5 5.3.0多token分块分支initial_state=None，不能仅补cache绕过后声称长上下文等价；取消该候选继续放大。L05P显式sdpa，四路1K/16K原输入、原token比较，1–3各64/96/128K起及更长，真实失败即止。仅推理后端变量，单列新旧成本与语义差异，未通过前不接物理策略，不修改原成绩。
 
 R04M-SVC05G1A 原G1因上一自有桥退出与锁释放竞争在flock处退出1、无start无模型，保留。确认旧pid已消失和GPU1锁可取得后，新ID同脚本同模型承接端口18441，不关闭任何其他进程。
+
+R04M-D16 只读A05/A06原请求响应、实际动作与模型可见图，逐项核原strict物理成绩和附加过程观察问题。区分订阅实际使用、真实采样时刻、任务意图、错误RGB描述与正确物理效果；不从未订阅推断图像完全无信息，不把后验归因当负监督。
