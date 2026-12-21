@@ -290,6 +290,8 @@ class Window(A1Scope):
         return super().sample(d, index, terminal)
 
     def decorate(self, a):
+        if 'watch_pixel' in (a.get('cmd') or {}):
+            a['watch_result']=self.watch_result
         e = self.measured()
         a.update(
             op46=self.op,

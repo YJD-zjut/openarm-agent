@@ -5,7 +5,8 @@ from r01_a11_guard import reserve, EXT
 FLAG='--re-boxes-continuous'
 CLOCK='--g-clock-continuous'
 
-CUES={('--r04-'+c,):c for c in ('same','cue','other')}
+from r04b_watchdog import FLAGS
+CUES={('--r04-'+c,):c for c in ('same','cue','other',*FLAGS)}
 
 def bind(cfg,boxes,first,fixture,index,d46,profile,loads,clock,damping):
     from r03e_boxes import config

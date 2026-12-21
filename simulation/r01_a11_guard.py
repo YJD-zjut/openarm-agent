@@ -13,12 +13,17 @@ EXT = 5
 def budget(cap, steps, cmd):
     if cap not in TOTAL.values() or steps < 10:
         raise ValueError("invalid A1 capacity")
-    if 'drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd or 'continuation' in cmd:raise ValueError('fixed profile')
+    if 'watch_pixel' in cmd or 'drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd or 'continuation' in cmd:raise ValueError('fixed profile')
     if steps + reserve(cmd) > cap - (0 if "maintain" in cmd else EXT):
         raise ValueError("insufficient_segment_budget")
 
 
 def reserve(cmd):
+    if 'watch_pixel' in cmd:
+        from r04b_watchdog import validate
+        if set(cmd)!={'xyz','quat','watch_pixel'}:raise ValueError('watched translation only')
+        validate(cmd['watch_pixel'])
+        return 54
     if 'continuation' in cmd:
         if cmd['continuation']!='contact_checked' or not {'xyz','quat'}<=set(cmd) or 'until_support' in cmd:
             raise ValueError('unsupported continuation')

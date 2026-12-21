@@ -192,8 +192,17 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                 print("READY",i,flush=True)
                 continue
             receipt=None
+            dynamic=cue is not None and clock.dynamic
+            shift=False
+            brake=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
+                shift=(dynamic and clock.start is None and count>=81 and 'xyz' in cmd and 'hold_steps' not in cmd and g==1)
+                if 'watch_pixel' in cmd and not (shift and continuous and scope.track.facts==dict(empty=False,supported=False,opposed_recent=True)):
+                    raise ValueError('watch restricted to first airborne transfer')
+                if shift:
+                    clock.start=count
+                    clock.record('transfer_begin',count,float(state()['time']),execution=key[0])
                 if ('drive_steps' in cmd or 'stabilize_release' in cmd or 'release_control' in cmd or 'release_continuity' in cmd or 'continuation' in cmd) and not continuous:raise ValueError('continuous profile only')
                 action=('close' if cmd['grip']==1 else 'release') if 'grip' in cmd else ('carry' if g==1 else 'move')
                 if a11 and not d46:budget(a11,count,cmd)
@@ -321,7 +330,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             w = (rot * R.from_quat(s["quat"]).inv()).as_rotvec()
                             history.append([*s["eef"], *s["quat"]])
                             if (
-                                reached(delta,w,scope)
+                                reached(delta,w,scope) and (brake is None or count-brake['step']>=2)
                             ):
                                 break
                             b, u = servo.propose(delta)
@@ -329,8 +338,25 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 from r03d_support import pace
                                 u = pace(u)
                             prior = s["eef"].copy()
+                            if brake is not None:
+                                from r03f_damping import corrected
+                                v=env.sim.data.get_site_xvelp('gripper0_grip_site')
+                                u=corrected(env.robots[0].controller,scope.width*scope.m.opt.timestep,v,u)
                             step(np.r_[u, np.clip(w * 3.5, -0.35, 0.35), 0. if pulse else g])
                             servo.record(b, u, state()["eef"] - prior)
+                            if 'watch_pixel' in cmd and brake is None:
+                                from r04b_watchdog import observe
+                                signal=observe(obs['agentview_image'][::-1],cmd['watch_pixel'])
+                                clock.record('watch_sample',count,float(state()['time']),execution=key[0],**signal)
+                                if signal['changed']:
+                                    # Stop tracking the old goal. Dampen toward the measured
+                                    # pose under the original OSC, limits and contact guard.
+                                    stop=state()
+                                    target=stop['eef'].copy()
+                                    check(target,base,surface,upper=workspace_upper)
+                                    rot=R.from_quat(stop['quat'])
+                                    brake=dict(step=count,anchor=target.tolist(),quat=stop['quat'].tolist(),**signal)
+                                    clock.record('revoke',count,float(stop['time']),execution=key[0],brake=brake)
                             if support_mode and scope.track.landed:
                                 break
                         else:
@@ -341,8 +367,18 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             if not (reached(delta,w,scope)):
                                 if d46:scope.post54=True
                                 error = "endpoint_residual"
+                        if brake is not None and count-brake['step']<2:
+                            error="incomplete_brake"
             except ValueError as exc:
                 error = str(exc)
+            if shift:
+                clock.completed=count
+                if cue=='late':
+                    clock.record('renderer_change_after_sample',count,float(state()['time']))
+                    clock.change(env.sim,'cue')
+                clock.record('transfer_end',count,float(state()['time']),execution=key[0],brake=brake,error=error)
+                if 'watch_pixel' in cmd:
+                    scope.watch_result=dict(execution=key[0],start=clock.start,end=count,brake=brake)
             if scope and cmd is not None:
                 if d46:scope.g=g
                 receipt=scope.finish(count,error)

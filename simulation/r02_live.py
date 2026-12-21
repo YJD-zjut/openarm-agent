@@ -41,21 +41,25 @@ def reads_or_single(choice):
         raise ValueError('unsupported batch')
     return batch
 
-def request(run,wire,info,turn,spent,*,paired=False,open_context=False):
+def request(run,wire,info,turn,spent,*,paired=False,open_context=False,engine_room=False):
+    if engine_room:
+        from r04b_window import room
+        if not open_context:raise ValueError('engine room only for independent live trials')
+        wire=dict(wire,max_tokens=room(count(wire)))
     raw=json.dumps(wire).encode()
     (run/f'{turn}.wire').write_bytes(raw)
     audit={}
-    n=count(wire,audit,output_limit=wire["max_tokens"])
+    n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=engine_room,engine_window=engine_room)
     if open_context:
         if not 0<n<=32768-wire['max_tokens'] or spent<0:raise ValueError('context')
     else:check(n,spent)
     info.update(wire=sha(raw),audit=audit,send_ns=time.monotonic_ns())
     (run/f'inflight-{turn}.json').write_text(json.dumps(info))
-    status,data=send_http(raw,75 if open_context else 40)
+    status,data=send_http(raw,float("inf"),timeout=None) if engine_room else send_http(raw,75 if open_context else 40)
     info.update(response_ns=time.monotonic_ns(),http=status,response_sha=sha(data))
     (run/f'{turn}.response').write_bytes(data)
     out=json.loads(data)
-    info['spent']=usage(n,out)
+    info['spent']=usage(n,out,output_limit=wire['max_tokens']) if engine_room else usage(n,out)
     if out['usage']['completion_tokens']>wire['max_tokens']:raise ValueError('output overflow')
     if status!=200 or out.get('model')!='qwen4' or out.get('error'):
         raise ValueError('model response')

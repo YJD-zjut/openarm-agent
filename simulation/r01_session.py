@@ -99,6 +99,7 @@ class Session:
         self.event('dispatch',execution=ex,cmd=cmd)
         binding = {}
         outcome='ordinary'
+        watch=None
         try:
             if getattr(self.arm,'isolated_r01',False):
                 binding=dict(execution=ex,revision=self.arm.audit_revision)
@@ -110,6 +111,9 @@ class Session:
                 try:
                     confirm(self.arm.run,binding,cmd,s['steps'],self.arm.data,proof,window=self.window46)
                     if self.window46:outcome=verify(self.arm.run,self.prefix46,self.arm.data,proof)
+                    if 'watch_pixel' in cmd:
+                        from r04b_watchdog import receipt
+                        watch=receipt(self.arm.run,ex,s['steps'],int(self.arm.data['steps']))
                     if 'maintain' in cmd and not self.arm.data['error'] and proof['steps']!=5:
                         raise RuntimeError('short evaluation')
                 except Exception as exc:
@@ -136,6 +140,10 @@ class Session:
             self.readonly=outcome=='read_only'
         result=dict(**binding,status=status,reason=error,steps=n,operation_number=self.log.op+1,
                     stage='partial' if error and n>s['steps'] else 'no_step' if n==s['steps'] else 'complete')
+        if watch is not None:
+            result['monitor']=watch
+            if watch['brake'] and not error:
+                result.update(status='partial',stage='partial',reason='visual_revocation')
         if self.window46 and name=='move':
             from r01_d046 import residual
             result.update(residual(cmd,self.arm.data),resolved=cmd,actual_steps=n-s['steps'],
