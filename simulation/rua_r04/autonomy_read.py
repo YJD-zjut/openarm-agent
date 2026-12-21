@@ -54,7 +54,10 @@ def audit(p):
                                  next_inference=i+1,next_model_reply_received=encoded))
     assert totals['prompt_tokens']+totals['completion_tokens']==totals['total_tokens']
     layers=read(p/'layers.json')
-    window=read(p/'window.json')
+    if events['termination'] in ('execution_unknown','safety_stop') and not (p/'window.json').exists():
+        window=None  # study.run deliberately skips post-stop integration
+    else:
+        window=read(p/'window.json')
     fixture_path=p/'fixture.jsonl'
     fixture=[json.loads(b) for b in fixture_path.read_bytes().splitlines()] if fixture_path.exists() else []
     hist=read(p/'history.json')
@@ -63,7 +66,7 @@ def audit(p):
            sim_end=events['sim_s'],wall_s=events['wall_s'],captures=captures,
            selections=selected,used_recording=any(c[0] in ('watch_camera','watch_pixel') for c in calls.values()),
            fixture=fixture,physical=layers['physical'],strict=layers['registered'],answer=answer,
-           receipt_statuses=layers['termination']['receipts'],last_window=dict(T1=window['T1']['t'],T2=window['T2']['t'],
+           receipt_statuses=layers['termination']['receipts'],last_window=None if window is None else dict(T1=window['T1']['t'],T2=window['T2']['t'],
                locked=[window[k]['locked'] for k in ('T1','T2')],interrupted=window['interrupted']))
     print(p.name,r['requests'],totals['total_tokens'],r['termination'],r['strict'],r['used_recording'],
           [(c['request'],round(c['t'],4)) for c in captures],r['last_window'])
