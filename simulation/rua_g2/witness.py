@@ -51,7 +51,7 @@ def witness(case):
     try:
         sid = snap()
         cam = dict(snapshot_id=sid,camera='d415')
-        top = None if case in ('curved','tight','no_top','refined') else s.views['d415'][1]
+        top = None if case in ('curved','tight','no_top','refined','footprint') else s.views['d415'][1]
         if case=='direct':
             ref = call('select_contact',**cam,index=1)['contact_ref']
             assert not s.plans and not s.focus and s.verified(ref)[0]=='block0'
