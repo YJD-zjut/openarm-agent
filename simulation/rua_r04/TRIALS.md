@@ -247,3 +247,9 @@ RB23B同布局提离后未获得实际支撑，transport08原下放默认按10mm
 RB29 isolated -m rua_r04b.depth 3d800b1 90a8e67，25包提取矩阵及原31个测量独核，S201–204逐请求与接触、提离、方向和终止类型。
 RB29B 同RB29，首轮S202工具集变化触发断言，逐轮保留受限权限，不预设全程开放。
 RB30 isolated -m rua_r04b.binding decision/simulation/runs。RB16D原27及26逐ID、只读临时副本断连与缺失、重复、错配负控。RB20A isolated -m rua_r04a.bundle batch/simulation/runs RB03A RB03C RB03D，B仍在生成，RB20改仅归档RB03B。ARCH14只复制RB09/21/26/20A原件按index校验至校内R04MB-archive01。
+
+RB31 isolated -m rua_r04b.interval check constant 0，B-M03/06。E05新任务，仿真1–5s观察要求放首位，暴露运动时间及已有订阅记录范围，不自动订阅。RB32A/C/D 分别change/constant/other，GPU0/2/3同非思考既有4B。SSH09 trio15、QUEUE15G0/2/3 持久bash rua_r04b/queue15.sh g，SVC15G0/2/3，单次自主，RB33同评分，RB34主客端对账，RB35分层归档。任务技能、回复、窗内实际看到和物体身份、变化识别、合理未知分记；初始蓝块1.5–4s变化/不变/仅操作对象变化，不向模型披露干预。无单因素因果/稳定率主张。
+RB36 isolated -m rua_r04b.phase_audit e4d5e90 211–218 221 241–244。原记录独核两相位、原图委托像素、请求时序与体19位移，无重放。
+RB36B 同RB36全量，首轮到S241，242下载不全EOF；从Git补取核验，显式分开81步到首次传送前漂移和实际传送后位移。RB37同程序a2e80f2 S245–248。
+RB38 isolated -m rua_r04b.hinge_check 原RA09四组。开发者选择首个双侧接触采样作条件假设起点，比较RB13原两物种子静止与之后随手，首个接触缺口之后单列。离线掩膜仅评分，非持有判定，反序拒绝。
+RB39 isolated -m rua_r04b.prereq a2e80f2，确认旧轨迹、支撑预检、程序尾读与247/248原点和剩余量。RB40 isolated -m rua_r04b.pair_read next/simulation/runs 原A/C逐轮实际图像差统计。RB35A 先归档 RB32A/C，RB35仅余D。
