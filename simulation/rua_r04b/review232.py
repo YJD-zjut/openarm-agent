@@ -19,8 +19,8 @@ for row in json.loads((root/'r04b_checks/preview232.json').read_bytes()):
         assert row['refresh_mixed_rejected']
     else:
         assert row['calls']==ids
-        assert len(row['screen'])==sum(c['function']['name']=='preview_move' for c in calls)
-        print('reported screens',[(s['checked_samples'],s['expected_samples'],s['endpoint']) for s in row['screen']])
+        assert [s is not None for s in row['screen']]==[c['function']['name']=='preview_move' for c in calls]
+        print('reported screens',[(s['checked_samples'],s['expected_samples'],s['endpoint']) for s in row['screen'] if s is not None])
 a=data('a11.jsonl')
 def state(r):
     return sorted({int(g>=16) for g,b,ok in r['fingers'] if b==19 and ok and 14<=g<=17}),r['objects']['19']['links']
