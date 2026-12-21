@@ -28,8 +28,13 @@ for line in (p/'stream.jsonl').read_text().splitlines()[:8]:
     frames.append(dict(type='image_url',image_url=dict(url='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode())))
 assert len(frames)==8
 results=[]
-for i,(n,size) in enumerate([(2,0),(8,32768 if gpu%2==0 else 65536),(2,0)]):
+mode=sys.argv[3] if len(sys.argv)>3 else 'baseline'
+plans={'baseline':[(2,0),(8,32768 if gpu%2==0 else 65536),(2,0)],
+       'capacity':[(8,98304)],'separator':[(8,0),(8,0)]}
+for i,(n,size) in enumerate(plans[mode]):
     content=[dict(type='text',text=' x'*size+'\n只读服务测试。请只回答输入图片的张数。'),*frames[:n]]
+    if mode=='separator' and i:
+        content=content[:1]+[x for f in frames[:n] for x in (dict(type='text',text='图像：'),f)]
     req=dict(profile=PROFILE,model='qwen4',temperature=0,tools=[],reasoning_effort='high' if gpu>=2 else 'low',
              messages=[dict(role='user',content=content)])
     raw=json.dumps(req,ensure_ascii=False).encode()
