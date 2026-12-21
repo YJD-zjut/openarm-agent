@@ -11,7 +11,7 @@ CUES={('--r04-'+c,):c for c in ('same','cue','other',*FLAGS)}
 def bind(cfg,boxes,first,fixture,index,d46,profile,loads,clock,damping):
     from r03e_boxes import config
     if not (first and fixture and index==0 and d46 and profile==375 and
-            loads is True and (clock is False or (clock is True and boxes=='E02')) and not damping and boxes in ('E02','E05','R04A','R04B','R04C','R04D')
+            loads is True and (clock is False or (clock is True and boxes=='E02')) and not damping and boxes in ('E02','E05','R04A','R04B','R04C','R04D','R04E','R04F','R04G')
             and cfg==config(boxes,paced=True)):
         raise ValueError('continuous worker binding')
 

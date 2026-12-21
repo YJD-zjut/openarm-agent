@@ -12,7 +12,7 @@ CASES.update(R04S01=("R04A","blue cube"),R04S02=("R04B","yellow rectangular box"
 CASES.update(R04S51=('R04A','blue cube'),R04S52=('R04B','yellow rectangular box'),R04S53=('E02','blue cube'))
 CASES.update({k:('R04B','yellow rectangular box') for k in ('R04S81','R04S82','R04S83','R04S84','R04S85')})
 
-def run(tag):
+def run(tag,*,task_override=None):
     from r04a_pair import PAIRS,SIGNALS,TRANSFER_TASK,body_for
     scene,label=PAIRS[tag][:2] if tag in PAIRS else CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
@@ -23,6 +23,7 @@ def run(tag):
     if tag=='G2S27':
         task+=' Use your workspace to compute at least one measurement from your chosen observations. Decide how to act yourself.'
     if tag in SIGNALS:task=TRANSFER_TASK
+    if task_override is not None:task=task_override
     if task==TASK:raise ValueError('task binding')
     pins()
     with urllib.request.urlopen('http://127.0.0.1:11439/v1/models',timeout=5) as api:
