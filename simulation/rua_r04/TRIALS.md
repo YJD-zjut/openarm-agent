@@ -271,3 +271,4 @@ RB72 同RB71新ID。原复核程序错误假设每个screen都是预览，第37�
 RB73A/B/C/D isolated -m rua_r04b.contact_transfer 分别 E03 native、E03 multi、E04 native、E04 multi。开发者隔离2×2，RGB目标颜色优势最大区首预览至多一次，原许可与评分不变。E03蓝块对照检查引擎变化是否破坏非柱提离及邻柱漂移，E04异布局绿柱检验RB65是否限于E01。逐件保存engine.json，不动保留集，不训练。RB74 isolated -m rua_r04a.bundle runs RB73A RB73B RB73C RB73D。
 RB75 isolated -m rua_r04b.contact_read，只读RB73逐毫秒求解，双指、支撑、法向、邻物位移对照。ARCH18独立二副本RB74。
 RB76/77/78 isolated -m rua_r04b.final_tasks a0774a2目录 233 234、-m rua_r04b.feedback_check 该目录/r03c_data/R04S23{3,4}、-m rua_r04b.review234 该目录。独核S233释放、S234双视角可见点与接触；50mm方块按固定版r03e_boxes.layout和rua_e.tasks.BLUE，真值只用于离线。
+RB79 isolated -m rua_r04b.excerpts 逐件对RB61/68/74原索引校验，保留目标末100个求解步及手接触法向峰和桌面穿入峰原行，含原行号。RB80 isolated -m rua_r04b.review234 a0774a2目录，补核S233原终点锚漂移与起点锚的区别。

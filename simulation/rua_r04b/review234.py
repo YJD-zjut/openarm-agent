@@ -33,6 +33,7 @@ for tag in ('233','234'):
             if set(obj['links'])!={1} or any(b==19 for g,b,*_ in r['fingers']):break
             h.append(r)
         print('final table only s',h[0]['time']-h[-1]['time'],'drift mm',max(np.linalg.norm(xyz(r)-xyz(h[-1])) for r in h)*1000,
+              'end anchor mm',max(np.linalg.norm(xyz(r)-xyz(h[0])) for r in h)*1000,
               'tcp mm',np.linalg.norm(np.subtract(h[0]['tcp'],h[-1]['tcp']))*1000)
         continue
     obs=tools(wire(6))
