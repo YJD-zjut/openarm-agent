@@ -41,17 +41,18 @@ def check(tag,last,high):
     for m in rows('metric'):
         r=m['result'];q=r['query'];s=S[q['snapshot_id']]['state']
         assert s['id']==r['state_id'] and s['time']==r['measured_sim_s']
-        assert q['camera']=='agentview'
+        assert q['camera'] in ('agentview','robot0_eye_in_hand')
         uv=np.array([q['x'],q['y'],1.])
         def ray(pixel):
             return T[:3,3]+T[:3,:3]@np.linalg.solve(K,pixel)*r['axial_m']
-        v=ray(uv)
+        fixed=q['camera']=='agentview'
+        v=ray(uv) if fixed else np.array(r['world_m'])
         delta=v-s['eef']
         tcp=Rotation.from_quat(s['quat']).inv().apply(delta)
         err=max(np.linalg.norm(x-r[k]) for k,x in [('world_m',v),('world_delta_m',delta),('tcp_delta_m',tcp)])
         assert err<1e-6
-        alt=ray(uv+[.5,.5,0])
-        metrics.append(dict(step=s['steps'],query=q,error_m=err,point=v.tolist(),half_pixel_shift_m=(alt-v).tolist(),
+        alt=ray(uv+[.5,.5,0]) if fixed else v
+        metrics.append(dict(ray_checked=fixed,step=s['steps'],query=q,error_m=err,point=v.tolist(),half_pixel_shift_m=(alt-v).tolist() if fixed else None,
                             rgbd_span_m=r['depth_span_m'],valid=r['valid_3x3'],warning=r['edge_or_missing']))
     seen={};tail=[];unique=set()
     for i in range(1,n+1):
@@ -91,7 +92,7 @@ def check(tag,last,high):
         assert bystep.setdefault(s['state']['steps'],s['hashes'])==s['hashes']
     t=(e[-1]['wall_ns']-steps[-1]['ns'])/1e9
     print(tag,grade,'samples/unique',len(seen),len(unique),'tail',len(tail),'wall',round(t,2),'service',round(sum(x['service_s'] for x in tail),2),Counter(t for x in tail for t in x['tools']))
-    print('errors_m',max(x['error_m'] for x in metrics),'half_pixel_mm',1000*max(np.linalg.norm(x['half_pixel_shift_m']) for x in metrics),
+    print('errors_m',max(x['error_m'] for x in metrics),'half_pixel_mm',1000*max(np.linalg.norm(x['half_pixel_shift_m']) for x in metrics if x['ray_checked']),
           'largest_span_mm',1000*max(x['rgbd_span_m']for x in metrics),'missing_flag',sum(x['warning'] for x in metrics))
     print('pixel at first/high/end',[(r['step'],r['target_region'],r['signal'])for r in seen.values() if r['step'] in (10,high,max(physical))][:3])
     (out/(tag+'.json')).write_text(json.dumps(dict(old_verdict=None,assess=grade,metrics=metrics,frames=seen,after=tail,wall_after_s=t),indent=2))
