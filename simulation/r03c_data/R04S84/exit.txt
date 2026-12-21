@@ -1,0 +1,32 @@
+/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/runs/2be68ba75e6d464f8ca4ef83ca9f39d3
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_open.py", line 51, in <module>
+    if __name__=='__main__':run(sys.argv[1])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g_open.py", line 47, in run
+    trial(s,task,s.deadline)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 209, in trial
+    return _trial_loop(s, opening(s, task), deadline, core_request, followups,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_a11.py", line 301, in _trial_loop
+    r = s.actor(cid, name, a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04_workspace.py", line 72, in actor
+    if name!='experience' or self.diagnostic:return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03g2.py", line 247, in actor
+    else:r=super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03e_hold.py", line 16, in actor
+    r=super().actor(cid,name,args)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c_reads.py", line 29, in actor
+    return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c_options.py", line 18, in actor
+    if name!='route_options' or self.diagnostic:return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03c.py", line 110, in actor
+    if self.diagnostic:return super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b_batch.py", line 47, in actor
+    r=super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b_keep.py", line 56, in actor
+    r=super().actor(cid,name,a)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r03b.py", line 75, in actor
+    execution=self.diagnostic['receipt']['execution'])
+KeyError: 'execution'
