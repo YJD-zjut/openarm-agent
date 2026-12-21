@@ -268,3 +268,4 @@ RB64 isolated -m rua_r04b.idle_contact。E01/E03空闲参考各9.61s独立内存
 RB65 isolated -m rua_r04b.cylinder_multi。RB64静态E01同质量支撑约0.54N但不同数值沉降，开发者仅一次E01同原RB59，隔离MuJoCo3.6.0在新场景初始化前显式打开MULTICCD，原规划、负载1.5mm、保护、评分和候选选取均不动。接触模型对手指也改变，结果不追认旧试次、不作Agent成绩、不采纳默认物理。RB66原评分，RB67 pressure RB59 RB65，RB68分层归档。
 RB69/70/71 隔离只读1a1d254，依次 -m rua_r04b.final_tasks 1a1d254目录 232、-m rua_r04b.feedback_check 该目录/r03c_data/R04S232、-m rua_r04b.review232 该目录，核算原帧、调用与实际承载，不重跑模型或物理。ARCH17独立二副本RB68。
 RB72 同RB71新ID。原复核程序错误假设每个screen都是预览，第37轮hand_geometry占位null，改按调用位置一一核对。
+RB73A/B/C/D isolated -m rua_r04b.contact_transfer 分别 E03 native、E03 multi、E04 native、E04 multi。开发者隔离2×2，RGB目标颜色优势最大区首预览至多一次，原许可与评分不变。E03蓝块对照检查引擎变化是否破坏非柱提离及邻柱漂移，E04异布局绿柱检验RB65是否限于E01。逐件保存engine.json，不动保留集，不训练。RB74 isolated -m rua_r04a.bundle runs RB73A RB73B RB73C RB73D。
