@@ -10,14 +10,14 @@ CASES.update(G2S27=CASES['GS01'],G2S28=CASES['GS09'],G2S01=CASES['GS01'],G2S02=C
 
 CASES.update(R04S01=("R04A","blue cube"),R04S02=("R04B","yellow rectangular box"))
 CASES.update(R04S51=('R04A','blue cube'),R04S52=('R04B','yellow rectangular box'),R04S53=('E02','blue cube'))
-CASES.update({k:('R04B','yellow rectangular box') for k in ('R04S81','R04S82','R04S83','R04S84')})
+CASES.update({k:('R04B','yellow rectangular box') for k in ('R04S81','R04S82','R04S83','R04S84','R04S85')})
 
 def run(tag):
     scene,label=CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
-    if tag in ('R04S51','R04S52','R04S81','R04S82','R04S83','R04S84'):
+    if tag in ('R04S51','R04S52','R04S81','R04S82','R04S83','R04S84','R04S85'):
         task=f'Pick up the {label}. Lift it clear of the table by more than 3 cm and keep holding it. Report the result and any uncertainty.'
-    if tag in ('R04S52','R04S81','R04S82','R04S83','R04S84'):
+    if tag in ('R04S52','R04S81','R04S82','R04S83','R04S84','R04S85'):
         task+=' Use your workspace to compose a conditional program of your choice. You may revise it and use direct tools. Choose the actions yourself.'
     if tag=='G2S27':
         task+=' Use your workspace to compute at least one measurement from your chosen observations. Decide how to act yourself.'
