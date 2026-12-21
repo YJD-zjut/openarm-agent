@@ -39,9 +39,16 @@ def review(pending, observed, changes):
         return 'preserve_record'
     if any(observed[k] != pending[k] for k in ('run','body')):
         return 'unrelated'
+    if any(type(e.get('capture_ns')) is not int or e['capture_ns'] <= 0
+           for e in (observed,pending)):
+        return 'unknown'
     if observed['capture_ns'] <= pending['capture_ns']:
         return 'not_newer'
     if not observed.get('evidence') or not pending.get('depends'):
+        return 'unknown'
+    # Evidence is the hash of the packet INCLUDING the hardware timestamp.
+    # Same bytes with two acquisition times cannot establish a change.
+    if observed['evidence'] == pending.get('evidence'):
         return 'unknown'
     values = [changes.get(key) for key in pending['depends']]
     if 'changed' in values:
