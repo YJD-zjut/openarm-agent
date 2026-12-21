@@ -13,12 +13,14 @@ COLORS={'red':'1 .04 .04 1','blue':'.04 .12 1 1','yellow':'1 .85 .02 1'}
 SLOTS=('ketchup_1_main','bbq_sauce_1_main')
 
 FRESH = {'R04A': ((.029,.086,.28),(.101,-.076,-.35)),
-         'R04B': ((.045,-.086,.32),(-.032,.090,.14))}
+         'R04B': ((.045,-.086,.32),(-.032,.090,.14)),
+         'R04C': ((.012,-.055,-.47),(.084,.102,.55)),
+         'R04D': ((.031,.071,-.51),(.082,-.104,.43))}
 
 def layout(key):
     if key not in FRESH:
         return task(key,'hold')[0]
-    cfg=task({'R04A':'E02','R04B':'E05'}[key],'hold')[0]
+    cfg=task({'R04A':'E02','R04B':'E05','R04C':'E02','R04D':'E05'}[key],'hold')[0]
     for obj,pose in zip(cfg['objects'],FRESH[key]):
         obj[:3]=pose
     return cfg
