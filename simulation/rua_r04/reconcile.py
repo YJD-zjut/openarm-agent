@@ -49,7 +49,8 @@ def check(summary):
     last=0
     for seg in segments:
         assert seg['start']==last
-        assert [s[:2] for s in seg['samples']]==[[i,j] for i in range(last+1,seg['end']+1) for j in range(1,26)]
+        assert [s[:2] for s in seg['samples']]==[[i,j] for i in range(1,seg['end']-last+1) for j in range(1,26)]
+        assert all(abs(s[2]-.002*(last*25+i))<1e-7 for i,s in enumerate(seg['samples']))
         last=seg['end']
     with gzip.open(p/'a11.jsonl.gz') as f:
         term=[x for x in map(json.loads,f) if x['terminal']]
