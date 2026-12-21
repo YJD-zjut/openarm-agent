@@ -262,3 +262,4 @@ RB50 isolated -m rua_r04b.review_trial check change 0，RB51A/C匹配32A/C，唯
 RB55 isolated -m rua_r04b.carry_check。以RB43C实际qpos、接触、阶段和FK，复算提起期间及离桌后手内相对位置、姿态变化，另核邻物轨迹及实际接触。
 RB56 isolated -m rua_r04b.drift，E03实测邻柱13.06mm，仅与桌接触。相同模型、初态、无Agent或臂指令的默认参考自然保持至同末采样时刻，比较逐帧邻物轨迹，不重放动作。RB57 isolated -m rua_r04a.bundle runs RB56。
 RB58 isolated -m rua_r04b.feedback_check 90a8e67的S201–204和d5a88b2的S231，逐份实际wire核原图、重复、回执与派发、已发送未受理分列。
+RB59 isolated -m rua_r04b.cylinder，RB43A已知1号回执停在闭爪后，开发者E01独立首个绿色候选仅一次，原check原样记录拒绝对，不改许可，若同样停且状态已知，Base/TCP±Z规划仅solve不执行。RB60原评分，RB61归档。
