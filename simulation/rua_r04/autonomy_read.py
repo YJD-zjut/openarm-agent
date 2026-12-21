@@ -55,7 +55,8 @@ def audit(p):
     assert totals['prompt_tokens']+totals['completion_tokens']==totals['total_tokens']
     layers=read(p/'layers.json')
     window=read(p/'window.json')
-    fixture=[json.loads(b) for b in (p/'fixture.jsonl').read_bytes().splitlines()]
+    fixture_path=p/'fixture.jsonl'
+    fixture=[json.loads(b) for b in fixture_path.read_bytes().splitlines()] if fixture_path.exists() else []
     hist=read(p/'history.json')
     answer=hist[-1].get('content') if hist[-1]['role']=='assistant' else None
     r=dict(run=p.name,termination=events['termination'],requests=len(reqs),tokens=totals,
