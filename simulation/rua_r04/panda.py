@@ -9,7 +9,7 @@ from rua_r04.stream import Stream
 
 def sample(p):
     mem=SelfWorld()
-    entry,views=frame(mem,p.name,(p/'tap.npz').read_bytes(),list(map(json.loads,(p/'clock.jsonl').open())))
+    entry,views=frame(mem,p.name,(p/'tap.npz').read_bytes(),list(map(json.loads,(p/'clock.jsonl').read_bytes().splitlines())))
     b=entry['state']
     if b['packet_sha256']!='0caeaa41f7e608bfa30618f5db21c63e0786418d4969feabd61d46cd2289e675':
         raise ValueError('different fixture')
