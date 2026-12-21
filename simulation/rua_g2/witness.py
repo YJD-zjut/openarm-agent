@@ -14,7 +14,7 @@ def witness(case):
     if case in ('curved','tight'):
         cfg['shapes09'][0]=['fruit',[.058,.050,.052]]
         cfg['case']='G2M-curved'
-    if case in ('no_top','refined'):
+    if case in ('no_top','refined','footprint'):
         cfg['no_patches']=True
     if case=='pose':
         cfg['objects'][0][0] += .015
@@ -51,7 +51,7 @@ def witness(case):
     try:
         sid = snap()
         cam = dict(snapshot_id=sid,camera='d415')
-        top = None if case in ('curved','tight','no_top','refined') else s.views['d415'][1]
+        top = None if case in ('curved','tight','no_top','refined','footprint') else s.views['d415'][1]
         if case=='direct':
             ref = call('select_contact',**cam,index=1)['contact_ref']
             assert not s.plans and not s.focus and s.verified(ref)[0]=='block0'
@@ -113,28 +113,56 @@ def witness(case):
             sid = snap()
             r = call('place_on_support',snapshot_id=sid,after_operation=1,x_m=cfg['zone'][0],y_m=cfg['zone'][1])
             print('place receipt',r['status'],s.locked)
-        elif case in ('independent','curved','tight','no_top','refined'):
+        elif case in ('independent','curved','tight','no_top','refined','footprint'):
             # Developer witness only. No preview, planner truth or label-based pixel selection.
             from model import axes
-            if case in ('curved','tight','no_top','refined'):
+            if case in ('curved','tight','no_top','refined','footprint'):
                 # Operator's approximate box in the image. Visible bounds only.
-                r = call('visible_regions',**cam,box={'curved':[468,195,566,305],'tight':[482,230,550,304],
-                     'no_top':[470,198,553,316],'refined':[470,198,553,316]}[case])
+                if case=='footprint':
+                    from rua_r04a.footprint import footprint
+                    obs=s.cameras_by_id[s.snap,'d415']
+                    r=obs.region_evidence([470,198,553,316],s.snap,
+                        measure_mask=lambda obs,mask:footprint(obs,mask,axes))
+                    r.pop('region_overlay_rgb')
+                    ev['calls'].append(dict(tool='developer_region_evidence',result=r))
+                else:
+                    r = call('visible_regions',**cam,box={'curved':[468,195,566,305],'tight':[482,230,550,304],
+                     'no_top':[470,198,553,316],'footprint':[470,198,553,316],'refined':[470,198,553,316]}[case])
                 item, = r['regions']
                 lo,hi = np.array(item['visible_geometry']['aabb_m'])
                 print('visible bounds',lo,hi)
                 center = (lo+hi)/2
                 target = np.r_[center[:2],hi[2]]
                 R = axes@Rot.from_euler('ZX',[1.4,np.pi]).as_matrix()
+                if case=='footprint':
+                    f=item['measurement']
+                    assert f['region_id']==item['region_id']
+                    put(s.run/'footprint.json',f)
+                    center=np.array(f['visible_center_m'])
+                    target=center+axes[:,2]*f['visible_height_m']/2
+                    # Undirected spans have two equivalent signs, but IK need not.
+                    # This is a developer witness preference, not a tool default.
+                    orientations=[]
+                    for idx in np.argsort(f['visible_spans_m']):
+                        for sign in (1,-1):
+                            y=sign*np.array(f['directions'][idx])
+                            z=-axes[:,2]
+                            orientations.append(np.column_stack([np.cross(y,z),y,z]))
+                    print('measured',center,f['visible_spans_m'])
             else:
                 R = axes@Rot.from_euler('ZX',[top['yaw']+np.pi/2,np.pi]).as_matrix()
                 target = np.asarray(top['top'])
                 center = s.association_center(top)
             def move(distance,holding):
-                c = target+axes[:,2]*distance+R@OFFSET
-                plan = call('plan_center',snapshot_id=s.snap,center_base_m=c.tolist(),
-                            closing_base=R[:,1].tolist(),approach_base=R[:,2].tolist())
-                print('plan',distance,plan['solution_found'],plan['dispatchable'])
+                nonlocal R
+                for orientation in (orientations if case=='footprint' and not s.ops else [R]):
+                    c = target+axes[:,2]*distance+orientation@OFFSET
+                    plan = call('plan_center',snapshot_id=s.snap,center_base_m=c.tolist(),
+                                closing_base=orientation[:,1].tolist(),approach_base=orientation[:,2].tolist())
+                    print('plan',distance,orientation[:,1],plan['solution_found'],plan['dispatchable'])
+                    if plan['dispatchable']:
+                        R=orientation
+                        break
                 if not plan['dispatchable']:
                     raise ValueError('no clear local solution')
                 result = call('execute_pose',snapshot_id=s.snap,after_operation=len(s.ops),

@@ -47,7 +47,7 @@ class Observation:
                     instances=[dict(mask=mask,features=features) for mask,features in instances],
                     uncertainty="ROI foreground segmentation, not semantic identity verification")
 
-    def region_evidence(self,box,current_state_id=None):
+    def region_evidence(self,box,current_state_id=None,*,measure_mask=None):
         """Expose mask-to-measurement linkage; never assign semantic object identity."""
         import hashlib
         import cv2
@@ -63,6 +63,8 @@ class Observation:
             item=dict(region_id=key,display_label='R'+str(index),semantic_object_id=None,coordinate_frame=self.identity.frame,units='m',features=inst['features'],uncertainty='Unverified foreground mask; may include background, robot or multiple objects.')
             try:item['visible_geometry']=self.geometry(mask,current_state_id)['geometry']
             except ValueError as e:item['geometry_error']=str(e)
+            if measure_mask is not None:
+                item["measurement"]=measure_mask(self,mask.copy())
             regions.append(item)
         return dict(source=seg['source'],backend=seg['backend'],regions=regions,region_overlay_rgb=annotated,overlay_meaning='R labels link measured masks to geometry only, not object identities; native ROI, no new capture')
 

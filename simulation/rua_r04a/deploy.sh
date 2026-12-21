@@ -7,7 +7,9 @@ test -z "$(git status --porcelain -- .)"
 rev=$(git rev-parse HEAD)
 gpu=$1
 [[ $gpu =~ ^[0-3]$ ]]
-id=R04M-SVC11G$gpu
+family=${2:-11}
+[[ $family = 11 || $family = 12 ]]
+id=R04M-SVC${family}G$gpu
 d=$HOME/evorua-sim-runtime/R04M-jobs/$id
 mkdir "$d"
 cp rua_r04/{server_pool.sh,r04_efficient.py} "$d"
