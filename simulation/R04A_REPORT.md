@@ -33,3 +33,15 @@ python r04a_open.py NEW_ID E05 hold constant EXISTING_PORT
 序列：真实双图→缺concrete_blockers的闭爪请求（要求qpos/ctrl/time/ops完全不变）→原合法复合抓持→缺after_operation的带载运动请求（同样要求零派发）→开发者单独提交携带真实当前操作号的新请求，Base负X移动5mm→真实双图。保留原保护、跟踪和严格hold评分。拒绝后实际闭合/抬升/运动由原执行记录及物理轨迹核验，不用程序返回名代替。该限定序列只用于机械/接口见证，不作为自主恢复经验或训练标签。
 
 发生异常/保护/未知立即记录终态，不自动重试，不修改旧分或放宽保护。完整原档仍在既有runs和r04a-jobs；Git保留摘要、原始调用回执与清单。候选命令和退出码在作业start/end记录，实际结果另追加。
+
+### W01 实际结果
+
+固定c38bbb7，实际进程188729、独立用户服务evorua-R04A-S01-W01，正常退出；日志r04a_checks/w01-journal.log。原run e944488e33e84bd0a37377fa00b48394，原MuJoCo3.6.0已有包按独立PYTHONPATH加载，未改既有环境。墙钟9.331s，模型0、训练0、服务器0。受保护真实物理时间0.450→9.275s；两份实际运动回执均completed。
+
+两项缺参各返回not_started；前后time/qpos/ctrl/ops摘要逐值不变，未分配操作号。中间原复合抓取实际闭合并抬升，独立最大提离81.3996mm。另行提交含正确after_operation=1的新带载请求后，实际Base位移[-5.09495,-0.04861,-0.21149]mm，原目标跟踪残差0.23687mm/0.00088637rad。末100个10ms物理样本均双侧接触且离台，原严格hold评价true，wrong_lift=false，非目标位移0.582mm、原disturbed=false。
+
+该结果证明本候选的预派发缺参没有消耗物理机会或操作编号，后继合法授权确实可产生受保护的身体效果；不是模型自行改正参数、不是独立全程自主任务，也不证明一般恢复收益。原A09/A13unknown与失败成绩不变。旧65项共同回归加新原文/循环/旧S84共73项通过，实际日志r04a_checks/shared-regression.log。新增14项局部集合与共同73有重叠，不相加报87项。
+
+最小原件见r04a_data/R04A-S01-W01。完整原档41文件14275739字节由科学家台式保管，Git纳入1051962字节，全部条目大小/SHA256及包含范围在manifest.json；完整异机备份尚未独立核验。Git包保留原physics.npz、contacts/config/layout/operations/stages、实际双相机PNG与body及完整调用回执，支持独立重算原hold评分；未复制原始深度与高频solve，不冒称完整受力机理复核。
+
+A-S01当前为候选实现和机械见证完成、待监工独核及新自主任务；A-S02/03/04/05与A-I00仍继续，不因本子项交付关闭R04-A。
