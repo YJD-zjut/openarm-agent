@@ -7,6 +7,7 @@ from copy import deepcopy
 
 import cv2
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 
 def digest(obs):
@@ -46,9 +47,12 @@ class Stream:
         self.memory=memory
         self.reference=reference
         self.seed=[i.snapshot_id,i.camera,pixel]
-        self.hsv=cue(seed,pixel)
-        labels,ids,_=components(seed.rgb,self.hsv)
-        if labels[pixel[1],pixel[0]] not in ids:raise ValueError('seed')
+        self.hsv=None
+        if pixel is not None:
+            self.hsv=cue(seed,pixel)
+            labels,ids,_=components(seed.rgb,self.hsv)
+            if labels[pixel[1],pixel[0]] not in ids:raise ValueError('seed')
+        self.last_candidate={}
         self.body=memory.body(i.state_id)['measurement']['body_id']
         self.frame=i.frame
         self.log=[]
@@ -78,7 +82,7 @@ class Stream:
             raise ValueError('late_observation')
         if any(e['snapshot_id']==i.snapshot_id and e['camera']==i.camera for e in self.log):
             raise ValueError('duplicate')
-        label,ids,rejected=components(obs.rgb,self.hsv)
+        label,ids,rejected=components(obs.rgb,self.hsv) if self.hsv is not None else (None,[],0)
         boxes=[cv2.boundingRect((label==j).astype('uint8')) for j in ids]
         event=dict(run=self.run,clock='archive' if replay else 'local_monotonic',reference=self.reference,seed=self.seed,revision=len(self.log)+1,
                    snapshot_id=i.snapshot_id,state_id=i.state_id,camera=i.camera,frame=i.frame,
@@ -87,7 +91,9 @@ class Stream:
                    rejected_small=rejected,visible_m=None,delta_m=None,relative_tcp_m=None,
                    contacts=contacts,load=None,identity='unverified',prior=None,invalidated_by=None,
                    tcp_m=b.get('tcp_m'),quat_xyzw=b.get('quat_xyzw',b.get('tool_body_quat_xyzw')),slides_m=b.get('finger_slides_m'))
-        if not ids:event['status']='not_visible'
+        event['orientation_source']='tcp' if b.get('quat_xyzw') is not None else 'tool_body_or_missing'
+        if self.hsv is None:event['status']='view_only'
+        elif not ids:event['status']='not_visible'
         elif len(ids)>1:event['status']='ambiguous'
         else:
             mask=label==ids[0]
@@ -101,17 +107,26 @@ class Stream:
                     event['relative_tcp_m']=(np.array(pos)-b['tcp_m']).tolist()
                 if previous and previous['visible_m'] is not None:
                     event['delta_m']=(np.array(pos)-previous['visible_m']).tolist()
-                elif previous:event['identity']='reappeared_unconfirmed'
+                elif i.camera in self.last_candidate:
+                    event.update(identity='reappeared_unconfirmed',last_candidate_revision=self.last_candidate[i.camera])
+                else:event['identity']='first_candidate'
+                self.last_candidate[i.camera]=event['revision']
         event.update(inference='unknown',prediction_m=None,innovation_m=None)
         def bilateral(sample):
             return all((sample.get('contacts') or {}).get(k) is True for k in ('left','right'))
         if previous:
             event['prior']=previous['revision']
-            # Two competing predictions, not object truth or a holding classifier.
+            # Competing predictions on a visible statistic. The sampled surface can change.
             if (previous['relative_tcp_m'] is not None and previous['invalidated_by'] is None
                     and bilateral(previous) and event['tcp_m'] is not None and i.time_s>previous['time_s']):
                 predicted=np.array(previous['relative_tcp_m'])+event['tcp_m']
                 event['prediction_m']=predicted.tolist()
+                if previous['orientation_source']==event['orientation_source']=='tcp':
+                    delta=Rotation.from_quat(event['quat_xyzw'])*Rotation.from_quat(previous['quat_xyzw']).inv()
+                    rigid=delta.apply(previous['relative_tcp_m'])+event['tcp_m']
+                    event.update(tcp_rigid_prediction_m=rigid.tolist(),tcp_change_rad=float(delta.magnitude()))
+                    if bilateral(event) and event['visible_m'] is not None:
+                        event['tcp_rigid_error_m']=float(np.linalg.norm(event['visible_m']-rigid))
                 if not bilateral(event):
                     event['inference']='contact_evidence_lost'
                 elif event['visible_m'] is not None:
@@ -121,8 +136,12 @@ class Stream:
                                  translating_error_m=float(np.linalg.norm(err)))
                 else:event['inference']='appearance_unresolved'
             if previous['invalidated_by'] is not None:
-                event.update(delta_m=None,identity='reacquire_after_execution')
-        if self.receipts and self.receipts[-1]['time_s']>i.time_s:
+                event['delta_m']=None
+                if event['visible_m'] is not None and event['identity']!='first_candidate':
+                    event['identity']='reacquire_after_execution'
+        if self.receipts and (self.receipts[-1]['time_s']>i.time_s or
+                (not replay and self.receipts[-1]['time_s']==i.time_s and
+                 captured_ns<=self.receipts[-1]['received_ns'])):
             event['invalidated_by']=self.receipts[-1]['operation']
         event['processing_ns']=time.monotonic_ns()-now
         event['published_ns']=b.get('published_ns') if replay else time.monotonic_ns()

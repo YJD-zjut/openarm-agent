@@ -242,6 +242,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                         if experiment
                         else perform(sim, n, a, group, ev)
                     )
+                    if hasattr(experiment, "images_for"):
+                        images.extend(experiment.images_for(sim,n,a,result))
                     if n == "get_robot_snapshot" or (getattr(experiment, "bundled_images", False) and result.get("fresh_snapshot")):
                         for name in getattr(experiment, "cameras", ("d415", "d435")):
                             b = base64.b64encode(
