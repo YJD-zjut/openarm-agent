@@ -22,6 +22,8 @@ if [[ $1 == _run ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18439:127.0.0.1:18439 evorua
   elif [[ "$1" = pair12 ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18540:127.0.0.1:18440 -L 127.0.0.1:18541:127.0.0.1:18441 evorua
+  elif [[ "$1" = dual17 ]];then
+    ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18940:127.0.0.1:18440 -L 127.0.0.1:18942:127.0.0.1:18442 evorua
   elif [[ "$1" = dual16 ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18840:127.0.0.1:18440 -L 127.0.0.1:18842:127.0.0.1:18442 evorua
   elif [[ "$1" = trio15 ]];then

@@ -258,3 +258,4 @@ RB42 isolated -m rua_r04b.diverse check E01 0。RB43A/C各一次，非保留集E
 RB47 isolated -m rua_r04b.ray_audit 3d800b1 90a8e67。离线用已核57194c4 E02几何、原a11与双相机K/T，独立求两盒射线首次交深，31查询及固定210/225对照，像心±0.5像素敏感性。无命中不强行指认，几何在后不判为可见。
 RB48 isolated -m rua_r04b.phase_pixel 同RB47原档。由深度与盒平面在S151固定相机首帧拟合等效像素偏移，S152后续固定相机与腕部只评不拟合。软L1尺度0.05mm仅抗遮挡拟合，几何内缩1px，不按残差选样。对照整数/半像素，绝对残差mm中位、P90/P99，不反写标定。
 RB49 isolated -m rua_r04b.archive_check RB16C RB16D RB32A RB32C。核完整快照和模型逐轮解码RGB与ID；新只读候选重建相机及同步时间，检查原像素、跨轮无权、错时拒收，不补发历史动作。
+RB50 isolated -m rua_r04b.review_trial check change 0，RB51A/C匹配32A/C，唯一策略侧变化为控制器快照索引可见、可自选回看，不披露颜色、目标或答案；生成长度日志沿16。各一次、原保护及原严格评分，另列时窗采集→目录→主动读取→原图送达→回答。非思考，SSH11 dual17、QUEUE17G0/2 bash rua_r04b/queue17.sh g 等对应QUEUE16正常终态与锁释放。SVC17G0/2，RB52评分，RB53原件对账，RB54归档。

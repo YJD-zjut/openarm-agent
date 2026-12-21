@@ -46,3 +46,6 @@ class SnapshotArchive:
     def images_for(self,s,n,a,result):
         if n=='review_snapshot':return result.pop('_images',[])
         return super().images_for(s,n,a,result)
+
+    def available_since(self,s,before):
+        return [info(s,*k) for k in s.cameras_by_id if k not in before]
