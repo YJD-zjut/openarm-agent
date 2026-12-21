@@ -78,3 +78,5 @@ R04M-SSH03 四端口回环隧道独立systemd用户单元。仅转发18440–43�
 R04M-SCORE05 原A05/A06两份存档沿rua_f.score固定原判据复算，不加积分或模型。A05 deployment context_limit与A06自主stop分别保留，模型是否自选订阅/回图、视觉颜色依据和真实物理效果另核，不将工具completed当任务真值。
 
 R04M-SVC03G1A/G2A/G3A 原G1–3加载前因EGL物理选择器误留0被既有PCI检查拒绝，原exit1、零推理保留。按实际egl.py要求将EGL物理卡号与CUDA_VISIBLE_DEVICES匹配，既有校验保留，GPU0已ready不重启。分别新目录新ID承接18441–43，旧失败不覆盖，不放宽设备身份核验。
+
+R04M-D15 S82首次接触实际对象身份核查，沿7d5aa92固定原XML、r03e_boxes.adapt及R04B配置重建，必须与该次files.json实际XML SHA一致，再核静态body排序。不是物理复现，无积分。目标之外的真实接触须保留，不能因目标19力档为空就当作无接触。
