@@ -234,3 +234,5 @@ R04M-RB02 isolated -m rua_r04b.q13 3d800b1 57194c4 两固定树，离线复算31
 RB02中止：S152含3条腕部测量，固定相机标定不能代用。R04M-RB02B 同源参数，腕部只核世界点、TCP与时钟，独立光线待补。
 R04M-RB05A–D isolated -m rua_r04b.optical_test E02 0 / E02 1 / RB01 0 / RB01 1。开发者同首项黄盒候选，唯一干预启用既有general09投影视场试算，保留原双相机同物复核、保护、失败停止。E02提离，RB01通过才接原放置。RB06A–D 对应原物体离线评分。
 R04M-RB07A–D isolated -m rua_r04b.tilt pitch_rad neighbor。沿RA41 E05无patch同mask开发者，A/B分别 +0.25/-0.25弧度绕夹爪闭合轴，沿各自姿态从81mm外斜向接近，C/D对应增加同色近邻，不挑成功姿态。原碰撞/真实载荷保护及IK，独立证据不算自主。RB08只读核四组躯体和原动作结果。RB09对RB05、07 archive bundle。
+R04M-RB10 isolated -m rua_r04b.cross 3d800b1 c9b55b0/r04b_checks 对科学家f1256b9所引归因原表逐轮交评，无模型请求。
+RB10因服务停止与上层tool_calls非同一字段断言退出，RB10B原输入分开核服务结束与返回工具记录。
