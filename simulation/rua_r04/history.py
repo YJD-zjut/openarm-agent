@@ -20,6 +20,8 @@ def frame(s, reference, revision):
         raise ValueError('unknown_reference_or_revision')
     e=stream.log[revision-1]
     cam,sid=e['camera'],e['state_id']
+    if cam not in ('d415','d435') or not isinstance(sid,str) or not sid.isalnum():
+        raise ValueError('wrong_archive_identity')
     if (e['reference']!=reference or e['revision']!=revision or e['run']!=s.run.name
             or e['file']!=sid+cam+'.npz' or e['snapshot_id']!=sid):
         raise ValueError('wrong_archive_identity')
