@@ -266,3 +266,4 @@ RB59 isolated -m rua_r04b.cylinder，RB43A已知1号回执停在闭爪后，开�
 RB62 isolated -m rua_r04b.pressure RB59 实测柱面桌面解析间隙、求解接触和承载历史；RB63 isolated -m rua_r04b.archive_check RB51C 对比索引与实际送达，不动历史。
 RB64 isolated -m rua_r04b.idle_contact。E01/E03空闲参考各9.61s独立内存场景，原MuJoCo 3.6.0与仅打开多点接触对照，保留所有碰撞/控制/评判，不修改运行配置，不作执行许可，核法向与解析间隙/漂移。
 RB65 isolated -m rua_r04b.cylinder_multi。RB64静态E01同质量支撑约0.54N但不同数值沉降，开发者仅一次E01同原RB59，隔离MuJoCo3.6.0在新场景初始化前显式打开MULTICCD，原规划、负载1.5mm、保护、评分和候选选取均不动。接触模型对手指也改变，结果不追认旧试次、不作Agent成绩、不采纳默认物理。RB66原评分，RB67 pressure RB59 RB65，RB68分层归档。
+RB69/70/71 隔离只读1a1d254，依次 -m rua_r04b.final_tasks 1a1d254目录 232、-m rua_r04b.feedback_check 该目录/r03c_data/R04S232、-m rua_r04b.review232 该目录，核算原帧、调用与实际承载，不重跑模型或物理。ARCH17独立二副本RB68。
