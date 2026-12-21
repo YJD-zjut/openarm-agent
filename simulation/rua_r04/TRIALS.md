@@ -180,3 +180,5 @@ R04M-RA20 隔离离线 -m rua_r04a.relation_check 原RA09所在runs。复用Stre
 R04M-RA21 RA20首次负控time_s=None触发未分类TypeError；历史读取先核原始包时间，重做四组离线复核，沿用原五项故障注入，不改原件。
 
 R04M-RA22 RA21前两负控已过，缺状态号负控在文件拼接前TypeError。先做档案相机与状态号类型核对，再跑原四组，负控不变。
+
+R04M-RA23 只读RA13D已返回38及39请求的真实回执。缺snapshot_id与过期误混，OpenArm Bound专用条件schema，旧版/新缺项、空串、齐备、旧号、独立开爪、移动，不启动模型或仿真。仅合成字段对照，不进入执行。
