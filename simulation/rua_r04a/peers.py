@@ -19,9 +19,12 @@ for i in range(111,117):
     assert [call['id'],call['function']['name'],json.loads(call['function']['arguments'])]==c['call']
     assert c['wire']==fs['1.wire'] and c['response_sha']==fs['1.response']
     b=data('boundary.jsonl')[-1]
+    commands=[r['command'][-1] for r in check(p,'io.jsonl') if r.get('command')]
+    assert commands[-1]['xyz']==commands[-2]['xyz']
+    start=data('boundary.jsonl')[-2]['start']
     samples={a['step']:a for a in check(p,'clock.jsonl') if a['kind']=='sample'}
-    print(i,c['source']['step'],c['call'][1:],b['start'],b['end'],
-          samples[b['end']]['eef'][0]-samples[b['start']]['eef'][0])
+    print(i,c['source']['step'],c['call'][1:],start,b['end'],
+          samples[b['end']]['eef'][0]-samples[start]['eef'][0])
 p=run('fcb6d5d',121)
 old=run('760046e',101)
 tr=check(p,'evaluation/trace.jsonl')
@@ -38,6 +41,6 @@ last=[a['execution'] for a in log if a['kind']=='dispatch'][-1]
 r,=[a for a in log if a['kind']=='receipt' and a['result'].get('execution')==last]
 assert r['result']['status']=='interrupted'
 for i in range(1,n+1):
-    if any(m.get('tool_call_id')==r['call_id'] and json.loads(m['content'])['receipt']==r['result'] for m in wire(i)['messages']):
+    if any(m.get('tool_call_id')==r['call_id'] and {k:json.loads(m['content'])['receipt'][k] for k in r['result']}==r['result'] for m in wire(i)['messages']):
         print('102 received',i,last,r['result']['status'],data('boundary.jsonl')[-1]['receipt']);break
 else:raise AssertionError('missing receipt')

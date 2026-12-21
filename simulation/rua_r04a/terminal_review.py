@@ -54,7 +54,9 @@ for q in b[1:]:
     r=receipts[cid]
     assert not intents[cid]['parent'] and not q['errors'] and r['steps']==q['end']
     turn,msg=received[cid]
-    assert msg==r
+    body=msg.get('receipt',msg)
+    assert {k:body[k] for k in r}==r
+    print('delivered_extensions',sorted(body.keys()-r.keys()))
     if q['error']:assert q['error']=='endpoint_residual' and r['status']=='partial' and r['permission']=='new_check'
     print('direct',q['end'],r['status'],turn)
 z0=next(r for r in a if r['terminal'])['objects']['19']['xyz'][2]
