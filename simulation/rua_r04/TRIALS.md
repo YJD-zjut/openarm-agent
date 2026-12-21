@@ -208,3 +208,5 @@ R04M-RA40 RA39独立二次GrabCut的mask SHA不一致，按设计拒绝混用，
 R04M-RA41 RA40短轴单符号无IK且未运动；开发者新实例按原测量从短至长检查两轴两符号，不增加实际动作次数，首个规划可行方向才执行，后续固定所选方向，保留全部拒绝。RA42 原RA12同48回归。
 
 R04M-RA43 RA41离线 -m rua_g2.load_review runs/708729ec7a334edc9a11344d9c38c7b9。RA44 原RA38/39/40/41沿bundle归档。RA45 同法归档RA31所在runs。
+
+R04M-RA46 隔离只读 -m rua_r04a.projection_check，真实E05快照关闭旧顶面，测试自选visible_regions.support_projection与默认关闭、mask身份、点数、旧快照及不产生动作。

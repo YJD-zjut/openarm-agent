@@ -24,3 +24,26 @@ def footprint(obs,mask,support_axes):
         visible_height_m=float(high-low),visible_spans_m=spans.tolist(),directions=directions.tolist(),
         pixels=len(points),depth_mad_m=float(mad),identity=None,action_permission=False,
         limitation='Projected visible bounds, sensitive to mask leakage and occlusion. Axes unordered, signs arbitrary. No hidden size or grasp pose inferred.')
+
+
+class SupportProjection:
+    """Explicitly requested geometry only. Assumes the calibrated simulation support."""
+    def setup(self):
+        cfg,tools,goal,budget=super().setup()
+        f,=[t['function'] for t in tools if t['function']['name']=='visible_regions']
+        f['parameters']['properties']['support_projection']=dict(type='boolean',
+            description='可选，同时测量同一掩膜在仿真桌面坐标系的可见包络、轴方向与投影中点。轴符号及遮挡不定，不是抓取位姿。')
+        return cfg,tools,goal,budget
+
+    def call(self,s,n,a,ev):
+        if n!='visible_regions' or 'support_projection' not in a:
+            return super().call(s,n,a,ev)
+        from model import axes
+        args=dict(a)
+        if not args.pop('support_projection'):
+            return super().call(s,n,args,ev)
+        s.current(args['snapshot_id'])
+        obs=s.cameras_by_id[s.snap,args['camera']]
+        r=obs.region_evidence(args['box'],s.snap,measure_mask=lambda o,m:footprint(o,m,axes))
+        return dict(source=r['source'],box=args['box'],regions=r['regions'],backend=r['backend'],
+                    support_source='OpenArm simulation static table frame, not measured object attitude')
