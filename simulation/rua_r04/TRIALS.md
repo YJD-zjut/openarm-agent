@@ -251,3 +251,4 @@ RB30 isolated -m rua_r04b.binding decision/simulation/runs。RB16D原27及26逐I
 RB31 isolated -m rua_r04b.interval check constant 0，B-M03/06。E05新任务，仿真1–5s观察要求放首位，暴露运动时间及已有订阅记录范围，不自动订阅。RB32A/C/D 分别change/constant/other，GPU0/2/3同非思考既有4B。SSH09 trio15、QUEUE15G0/2/3 持久bash rua_r04b/queue15.sh g，SVC15G0/2/3，单次自主，RB33同评分，RB34主客端对账，RB35分层归档。任务技能、回复、窗内实际看到和物体身份、变化识别、合理未知分记；初始蓝块1.5–4s变化/不变/仅操作对象变化，不向模型披露干预。无单因素因果/稳定率主张。
 RB36 isolated -m rua_r04b.phase_audit e4d5e90 211–218 221 241–244。原记录独核两相位、原图委托像素、请求时序与体19位移，无重放。
 RB36B 同RB36全量，首轮到S241，242下载不全EOF；从Git补取核验，显式分开81步到首次传送前漂移和实际传送后位移。RB37同程序a2e80f2 S245–248。
+RB38 isolated -m rua_r04b.hinge_check 原RA09四组。开发者选择首个双侧接触采样作条件假设起点，比较RB13原两物种子静止与之后随手，首个接触缺口之后单列。离线掩膜仅评分，非持有判定，反序拒绝。
