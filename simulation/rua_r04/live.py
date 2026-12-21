@@ -1,4 +1,5 @@
 """OpenArm isolated sensor tap. Snapshot and execution privileges stay in Bound."""
+from collections import Counter
 import hashlib
 import json
 import time
@@ -89,7 +90,13 @@ class Live(Bound):
         def brief(e):
             return {k:e[k] for k in ('revision','camera','time_s','status','visible_m','relative_tcp_m',
                                        'identity','inference','prediction_m','innovation_m','contacts','load','delta_m','state_id')}
-        return dict(cursor=len(r.log),latest=[dict(brief(e),historical=e['time_s']!=self.d.time or
+        history={}
+        for camera in r.latest:
+            rows=[e for e in r.log if e['camera']==camera]
+            history[camera]=dict(samples=len(rows),span_s=[rows[0]['time_s'],rows[-1]['time_s']],
+                                 counts=dict(Counter(e['status'] for e in rows)),
+                                 hypotheses=dict(Counter(e['inference'] for e in rows)))
+        return dict(history=history,cursor=len(r.log),latest=[dict(brief(e),historical=e['time_s']!=self.d.time or
                      e['invalidated_by'] is not None) for e in r.latest.values()],
                     receipt=r.receipts[-1] if r.receipts else None)
 
@@ -120,6 +127,14 @@ class Active(General):
             except (ValueError,KeyError) as exc:return dict(error=str(exc),dispatched=False)
         before=len(s.ops)
         out=super().call(s,n,a,ev)
+        if out.get('reason')=='wrist_visibility' and len(s.ops)>before:
+            # The failed match is not a claim that the wrist image is empty.
+            sid=s.ops[-1].get('alignment',{}).get('snapshot_id')
+            if sid and sid==s.snap:
+                wrist=s.views['d435']
+                out=dict(out,wrist_evidence=dict(snapshot_id=sid,observed_surfaces=len(wrist),
+                    cropped=sum(bool(v.get('edge')) for v in wrist),
+                    meaning='no unique accepted complete surface match; visibility and identity unresolved'))
         if s.stream and len(s.ops)>before:
             s.stream.receipt(len(s.ops),out.get('status','unknown'),s.d.time)
             if not s.locked and out.get('status')=='completed':s.sample()
