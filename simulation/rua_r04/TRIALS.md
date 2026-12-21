@@ -255,3 +255,4 @@ RB38 isolated -m rua_r04b.hinge_check 原RA09四组。开发者选择首个双�
 RB39 isolated -m rua_r04b.prereq a2e80f2，确认旧轨迹、支撑预检、程序尾读与247/248原点和剩余量。RB40 isolated -m rua_r04b.pair_read next/simulation/runs 原A/C逐轮实际图像差统计。RB35A 先归档 RB32A/C，RB35仅余D。
 RB41 isolated -m rua_r04b.final_tasks d5a88b2 231，原档按受理与异常分列，四指垫接触、原始回执及终止时间。
 RB42 isolated -m rua_r04b.diverse check E01 0。RB43A/C各一次，非保留集E01绿柱提离保持、E03蓝块提离保持并报告途中相对手的位置变化，沿原严格评分，过程证据与弃权另列，均不施加变色。B-M03/05/06 4B原非思考，SSH10 dual16，QUEUE16G0/2托管bash rua_r04b/queue16.sh g，SVC16G0/2。监工可选compare_motion_interval。只额外记录生成长度（每256 token，不读内容不改分不终止），不接管旧请求。RB44A/C评分、RB45A/C原件核对，RB46归档。无重复试到成功。
+RB47 isolated -m rua_r04b.ray_audit 3d800b1 90a8e67。离线用已核57194c4 E02几何、原a11与双相机K/T，独立求两盒射线首次交深，31查询及固定210/225对照，像心±0.5像素敏感性。无命中不强行指认，几何在后不判为可见。
