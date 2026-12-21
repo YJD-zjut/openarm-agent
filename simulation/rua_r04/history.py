@@ -39,6 +39,11 @@ def frame(s, reference, revision):
 
 
 class History(Active):
+    system=Active.system+(
+        ' 普通get_robot_snapshot只采调用时刻，后台默认不保存运动期原始帧。'
+        '可选watch_camera录整幅、watch_pixel录图并追踪有彩线索；read_watch查记录游标和采样时段，'
+        'read_watch_images按revision回看实际原图。工具返回后物理状态可能已变，历史图不授权动作。'
+        '是否订阅、选哪个视角、是否回看及如何使用证据由你判断。')
     def setup(self):
         cfg,tools,prompt,budget=super().setup()
         camera=dict(type='string',enum=['d415','d435'])
