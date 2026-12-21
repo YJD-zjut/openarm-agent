@@ -188,7 +188,8 @@ class Sim:
         if self.cfg.get("free_yaw08"):
             from transport08 import routes
             log = []
-            route = routes(self.m, self.d, T[:3,:3], xy, z, self.d.qpos[9:16], self.planner, log, getattr(self,"grasp_height",.05), self.cfg.get("hybrid11"))
+            route = routes(self.m, self.d, T[:3,:3], xy, z, self.d.qpos[9:16], self.planner, log, getattr(self,"grasp_height",.05), self.cfg.get("hybrid11"),
+                lower_tcp_above_table=getattr(self,"lower_tcp_above_table",None))
             put(self.run / f"transport-{len(self.ops)}.json", log)
             if route is None:
                 raise ValueError("bounded_transport_search_failed")

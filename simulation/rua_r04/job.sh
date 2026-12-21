@@ -22,6 +22,8 @@ if [[ $1 == _run ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18439:127.0.0.1:18439 evorua
   elif [[ "$1" = pair12 ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18540:127.0.0.1:18440 -L 127.0.0.1:18541:127.0.0.1:18441 evorua
+  elif [[ "$1" = pair14 ]];then
+    ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18642:127.0.0.1:18442 -L 127.0.0.1:18643:127.0.0.1:18443 evorua
   elif [[ "$1" = tunnel4 ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30         -L 127.0.0.1:18440:127.0.0.1:18440 -L 127.0.0.1:18441:127.0.0.1:18441         -L 127.0.0.1:18442:127.0.0.1:18442 -L 127.0.0.1:18443:127.0.0.1:18443 evorua
   else
