@@ -32,7 +32,7 @@ class Live(Bound):
         self.next_s=self.d.time
         self.sample()
         return dict(reference=token,period_sim_s=self.period_s,views=views,
-                    initial=self.summary(),source='appearance only, previous live cue replaced')
+                    initial=self.summary(),source='image archive' if pixel is None else 'appearance only',replaces_previous=True)
 
     def sample(self):
         # Post-state forward evaluated on a private copy, not a second physics writer.
@@ -93,7 +93,7 @@ class Live(Bound):
         history={}
         for camera in r.latest:
             rows=[e for e in r.log if e['camera']==camera]
-            history[camera]=dict(samples=len(rows),span_s=[rows[0]['time_s'],rows[-1]['time_s']],
+            history[camera]=dict(samples=len(rows),first_revision=rows[0]['revision'],last_revision=rows[-1]['revision'],span_s=[rows[0]['time_s'],rows[-1]['time_s']],
                                  counts=dict(Counter(e['status'] for e in rows)),
                                  hypotheses=dict(Counter(e['inference'] for e in rows)))
         return dict(history=history,cursor=len(r.log),latest=[dict(brief(e),historical=e['time_s']!=self.d.time or
@@ -130,11 +130,15 @@ class Active(General):
         if out.get('reason')=='wrist_visibility' and len(s.ops)>before:
             # The failed match is not a claim that the wrist image is empty.
             sid=s.ops[-1].get('alignment',{}).get('snapshot_id')
-            if sid and sid==s.snap:
-                wrist=s.views['d435']
+            if sid and sid in getattr(s,'surfaces',{}):
+                # dispatch invalidates snap even when this internal inspection stops.
+                wrist=s.surfaces[sid]['d435']
                 out=dict(out,wrist_evidence=dict(snapshot_id=sid,observed_surfaces=len(wrist),
                     cropped=sum(bool(v.get('edge')) for v in wrist),
                     meaning='no unique accepted complete surface match; visibility and identity unresolved'))
+        if n=='select_contact' and out.get('contact_ref'):
+            out=dict(out,center_hypothesis_present=out.get('assumed_center_base_m') is not None,
+                     scope='current snapshot only; close needs a centre hypothesis and an independent guard check')
         if s.stream and len(s.ops)>before:
             s.stream.receipt(len(s.ops),out.get('status','unknown'),s.d.time)
             if not s.locked and out.get('status')=='completed':s.sample()
