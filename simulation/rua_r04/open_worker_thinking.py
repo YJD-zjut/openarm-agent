@@ -34,8 +34,8 @@ def turn(d, i, native, proc, net, device, dtype, stops, cap):
     x = x.to(device)
     if images:
         x['pixel_values'] = x['pixel_values'].to(dtype)
-    from r04_thinking import end_ids,parse
-    effective_stops={k:stops[k] for k in end_ids(stops)} if thinking else stops
+    from r04_thinking import end_ids,parse,parse_answer
+    effective_stops={k:stops[k] for k in end_ids(stops)}
     ids = net.generate(**x, do_sample=False, max_new_tokens=room, use_cache=True,
                        eos_token_id=list(effective_stops))[0, length:].tolist()
     result.update(token_ids=ids, usage=dict(prompt_tokens=length, completion_tokens=len(ids),
@@ -53,7 +53,7 @@ def turn(d, i, native, proc, net, device, dtype, stops, cap):
         if thinking:
             msg=parse(decode(ids[:-1],skip_special_tokens=False,clean_up_tokenization_spaces=False),stop,d['tools'],native)
         else:
-            msg = native.parse_turn(text if stop == 'eos' else raw, stop, d['tools'])
+            msg = parse_answer(decode(ids[:-1],skip_special_tokens=False,clean_up_tokenization_spaces=False),d['tools'],native)
         for j, call in enumerate(msg.get('tool_calls', [])):
             call['id'] = f'native_{i}_{j}'
         result['choices'] = [dict(message=msg, finish_reason='tool_calls' if msg.get('tool_calls') else 'stop')]

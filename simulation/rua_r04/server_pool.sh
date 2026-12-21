@@ -13,11 +13,11 @@ test ! -e "$out/start"
 exec >>"$out/log" 2>&1
 trap 'rc=$?; echo "$(date -Ins) $rc" > "$out/exit"' EXIT
 exec 9>"runtime/s9c-gpu$gpu.lock"
-flock -n 9
+flock -n 9 || { echo "GPU $gpu lock busy before startup"; exit 75; }
 test "$(hostname -s)" = robot-04
 # Refuse occupied GPUs, including jobs outside our lock convention.
 free=$(nvidia-smi -i "$gpu" --query-gpu=memory.used --format=csv,noheader,nounits)
-test "$free" -lt 100
+test "$free" -lt 100 || { echo "GPU $gpu still using $free MiB before startup"; exit 75; }
 echo "$(date -Ins) launcher=$$ gpu=$gpu port=$port tmux=$TMUX" > "$out/start"
 cat /proc/self/cgroup >> "$out/start"
 sha256sum -c experiments-lite/EM-service-JR376yoz/versions

@@ -34,6 +34,14 @@ class Thinking(TestCase):
         self.assertNotIn('tool_calls',plain)
         self.assertEqual(plain['content'],'证据不足，停止。')
 
+    def test_complete_multi_read_turn(self):
+        tool='<tool_call><function=move_test><parameter=x>1</parameter></function></tool_call>'
+        result=thinking.parse_answer('读取一。'+tool+'读取二。'+tool,TOOLS,native)
+        self.assertEqual(len(result['tool_calls']),2)
+        self.assertEqual([json.loads(c['function']['arguments']) for c in result['tool_calls']],[{'x':1},{'x':1}])
+        self.assertRaises(ValueError,thinking.parse_answer,tool+'<tool_call>',TOOLS,native)
+        self.assertRaises(ValueError,thinking.parse_answer,tool+'<|im_start|>user',TOOLS,native)
+
     def test_bad_boundaries(self):
         for text,end in [('answer','eos'),('x</think>x</think>answer','eos'),
                          ('x</think><|im_start|>user','eos'),('x</think>answer','</tool_call>')]:

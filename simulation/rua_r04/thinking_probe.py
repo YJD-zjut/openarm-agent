@@ -22,6 +22,8 @@ def one(gpu):
     root.mkdir()
     on=gpu>=2
     client=Native(262144,port=18440+gpu,thinking=on,timeout=1800)
+    health=client.request('GET','/')
+    assert health['alive'] and health['worker']['ready'] and health['worker']['thinking_mode'] is on
     wrong=Native(262144,port=18440+gpu,thinking=not on)
     base=dict(model='qwen4',profile=PROFILE,temperature=0,reasoning_effort='high' if on else 'low')
     negative=wrong(dict(base,tools=[],messages=[dict(role='user',content='仅回复OK。')]))
