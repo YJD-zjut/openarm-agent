@@ -3,7 +3,7 @@ import base64,io,json,sys,hashlib
 import numpy as np
 from PIL import Image
 from r04b_live_score import score,root,rows
-from r04b_live import CASES
+from r04b_live import CASES,FEEDBACK
 
 def digest(tag):
     r=score(tag)
@@ -34,7 +34,7 @@ def digest(tag):
             req['ms_relative_to_motion_end']={k:(q[k]-r['return_ns'])/1e6 for k in ['capture','sent','ready']}
         request.append(req)
     lag=[(x['ns']-x['due_ns'])/1e6 for x in inputs]
-    return dict(tag=tag,condition=CASES.get(tag),calls=request,meta=r['meta'],late_input_ms=max(lag),
+    return dict(tag=tag,condition=(CASES|FEEDBACK).get(tag),calls=request,meta=r['meta'],late_input_ms=max(lag),
         terminal=r['terminal'],consumed=r['consumption'],start=r.get('start'),end=r.get('end'),
         brake=r.get('brake_step'),first=r.get('first_mm'),total=r.get('total_mm'),
         tail=r.get('tail_mm_s'),held_boundaries=r.get('opposed_air_all_boundaries'))

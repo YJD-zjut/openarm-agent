@@ -56,3 +56,21 @@ class Watch(unittest.TestCase):
             with patch('r02_clock.Clock.after'):
                 for i in range(11,90):c.after(i,None,dict(time=.05*i),None,None)
             self.assertEqual([a.args[1] for a in c.record.call_args_list],expect)
+
+class Reference(unittest.TestCase):
+    def test_actual_late_wire(self):
+        from r04b_live import revised,after_observe,delta_goal
+        wire=json.loads(Path('r03c_data/R04S248/4.wire.refs').read_text())
+        current=json.loads(wire['messages'][-1]['content'][0]['text'])['eef']
+        base=json.loads(wire['messages'][0]['content'].split('or end. ')[-1])['lift_tcp']
+        action=json.loads(Path('r03c_data/R04S248/candidate-4.json').read_text())['call']
+        self.assertAlmostEqual(action[2]['delta_m'][0],base[0]+.03-current[0],places=14)
+        self.assertRaises(ValueError,revised,action)
+        x=dict(eef=base,quat=[1,0,0,0])
+        for sign in [-1,1]:
+            k,d=revised(('id','shift_world',dict(total_offset_from_lift_m=[sign*.03,0,0])))
+            self.assertAlmostEqual(delta_goal(x,dict(delta_m=d))['xyz_m'][0],base[0]+sign*.03)
+        b=dict(steps=150,eef=current)
+        for st in ('unknown','partial','locked'):
+            self.assertRaises(ValueError,after_observe,x,b,dict(status=st),1)
+        self.assertEqual(after_observe(x,b,dict(status='partial',reason='visual_revocation'),2)['observe_calls_since_return'],2)

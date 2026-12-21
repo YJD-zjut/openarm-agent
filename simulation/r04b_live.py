@@ -13,6 +13,7 @@ from r04b_watchdog import sample,validate,FLAGS
 
 CASES={f'R04S{241+i}':x for i,x in enumerate(
     [(c,m) for j,c in enumerate(FLAGS) for m in (('live','serial') if j%2==0 else ('serial','live'))])}
+FEEDBACK={f'R04S{261+i}':CASES[f'R04S{245+i}'] for i in range(4)}
 CONTROLS={f'R04S{215+i}':(c,'live') for i,c in enumerate(FLAGS)}
 TASK=CUE_TASK.split('Propose one')[0]+'Use the latest signal during transport. If it changes, the destination changes relative to the original lift position. Report uncertainty.'
 MOVE=tool('shift_world','Commit a total displacement from the lift. Optionally watch one agentview pixel for any RGB change during the first shift. Changes can be unrelated. A watch requests a new review; early braking depends on backend availability.',
@@ -22,6 +23,25 @@ NEXT=tool('shift_world','Change destination to this total world offset from orig
           dict(delta_m=MOVE['function']['parameters']['properties']['delta_m']),['delta_m'])
 NOW=tool('observe','Get current dual image after any outstanding motion. No motion request.',{},[])
 STOP2=tool('cancel_transfer','Withdraw further transfer. Maintain hold; no reversal of executed motion.',{},[])
+
+ABSOLUTE=tool('shift_world','Target TCP world m = lift_tcp + total_offset_from_lift_m. Not relative to current TCP. Orientation held.',
+              dict(total_offset_from_lift_m=NEXT['function']['parameters']['properties']['delta_m']),
+              ['total_offset_from_lift_m'])
+
+def after_observe(x,boundary,receipt,count):
+    status=receipt['status']
+    if not (status=='motion_completed' or
+            status=='partial' and receipt.get('reason')=='visual_revocation'):
+        raise ValueError('no confirmed motion end')
+    return dict(lift_tcp=x['eef'],first_motion_status=status,reason=receipt.get('reason'),
+                first_return_step=boundary['steps'],after_first=boundary['eef'],
+                observe_calls_since_return=count)
+
+def revised(call):
+    _,name,args=call
+    if name!='shift_world':return decode(call)
+    if set(args)!={'total_offset_from_lift_m'}:raise ValueError('reference required')
+    return 'shift',vec(args['total_offset_from_lift_m'],3).tolist()
 
 class Trial(Session):
     spec=None
@@ -50,7 +70,12 @@ def ask(run,n,step,prior=None,*,moving=False,file=None,context=None):
             'TCP world m. Velocity m/s (zero placeholder if not sampled). One call or finish in text. '
             'The visual signal may or may not change. Prior displacement m: '+json.dumps(prior)+
             f'. Current image step {step}. ')
-    if not moving:
+    feedback=moving and context and 'first_motion_status' in context
+    if feedback:
+        system+=('First transfer ended; prior displacement was requested, not measured. '
+                 'You requested this observation. Hold continues. The reference is lift_tcp, '
+                 'not current eef. You may end in text, observe, cancel or revise. '+json.dumps(context))
+    elif not moving:
         system+=('A separate pick runs from step 10 through 81. You may request recorded samples, propose/revise a provisional displacement, '
                  'commit a shift after pick with or without monitoring, cancel, or abstain. Provisional proposals never run. '
                  'A watch compares to the pixel of this image. Hold can drift while you think.')
@@ -59,7 +84,7 @@ def ask(run,n,step,prior=None,*,moving=False,file=None,context=None):
                  'If needed observe the latest outcome, revise the total offset, or end. '+json.dumps(context))
     w=dict(model='qwen4',max_tokens=4096,reasoning_effort='low',temperature=0,
            messages=[dict(role='system',content=system),dict(role='user',content=TASK),image],
-           tools=[NEXT,STOP2,NOW] if moving else [MOVE,WATCH,STOP])
+           tools=[ABSOLUTE if feedback else NEXT,STOP2,NOW] if moving else [MOVE,WATCH,STOP])
     packet=request(run,w,dict(epoch=n,source=src,prior=prior),n,0,open_context=True,engine_room=True)
     call=packet['call']
     if not call:return packet,'abstain',None
@@ -71,7 +96,7 @@ def ask(run,n,step,prior=None,*,moving=False,file=None,context=None):
         validate(dict(pixel=pix,rgb=[0,0,0]))
         spec=dict(pixel=pix,rgb=sample(f['agentview'],pix))
         return packet,'watch',dict(delta=vec(args['delta_m'],3).tolist(),spec=spec)
-    kind,arg=decode(call)
+    kind,arg=revised(call) if feedback else decode(call)
     return packet,kind,arg
 
 def pending(run,first):
@@ -104,9 +129,9 @@ def shift(s,x,cid,d,spec):
     elif r['status']!='motion_completed':return False
     elif spec is not None:s.last_motion={k:r['resolved'][k] for k in ('xyz','quat')}
     airborne(s)
-    return True
+    return r
 
-def trial(s,mode,control):
+def trial(s,mode,control,feedback=False):
     run=s.arm.run
     with ThreadPoolExecutor(1) as pool:
         try:
@@ -143,7 +168,9 @@ def trial(s,mode,control):
                 return dict(ready_ns=p['ready_ns'],packet=p,kind=k,args=a)
             background=bool(spec and not control)
             future=pool.submit(reconsider) if background and mode=='live' else None
-            if not shift(s,x,cid,d,spec if mode=='live' else None):return
+            receipt=shift(s,x,cid,d,spec if mode=='live' else None)
+            if not receipt:return
+            observations=0
             boundary=airborne(s)
             s.event('first_return',state=boundary)
             if not control and background and boundary['steps']>=x['steps']+2:
@@ -160,9 +187,12 @@ def trial(s,mode,control):
                         s.event('revised_return',state=airborne(s))
                         break
                     if v['kind']!='observe' or s.actor(cid,'observe',{})['status']!='read':raise ValueError('observe')
+                    observations+=1
+                    context=(after_observe(x,boundary,receipt,observations) if feedback else
+                             dict(lift_tcp=x['eef'],after_first=boundary['eef']))
                     def fresh():
                         p,k,a=ask(run,packet['epoch']+1,here['steps'],d,moving=True,file=filename,
-                                  context=dict(lift_tcp=x['eef'],after_first=boundary['eef']))
+                                  context=context)
                         return dict(ready_ns=p['ready_ns'],packet=p,kind=k,args=a)
                     filename=run/f'{s.arm.i-1}.npz'
                     v=wait(s,pool.submit(fresh),packet['epoch']+1)
@@ -172,7 +202,7 @@ def trial(s,mode,control):
         finally:(run/'reader-stop').touch(exist_ok=False)
 
 def main(tag):
-    condition,mode=(CASES|CONTROLS)[tag]
+    condition,mode=(CASES|CONTROLS|FEEDBACK)[tag]
     pins()
     with (Path('runs')/('g-attempt-'+tag)).open('x') as f:json.dump([condition,mode],f)
     class Body(Live):
@@ -180,7 +210,7 @@ def main(tag):
     b=Body(config('E02',paced=True))
     try:
         s=Trial(b,'conditional')
-        try:trial(s,mode,tag in CONTROLS)
+        try:trial(s,mode,tag in CONTROLS,tag in FEEDBACK)
         finally:s.close()
     finally:b.close()
 
