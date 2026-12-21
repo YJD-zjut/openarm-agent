@@ -1,0 +1,29 @@
+E
+======================================================================
+ERROR: test_history (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_history
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/tmp/r04/int/simulation/rua_r04/test_history.py", line 12, in <module>
+    from rua_r04.controls import controls
+  File "/tmp/r04/int/simulation/rua_r04/controls.py", line 4, in <module>
+    from rua_r04.panda import sample
+  File "/tmp/r04/int/simulation/rua_r04/panda.py", line 5, in <module>
+    from rua_e.moving import frame
+  File "/tmp/r04/int/simulation/rua_e/moving.py", line 9, in <module>
+    from rua_perception.observation import Identity, Observation
+  File "/tmp/r04/int/simulation/rua_perception/observation.py", line 5, in <module>
+    from viewpoint10 import MetricView
+  File "/tmp/r04/int/simulation/viewpoint10.py", line 3, in <module>
+    from openarm_mcp.scene_geometry import View
+  File "/tmp/r04/int/integrations/codex_openarm_mcp/src/openarm_mcp/scene_geometry.py", line 4, in <module>
+    import cv2
+ModuleNotFoundError: No module named 'cv2'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

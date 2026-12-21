@@ -1,0 +1,31 @@
+E.
+======================================================================
+ERROR: test_observation_only (rua_r04.test_history.TestHistory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r04/int/simulation/rua_r04/test_history.py", line 26, in test_observation_only
+    s=e.sim_class(cfg)
+  File "/tmp/r04/int/simulation/rua_g2/body.py", line 27, in __init__
+    super().__init__(cfg)
+  File "/tmp/r04/int/simulation/rua_perception/physical.py", line 19, in __init__
+    super().__init__(cfg)
+  File "/tmp/r04/int/simulation/backend.py", line 83, in __init__
+    self.step(450)
+  File "/tmp/r04/int/simulation/backend.py", line 90, in step
+    self._integrate()
+  File "/tmp/r04/int/simulation/rua_r04/transient.py", line 31, in _integrate
+    super()._integrate()
+  File "/tmp/r04/int/simulation/rua_r04/live.py", line 86, in _integrate
+    super()._integrate()
+  File "/tmp/r04/int/simulation/rua_g2/sweep.py", line 18, in _integrate
+    super()._integrate()  # implicitfast retained pre-step geom_xpos, like Observer
+  File "/tmp/r04/int/simulation/rua_f/sensor.py", line 15, in _integrate
+    raise ValueError("unverified solve phase")
+ValueError: unverified solve phase
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.222s
+
+FAILED (errors=1)
+synthetic ok; sole neighbour still a candidate, never verified identity
+Panda [('agentview', 'ambiguous'), ('robot0_eye_in_hand', 'ambiguous')]
