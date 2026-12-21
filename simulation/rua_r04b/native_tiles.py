@@ -2,21 +2,24 @@
 import hashlib,json,os,sys
 from pathlib import Path
 
-def tile(fn,span=4096):
+def tile(fn,span=2):
+    """Split independent value heads. Every head retains the entire native recurrence."""
     def run(query,key,value,g,beta,chunk_size=64,initial_state=None,output_final_state=False,
             use_qk_l2norm_in_kernel=False):
-        if span%chunk_size or span<=0:
-            raise ValueError('unaligned recurrence')
-        carry=initial_state
+        import torch
         inputs=query,key,value,g,beta
-        n=query.shape[1]
-        if n==0 or any(x.shape[1]!=n for x in inputs):raise ValueError('time axis')
-        result=query.new_empty(value.shape)
+        n=query.shape[2]
+        if n==0 or any(x.shape[2]!=n for x in inputs):raise ValueError('head axis')
+        result=value.new_empty(value.shape)
+        states=[]
         for i in range(0,n,span):
-            block,carry=fn(*(x[:,i:i+span] for x in inputs),chunk_size=chunk_size,
-                    initial_state=carry,output_final_state=True,use_qk_l2norm_in_kernel=use_qk_l2norm_in_kernel)
-            result[:,i:i+span]=block
-        return result,carry if output_final_state else None
+            h=slice(i,i+span)
+            block,state=fn(*(x[:,:,h].contiguous() for x in inputs),chunk_size=chunk_size,
+                    initial_state=None if initial_state is None else initial_state[:,h],
+                    output_final_state=output_final_state,use_qk_l2norm_in_kernel=use_qk_l2norm_in_kernel)
+            result[:,:,h]=block
+            if output_final_state:states.append(state)
+        return result,torch.cat(states,dim=1) if states else None
     return run
 
 def install(path):

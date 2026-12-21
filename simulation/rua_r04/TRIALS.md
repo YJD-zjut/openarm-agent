@@ -237,3 +237,4 @@ R04M-RB07A–D isolated -m rua_r04b.tilt pitch_rad neighbor。沿RA41 E05无patc
 R04M-RB10 isolated -m rua_r04b.cross 3d800b1 c9b55b0/r04b_checks 对科学家f1256b9所引归因原表逐轮交评，无模型请求。
 RB10因服务停止与上层tool_calls非同一字段断言退出，RB10B原输入分开核服务结束与返回工具记录。
 R04M-RB11 B-M05 server GPU2独占锁，bash rua_r04b/launch_probe.sh R04M-RB11。隔离原生只读服务，沿Transformers5.3.0 Apache-2.0 torch_chunk_gated_delta_rule 64分块，外层4096流式传递原状态以降低FP32中间峰值，不裁输入输出、不共享跨请求缓存。63/4096/4097/8255原输出与末状态严格相等才继续。5个新身份依次RA04G1短、长、短、RA06G1历史已知OOM的八图填充、短，禁工具无控制；查token序列、峰值（进程累计）、异常、服务结束，无重试，不推断语义收益。
+RB11 8255长例跨时块FP舍入不同，按原规约在模型前退出。RB11B 同启动、硬件、检查与只读请求，改沿独立head轴分组，每次2头完整原递推，不降低严格一致性标准。
