@@ -8,7 +8,9 @@ from rua_g2.episode import General
 from rua_g2.body import OFFSET,candidates
 
 
-def witness(case):
+def witness(case, *, tilt_rad=0., neighbor=False):
+    if (tilt_rad or neighbor) and case != "footprint":
+        raise ValueError("only footprint has a support basis")
     e = General('E05','place')
     cfg,tools,_,_ = e.setup()
     if case in ('curved','tight'):
@@ -18,9 +20,12 @@ def witness(case):
         cfg['no_patches']=True
     if case=='pose':
         cfg['objects'][0][0] += .015
+    if neighbor:
+        # Development control: similar material beside, outside the selected ROI.
+        cfg["objects"][1]=[.042,-.025,.12,"yellow"]
     schema = {t['function']['name']:t['function']['parameters'] for t in tools}
     s = e.sim_class(cfg)
-    print(case,s.run.name,flush=True)
+    print(case,s.run.name,tilt_rad,neighbor,flush=True)
     ev = dict(observations=[],calls=[],search=[])
     def call(n,**a):
         validate(a,schema[n])
@@ -147,7 +152,8 @@ def witness(case):
                         for sign in (1,-1):
                             y=sign*np.array(f['directions'][idx])
                             z=-axes[:,2]
-                            orientations.append(np.column_stack([np.cross(y,z),y,z]))
+                            A=np.column_stack([np.cross(y,z),y,z])
+                            orientations.append(A@Rot.from_rotvec([0,tilt_rad,0]).as_matrix() if tilt_rad else A)
                     print('measured',center,f['visible_spans_m'])
             else:
                 R = axes@Rot.from_euler('ZX',[top['yaw']+np.pi/2,np.pi]).as_matrix()
@@ -157,6 +163,9 @@ def witness(case):
                 nonlocal R
                 for orientation in (orientations if case=='footprint' and not s.ops else [R]):
                     c = target+axes[:,2]*distance+orientation@OFFSET
+                    if tilt_rad and not s.ops:
+                        # First offset along actual approach axis, same final centre.
+                        c=target-.010*axes[:,2]-(distance+.010)*orientation[:,2]+orientation@OFFSET
                     plan = call('plan_center',snapshot_id=s.snap,center_base_m=c.tolist(),
                                 closing_base=orientation[:,1].tolist(),approach_base=orientation[:,2].tolist())
                     print('plan',distance,orientation[:,1],plan['solution_found'],plan['dispatchable'])
