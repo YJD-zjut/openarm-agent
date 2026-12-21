@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 cd /data/vla/YJD_rua
 id=${1:?}
-[[ "$id" =~ ^R04M-SVC(03|04|05|06)G([0-3])(A)?$ ]] || exit 64
+[[ "$id" =~ ^R04M-SVC(03|04|05|06|07)G([0-3])(A)?$ ]] || exit 64
 family=${BASH_REMATCH[1]}
 gpu=${BASH_REMATCH[2]}
 port=$((18440+gpu))
@@ -29,7 +29,7 @@ fi
 if [[ "$family" = 05 ]];then
   export R04_ATTN=sdpa
 fi
-if [[ "$family" = 06 ]];then
+if [[ "$family" = 06 || "$family" = 07 ]];then
   export R04_ATTN=efficient
 fi
 export RUA_VERIFIED_CONTEXT=262144 # legacy profile field, now native config bound; not memory certification
