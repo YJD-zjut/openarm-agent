@@ -5,6 +5,7 @@ from r04a_pair import PAIRS
 from r03f_evidence import events,root
 
 class Tasks(Refresh):
+    phase_check=True
     def indexed(self,w):
         w=super().indexed(w)
         h,*rest=w['messages']

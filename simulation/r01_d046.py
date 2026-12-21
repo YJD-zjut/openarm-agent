@@ -290,6 +290,9 @@ class Window(A1Scope):
         return super().sample(d, index, terminal)
 
     def decorate(self, a):
+        if getattr(self,"continuous",False) and self.track.body is not None and self.track.facts['supported']:
+            from r04b_support import pair
+            a["table_phases"]=pair(self)
         if 'watch_pixel' in (a.get('cmd') or {}):
             a['watch_result']=self.watch_result
         e = self.measured()

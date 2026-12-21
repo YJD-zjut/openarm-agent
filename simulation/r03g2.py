@@ -134,6 +134,11 @@ class Session(Sweep):
         return dict(w,max_tokens=fit(n,payload['max_tokens']))
 
     def prepare_motion(self,name,args,state):
+        if getattr(self,'phase_check',False) and name=="gripper" and isinstance(args,dict) and args.get("release_continuity")=="supported_open":
+            from r04b_support import check
+            from r01_d046 import check_prefix
+            row=check_prefix(self.arm.run,self.prefix46)[-1]
+            check(args,row.get("table_phases"),state["time"])
         if name=='move' and isinstance(args,dict) and 'continuation' in args:
             if args['continuation']!='contact_checked' or state['contact_checks']!=dict(empty=False,supported=False,opposed_recent=True):
                 raise ValueError('confirmed airborne opposed load required')
