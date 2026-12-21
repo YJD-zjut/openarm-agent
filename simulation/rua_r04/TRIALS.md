@@ -265,3 +265,4 @@ RB58 isolated -m rua_r04b.feedback_check 90a8e67的S201–204和d5a88b2的S231�
 RB59 isolated -m rua_r04b.cylinder，RB43A已知1号回执停在闭爪后，开发者E01独立首个绿色候选仅一次，原check原样记录拒绝对，不改许可，若同样停且状态已知，Base/TCP±Z规划仅solve不执行。RB60原评分，RB61归档。
 RB62 isolated -m rua_r04b.pressure RB59 实测柱面桌面解析间隙、求解接触和承载历史；RB63 isolated -m rua_r04b.archive_check RB51C 对比索引与实际送达，不动历史。
 RB64 isolated -m rua_r04b.idle_contact。E01/E03空闲参考各9.61s独立内存场景，原MuJoCo 3.6.0与仅打开多点接触对照，保留所有碰撞/控制/评判，不修改运行配置，不作执行许可，核法向与解析间隙/漂移。
+RB65 isolated -m rua_r04b.cylinder_multi。RB64静态E01同质量支撑约0.54N但不同数值沉降，开发者仅一次E01同原RB59，隔离MuJoCo3.6.0在新场景初始化前显式打开MULTICCD，原规划、负载1.5mm、保护、评分和候选选取均不动。接触模型对手指也改变，结果不追认旧试次、不作Agent成绩、不采纳默认物理。RB66原评分，RB67 pressure RB59 RB65，RB68分层归档。
