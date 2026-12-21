@@ -13,7 +13,7 @@ CASES.update(R04S51=('R04A','blue cube'),R04S52=('R04B','yellow rectangular box'
 CASES.update({k:('R04B','yellow rectangular box') for k in ('R04S81','R04S82','R04S83','R04S84','R04S85')})
 
 def run(tag):
-    from r04a_pair import PAIRS
+    from r04a_pair import PAIRS,SIGNALS,TRANSFER_TASK,body_for
     scene,label=PAIRS[tag][:2] if tag in PAIRS else CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
     if tag in PAIRS or tag in ('R04S51','R04S52','R04S81','R04S82','R04S83','R04S84','R04S85'):
@@ -22,6 +22,7 @@ def run(tag):
         task+=' Use your workspace to compose a conditional program of your choice. You may revise it and use direct tools. Choose the actions yourself.'
     if tag=='G2S27':
         task+=' Use your workspace to compute at least one measurement from your chosen observations. Decide how to act yourself.'
+    if tag in SIGNALS:task=TRANSFER_TASK
     if task==TASK:raise ValueError('task binding')
     pins()
     with urllib.request.urlopen('http://127.0.0.1:11439/v1/models',timeout=5) as api:
@@ -31,7 +32,8 @@ def run(tag):
     if (Path('r03c_data')/tag).exists():raise ValueError('archived')
     with (Path('runs')/('g-attempt-'+tag)).open('x') as f:
         json.dump(dict(start=time.time(),scene=scene,model=models),f)
-    b=Continuous(config(scene,paced=True))
+    body=body_for(tag) if tag in SIGNALS else Continuous
+    b=body(config(scene,paced=True))
     try:
         from r03g_delegate import Sweep
         if tag.startswith(('G2S','R04S')):

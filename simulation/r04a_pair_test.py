@@ -27,3 +27,12 @@ class Matched(unittest.TestCase):
         full.pop('workspace')
         self.assertEqual(full,offered(Direct))
         self.assertTrue({'move','gripper','follow_plan','experience'}<=set(full))
+
+class Signals(unittest.TestCase):
+    def test_equal_visible_config(self):
+        from r04a_pair import SIGNALS,body_for
+        a,b=SIGNALS
+        self.assertEqual(PAIRS[a],PAIRS[b])
+        self.assertEqual(body_for(a).worker_flags,('--r04-same',))
+        self.assertEqual(body_for(b).worker_flags,('--r04-cue',))
+        self.assertRaises(KeyError,body_for,'R04S104')
