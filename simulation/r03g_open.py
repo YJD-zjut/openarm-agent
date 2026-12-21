@@ -8,6 +8,7 @@ CASES={'GS20':('E02','blue cube'),'GS09':('E05','yellow rectangular box'),'GS01'
 
 CASES.update(G2S27=CASES['GS01'],G2S28=CASES['GS09'],G2S01=CASES['GS01'],G2S02=CASES['GS09'])
 
+CASES.update(R04S01=("R04A","blue cube"),R04S02=("R04B","yellow rectangular box"))
 def run(tag):
     scene,label=CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
@@ -25,7 +26,7 @@ def run(tag):
     b=Continuous(config(scene,paced=True))
     try:
         from r03g_delegate import Sweep
-        if tag.startswith('G2S'):
+        if tag.startswith(('G2S','R04S')):
             from r03g2 import Session
             s=Session(b,'conditional')
         else:s=(Sweep if tag=='GS20' else Uncapped)(b,'conditional')

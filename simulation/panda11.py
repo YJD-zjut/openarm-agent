@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -59,13 +59,16 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         if not (d46 and boxes=='E02' and a11==375 and clock is None):
             raise ValueError('isolated clock binding')
         from r02_clock import Clock
-        clock=Clock(out,'D2',capture_step=75)
+        if cue is not None:
+            from r04_clock import CueClock
+            clock=CueClock(out,cue)
+        else:clock=Clock(out,'D2',capture_step=75)
     priv = out / "evaluation"
     priv.mkdir()
     if damped_hold and not (d46 and boxes in ('E02','E05') and a11==375):
         raise ValueError('isolated hold binding')
     loads=None
-    if load_audit and not (d46 and boxes in ('E02','E05') and a11==375):
+    if load_audit and not (d46 and boxes in ('E02','E05','R04A','R04B') and a11==375):
         raise ValueError('isolated boxes required')
     count = 0
     try:
@@ -391,10 +394,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
 
 if __name__ == "__main__":
-    from r03re_window import FLAG,CLOCK
-    if sys.argv[4:] in ([FLAG],[CLOCK]):
+    from r03re_window import FLAG,CLOCK,CUES
+    if sys.argv[4:] in ([FLAG],[CLOCK]) or tuple(sys.argv[4:]) in CUES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
-               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:]==[CLOCK])
+               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:]!=[FLAG],cue=CUES.get(tuple(sys.argv[4:])))
         sys.exit(0)
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
