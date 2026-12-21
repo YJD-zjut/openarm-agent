@@ -45,3 +45,5 @@ python r04a_open.py NEW_ID E05 hold constant EXISTING_PORT
 最小原件见r04a_data/R04A-S01-W01。完整原档41文件14275739字节由科学家台式保管，Git纳入1051962字节，全部条目大小/SHA256及包含范围在manifest.json；完整异机备份尚未独立核验。Git包保留原physics.npz、contacts/config/layout/operations/stages、实际双相机PNG与body及完整调用回执，支持独立重算原hold评分；未复制原始深度与高频solve，不冒称完整受力机理复核。
 
 A-S01当前为候选实现和机械见证完成、待监工独核及新自主任务；A-S02/03/04/05与A-I00仍继续，不因本子项交付关闭R04-A。
+
+复算入口（simulation 目录，沿原 PYTHONPATH）：`python r04a_archive.py --verify r04a_data/R04A-S01-W01`。先核纳入的32项大小与SHA256，再在临时目录按原版重评并逐字段比较，复制件 operations.json 追加空白应在评分前拒绝。科学家自验，非监工对 W01 签署。监工已在工单限定复核 c38bbb7；同轮模型预先写出多个操作号即使顺序通过，也不能计入使用了本轮中间反馈的自主纠错。

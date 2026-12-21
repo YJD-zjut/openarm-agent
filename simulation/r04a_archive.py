@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import tempfile
 
 
 def main(tag):
@@ -32,4 +33,30 @@ def main(tag):
           sum(r['bytes'] for r in manifest if r['included']))
 
 
-if __name__=='__main__': main(sys.argv[1])
+def review(out):
+    from evaluate import evaluate
+    from rua_e.tasks import grade
+    m=json.loads((out/'manifest.json').read_bytes())
+    for row in m['files']:
+        if row['included']:
+            raw=(out/row['file']).read_bytes()
+            if len(raw)!=row['bytes'] or hashlib.sha256(raw).hexdigest()!=row['sha256']:
+                raise ValueError('archive integrity: '+row['file'])
+    original=out/'run'
+    with tempfile.TemporaryDirectory() as tmp:
+        p=Path(tmp)/'run';p.mkdir()
+        for f in original.iterdir():
+            if f.name!='evaluation.json':(p/f.name).symlink_to(f.resolve())
+        result=evaluate(p)
+        cfg=json.loads((original/'config.json').read_bytes())
+        key,goal=cfg['case'].split('-')
+        score=grade(key,goal,cfg,result)
+    if score!=json.loads((out/'job/physical.json').read_bytes()):
+        raise ValueError('physical score mismatch')
+    return dict(manifest_entries=len(m['files']),included=sum(r['included'] for r in m['files']),
+                strict_physical=score['physical'],source='original archived states and contacts, unchanged legacy criteria')
+
+
+if __name__=='__main__':
+    if sys.argv[1]=='--verify':print(json.dumps(review(Path(sys.argv[2])),indent=2))
+    else:main(sys.argv[1])
