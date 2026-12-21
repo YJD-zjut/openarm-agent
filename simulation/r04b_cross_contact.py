@@ -47,6 +47,39 @@ def audit(path):
                 last10_table=sum('front_table' in c for c in contacts),
                 min_cylinder_plane_gap_mm=round(float(gap.min()),4),
                 status=x['operations.json'][-1]['status'],reason=x['operations.json'][-1].get('reason')))
+
+def excerpts(path):
+    import ast,gzip
+    folder=path/'RB79'
+    print('extracts', (folder/'ref').read_text().strip())
+    for line in (folder/'log').read_text().splitlines():
+        tag,key,h,n,tail=line.split(' ',4)
+        group={'RB59':'RB61','RB65':'RB68'}.get(tag,'RB74')
+        assert any(row.split('\t')[0]==h and row.endswith('/'+key+'/solve.jsonl.gz')
+                   for row in (path/group/'index.tsv').read_text().splitlines())
+        extreme,lines=tail.split('original lines ')
+        expected=ast.literal_eval(extreme.split(') ',1)[1])
+        indices=ast.literal_eval(lines)
+        data=list(map(json.loads,gzip.open(folder/(tag+'.jsonl.gz'))))
+        assert len(data)==len(indices) and len(set(indices))==len(indices)
+        assert np.allclose(np.diff([x['solve_s'] for x in data[-100:]]),.001)
+        assert abs(data[-1]['solve_s']-(int(n)-1)*.001)<1e-8
+        vals=[]
+        for r in data:
+            assert r['target']==('block1' if group=='RB74' else 'block0') and r['frame']=='world'
+            hand=[c for c in r['contacts'] if c['role']=='hand']
+            table=[c for c in r['contacts'] if c['role']=='table']
+            vals.append([sum(np.dot(c['force_N'],c['on_target_normal']) for c in hand),
+                         max([-c['gap_m'] for c in table]+[0]),
+                         sum(c['force_N'][2] for c in hand),sum(c['force_N'][2] for c in table)])
+        v=np.array(vals)
+        for i,k in enumerate(['hand_normal_N','table_depth_m']):
+            peak,number=expected[k]
+            assert abs(peak-v[indices.index(number),i])<1e-8 and abs(peak-v[:,i].max())<1e-8
+        print(tag,'extracted max hand normal N, table depth mm, last100 mean hand z N, last hand/table z N',
+              np.round([v[:,0].max(),v[:,1].max()*1000,v[-100:,2].mean(),*v[-1,2:]],5).tolist())
+
 if __name__=='__main__':
     if not __debug__:raise RuntimeError()
     audit(Path(sys.argv[1]))
+    excerpts(Path(sys.argv[1]))
