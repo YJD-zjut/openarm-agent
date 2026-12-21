@@ -32,7 +32,7 @@ d,=[r for r in events if r['kind']=='delivery' and receipt['call_id'] in r['rece
 turn,=[i for i in range(1,44) if files[f'{i}.wire']==d['wire']]
 assert d['accepted_response'] and receipt['result']['status']=='unknown'
 msg,=[m for m in wire(turn)['messages'] if m.get('tool_call_id')==receipt['call_id']]
-assert json.loads(msg['content'])==receipt['result']
+assert json.loads(msg['content'])['receipt']==receipt['result'] and json.loads(msg['content'])['physical_stop']=='not established'
 print('unknown',last,ack['verification_error'],turn,len(dispatch),end)
 rows=data('a11.jsonl'); pairs=data('pairs.jsonl'); boundaries=data('boundary.jsonl')
 assert sum(b['scans'] for b in boundaries)==158*25

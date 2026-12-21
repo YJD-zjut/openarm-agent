@@ -194,3 +194,5 @@ R04M-RA29 / RA30 离线只读R04M-RA17五例、RA13/14四例终态后分别运�
 R04M-RA31 开发者隔离新实例 -m rua_r04a.check_optional，原E05变色，一次既有抓持，验证快照默认不录、可选视角、已有订阅不覆盖、运动后及停订后ROI可回取、动态schema多轮幂等。无模型。
 
 R04M-RA32 A-I00交叉复核，固定760046e改动135文件blob核对，-m rua_r04a.panda_check 其r03c_data/R04S101。逐wire回填核SHA与用量，a11、pairs、loads、实际unknown送达及最后物理派发分读。无新增模型/仿真。
+
+R04M-RA33 RA32已核43个wire，回执外层实际含physical_stop与available而非裸回执。核内层完整等值及外层未确停，继续原对账。
