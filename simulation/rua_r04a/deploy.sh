@@ -8,7 +8,7 @@ rev=$(git rev-parse HEAD)
 gpu=$1
 [[ $gpu =~ ^[0-3]$ ]]
 family=${2:-11}
-[[ $family = 11 || $family = 12 ]]
+[[ $family = 11 || $family = 12 || $family = 13 ]]
 id=R04M-SVC${family}G$gpu
 d=$HOME/evorua-sim-runtime/R04M-jobs/$id
 mkdir "$d"

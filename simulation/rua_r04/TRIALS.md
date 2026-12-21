@@ -229,3 +229,4 @@ R04M-RA61 [Monitor][HC] A-I00 科学家3d800b110fbcd21166990fc4970945f30128b650�
 R04M-RA62 [Monitor][HC] -m rua_r04a.report_review 同RA61输入，按实际metric原事件时点对齐目标与信号投影，检验终报高度测量是否来自提离后目标。不推断模型内部注意。
 
 R04-B 99a0090 [Monitor][HC] 独立隔离仿真。R04M-RB01 isolated -m rua_r04b.check 同条件/权限；SVC13G0–3（各R04M-前缀）沿11锁、学校已有Qwen3.5-4B 851bf6e8原配置部署，SSH07独占tunnel4。RB03A/B/C/D isolated -m rua_r04b.trial tag mode GPU，一次一格，前3思考，新RB01布局黄盒放置及蓝块第1–5秒状态判断，change/constant/other三组沿原[1.5,4)干预，记录真实时刻、遮挡、可见范围、订阅及模型送达与反应，不替模型决定是否观察、工具或动作。D ordinary 同RA13D E02提离保持非思考，仅BoundClose条件schema。执行/反馈/终答与物理分列，保留失效、未知不重发，无人工轮次或生成上限。END13等各终态及桥配对后释放本组，RB04A–D isolated -m rua_r04b.score runs/ID 原独立物体评分。主机本地systemd及校内tmux，原始目录见request、runs、bridge，预登记不代表运行。
+RB01过。首次部署前本地脚本族号校验仍限11/12，尚未建立13远端或本地任务目录，改用原deploy补充13，SSH07沿用。
