@@ -35,11 +35,14 @@ def analyze(p):
             result['object_state_time']=a['time'][k]
         d.qpos[:18]=q0
         closest=[]
+        active=[]
         steps=1+int(max(abs(goal-q0[9:16]))/.015)
         for q in np.linspace(q0[9:16],goal,steps*20+1):
             d.qpos[9:16]=q
             mj.mj_forward(m,d)
-            closest.append(min(mj.mj_geomDistance(m,d,m.geom(n).id,m.geom('block0').id,float('inf'),None) for n in PADS))
+            active.append(any(set(c.geom)=={m.geom(n).id,m.geom('block0').id} for n in PADS for c in d.contact))
+            closest.append(min(mj.mj_geomDistance(m,d,m.geom(n).id,m.geom('block0').id,1.,None) for n in PADS))
+        result.update(active_grid=sum(active[::20]),active_dense=sum(active),dense_samples=len(active))
         result['min_original_grid_m']=min(closest[::20])
         result['min_dense_grid_m']=min(closest)
         result['tracking_rad']=st['peak_joint_tracking_rad']
