@@ -20,6 +20,8 @@ if [[ $1 == _run ]];then
   test "$(git rev-parse HEAD)" = "$1";shift
   if [[ "$1" = tunnel ]];then
     ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30 -L 127.0.0.1:18439:127.0.0.1:18439 evorua
+  elif [[ "$1" = tunnel4 ]];then
+    ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o RemoteCommand=none -o ServerAliveInterval=30         -L 127.0.0.1:18440:127.0.0.1:18440 -L 127.0.0.1:18441:127.0.0.1:18441         -L 127.0.0.1:18442:127.0.0.1:18442 -L 127.0.0.1:18443:127.0.0.1:18443 evorua
   else
     exec 9>"$OPENARM_SIM_ROOT/G2M-jobs/openarm.lock";flock -n 9
     python "$@"
