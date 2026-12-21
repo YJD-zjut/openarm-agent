@@ -118,7 +118,15 @@ def witness(case):
             from model import axes
             if case in ('curved','tight','no_top','refined','footprint'):
                 # Operator's approximate box in the image. Visible bounds only.
-                r = call('visible_regions',**cam,box={'curved':[468,195,566,305],'tight':[482,230,550,304],
+                if case=='footprint':
+                    from rua_r04a.footprint import footprint
+                    obs=s.cameras_by_id[s.snap,'d415']
+                    r=obs.region_evidence([470,198,553,316],s.snap,
+                        measure_mask=lambda obs,mask:footprint(obs,mask,axes))
+                    r.pop('region_overlay_rgb')
+                    ev['calls'].append(dict(tool='developer_region_evidence',result=r))
+                else:
+                    r = call('visible_regions',**cam,box={'curved':[468,195,566,305],'tight':[482,230,550,304],
                      'no_top':[470,198,553,316],'footprint':[470,198,553,316],'refined':[470,198,553,316]}[case])
                 item, = r['regions']
                 lo,hi = np.array(item['visible_geometry']['aabb_m'])
@@ -127,10 +135,7 @@ def witness(case):
                 target = np.r_[center[:2],hi[2]]
                 R = axes@Rot.from_euler('ZX',[1.4,np.pi]).as_matrix()
                 if case=='footprint':
-                    from rua_r04a.footprint import footprint
-                    obs=s.cameras_by_id[s.snap,'d415']
-                    seg,=obs.segment_region(r['box'])['instances']
-                    f=footprint(obs,seg['mask'],axes)
+                    f=item['measurement']
                     assert f['region_id']==item['region_id']
                     put(s.run/'footprint.json',f)
                     center=np.array(f['visible_center_m'])

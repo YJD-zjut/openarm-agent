@@ -202,3 +202,5 @@ R04M-SVC12G0/1 同原11配置，仅0/1已空闲、独立锁，bash rua_r04a/depl
 R04M-RA38 开发者隔离新实例 -m rua_g2.witness footprint。针对RA17N单腕像素偏心及固定偏航，沿原无旧顶面E05胸图ROI与原高度策略，复用GrabCut、原深度inliers与OpenCV minAreaRect实测支撑投影短轴、可见中点作为假设，原保护与新观测核验；不读实际目标位姿、不代Agent选择。实际真值仅离线分析。
 
 R04M-RA39 RA38初始快照后试验脚本仍读取旧top索引而异常，未执行动作。新实例移除该漏项，原预登记不变。
+
+R04M-RA40 RA39独立二次GrabCut的mask SHA不一致，按设计拒绝混用，尚未运动。新实例从一次region_evidence的原mask复制给可选本地测量回调，仍核身份与原条件，不重做分割。
