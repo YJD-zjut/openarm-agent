@@ -44,3 +44,12 @@ for i in range(1,n+1):
     if any(m.get('tool_call_id')==r['call_id'] and {k:json.loads(m['content'])['receipt'][k] for k in r['result']}==r['result'] for m in wire(i)['messages']):
         print('102 received',i,last,r['result']['status'],data('boundary.jsonl')[-1]['receipt']);break
 else:raise AssertionError('missing receipt')
+
+for i in range(111,117):
+    p=run('a95438c',i)
+    a=archive(p)[3]('a11.jsonl')
+    states=[r for r in a if r['terminal']]
+    log=list(map(json.loads,next(p.glob('????????????????????????????????.jsonl')).read_bytes().splitlines()))
+    assert any(r['kind']=='decision' and r['intent']['call_id']=='observed_tail' for r in log)
+    xyz=[r['objects']['19']['xyz'][0] for r in states[-3:]]
+    print('target19',i,[r['time'] for r in states[-3:]],'shift_mm',1000*(xyz[1]-xyz[0]),'with_maintain_mm',1000*(xyz[2]-xyz[0]))
