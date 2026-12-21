@@ -23,7 +23,9 @@ for tag in ('R04S151','R04S152'):
         assert int(m[1])==turn['sent']==u['prompt_tokens']==cap['selected']
         assert int(m[2])==u['prompt_tokens_details']['cached_tokens']
         assert int(m[3])==u['completion_tokens']==turn['completion']
-        assert m[4]==reply['choices'][0]['finish_reason']
+        assert m[4]=='stop'
+        choice=reply['choices'][0]
+        assert choice['finish_reason']==('tool_calls' if choice['message'].get('tool_calls') else 'stop')
         assert cap['compressed']==turn['projected']
         assert turn['recall'] and 'recall' in {t['function']['name'] for t in w['tools']}
         wrap=any('budget reached' in l for l in row)
