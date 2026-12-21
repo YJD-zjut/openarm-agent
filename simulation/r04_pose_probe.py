@@ -8,7 +8,7 @@ from r04_workspace import Workspace
 
 
 def run(s,tag):
-    assert tag=='R04S91'
+    assert tag in ('R04S91','R04S94')
     original=audit('R04S82',True)
     plan=next(e['record'] for e in events('R04S82') if e['kind']=='workspace_plan')
     from pathlib import Path
@@ -19,7 +19,7 @@ def run(s,tag):
     s.event('controlled_original_goal',parent='R04S82',ref=plan['ref'],args=plan['args'])
     p=s.actor('preview','preview_move',plan['args'])
     assert p['status']=='read' and p['prediction']['target']==plan['prediction']['target']
-    result=s.actor('route','follow_plan',dict(ref=p['ref'],route='rotation'))
+    result=s.actor('route','follow_plan',dict(ref=p['ref'],route='auto' if tag=='R04S94' else 'rotation'))
     print('route',result['status'],result.get('output'),s.current()['steps'],flush=True)
 
 
