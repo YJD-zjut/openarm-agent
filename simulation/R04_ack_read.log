@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04_ack_read.py", line 12, in <module>
+    try:print(name,call())
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04_ack_read.py", line 11, in <lambda>
+    for name,call in [('confirm',lambda:confirm(p,dict(execution=r['receipt']['execution'],revision=r['revision']),r['cmd'],r['start'],data,proof,window=True)),('verify',lambda:verify(p,[digest(a) for a in rows[:-1]],data,proof))]:
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_ack.py", line 37, in confirm
+    require(not row['errors'] and r['stop_confirmed'] is None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r01_reconcile.py", line 16, in require
+    raise ValueError('inconsistent evidence')
+ValueError: inconsistent evidence
+verify ordinary
+receipt {'execution': 'f0dbc2dc712a468297fbe1f0c7d3263c/538', 'status': 'unknown', 'first': {'sample': [2, 6], 'reason': 'unbound', 'part': 'finger', 'binding': None}, 'steps': 2, 'loaded': None, 'stop_confirmed': None} error contact_latch data error contact_latch
+proof {'command_hash': '7f68167447e9bdbaa9fe491127e8ad82b162ec713b1bf64a226e614f5c380da2', 'audit_hash': 'dae92818afecd799002ad07e0aa2995842947277780e6ae53e9824907dd1764d', 'execution': 'f0dbc2dc712a468297fbe1f0c7d3263c/538', 'revision': 'panda-bound-2', 'steps': 2, 'status': 'unknown', 'first': 'unbound', 'stop_confirmed': None}
+coverage_errors [[[2, 21], 'unexpected contact'], [[2, 22], 'unexpected contact'], [[2, 23], 'unexpected contact'], [[2, 24], 'unexpected contact'], [[2, 25], 'unexpected contact'], [[2, 26], 'unexpected contact']]

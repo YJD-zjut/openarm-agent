@@ -112,8 +112,11 @@ class Session:
                     if self.window46:outcome=verify(self.arm.run,self.prefix46,self.arm.data,proof)
                     if 'maintain' in cmd and not self.arm.data['error'] and proof['steps']!=5:
                         raise RuntimeError('short evaluation')
-                except Exception:
-                    self.event('unverified_ack',execution=ex,received_digest=digest(repr(proof).encode()))
+                except Exception as exc:
+                    self.event('unverified_ack',execution=ex,received_digest=digest(repr(proof).encode()),
+                               verification_error=dict(type=type(exc).__name__,message=str(exc)),
+                               reported_status=proof.get('status') if isinstance(proof,dict) else None,
+                               reported_first=proof.get('first') if isinstance(proof,dict) else None)
                     raise
                 self.event('boundary',execution=ex,proof=proof)
                 if proof['status']=='unknown':raise RuntimeError('uncertain coverage')
