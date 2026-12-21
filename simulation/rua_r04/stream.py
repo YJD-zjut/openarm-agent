@@ -28,7 +28,7 @@ def components(rgb,hsv):
         raise ValueError('weak_chroma_use_another_cue')
     image=cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV)
     gap=np.abs(image[:,:,0].astype(int)-h)
-    binary=(np.minimum(gap,180-gap)<=7)&(image[:,:,1]>=48)&(image[:,:,2]>=20)
+    binary=(np.minimum(gap,180-gap)<=7)&(image[:,:,1]>=max(48,.60*s))&(image[:,:,2]>=20)
     count,label,stats,_=cv2.connectedComponentsWithStats(binary.astype('uint8'),connectivity=8)
     # Return rejected speckle count; no top-K or largest-blob ownership.
     ids=[i for i in range(1,count) if stats[i,4]>=16]
@@ -47,6 +47,8 @@ class Stream:
         self.reference=reference
         self.seed=[i.snapshot_id,i.camera,pixel]
         self.hsv=cue(seed,pixel)
+        labels,ids,_=components(seed.rgb,self.hsv)
+        if labels[pixel[1],pixel[0]] not in ids:raise ValueError('seed')
         self.body=memory.body(i.state_id)['measurement']['body_id']
         self.frame=i.frame
         self.log=[]
@@ -100,7 +102,26 @@ class Stream:
                 if previous and previous['visible_m'] is not None:
                     event['delta_m']=(np.array(pos)-previous['visible_m']).tolist()
                 elif previous:event['identity']='reappeared_unconfirmed'
-        if previous:event['prior']=previous['revision']
+        event.update(inference='unknown',prediction_m=None,innovation_m=None)
+        def bilateral(sample):
+            return all((sample.get('contacts') or {}).get(k) is True for k in ('left','right'))
+        if previous:
+            event['prior']=previous['revision']
+            # Two competing predictions, not object truth or a holding classifier.
+            if (previous['relative_tcp_m'] is not None and previous['invalidated_by'] is None
+                    and bilateral(previous) and event['tcp_m'] is not None and i.time_s>previous['time_s']):
+                predicted=np.array(previous['relative_tcp_m'])+event['tcp_m']
+                event['prediction_m']=predicted.tolist()
+                if not bilateral(event):
+                    event['inference']='contact_evidence_lost'
+                elif event['visible_m'] is not None:
+                    err=np.array(event['visible_m'])-predicted
+                    event.update(innovation_m=err.tolist(),inference='conditional',
+                                 stationary_error_m=float(np.linalg.norm(event['delta_m'])),
+                                 translating_error_m=float(np.linalg.norm(err)))
+                else:event['inference']='appearance_unresolved'
+            if previous['invalidated_by'] is not None:
+                event.update(delta_m=None,identity='reacquire_after_execution')
         if self.receipts and self.receipts[-1]['time_s']>i.time_s:
             event['invalidated_by']=self.receipts[-1]['operation']
         event['processing_ns']=time.monotonic_ns()-now
