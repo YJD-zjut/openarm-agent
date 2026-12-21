@@ -11,7 +11,7 @@ from r02_live import message,request
 from r01_api import vec
 from r04b_watchdog import sample,validate,FLAGS
 
-CASES={f'R04S{221+i}':x for i,x in enumerate(
+CASES={f'R04S{241+i}':x for i,x in enumerate(
     [(c,m) for j,c in enumerate(FLAGS) for m in (('live','serial') if j%2==0 else ('serial','live'))])}
 CONTROLS={f'R04S{215+i}':(c,'live') for i,c in enumerate(FLAGS)}
 TASK=CUE_TASK.split('Propose one')[0]+'Use the latest signal during transport. If it changes, the destination changes relative to the original lift position. Report uncertainty.'
@@ -59,7 +59,7 @@ def ask(run,n,step,prior=None,*,moving=False,file=None,context=None):
                  'If needed observe the latest outcome, revise the total offset, or end. '+json.dumps(context))
     w=dict(model='qwen4',max_tokens=4096,reasoning_effort='low',temperature=0,
            messages=[dict(role='system',content=system),dict(role='user',content=TASK),image],
-           tools=[NOW,NEXT,STOP2] if moving else [MOVE,WATCH,STOP])
+           tools=[NEXT,STOP2,NOW] if moving else [MOVE,WATCH,STOP])
     packet=request(run,w,dict(epoch=n,source=src,prior=prior),n,0,open_context=True,engine_room=True)
     call=packet['call']
     if not call:return packet,'abstain',None
