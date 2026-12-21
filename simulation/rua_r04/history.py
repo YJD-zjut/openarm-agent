@@ -28,6 +28,8 @@ def frame(s, reference, revision):
         raise ValueError('archive_integrity')
     with np.load(BytesIO(raw),allow_pickle=False) as packet:
         body=json.loads(str(packet['body']))
+        if type(e['time_s']) not in (int,float) or not np.isfinite(e['time_s']) or body.get('time_s')!=e['time_s']:
+            raise ValueError('wrong_observation_time')
         if (int(packet['capture_ns'])!=e['captured_ns'] or body['body_id']!=e['body_id'] or
                 body['frame']!=e['frame'] or body['tcp_m']!=e['tcp_m']):
             raise ValueError('wrong_capture')
