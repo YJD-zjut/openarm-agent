@@ -41,6 +41,10 @@ class Workspace(Route):
             f=item['function']
             if f['name']=='move':
                 f['description']='Required: exactly one of yaw_world_rad and orientation. '+f['description']
+            elif f['name']=='execute_plan':
+                f['description']+=' This uses goal control, so actual arm motion can differ from sampled IK. follow_plan with ref and segments can follow intermediate poses from a complete path. Both remain subject to actual feedback and protection.'
+            elif f['name']=='follow_plan':
+                f['description']+=' segments divides a complete prediction into intermediate position AND orientation goals followed by OSC. rotation samples alternative attitude arcs for an empty-hand target with refreshed observation before the final leg. No guaranteed collision avoidance or convergence; choose your method and inspect feedback.'
             elif f['name']=='workspace':
                 f['description']+=" Use dictionary literals, not dict(). Body data is nested in call('read_body_state')['body']."
 
