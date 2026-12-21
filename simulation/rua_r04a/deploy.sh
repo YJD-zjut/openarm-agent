@@ -7,13 +7,14 @@ test -z "$(git status --porcelain -- .)"
 rev=$(git rev-parse HEAD)
 gpu=$1
 [[ $gpu =~ ^[0-3]$ ]]
-id=R04M-SVC10G$gpu
+id=R04M-SVC11G$gpu
 d=$HOME/evorua-sim-runtime/R04M-jobs/$id
 mkdir "$d"
 cp rua_r04/{server_pool.sh,r04_efficient.py} "$d"
 cp rua_r04/open_worker_thinking.py "$d/open_worker.py"
 cp rua_r04/thinking.py "$d/r04_thinking.py"
 cp rua_r04a/failure.py "$d/r04_failure.py"
+cp ../deploy/monitor/{native_feedback,native_boolean_worker}.py "$d"
 cd "$d"
 sha256sum *.py server_pool.sh >hashes
 echo "$(date -Ins) $rev robot-04 GPU$gpu bash server_pool.sh $id" >request

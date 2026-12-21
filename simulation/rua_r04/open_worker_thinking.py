@@ -68,7 +68,12 @@ def main(path, device):
     import torch
     import transformers
     from query_tiles import tiled, qwen
-    from native_boolean_worker import native
+    import native_boolean_worker
+    native = native_boolean_worker.native
+    feedback=os.environ.get('RUA_ARGUMENT_FEEDBACK')=='1'
+    if feedback and (not hasattr(native_boolean_worker,'parse_for_feedback') or
+                     Path(native_boolean_worker.__file__).resolve().parent!=Path(__file__).resolve().parent):
+        raise RuntimeError('unexpected native feedback worker')
     from egl import check
     verified = int(os.environ['RUA_VERIFIED_CONTEXT'])
     native.verify(path, native.models['4B'], False)
@@ -92,7 +97,7 @@ def main(path, device):
     if os.environ.get('R04_ATTN','eager') not in ('eager','sdpa','efficient'):
         raise ValueError('unregistered attention backend')
     stops = native.boundaries(proc.tokenizer, net.generation_config.eos_token_id)
-    print(json.dumps(dict(ready=True, echo_id=True, profile=PROFILE, capacity=cap, verified=verified,thinking_mode=thinking,
+    print(json.dumps(dict(ready=True, argument_feedback=feedback, echo_id=True, profile=PROFILE, capacity=cap, verified=verified,thinking_mode=thinking,
                           revision=native.models['4B']['revision'], stops=stops,
                           torch=torch.__version__, transformers=transformers.__version__)),
           file=channel, flush=True)
