@@ -1,0 +1,31 @@
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch,Mock
+from r04_workspace import Workspace, Route
+from r04_route import bends,Rotation
+import numpy as np
+
+
+class Trace(unittest.TestCase):
+    def test_retained(self):
+        s=object.__new__(Workspace)
+        s.arm=SimpleNamespace(run=SimpleNamespace(name='a'))
+        s.records=[]
+        s.event=Mock()
+        s.source='self'
+        r=dict(execution='X',status='partial',physical_feedback={'stop':'residual'})
+        with patch.object(Route,'feedback',return_value=r):
+            s.feedback('c',dict(execution='X'))
+        r['physical_feedback'].clear()
+        self.assertEqual(s.records[0]['physical_feedback'],{'stop':'residual'})
+        self.assertEqual(s.records[0]['status'],'partial')
+        self.assertEqual(s.records[0]['execution'],'X')
+
+    def test_arcs(self):
+        start=Rotation.from_rotvec([.1,-.1,.03])
+        goal=Rotation.from_rotvec([0,3,0])
+        a,b=bends(start,goal)
+        for mid in (a,b):
+            self.assertLess(((mid*start.inv())*mid*goal.inv()).magnitude(),1e-12)
+        self.assertAlmostEqual((a*b.inv()).magnitude(),np.pi)
+        self.assertEqual(bends(Rotation.identity(),Rotation.identity()),[])
