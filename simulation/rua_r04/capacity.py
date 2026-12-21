@@ -7,7 +7,7 @@ from time import monotonic_ns
 from rua_g2.service import Native,PROFILE
 
 OUT=Path(os.environ['R04_OUTPUT'])
-LIMIT=32768
+LIMIT=int(os.environ.get('R04_CONTEXT_PROBE',32768))
 
 
 def probe(tag,content):

@@ -113,6 +113,9 @@ class Active(General):
         cfg,tools,prompt,budget=super().setup()
         camera=dict(type='string',enum=['d415','d435'])
         text=dict(type='string')
+        for item in tools:
+            if item['function']['name']=='check_motion':
+                item['function']['description']+=' 以当前关节FK计算。返回query_basis与旧图引用是否仍有效，几何可行不等于派发许可。'
         tools.extend([
             spec('watch_pixel','可选。用当前快照有彩像素为线索，在运动中采集指定相机。替换上个活动订阅。颜色相近可能混淆，无法确认身份或承载。无运动权限。',
                  dict(snapshot_id=text,camera=camera,pixel=dict(type='array',items=dict(type='integer'),minItems=2,maxItems=2),
@@ -122,6 +125,21 @@ class Active(General):
         return cfg,tools,prompt,budget
 
     def call(self,s,n,a,ev):
+        if n=='check_motion':
+            result=super().call(s,n,a,ev)
+            sid=a.get('snapshot_id')
+            valid=False
+            if sid is not None:
+                try:
+                    s.current(sid)
+                    valid=True
+                except ValueError:
+                    pass
+            return dict(result,query_basis=dict(sim_s=float(s.d.time),operation_count=len(s.ops),
+                        tcp_base_m=fk(s.d)[:3,3].tolist(),source='current encoder FK, not historical image pose'),
+                        requested_snapshot=sid,snapshot_valid_for_dispatch=valid,
+                        current_snapshot=s.snap,executed=False,
+                        meaning='IK/collision result only; actual dispatch independently checks references, identity and protection')
         if n in ('watch_pixel','read_watch'):
             try:return (s.watch if n=='watch_pixel' else s.read_stream)(**a)
             except (ValueError,KeyError) as exc:return dict(error=str(exc),dispatched=False)
