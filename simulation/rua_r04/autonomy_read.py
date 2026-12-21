@@ -1,5 +1,6 @@
 """Evaluate recorded decisions separately from physical effects. No inference or integration."""
 import gzip
+import base64
 from hashlib import sha256
 import json
 import os
@@ -43,11 +44,19 @@ def audit(p):
                 b=(p/(sid+cam+'.png')).read_bytes()
                 camera.append(dict(camera=cam,png_sha256=sha256(b).hexdigest(),
                                    surfaces=[dict(rgb=s['rgb'],uv=s['uv']) for s in surfaces[cam]]))
-            captures.append(dict(request=i,snapshot=sid,t=body['time_s'],cameras=camera))
+            next_req=read(p/f'{i+1}.request.json')
+            delivered=[sha256(base64.b64decode(z['image_url']['url'].split(',')[1])).hexdigest()
+                       for z in next_req['messages'][-1]['content'] if z.get('type')=='image_url']
+            assert [x['png_sha256'] for x in camera]==delivered[-2:]
+            next_reply=read(p/f'{i+1}.response.json')
+            encoded=bool(next_reply.get('choices')) and not next_reply.get('error')
+            captures.append(dict(request=i,snapshot=sid,t=body['time_s'],cameras=camera,
+                                 next_inference=i+1,next_model_reply_received=encoded))
     assert totals['prompt_tokens']+totals['completion_tokens']==totals['total_tokens']
     layers=read(p/'layers.json')
     window=read(p/'window.json')
-    fixture=[json.loads(b) for b in (p/'fixture.jsonl').read_bytes().splitlines()]
+    fixture_path=p/'fixture.jsonl'
+    fixture=[json.loads(b) for b in fixture_path.read_bytes().splitlines()] if fixture_path.exists() else []
     hist=read(p/'history.json')
     answer=hist[-1].get('content') if hist[-1]['role']=='assistant' else None
     r=dict(run=p.name,termination=events['termination'],requests=len(reqs),tokens=totals,

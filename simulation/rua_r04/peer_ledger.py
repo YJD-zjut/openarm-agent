@@ -61,12 +61,15 @@ def contact_info(r,target):
     obj=r['objects'][target]
     points=[]
     for a,b,i,j,g,p,n,_ in r['pairs']:
-        if int(target) not in (i,j) or not ({i,j}&set(other)):continue
+        if not ({i,j}&{12,14,15,16,17}):continue
         # Object quaternion in a11 is MuJoCo xquat wxyz.
-        rot=Rotation.from_quat(np.roll(obj['quat'],-1))
-        local=rot.inv().apply(np.subtract(p,obj['xyz']))
-        points.append(dict(geoms=[a,b],bodies=[i,j],gap_mm=g*1000,world_mm=np.multiply(p,1000).tolist(),
-                           local_mm=(local*1000).tolist(),pair_normal=n))
+        local=None
+        if int(target) in (i,j):
+            rot=Rotation.from_quat(np.roll(obj['quat'],-1))
+            local=(rot.inv().apply(np.subtract(p,obj['xyz']))*1000).tolist()
+        points.append(dict(geoms=[a,b],bodies=[i,j],target_in_pair=int(target) in (i,j),
+                           gap_mm=g*1000,world_mm=np.multiply(p,1000).tolist(),
+                           local_mm=local,pair_normal=n))
     return dict(index=r['index'],t=r['time'],fingers=r['fingers'],points=points,
                 error=r['error'],table_gap_mm=1000*obj['clearance'])
 
@@ -148,9 +151,23 @@ def read_trial(data,tag):
             assert one(events,'end')['unknown'] and one(events,'end')['locked']
             assert not any(e['kind']=='dispatch' for e in events[ids[exp['id']]:])
         if requests:
-            original=calls[intent['call_id']]
             logged=one(events,'g2_intent',cid=intent['call_id'])
-            assert original==(logged['tool'],logged['args'])
+            original=logged['tool'],logged['args']
+            cursor=intent['call_id']
+            ancestors=set()
+            while cursor not in calls:
+                assert cursor not in ancestors
+                ancestors.add(cursor)
+                component=one(events,'component',child=cursor)
+                child=one(events,'g2_intent',cid=cursor)
+                assert (component['tool'],component['args'])==(child['tool'],child['args'])
+                parent=one(events,'decision',id=component['parent'])
+                assert ids[parent['id']]<ids[component['id']]<ids[child['id']]
+                assert parent['intent']['name'] in ('workspace','follow_plan')
+                cursor=parent['intent']['call_id']
+            top=one(events,'g2_intent',cid=cursor)
+            assert calls[cursor]==(top['tool'],top['args'])
+            if cursor==intent['call_id']:assert calls[cursor]==original
             if original[0]=='execute_plan':
                 plans=[e['result'] for e in events[:ids[decision['id']]] if e['kind']=='receipt'
                        and e['result'].get('ref')==original[1]['ref']]
@@ -183,6 +200,7 @@ def read_trial(data,tag):
             entry.update(first_error=contact_info(errors[0],'19'),last=contact_info(sub[-1],'19'),
                          first_force_on_body_N=force[0].tolist() if force else None,
                          peak_net_hand_N=float(max(map(np.linalg.norm,force),default=0)),
+                         force_scope='target body19 only; may not be actual first-contact partner',
                          impulse_from_hand_Ns=(np.sum(force,axis=0)*.002).tolist() if force else None,
                          error_count=len(errors),remaining_intervals=round((sub[-1]['time']-errors[0]['time'])/.002))
         if requests:
@@ -194,6 +212,23 @@ def read_trial(data,tag):
     assert len(loads)==25*t
     for k,r in enumerate(loads):
         assert r['target']=='19' and abs(k*.002-r['solve_s'])<1e-8 and abs(r['post_s']-r['solve_s']-.002)<1e-9
+    compositions=[]
+    for receipt in bykind('receipt'):
+        r=receipt['result']
+        if 'components' not in r:continue
+        children=[c for c in r['components'] if c.get('execution')]
+        for c in children:
+            dispatch=one(events,'dispatch',execution=c['execution'])
+            child=one(events,'receipt',call_id=c['call_id'])['result']
+            assert child['execution']==c['execution'] and child['status']==c['status']
+            assert ids[dispatch['id']]<ids[receipt['id']]
+        if r.get('executed_components') is not None:
+            assert r['executed_components']==children
+        if children and r.get('output',{}).get('error'):
+            assert r['status'] in ('partial','unknown','interrupted')
+        if children:
+            compositions.append(dict(call_id=receipt['call_id'],status=r['status'],components=r['components'],
+                               executed=r.get('executed_components'),error=r.get('output',{}).get('error')))
     # Removing terminal duplicates does not let a frame before an invalid sample extend the interval.
     ref=terminals[0]['objects']['19']
     base=ref['xyz'][2]
@@ -212,7 +247,7 @@ def read_trial(data,tag):
         return sum(c['force_N'][2] for c in r['contacts'] if c['role']==role and c['force_N'] is not None)
     bad=[e for e in bykind('receipt') if e['result'].get('status')=='not_started']
     rejected=[(e['call_id'],e['result'].get('reason') or e['result'].get('output',{}).get('error')) for e in bad]
-    report=dict(tag=tag,requests=requests,tokens=tokens,steps=t,samples=len(scans),segments=segments,
+    report=dict(tag=tag,requests=requests,tokens=tokens,compositions=compositions,steps=t,samples=len(scans),segments=segments,
                 admission=sorted(set(e['admission'] for e in bykind('experience'))),locked=one(events,'end')['locked'],
                 terminal_height_change_mm=1000*(end['xyz'][2]-base),terminal_gap_mm=1000*end['clearance'],
                 opposition_free_30mm_s=scans[-1]['time']-start,load_samples=len(interval),

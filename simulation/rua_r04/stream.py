@@ -38,23 +38,31 @@ def components(rgb,hsv):
 
 class Stream:
     """One caller-defined RGB cue, independent evidence per camera. Single writer."""
-    def __init__(self,memory,reference,seed,pixel,*,run):
+    def __init__(self,memory,reference,seed,pixel,*,run,body_id=None,frame=None):
         if not run or not reference:raise ValueError("run/reference")
         self.run=run
-        i=seed.identity
-        if memory._observations.get((i.snapshot_id,i.camera)) is not seed:
-            raise ValueError('unbound seed')
         self.memory=memory
         self.reference=reference
-        self.seed=[i.snapshot_id,i.camera,pixel]
-        self.hsv=None
-        if pixel is not None:
-            self.hsv=cue(seed,pixel)
-            labels,ids,_=components(seed.rgb,self.hsv)
-            if labels[pixel[1],pixel[0]] not in ids:raise ValueError('seed')
         self.last_candidate={}
-        self.body=memory.body(i.state_id)['measurement']['body_id']
-        self.frame=i.frame
+        if seed is None:
+            if pixel is not None or not isinstance(body_id,str) or not body_id or not isinstance(frame,str) or not frame:
+                raise ValueError('view subscription requires body and frame')
+            self.seed=None
+            self.hsv=None
+            self.body=body_id
+            self.frame=frame
+        else:
+            i=seed.identity
+            if memory._observations.get((i.snapshot_id,i.camera)) is not seed:
+                raise ValueError('unbound seed')
+            self.seed=[i.snapshot_id,i.camera,pixel]
+            self.hsv=None
+            if pixel is not None:
+                self.hsv=cue(seed,pixel)
+                labels,ids,_=components(seed.rgb,self.hsv)
+                if labels[pixel[1],pixel[0]] not in ids:raise ValueError('seed')
+            self.body=memory.body(i.state_id)['measurement']['body_id']
+            self.frame=i.frame
         self.log=[]
         self.latest={}
         self.receipts=[]

@@ -11,8 +11,9 @@ from rua_g2.service import Native,PROFILE
 
 CAP=262144
 MODE=sys.argv[1] if len(sys.argv)>1 else 'native'
-if MODE not in ('native','chunk','sdpa'):raise ValueError(MODE)
+if MODE not in ('native','chunk','sdpa','efficient'):raise ValueError(MODE)
 PLAN=({0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,98304,196608],
+       3:[1000,16384,131072,262124,262126]} if MODE=='efficient' else {0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,98304,196608],
        3:[1000,16384,131072,262126]} if MODE=='sdpa' else {0:[1000,16384],1:[1000,16384,65536,131072],2:[1000,16384,65536,131072],
        3:[1000,16384,65536,131072]} if MODE=='chunk' else
       {0:[32768,49152,65536],1:[65536,81920,98304],2:[98304,114688,131072],3:[131072,196608,262126]})

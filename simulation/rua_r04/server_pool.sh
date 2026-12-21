@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 cd /data/vla/YJD_rua
 id=${1:?}
-[[ "$id" =~ ^R04M-SVC(03|04|05)G([0-3])(A)?$ ]] || exit 64
+[[ "$id" =~ ^R04M-SVC(03|04|05|06|07|08)G([0-3])(A)?$ ]] || exit 64
 family=${BASH_REMATCH[1]}
 gpu=${BASH_REMATCH[2]}
 port=$((18440+gpu))
@@ -13,11 +13,11 @@ test ! -e "$out/start"
 exec >>"$out/log" 2>&1
 trap 'rc=$?; echo "$(date -Ins) $rc" > "$out/exit"' EXIT
 exec 9>"runtime/s9c-gpu$gpu.lock"
-flock -n 9
+flock -n 9 || { echo "GPU $gpu lock busy before startup"; exit 75; }
 test "$(hostname -s)" = robot-04
 # Refuse occupied GPUs, including jobs outside our lock convention.
 free=$(nvidia-smi -i "$gpu" --query-gpu=memory.used --format=csv,noheader,nounits)
-test "$free" -lt 100
+test "$free" -lt 100 || { echo "GPU $gpu still using $free MiB before startup"; exit 75; }
 echo "$(date -Ins) launcher=$$ gpu=$gpu port=$port tmux=$TMUX" > "$out/start"
 cat /proc/self/cgroup >> "$out/start"
 sha256sum -c experiments-lite/EM-service-JR376yoz/versions
@@ -28,6 +28,12 @@ if [[ "$family" = 04 ]];then
 fi
 if [[ "$family" = 05 ]];then
   export R04_ATTN=sdpa
+fi
+if [[ "$family" = 06 || "$family" = 07 || "$family" = 08 ]];then
+  export R04_ATTN=efficient
+fi
+if [[ "$family" = 08 ]];then
+  if [[ "$gpu" -ge 2 ]];then export R04_THINKING=1;else export R04_THINKING=0;fi
 fi
 export RUA_VERIFIED_CONTEXT=262144 # legacy profile field, now native config bound; not memory certification
 export RUA_FROZEN_NATIVE_WORKER=$PWD/releases/07111e1c84a89d8c476e521b29abf221ce0251cf/prod/deploy/server/native21.py
