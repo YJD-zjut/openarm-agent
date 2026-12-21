@@ -50,6 +50,8 @@ class Trial(History):
                                            source='render material, offline only'))
 
 if __name__=='__main__':
-    tag,key,goal,arm,port=sys.argv[1:]
+    tag,key,goal,arm,port,*modes=sys.argv[1:]
+    thinking=bool(modes and modes==['thinking'])
+    if modes and modes!=['thinking']:raise ValueError(modes)
     if arm not in ('change','constant'):raise ValueError(arm)
-    print(run(tag,model=Native(262144,port=int(port)),experiment=Trial(key,goal,arm=='change'),limit=None))
+    print(run(tag,model=Native(262144,port=int(port),thinking=thinking,timeout=1800),effort='high' if thinking else 'low',experiment=Trial(key,goal,arm=='change'),limit=None))

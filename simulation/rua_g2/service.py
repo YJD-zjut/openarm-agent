@@ -9,9 +9,12 @@ REVISION = '851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a'
 
 
 class Native:
-    def __init__(self, verified, port=18439, timeout=300):
+    def __init__(self, verified, port=18439, timeout=300, thinking=None):
         if type(verified) is not int or verified<=0:
             raise ValueError('need site verified capacity')
+        if thinking is not None and type(thinking) is not bool:
+            raise ValueError('thinking mode must be explicit boolean')
+        self.thinking=thinking
         self.port,self.timeout,self.verified = port,timeout,verified
         self.seen = set()
         self.blocked = False
@@ -39,6 +42,8 @@ class Native:
             info = self.request('GET','/')
             ready = info['worker']
             cap = ready['capacity']
+            if self.thinking is not None and ready.get('thinking_mode') is not self.thinking:
+                raise ValueError('unexpected thinking mode')
             if not (info['alive'] is True and ready['ready'] is True and
                     ready['revision']==REVISION and ready['profile']==PROFILE and
                     ready.get('echo_id') is True and type(ready['verified']) is int and
@@ -52,6 +57,8 @@ class Native:
         try:
             r = self.request('POST','/infer',dict(wire,client_request_id=key))
             bridge = r['bridge_request_id']
+            if self.thinking is not None and r.get('thinking_mode') is not self.thinking:
+                raise ValueError('reply thinking mode mismatch')
             if (not isinstance(bridge,str) or not bridge or bridge in self.seen or
                     r.get('client_request_id')!=key or r.get('revision')!=REVISION or
                     r.get('profile')!=PROFILE or r.get('model')!='Qwen3.5-4B' or
