@@ -50,10 +50,10 @@ class History(Active):
         ref=dict(type='string',minLength=1)
         rev=dict(type='integer',minimum=1)
         tools.extend([
-            spec('watch_camera','可选。按当前快照订阅运动期间原始相机帧，无须指定颜色或目标。替换原订阅。'
+            spec('watch_camera','可选。从现在起订阅原始相机帧，无须先拍快照或指定目标。替换原订阅。'
                  '每0.25仿真秒及确认完成时采样，可用read_watch_images回看。只记录，不运动。',
                  dict(snapshot_id=ref,views=dict(type='array',items=camera,minItems=1,uniqueItems=True)),
-                 ['snapshot_id','views']),
+                 ['views']),
             spec('read_watch_images','只读。按订阅reference和选定的revision列表回看运动中原图。'
                  '两种订阅都支持。revision从1起按采集顺序计，两相机同刻各占一个。'
                  '可选pixel=[x,y]查对应原像素的深度与Base点。历史证据不授权动作。',
@@ -69,7 +69,7 @@ class History(Active):
             return super().call(s,n,a,ev)
         try:
             if n=='watch_camera':
-                return s.watch(a['snapshot_id'],a['views'][0],None,a['views'])
+                return s.watch_cameras(**a)
             token=a['reference']
             if n=='stop_watch':
                 if s.stream is None or s.stream.reference!=token:

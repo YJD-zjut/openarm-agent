@@ -33,6 +33,11 @@ class TestHistory(TestCase):
             json.dumps(r,allow_nan=False)
             return r,images
         try:
+            self.assertIsNone(s.snap)
+            started,_=call('watch_camera',views=['d415'])
+            self.assertIsNone(s.snap)
+            self.assertEqual(started['initial']['latest'][0]['status'],'view_only')
+            call('stop_watch',reference=started['reference'])
             call('get_robot_snapshot')
             sid=s.snap
             initial=s.d.qpos.copy()

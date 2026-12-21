@@ -24,15 +24,28 @@ class Live(Bound):
         seed=self.cameras_by_id[snapshot_id,camera]
         token=uid()
         stream=Stream(self.memory,token,seed,pixel,run=self.run.name)
+        return self.activate_stream(stream,views)
+
+    def watch_cameras(self,views,snapshot_id=None):
+        if snapshot_id is not None:self.current(snapshot_id)
+        token=uid()
+        stream=Stream(self.memory,token,None,None,run=self.run.name,body_id='openarm_v1_sim',frame='base')
+        return self.activate_stream(stream,views)
+
+    def activate_stream(self,stream,views):
+        if not views or len(set(views))!=len(views) or not set(views)<=set(K):
+            raise ValueError('views')
         if self.stream:
             self.stream.receipt('subscription_replaced','superseded',self.d.time)
+        token=stream.reference
         self.__dict__.setdefault('subscriptions',{})[token]=stream
         self.stream=stream
         self.watch_views=tuple(views)
         self.next_s=self.d.time
         self.sample()
         return dict(reference=token,period_sim_s=self.period_s,views=views,
-                    initial=self.summary(),source='image archive' if pixel is None else 'appearance only',replaces_previous=True)
+                    initial=self.summary(),source='image archive' if stream.hsv is None else 'appearance only',
+                    replaces_previous=True)
 
     def sample(self):
         # Post-state forward evaluated on a private copy, not a second physics writer.
