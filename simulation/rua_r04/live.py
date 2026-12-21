@@ -50,6 +50,8 @@ class Live(Bound):
     def sample(self):
         # Post-state forward evaluated on a private copy, not a second physics writer.
         start=time.monotonic_ns()
+        if self.renderer is None:
+            self.renderer=mj.Renderer(self.m,height=480,width=640)
         if not hasattr(self,'sensor_data'):
             self.sensor_data=mj.MjData(self.m)
             self.stream_dir=self.run/'stream'
