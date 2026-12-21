@@ -168,3 +168,5 @@ R04M-RA13A/B/C/D A-M05 真实模型自主OpenArm隔离仿真，一格一次不�
 R04M-RA15 A-I00 科学家W01 85a5981原件（执行c38bbb7）32份按清单核验，复算受保护执行前后状态链、身份、真实编码器FK及物体采样位移、原严格成绩。仅临时副本重算，不改原件。END11评分锁定原工作树，后续在独立同基线research/r04a-monitor上推进，不修改其HEAD。
 
 R04M-RA16 A-I00 共同1f41182最小文件树，按Git树核r04a_archive、evaluate、rua_e/tasks及W01清单和32项原档blob后运行原 --verify。复用相同SHA的85a5981已下载文件，不改原档。
+
+R04M-RA17E/L 开发者机械见证，新独立OpenArm E05空载/复合抓后持物，基于V233夹持中心及原plan_center与execute_pose，当前夹持中心同一Base平移(-5,0,+5)mm及绕Base Z 0.06rad，目标检验合法换姿而非扩大范围或精度要求。运动成功后L在有观测空中请求release作保护负控，要求原release_interlock且qpos/ctrl与仿真时间不动；已知拒绝且未锁定才新观测并另行合法支撑搬放。保留原操作号、未知/保护不重发。双相机与完整载荷离线，不作模型成绩。RA17N 原G2 refined无顶面像素+腕视角开发者样例原样对照，失败照录。RA18 按实际原档分析控制回执、承载和任务效果。
