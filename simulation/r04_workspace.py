@@ -11,23 +11,33 @@ class Workspace(Route):
 
     @property
     def model_tools(self):
-        tools=super().model_tools
+        tools=deepcopy(super().model_tools)
+        for item in tools:
+            f=item['function']
+            if f['name']=='move':
+                f['description']='Required: exactly one of yaw_world_rad and orientation. '+f['description']
+            elif f['name']=='workspace':
+                f['description']+=" Use dictionary literals, not dict(). Body data is nested in call('read_body_state')['body']."
+
         if not self.diagnostic:
             tools.append(tool('experience','Read historical execution receipts in this session. Omit index for catalogue. No approval or replay.',
                               dict(index=dict(type='integer',minimum=0)),[]))
         return tools
 
     def feedback(self,cid,result):
+        result=super().feedback(cid,result)  # after contact/effect and scope enrichment
         if result.get('execution'):
             record={k:deepcopy(result.get(k)) for k in (
                 'execution','status','reason','actual_steps','prior_snapshot','measured_time',
                 'resolved','target_minus_actual_world_m','rotation_error_rad','physical_feedback')}
+            if record['actual_steps'] is None:
+                record['actual_steps']=(record['physical_feedback'] or {}).get('actual_steps')
             record.update(index=len(self.records),call=cid,run=self.arm.run.name,
                           evidence='execution receipt only; task outcome and current validity unknown',
                           source=self.source)
             self.records.append(record)
             self.event('memory_write',record=deepcopy(record))
-        return super().feedback(cid,result)
+        return result
 
     def actor(self,cid,name,a):
         if name!='experience' or self.diagnostic:return super().actor(cid,name,a)
