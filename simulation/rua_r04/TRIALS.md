@@ -222,3 +222,5 @@ R04M-RA52 补固定提交中复用的两张图，以完整wire SHA继续S104原�
 R04M-RA54/55 RA52/53核到实际wire添加resolved_frame等的外层扩展；改核原每个字段原值相等并列增量。S111–116末两段相同xyz，RA53只量末段，另核两段总量。原件与原成绩不动。
 
 R04M-RA56 细分S111–116冻结原档：RA55量的是含末段保持的EEF位移；追加目标物体19在实际shift末及保持后的位移，原三时点分列。RA57 截止RA30终态将已校验子集无损重压，核解压字节相同。
+
+R04M-RA58 -m rua_r04a.grade_review 原RA13与34所在runs，只读核旧red汇总与任务目标物体、扰动。RA59 -m rua_r04a.cue_review S131–136原wire、物体位移、采样与提交，RA60 -m rua_r04a.support_review S141–146原轨迹、反力与间隙。后两项固定共同57194c4的r03c_data，不复演。
