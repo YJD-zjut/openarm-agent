@@ -8,11 +8,12 @@ def close_schema(tools):
     p=f['parameters']
     if not {'contact_ref','snapshot_id'}<=p['properties'].keys():
         raise ValueError('not_bound_close_interface')
-    p.setdefault('allOf',[]).append({
+    condition={
         'if':{'properties':{'action':{'const':'gripper'},'gripper_command':{'const':'close'}},
               'required':['action','gripper_command']},
         'then':{'required':['snapshot_id','contact_ref'],
-                'properties':{k:{'type':'string','minLength':1} for k in ('snapshot_id','contact_ref')}}})
+                'properties':{k:{'type':'string','minLength':1} for k in ('snapshot_id','contact_ref')}}}
+    if condition not in p.setdefault('allOf',[]):p['allOf'].append(condition)
     return tools
 
 
