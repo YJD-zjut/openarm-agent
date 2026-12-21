@@ -1,0 +1,32 @@
+..E.E.r04a-zero-step tmpo62djxtk
+r04a-zero-step tmpqw0zrdsb
+.r04a-zero-step tmp6vxdj81g
+execute_robot_action invalid_arguments
+execute_robot_action complete
+execute_robot_action invalid_arguments
+execute_robot_action complete
+.......
+======================================================================
+ERROR: test_A13_identity_not_filled (r04a_arguments_test.Archived)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04a_arguments_test.py", line 84, in test_A13_identity_not_filled
+    tools = ArgumentFeedback().tools_for(SimpleNamespace(ops=[{}]), row['tools'])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04a_arguments.py", line 56, in tools_for
+    if f['name'] in self.writes:
+AttributeError: 'ArgumentFeedback' object has no attribute 'writes'
+
+======================================================================
+ERROR: test_nonfinite_rejected_and_offered_inputs_not_mutated (r04a_arguments_test.Archived)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04a_arguments_test.py", line 112, in test_nonfinite_rejected_and_offered_inputs_not_mutated
+    tools = ArgumentFeedback().tools_for(SimpleNamespace(ops=[]), original)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r02-int/simulation/r04a_arguments.py", line 56, in tools_for
+    if f['name'] in self.writes:
+AttributeError: 'ArgumentFeedback' object has no attribute 'writes'
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.126s
+
+FAILED (errors=2)

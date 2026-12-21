@@ -3,6 +3,7 @@ from agent import *
 from copy import deepcopy
 from collections import Counter
 from time import perf_counter as clock
+from r04a_arguments import NotStarted
 
 TASK = "请使用右臂自主抓取桌面上的红色方块，并抬离桌面，确认实际效果后保持。"
 SYSTEM = "OpenArm 双臂仿真，仅右臂可用。Base 为基座，TCP 为当前工具坐标，单位米、弧度。TCP +Z 指向指尖，双指沿局部Y开合。滑块单侧读数不等于开口。操作同步返回，后续动作以 after_operation 携带前一次操作编号。快照更新或动作使旧预览失效。操作完成不等于任务成功。"
@@ -182,6 +183,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
             raise ValueError("inconsistent open cognition configuration")
         from itertools import count
         for i in (count() if opened else range(budget)):
+            if hasattr(experiment, 'tools_for'):
+                api = experiment.tools_for(sim, api)
             data = dict(
                 model="qwen4",
                 messages=hist,
@@ -227,6 +230,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                 valid = False
                 try:
                     a = json.loads(f["arguments"])
+                    if hasattr(experiment, 'validate_arguments'):
+                        experiment.validate_arguments(sim, n, a, api)
                     json.dumps(a, allow_nan=False)
                     validate(
                         a,
@@ -260,8 +265,20 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
                                     ),
                                 ]
                             )
+                except NotStarted as e:
+                    if not valid:
+                        result = e.feedback
+                    else:
+                        # This type is not proof of non-execution once the handler was entered.
+                        result = dict(error=str(e))
+                        if opened and n in experiment.writes:
+                            ev['termination'] = 'execution_unknown'
+                            result['execution_unknown'] = True
                 except Exception as e:
                     result = dict(error=str(e)[:220])
+                    if not valid and hasattr(experiment, 'validate_arguments'):
+                        result.update(status='not_started', dispatched=False,
+                                      validation_stage='before_handler')
                     if opened and valid and n in experiment.writes:
                         ev["termination"] = "execution_unknown"
                         result["execution_unknown"] = True
