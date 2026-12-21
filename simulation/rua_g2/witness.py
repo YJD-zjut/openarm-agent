@@ -140,22 +140,29 @@ def witness(case):
                     put(s.run/'footprint.json',f)
                     center=np.array(f['visible_center_m'])
                     target=center+axes[:,2]*f['visible_height_m']/2
-                    y=np.array(f['directions'][int(np.argmin(f['visible_spans_m']))])
-                    # Fixture selects the shorter span and a consistent tool-axis sign.
-                    if y@axes[:,0]>0:y=-y
-                    z=-axes[:,2]
-                    R=np.column_stack([np.cross(y,z),y,z])
-                    print('measured',center,f['visible_spans_m'],y)
-
+                    # Undirected spans have two equivalent signs, but IK need not.
+                    # This is a developer witness preference, not a tool default.
+                    orientations=[]
+                    for idx in np.argsort(f['visible_spans_m']):
+                        for sign in (1,-1):
+                            y=sign*np.array(f['directions'][idx])
+                            z=-axes[:,2]
+                            orientations.append(np.column_stack([np.cross(y,z),y,z]))
+                    print('measured',center,f['visible_spans_m'])
             else:
                 R = axes@Rot.from_euler('ZX',[top['yaw']+np.pi/2,np.pi]).as_matrix()
                 target = np.asarray(top['top'])
                 center = s.association_center(top)
             def move(distance,holding):
-                c = target+axes[:,2]*distance+R@OFFSET
-                plan = call('plan_center',snapshot_id=s.snap,center_base_m=c.tolist(),
-                            closing_base=R[:,1].tolist(),approach_base=R[:,2].tolist())
-                print('plan',distance,plan['solution_found'],plan['dispatchable'])
+                nonlocal R
+                for orientation in (orientations if case=='footprint' and not s.ops else [R]):
+                    c = target+axes[:,2]*distance+orientation@OFFSET
+                    plan = call('plan_center',snapshot_id=s.snap,center_base_m=c.tolist(),
+                                closing_base=orientation[:,1].tolist(),approach_base=orientation[:,2].tolist())
+                    print('plan',distance,orientation[:,1],plan['solution_found'],plan['dispatchable'])
+                    if plan['dispatchable']:
+                        R=orientation
+                        break
                 if not plan['dispatchable']:
                     raise ValueError('no clear local solution')
                 result = call('execute_pose',snapshot_id=s.snap,after_operation=len(s.ops),
