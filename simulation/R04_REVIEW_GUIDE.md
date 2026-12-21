@@ -30,8 +30,10 @@ python r04_ack_read.py /path/to/original/S84-run
 ```bash
 python r04_peer_read.py /path/to/B01-extracted-with-list.tsv
 python r04_peer_autonomy.py /path/to/A56-extracted-with-A56.tsv
+python r04_peer_grade.py /path/to/A56-extracted-with-A56.tsv A56.tsv
+python r04_peer_grade.py /path/to/A0712-extracted A0712.tsv
 ```
 
-B01/A56来自管理仓research/r04_monitor对应包及清单，公开SHA已在报告登记。精简包有缺件，reader显式输出范围，不从缺件推断成功。A56的10份body.json及全力档当前未核。监工服务容量、GPU和模型配置不由科学家冒签。OpenArm运行/历史图回取复核须用独立3.6.0环境，已在r04_peer_history保存wheel来源、日志和原命令，不能用Panda3.2.7或静态3.17诊断替代。
+B01/A56来自管理仓research/r04_monitor对应包及清单，公开SHA已在报告登记。精简包有缺件，reader显式输出范围，不从缺件推断成功。A56的10份工具快照body已补齐，原严格成绩重算见r04_peer_grade；全力档仍未核。监工服务容量、GPU和模型配置不由科学家冒签。OpenArm运行/历史图回取复核须用独立3.6.0环境，已在r04_peer_history保存wheel来源、日志和原命令，不能用Panda3.2.7或静态3.17诊断替代。
 
 全部能力与未证范围见R04_DELIVERY.md，原批次细节见R04_EXP02.md。最新共同候选含监工d932478，只增量集成，不改生产基线。未见训练、真机或服务器新执行授权，原模型答案和失败不改写。
