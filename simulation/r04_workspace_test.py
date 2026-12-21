@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch,Mock
-from r04_workspace import Workspace, Route
+from r04_workspace import Workspace, Route, composition_feedback
 from r04_route import bends,Rotation
 import numpy as np
 
@@ -29,3 +29,19 @@ class Trace(unittest.TestCase):
             self.assertLess(((mid*start.inv())*mid*goal.inv()).magnitude(),1e-12)
         self.assertAlmostEqual((a*b.inv()).magnitude(),np.pi)
         self.assertEqual(bends(Rotation.identity(),Rotation.identity()),[])
+
+
+class Composition(unittest.TestCase):
+    def test_failed_suffix_retains_execution(self):
+        child=dict(call_id='a',tool='move',status='motion_completed',execution='E')
+        r=dict(status='read',components=[child],output=dict(error='refreshed path unresolved'))
+        out=composition_feedback(r)
+        self.assertEqual(out['status'],'partial')
+        self.assertEqual(r['status'],'read')
+        self.assertEqual(out['executed_components'][0]['execution'],'E')
+        child['execution']='changed'
+        self.assertEqual(out['executed_components'][0]['execution'],'E')
+        for state in ('unknown','interrupted'):
+            self.assertEqual(composition_feedback(dict(r,status=state))['status'],state)
+        self.assertEqual(composition_feedback(dict(r,components=[dict(tool='observe',status='read')]))['status'],'read')
+        self.assertEqual(composition_feedback(dict(r,output=dict(result=1)))['status'],'read')
