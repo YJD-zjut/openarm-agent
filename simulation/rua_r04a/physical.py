@@ -12,6 +12,7 @@ def witness(loaded):
     e=Study('constant')
     cfg,api,_,_=e.setup()
     s=e.sim_class(cfg)
+    e.started(s)
     print('loaded' if loaded else 'empty',s.run.name)
     ev=dict(observations=[],calls=[],search=[])
     def call(n,**args):
