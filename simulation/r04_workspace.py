@@ -1,0 +1,44 @@
+"""Run-local retrieval of prior receipts, not a new dispatch channel."""
+from copy import deepcopy
+from r01_short import tool
+from r04_route import Route
+
+
+class Workspace(Route):
+    def __init__(self,*args,**kw):
+        self.records=[]
+        super().__init__(*args,**kw)
+
+    @property
+    def model_tools(self):
+        tools=super().model_tools
+        if not self.diagnostic:
+            tools.append(tool('experience','Read historical execution receipts in this session. Omit index for catalogue. No approval or replay.',
+                              dict(index=dict(type='integer',minimum=0)),[]))
+        return tools
+
+    def feedback(self,cid,result):
+        if result.get('execution'):
+            record={k:deepcopy(result.get(k)) for k in (
+                'execution','status','reason','actual_steps','prior_snapshot','measured_time',
+                'resolved','target_minus_actual_world_m','rotation_error_rad','physical_feedback')}
+            record.update(index=len(self.records),call=cid,run=self.arm.run.name,
+                          evidence='execution receipt only; task outcome and current validity unknown',
+                          source=self.source)
+            self.records.append(record)
+            self.event('memory_write',record=deepcopy(record))
+        return super().feedback(cid,result)
+
+    def actor(self,cid,name,a):
+        if name!='experience' or self.diagnostic:return super().actor(cid,name,a)
+        if not cid or cid in self.seen or self.unknown or self.log.inflight:
+            raise RuntimeError('unconfirmed or duplicate')
+        self.seen.add(cid)
+        self.log.decide(self.log.obs,self.source,dict(name=name,args=a,call_id=cid,state_id=self.current()['id']))
+        if a=={}:
+            r=dict(status='read',catalogue=[{k:m[k] for k in ('index','execution','status','reason')} for m in self.records])
+        elif type(a)==dict and set(a)=={'index'} and type(a['index'])==int and 0<=a['index']<len(self.records):
+            r=dict(status='read',historical=deepcopy(self.records[a['index']]))
+        else:r=dict(status='not_started',reason='unknown receipt index')
+        self.event('memory_read',cid=cid,args=a,status=r['status'])
+        return self.feedback(cid,r)

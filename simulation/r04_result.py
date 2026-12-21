@@ -48,7 +48,7 @@ def duplex(tag):
               capture_to_read_ms=(packet['source']['received_ns']-capture)/1e6,
               command_input_ms=(t('input',n+1)-capture)/1e6 if end>n else None,
               wait_steps=n-81,step=end,shift_steps=end-n,dx_mm=dx,
-              goal_error_mm=dx-(30 if int(tag[-2:])<=13 else -30) if end>n else None,
+              goal_error_mm=dx-(30 if int(tag[-2:]) in (11,12,13,31,32,33) else -30) if end>n else None,
               opposed_air=[held(start),held(final)],neighbor_change_mm=1000*math.dist(obj(term[0],'21'),obj(final,'21')),
               lock=log[-1]['locked'],unknown=log[-1]['unknown'])
     return data

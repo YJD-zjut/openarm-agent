@@ -9,9 +9,14 @@ CASES={'GS20':('E02','blue cube'),'GS09':('E05','yellow rectangular box'),'GS01'
 CASES.update(G2S27=CASES['GS01'],G2S28=CASES['GS09'],G2S01=CASES['GS01'],G2S02=CASES['GS09'])
 
 CASES.update(R04S01=("R04A","blue cube"),R04S02=("R04B","yellow rectangular box"))
+CASES.update(R04S51=('R04A','blue cube'),R04S52=('R04B','yellow rectangular box'),R04S53=('E02','blue cube'))
 def run(tag):
     scene,label=CASES[tag]
     task=TASK.replace('tall orange-red bottle with the light gray cap',label)
+    if tag in ('R04S51','R04S52'):
+        task=f'Pick up the {label}. Lift it clear of the table by more than 3 cm and keep holding it. Report the result and any uncertainty.'
+    if tag=='R04S52':
+        task+=' Use your workspace to compose a conditional program of your choice. You may revise it and use direct tools. Choose the actions yourself.'
     if tag=='G2S27':
         task+=' Use your workspace to compute at least one measurement from your chosen observations. Decide how to act yourself.'
     if task==TASK:raise ValueError('task binding')
@@ -27,7 +32,9 @@ def run(tag):
     try:
         from r03g_delegate import Sweep
         if tag.startswith(('G2S','R04S')):
-            from r03g2 import Session
+            if tag.startswith('R04S5'):
+                from r04_workspace import Workspace as Session
+            else:from r03g2 import Session
             s=Session(b,'conditional')
         else:s=(Sweep if tag=='GS20' else Uncapped)(b,'conditional')
         try:

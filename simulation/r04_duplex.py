@@ -25,7 +25,16 @@ TOOL=tool('shift_world','Propose one TCP displacement in world metres after the 
           dict(delta_m=dict(type='array',items=dict(type='number'),minItems=3,maxItems=3)),['delta_m'])
 
 
-def choose(run,path,turn,prior):
+CLEAR={f'R04S{i+31}':case for i,case in enumerate(CASES.values())}
+CASES.update(CLEAR)
+CUE_TASK=('After the pick, shift the held cube horizontally by 30 mm. '
+          'Use the colour of the low, plain, unprinted rectangular block on the table as the signal. '
+          'Ignore printed packaging and the colour of the held cube. '
+          'Yellow means negative world X. Red means positive world X. '
+          'Propose one shift_world tool call or abstain in text.')
+
+
+def choose(run,path,turn,prior,*,clear=False):
     if turn==2:
         deadline=time.monotonic()+30
         while not path.exists():
@@ -38,9 +47,16 @@ def choose(run,path,turn,prior):
         image=message(dict(a,velocity=a['velocity'] if turn==2 else np.zeros(3)))
     phase=('Before pick. Velocity unavailable (placeholder zero). Provisional only.' if turn==1 else
            'During the ongoing pick. Confirm or correct the unexecuted proposal '+json.dumps(prior)+'.')
+    if clear and turn==2:
+        if prior and prior[0]=='shift_world' and set(prior[1])=={'delta_m'}:
+            from r01_api import vec
+            try:prior=[prior[0],dict(delta_m=vec(prior[1]['delta_m'],3).astype(float).tolist())]
+            except (TypeError,ValueError):pass
+        phase=('New evidence acquired during the pick. Previous proposal is unexecuted: '
+               +json.dumps(prior)+'. Issue the current tool call even if unchanged, or abstain in text.')
     wire=dict(model='qwen4',temperature=0,reasoning_effort='low',max_tokens=4096,tools=[TOOL],
               messages=[dict(role='system',content='Panda simulation. Agentview then wrist. TCP metres, velocity m/s. '+phase),
-                        dict(role='user',content=TASK),image])
+                        dict(role='user',content=CUE_TASK if clear else TASK),image])
     return request(run,wire,dict(epoch=turn,source=evidence),turn,0,open_context=True)
 
 
@@ -65,13 +81,13 @@ def measure(run):
                 print(json.dumps(e,allow_nan=False),file=out)
 
 
-def trial(s,mode):
+def trial(s,mode,clear=False):
     run=s.arm.run
-    a=choose(run,run/'0.npz',1,None)
+    a=choose(run,run/'0.npz',1,None,clear=clear)
     initial=a['call'][1:] if a['call'] else None
     s.event('queued_only',packet=a)
     with ThreadPoolExecutor(1) as pool:
-        def start():return pool.submit(choose,run,run/'frame-20.npz',2,initial)
+        def start():return pool.submit(choose,run,run/'frame-20.npz',2,initial,clear=clear)
         future=start() if mode=='live' else None
         replay(s,'ES10')
         boundary=time.monotonic_ns()
@@ -103,7 +119,7 @@ def main(tag):
     b=Body(config('E02',paced=True))
     try:
         s=Session(b,'conditional')
-        try:trial(s,mode)
+        try:trial(s,mode,tag in CLEAR)
         finally:s.close()
     finally:b.close()
     measure(b.run)
