@@ -188,3 +188,5 @@ R04M-RA24 离线 -m rua_r04a.reconcile_check 原runs，A08/A12与RA04G1、06G1�
 R04M-RA25 RA24误查旧07G3，按A08客户端18441及client_request_id定位实际08G1A，保持原身份判据，仅纠正证据位置。
 
 R04M-RA26 AB / RA27 C / RA28 D 按各自RA13/14终态离线 -m rua_r04a.episode_read 原runs 字母，核wire与回执、帧、事件覆盖、操作及原评分，不混淆服务收到与实际证据利用。
+
+R04M-RA29 / RA30 离线只读R04M-RA17五例、RA13/14四例终态后分别运行 -m rua_r04a.bundle 生成全清单，原始协议、图与physics.npz压缩回读。本地及校内分层保留大型高频数据。
