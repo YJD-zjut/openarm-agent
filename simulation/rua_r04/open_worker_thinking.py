@@ -68,7 +68,12 @@ def main(path, device):
     import torch
     import transformers
     from query_tiles import tiled, qwen
-    from native_boolean_worker import native
+    import native_boolean_worker
+    native = native_boolean_worker.native
+    feedback=os.environ.get('RUA_ARGUMENT_FEEDBACK')=='1'
+    if feedback and (not hasattr(native_boolean_worker,'parse_for_feedback') or
+                     Path(native_boolean_worker.__file__).resolve().parent!=Path(__file__).resolve().parent):
+        raise RuntimeError('unexpected native feedback worker')
     from egl import check
     verified = int(os.environ['RUA_VERIFIED_CONTEXT'])
     native.verify(path, native.models['4B'], False)
@@ -92,19 +97,23 @@ def main(path, device):
     if os.environ.get('R04_ATTN','eager') not in ('eager','sdpa','efficient'):
         raise ValueError('unregistered attention backend')
     stops = native.boundaries(proc.tokenizer, net.generation_config.eos_token_id)
-    print(json.dumps(dict(ready=True, echo_id=True, profile=PROFILE, capacity=cap, verified=verified,thinking_mode=thinking,
+    print(json.dumps(dict(ready=True, argument_feedback=feedback, echo_id=True, profile=PROFILE, capacity=cap, verified=verified,thinking_mode=thinking,
                           revision=native.models['4B']['revision'], stops=stops,
                           torch=torch.__version__, transformers=transformers.__version__)),
           file=channel, flush=True)
     for i, line in enumerate(sys.stdin):
+        request = None
         t = time.monotonic()
         try:
             with torch.inference_mode():
                 request = json.loads(line)
                 result = turn(request, i, native, proc, net, device, dtype, stops, cap)
         except Exception as exc:
-            print(json.dumps(dict(profile=PROFILE, error='service_exception',
-                                  reason=type(exc).__name__)), file=channel, flush=True)
+            from r04_failure import failed_turn
+            record = failed_turn(request,exc,revision=native.models['4B']['revision'],
+                                 capacity=cap,thinking=thinking,profile=PROFILE,
+                                 oom=isinstance(exc,torch.cuda.OutOfMemoryError))
+            print(json.dumps(record), file=channel, flush=True)
             raise
         if 'client_request_id' in request:
             result.update(client_request_id=request['client_request_id'], revision=native.models['4B']['revision'])
