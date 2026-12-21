@@ -48,3 +48,23 @@ class Check(unittest.TestCase):
         actual=motion(rows)
         self.assertGreater(actual['max_free_opposed_rise_m'],.03)
         self.assertIsNone(actual['table_no_finger_s'])
+
+    def test_interruption(self):
+        from r03g_ledger import audit
+        from unittest.mock import patch
+        from pathlib import Path
+        tag='R04S231'
+        if not (root/tag/'31.response').exists():self.skipTest('needs S231')
+        a=audit(tag,False)
+        self.assertEqual((a['wires'],a['responses'],a['requests'],a['missing_usage']),(31,31,30,1))
+        self.assertNotIn('missing_usage',audit('R04S201',False))
+        original=Path.read_bytes
+        def wrong(path):
+            raw=original(path)
+            if path.name==tag+'.json':
+                data=json.loads(raw)
+                data['errors']=[]
+                return json.dumps(data).encode()
+            return raw
+        with patch.object(Path,'read_bytes',wrong):
+            self.assertRaises(AssertionError,audit,tag,False)

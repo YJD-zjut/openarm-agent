@@ -11,11 +11,21 @@ def audit(tag,local):
     digest=(p/'files.json').read_bytes()
     manifest=json.loads(digest)
     raw=Path('runs')/a['id']
-    counts={'wires':'.wire','requests':'.response'}
-    for key,suffix in counts.items():
-        assert sum(k.endswith(suffix) for k in manifest)==a[key]
+    assert sum(k.endswith('.wire') for k in manifest)==a['wires']
+    replies={k:json.loads((p/k).read_bytes()) for k in manifest if k.endswith('.response')}
+    failures=[dict(turn=Path(k).stem,error=r['error'],usage=r.get('usage'))
+              for k,r in replies.items() if r.get('error')]
+    assert sorted(failures,key=lambda e:int(e['turn']))==a.get('errors',[])
+    assert len(replies)==a['requests']+len(failures)
+    assert all(Path(k).stem+'.wire' in manifest for k in replies)
+    assert sum(r['usage']['total_tokens'] for r in replies.values() if not r.get('error'))==a['tokens']
+    extra={}
+    if failures:
+        extra=dict(responses=len(replies),failed_responses=failures,
+                   missing_usage=sum(r['usage'] is None for r in failures),
+                   failed_reported_tokens=sum(r['usage']['total_tokens'] for r in failures if r['usage'] is not None))
     assert a['steps']==len((p/'evaluation/trace.jsonl').read_bytes().splitlines())
-    assert sum(json.loads(f.read_bytes())['usage']['total_tokens'] for f in p.glob('*.response'))==a['tokens']
+    assert {f.name for f in p.glob('*.response')}==set(replies)
     size=0
     for k,h in manifest.items():
         if local:
@@ -29,7 +39,7 @@ def audit(tag,local):
         if k.endswith('.gz'):
             assert sha256((p/k).read_bytes()).hexdigest()==h
     return dict(tag=tag,run=str(raw),sha256_manifest=sha256(digest).hexdigest(),
-                files=len(manifest),raw_bytes=size if local else None,**{k:a[k] for k in metrics})
+                files=len(manifest),raw_bytes=size if local else None,**extra,**{k:a[k] for k in metrics})
 
 metrics=['steps','wires','requests','tokens','infer_ms','file_span_s']
 if __name__=='__main__':

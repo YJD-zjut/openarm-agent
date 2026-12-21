@@ -28,7 +28,7 @@ def motion(rows):
         max_neighbor_shift_m=max(math.dist(pos(r,'21'),pos(rows[0],'21')) for r in rows),
         table_no_finger_s=last['time']-tail[-1]['time'] if tail else None,
         table_tail_drift_m=max((math.dist(pos(r),end) for r in tail),default=None),
-        tcp_withdrawal_m=math.dist(last['tcp'],tail[-1]['tcp']) if tail else None,
+        tcp_withdrawal_m=math.dist(last["tcp"],tail[-1]["tcp"]) if tail and high and tail[-1]["time"]>high[-1]["time"] else None,
         final_tcp_target_distance_m=math.dist(last['tcp'],end))
 
 def score(tag):
