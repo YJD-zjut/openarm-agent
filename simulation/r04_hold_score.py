@@ -13,7 +13,7 @@ def score(tag):
     d = Path("r03c_data") / tag
     meta = audit(tag, False)
     scene = json.loads((d/"config.json").read_bytes())["r03e_boxes"]
-    assert scene == {"R04S51":"R04A","R04S52":"R04B","R04S81":"R04B","R04S82":"R04B"}[tag]
+    assert scene == {"R04S51":"R04A","R04S52":"R04B","R04S81":"R04B","R04S82":"R04B","R04S83":"R04B"}[tag]
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp)
         for name in ("boundary","a11"):
