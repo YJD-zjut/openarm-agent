@@ -4,17 +4,18 @@ from hashlib import sha256
 import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 import sys
 from xml.etree import ElementTree as ET
 
-base=Path(os.environ['OPENARM_SIM_ROOT'])/'R04M-sources/7d5aa92'
+base=Path(os.environ['OPENARM_SIM_ROOT'])/'R04M-sources'/sys.argv[1]
 spec=importlib.util.spec_from_file_location('independent_published_layout',base/'r03e_boxes.py')
 layout=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(layout)
 xml=gzip.decompress((base/'r02_evidence/S02-source/J053302/actual.xml.gz').read_bytes())
 assert sha256(xml).hexdigest()==(base/'r01_first_xml.sha256').read_text().strip()
-for tag in ('R04S82',):
+for tag in sys.argv[2:]:
     p=base/'r03c_data'/tag
     cfg=json.loads((p/'config.json').read_bytes())
     transformed=layout.adapt(xml.decode(),cfg['r03e_boxes']).encode()
@@ -29,7 +30,7 @@ for tag in ('R04S82',):
     first=next(f for f in frames if f['error'])
     pairs=[]
     for g1,g2,a,b,gap,point,normal,active in first['pairs']:
-        if not ({a,b}&{14,15,16,17}):continue
+        if not ({a,b}&{12,14,15,16,17}):continue
         pairs.append(dict(bodies=[a,b],names=[names[a],names[b]],geoms=[g1,g2],
                           gap_mm=1000*gap,point_m=point,normal=normal,native_type=active))
     result=dict(tag=tag,xml=expected,first_index=first['index'],time_s=first['time'],pairs=pairs,
