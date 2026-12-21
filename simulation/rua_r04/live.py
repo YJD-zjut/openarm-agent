@@ -23,6 +23,8 @@ class Live(Bound):
         seed=self.cameras_by_id[snapshot_id,camera]
         token=uid()
         stream=Stream(self.memory,token,seed,pixel,run=self.run.name)
+        if self.stream:
+            self.stream.receipt('subscription_replaced','superseded',self.d.time)
         self.__dict__.setdefault('subscriptions',{})[token]=stream
         self.stream=stream
         self.watch_views=tuple(views)
@@ -86,7 +88,7 @@ class Live(Bound):
         r=self.stream
         def brief(e):
             return {k:e[k] for k in ('revision','camera','time_s','status','visible_m','relative_tcp_m',
-                                       'identity','contacts','load','delta_m','state_id')}
+                                       'identity','inference','prediction_m','innovation_m','contacts','load','delta_m','state_id')}
         return dict(cursor=len(r.log),latest=[dict(brief(e),historical=e['time_s']!=self.d.time or
                      e['invalidated_by'] is not None) for e in r.latest.values()],
                     receipt=r.receipts[-1] if r.receipts else None)

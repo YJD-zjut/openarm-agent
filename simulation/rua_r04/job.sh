@@ -14,7 +14,7 @@ if [[ $1 == _run ]];then
   shift
   test -n "$INVOCATION_ID" && test ! -e "$dir/start" || exit 64
   exec >>"$dir/log" 2>&1
-  trap 'echo "$(date -Ins) $?" >"$dir/exit"' EXIT
+  trap 'rc=$?; echo "$(date -Ins) $rc" >"$dir/exit"' EXIT
   echo "$(date -Ins) pid=$$" >"$dir/start"
   cat /proc/self/cgroup >>"$dir/start"
   test "$(git rev-parse HEAD)" = "$1";shift
