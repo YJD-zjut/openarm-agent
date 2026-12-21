@@ -1,6 +1,7 @@
 """Optional pixel history over an existing recording; no event or object labels."""
 import numpy as np
 from agent import spec
+from rua_r04a.relations import relation
 from rua_r04.history import History, frame
 
 
@@ -14,15 +15,16 @@ def measure(s, reference, camera, box, after=0):
         raise ValueError('camera_not_recorded')
     rows=[]
     prev=None
+    previous=None
     for i in range(after+1,len(stream.log)+1):
         if stream.log[i-1]['camera']!=camera:
             continue
         e,obs=frame(s,reference,i)
         roi=obs.region(box)
-        if e['contacts']!=obs.body.get('finger_contacts') or e['quat_xyzw']!=obs.body.get('quat_xyzw'):
-            raise ValueError('body_event_mismatch')
+        extra=relation(previous,e,obs.body)
+        previous=e
         rgb,z,ok=roi['rgb'],roi['depth_m'],roi['valid']
-        row=dict(revision=i,t=e['time_s'],rgb_median=np.median(rgb,axis=(0,1)).tolist(),
+        row=dict(cue_and_hand=extra,revision=i,t=e['time_s'],rgb_median=np.median(rgb,axis=(0,1)).tolist(),
                  valid_pixels=int(ok.sum()),depth_median_m=float(np.median(z[ok])) if ok.any() else None,
                  contacts=e['contacts'],status=e['status'],identity=e['identity'])
         if prev is not None:
@@ -37,7 +39,7 @@ def measure(s, reference, camera, box, after=0):
     return dict(reference=reference,camera=camera,box=box,after=after,cursor=len(stream.log),
                 samples=rows,action_snapshot=False,executed=False,
                 meaning='Fixed pixels, native RGB 0..255; simulation seconds. Motion, occlusion, lighting or appearance can change them. '
-                        'Status/identity refer only to optional stream cue, not ROI ownership. Finger flags do not establish support or load. '
+                        'Status/identity refer only to optional stream cue, not ROI ownership. Errors (m) compare stationary, TCP translation and rigid motion on a visible cue assuming correspondence. Finger changes are sampled, not proof of pickup or drop. '
                         'Use reference and revision for original images; unsampled intervals unknown.')
 
 
