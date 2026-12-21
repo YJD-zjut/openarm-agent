@@ -34,7 +34,9 @@ def audit(tag):
         begin,=items('transfer_begin')
         finish,=items('transfer_end')
         x={round(r['time']*20):r['objects']['19']['xyz'][0] for r in a if r['terminal']}
-        def shift(step):return round(1000*(x[step]-x[81]),3)
+        def shift(step):return round(1000*(x[step]-x[begin['step']]),3)
+        info['drift_from_step81_mm']=round(1000*(x[begin['step']]-x[81]),3)
+        info['signal_rgb_at_146_219']=[]
         info.update(start=begin,finish=finish,watch=items('watch_sample'),revoke=items('revoke'),
                     dx_first_mm=shift(finish['step']),dx_final_mm=shift(max(x)),turns=[])
         xy=None
@@ -55,6 +57,8 @@ def audit(tag):
             raw=[base64.b64decode(z['image_url']['url'].split(',')[1]) for m in w['messages']
                  if isinstance(m['content'],list) for z in m['content'] if z['type']=='image_url']
             rgb=None
+            if raw:
+                with Image.open(io.BytesIO(raw[0])) as pic:info['signal_rgb_at_146_219'].append(pic.getpixel((146,219)))
             if xy and raw:
                 with Image.open(io.BytesIO(raw[0])) as pic:rgb=pic.getpixel(xy)
             info['turns'].append(dict(epoch=i,source=c['source']['step'],image_sha=list(map(sha,raw)),
