@@ -37,3 +37,14 @@ python r04_peer_grade.py /path/to/A0712-extracted A0712.tsv
 B01/A56来自管理仓research/r04_monitor对应包及清单，公开SHA已在报告登记。精简包有缺件，reader显式输出范围，不从缺件推断成功。A56的10份工具快照body已补齐，原严格成绩重算见r04_peer_grade；全力档仍未核。监工服务容量、GPU和模型配置不由科学家冒签。OpenArm运行/历史图回取复核须用独立3.6.0环境，已在r04_peer_history保存wheel来源、日志和原命令，不能用Panda3.2.7或静态3.17诊断替代。
 
 全部能力与未证范围见R04_DELIVERY.md，原批次细节见R04_EXP02.md。最新共同候选含监工d932478，只增量集成，不改生产基线。未见训练、真机或服务器新执行授权，原模型答案和失败不改写。
+
+终批补件：管理仓固定6eaf554的research/r04_monitor/E05-physics/runs含四份physics.npz，须按原ID并入E05/A13精简包，分别与原E05.tsv/A13.tsv核验。原目录仍只读，评分输出在临时目录。
+
+```bash
+python r04_peer_final.py /path/to/E05-extracted E05.tsv
+python r04_peer_grade.py /path/to/E05-extracted E05.tsv
+python r04_peer_final.py /path/to/A13-extracted A13.tsv
+python r04_peer_grade.py /path/to/A13-extracted A13.tsv
+```
+
+本机实际补件结果见R04_peer_physics_supplement.json、R04_peer_E05_grade.json和R04_peer_A13_grade.json；四例原严格结果false/false/false/true（A09/A10/A13/A14），全部与原监工字段一致。旧缺件错误日志仅代表补件前状态，不是当前阻塞。
