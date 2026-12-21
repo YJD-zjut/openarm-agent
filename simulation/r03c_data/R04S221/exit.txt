@@ -1,0 +1,32 @@
+/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/runs/69aacbd2e79b405a91e07ef97f9252d0
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+0 motion_completed  44
+1 motion_completed  59
+2 motion_completed  71
+3 motion_completed  81
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r04b_live.py", line 187, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r04b_live.py", line 183, in main
+    try:trial(s,mode,tag in CONTROLS)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r04b_live.py", line 150, in trial
+    v=wait(s,future or pool.submit(reconsider),n+1)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r04b_live.py", line 93, in wait
+    return f.result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r04b_live.py", line 142, in reconsider
+    p,k,a=ask(run,n+1,step,d,moving=True,context=dict(lift_tcp=x['eef']))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r04b_live.py", line 63, in ask
+    packet=request(run,w,dict(epoch=n,source=src,prior=prior),n,0,open_context=True,engine_room=True)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r02_live.py", line 48, in request
+    wire=dict(wire,max_tokens=room(count(wire)))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-duplex/simulation/r01_v2_count.py", line 24, in count
+    raise ValueError('renderer mismatch')
+ValueError: renderer mismatch

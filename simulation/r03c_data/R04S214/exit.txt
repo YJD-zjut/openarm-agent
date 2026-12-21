@@ -1,0 +1,28 @@
+/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/runs/30207979ab374f6cacce3e7fd174abac
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+0 motion_completed  44
+1 motion_completed  59
+2 motion_completed  71
+3 motion_completed  81
+transfer motion_completed  90
+land0 motion_completed  113
+land1 motion_completed  116
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/panda11.py", line 406, in <module>
+    worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/panda11.py", line 216, in worker
+    raise ValueError('table contact identity unconfirmed')
+ValueError: table contact identity unconfirmed
+open unknown EOFError 116
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/r04b_motion.py", line 42, in <module>
+    if __name__=='__main__':control(sys.argv[1],probe,Session)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/r03g_probe.py", line 97, in control
+    try:fn(s,tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/r04b_motion.py", line 37, in probe
+    issue(s,'open','gripper',command='open',release_control='zero_increment',release_continuity='supported_open')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r04b-motion/simulation/r03e_prefix.py", line 22, in issue
+    if s.unknown or s.current()['locked'] or r['status']!='motion_completed':raise RuntimeError('stopped')
+RuntimeError: stopped
