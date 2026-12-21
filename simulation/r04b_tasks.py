@@ -1,10 +1,10 @@
 """Local fresh trials. R04S230 only is a developer-authored Workspace control."""
 import sys
-from r04b_session import Session
+from r04b_refresh import Refresh
 from r04a_pair import PAIRS
 from r03f_evidence import events,root
 
-class Tasks(Session):
+class Tasks(Refresh):
     def indexed(self,w):
         w=super().indexed(w)
         h,*rest=w['messages']

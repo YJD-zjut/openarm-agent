@@ -312,7 +312,7 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
                 raise RuntimeError(r)
             messages.append(dict(role="tool", tool_call_id=cid, content=json.dumps(r)))
             if name == "observe" and r["status"] == "read":
-                messages.append(view(s))
+                (images if getattr(s,"defer_refresh_image",False) else messages).append(view(s))
             if getattr(s,"program_frames",None):
                 images.extend(s.program_frames)
                 s.program_frames.clear()
