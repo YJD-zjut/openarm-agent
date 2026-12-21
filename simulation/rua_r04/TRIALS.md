@@ -249,3 +249,4 @@ RB29B 同RB29，首轮S202工具集变化触发断言，逐轮保留受限权限
 RB30 isolated -m rua_r04b.binding decision/simulation/runs。RB16D原27及26逐ID、只读临时副本断连与缺失、重复、错配负控。RB20A isolated -m rua_r04a.bundle batch/simulation/runs RB03A RB03C RB03D，B仍在生成，RB20改仅归档RB03B。ARCH14只复制RB09/21/26/20A原件按index校验至校内R04MB-archive01。
 
 RB31 isolated -m rua_r04b.interval check constant 0，B-M03/06。E05新任务，仿真1–5s观察要求放首位，暴露运动时间及已有订阅记录范围，不自动订阅。RB32A/C/D 分别change/constant/other，GPU0/2/3同非思考既有4B。SSH09 trio15、QUEUE15G0/2/3 持久bash rua_r04b/queue15.sh g，SVC15G0/2/3，单次自主，RB33同评分，RB34主客端对账，RB35分层归档。任务技能、回复、窗内实际看到和物体身份、变化识别、合理未知分记；初始蓝块1.5–4s变化/不变/仅操作对象变化，不向模型披露干预。无单因素因果/稳定率主张。
+RB36 isolated -m rua_r04b.phase_audit e4d5e90 211–218 221 241–244。原记录独核两相位、原图委托像素、请求时序与体19位移，无重放。
