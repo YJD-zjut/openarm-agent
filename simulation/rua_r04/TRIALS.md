@@ -272,3 +272,4 @@ RB73A/B/C/D isolated -m rua_r04b.contact_transfer 分别 E03 native、E03 multi�
 RB75 isolated -m rua_r04b.contact_read，只读RB73逐毫秒求解，双指、支撑、法向、邻物位移对照。ARCH18独立二副本RB74。
 RB76/77/78 isolated -m rua_r04b.final_tasks a0774a2目录 233 234、-m rua_r04b.feedback_check 该目录/r03c_data/R04S23{3,4}、-m rua_r04b.review234 该目录。独核S233释放、S234双视角可见点与接触；50mm方块按固定版r03e_boxes.layout和rua_e.tasks.BLUE，真值只用于离线。
 RB79 isolated -m rua_r04b.excerpts 逐件对RB61/68/74原索引校验，保留目标末100个求解步及手接触法向峰和桌面穿入峰原行，含原行号。RB80 isolated -m rua_r04b.review234 a0774a2目录，补核S233原终点锚漂移与起点锚的区别。
+21:47 +08 东哥通知关机，PWR01专属转发关闭，RB03B/32D/43A client终态归档，未知请求仅原服务收尾，不重发、不消费迟到结果。QUEUE17G0在部署前外部停止，RB51A未启动，不按退出0判成功。授权同主机接续，PWR01目录内RB81P独立预检与RB81A（替代未启动RB51A），代码9928450固定archive，runtime.sha256，独立tmux -L rua04m。RB81P同布局无模型冷启动双图。RB81A使用原SVC17G0和Review('change')，保持原4B low/无额外截断，仅传输端口从本地18940直连同主机18440。RB82A原评分，RB83A配对。保留宿主、渲染及软件环境差异；仅隔离仿真。
