@@ -12,6 +12,9 @@ class Clock:
         self.origin = None
         self.previous = None
 
+    def packet_name(self,count):
+        return "tap.npz"
+
     def before(self, count, sim, action):
         if self.origin is None:
             self.origin = (sim, time.monotonic_ns())
@@ -40,6 +43,6 @@ class Clock:
                 fields[name+'_K']=cu.get_camera_intrinsic_matrix(sim,name,384,384)
             tmp=self.out/'tap.tmp.npz'
             np.savez(tmp,**fields)
-            tmp.rename(self.out/'tap.npz')
+            tmp.rename(self.out/self.packet_name(count))
             self.record('publish',count,t)
         self.previous=pos,t

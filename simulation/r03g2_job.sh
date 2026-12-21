@@ -39,7 +39,7 @@ case "$1" in
     exit 0;;
 esac
 case "$1" in
-  service|check|r03g_open.py|r03g2_probe.py|r03g2_live.py|r03g2_recall.py) ;;
+  service|check|r03g_open.py|r03g2_probe.py|r03g2_live.py|r03g2_recall.py|r04_duplex.py) ;;
   *) exit 64;;
 esac
 mkdir "$dir"
