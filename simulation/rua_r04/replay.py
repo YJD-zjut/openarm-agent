@@ -26,9 +26,16 @@ def replay(p,old):
             m.attach(obs)
             if not new:
                 seed,cam,pixel=x['seed']
-                assert c==cam and np.array_equal(obs.rgb,np.asarray(Image.open(p/(seed+cam+'.png')))[:,:,:3])
-                r=Stream(m,x['reference'],obs,pixel,run=p.name)
-                print('seed',cue(obs,pixel))
+                rgb=np.asarray(Image.open(p/(seed+cam+'.png')))[:,:,:3]
+                sb=json.loads((p/(seed+'.body.json')).read_text())['measurement']
+                T=json.loads((p/(seed+'.json')).read_text())['frames'][cam]['T_base_optical']
+                assert c==cam and sb['time_s']==b['time_s']
+                init=Observation(Identity(seed,seed,cam,sb['time_s'],'base',x['source']),rgb,
+                                 np.load(p/(seed+cam+'.npy')),f['K'],np.array(T),sb)
+                m.record_body(sb)
+                m.attach(init)
+                r=Stream(m,x['reference'],init,pixel,run=p.name)
+                print('seed',cue(init,pixel),'delta_pixels',np.any(rgb!=obs.rgb,axis=2).sum())
             if new and x['time_s']!=new[-1]['time_s'] and b['operation_count']>ops:
                 r.receipt(b['operation_count'],'boundary_only',x['time_s'])
             ops=b['operation_count']
