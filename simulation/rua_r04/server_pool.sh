@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 cd /data/vla/YJD_rua
 id=${1:?}
-[[ "$id" =~ ^R04M-SVC03G([0-3])$ ]] || exit 64
+[[ "$id" =~ ^R04M-SVC03G([0-3])(A)?$ ]] || exit 64
 gpu=${BASH_REMATCH[1]}
 port=$((18440+gpu))
 out="$PWD/experiments-lite/$id"
@@ -21,7 +21,7 @@ echo "$(date -Ins) launcher=$$ gpu=$gpu port=$port tmux=$TMUX" > "$out/start"
 cat /proc/self/cgroup >> "$out/start"
 sha256sum -c experiments-lite/EM-service-JR376yoz/versions
 (cd "$out";sha256sum -c hashes)
-export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=$gpu MUJOCO_EGL_DEVICE_ID=0 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=$gpu MUJOCO_EGL_DEVICE_ID=$gpu HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export RUA_VERIFIED_CONTEXT=262144 # legacy profile field, now native config bound; not memory certification
 export RUA_FROZEN_NATIVE_WORKER=$PWD/releases/07111e1c84a89d8c476e521b29abf221ce0251cf/prod/deploy/server/native21.py
 export PYTHONPATH=$PWD/tmp

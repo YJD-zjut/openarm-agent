@@ -76,3 +76,5 @@ R04M-SVC03G0/G1/G2/G3及L03P 已按东哥13时授权利用四张空闲V100S，�
 R04M-SSH03 四端口回环隧道独立systemd用户单元。仅转发18440–43，不开放公网；SVC02旧隧道已在其请求全部终结后关闭。L03P仅在四服务均ready且各自原生配置身份正确后开始。
 
 R04M-SCORE05 原A05/A06两份存档沿rua_f.score固定原判据复算，不加积分或模型。A05 deployment context_limit与A06自主stop分别保留，模型是否自选订阅/回图、视觉颜色依据和真实物理效果另核，不将工具completed当任务真值。
+
+R04M-SVC03G1A/G2A/G3A 原G1–3加载前因EGL物理选择器误留0被既有PCI检查拒绝，原exit1、零推理保留。按实际egl.py要求将EGL物理卡号与CUDA_VISIBLE_DEVICES匹配，既有校验保留，GPU0已ready不重启。分别新目录新ID承接18441–43，旧失败不覆盖，不放宽设备身份核验。
