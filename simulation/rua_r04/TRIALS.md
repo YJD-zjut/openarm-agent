@@ -246,3 +246,4 @@ RB23A/B isolated -m rua_r04b.center E02 / RB01。开发者独立单次同RB05B/D
 RB23B同布局提离后未获得实际支撑，transport08原下放默认按10mm插入，和本次实测12.60mm不一致。RB27A/B isolated -m rua_r04b.transfer neutral / legacy，RB01新开发者对照。仅将下放TCP高度与同次插入绑定，分别零额外压入与沿用0.55mm名义量（.01055-.010），不调保护或控制，不追加动作重试。RB28A/B原评分，RB25/26合并跟踪归档，历史不改。
 RB29 isolated -m rua_r04b.depth 3d800b1 90a8e67，25包提取矩阵及原31个测量独核，S201–204逐请求与接触、提离、方向和终止类型。
 RB29B 同RB29，首轮S202工具集变化触发断言，逐轮保留受限权限，不预设全程开放。
+RB30 isolated -m rua_r04b.binding decision/simulation/runs。RB16D原27及26逐ID、只读临时副本断连与缺失、重复、错配负控。RB20A isolated -m rua_r04a.bundle batch/simulation/runs RB03A RB03C RB03D，B仍在生成，RB20改仅归档RB03B。ARCH14只复制RB09/21/26/20A原件按index校验至校内R04MB-archive01。
