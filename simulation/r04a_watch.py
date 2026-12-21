@@ -29,7 +29,7 @@ def path(run,step):
     return run/('tap.npz' if step==75 else f'frame-{step}.npz')
 
 
-def decide(run,turn,step,prior,seen):
+def decide(run,turn,step,prior,seen,task=None):
     if step==10:
         src=dict(run=run.name,step=10,capture_ns=None,received_ns=time.monotonic_ns())
         p=run/'0.npz'
@@ -52,11 +52,11 @@ def decide(run,turn,step,prior,seen):
             f'Current image step {step}. Earlier image steps {seen}. Pending world displacement m: {json.dumps(prior)}.')
     wire=dict(model='qwen4',temperature=0,reasoning_effort='low',max_tokens=4096,
               tools=[TOOL,WATCH,STOP],messages=[dict(role='system',content=system),
-              dict(role='user',content=CUE_TASK.split('Propose one')[0].strip()),image])
+              dict(role='user',content=task or CUE_TASK.split('Propose one')[0].strip()),image])
     return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True)
 
 
-def respond(run,first):
+def respond(run,first,task=None):
     """Only recorded evidence and proposals. One consumer, no actuator reference."""
     history=[]
     seen=[]
@@ -71,20 +71,20 @@ def respond(run,first):
             return dict(ready_ns=current['ready_ns'],packet=current,history=history,
                         disposition=kind,pending=pending)
         if arg['pending'] is not None:pending=arg['pending']
-        current=decide(run,current['epoch']+1,arg['step'],pending,seen)
+        current=decide(run,current['epoch']+1,arg['step'],pending,seen,task)
 
 
-def trial(s,mode):
+def trial(s,mode,task=None):
     from concurrent.futures import ThreadPoolExecutor
     from r04_duplex import replay, wait_boundary, airborne, delta_goal
     run=s.arm.run
-    first=decide(run,1,10,None,[])
+    first=decide(run,1,10,None,[],task)
     s.event('watch_initial',packet=first)
     with ThreadPoolExecutor(1) as pool:
-        future=pool.submit(respond,run,first) if mode=='live' else None
+        future=pool.submit(respond,run,first,task) if mode=='live' else None
         replay(s,'ES10')
         boundary=time.monotonic_ns()
-        if future is None:future=pool.submit(respond,run,first)
+        if future is None:future=pool.submit(respond,run,first,task)
         while not future.done():wait_boundary(s,future,1)
         result=future.result()
     state=airborne(s)
@@ -118,11 +118,16 @@ CASES={f'R04S{111+i}':pair for i,pair in enumerate(
        [('cue','live'),('cue','serial'),('other','serial'),('other','live'),('same','live'),('same','serial')])}
 
 
+AT_LIFT=CUE_TASK.split('Propose one')[0].strip().replace(
+    'as the signal.', 'at completion of the lift as the signal. Its earlier colour does not determine the task.')
+TIMED={f'R04S{131+i}':pair for i,pair in enumerate(CASES.values())}
+
+
 def main(tag):
     from pathlib import Path
     from r04_duplex import Live,pins,config,Session
     pins()
-    condition,mode=CASES[tag]
+    condition,mode=(CASES|TIMED)[tag]
     with (Path('runs')/('g-attempt-'+tag)).open('x') as f:
         json.dump([condition,mode],f)
     class Body(Live):
@@ -130,7 +135,7 @@ def main(tag):
     b=Body(config('E02',paced=True))
     try:
         s=Session(b,'conditional')
-        try:trial(s,mode)
+        try:trial(s,mode,AT_LIFT if tag in TIMED else None)
         finally:s.close()
     finally:b.close()
 
