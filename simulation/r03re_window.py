@@ -8,7 +8,7 @@ CLOCK='--g-clock-continuous'
 def bind(cfg,boxes,first,fixture,index,d46,profile,loads,clock,damping):
     from r03e_boxes import config
     if not (first and fixture and index==0 and d46 and profile==375 and
-            loads is True and (clock is False or (clock is True and boxes=='E02')) and not damping and boxes in ('E02','E05')
+            loads is True and (clock is False or (clock is True and boxes=='E02')) and not damping and boxes in ('E02','E05','R04A','R04B')
             and cfg==config(boxes,paced=True)):
         raise ValueError('continuous worker binding')
 

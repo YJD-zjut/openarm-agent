@@ -12,8 +12,19 @@ PINS={'states.npy':'e7c65cd098302ae20fc0402fb6f7b288ef06b524b7e184bafb71f7e9a63f
 COLORS={'red':'1 .04 .04 1','blue':'.04 .12 1 1','yellow':'1 .85 .02 1'}
 SLOTS=('ketchup_1_main','bbq_sauce_1_main')
 
+FRESH = {'R04A': ((.029,.086,.28),(.101,-.076,-.35)),
+         'R04B': ((.045,-.086,.32),(-.032,.090,.14))}
+
+def layout(key):
+    if key not in FRESH:
+        return task(key,'hold')[0]
+    cfg=task({'R04A':'E02','R04B':'E05'}[key],'hold')[0]
+    for obj,pose in zip(cfg['objects'],FRESH[key]):
+        obj[:3]=pose
+    return cfg
+
 def config(key,*,paced=False):
-    if key not in ('E02','E05'):raise ValueError('unsupported development scene')
+    if key not in ('E02','E05',*FRESH):raise ValueError('unsupported development scene')
     return dict(fixture14=4102,initial=0,r02_hand=True,r03=True,r03d_close='measured',
                 r03d_support='table_paced' if paced else 'table_anchor',r03e_boxes=key)
 
@@ -32,7 +43,7 @@ def verify(cfg,states,index,d46,cap):
 
 def initial(key,row):
     config(key)
-    cfg=task(key,'hold')[0]
+    cfg=layout(key)
     a=row.copy()
     for j,(x,y,yaw,color) in enumerate(cfg['objects']):
         offset=(10,24)[j]
@@ -43,7 +54,7 @@ def adapt(xml,key):
     config(key)
     if hashlib.sha256(xml.encode()).hexdigest()!=Path('r01_first_xml.sha256').read_text().strip():
         raise ValueError('source XML')
-    cfg=task(key,'hold')[0]
+    cfg=layout(key)
     tree=ET.fromstring(xml)
     for j,name in enumerate(SLOTS):
         body=tree.find(f".//body[@name='{name}']")
