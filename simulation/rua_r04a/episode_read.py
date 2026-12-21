@@ -10,8 +10,8 @@ def audit(tag):
     j=out.parent
     client,score,family=sys.argv[3:6] if len(sys.argv)>3 else ('13','14','11')
     for k in (client,score):
-        assert (j/('R04M-RA'+k+tag)/'exit').read_text().strip().endswith(' 0')
-    p=Path(sys.argv[1])/(j/('R04M-RA'+client+tag)/'log').read_text().split()[1]
+        assert (j/('R04M-'+('RB' if family in ('13','14') else 'RA')+k+tag)/'exit').read_text().strip().endswith(' 0')
+    p=Path(sys.argv[1])/(j/('R04M-'+('RB' if family in ('13','14') else 'RA')+client+tag)/'log').read_text().split()[1]
     server=j/f'R04M-SVC{family}G{gpu}/server'
     index=catalog(server)
     stop=read(server/'monitor_stop.json')
