@@ -291,6 +291,13 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 import time
                                 from r03g2_signal import poll
                                 notice=poll(out,hold_start,time.monotonic_ns())
+                                if notice and cue is not None:
+                                    # A reply is not an endpoint. Keep the existing authorized
+                                    # hold until its own convergence check permits early handoff.
+                                    sample=state()
+                                    if not reached(target-sample['eef'],(rot*R.from_quat(sample['quat']).inv()).as_rotvec(),scope):
+                                        clock.record('defer_yield',count,float(env.sim.data.time),notice=notice)
+                                        continue
                                 if notice:
                                     clock.record('yield_hold',count,float(env.sim.data.time),notice=notice)
                                     break

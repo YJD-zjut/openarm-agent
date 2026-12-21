@@ -11,7 +11,7 @@ from r04_duplex import (choose,Live,config,pins,Session,frame,SelfWorld,Stream,
 from pathlib import Path
 from r04_event import read_live
 
-CASES={'R04S61':'cue','R04S62':'other','R04S63':'same'}
+CASES={'R04S61':'cue','R04S62':'other','R04S63':'same','R04S64':'same','R04S65':'same'}
 
 
 def observe(run):
@@ -110,7 +110,17 @@ def main(tag):
     b=Body(config('E02',paced=True))
     try:
         s=Session(b,'conditional')
-        try:trial(s)
+        try:
+            if tag=='R04S64':
+                from r03g2_signal import mark
+                replay(s,'ES10')
+                x=airborne(s)
+                s.source='deterministic'
+                s.event('synthetic_notice',step=x['steps'])
+                mark(s.arm.run,x['steps'],2,time.monotonic_ns())
+                r=s.actor('controlled_wait','maintain_pose',dict(reference='last_target',steps=12))
+                print('hold',r['status'],r.get('reason'),s.current()['steps'])
+            else:trial(s)
         finally:s.close()
     finally:b.close()
 
