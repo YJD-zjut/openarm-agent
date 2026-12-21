@@ -152,8 +152,10 @@ def read_trial(data,tag):
             logged=one(events,'g2_intent',cid=intent['call_id'])
             assert original==(logged['tool'],logged['args'])
             if original[0]=='execute_plan':
-                plan,=[e['result'] for e in events[:ids[decision['id']]] if e['kind']=='receipt'
+                plans=[e['result'] for e in events[:ids[decision['id']]] if e['kind']=='receipt'
                        and e['result'].get('ref')==original[1]['ref']]
+                assert plans and all(p==plans[-1] for p in plans)
+                plan=plans[-1]
                 assert intent['name']=='move' and intent['args']==plan['args']
                 assert plan['state']==auth['before']['id']
                 assert all(target[k]==v for k,v in plan['prediction']['target'].items())
