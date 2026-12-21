@@ -270,3 +270,4 @@ RB69/70/71 隔离只读1a1d254，依次 -m rua_r04b.final_tasks 1a1d254目录 23
 RB72 同RB71新ID。原复核程序错误假设每个screen都是预览，第37轮hand_geometry占位null，改按调用位置一一核对。
 RB73A/B/C/D isolated -m rua_r04b.contact_transfer 分别 E03 native、E03 multi、E04 native、E04 multi。开发者隔离2×2，RGB目标颜色优势最大区首预览至多一次，原许可与评分不变。E03蓝块对照检查引擎变化是否破坏非柱提离及邻柱漂移，E04异布局绿柱检验RB65是否限于E01。逐件保存engine.json，不动保留集，不训练。RB74 isolated -m rua_r04a.bundle runs RB73A RB73B RB73C RB73D。
 RB75 isolated -m rua_r04b.contact_read，只读RB73逐毫秒求解，双指、支撑、法向、邻物位移对照。ARCH18独立二副本RB74。
+RB76/77/78 isolated -m rua_r04b.final_tasks a0774a2目录 233 234、-m rua_r04b.feedback_check 该目录/r03c_data/R04S23{3,4}、-m rua_r04b.review234 该目录。独核S233释放、S234双视角可见点与接触；50mm方块按固定版r03e_boxes.layout和rua_e.tasks.BLUE，真值只用于离线。
