@@ -97,14 +97,18 @@ def main(path, device):
                           torch=torch.__version__, transformers=transformers.__version__)),
           file=channel, flush=True)
     for i, line in enumerate(sys.stdin):
+        request = None
         t = time.monotonic()
         try:
             with torch.inference_mode():
                 request = json.loads(line)
                 result = turn(request, i, native, proc, net, device, dtype, stops, cap)
         except Exception as exc:
-            print(json.dumps(dict(profile=PROFILE, error='service_exception',
-                                  reason=type(exc).__name__)), file=channel, flush=True)
+            from r04_failure import failed_turn
+            record = failed_turn(request,exc,revision=native.models['4B']['revision'],
+                                 capacity=cap,thinking=thinking,profile=PROFILE,
+                                 oom=isinstance(exc,torch.cuda.OutOfMemoryError))
+            print(json.dumps(record), file=channel, flush=True)
             raise
         if 'client_request_id' in request:
             result.update(client_request_id=request['client_request_id'], revision=native.models['4B']['revision'])

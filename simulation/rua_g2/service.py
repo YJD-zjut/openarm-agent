@@ -67,6 +67,11 @@ class Native:
         except Exception as exc:
             return dict(failure('delivery_unknown','unknown'),transport=type(exc).__name__)
         self.seen.add(bridge)
+        if r.get('service_terminal') is True:
+            from rua_r04a.failure import terminal
+            if terminal(r):
+                return dict(r,delivery='reply_received')
+            return dict(failure('accounting_error','reply_received'),raw_response=r)
         try:
             p = r['prompt_tokens']
             if type(p) is not int or p<=0 or type(r['available_tokens']) is not int or r['available_tokens']!=cap-p:
