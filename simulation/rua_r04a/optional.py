@@ -24,3 +24,12 @@ class OptionalCapture(BoundClose,Study):
             return dict(r,recording=dict(started=False,reason='existing_subscription_preserved',
                      reference=s.stream.reference,views=list(s.watch_views)))
         return dict(r,recording=dict(started=True,**s.watch_cameras(views,r['snapshot_id'])))
+
+
+if __name__=='__main__':
+    import sys
+    from rua_r04a.free import Service
+    from study import run
+    tag,condition,gpu=sys.argv[1:]
+    print(run(tag,model=Service(262144,port=18540+int(gpu),thinking=True,timeout=None),
+              experiment=OptionalCapture(condition),effort='high',limit=None))

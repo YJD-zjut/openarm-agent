@@ -13,8 +13,8 @@ with (out/'index.tsv').open('x') as m,tarfile.open(out/'evidence.tar.xz','x:xz',
     for tag in sys.argv[2:]:
         job=out.parent/('R04M-'+tag)
         assert (job/'exit').exists()
-        if tag.startswith('RA13'):
-            assert (out.parent/('R04M-RA14'+tag[-1])/'exit').read_text().strip().endswith(' 0')
+        if tag[:4] in ('RA13','RA34'):
+            assert (out.parent/('R04M-RA'+('14' if tag.startswith('RA13') else '35')+tag[-1])/'exit').read_text().strip().endswith(' 0')
         d=base/(job/'log').read_text().split()[1]
         assert d.is_dir()
         for f in sorted(d.rglob('*')):
