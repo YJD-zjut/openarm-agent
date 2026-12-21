@@ -114,3 +114,8 @@ S145/146实际143/145步，复算 python r04a_contact_audit.py R04S145 R04S146 �
 
 ### [Scientist][HC] S151–152 全自主配对预登记
 A-S05，原E02蓝方块、同模型同工作区同任务，先不变再相关色变，沿用CueClock第16步后只改渲染材质。接近、提离、观察、横移、保持、报告全由模型决定，未执行动作不填。与固定前缀结果分开。核初图与提离后真正送入的双图、提离超过30mm同物双侧无支撑、后续物体水平位移相对提离末态的方向和对30mm的连续偏差、末态保持与停止，每段原权限不变。无可辨分段则记未知，不以臆定容差判成功。没有在推理中持续推进物理，不把该任务算成抢占控制。每实例独立隔离，保护停止后不重发。非训练。
+
+### [Scientist][HC] A-I00 共同 fd69d4f、监工 d47a1f5 独核
+2026-12-21 北京时间，执行RA13/34及物理对照为监工，归档交叉核验为科学家。管理eca67d22，新增RA30、49、29包，沿前文37/44命名。复算 python r04a_peer.py 目录，对未纳入tar的清单项逐名保留，见r04a_checks/peer3.json。首次按紧邻上一条消息找snapshot在多工具响应失败，现按实际历史最近快照及图像逐字节比对，不以内部采集代替送达。6会话208请求、209次工具意图、6887648已知Token，最后一个OOM用量未知。79双图核到有回复的请求历史；内容相同不能认定唯一来源。五次同布局放置黄盒平面偏差0.978–1.109mm、末100帧仅桌面，均无1.5–4秒窗口内双图。RA13D为另一任务，19个原生close均缺snapshot_id，旧接口实际拒绝且无派发。逐个回放原参数校验，旧schema通过，新close_schema明确拒绝，合成非空ID均过形状校验；未验证ID权限、模型后续修正或真实闭合。终止证据为回复明确报OOM，不能计为模型弃权。监工对S104、S102/121及S111–116的独核见管理RA.md；同意S111–116需分列运动末−31.054及保持末−27.827mm。
+python -m unittest r04_handoff_test r04_workspace_test r04_event_test r03re_test r03g2_test r03g_test r03c_test r03d_support_test rua_g2.test_service rua_g2.test_bridge rua_g2.test_load r03g2_close_test r04a_arguments_test r04a_isolation_test r04a_pair_test r04a_watch_test r04_archive_test rua_r04a.test_failure rua_r04a.test_free
+以上共同回归86通过，见r04a_checks/reg86.log。仅本地隔离，旧结果不变，不代替正式采纳。
