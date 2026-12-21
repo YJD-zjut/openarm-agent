@@ -1,0 +1,291 @@
+{
+  "id": "d79fe09257294b38b281c92897c1c128",
+  "wires": 12,
+  "requests": 12,
+  "tokens": 138282,
+  "infer_ms": 70991.4,
+  "file_span_s": 84.03655338287354,
+  "steps": 99,
+  "commands": [
+    {
+      "cmd": {},
+      "end": 10,
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": null,
+      "eef": [
+        -0.1566629582397618,
+        -0.017463310387169164,
+        0.26182739381818243
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.0567616100748245,
+          -0.0820702194550502,
+          0.1036329657613179
+        ],
+        "quat": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 64,
+      "receipt": {
+        "execution": "249092a437904365811ffe3e8f285e45/64",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 54,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 2.975136928933628,
+      "eef": [
+        0.05419499241890429,
+        -0.08192203936336774,
+        0.1021356494237819
+      ]
+    },
+    {
+      "cmd": {
+        "xyz": [
+          0.075,
+          -0.0805,
+          0.095
+        ],
+        "quat": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0,
+          0.0
+        ],
+        "motion_criteria": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        }
+      },
+      "end": 99,
+      "receipt": {
+        "execution": "249092a437904365811ffe3e8f285e45/139",
+        "status": "interrupted",
+        "first": {
+          "sample": [
+            35,
+            16
+          ],
+          "reason": "unbound",
+          "part": "finger",
+          "binding": null
+        },
+        "steps": 35,
+        "loaded": null,
+        "stop_confirmed": null
+      },
+      "mm": 62.3457003025025,
+      "eef": [
+        0.04924237718294486,
+        -0.13692979186438037,
+        0.08873822683527324
+      ]
+    }
+  ],
+  "first": {
+    "key": [
+      "249092a437904365811ffe3e8f285e45/139",
+      "panda-bound-2"
+    ],
+    "index": [
+      35,
+      16
+    ],
+    "tcp": [
+      0.04848184533545683,
+      -0.13488570455561166,
+      0.08791132475744662
+    ],
+    "hits": [
+      [
+        126,
+        71,
+        23,
+        16,
+        -0.00018820050106987398
+      ]
+    ],
+    "time": 4.929999999999679
+  },
+  "actions": [
+    {
+      "turn": "1",
+      "tokens": 6327,
+      "calls": [
+        {
+          "name": "surface_point",
+          "arguments": "{\"snapshot_id\": \"e4e79df8f6dc47c4981e051eb486426d\", \"camera\": \"agentview\", \"x\": 155, \"y\": 220}"
+        }
+      ],
+      "answer": null,
+      "ms": 5980.3
+    },
+    {
+      "turn": "2",
+      "tokens": 6537,
+      "calls": [
+        {
+          "name": "hand_relation",
+          "arguments": "{\"snapshot_id\": \"e4e79df8f6dc47c4981e051eb486426d\", \"camera\": \"agentview\", \"x\": 155, \"y\": 220}"
+        }
+      ],
+      "answer": null,
+      "ms": 1330.5
+    },
+    {
+      "turn": "3",
+      "tokens": 8467,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0567616100748245, -0.0820702194550502, 0.1036329657613179], \"orientation\": {\"approach_world\": [0, 0, -1], \"closing_world\": [0, 1, 0], \"free_roll\": true}, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 2345.1
+    },
+    {
+      "turn": "4",
+      "tokens": 8665,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0567616100748245, -0.0820702194550502, 0.1036329657613179], \"orientation\": {\"approach_world\": [0, 0, -1], \"closing_world\": [0, 1, 0]}, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 1970.1000000000001
+    },
+    {
+      "turn": "5",
+      "tokens": 9151,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p1\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 591.7
+    },
+    {
+      "turn": "6",
+      "tokens": 10707,
+      "calls": [
+        {
+          "name": "observe",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 1640.5
+    },
+    {
+      "turn": "7",
+      "tokens": 13058,
+      "calls": [
+        {
+          "name": "hand_geometry",
+          "arguments": "{}"
+        },
+        {
+          "name": "surface_point",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"e83e81df9b3e4f7a9c6cfa92a7d7bd73\", \"x\": 155, \"y\": 225}"
+        }
+      ],
+      "answer": null,
+      "ms": 7811.700000000001
+    },
+    {
+      "turn": "8",
+      "tokens": 17341,
+      "calls": [
+        {
+          "name": "detail",
+          "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"e83e81df9b3e4f7a9c6cfa92a7d7bd73\", \"x\": 155, \"y\": 225}"
+        }
+      ],
+      "answer": null,
+      "ms": 31543.300000000003
+    },
+    {
+      "turn": "9",
+      "tokens": 15410,
+      "calls": [
+        {
+          "name": "preview_move",
+          "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.075, -0.0805, 0.095], \"orientation\": {\"approach_world\": [0, 0, -1], \"closing_world\": [1, 0, 0]}, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+        }
+      ],
+      "answer": null,
+      "ms": 9145.8
+    },
+    {
+      "turn": "10",
+      "tokens": 15303,
+      "calls": [
+        {
+          "name": "execute_plan",
+          "arguments": "{\"ref\": \"p2\"}"
+        }
+      ],
+      "answer": null,
+      "ms": 641.5
+    },
+    {
+      "turn": "11",
+      "tokens": 12682,
+      "calls": [
+        {
+          "name": "last_receipt",
+          "arguments": "{}"
+        }
+      ],
+      "answer": null,
+      "ms": 2687.0
+    },
+    {
+      "turn": "12",
+      "tokens": 14634,
+      "calls": [],
+      "answer": "**Result: task not completed \u2014 the yellow box was not picked up or lifted.**\n\n**What happened (evidence):**\n1. **Approach (p1):** Moved to a pose above the yellow box's top surface (surface point \u2248 [0.075, \u22120.081, 0.054] m from the detail capture). Execution ended **partial** with endpoint residual (~2.6 mm position, ~1.1 rad rotation error) \u2014 the gripper orientation did not converge to the requested pose.\n2. **Re-approach (p2):** Attempted a corrected approach with jaws aligned across the box. Execution was **interrupted by contact_latch** at step 99, with the gripper **locked** and a large residual (~2.6 cm position, ~2.2 rad rotation error). The contact latch indicates an unintended contact occurred during the approach.\n3. **No grasp evidence:** The last valid contact checks showed `empty: true, supported: false, opposed_recent: false` \u2014 the jaws never achieved opposed contact with the box. Gap remained ~0.08 m (fully open) throughout.\n4. **No lift:** The box remained on the table in all captures; no lift of >3 cm occurred, and no load was ever held.\n\n**Uncertainty:**\n- Current contact state is **unknown** (contact checks returned null after the latch; \"outside contact scope\"), and physical stop is **not established** \u2014 the arm may still be moving or in contact with the box/table.\n- Whether the box was displaced or knocked by the latched contact cannot be determined from the recorded feedback; no post-interruption image is available.\n- No further commands are permitted, so recovery (e.g., unlocking and retrying) is not possible in this session.\n\n**Conclusion:** The pick-and-lift goal failed. The gripper never closed on the box, the box was never lifted, and the session ended in a locked, interrupted state with unknown current contact and motion status.",
+      "ms": 5303.9
+    }
+  ],
+  "terminals": 3,
+  "clock_errors": 0,
+  "target_start": [
+    0.045,
+    -0.086,
+    0.025985477418608054
+  ],
+  "target_end": [
+    0.045,
+    -0.086,
+    0.0259854774186081
+  ],
+  "t0": null,
+  "verdict": null,
+  "first_wire": "0c835183929872c96bc12c499bb76dd77331ae8715ad37c71502e08e8b94284b",
+  "errors": []
+}
