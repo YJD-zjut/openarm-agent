@@ -257,3 +257,16 @@ RB41 isolated -m rua_r04b.final_tasks d5a88b2 231，原档按受理与异常分�
 RB42 isolated -m rua_r04b.diverse check E01 0。RB43A/C各一次，非保留集E01绿柱提离保持、E03蓝块提离保持并报告途中相对手的位置变化，沿原严格评分，过程证据与弃权另列，均不施加变色。B-M03/05/06 4B原非思考，SSH10 dual16，QUEUE16G0/2托管bash rua_r04b/queue16.sh g，SVC16G0/2。监工可选compare_motion_interval。只额外记录生成长度（每256 token，不读内容不改分不终止），不接管旧请求。RB44A/C评分、RB45A/C原件核对，RB46归档。无重复试到成功。
 RB47 isolated -m rua_r04b.ray_audit 3d800b1 90a8e67。离线用已核57194c4 E02几何、原a11与双相机K/T，独立求两盒射线首次交深，31查询及固定210/225对照，像心±0.5像素敏感性。无命中不强行指认，几何在后不判为可见。
 RB48 isolated -m rua_r04b.phase_pixel 同RB47原档。由深度与盒平面在S151固定相机首帧拟合等效像素偏移，S152后续固定相机与腕部只评不拟合。软L1尺度0.05mm仅抗遮挡拟合，几何内缩1px，不按残差选样。对照整数/半像素，绝对残差mm中位、P90/P99，不反写标定。
+RB49 isolated -m rua_r04b.archive_check RB16C RB16D RB32A RB32C。核完整快照和模型逐轮解码RGB与ID；新只读候选重建相机及同步时间，检查原像素、跨轮无权、错时拒收，不补发历史动作。
+RB50 isolated -m rua_r04b.review_trial check change 0，RB51A/C匹配32A/C，唯一策略侧变化为控制器快照索引可见、可自选回看，不披露颜色、目标或答案；生成长度日志沿16。各一次、原保护及原严格评分，另列时窗采集→目录→主动读取→原图送达→回答。非思考，SSH11 dual17、QUEUE17G0/2 bash rua_r04b/queue17.sh g 等对应QUEUE16正常终态与锁释放。SVC17G0/2，RB52评分，RB53原件对账，RB54归档。
+RB55 isolated -m rua_r04b.carry_check。以RB43C实际qpos、接触、阶段和FK，复算提起期间及离桌后手内相对位置、姿态变化，另核邻物轨迹及实际接触。
+RB56 isolated -m rua_r04b.drift，E03实测邻柱13.06mm，仅与桌接触。相同模型、初态、无Agent或臂指令的默认参考自然保持至同末采样时刻，比较逐帧邻物轨迹，不重放动作。RB57 isolated -m rua_r04a.bundle runs RB56。
+RB58 isolated -m rua_r04b.feedback_check 90a8e67的S201–204和d5a88b2的S231，逐份实际wire核原图、重复、回执与派发、已发送未受理分列。
+RB59 isolated -m rua_r04b.cylinder，RB43A已知1号回执停在闭爪后，开发者E01独立首个绿色候选仅一次，原check原样记录拒绝对，不改许可，若同样停且状态已知，Base/TCP±Z规划仅solve不执行。RB60原评分，RB61归档。
+RB62 isolated -m rua_r04b.pressure RB59 实测柱面桌面解析间隙、求解接触和承载历史；RB63 isolated -m rua_r04b.archive_check RB51C 对比索引与实际送达，不动历史。
+RB64 isolated -m rua_r04b.idle_contact。E01/E03空闲参考各9.61s独立内存场景，原MuJoCo 3.6.0与仅打开多点接触对照，保留所有碰撞/控制/评判，不修改运行配置，不作执行许可，核法向与解析间隙/漂移。
+RB65 isolated -m rua_r04b.cylinder_multi。RB64静态E01同质量支撑约0.54N但不同数值沉降，开发者仅一次E01同原RB59，隔离MuJoCo3.6.0在新场景初始化前显式打开MULTICCD，原规划、负载1.5mm、保护、评分和候选选取均不动。接触模型对手指也改变，结果不追认旧试次、不作Agent成绩、不采纳默认物理。RB66原评分，RB67 pressure RB59 RB65，RB68分层归档。
+RB69/70/71 隔离只读1a1d254，依次 -m rua_r04b.final_tasks 1a1d254目录 232、-m rua_r04b.feedback_check 该目录/r03c_data/R04S232、-m rua_r04b.review232 该目录，核算原帧、调用与实际承载，不重跑模型或物理。ARCH17独立二副本RB68。
+RB72 同RB71新ID。原复核程序错误假设每个screen都是预览，第37轮hand_geometry占位null，改按调用位置一一核对。
+RB73A/B/C/D isolated -m rua_r04b.contact_transfer 分别 E03 native、E03 multi、E04 native、E04 multi。开发者隔离2×2，RGB目标颜色优势最大区首预览至多一次，原许可与评分不变。E03蓝块对照检查引擎变化是否破坏非柱提离及邻柱漂移，E04异布局绿柱检验RB65是否限于E01。逐件保存engine.json，不动保留集，不训练。RB74 isolated -m rua_r04a.bundle runs RB73A RB73B RB73C RB73D。
+RB75 isolated -m rua_r04b.contact_read，只读RB73逐毫秒求解，双指、支撑、法向、邻物位移对照。ARCH18独立二副本RB74。

@@ -10,8 +10,8 @@ def audit(tag):
     j=out.parent
     client,score,family=sys.argv[3:6] if len(sys.argv)>3 else ('13','14','11')
     for k in (client,score):
-        assert (j/('R04M-'+('RB' if family in ('13','14','15','16') else 'RA')+k+tag)/'exit').read_text().strip().endswith(' 0')
-    p=Path(sys.argv[1])/(j/('R04M-'+('RB' if family in ('13','14','15','16') else 'RA')+client+tag)/'log').read_text().split()[1]
+        assert (j/('R04M-'+('RB' if family in ('13','14','15','16','17') else 'RA')+k+tag)/'exit').read_text().strip().endswith(' 0')
+    p=Path(sys.argv[1])/(j/('R04M-'+('RB' if family in ('13','14','15','16','17') else 'RA')+client+tag)/'log').read_text().split()[1]
     server=j/f'R04M-SVC{family}G{gpu}/server'
     index=catalog(server)
     stop=read(server/'monitor_stop.json')
@@ -27,7 +27,7 @@ def audit(tag):
         seen.add(key)
         status=classify(index,req,rep)
         assert status in ('received_model_reply','received_service_failure')
-        assert rep['thinking_mode']==(gpu!=3 and family not in ('15','16')) and rep['capacity']==262144
+        assert rep['thinking_mode']==(gpu!=3 and family not in ('15','16','17')) and rep['capacity']==262144
         msg=rep.get('choices',[{}])[0].get('message',{})
         for c in msg.get('tool_calls',[]):
             assert c['id'] not in calls
