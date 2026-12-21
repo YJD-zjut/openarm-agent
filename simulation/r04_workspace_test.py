@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch,Mock
-from r04_workspace import Workspace, Route, composition_feedback
+from r04_workspace import Workspace, Route, composition_feedback, preview_scope
 from r04_route import bends,Rotation
 import numpy as np
 
@@ -45,3 +45,16 @@ class Composition(unittest.TestCase):
             self.assertEqual(composition_feedback(dict(r,status=state))['status'],state)
         self.assertEqual(composition_feedback(dict(r,components=[dict(tool='observe',status='read')]))['status'],'read')
         self.assertEqual(composition_feedback(dict(r,output=dict(result=1)))['status'],'read')
+
+
+class Preview(unittest.TestCase):
+    def test_known_extent(self):
+        p=dict(end=None,samples=59,expected=64,peak=dict(palm=0))
+        r=dict(status='read',ref='p',prediction=p)
+        a=preview_scope(r)
+        self.assertFalse(a['preview_scope']['complete'])
+        self.assertNotIn('preview_scope',r)
+        self.assertIs(a['prediction'],p)
+        self.assertEqual(a['status'],'read')
+        self.assertTrue(preview_scope(dict(r,prediction=dict(p,end=dict(palm=0),samples=64)))['preview_scope']['complete'])
+        self.assertNotIn('preview_scope',preview_scope(dict(status='not_started')))

@@ -16,6 +16,19 @@ def composition_feedback(result):
     return out
 
 
+def preview_scope(result):
+    p=result.get('prediction')
+    if not isinstance(p,dict) or not {'end','samples','expected','peak'}<=p.keys():
+        return result
+    complete=p['end'] is not None and p['samples']==p['expected']
+    return dict(result,preview_scope=dict(
+        complete=complete,checked_samples=p['samples'],expected_samples=p['expected'],
+        endpoint='screened' if complete else 'not reached by this prediction',
+        collision_scope='observed sampled geometry; unknown space and actual tracking remain unverified',
+        execution='direct execution follows the goal controller, not necessarily the predicted joint path',
+        available='direct move/execute_plan, inspect_plan, follow_plan routes, or a new agent-chosen goal remain available'))
+
+
 class Workspace(Route):
     def __init__(self,*args,**kw):
         self.records=[]
@@ -37,7 +50,7 @@ class Workspace(Route):
         return tools
 
     def feedback(self,cid,result):
-        result=super().feedback(cid,composition_feedback(result))  # after contact/effect and scope enrichment
+        result=super().feedback(cid,preview_scope(composition_feedback(result)))  # after contact/effect and scope enrichment
         if result.get('execution'):
             record={k:deepcopy(result.get(k)) for k in (
                 'execution','status','reason','actual_steps','prior_snapshot','measured_time',
