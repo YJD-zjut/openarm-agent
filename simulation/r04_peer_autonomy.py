@@ -5,9 +5,9 @@ from collections import Counter
 import numpy as np
 
 
-def review(root):
+def review(root,manifest="A56.tsv"):
     verified=0;missing=0
-    for line in (root/'A56.tsv').read_text().splitlines():
+    for line in (root/manifest).read_text().splitlines():
         digest,size,name=line.split('\t');p=root/name
         if not p.is_file():missing+=1;continue
         b=p.read_bytes();assert len(b)==int(size) and hashlib.sha256(b).hexdigest()==digest
@@ -40,4 +40,4 @@ def review(root):
                            scope='Declared strict score not independently recomputed without the full solve/contact archive.'))
     return dict(verified=verified,missing=missing,runs=output)
 
-if __name__=='__main__':print(json.dumps(review(Path(sys.argv[1])),indent=2))
+if __name__=='__main__':print(json.dumps(review(Path(sys.argv[1]),sys.argv[2] if len(sys.argv)>2 else 'A56.tsv'),indent=2))
