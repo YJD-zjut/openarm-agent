@@ -650,3 +650,15 @@ S007 selected no optional Memory query, so this is not successful Memory
 retrieval treatment. See results/S006-007-physical.json; single trials do not
 establish comparative benefit or generalization. S008 still live at16:14.
 Scientist execution/post-run audits; Monitor independent review pending.
+
+### [Scientist][HC] S005 unknown boundary localized
+
+Original READY186 exists, packet186 has325steps/contact_latch. Offline original
+r01_ack.confirm with packet186 and the worker's hashed proof reproduces
+ValueError at line37: row.errors contains payload collision at7,19, and
+receipt.status=unknown. Thus the ack rejection is not a missing READY or
+timeout. This distinguishes why unknown was reported from why physical
+collision occurred. No change to safety or treating unknown as confirmed.
+The exact reason payload contact is registered as audit error needs separate
+physical/code review. Original unknown and incomplete chain retained.
+results/S005-unknown-diagnosis.json. Scientist analysis, Monitor review pending.
