@@ -1,3 +1,6 @@
+## R05隔离只读异常候选
+本工作树research/r05-monitor-feedback-errors从4df0117独立。A06仍在另一个工作树原HEAD运行，禁止热改。仅修只读ValueError返回当前软件/身体状态；写入或未知工具异常继续原外层unknown处理，不授予动作权限，不新增任务阶段。按R05唯一工作单推进。
+
 ## R05隔离反馈候选 · Monitor
 本工作树research/r05-monitor-feedback从0f5aa9f独立，仅准备guard软件状态反馈，未在A04启用。A04原工作树与当前模型决策不能干预/移动HEAD。候选无动作授权/物理真值，不改原保护；需独立测试及后继新ID验证再讨论集成。当前唯一工单为management/stages/R05.md，沿用户最新持久原则，以下旧阶段记录仅历史。
 

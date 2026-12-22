@@ -47,6 +47,9 @@ def execution_state(sim):
 
 
 class GuardFeedback(EvidenceView):
+    # Explicitly scoped to existing observation-only queries. Writes and
+    # unclassified tools keep the original outer unknown/error handling.
+    observation_errors=frozenset({'measure_grasp_axes','sample_evidence','segment','inspect_scene'})
     def setup(self):
         cfg,api,prompt,budget=super().setup()
         api.append(spec('execution_state','只读查询当前执行守护的软件登记与快照时效；不证明实际持物或任务成功，不授予动作权限。',{},[]))
@@ -56,7 +59,14 @@ class GuardFeedback(EvidenceView):
         if name=='execution_state':
             if args:return dict(error='unexpected argument',dispatched=False)
             return execution_state(sim)
-        result=super().call(sim,name,args,events)
+        try:
+            result=super().call(sim,name,args,events)
+        except ValueError as exc:
+            if name not in self.observation_errors or name in self.writes:
+                raise
+            # Preserve the original outer-handler error spelling/truncation.
+            # Do not assert not_started: this observation handler was entered.
+            result=dict(error=str(exc)[:220])
         # Add factual guard state after rejection/stopping, preserving every
         # original status/reason/identity/partial/unknown field and all checks.
         if isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):

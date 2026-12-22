@@ -42,6 +42,27 @@ class Feedback(unittest.TestCase):
         self.assertEqual({k:v for k,v in result.items() if k!='execution_guard_state'},original)
         self.assertNotIn('execution_guard_state',original)
 
+    def test_actual_read_exception_gets_state_without_claiming_not_started(self):
+        sim=self.body()
+        with patch.object(EvidenceView,'call',side_effect=ValueError('stale snapshot')):
+            result=GuardFeedback('ordinary').call(sim,'measure_grasp_axes',{},None)
+        self.assertEqual(result['error'],'stale snapshot')
+        self.assertIn('execution_guard_state',result)
+        self.assertNotIn('dispatched',result);self.assertNotIn('status',result)
+        self.assertEqual((sim.d.time,len(sim.ops)),(7.5,1))
+
+    def test_write_exception_is_not_downgraded_to_observation_failure(self):
+        policy=GuardFeedback('ordinary');sim=self.body()
+        for name in policy.writes|{'unclassified_tool'}:
+            with patch.object(EvidenceView,'call',side_effect=ValueError('partial state unknown')):
+                with self.assertRaisesRegex(ValueError,'partial state unknown'):
+                    policy.call(sim,name,{},None)
+
+    def test_non_value_error_keeps_outer_handler(self):
+        with patch.object(EvidenceView,'call',side_effect=RuntimeError('backend failed')):
+            with self.assertRaises(RuntimeError):
+                GuardFeedback('ordinary').call(self.body(),'measure_grasp_axes',{},None)
+
     def test_no_snapshot_is_not_claimed_fresh(self):
         sim=self.body();sim.snap=None
         self.assertIsNone(execution_state(sim)['observation']['fresh'])
