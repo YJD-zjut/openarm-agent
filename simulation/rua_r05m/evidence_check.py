@@ -28,7 +28,7 @@ sid=a['frames'][0]['snapshot_id'];bodies[sid]['time_s']+=1
 try:embodied(s,sid)
 except ValueError:pass
 else:raise AssertionError('mismatched capture accepted')
-bodies[sid]['time_s']-=1
+bodies[sid]['time_s']=original[sid]['time_s']
 assert bodies==original
 base=Review('change').setup();new=EvidenceView('change').setup()
 assert base[0]==new[0] and base[2:]==new[2:] and base[1]==new[1][:-2]
