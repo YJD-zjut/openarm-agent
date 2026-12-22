@@ -1,0 +1,966 @@
+[
+  {
+    "tag": "R05D020",
+    "run": "a4c3a83bb19e4ce4a2a6b5544470c54f",
+    "condition": "cue",
+    "mode": "serial",
+    "initial": [
+      [
+        "call_a35bdf70f2274a05a72444d5",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 41722098783740
+      },
+      {
+        "epoch": 2,
+        "kind": "review",
+        "arg": {
+          "step": 81,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41727031394769
+      },
+      {
+        "epoch": 3,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 81,
+        "ready_ns": 41728610733074
+      },
+      {
+        "epoch": 4,
+        "kind": "shift",
+        "arg": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41730196778671
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_39de5b90abe3438d87ea5b15",
+      "shift_world",
+      {
+        "delta_m": [
+          0.03,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 41722592356242,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 41722110879243,
+      "prefix_end_ns": 41725646781336,
+      "request_send_ns": 41728833509982,
+      "response_received_ns": 41730196647229,
+      "intent_ready_ns": 41730196778671,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 3,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 4,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 41730196778671,
+    "prefix_end_ns": 41725646781336,
+    "ready_minus_prefix_end_s": 4.549997335,
+    "consumed_minus_ready_s": 0.052323897,
+    "last_physical_sample_before_ready": 170,
+    "consumed_step": 171,
+    "object_delta_after_handoff_m": [
+      0.02906139102141473,
+      -1.8681590533912995e-05,
+      -0.0007631133536620538
+    ],
+    "physical": {
+      "net_m": [
+        -0.021108358062041747,
+        -0.00020823975844706105,
+        0.06229404748439413
+      ],
+      "max_free_opposed_rise_m": 0.06649903581579099,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.0002722433897551016,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007086194244593467
+    },
+    "root_tokens": 5095,
+    "source_wire": "b40e8d3aa1d88f161437e04e413a2e781c12572fdbb456f29b0ad76db872dda0",
+    "outcome": [
+      {
+        "id": "07f993e759b84bafad137bab76175c8f/187",
+        "kind": "watch_outcome",
+        "wall_ns": 41730598415836,
+        "status": "motion_completed",
+        "step": 178,
+        "ns": 41730598412909
+      }
+    ],
+    "sha256": {
+      "07f993e759b84bafad137bab76175c8f.jsonl": "e961f39dbfc7c301b2012671e9a4a9449d6c86916d2f1982da82064f7cd5238e",
+      "clock.jsonl": "425bfb7d46bbe3e3b90a04a3cf9f2b139737bcf32ebd03b06eba12196b6f4bf7",
+      "candidate-4.json": "966f9b8381e2d8da1e04c174ffbf101460721c521187528c73b5e382146939a3"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established."
+  },
+  {
+    "tag": "R05D021",
+    "run": "a2caa8a6a41e42e899c177b2982eb5be",
+    "condition": "cue",
+    "mode": "live",
+    "initial": [
+      [
+        "call_95e562fa15da4de3bd90ab93",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 41735798842128
+      },
+      {
+        "epoch": 2,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41737575697361
+      },
+      {
+        "epoch": 3,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41738887481729
+      },
+      {
+        "epoch": 4,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41740189332603
+      },
+      {
+        "epoch": 5,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": [
+            0.03,
+            0.0,
+            0.0
+          ]
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41741614232550
+      },
+      {
+        "epoch": 6,
+        "kind": "shift",
+        "arg": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "prior": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "source_step": 20,
+        "ready_ns": 41743271813242
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_ba235f93c06b46549f3bfeee",
+      "shift_world",
+      {
+        "delta_m": [
+          0.03,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 41736291381848,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 41735810535461,
+      "prefix_end_ns": 41739440983347,
+      "request_send_ns": 41741841635356,
+      "response_received_ns": 41743271681769,
+      "intent_ready_ns": 41743271813242,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 3,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 4,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 5,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 6,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 41743271813242,
+    "prefix_end_ns": 41739440983347,
+    "ready_minus_prefix_end_s": 3.830829895,
+    "consumed_minus_ready_s": 0.068230398,
+    "last_physical_sample_before_ready": 150,
+    "consumed_step": 151,
+    "object_delta_after_handoff_m": [
+      0.029060600576341085,
+      -1.3979381591901208e-05,
+      -0.0007633685277666225
+    ],
+    "physical": {
+      "net_m": [
+        -0.021105723764598155,
+        -0.00022848569166250554,
+        0.0623052396008761
+      ],
+      "max_free_opposed_rise_m": 0.06651024330250224,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.0002924893229705461,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007077579371880058
+    },
+    "root_tokens": 7676,
+    "source_wire": "9a87a96290ff236fe9bc1a25aeec8106d872ba2a86960a9a19ca5cfe8c034b5f",
+    "outcome": [
+      {
+        "id": "d0f80b751a4546b5a17cec7464b2e780/159",
+        "kind": "watch_outcome",
+        "wall_ns": 41743679034720,
+        "status": "motion_completed",
+        "step": 158,
+        "ns": 41743679031258
+      }
+    ],
+    "sha256": {
+      "d0f80b751a4546b5a17cec7464b2e780.jsonl": "f5ea5089dd164856b34de386213c977129f293f6fd1bcf9dee3c3adc2768246b",
+      "clock.jsonl": "cb4575c4260167439564c23a5a0d3ceccedb1284c70ca5420f4722944f8de492",
+      "candidate-6.json": "d3ec20f5ed5d95be147bd3d553e5dc1bb17dd7b116d3935929912df5d7b332db"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established."
+  },
+  {
+    "tag": "R05D022",
+    "run": "4a25d6f728c04e398abef3c404bbe722",
+    "condition": "other",
+    "mode": "live",
+    "initial": [
+      [
+        "call_1244f3129c3640f3b1bcb059",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 41749087398432
+      },
+      {
+        "epoch": 2,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41750699901832
+      },
+      {
+        "epoch": 3,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": [
+            0.03,
+            0.0,
+            0.0
+          ]
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41752092679536
+      },
+      {
+        "epoch": 4,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": [
+            0.03,
+            0.0,
+            0.0
+          ]
+        },
+        "prior": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "source_step": 20,
+        "ready_ns": 41753740428934
+      },
+      {
+        "epoch": 5,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "source_step": 20,
+        "ready_ns": 41755457616503
+      },
+      {
+        "epoch": 6,
+        "kind": "shift",
+        "arg": [
+          -0.03,
+          0.0,
+          0.0
+        ],
+        "prior": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "source_step": 20,
+        "ready_ns": 41758506855516
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_01d2477851404bc6afd5c6c2",
+      "shift_world",
+      {
+        "delta_m": [
+          -0.03,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 41749580034591,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 41749099054682,
+      "prefix_end_ns": 41752689349579,
+      "request_send_ns": 41755687240054,
+      "response_received_ns": 41758506719978,
+      "intent_ready_ns": 41758506855516,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 3,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 4,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 5,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 6,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 41758506855516,
+    "prefix_end_ns": 41752689349579,
+    "ready_minus_prefix_end_s": 5.817505937,
+    "consumed_minus_ready_s": 0.084008184,
+    "last_physical_sample_before_ready": 177,
+    "consumed_step": 178,
+    "object_delta_after_handoff_m": [
+      -0.028697994738278484,
+      8.918415011149872e-05,
+      0.0008227138272581258
+    ],
+    "physical": {
+      "net_m": [
+        -0.07886837388488364,
+        -9.356250553067824e-05,
+        0.06387628536008684
+      ],
+      "max_free_opposed_rise_m": 0.0661828195711606,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00015756613683871878,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007088423069005917
+    },
+    "root_tokens": 7912,
+    "source_wire": "e01167e6c2262c1770266ef2deef9f194ddccb659ed884cfa507c9dbd23871d6",
+    "outcome": [
+      {
+        "id": "7f51df985de74578b49cf0e8e4a278e3/201",
+        "kind": "watch_outcome",
+        "wall_ns": 41758931204639,
+        "status": "motion_completed",
+        "step": 185,
+        "ns": 41758931201451
+      }
+    ],
+    "sha256": {
+      "7f51df985de74578b49cf0e8e4a278e3.jsonl": "2a91d2aacaca6ed050ec465dd3076fd587fccf56c5bf319fe0e63f51cceaddcc",
+      "clock.jsonl": "a4d65601e59bc2b1c4ac1bb0c7683521b58f3e5d42f05ffff0aaa251ff8ff52e",
+      "candidate-6.json": "11790c626f303d8471366c09f124f740921f695fe02740becf5310f906dbd798"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established."
+  },
+  {
+    "tag": "R05D023",
+    "run": "642ee943d1c243cdb8c6ca63eb2571e5",
+    "condition": "other",
+    "mode": "serial",
+    "initial": [
+      [
+        "call_affadbfd329d42439ac73824",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 41764344219461
+      },
+      {
+        "epoch": 2,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41769033990111
+      },
+      {
+        "epoch": 3,
+        "kind": "abstain",
+        "arg": null,
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 41769975531443
+      }
+    ],
+    "selected": "abstain",
+    "final_call": null,
+    "observed_step": 20,
+    "capture_ns": 41764837619201,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 41764355541901,
+      "prefix_end_ns": 41767892040380,
+      "request_send_ns": 41769273923507,
+      "response_received_ns": 41769975413217,
+      "intent_ready_ns": 41769975531443,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 3,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "ready_ns": 41769975531443,
+    "prefix_end_ns": 41767892040380,
+    "ready_minus_prefix_end_s": 2.083491063,
+    "consumed_minus_ready_s": 0.031760112,
+    "last_physical_sample_before_ready": 120,
+    "consumed_step": 121,
+    "object_delta_after_handoff_m": [
+      -3.792919372571854e-06,
+      3.53974244553662e-05,
+      -1.5856238110970033e-05
+    ],
+    "physical": {
+      "net_m": [
+        -0.05016027588177026,
+        -0.000258677416098127,
+        0.06308851941599083
+      ],
+      "max_free_opposed_rise_m": 0.06489294118382062,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00032268104740616754,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007045298485216029
+    },
+    "root_tokens": 3725,
+    "source_wire": "d9b382d05a889e8bd45929d5a6e78ac3343df7bc438af3498654e1ecf0685dc1",
+    "outcome": [
+      {
+        "id": "e396be17ca084684b6065ba5cbd1e70a/118",
+        "kind": "watch_withdrawn",
+        "wall_ns": 41770007344968,
+        "disposition": "abstain",
+        "issued_shift": false,
+        "step": 121,
+        "ns": 41770007342827
+      }
+    ],
+    "sha256": {
+      "e396be17ca084684b6065ba5cbd1e70a.jsonl": "6bef67ea4c3e7229668aaefd5f09215929b9b60feb0d67c5c26da4dac4f28dfe",
+      "clock.jsonl": "c697e573bc00261ef3d319fce402c17c294e94b22ce42c4554f95d4a24060ec4",
+      "candidate-3.json": "0155b3625c1112501ef5ccab25044f84c0023cdb2509ea8f22e9847b3278390e"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established."
+  },
+  {
+    "tag": "R05D024",
+    "run": "c67c206b01a54bc188a3024bffe6aaf2",
+    "condition": "same",
+    "mode": "serial",
+    "initial": [
+      null
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "abstain",
+        "arg": null,
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 41774964744233
+      }
+    ],
+    "selected": "abstain",
+    "final_call": null,
+    "observed_step": 10,
+    "capture_ns": null,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 41774976145315,
+      "prefix_end_ns": 41778511111002,
+      "request_send_ns": 41774247597236,
+      "response_received_ns": 41774964620872,
+      "intent_ready_ns": 41774964744233,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": null,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "ready_ns": 41774964744233,
+    "prefix_end_ns": 41778511111002,
+    "ready_minus_prefix_end_s": -3.546366769,
+    "consumed_minus_ready_s": 3.56050263,
+    "last_physical_sample_before_ready": null,
+    "consumed_step": 81,
+    "object_delta_after_handoff_m": [
+      0.0019270056518532665,
+      0.00025590564954630635,
+      -7.23725261436714e-06
+    ],
+    "physical": {
+      "net_m": [
+        -0.048120237433762716,
+        -0.00014728423842577665,
+        0.06459465764029976
+      ],
+      "max_free_opposed_rise_m": 0.06460207953787918,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.0002112878697338172,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007010057613187775
+    },
+    "root_tokens": 1190,
+    "source_wire": "f5580218df6f2b75d0163ee92f01c578aac18ccb7d2dbb4c413048b9e1c5f4ec",
+    "outcome": [
+      {
+        "id": "3b11c944de8d4586b94292b1fd5d9b37/62",
+        "kind": "watch_withdrawn",
+        "wall_ns": 41778525286821,
+        "disposition": "abstain",
+        "issued_shift": false,
+        "step": 81,
+        "ns": 41778525284987
+      }
+    ],
+    "sha256": {
+      "3b11c944de8d4586b94292b1fd5d9b37.jsonl": "17d037d91eba525b8e79c0b29114349012c2310b3826386d17fc4db34f9483fb",
+      "clock.jsonl": "40d6101521329f6a5bb67da2d3b46bf8716f4f5fb7311d1e4ba7f3d663879c19",
+      "candidate-1.json": "7b632acd346e9e41d40a33416fb00abc476c8613b0bd561c9387a0a034ade75d"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established."
+  },
+  {
+    "tag": "R05D025",
+    "run": "6e09438868ce42769dd92de1cd3f0238",
+    "condition": "same",
+    "mode": "live",
+    "initial": [
+      null
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "abstain",
+        "arg": null,
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 41782994393209
+      }
+    ],
+    "selected": "abstain",
+    "final_call": null,
+    "observed_step": 10,
+    "capture_ns": null,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 41783005951634,
+      "prefix_end_ns": 41786540952006,
+      "request_send_ns": 41782849752911,
+      "response_received_ns": 41782994269222,
+      "intent_ready_ns": 41782994393209,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": null,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "none",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 0,
+        "completion_details": {
+          "reasoning_tokens": 0
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "ready_ns": 41782994393209,
+    "prefix_end_ns": 41786540952006,
+    "ready_minus_prefix_end_s": -3.546558797,
+    "consumed_minus_ready_s": 3.560401555,
+    "last_physical_sample_before_ready": null,
+    "consumed_step": 81,
+    "object_delta_after_handoff_m": [
+      0.0019270056518532665,
+      0.00025590564954630635,
+      -7.23725261436714e-06
+    ],
+    "physical": {
+      "net_m": [
+        -0.048120237433762716,
+        -0.00014728423842577665,
+        0.06459465764029976
+      ],
+      "max_free_opposed_rise_m": 0.06460207953787918,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.0002112878697338172,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007010057613187775
+    },
+    "root_tokens": 1190,
+    "source_wire": "f5580218df6f2b75d0163ee92f01c578aac18ccb7d2dbb4c413048b9e1c5f4ec",
+    "outcome": [
+      {
+        "id": "cb001d75cb144692b140e334fa1f0eb4/62",
+        "kind": "watch_withdrawn",
+        "wall_ns": 41786554828534,
+        "disposition": "abstain",
+        "issued_shift": false,
+        "step": 81,
+        "ns": 41786554826768
+      }
+    ],
+    "sha256": {
+      "cb001d75cb144692b140e334fa1f0eb4.jsonl": "dce3bd4b55b8b8199c936c0cc504378bb0f2515da1c19b369812109ae1c242f7",
+      "clock.jsonl": "deaaef2ad743fce198faea415076605d439ddc6700e190e944a3ce1330bcc517",
+      "candidate-1.json": "a5de58348ed02f1a2fca94df89847d7e5711a88f51e38273c5838bf8b5c6c197"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established."
+  }
+]
