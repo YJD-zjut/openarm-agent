@@ -49,3 +49,13 @@ unknown. It explicitly leaves task outcome and learning eligibility unevaluated.
 The negative test verifies a delivery_unknown response remains unknown rather
 than being counted as zero usage or cognition failure. Seven local checks pass.
 Inventory is an offline record, not a complete-run certificate or scorer.
+
+S04 candidate: --memory-file enables optional remember_experience/query_memory.
+Without this option no cross-task tools or data are injected. Model-supplied
+content is raw, unverified experience. Exact condition comparisons preserve equal,
+different and unknown without declaring applicability, promoting knowledge,
+executing actions or making negative supervision. Query uses a simple casefolded
+substring and returns all matches, with no fixed top-k. This is the raw-experience
+baseline, not yet reviewed conditional knowledge or demonstrated Memory benefit.
+The eight offline tests include cross-task reopen and condition mismatch/unknown.
+Next behavioral comparisons must keep task context and physical capabilities equal.

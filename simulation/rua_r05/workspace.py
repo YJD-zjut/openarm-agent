@@ -2,6 +2,7 @@
 from r01_short import tool
 from r04b_tasks import Tasks
 from rua_r05.assets import Assets
+from rua_r05.memory import Memory
 
 
 class Session(Tasks):
@@ -10,6 +11,12 @@ class Session(Tasks):
         tools = super().model_tools
         if self.diagnostic:
             return tools
+        if getattr(self,'memory_path',None):
+            tools = tools + [
+                tool('remember_experience', 'Optionally record your experience and conditions for future queries. Your account remains unverified; no knowledge is promoted and no action is replayed.',
+                     dict(content={},conditions=dict(type='object')),['content','conditions']),
+                tool('query_memory', 'Optionally query historical experiences. Conditions are compared explicitly, including mismatch and unknown. Retrieval does not establish applicability.',
+                     dict(text=dict(type='string'),conditions=dict(type='object')),[])]
         return tools + [
             tool('save_asset', 'Save your task data by key. This records your value and its source; it does not validate it or authorize an action. Saving never replays actions.',
                  dict(key=dict(type='string', minLength=1), value={}), ['key','value']),
@@ -17,7 +24,7 @@ class Session(Tasks):
                  dict(key=dict(type='string', minLength=1)), [])]
 
     def actor(self, cid, name, a):
-        if name not in ('save_asset','read_asset') or self.diagnostic:
+        if name not in ('save_asset','read_asset','remember_experience','query_memory') or self.diagnostic:
             return super().actor(cid,name,a)
         # Asset access has no dependency on a fresh physical snapshot.
         # Do not dispatch or clear an unknown physical execution.
@@ -28,7 +35,23 @@ class Session(Tasks):
             self.assets = Assets(self.arm.run/'task-assets.jsonl')
         self.event('asset_request',call_id=cid,tool=name,args=a,source=self.source)
         try:
-            if name == 'save_asset':
+            if name in ('remember_experience','query_memory'):
+                if not getattr(self,'memory_path',None):
+                    raise ValueError('cross-task memory is not configured')
+                if not hasattr(self,'experience_memory'):
+                    self.experience_memory=Memory(self.memory_path)
+                if name=='remember_experience':
+                    if set(a)!={'content','conditions'}:
+                        raise ValueError('content/conditions required')
+                    result=self.experience_memory.record(a['content'],a['conditions'],
+                        dict(call_id=cid,run=self.arm.run.name,source=self.source,
+                             verification='agent supplied, unverified'))
+                else:
+                    if set(a)-{'text','conditions'}:
+                        raise ValueError('unexpected query argument')
+                    result=self.experience_memory.query(**a)
+                r=dict(status='read',memory=result)
+            elif name == 'save_asset':
                 if set(a) != {'key','value'}:
                     raise ValueError('key/value required')
                 row=self.assets.put(a['key'],a['value'],dict(

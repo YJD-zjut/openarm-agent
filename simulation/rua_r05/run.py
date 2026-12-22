@@ -15,6 +15,7 @@ def arguments(argv=None):
     p.add_argument('--id', required=True)
     p.add_argument('--scene', required=True)
     p.add_argument('--task-file', type=Path, required=True)
+    p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
     a = p.parse_args(argv)
     if not a.id.startswith('R05S') or not a.id.isalnum():
         p.error('id must be an alphanumeric R05S identity')
@@ -42,6 +43,7 @@ def run(a):
     b = Continuous(cfg)
     try:
         s = Session(b, 'conditional')
+        s.memory_path = a.memory_file
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')
