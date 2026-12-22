@@ -53,6 +53,12 @@ def main():
                     if p.exists():state[name]=json.loads(p.read_bytes())
                 p=root/'requests'/rid/'status.json'
                 state['progress']=json.loads(p.read_bytes()) if p.exists() else dict(phase='accepted',generated_tokens=None)
+                progress=state['progress']
+                last=progress.get('monotonic_ns')
+                state['diagnostic']=dict(last_observed_progress_ns=last,
+                    progress_age_s=None if last is None else (time.monotonic_ns()-last)/1e9,
+                    generated_tokens=progress.get('generated_tokens'),
+                    observation='no generation callback yet' if last is None else 'worker event, not GPU heartbeat')
                 self.send(state)
         def do_POST(self):
             nonlocal active

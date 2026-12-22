@@ -33,7 +33,7 @@ while True:
     assert status==200
     if 'response' in data:raise RuntimeError('long control completed before cancellation')
     if 'failure' in data:raise RuntimeError(data)
-    if data['progress'].get('generated_tokens',0)>=16:break
+    if (data['progress'].get('generated_tokens') or 0)>=16:break
     time.sleep(.1)
 (root/'partial-evidence.json').write_text(json.dumps(data,indent=2))
 assert call('/cancel',dict(request_id='nonexistent'))[0]==404

@@ -15,6 +15,7 @@ def turn(request,i,native,proc,net,device,dtype,stops,cap):
         def __getattr__(self,k):return getattr(net,k)
         def generate(self,**kw):
             length=int(kw['input_ids'].shape[-1])
+            journal.record('inputs_prepared',prompt_tokens=length)
             journal.prepared(length)
             criteria=list(kw.get('stopping_criteria') or [])
             criteria.append(ObserveAndCancel(journal))
