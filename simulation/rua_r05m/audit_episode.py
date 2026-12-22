@@ -11,14 +11,21 @@ for f in sorted(p.glob('*.request.json'),key=lambda f:int(f.name.split('.')[0]))
  i=int(f.name.split('.')[0]);q=load(f);r=load(p/f'{i}.response.json');rid=r['client_request_id'];raw=wires[rid]
  assert load(raw)==dict(q,client_request_id=rid)
  assert load(raw.with_name(rid+'.response.json'))=={k:v for k,v in r.items() if k!='delivery'}
- assert r['delivery']=='reply_received' and not r.get('error')
+ assert r['delivery']=='reply_received'
  events=list(map(json.loads,(server/'service/requests'/rid/'events.jsonl').read_text().splitlines()))
- assert events[-1]['phase']=='completed' and all(e['identity']['request_id']==rid for e in events)
+ assert events[-1]['phase'] in ('completed','failed') and all(e['identity']['request_id']==rid for e in events)
  ids=[]
- for e in map(json.loads,(server/'service/requests'/rid/'tokens.jsonl').read_text().splitlines()):
+ tokenfile=server/'service/requests'/rid/'tokens.jsonl'
+ for e in map(json.loads,tokenfile.read_text().splitlines() if tokenfile.exists() else []):
   assert e['partial'] and e['start']==len(ids);ids+=e['token_ids']
- assert ids==r['token_ids'] and len(ids)==r['usage']['completion_tokens']
- rows.append(dict(turn=i,request_id=rid,usage=r['usage'],phase=events[-1]['phase']))
+ if r.get('error'):
+  assert events[-1]['phase']=='failed' and r.get('generation_complete') is False
+  assert r.get('usage') is None and not r.get('choices')
+ else:
+  assert events[-1]['phase']=='completed'
+  assert ids==r['token_ids'] and len(ids)==r['usage']['completion_tokens']
+ rows.append(dict(turn=i,request_id=rid,usage=r.get('usage'),phase=events[-1]['phase'],
+                  error=r.get('error'),reason=r.get('reason'),partial_tokens_observed=len(ids)))
  for m in q['messages']:
   if isinstance(m['content'],list):
    for z in m['content']:
@@ -33,8 +40,10 @@ for f in p.glob('*.body.json'):
   image=Image.open(p/(sid+cam+'.png')).convert('RGB')
   first=next((i for i in range(len(rows)) if sid in (p/f'{i}.request.json').read_text()),None)
   subset.append(dict(snapshot_id=sid,camera=cam,sample_sim_s=t,first_mentioned_turn=first,first_image_turn=delivered.get(sha(image.tobytes()))))
-result=dict(run=p.name,requests=rows,tokens=sum(r['usage']['total_tokens']for r in rows),existing_window_frames=subset,events=load(p/'events.json')['termination'])
-(out/'audit.json').write_text(json.dumps(result,indent=2));print('matched',len(rows),'tokens',result['tokens'],'window',subset)
+result=dict(run=p.name,requests=rows,known_tokens=sum(r['usage']['total_tokens']for r in rows if r['usage'] is not None),
+            usage_unknown_requests=[r['request_id'] for r in rows if r['usage'] is None],
+            existing_window_frames=subset,events=load(p/'events.json')['termination'])
+(out/'audit.json').write_text(json.dumps(result,indent=2));print('matched',len(rows),'known tokens',result['known_tokens'],'usage unknown',len(result['usage_unknown_requests']),'window',subset)
 with tarfile.open(out/'raw.tar.xz','x:xz',preset=3) as t,(out/'index.tsv').open('x') as index:
  for f in sorted(p.rglob('*')):
   if not f.is_file():continue
