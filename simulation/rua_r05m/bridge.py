@@ -53,6 +53,12 @@ def main():
                     if p.exists():state[name]=json.loads(p.read_bytes())
                 p=root/'requests'/rid/'status.json'
                 state['progress']=json.loads(p.read_bytes()) if p.exists() else dict(phase='accepted',generated_tokens=None)
+                progress=state['progress']
+                last=progress.get('monotonic_ns')
+                state['diagnostic']=dict(last_observed_progress_ns=last,
+                    progress_age_s=None if last is None else (time.monotonic_ns()-last)/1e9,
+                    generated_tokens=progress.get('generated_tokens'),
+                    observation='no generation callback yet' if last is None else 'worker event, not GPU heartbeat')
                 self.send(state)
         def do_POST(self):
             nonlocal active
@@ -71,6 +77,22 @@ def main():
                     identities[rid]=identity;active=rid
                     threading.Thread(target=process,args=(req,identity),daemon=True).start()
                     return self.send(dict(accepted=True,identity=identity),202)
+                if self.path=='/diagnose':
+                    rid=req.get('request_id')
+                    if rid not in identities:return self.send(dict(error='unknown_request'),404)
+                    if active!=rid or child.poll() is not None:return self.send(dict(error='not_active'),409)
+                    identity=identities[rid]
+                    report=dict(identity=identity,wall_ns=time.time_ns(),worker_exit=child.poll(),
+                                stack_destination='worker stderr service log',stack_requested=False)
+                    status=Path(f'/proc/{child.pid}/status')
+                    report['process_status']=status.read_text() if status.exists() else None
+                    try:
+                        report['gpu']=subprocess.check_output(['nvidia-smi','--query-gpu=index,memory.used,utilization.gpu','--format=csv'],text=True,timeout=3)
+                    except Exception as exc:report['gpu_error']=type(exc).__name__
+                    os.kill(child.pid,signal.SIGUSR1)
+                    report['stack_requested']=True
+                    save(rid+'.diagnostic.json',report)
+                    return self.send(report)
                 if self.path=='/cancel':
                     rid=req.get('request_id')
                     if rid not in identities:return self.send(dict(error='unknown_request'),404)
