@@ -50,3 +50,18 @@ class Sampling(unittest.TestCase):
             r=s.actor('b','sensor_history',{'step':True})
             self.assertEqual(r['status'],'not_started')
             self.assertTrue(s.unknown)
+
+    def test_history_marker_is_not_selected_as_current_observation(self):
+        from r03_context import shrink
+        def image(text):
+            return dict(role='user',content=[dict(type='text',text=text),
+                 dict(type='image_url',image_url=dict(url='first')),
+                 dict(type='image_url',image_url=dict(url='second'))])
+        current=image('{"snapshot":{"snapshot_id":"current"}}')
+        historical=image('Historical only. Sensor capture; no action snapshot. {}')
+        messages=[dict(role='system',content='system'),dict(role='user',content='task'),
+                  current,dict(role='assistant',content='read'),
+                  historical,dict(role='assistant',content='continue')]
+        out=shrink(messages)
+        self.assertIn(current,out)
+        self.assertNotIn(historical,out)

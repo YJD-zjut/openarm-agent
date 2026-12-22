@@ -41,7 +41,7 @@ class SensorSession(Session):
                     raise ValueError('capture identity mismatch')
                 with np.load(p,allow_pickle=False) as x:
                     image=message(x)
-                image['content'][0]['text']='Historical sensor capture; no action snapshot. '+image['content'][0]['text']
+                image['content'][0]['text']='Historical only. Sensor capture; no action snapshot. '+image['content'][0]['text']
                 self.extra=image
                 r=dict(status='read',source=src,action_snapshot=False)
         except (OSError,ValueError,TypeError) as e:

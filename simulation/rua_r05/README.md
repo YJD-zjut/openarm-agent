@@ -316,3 +316,39 @@ not suppress a new event. Existing archive remains untouched. Repeated same-text
 synthetic regression preserves both event identities and deduplicates only the
 same event. Seventeen related tests pass; actual repeated-task behavior pending.
 S005 retains its original source, not hot-patched. Not an added task/action limit.
+
+S03/S04/S02 uptake audit is now reproducible through optional_audit.py. It reads
+actual tool declarations and actual model calls per request, lists missing replies
+as unavailable and distinguishes an unoffered selection. It does not infer
+execution from selection or benefit from availability. Two synthetic negative
+tests pass; exact S004 optional-tool availability/selection table is stored in
+results/S004-optional-audit.json. No new model/physics run. This prevents absent
+voluntary use from being hidden by successful direct-action tasks.
+
+S02/S03 historical-image projection correction: sensor_history's descriptive
+label did not start with the inherited shrink() sentinel "Historical only.".
+Although it explicitly denied action permission, the old projection might choose
+that archived pair as the latest dual image. Changed only the label to the existing
+historical sentinel; no new time threshold, image loss, action rule or protection.
+A regression with both a current pair and a later historical pair confirms current
+pair retained, historical pair not substituted. Nine relevant tests pass.
+S005 has made no sensor_history call as of the check, and remains original source.
+This is a candidate engineering risk, not a demonstrated earlier model failure.
+
+S005 real batch-read counterexample: turn77 combines recall/hand_relation/experience,
+turn88 hand_geometry/experience. Both rejected as unsafe concurrent actions because
+experience was not in inherited read set, despite being read-only execution history.
+Candidate Session extends existing protocol only for experience/read_asset/
+query_memory/read_review with other existing pure reads. Image-producing tools,
+refresh, programs, memory/asset writes and motion combinations stay rejected.
+Fifteen relevant tests pass, including both actual raw S005 replies and negative
+mixed-write/refresh examples. No actor, protection, snapshot binding or motion
+permission change. S005 original source retains all five per-call rejection
+records and continues unchanged; costs cannot be attributed purely to cognition.
+Online receipt/behavior verification remains pending.
+
+After repeated-task event retention, historical-image projection and actual
+read-batch corrections,47 targeted tests passed at6dcc87e7, including measured
+task windows, optional tool uptake, persistent assets, Memory, sensors, review,
+preview/rotation/refresh guards and inherited physical-budget negative controls.
+Output results/latest-6dcc87e7-regression.log. No physics/model replay.
