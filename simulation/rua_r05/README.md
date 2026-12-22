@@ -187,3 +187,16 @@ tests pass, including task assets, memory, sensors, review lifecycle, shared
 preview/feedback guards and Monitor progress/CPU bridge controls. This checks
 candidate source compatibility only; no common full-agent physical run or
 production deployment is inferred. Output results/common-9571d23e.log.
+
+Correction to the immediately preceding export-check entry: first verification
+of __file__ failed because Python put the current directory ahead of PYTHONPATH.
+Thus the original 35-test run mixed scientist and exported monitor source and
+did not prove the claimed fully exported-source check. A second real export
+attempt exposed missing calibration and robot_actions dependencies, then child
+bridge tests lacked exported PYTHONPATH. Fixed by exporting the exact same
+commit's docs/config/src/integrations/deploy and explicitly inserting export
+first in the parent interpreter and child PYTHONPATH. Final35/35 passed and both
+actual __file__ paths point to /tmp/r05sync/common. All originals remain in
+/tmp/r05sync/common-corrected.log, common-final.log, common-final2.log.
+Authoritative final output results/common-9571d23e-corrected.log. This corrects
+the prior claim without changing its archived output. No model/physics rerun.
