@@ -9,3 +9,12 @@ Keep partial/unknown/guard and engine errors. No automatic retries.
 Files inherit original r03c_data and execution run locations; attempt identity
 runs/g-attempt-R05S001. systemd evorua-R05S001 records stdout/stderr independently
 of this terminal. No service startup is counted as a model generation.
+
+R05S002 developer-registered transfer/optional asset-memory availability trial.
+R04F initial 0 inherited seed/layout. Full task in R05S002.txt, no action prefix.
+New Session exposes save_asset/read_asset and an initially empty, isolated raw
+experience journal at runs/r05-memory/S002.jsonl. The model may ignore these tools.
+No reviewed knowledge is injected. This is not a matched Memory-benefit study.
+Local model/config/protection match S001. Starts only after the physical writer
+lock is released. A waiting job is not counted as a model or physical execution.
+Any unknown S001 result remains its own archived record; S002 is a fresh world.

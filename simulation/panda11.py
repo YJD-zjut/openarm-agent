@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -55,6 +55,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         if mode is not None:
             from r02_clock import Clock
             clock = Clock(out,mode)
+    if sensor:
+        if not continuous or loaded_clock or clock is not None:
+            raise ValueError('isolated sensor profile')
+        from rua_r05.clock import SensorClock
+        clock=SensorClock(out)
     if loaded_clock:
         if not (d46 and boxes=='E02' and a11==375 and clock is None):
             raise ValueError('isolated clock binding')
@@ -74,7 +79,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -437,10 +442,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
 
 if __name__ == "__main__":
-    from r03re_window import FLAG,CLOCK,CUES
-    if sys.argv[4:] in ([FLAG],[CLOCK]) or tuple(sys.argv[4:]) in CUES:
+    from r03re_window import FLAG,CLOCK,CUES,SENSOR
+    if sys.argv[4:] in ([FLAG],[CLOCK],[SENSOR]) or tuple(sys.argv[4:]) in CUES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
-               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:]!=[FLAG],cue=CUES.get(tuple(sys.argv[4:])))
+               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:] not in ([FLAG],[SENSOR]),cue=CUES.get(tuple(sys.argv[4:])),sensor=sys.argv[4:]==[SENSOR])
         sys.exit(0)
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None

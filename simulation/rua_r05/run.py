@@ -18,6 +18,7 @@ def arguments(argv=None):
     p.add_argument('--id', required=True)
     p.add_argument('--scene', required=True)
     p.add_argument('--task-file', type=Path, required=True)
+    p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
     a = p.parse_args(argv)
     if not a.id.startswith('R05S') or not a.id.isalnum():
@@ -47,10 +48,21 @@ def run(a):
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        interpreter=sys.executable,
+                       sensor_stream=a.sensor_stream,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
-    b = Continuous(cfg)
+    body=Continuous
+    if a.sensor_stream:
+        from r03re_window import SENSOR
+        class SensorBody(Continuous):
+            worker_flags=(SENSOR,)
+        body=SensorBody
+    b = body(cfg)
     try:
-        s = Session(b, 'conditional')
+        policy=Session
+        if a.sensor_stream:
+            from rua_r05.sensors import SensorSession
+            policy=SensorSession
+        s = policy(b, 'conditional')
         s.memory_path = a.memory_file
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
