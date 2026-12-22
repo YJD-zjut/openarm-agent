@@ -80,3 +80,31 @@ path, candidate, tool sequence or success oracle are given to the Agent. Observe
 retention of the actual new user goal, actual grasp/place effects, non-target
 disturbance and voluntary tool uptake. No automatic retry or global task cap.
 S004 remains first-task success/second protection failure and is never overwritten.
+
+R05S006–008 [Scientist][HC] S04/S06 matched development comparison, registered
+before runs. One fresh R04E initial0 per arm, same Qwen4, common Panda gateway,
+same R05S001.txt goal (blue cube lift and hold), same tool schemas including
+optional memory, no prompts about history or prescribed actions. Default session
+without extra sensor/review in all three. Each keeps ordinary task context.
+S006 empty journal, S007 historical excerpt, S008 conditional candidate. Prepare
+separate appendable journals via preview_history.prepare(Path('runs')/SOURCE,
+path, kind). Freeze starting hashes; no sharing later agent writes. No retries,
+no trial-wide caps; preserve protection and unknown. Stop affected runs for
+integrity issues. Never activate training or transfer action permissions.
+
+S002 wires 20–23 of R04F yellow transfer supply only prior model-visible tool
+feedback. Hash and call bindings, unchanged arguments, same measured body and
+snapshot checked offline. Raw and conditional share the excerpt. Conditional
+adds Scientist interpretation of r03_agent.Workspace.actor preview_move and
+prior_snapshot scope. This is a developer-curated interface lesson from real
+autonomous activity, not learned physics or proof of self-generated knowledge.
+No original goals, coordinates, poses, evaluation or future state supplied.
+No automatic injection. Single sequential samples, known regression layout,
+cache/order and generation variation uncontrolled. Not an unseen or causal test.
+
+Record (1) query selected, feedback returned and actual effective-wire delivery,
+(2) later preview choice and stale-depth refusals, including opportunities after
+movement, (3) actual independent target19 lift/hold, non-target effects, answer,
+requests/tokens/steps and elapsed time. Never infer uptake solely from delivery.
+If never queried, data availability is untested as an intervention; any performance
+difference cannot be credited to retrieved information. Keep negative outcomes.
