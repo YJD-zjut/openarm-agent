@@ -297,3 +297,12 @@ OpenArm gateway dependency is supplied by Monitor on research/r05-integration;
 the scientist branch alone intentionally does not duplicate rua_r05m. Use the
 common candidate for that route. Missing Monitor code remains an explicit import
 failure, never a fallback to another body. Gateway routing tests do not start it.
+
+S004 independent review handoff: results/S004-originals.tar.xz (5,890,988 bytes),
+SHA4a57f73b6788f5f263037f2532a01126f862e3eb36aa3523201e2887523e525d.
+Source run337b2a0503a149d8bbcad4a4103a078a, execution60d44d44. Exact actual
+expanded XML, request/response, episode/control, and compressed a11/pairs/boundary
+included using existing r02_pack. Included files were restored in memory and
+SHA-checked; omitted originals explicitly listed in S004-originals-check.json.
+No raw run deletion or full remote backup claim. This supports Monitor review
+of follow-up input retention, task boundaries and real finger/basket contact.
