@@ -143,3 +143,14 @@ The original entry omitted existing multi-preview/PoseFeedback support; later
 b83033a6 repairs this. Its 69-turn cost cannot be attributed exclusively to model.
 Raw run and all file SHA/usage/final/physical indices are results/S001-inventory.json.
 Independent Monitor review remains pending; original trial is never rerun as S001.
+
+R05D005 completed on 7d4ae685. Real step15 dual images were acquired and submitted
+to local Qwen4 during the developer-controlled 54-step empty-hand hold. The
+review finished 5.139271638 wall seconds after the confirmed motion return.
+Capture/send were in-flight; cognitive completion was late. One review used
+705 prompt + 613 completion = 1318 total tokens. No successor was executed.
+The model described visible coloured objects and an apparently empty hand.
+This is controlled timing evidence, not autonomous selection, useful intervention
+or sufficient physical understanding. S002 shared the backend; queue/encoding
+and inference timing must not be generalized to an unloaded backend.
+Exact request/source/result times, usage and raw-file hashes: results/D005-timing.json.
