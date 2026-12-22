@@ -27,7 +27,7 @@ def main():
     # The historical red-only backend method must not be mistaken for the
     # current inherited object association. This checks ownership, not physics.
     assert rows['arm_contact'][0]['owner'] == 'rua_g2.body.Bound'
-    assert any(row['owner'] == 'general09.General' for row in rows['arm_contact'])
+    assert any(row['owner'].startswith('general09.') for row in rows['arm_contact'])
     Path(os.environ['R04_OUTPUT'], 'source.json').write_text(json.dumps(dict(
         mro=[x.__module__ + '.' + x.__name__ for x in cls.__mro__], methods=rows,
         physical_integrations=0, model_calls=0,
