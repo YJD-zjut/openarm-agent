@@ -2,9 +2,9 @@
 from r01_short import tool
 from r04b_previews import PreviewSet
 from rua_r05.assets import Assets
-from rua_r05.asset_access import read as read_assets
+from rua_r05.asset_access import read as read_assets,remember_write,with_source
 from rua_r05.memory import Memory
-from rua_r05.task_context import retain_task
+from rua_r05.task_context import retain_task,project_goal
 from r03c import protocol
 
 
@@ -74,7 +74,8 @@ class Session(PreviewSet):
     def indexed(self,wire):
         # Applied before the inherited real template capacity calculation.
         from rua_r05.archive_prompt import project
-        return retain_task(project(super().indexed(wire)),getattr(self,"active_task",None),getattr(self,"active_task_event",None))
+        present=project_goal if getattr(self,"goal_header",False) else retain_task
+        return present(project(super().indexed(wire)),getattr(self,"active_task",None),getattr(self,"active_task_event",None))
 
     @property
     def model_tools(self):
@@ -94,6 +95,13 @@ class Session(PreviewSet):
                  dict(key=dict(type='string', minLength=1)), [])]
 
     def actor(self, cid, name, a):
+        if name=='workspace' and not self.diagnostic and getattr(self,'asset_sources',False):
+            view=self.snapshot or {}
+            entry={k:view.get(k) for k in ('snapshot_id','state_id')}
+            r=super().actor(cid,name,a)
+            if not hasattr(self,'asset_writers'):self.asset_writers={}
+            remember_write(self.asset_writers,self.saved,a.get('key'),cid,entry,r)
+            return r
         if name not in ('save_asset','read_asset','remember_experience','query_memory') or self.diagnostic:
             return super().actor(cid,name,a)
         # Asset access has no dependency on a fresh physical snapshot.
@@ -132,7 +140,9 @@ class Session(PreviewSet):
             else:
                 if set(a)-{'key'}:
                     raise ValueError('unexpected argument')
-                r=dict(status='read',asset=read_assets(self.assets,getattr(self,'saved',{}),a.get('key')))
+                saved=getattr(self,'saved',{})
+                asset=read_assets(self.assets,saved,a.get('key'))
+                r=dict(status='read',asset=with_source(asset,getattr(self,'asset_writers',{}),saved))
         except (ValueError,TypeError) as e:
             r=dict(status='not_started',reason=str(e),dispatched=False)
         self.event('asset_result',call_id=cid,result=r)
