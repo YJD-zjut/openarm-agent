@@ -402,3 +402,58 @@ Corrected explicit run paths and list parsing in pace_audit.py. Test command
 python -m unittest rua_r05.test_clock rua_r05.test_duplex r03re_test (13 pass).
 Reproduce with python -m rua_r05.pace_audit runs/033126f2bd8743188479ed0dfe00c283
 runs/f0bb95cc7990445cbc38e8af592b7c5c. Full clocks in results/D006-D007.json.
+
+### I00/I01/S05 [Scientist][HC] Cross-body evidence and Monitor integration
+
+Common candidate ca693b45 integrates Monitor 0f5aa9f5 with 86fed579. Scientist
+maintains the gateway and audited client histories. Monitor authored the OpenArm
+simulation entries, ran M05-A01 and owns server validation. Scientist executed
+Panda S001–004. Reciprocal review of the new adapter remains pending. No
+hardware, training, server action or formal adoption in this check.
+
+From simulation with the existing Monitor environment and monitored service
+only, the equivalent launcher forms for Monitor are
+`python -m rua_r05 openarm TAG change PORT`,
+`python -m rua_r05 openarm-layout TAG PORT R05N02` and
+`python -m rua_r05 openarm-multi TAG PORT`. Use fresh IDs, the registered
+service and original trial protocol. Existing Panda CLI unchanged. Session
+setup comparison retains original prompts, configurations, API, controller
+classes, unlimited task budget and monitored client. Test intercepts study.run
+before simulation or service. It cannot prove a server run via this CLI.
+Initial test compared class object identity across runpy and imports; corrected
+to base type, class name, sim class and exact native setup equality.
+
+Run `python -m rua_r05.exchanges Panda RAW_RUN` or replace Panda with OpenArm.
+Offline only. Original single-session physical execution IDs, decision,
+observation and experience links are retained where present, with native
+operation IDs on OpenArm. This does not synthesize missing OpenArm permissions
+or equate a completed attempt with physical success. Original client requests
+and responses, not hidden object labels, provide the next-wire test. Counts
+exclude background and internal program calls. A historical receipt referenced
+again is not another execution. Integrity tests include ambiguous IDs, modified
+commands/effects, missing authorization and wrong run/attempt/observation.
+
+Five archived sessions in results/common-exchanges.json. All 246 Panda and
+10 OpenArm model tool-call IDs had same function history and a matching tool
+message in the following request. 10+7+9+10 Panda execution chains bound,
+including an interrupted contact_latch. Two OpenArm operations linked. OpenArm
+requests use native zero-based indices. M05-A01 index6 place_on_support had
+dispatched=false, stale_snapshot. Index7 requested a new snapshot, then index8
+resubmitted the same placement XY and operation number with the new snapshot
+and a completed operation. See separate physical evaluation of the placement.
+This is a real correction of a stale reference, not proof of transfer or of
+what caused the change.
+
+Initial Panda audit saw 9/10 S004 bindings because the interrupted receipt is
+nested in a physical_stop envelope. Handling that envelope recovered #38→39,
+without treating later last_receipt history as fresh execution or inferring
+physical stop (explicitly not established). Delivery alone cannot establish
+use. S003 lost its new goal despite correct tool feedback delivery. S004
+was locked despite preserved feedback. Neither is generic negative supervision.
+Standalone Monitor evidence_check invoked with M05-A01 alone checked the
+sparse subset then lacked its second historical subscription argument. This
+is not counted as a full pass. No remote service journal verified here.
+
+21 tests via python -m unittest rua_r05.test_common rua_r05.test_exchanges
+rua_r05.test_launcher rua_r05.test_entry rua_r05m.guard_test
+rua_r05m.progress_test rua_r05m.bridge_test. CPU synthetic local bridge only.

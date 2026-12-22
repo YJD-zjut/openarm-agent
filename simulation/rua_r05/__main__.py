@@ -11,6 +11,8 @@ import sys
 BACKENDS={
     'panda': 'rua_r05.run',
     'openarm': 'rua_r05m.openarm_trial',
+    'openarm-layout': 'rua_r05m.new_task',
+    'openarm-multi': 'rua_r05m.multi_task',
 }
 
 def select(argv):
