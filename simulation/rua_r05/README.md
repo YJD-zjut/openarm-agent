@@ -507,3 +507,21 @@ privileged input, compulsory recall or change to planning. 53 tests passed
 using integration imports and raw Scientist archive cwd. Sparse tree alone
 skipped four, first cwd-only attempt imported stale modules (7 loader errors);
 resolve import roots before changing data cwd. Independent review pending.
+
+### [Scientist][H] Actual S005 independent preview/read batches
+
+S005 turns100/120 combined preview_move with surface_point/hand_relation.
+Inherited PreviewSet accepted only preview plus hand_geometry/read_body_state.
+Both original batches returned unsafe concurrent actions without dispatching
+movement. Turns77/88/110/129 exposed independent history-read mixing.
+results/S005-read-batch.json preserves each native function, next-wire tool
+receipt and SHA256, beside the candidate parsed calls. Reuse r03c.protocol
+for preview plus existing pure reads, same real validators for each dispatch,
+no movement/write/refresh in the batch. 54 tests including the six originals
+passed; failed and unknown execution remain unaffected. No live replay.
+No claim previews are always useful, collision-free or semantically correct.
+Scientist implementation and parser verification; Monitor review pending.
+
+S009/S010 source is advanced together before either trial starts to include
+this proven parser correction. This shared repair is not credited to point
+retention. Original S005 remains e1418d1e. No run has been restarted.

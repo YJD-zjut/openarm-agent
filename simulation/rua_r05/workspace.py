@@ -13,10 +13,14 @@ class Session(PreviewSet):
         if not (len(result)>1 and all(name=='invalid_batch' and
                 args.get('error')=='unsafe concurrent actions' for _,name,args in result)):
             return result
-        # Only side-effect-free historical reads are added to the existing
-        # pure-read parser. Image-producing reads and all writes stay unchanged.
+        # Parsing only. Each tool still validates its real snapshot/state at
+        # dispatch. Preview storage cannot authorize or execute a movement.
         additional={'experience','read_asset','query_memory','read_review'}
         names={c['function']['name'] for c in choice['message']['tool_calls']}
+        if 'preview_move' in names:
+            if not spatial or not snapshot:
+                return result
+            additional=additional|{'preview_move'}
         if not names & additional:
             return result
         try:

@@ -21,7 +21,15 @@ class ReadBatches(unittest.TestCase):
     def test_real_S005_read_batch(self):
         s=object.__new__(Session)
         p=Path('runs/919fc9dc83cd4bb6a9a585d07eebf543')
-        for n in (77,88):
+        for n in (77,88,100,110,120,129):
             c=json.loads((p/f'{n}.response').read_bytes())['choices'][0]
             r=s.parse_calls(c,dict(snapshot_id='s'),spatial=True)
             self.assertNotIn('invalid_batch',[name for _,name,_ in r])
+
+    def test_preview_cannot_mix_with_motion_or_refresh(self):
+        s=object.__new__(Session)
+        for name in ('move','gripper','observe','execute_plan','workspace','sensor_history','save_asset'):
+            r=s.parse_calls(choice(['preview_move',name]),dict(snapshot_id='s'),spatial=True)
+            self.assertTrue(all(n=='invalid_batch' for _,n,_ in r))
+        r=s.parse_calls(choice(['preview_move','surface_point']),None,spatial=True)
+        self.assertTrue(all(n=='invalid_batch' for _,n,_ in r))

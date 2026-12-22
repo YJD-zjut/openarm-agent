@@ -1,0 +1,66 @@
+test_corrupt_tail_is_not_silently_dropped (test_assets.Persistence) ... ok
+test_invalid_data_does_not_append (test_assets.Persistence) ... ok
+test_read_and_save_do_not_access_body_or_resolve_unknown (test_assets.Persistence) ... ok
+test_recovery_preserves_history_without_execution (test_assets.Persistence) ... ok
+test_crash_residue (test_checkpoint.ArchiveTest) ... ok
+test_distinct_sources (test_checkpoint.ArchiveTest) ... ok
+test_dropped_sample (test_checkpoint.ArchiveTest) ... ok
+test_identity (test_checkpoint.ArchiveTest) ... ok
+test_lock (test_checkpoint.ArchiveTest) ... ok
+test_unknown_or_interrupted_log (test_checkpoint.ArchiveTest) ... ok
+test_pause_does_not_buy_simulated_steps (test_clock.Pacing) ... ok
+test_history_marker_is_not_selected_as_current_observation (test_clock.Sampling) ... ok
+test_invalid_profile (test_clock.Sampling) ... ok
+test_publication_profile_has_no_action_or_intervention (test_clock.Sampling) ... ok
+test_sensor_catalogue_is_historical_and_unknown_safe (test_clock.Sampling) ... ok
+test_worker_receipt_is_specific_to_sensor_profile (test_clock.Sampling) ... ok
+test_invalid_profile_restores_cli (test_common.Common) ... ok
+test_monitor_real_setup_without_service_or_physics (test_common.Common) ... ok
+test_no_new_frame_does_not_call_model_or_invent_evidence (test_duplex.Delegation) ... ok
+test_scheduling_and_empty_catalogue_do_not_dispatch (test_duplex.Delegation) ... ok
+test_attempt_identity_cannot_escape (test_entry.Entry) ... usage: - [-h] --id ID --scene SCENE --task-file TASK_FILE
+         [--followup-task-file FOLLOWUP_TASK_FILE] [--duplex]
+         [--sensor-stream] [--memory-file MEMORY_FILE] [--point-sheet]
+-: error: id must be an alphanumeric R05S identity
+ok
+test_task_is_preserved (test_entry.Entry) ... ok
+test_previews_and_pose_feedback_are_in_runtime_chain (test_entry.ExistingCapabilities) ... ok
+test_task_boundary_preserves_separate_user_intents (test_entry.Followups) ... ok
+test_delegated_tokens_are_visible_and_not_double_counted (test_evidence.Inventory) ... ok
+test_unknown_is_not_zero_or_negative_supervision (test_evidence.Inventory) ... ok
+test_ambiguous_or_unfinished (test_exchanges.Links) ... ok
+test_attempt_binding (test_exchanges.Links) ... ok
+test_receipt_and_command_binding (test_exchanges.Links) ... ok
+test_body_specific_arguments_preserved (test_launcher.Launch) ... ok
+test_dispatch_uses_existing_backend_without_rewriting_arguments (test_launcher.Launch) ... ok
+test_source_conditions_and_mismatch_survive_reopening (test_memory.Retrieval) ... ok
+test_offered_not_selected_and_pending_not_failed (test_optional_audit.Uptake) ... ok
+test_unoffered_selection_is_visible_not_executed_claim (test_optional_audit.Uptake) ... ok
+test_mismatch (test_point_sheet.Sheet) ... ok
+test_no_displacement (test_point_sheet.Sheet) ... ok
+test_scope (test_point_sheet.Sheet) ... ok
+test_independent_arms_no_target_leak_or_overwrite (test_preview_history.History) ... ok
+test_mismatched_evidence (test_preview_history.History) ... ok
+test_real_observation_matches_and_arguments_equal (test_preview_history.History) ... ok
+test_source_digest (test_preview_history.History) ... ok
+test_historical_and_body_reads_coexist (test_read_batch.ReadBatches) ... ok
+test_motion_and_refresh_stay_rejected (test_read_batch.ReadBatches) ... ok
+test_preview_cannot_mix_with_motion_or_refresh (test_read_batch.ReadBatches) ... ok
+test_real_S005_read_batch (test_read_batch.ReadBatches) ... ok
+test_matched_no_prescribed_action (test_signal_trial.Signal) ... ok
+test_pending_is_not_a_commit (test_signal_trial.Signal) ... ok
+test_actual_S003_wire_regression (test_task_context.CurrentTask) ... ok
+test_exact_original_task_retained_without_changing_history (test_task_context.CurrentTask) ... ok
+test_no_task_is_no_intervention (test_task_context.CurrentTask) ... ok
+test_repeated_identical_task_is_a_distinct_current_event (test_task_context.CurrentTask) ... ok
+test_actual_sequential_task_negative_label_confound (test_task_evidence.Scope) ... ok
+test_goal_boundary_excludes_old_correct_action (test_task_evidence.Scope) ... ok
+test_missing_boundary_is_unknown_not_whole_trajectory (test_task_evidence.Scope) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 0.361s
+
+OK
+None
+None
+None

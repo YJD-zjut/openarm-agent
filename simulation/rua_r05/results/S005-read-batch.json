@@ -1,0 +1,493 @@
+{
+  "run": "919fc9dc83cd4bb6a9a585d07eebf543",
+  "scope": "parser replay only; no actual execution",
+  "cases": [
+    {
+      "turn": 77,
+      "calls": [
+        {
+          "id": "call_4cf0e21419254438813de39c",
+          "type": "function",
+          "function": {
+            "name": "recall",
+            "arguments": "{\"index\": 229}"
+          }
+        },
+        {
+          "id": "call_c83c4f679ad34093806f87e5",
+          "type": "function",
+          "function": {
+            "name": "hand_relation",
+            "arguments": "{\"snapshot_id\": \"ca4ba70c3e434b7c974abaadf1083be5\", \"camera\": \"agentview\", \"x\": 165, \"y\": 227}"
+          }
+        },
+        {
+          "id": "call_092665e567da42db9c15331c",
+          "type": "function",
+          "function": {
+            "name": "experience",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "actual_original_receipts": [
+        {
+          "role": "tool",
+          "tool_call_id": "call_4cf0e21419254438813de39c",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_c83c4f679ad34093806f87e5",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_092665e567da42db9c15331c",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        }
+      ],
+      "candidate_parsed": [
+        [
+          "call_4cf0e21419254438813de39c",
+          "recall",
+          {
+            "index": 229
+          }
+        ],
+        [
+          "call_c83c4f679ad34093806f87e5",
+          "hand_relation",
+          {
+            "snapshot_id": "ca4ba70c3e434b7c974abaadf1083be5",
+            "camera": "agentview",
+            "x": 165,
+            "y": 227
+          }
+        ],
+        [
+          "call_092665e567da42db9c15331c",
+          "experience",
+          {}
+        ]
+      ],
+      "response_sha256": "8884e929967519099ca156d74518c66cce588cb4a85652a1bc9ca4e7409529a2",
+      "next_wire_sha256": "47375df1326e97740a2c3f5c8cf3bf1539fa583e909253ff90c80c524c124494"
+    },
+    {
+      "turn": 88,
+      "calls": [
+        {
+          "id": "call_4291d432e24345cf94be0cc7",
+          "type": "function",
+          "function": {
+            "name": "hand_geometry",
+            "arguments": "{}"
+          }
+        },
+        {
+          "id": "call_d8e6881f93e84623aabc91e2",
+          "type": "function",
+          "function": {
+            "name": "experience",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "actual_original_receipts": [
+        {
+          "role": "tool",
+          "tool_call_id": "call_4291d432e24345cf94be0cc7",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_d8e6881f93e84623aabc91e2",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        }
+      ],
+      "candidate_parsed": [
+        [
+          "call_4291d432e24345cf94be0cc7",
+          "hand_geometry",
+          {}
+        ],
+        [
+          "call_d8e6881f93e84623aabc91e2",
+          "experience",
+          {}
+        ]
+      ],
+      "response_sha256": "a53d07e650e2169808fc216bdbb83e70f07bc63b9bf83bc0213f3cfec93c3a53",
+      "next_wire_sha256": "cc8626788209bd0be378fd448f7df9aa753524ade5429aa1d6d82225d7ef4162"
+    },
+    {
+      "turn": 100,
+      "calls": [
+        {
+          "id": "call_e64524275b1b452cac97fbc9",
+          "type": "function",
+          "function": {
+            "name": "preview_move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.113, -0.068, 0.1], \"yaw_world_rad\": 0}"
+          }
+        },
+        {
+          "id": "call_9d2cc4526f3f4f90bd5254a2",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"8f9df3f031b74a44ba617728f5ad054b\", \"x\": 200, \"y\": 230}"
+          }
+        }
+      ],
+      "actual_original_receipts": [
+        {
+          "role": "tool",
+          "tool_call_id": "call_e64524275b1b452cac97fbc9",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_9d2cc4526f3f4f90bd5254a2",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482614\",\"eef\":[0.062167104976823234,0.014070334352332839,0.11920141597734894],\"quat\":[0.9999987491497306,-0.00012205723980485139,0.0015712633761641181,0.0001339119323731287],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07861027055642894,\"steps\":193,\"time\":9.649999999999892,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.002026905410167968,-0.09383963258861285,0.002416464476463236,0.008874398040566585,0.000403831830762219,-0.10904847046958349,-8.857642146405753e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.001650278929510768,6.518323840866132e-06,0.05615824342590496],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        }
+      ],
+      "candidate_parsed": [
+        [
+          "call_e64524275b1b452cac97fbc9",
+          "preview_move",
+          {
+            "frame": "world",
+            "xyz_m": [
+              0.113,
+              -0.068,
+              0.1
+            ],
+            "yaw_world_rad": 0
+          }
+        ],
+        [
+          "call_9d2cc4526f3f4f90bd5254a2",
+          "surface_point",
+          {
+            "camera": "agentview",
+            "snapshot_id": "8f9df3f031b74a44ba617728f5ad054b",
+            "x": 200,
+            "y": 230
+          }
+        ]
+      ],
+      "response_sha256": "a4465f829cd04a2062f76b10067dec1d7dc096d286c2aa7d03c959dda447d633",
+      "next_wire_sha256": "c5add453e195052634248b1666ff88848831569f0509ad67d1fa141e61e1bcd1"
+    },
+    {
+      "turn": 110,
+      "calls": [
+        {
+          "id": "call_3d8122a4ff5e4e079f5becb4",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"c04ad64ddb9f4116a26d6e9e6e5a5b93\", \"x\": 172, \"y\": 233}"
+          }
+        },
+        {
+          "id": "call_429feb708ad74f36b9e117be",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"c04ad64ddb9f4116a26d6e9e6e5a5b93\", \"x\": 170, \"y\": 245}"
+          }
+        },
+        {
+          "id": "call_241cb1533de6483aaf5d1feb",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"c04ad64ddb9f4116a26d6e9e6e5a5b93\", \"x\": 160, \"y\": 240}"
+          }
+        },
+        {
+          "id": "call_122c29646a0047d8bb1e4f1b",
+          "type": "function",
+          "function": {
+            "name": "read_asset",
+            "arguments": "{}"
+          }
+        },
+        {
+          "id": "call_47547a452dfa43e886795c55",
+          "type": "function",
+          "function": {
+            "name": "query_memory",
+            "arguments": "{\"text\": \"blue cube grasp pick lift Panda simulation\"}"
+          }
+        }
+      ],
+      "actual_original_receipts": [
+        {
+          "role": "tool",
+          "tool_call_id": "call_3d8122a4ff5e4e079f5becb4",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482615\",\"eef\":[0.10195031189477392,-0.0708046319384746,0.12153176068859602],\"quat\":[0.9999891393880722,0.0004353950990215183,-0.004458280829438055,-0.0012865725999149993],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07942155806380258,\"steps\":213,\"time\":10.650000000000226,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[0.011844044936656419,-0.09096158841227014,0.026501875823402996,-0.23450452438159108,-0.056759418019579545,0.23893166318121886,0.07268853612348493],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[-0.02215140619321266,0.01784724429109046,-0.01713721885324274],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_429feb708ad74f36b9e117be",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482615\",\"eef\":[0.10195031189477392,-0.0708046319384746,0.12153176068859602],\"quat\":[0.9999891393880722,0.0004353950990215183,-0.004458280829438055,-0.0012865725999149993],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07942155806380258,\"steps\":213,\"time\":10.650000000000226,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[0.011844044936656419,-0.09096158841227014,0.026501875823402996,-0.23450452438159108,-0.056759418019579545,0.23893166318121886,0.07268853612348493],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[-0.02215140619321266,0.01784724429109046,-0.01713721885324274],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_241cb1533de6483aaf5d1feb",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482615\",\"eef\":[0.10195031189477392,-0.0708046319384746,0.12153176068859602],\"quat\":[0.9999891393880722,0.0004353950990215183,-0.004458280829438055,-0.0012865725999149993],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07942155806380258,\"steps\":213,\"time\":10.650000000000226,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[0.011844044936656419,-0.09096158841227014,0.026501875823402996,-0.23450452438159108,-0.056759418019579545,0.23893166318121886,0.07268853612348493],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[-0.02215140619321266,0.01784724429109046,-0.01713721885324274],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_122c29646a0047d8bb1e4f1b",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482615\",\"eef\":[0.10195031189477392,-0.0708046319384746,0.12153176068859602],\"quat\":[0.9999891393880722,0.0004353950990215183,-0.004458280829438055,-0.0012865725999149993],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07942155806380258,\"steps\":213,\"time\":10.650000000000226,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[0.011844044936656419,-0.09096158841227014,0.026501875823402996,-0.23450452438159108,-0.056759418019579545,0.23893166318121886,0.07268853612348493],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[-0.02215140619321266,0.01784724429109046,-0.01713721885324274],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_47547a452dfa43e886795c55",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482615\",\"eef\":[0.10195031189477392,-0.0708046319384746,0.12153176068859602],\"quat\":[0.9999891393880722,0.0004353950990215183,-0.004458280829438055,-0.0012865725999149993],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07942155806380258,\"steps\":213,\"time\":10.650000000000226,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[0.011844044936656419,-0.09096158841227014,0.026501875823402996,-0.23450452438159108,-0.056759418019579545,0.23893166318121886,0.07268853612348493],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[-0.02215140619321266,0.01784724429109046,-0.01713721885324274],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        }
+      ],
+      "candidate_parsed": [
+        [
+          "call_3d8122a4ff5e4e079f5becb4",
+          "surface_point",
+          {
+            "camera": "agentview",
+            "snapshot_id": "c04ad64ddb9f4116a26d6e9e6e5a5b93",
+            "x": 172,
+            "y": 233
+          }
+        ],
+        [
+          "call_429feb708ad74f36b9e117be",
+          "surface_point",
+          {
+            "camera": "agentview",
+            "snapshot_id": "c04ad64ddb9f4116a26d6e9e6e5a5b93",
+            "x": 170,
+            "y": 245
+          }
+        ],
+        [
+          "call_241cb1533de6483aaf5d1feb",
+          "surface_point",
+          {
+            "camera": "agentview",
+            "snapshot_id": "c04ad64ddb9f4116a26d6e9e6e5a5b93",
+            "x": 160,
+            "y": 240
+          }
+        ],
+        [
+          "call_122c29646a0047d8bb1e4f1b",
+          "read_asset",
+          {}
+        ],
+        [
+          "call_47547a452dfa43e886795c55",
+          "query_memory",
+          {
+            "text": "blue cube grasp pick lift Panda simulation"
+          }
+        ]
+      ],
+      "response_sha256": "1203c9cc3e102f3105757bdf6ddd55023311dbf70117db9ac69ca736b780f2ba",
+      "next_wire_sha256": "74adfbc486d3c38729bcf2ab4dfa4e46be938029fea5f97f77cce2029cbdb2d5"
+    },
+    {
+      "turn": 120,
+      "calls": [
+        {
+          "id": "call_e35199835a8e4e2b860033d3",
+          "type": "function",
+          "function": {
+            "name": "preview_move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.1122, -0.0541, 0.008], \"orientation\": {\"quat_xyzw\": [0.999950722420152, 0.0004157842723878, -0.0097144779306032, -0.0020021921460656]}}"
+          }
+        },
+        {
+          "id": "call_8f01c2b5f0e84add8abbbf5f",
+          "type": "function",
+          "function": {
+            "name": "hand_relation",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"cf6bc0f61c6a4bd4b8336361901d7fda\", \"x\": 167, \"y\": 250}"
+          }
+        }
+      ],
+      "actual_original_receipts": [
+        {
+          "role": "tool",
+          "tool_call_id": "call_e35199835a8e4e2b860033d3",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_8f01c2b5f0e84add8abbbf5f",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        }
+      ],
+      "candidate_parsed": [
+        [
+          "call_e35199835a8e4e2b860033d3",
+          "preview_move",
+          {
+            "frame": "world",
+            "xyz_m": [
+              0.1122,
+              -0.0541,
+              0.008
+            ],
+            "orientation": {
+              "quat_xyzw": [
+                0.999950722420152,
+                0.0004157842723878,
+                -0.0097144779306032,
+                -0.0020021921460656
+              ]
+            }
+          }
+        ],
+        [
+          "call_8f01c2b5f0e84add8abbbf5f",
+          "hand_relation",
+          {
+            "camera": "agentview",
+            "snapshot_id": "cf6bc0f61c6a4bd4b8336361901d7fda",
+            "x": 167,
+            "y": 250
+          }
+        ]
+      ],
+      "response_sha256": "63e7bdb58534c74cbac45fbd516c06a78ec20e0d7149d87d38d9132e1edd0755",
+      "next_wire_sha256": "2066f081288f9971dbd1763bd5c57cafa52bc74243d66a14da592a8cc113b6e2"
+    },
+    {
+      "turn": 129,
+      "calls": [
+        {
+          "id": "call_43ff205339cf44bd8a625dcd",
+          "type": "function",
+          "function": {
+            "name": "detail",
+            "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"c74d5d0cd83946738b2d4296950c97e8\", \"x\": 192, \"y\": 308}"
+          }
+        },
+        {
+          "id": "call_38fe92ea160e4d02b70e0885",
+          "type": "function",
+          "function": {
+            "name": "detail",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"c74d5d0cd83946738b2d4296950c97e8\", \"x\": 175, \"y\": 252}"
+          }
+        },
+        {
+          "id": "call_9e534e9453fa4acfa76cb0af",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"agentview\", \"snapshot_id\": \"c74d5d0cd83946738b2d4296950c97e8\", \"x\": 175, \"y\": 252}"
+          }
+        },
+        {
+          "id": "call_29641f62cd274bd9b83451b2",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"camera\": \"robot0_eye_in_hand\", \"snapshot_id\": \"c74d5d0cd83946738b2d4296950c97e8\", \"x\": 192, \"y\": 320}"
+          }
+        },
+        {
+          "id": "call_a5fcdf91e51f41918e6c37ce",
+          "type": "function",
+          "function": {
+            "name": "query_memory",
+            "arguments": "{\"text\": \"blue cube grasp Panda pick lift\"}"
+          }
+        }
+      ],
+      "actual_original_receipts": [
+        {
+          "role": "tool",
+          "tool_call_id": "call_43ff205339cf44bd8a625dcd",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_38fe92ea160e4d02b70e0885",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_9e534e9453fa4acfa76cb0af",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_29641f62cd274bd9b83451b2",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_a5fcdf91e51f41918e6c37ce",
+          "content": "{\"status\":\"not_started\",\"components\":[],\"output\":{\"error\":\"unsafe concurrent actions\"},\"body\":{\"id\":\"128975e1b7ec49c6922cd371e6b1482616\",\"eef\":[0.11559327622063482,-0.06839772790046482,0.022744349025802427],\"quat\":[0.999950722420152,0.00041578427238780913,-0.009714477930603212,-0.002002192146065636],\"surface\":0.0,\"base_z\":0.0,\"gap_m\":0.07968686148311482,\"steps\":227,\"time\":11.35000000000046,\"locked\":false,\"status\":\"confirmed\",\"workspace_upper_z\":1.415762332715346,\"remaining_actor_steps\":null,\"contact_checks\":{\"empty\":true,\"supported\":false,\"opposed_recent\":false},\"measured_joint_velocity_rad_s\":[-0.007441014610275173,0.09564530252700577,0.00524879385385668,0.12247830636230773,-0.0013330579347805018,-0.06355434898619412,4.0771829207029775e-05],\"motion_capabilities\":{\"default_convergence\":{\"position_m\":0.003,\"rotation_rad\":0.045},\"segment_steps\":54,\"requested_precision\":\"not guaranteed\",\"pose_maintenance\":true},\"grip_site_velocity_world_m_s\":[0.008774942609074061,-0.0012061731534619548,-0.02375956392426226],\"velocity_source\":\"J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion.\"},\"batch_feedback\":{\"dispatched\":false,\"reason\":\"Batch rejected before dispatch. Only compatible independent reads may share a response. Submit a state change or observation refresh separately.\"},\"dispatched_executions\":[],\"status_scope\":\"last subcall; previous effects persist\"}"
+        }
+      ],
+      "candidate_parsed": [
+        [
+          "call_43ff205339cf44bd8a625dcd",
+          "detail",
+          {
+            "camera": "robot0_eye_in_hand",
+            "snapshot_id": "c74d5d0cd83946738b2d4296950c97e8",
+            "x": 192,
+            "y": 308
+          }
+        ],
+        [
+          "call_38fe92ea160e4d02b70e0885",
+          "detail",
+          {
+            "camera": "agentview",
+            "snapshot_id": "c74d5d0cd83946738b2d4296950c97e8",
+            "x": 175,
+            "y": 252
+          }
+        ],
+        [
+          "call_9e534e9453fa4acfa76cb0af",
+          "surface_point",
+          {
+            "camera": "agentview",
+            "snapshot_id": "c74d5d0cd83946738b2d4296950c97e8",
+            "x": 175,
+            "y": 252
+          }
+        ],
+        [
+          "call_29641f62cd274bd9b83451b2",
+          "surface_point",
+          {
+            "camera": "robot0_eye_in_hand",
+            "snapshot_id": "c74d5d0cd83946738b2d4296950c97e8",
+            "x": 192,
+            "y": 320
+          }
+        ],
+        [
+          "call_a5fcdf91e51f41918e6c37ce",
+          "query_memory",
+          {
+            "text": "blue cube grasp Panda pick lift"
+          }
+        ]
+      ],
+      "response_sha256": "c8cd58eeae083004772758de0dfdcaeb7ce30f0631cc9dab481151af6125c18a",
+      "next_wire_sha256": "cfc673ad2bc413f887576cbd92479f46beb8d1757163a428dad51e2940c40683"
+    }
+  ]
+}
