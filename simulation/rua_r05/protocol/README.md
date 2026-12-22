@@ -49,3 +49,15 @@ so measure actual acquisition/request/physical return/response times and report
 lateness. No fixed task deadline. Do not count as autonomous review selection,
 task success, in-flight correction or proof of useful Duplex. Independent world
 and diagnostic writer lock; original S002 untouched. No retry.
+
+R05S003 full autonomous sequential-goal trial, fresh R04E initial0. First goal
+blue-cube placement and withdrawal; after the model's terminal answer the existing
+trial loop presents a new yellow-box lift/hold goal in the same physical session.
+The second user task is not gated by privileged success. Both text files are fixed.
+Enable optional --duplex and isolated raw memory at runs/r05-memory/S003.jsonl.
+No instruction to use a particular tool, review, program, memory or approach.
+Retain original safety, all available actions, actual context capacity and no
+task-wide token/turn/step deadline. Assess each goal at its terminal boundary,
+preserve partial outcomes, unintended disturbance, tool use and costs separately.
+No automatic retry. This is availability/behavior validation, not a matched
+Duplex/Memory benefit comparison or blind generalization test.
