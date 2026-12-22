@@ -54,6 +54,20 @@ def verify_boxes(xml,scene):
               and np.array_equal(model.geom_size[g]*2,cfg['shapes09'][i][1]),'fixture binding')
 
 
+def partition(rows,before,after):
+    """A shared measured terminal is an anchor, never a new execution."""
+    ids=[e['execution'] for e in before+after if e['kind']=='dispatch']
+    check(len(ids)==len(set(ids)) and 'init' not in ids,'ambiguous dispatch')
+    observed=[r['key'][0] for r in rows]
+    from itertools import groupby
+    check([k for k,_ in groupby(observed)]==['init']+ids,'unaccounted samples or missing execution')
+    last=next((e['execution'] for e in reversed(before) if e['kind']=='dispatch'),'init')
+    stop=len(rows)-1-observed[::-1].index(last)
+    check(rows[stop]['terminal'],'missing completed sample boundary')
+    first=next(i for i,r in enumerate(rows) if r['terminal'])
+    return rows[first:stop+1],rows[stop:]
+
+
 def evaluate(root):
     root=Path(root)
     ledger=one(root.glob('?'*32+'.jsonl'))
@@ -69,7 +83,8 @@ def evaluate(root):
     initial=one(e for e in events if e['kind']=='current_user_task')
     tasks=[initial]+[e for e in events if e['kind']=='research_followup']
     check(len(tasks)<=2,'unexpected goals')
-    bounds=[start]
+    parts=[window(rows,start,rows[-1]["time"])]
+    boundary=None
     if len(tasks)==2:
         f=tasks[-1]
         before=events[:events.index(f)]
@@ -78,18 +93,21 @@ def evaluate(root):
         times={b['time'] for b in states}
         times.update(e['state']['time'] for e in before if e['kind']=='sample'
                      and e['state']['id']==f['state_id'])
-        bounds.append(one(times))
-    bounds.append(rows[-1]['time'])
+        parts=partition(rows,before,events[len(before):])
+        boundary=dict(last_known_body_s=one(times),observed_end_s=parts[0][-1]['time'],
+                      final_execution=parts[0][-1]['key'][0],
+                      next_dispatch_count=sum(e['kind']=='dispatch' for e in events[len(before):]))
+        check(boundary['last_known_body_s']<=boundary['observed_end_s'],'body clock beyond observations')
     outcomes=[]
     for i,t in enumerate(tasks):
         task=(Path(__file__).parent/'protocol'/prompts[i]).read_text().strip()
         check(t['task']==task,'unexpected requested task')
-        part=window(rows,bounds[i],bounds[i+1])
+        part=parts[i]
         outcomes.append(dict(task_id=t['id'],task=task,physical=placement(part,(19,21)[i])))
         if i==1 and scene=='R04G':
             origin=next(r for r in rows if r['terminal'])
             outcomes[-1]['retention']=retention(part,21,origin['objects']['21']['xyz'][2])
-    return dict(run=root.name,end=events[-1],windows=outcomes,learning_eligibility=None,
+    return dict(run=root.name,end=events[-1],boundary=boundary,windows=outcomes,learning_eligibility=None,
                 task_success=None,hashes={str(p.relative_to(root)):sha256(p.read_bytes()).hexdigest()
                                          for p in (ledger,data)})
 if __name__=='__main__':

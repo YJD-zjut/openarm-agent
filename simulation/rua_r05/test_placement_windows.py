@@ -45,3 +45,19 @@ class Placement(unittest.TestCase):
         self.assertEqual(result['lost_samples_after_first'],1)
         self.assertEqual(result['observed_after_first_s'],2)
         self.assertIsNone(retention(sequence,21,.06)['first_above_both_s'])
+
+    def test_unknown_after_last_body_and_shared_timestamp(self):
+        from rua_r05.placement_windows import partition
+        def d(k):return dict(kind='dispatch',execution=k)
+        def s(k,t,terminal=True):return dict(key=[k,'v'],time=t,terminal=terminal)
+        rows=[s('init',0),s('first',1),s('unknown',1,False),s('unknown',2)]
+        before=[d('first'),d('unknown')]
+        a,b=partition(rows,before,[])
+        self.assertEqual(a,rows)
+        self.assertEqual(b,[rows[-1]])
+        a,b=partition(rows+[s('new',2,False),s('new',3)],before,[d('new')])
+        self.assertEqual(a,rows)
+        self.assertEqual(len(b),3)
+        for bad in (rows[:-1],rows+[s('stray',3)],rows+[s('first',3)]):
+            with self.assertRaises(ValueError):partition(bad,before,[])
+        with self.assertRaises(ValueError):partition(rows,before,[d('unknown')])
