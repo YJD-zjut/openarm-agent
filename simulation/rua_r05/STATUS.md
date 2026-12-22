@@ -13,7 +13,7 @@ Authoritative task list remains RUA-experiments management/stages/R05.md.
 |S03|S005 model-authored21-point program executed and delivered; native sources and arithmetic audited; current goal retained|Successful program reuse and physical value; offline asset namespace candidate not yet live|
 |S04|Empty/raw/conditional journals each physically lifted; raw/conditional arms never queried Memory|Retrieved content adoption and benefit, held-out applicability, negative transfer; no claim from unused memory|
 |S05|Closed-run collector and actual per-window physical evidence, unknown and false-negative-model-report counterexample|Independent experience eligibility, review packs and complete remote raw availability|
-|S06|S001/002 old operation retained; S005 first placement and second local44mm lift then payload collision/unknown; S006–008 lift/hold|Full autonomous two-goal success, unseen tasks/layouts and recovery; S009 live, S010 queued|
+|S06|S001/002 old operation retained; S005 first placement and second local44mm lift then payload collision/unknown; S006–008 lift/hold|Full autonomous two-goal success, unseen tasks/layouts and recovery; S009 payload contact/unknown, S010 historical-asset exception; fresh S011/012 in flight|
 |I01|Monitor multi-holder revision bug fixed in isolated evidence branch,59 regression methods pass; original Monitor results retained|Monitor independent acceptance and current Monitor increment review|
 
 Sources and fixed versions are linked in README and results. Actual S005
@@ -29,7 +29,7 @@ Ready versus actual prefix end+6.425/+5.932/+9.792/+10.489/-.141/+1.145s.
 These support selected conditional successor behavior and hold-time cognition;
 timely action adjustment and compute efficiency remain unproven.
 
-Running S009/010 remains frozen29b8ab97 in research/r05-integration. New offline
+Closed S009/010 originals remain frozen29b8ab97 in research/r05-integration. Fresh S011/012 use fixed25d4b91a in research/r05-evidence; this review branch never changes that running source. New offline
 source, program, asset and journal fixes are research/r05-evidence candidates.
 Do not advance a running source or mix branches in inference. Check actual
 systemd progress before any restart. No automatic retries, historical originals
