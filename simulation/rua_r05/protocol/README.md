@@ -28,3 +28,13 @@ actual raw dual frames and history readback. Count resets/initialization too.
 This is a 10-step diagnostic action, not a task budget or autonomous skill.
 No source trajectory, evaluator truth or generated command is passed to a model.
 Not executed yet; needs the existing local writer to finish before dispatch.
+
+R05D003/R05D004 new diagnostic pair, 2026-12-22, supersedes the unexecuted
+D001/D002 scheduling choice only; their records remain unexecuted.
+Same 10-step hold and R04F initial state, baseline/sensor respectively. Execute
+sequentially in an independent diagnostic world, with its own writer lock. S001
+retains its original world/writer. Concurrency affects shared compute wall time,
+so no latency/cost comparison is inferred. No model call is made by this pair.
+Observed free GPU memory ~813 MiB and disk ~7.6 GiB before dispatch; retain errors
+rather than retrying or altering image resolution. Compare physics and publication,
+not task success. No historical file is removed and no fixed task budget is added.
