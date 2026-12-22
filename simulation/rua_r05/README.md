@@ -214,3 +214,18 @@ is added. Old full history is not edited, task text is repeated only if absent.
 Fourteen relevant checks passed, including actual S00323/24/25 wire regression;
 that local-archive regression skips explicitly when the originals are unavailable.
 S003 is not rerun or repaired in place. New behavioral verification needs a new ID.
+
+Independent-review handoff: results/review-compact.tar.xz (14,288,416 bytes),
+hash737a5ed868ce53aeb22a071202780177f7d76f081661715de18af2ab85b60e47.
+Reuses r02_pack PNG dedup; original evaluation JSONL compressed jointly.
+python -m rua_r05.check_review_pack rua_r05/results/review-compact.tar.xz
+reconstructs included wire bytes in memory, checks278 original file hashes and
+lists omitted original files explicitly. No file extraction, simulation or model.
+The omitted raw NPZ/source XML remain mapped local runs; this is not a full
+remote backup. Expected manifest results/review-compact.json and check output.
+Includes S001/S002/S003 original request/response, episode/control/evaluation
+evidence for Monitor independent review. Does not include active S004.
+The first locally generated21MB gzip-nested draft is not uploaded. Its original
+local draft is kept under ignored results/review-originals.*; no historical
+experiment files were removed or rewritten. This single compact evidence object
+is uploaded to make the existing claims independently reviewable.
