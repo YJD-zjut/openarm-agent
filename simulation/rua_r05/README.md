@@ -130,3 +130,16 @@ broader invocation omitted repository-parent PYTHONPATH and one import failed;
 adding the actual deploy package root gave 60/60. Logs retained at
 /tmp/r05sync/regression.log and regression2.log. This is no physical regression
 claim. Actual sampling evidence remains D003/D004 only.
+
+S001 completed autonomously on d6d5ebdc, 69 model requests, 1,422,274 known total
+tokens. Final answer claims success. Independent privileged offline assess(19)
+reports dz=0.0935932721m, clearance=0.0932995900m, above30mm=true, reason=eligible.
+Episode end locked=false/unknown=false. This is an observed lift/hold result,
+not a claim of efficient behavior or long-term retention. No post-answer physical
+integration was appended. Final language estimates 13–14cm table height from a
+visible surface, above the privileged object's ~9.36cm rise; retain the discrepancy
+and do not promote the whole answer as exact numeric supervision.
+The original entry omitted existing multi-preview/PoseFeedback support; later
+b83033a6 repairs this. Its 69-turn cost cannot be attributed exclusively to model.
+Raw run and all file SHA/usage/final/physical indices are results/S001-inventory.json.
+Independent Monitor review remains pending; original trial is never rerun as S001.
