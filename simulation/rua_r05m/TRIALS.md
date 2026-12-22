@@ -150,7 +150,9 @@ M03-P07 Monitor laptop synthetic HTTP worker process. -m unittest -v rua_r05m.li
 
 M04-D07 Monitor local systemd isolated simulation, -m rua_r05m.measured_transfer change native. M01/M02/M04 paired observation diagnostic. Fresh E05 seeded yellow-box grasp and guarded place, unchanged original A01 geometry with optional dual recording from first capture. Developer uses selected patch, original API and caller-defined interval inclusive 1..5 sim s, retrieves all recorded window frames and hashes actual returned image bytes. Only original legal operations. Discontinue on incomplete/unknown writes. Zero VLM, no scoring or training. Raw runs/<new uuid>, R05M-jobs/M04-D07. Subsequent constant/other comparisons separate IDs.
 
-M01-P10 Monitor laptop systemd offline. -m rua_r05m.history_delivery RB16C=<original> RB32A=<original> RB32C=<original> RB81A=<original> A01=<original>. Match actual tool visibility, sparse frames, reference mention and full decoded pixels in original requests. Shared analytic 1..5 interval does not relabel original questions. No model or physics. R05M-jobs/M01-P10.
+Registration collision in a35e33c for history_delivery. Existing M01-P10 was protected by exclusive creation, no new process started, previous 32 SAM checks preserved. Corrected unused id below.
+
+M01-P11 Monitor laptop systemd offline. -m rua_r05m.history_delivery RB16C=<original> RB32A=<original> RB32C=<original> RB81A=<original> A01=<original>. Match actual tool visibility, sparse frames, reference mention and full decoded pixels in original requests. Shared analytic 1..5 interval does not relabel original questions. No model or physics. R05M-jobs/M01-P11.
 
 M04-D08 Monitor systemd, -m rua_r05m.measured_transfer constant native. Fresh paired control to D07, same seed, views, controller, read path and pose, no color change. Never retry an interrupted write. Raw simulation/runs/<id>, R05M-jobs/M04-D08.
 
