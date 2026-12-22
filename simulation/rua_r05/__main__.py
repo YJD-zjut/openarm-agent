@@ -1,0 +1,36 @@
+"""One local simulation launch command over the existing body-specific runtimes.
+
+Body backends retain their own tools, controllers, sensing and evidence rules.
+This launcher performs no reset, server startup, model request or hardware access
+until the explicitly selected backend's existing entry is executed.
+"""
+import argparse
+import runpy
+import sys
+
+BACKENDS={
+    'panda': 'rua_r05.run',
+    'openarm': 'rua_r05m.openarm_trial',
+}
+
+def select(argv):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('body',choices=BACKENDS)
+    p.add_argument('backend_args',nargs=argparse.REMAINDER)
+    args=p.parse_args(argv)
+    rest=args.backend_args
+    if rest[:1]==['--']:
+        rest=rest[1:]
+    return BACKENDS[args.body],rest
+
+def main(argv=None):
+    module,args=select(sys.argv[1:] if argv is None else argv)
+    old=sys.argv
+    try:
+        sys.argv=[module,*args]
+        runpy.run_module(module,run_name='__main__')
+    finally:
+        sys.argv=old
+
+if __name__=='__main__':
+    main()

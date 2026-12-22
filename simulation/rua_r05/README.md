@@ -214,3 +214,86 @@ is added. Old full history is not edited, task text is repeated only if absent.
 Fourteen relevant checks passed, including actual S00323/24/25 wire regression;
 that local-archive regression skips explicitly when the originals are unavailable.
 S003 is not rerun or repaired in place. New behavioral verification needs a new ID.
+
+Independent-review handoff: results/review-compact.tar.xz (14,288,416 bytes),
+hash737a5ed868ce53aeb22a071202780177f7d76f081661715de18af2ab85b60e47.
+Reuses r02_pack PNG dedup; original evaluation JSONL compressed jointly.
+python -m rua_r05.check_review_pack rua_r05/results/review-compact.tar.xz
+reconstructs included wire bytes in memory, checks278 original file hashes and
+lists omitted original files explicitly. No file extraction, simulation or model.
+The omitted raw NPZ/source XML remain mapped local runs; this is not a full
+remote backup. Expected manifest results/review-compact.json and check output.
+Includes S001/S002/S003 original request/response, episode/control/evaluation
+evidence for Monitor independent review. Does not include active S004.
+The first locally generated21MB gzip-nested draft is not uploaded. Its original
+local draft is kept under ignored results/review-originals.*; no historical
+experiment files were removed or rewritten. This single compact evidence object
+is uploaded to make the existing claims independently reviewable.
+
+Monitor requested D005 originals: results/D005-originals.tar.xz includes exact
+nested model wire/response, timestamps, episode/control/evaluation records and
+the actual step15 source NPZ used by that model request. Every included byte
+verified against manifest results/D005-originals.json. Other original NPZ are
+explicitly omitted, full original source remains local. No rerun or simulation.
+
+I01 incremental independent review, Monitor f1d47d63: diagnose_stale now adds its
+dedup key only after a successful /diagnose request. Failed diagnostics therefore
+remain retryable while generation is neither restarted nor automatically cancelled.
+Ten exported-source guard/progress/real CPU bridge tests passed independently.
+This does not establish deployment on robot-04 or zero callback overhead.
+Monitor3c23dbaf contact/alignment waypoint remains an opt-in candidate pending
+its physical evidence; not switched into the local Panda/default route.
+
+S004 completed on60d44d44:42requests815669tokens166control steps, second task
+present in every actual post-followup request. First task measured lift77.116mm,
+post-high +Y55.663mm, final table/no-finger tail1.116s with0.641mm drift,
+withdrawal104.444mm. Second task target remains supported, no lift. Last approach
+stopped contact_latch after22steps at total166, end locked=true/unknown=false.
+At substep[22,19] actual finger16 contacted body20 at -0.0383mm signed distance.
+Expanded XML identifies body20 as basket_1_main. This is adjacent basket contact,
+not proof of a false protection. No guard is relaxed and no retry is appended.
+
+A whole-trajectory assess(target21) flags prior correct first-task blue lift as
+non_target_lift. That diagnostic is preserved but is inappropriate as second-task
+supervision; second-task-only window returns supported/no lift. Record goal
+boundaries before assigning supervision. The final model truthfully reports
+interruption and uncertainty, though it lacks this privileged contact identity.
+No outcome or universal failure attribution is promoted to learned knowledge.
+Exact actual inputs, task preservation, both answers/physical results and
+contact evidence: results/S004-inventory.json. Independent review pending.
+
+S004 precontact evidence: model's p5 target(-.004,.124,.12), yaw0 preview
+reported palm0/finger6 visible overlaps and aperture visible_samples0. It later
+directly requested that goal. This provides a concrete warning-to-decision
+relation to examine, without making nonzero overlap a universal failure rule.
+Actual OSC path differs from ideal preview; target contact vs neighboring
+contact is not determined by counts alone, and no alternative's feasibility
+has been established by this trial.
+
+Post-run evaluation-scope candidate: task_evidence.window selects only a measured
+task interval and requires its exact recorded boundaries; no step-to-time rate
+conversion or full-trajectory fallback. It never imports into the online policy.
+S004 regression binds research_followup.state_id to actual preceding receipt.body,
+then confirms old whole-episode non_target_lift vs second-window supported.
+Six context/scope tests passed, including missing/invalid boundary negative
+controls and the real archived counterexample. Old evaluation and raw rows are
+unchanged. This is an offline candidate pending Monitor review, not a replacement
+of official task scoring or automatic training eligibility.
+
+I00 common launch gateway (incremental, not complete body-contract unification):
+python -m rua_r05 panda -- <existing Panda run arguments>
+python -m rua_r05 openarm <existing Monitor openarm_trial tag condition port>
+uses the original body entries, preserving arguments, all exposed body tools and
+their independent protections. No service/worker/reset/model side effects occur
+while parsing/help; actual execution is the selected backend's responsibility.
+OpenArm still uses its registered experiment profiles and separate runtime.
+A shared launcher does not prove common tool semantics, arbitrary-task OpenArm
+evaluation, cross-body policy transfer or both backends physically validated
+through this gateway. No new backend is silently selected. Eight offline
+launcher/context/task-evidence checks pass, with actual runpy mocked for routing.
+Further integration must use Monitor's actual environment and evidence contract.
+
+OpenArm gateway dependency is supplied by Monitor on research/r05-integration;
+the scientist branch alone intentionally does not duplicate rua_r05m. Use the
+common candidate for that route. Missing Monitor code remains an explicit import
+failure, never a fallback to another body. Gateway routing tests do not start it.
