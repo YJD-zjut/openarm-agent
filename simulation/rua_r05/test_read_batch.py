@@ -33,3 +33,28 @@ class ReadBatches(unittest.TestCase):
             self.assertTrue(all(n=='invalid_batch' for _,n,_ in r))
         r=s.parse_calls(choice(['preview_move','surface_point']),None,spatial=True)
         self.assertTrue(all(n=='invalid_batch' for _,n,_ in r))
+
+    def test_one_refresh_with_snapshot_independent_assets(self):
+        s=object.__new__(Session)
+        for order in (['observe','read_asset'],['read_asset','read_asset','observe'],
+                      ['hand_geometry','read_asset','observe','read_body_state']):
+            c=choice(order)
+            c['message']['tool_calls'][order.index('read_asset')]['function']['arguments']='{"key":"a"}'
+            parsed=s.parse_calls(c,None,spatial=True)
+            self.assertEqual([n for _,n,_ in parsed],order)
+            self.assertEqual(parsed[order.index('read_asset')][2],dict(key='a'))
+        def rejected(c,spatial=True):
+            parsed=s.parse_calls(c,dict(snapshot_id='s'),spatial=spatial)
+            self.assertTrue(all(n=='invalid_batch' for _,n,_ in parsed))
+        for n in ('move','observe','workspace','surface_point','save_asset','preview_move','execute_plan','gripper'):
+            rejected(choice(['read_asset','observe',n]))
+        for i,args in ((0,'{"key":1}'),(0,'{"snapshot_id":"s"}'),(1,'{"key":"a"}')):
+            c=choice(['read_asset','observe'])
+            c['message']['tool_calls'][i]['function']['arguments']=args
+            rejected(c)
+        c=choice(['read_asset','observe'])
+        rejected(c,False)
+        for flag in ('readonly','unknown','diagnostic'):
+            setattr(s,flag,True)
+            rejected(c)
+            setattr(s,flag,False)

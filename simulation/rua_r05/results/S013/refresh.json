@@ -1,0 +1,63 @@
+{
+  "hashes": {
+    "95.response": "402894822e02af3d87848c2b77d1cd0d6726d4453819f6581dc3f85034277a82",
+    "96.wire": "5a22dbb0755b68f6a9b0e3baebb12c3e4515da7dc3ed7cdeab1c83fd515bc5bc",
+    "96.response": "f490bfa2cdc9ca4c74d47476b2ef73a38e4e99dab88a418bc6ed59bb4105bbd8",
+    "97.wire": "3e05ef57ea57c7a28381bfd1d2a0d7904793ebb58bbde4a7cfaad031aeccb031",
+    "105.wire": "fc00574c44f30be878f4d48c90a4c27b4a27b6d58dde2d93720bbd93b8e68d2e",
+    "105.response": "8788acec0d6710b20d5f55223d39c7b289c2c601b1d4e4dab7988e91335509c5",
+    "106.wire": "1e87f3128da2ecb827c7897c1f96bdff59a5e2c24489d302f0673c559873728c",
+    "106.response": "9c2c09f76f6119503b0e907cefa25eaf988e8b9087ab6fb864fa4c1ade6ce1e1",
+    "107.wire": "17f77ee4ac94f57902cbefdc160acd4c17fe855cd50bf52d749135c744866941"
+  },
+  "prior": [
+    [
+      "call_df991cb9d37d49cf8e987c46",
+      "invalid_batch",
+      {
+        "error": "unsafe concurrent actions"
+      }
+    ],
+    [
+      "call_82e23190a0134fa8911c44f3",
+      "invalid_batch",
+      {
+        "error": "unsafe concurrent actions"
+      }
+    ],
+    [
+      "call_0c44745d5dbe40fd9e445d39",
+      "invalid_batch",
+      {
+        "error": "unsafe concurrent actions"
+      }
+    ]
+  ],
+  "candidate": [
+    [
+      "call_df991cb9d37d49cf8e987c46",
+      "read_asset",
+      {
+        "key": "blue_probe1"
+      }
+    ],
+    [
+      "call_82e23190a0134fa8911c44f3",
+      "read_asset",
+      {
+        "key": "cube_probe"
+      }
+    ],
+    [
+      "call_0c44745d5dbe40fd9e445d39",
+      "observe",
+      {}
+    ]
+  ],
+  "verified_key_lookup": [
+    "cube_probe",
+    "blue_probe1"
+  ],
+  "actual_followup": "observe alone returned read",
+  "scope": "Offline parser + historical value lookup only. No new image, decision or physical effect."
+}

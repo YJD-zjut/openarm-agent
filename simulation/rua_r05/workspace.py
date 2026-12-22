@@ -18,6 +18,24 @@ class Session(PreviewSet):
         # dispatch. Preview storage cannot authorize or execute a movement.
         additional={'experience','read_asset','query_memory','read_review'}
         names={c['function']['name'] for c in choice['message']['tool_calls']}
+        # R04 Refresh defers a single new frame until after all tool receipts.
+        # Named asset reads do not use or change the current camera binding.
+        if 'observe' in names:
+            if (not spatial or getattr(self,'diagnostic',False) or
+                getattr(self,'readonly',False) or getattr(self,'unknown',False) or
+                not self.defer_refresh_image or 'read_asset' not in names or
+                names-{'observe','read_asset','hand_geometry','read_body_state'}):
+                return result
+            parsed=protocol(choice,snapshot,spatial=True,additional_reads=('observe','read_asset'))
+            if sum(n=='observe' for _,n,_ in parsed)!=1:
+                return result
+            for _,n,args in parsed:
+                if n not in names or (n!='read_asset' and args):
+                    return result
+                if n=='read_asset' and args and (set(args)!={'key'} or
+                        not isinstance(args['key'],str) or not args['key']):
+                    return result
+            return parsed
         if 'preview_move' in names:
             if not spatial or not snapshot:
                 return result
