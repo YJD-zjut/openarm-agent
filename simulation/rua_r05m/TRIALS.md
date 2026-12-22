@@ -32,3 +32,5 @@ M04-P02 actual NewTask.sim_class MRO and method source/hash check only. No simul
 
 M04-P03 corrected P02 harness wrong class name General vs actual general09.Body; original method owners prove historical red-only backend association overridden. Zero sim/model.
 M04-D01 new isolated developer deterministic diagnostic of known-terminal A03 prefix, fresh run/IDs, original R05N02 config. Trace.step only catches/re-raises original ValueError and writes live allowed/payload/active/stage/contact at stop. No permission/threshold/control/model changes. Explicit developer selected original index/destination, not autonomous sample, no recovery/retry. Retain unexpected success/failure without forcing outcome.
+
+M04-D01 terminal1: original collision exception occurred, but diagnostic logging attempted JSON serialization of active NumPy center and masked original error. Preserve original run/log, no task success/permission-state claim. M04-D02 new developer initial state with logging center converted to list; same controls/guards, no model. Only logging serialization corrected.

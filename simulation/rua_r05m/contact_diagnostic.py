@@ -17,7 +17,9 @@ class Trace(NewTask.sim_class):
                 reason=str(exc), sim_s=float(self.d.time),
                 allowed=getattr(planner, 'allowed', None),
                 payload_exists=bool(getattr(planner, 'payload', None)),
-                active=getattr(self, 'active', None),
+                active=None if not getattr(self, 'active', None) else dict(
+                    owner=self.active[0],
+                    center=None if self.active[1] is None else self.active[1].tolist()),
                 stage=self.stages[-1]['label'] if self.stages else None,
                 contacts=self.contacts(),
                 meaning='Observed original exception, re-raised without changing protection.'
