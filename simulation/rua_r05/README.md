@@ -334,3 +334,15 @@ A regression with both a current pair and a later historical pair confirms curre
 pair retained, historical pair not substituted. Nine relevant tests pass.
 S005 has made no sensor_history call as of the check, and remains original source.
 This is a candidate engineering risk, not a demonstrated earlier model failure.
+
+S005 real batch-read counterexample: turn77 combines recall/hand_relation/experience,
+turn88 hand_geometry/experience. Both rejected as unsafe concurrent actions because
+experience was not in inherited read set, despite being read-only execution history.
+Candidate Session extends existing protocol only for experience/read_asset/
+query_memory/read_review with other existing pure reads. Image-producing tools,
+refresh, programs, memory/asset writes and motion combinations stay rejected.
+Fifteen relevant tests pass, including both actual raw S005 replies and negative
+mixed-write/refresh examples. No actor, protection, snapshot binding or motion
+permission change. S005 original source retains all five per-call rejection
+records and continues unchanged; costs cannot be attributed purely to cognition.
+Online receipt/behavior verification remains pending.

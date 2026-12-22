@@ -4,9 +4,26 @@ from r04b_previews import PreviewSet
 from rua_r05.assets import Assets
 from rua_r05.memory import Memory
 from rua_r05.task_context import retain_task
+from r03c import protocol
 
 
 class Session(PreviewSet):
+    def parse_calls(self,choice,snapshot,*,spatial):
+        result=super().parse_calls(choice,snapshot,spatial=spatial)
+        if not (len(result)>1 and all(name=='invalid_batch' and
+                args.get('error')=='unsafe concurrent actions' for _,name,args in result)):
+            return result
+        # Only side-effect-free historical reads are added to the existing
+        # pure-read parser. Image-producing reads and all writes stay unchanged.
+        additional={'experience','read_asset','query_memory','read_review'}
+        names={c['function']['name'] for c in choice['message']['tool_calls']}
+        if not names & additional:
+            return result
+        try:
+            return protocol(choice,snapshot,spatial=spatial,additional_reads=additional)
+        except (ValueError,TypeError,KeyError):
+            return result
+
     def event(self,kind,**data):
         result=super().event(kind,**data)
         if kind=='research_followup':
