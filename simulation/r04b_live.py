@@ -131,12 +131,16 @@ def shift(s,x,cid,d,spec):
     airborne(s)
     return r
 
-def trial(s,mode,control,feedback=False):
+def trial(s,mode,control,feedback=False,*,matched_watch=False):
+    # R05 controlled comparison: change scheduling only. Identical optional
+    # delegated braking on either schedule. R04's original defaults stay fixed.
+    if matched_watch and (control or mode not in ('live','serial')):
+        raise ValueError('matched watch requires a model schedule')
     run=s.arm.run
     with ThreadPoolExecutor(1) as pool:
         try:
             first=None if control else ask(run,1,10)
-            f=pool.submit(pending,run,first) if not control and mode=='live' else None
+            f=pool.submit(pending,run,first) if not control and mode=='live' and not matched_watch else None
             replay(s,'ES10')
             s.event('lift_ready',mode=mode)
             if control:
@@ -168,7 +172,7 @@ def trial(s,mode,control,feedback=False):
                 return dict(ready_ns=p['ready_ns'],packet=p,kind=k,args=a)
             background=bool(spec and not control)
             future=pool.submit(reconsider) if background and mode=='live' else None
-            receipt=shift(s,x,cid,d,spec if mode=='live' else None)
+            receipt=shift(s,x,cid,d,spec if matched_watch or mode=='live' else None)
             if not receipt:return
             observations=0
             boundary=airborne(s)
