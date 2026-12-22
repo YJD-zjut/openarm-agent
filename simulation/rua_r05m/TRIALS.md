@@ -29,3 +29,6 @@ M01-P05 read-only original body snapshots: preserve existing finger_slides_m in 
 M05-POST03 read-only exact R05N02 complete config (including q0) validation and original evaluate.py metrics. Legacy grade rejects nonidentical config; do not delete q0 or modify old strict scoring to bypass it. Raw source originals/second copy, contact/solve-time diagnosis, no new integration or model.
 
 M04-P02 actual NewTask.sim_class MRO and method source/hash check only. No simulator constructed, physics or model. Check overridden historical red-only backend association is not misreported as live root cause; persist all dispatch/arm_contact/move/step/integrate owners. Runtime allowed remains unknown unless actual record establishes it.
+
+M04-P03 corrected P02 harness wrong class name General vs actual general09.Body; original method owners prove historical red-only backend association overridden. Zero sim/model.
+M04-D01 new isolated developer deterministic diagnostic of known-terminal A03 prefix, fresh run/IDs, original R05N02 config. Trace.step only catches/re-raises original ValueError and writes live allowed/payload/active/stage/contact at stop. No permission/threshold/control/model changes. Explicit developer selected original index/destination, not autonomous sample, no recovery/retry. Retain unexpected success/failure without forcing outcome.
