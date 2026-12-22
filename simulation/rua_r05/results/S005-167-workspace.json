@@ -1,0 +1,2271 @@
+{
+  "run": "919fc9dc83cd4bb6a9a585d07eebf543",
+  "turn": 167,
+  "original_model_call": {
+    "id": "call_c401096bcad2481197d79654",
+    "type": "function",
+    "function": {
+      "name": "workspace",
+      "arguments": "{\"key\": \"cube_map\", \"code\": \"pts = []\\nfor (x,y) in [(184,248),(188,248),(192,248),(196,248),(184,252),(188,252),(192,252),(196,252),(200,252),(184,256),(188,256),(192,256),(196,256),(200,256),(188,260),(192,260),(196,260),(200,260),(188,264),(192,264),(196,264)]:\\n    r = call(\\\"surface_point\\\", camera=\\\"agentview\\\", snapshot_id=\\\"78871b6d456c4dcc98330d3112c54842\\\", x=x, y=y)\\n    w = r.get(\\\"world_m\\\")\\n    pts.append({\\\"px\\\":[x,y],\\\"z\\\":round(w[2],4),\\\"y\\\":round(w[1],4),\\\"x\\\":round(w[0],4),\\\"span\\\":r.get(\\\"depth_span_m\\\")})\\nout = pts\"}"
+    }
+  },
+  "next_wire_receipt": {
+    "status": "read",
+    "components": [
+      {
+        "call_id": "38bded3d7d24476189d020ed4c884bc2",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "1f0bcedcad6141ab960d938ded3b4ae5",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "62da329c0bc84e63bea8106a05fa8004",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "3b16008210b54f4d8f6121fce842a221",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "71997a12eaf9400f921efab78f96601c",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "e1982be78e0446ea82fd2bf0a0dfc7f4",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "4201ccd6d5b94a348ac035088649915f",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "eff414c0a5c84bce99e346023696b704",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "3ca01368241240b0b69da237cb5cfafa",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "974b91b7a1914008a85d469240caa911",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "8efb70a63e444055b1df18b2fa1f6e49",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "b80bc891ce8a471e95e250d5bfa0ffb3",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "3f01f84012c14bb09967dc7769d7e884",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "d67f1dddb3b843de8782bbe5a9a4b2a2",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "6b8016dd7ad642adb4bc52644b72069c",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "648fb068211242d1b3d56563958edb97",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "518bca08f5844ec3bb73a34b7666dc3f",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "6f2fccebacdd4c7c8a87e2586841ea99",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "74a94b4521024590b34e22b09a38e5c5",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "58423f47a1374e599a401d0dae5995ee",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      },
+      {
+        "call_id": "338aa59af05c42709e48e6ecdd7264d2",
+        "tool": "surface_point",
+        "status": "read",
+        "execution": null,
+        "reason": null
+      }
+    ],
+    "output": {
+      "result": [
+        {
+          "px": [
+            184,
+            248
+          ],
+          "z": 0.0287,
+          "y": -0.017,
+          "x": 0.1241,
+          "span": 0.010554134845733643
+        },
+        {
+          "px": [
+            188,
+            248
+          ],
+          "z": 0.0016,
+          "y": -0.0089,
+          "x": 0.0905,
+          "span": 0.0059430599212646484
+        },
+        {
+          "px": [
+            192,
+            248
+          ],
+          "z": 0.0016,
+          "y": -0.0,
+          "x": 0.0905,
+          "span": 0.0059430599212646484
+        },
+        {
+          "px": [
+            196,
+            248
+          ],
+          "z": 0.0193,
+          "y": 0.0086,
+          "x": 0.1125,
+          "span": 0.034758806228637695
+        },
+        {
+          "px": [
+            184,
+            252
+          ],
+          "z": 0.0175,
+          "y": -0.0171,
+          "x": 0.1237,
+          "span": 0.02643340826034546
+        },
+        {
+          "px": [
+            188,
+            252
+          ],
+          "z": 0.0016,
+          "y": -0.0088,
+          "x": 0.1044,
+          "span": 0.005802035331726074
+        },
+        {
+          "px": [
+            192,
+            252
+          ],
+          "z": 0.0016,
+          "y": -0.0,
+          "x": 0.1044,
+          "span": 0.005802035331726074
+        },
+        {
+          "px": [
+            196,
+            252
+          ],
+          "z": 0.0192,
+          "y": 0.0085,
+          "x": 0.1258,
+          "span": 0.03470742702484131
+        },
+        {
+          "px": [
+            200,
+            252
+          ],
+          "z": 0.02,
+          "y": 0.017,
+          "x": 0.1268,
+          "span": 0.005937516689300537
+        },
+        {
+          "px": [
+            184,
+            256
+          ],
+          "z": 0.0016,
+          "y": -0.0173,
+          "x": 0.1179,
+          "span": 0.005677342414855957
+        },
+        {
+          "px": [
+            188,
+            256
+          ],
+          "z": 0.0016,
+          "y": -0.0087,
+          "x": 0.1179,
+          "span": 0.005677342414855957
+        },
+        {
+          "px": [
+            192,
+            256
+          ],
+          "z": 0.0016,
+          "y": -0.0,
+          "x": 0.1179,
+          "span": 0.005677342414855957
+        },
+        {
+          "px": [
+            196,
+            256
+          ],
+          "z": 0.019,
+          "y": 0.0084,
+          "x": 0.1387,
+          "span": 0.03427809476852417
+        },
+        {
+          "px": [
+            200,
+            256
+          ],
+          "z": 0.02,
+          "y": 0.0168,
+          "x": 0.14,
+          "span": 0.005701661109924316
+        },
+        {
+          "px": [
+            188,
+            260
+          ],
+          "z": 0.0016,
+          "y": -0.0086,
+          "x": 0.1311,
+          "span": 0.005550980567932129
+        },
+        {
+          "px": [
+            192,
+            260
+          ],
+          "z": 0.0016,
+          "y": -0.0,
+          "x": 0.1311,
+          "span": 0.005550980567932129
+        },
+        {
+          "px": [
+            196,
+            260
+          ],
+          "z": 0.0188,
+          "y": 0.0083,
+          "x": 0.1514,
+          "span": 0.03382235765457153
+        },
+        {
+          "px": [
+            200,
+            260
+          ],
+          "z": 0.02,
+          "y": 0.0166,
+          "x": 0.1528,
+          "span": 0.005569756031036377
+        },
+        {
+          "px": [
+            188,
+            264
+          ],
+          "z": 0.0016,
+          "y": -0.0085,
+          "x": 0.1441,
+          "span": 0.0054288506507873535
+        },
+        {
+          "px": [
+            192,
+            264
+          ],
+          "z": 0.0016,
+          "y": -0.0,
+          "x": 0.1441,
+          "span": 0.0054288506507873535
+        },
+        {
+          "px": [
+            196,
+            264
+          ],
+          "z": 0.015,
+          "y": 0.0083,
+          "x": 0.1597,
+          "span": 0.03331226110458374
+        }
+      ]
+    },
+    "body": {
+      "id": "128975e1b7ec49c6922cd371e6b1482617",
+      "eef": [
+        0.11599660676109608,
+        -0.06846835555579825,
+        0.020888067566796037
+      ],
+      "quat": [
+        0.999943756996388,
+        0.0004218965261174046,
+        -0.010383591249837586,
+        -0.0021179896187552266
+      ],
+      "surface": 0.0,
+      "base_z": 0.0,
+      "gap_m": 0.07970029209587251,
+      "steps": 228,
+      "time": 11.400000000000476,
+      "locked": false,
+      "status": "confirmed",
+      "workspace_upper_z": 1.415762332715346,
+      "remaining_actor_steps": null,
+      "contact_checks": {
+        "empty": true,
+        "supported": false,
+        "opposed_recent": false
+      },
+      "measured_joint_velocity_rad_s": [
+        -0.006880123127416206,
+        0.1293408800865988,
+        0.005099674318488302,
+        0.11517350848041687,
+        -4.544873480192287e-05,
+        -0.006595122377718809,
+        2.2406483958595846e-05
+      ],
+      "motion_capabilities": {
+        "default_convergence": {
+          "position_m": 0.003,
+          "rotation_rad": 0.045
+        },
+        "segment_steps": 54,
+        "requested_precision": "not guaranteed",
+        "pose_maintenance": true
+      },
+      "grip_site_velocity_world_m_s": [
+        0.006663875409726409,
+        -0.0014105488256393902,
+        -0.04627240659877323
+      ],
+      "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+    },
+    "dispatched_executions": [],
+    "status_scope": "last subcall; previous effects persist"
+  },
+  "subcalls": [
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3557",
+        "kind": "g2_intent",
+        "wall_ns": 17733787854266,
+        "cid": "38bded3d7d24476189d020ed4c884bc2",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 184,
+          "y": 248
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3558",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "38bded3d7d24476189d020ed4c884bc2",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 184,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3559",
+        "kind": "metric",
+        "wall_ns": 17733792440086,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3558",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 184,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9841552376747131,
+          "world_m": [
+            0.12413026142886041,
+            -0.016986339300150005,
+            0.028691951722111253
+          ],
+          "world_delta_m": [
+            0.008133654667764334,
+            0.051482016255648244,
+            0.007803884155315216
+          ],
+          "tcp_delta_m": [
+            0.008015558367241405,
+            -0.051508154671525225,
+            -0.00775343603226572
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.010554134845733643,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3561",
+        "kind": "g2_result",
+        "wall_ns": 17733792505981,
+        "cid": "38bded3d7d24476189d020ed4c884bc2",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3563",
+        "kind": "g2_intent",
+        "wall_ns": 17733792721387,
+        "cid": "1f0bcedcad6141ab960d938ded3b4ae5",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 188,
+          "y": 248
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3564",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "1f0bcedcad6141ab960d938ded3b4ae5",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3565",
+        "kind": "metric",
+        "wall_ns": 17733797187712,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3564",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0269907712936401,
+          "world_m": [
+            0.09050934683651235,
+            -0.008863330768689955,
+            0.0016494058958906876
+          ],
+          "world_delta_m": [
+            -0.025487259924583727,
+            0.059605024787108295,
+            -0.01923866167090535
+          ],
+          "tcp_delta_m": [
+            -0.025029365701584202,
+            -0.05954319397113009,
+            0.020015604050724754
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.0059430599212646484,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3567",
+        "kind": "g2_result",
+        "wall_ns": 17733797248245,
+        "cid": "1f0bcedcad6141ab960d938ded3b4ae5",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3569",
+        "kind": "g2_intent",
+        "wall_ns": 17733797474826,
+        "cid": "62da329c0bc84e63bea8106a05fa8004",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 192,
+          "y": 248
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3570",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "62da329c0bc84e63bea8106a05fa8004",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3571",
+        "kind": "metric",
+        "wall_ns": 17733801775271,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3570",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0269907712936401,
+          "world_m": [
+            0.09050933156319718,
+            -9.660624150696503e-07,
+            0.0016494045493389287
+          ],
+          "world_delta_m": [
+            -0.025487275197898895,
+            0.06846738949338319,
+            -0.01923866301745711
+          ],
+          "tcp_delta_m": [
+            -0.025021513554211495,
+            -0.06840547601795195,
+            0.02005306674713762
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.0059430599212646484,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3573",
+        "kind": "g2_result",
+        "wall_ns": 17733801841152,
+        "cid": "62da329c0bc84e63bea8106a05fa8004",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3575",
+        "kind": "g2_intent",
+        "wall_ns": 17733802014746,
+        "cid": "3b16008210b54f4d8f6121fce842a221",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 196,
+          "y": 248
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3576",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "3b16008210b54f4d8f6121fce842a221",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3577",
+        "kind": "metric",
+        "wall_ns": 17733806338843,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3576",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 248
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9989739656448364,
+          "world_m": [
+            0.11249924324825988,
+            0.008619669626966028,
+            0.019336721502514864
+          ],
+          "world_delta_m": [
+            -0.0034973635128361935,
+            0.07708802518276428,
+            -0.0015513460642811727
+          ],
+          "tcp_delta_m": [
+            -0.0033959622276406726,
+            -0.07708351848693142,
+            0.0019494796623515467
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.034758806228637695,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3579",
+        "kind": "g2_result",
+        "wall_ns": 17733806403482,
+        "cid": "3b16008210b54f4d8f6121fce842a221",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3581",
+        "kind": "g2_intent",
+        "wall_ns": 17733806562773,
+        "cid": "71997a12eaf9400f921efab78f96601c",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 184,
+          "y": 252
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3582",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "71997a12eaf9400f921efab78f96601c",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 184,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3583",
+        "kind": "metric",
+        "wall_ns": 17733810788968,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3582",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 184,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9904031157493591,
+          "world_m": [
+            0.12374560678166224,
+            -0.01709417315766361,
+            0.01749351145956557
+          ],
+          "world_delta_m": [
+            0.007749000020566166,
+            0.05137418239813464,
+            -0.0033945561072304675
+          ],
+          "tcp_delta_m": [
+            0.00786341803526415,
+            -0.05135309764285337,
+            0.0034500215719512487
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.02643340826034546,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3585",
+        "kind": "g2_result",
+        "wall_ns": 17733810848875,
+        "cid": "71997a12eaf9400f921efab78f96601c",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3587",
+        "kind": "g2_intent",
+        "wall_ns": 17733810930649,
+        "cid": "e1982be78e0446ea82fd2bf0a0dfc7f4",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 188,
+          "y": 252
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3588",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "e1982be78e0446ea82fd2bf0a0dfc7f4",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3589",
+        "kind": "metric",
+        "wall_ns": 17733815493180,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3588",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0152465105056763,
+          "world_m": [
+            0.10435978371212462,
+            -0.008761960400235313,
+            0.0016276388171608813
+          ],
+          "world_delta_m": [
+            -0.011636823048971456,
+            0.05970639515556293,
+            -0.019260428749635156
+          ],
+          "tcp_delta_m": [
+            -0.01118137847011892,
+            -0.05963339396549672,
+            0.019750151605213
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005802035331726074,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3591",
+        "kind": "g2_result",
+        "wall_ns": 17733815565772,
+        "cid": "e1982be78e0446ea82fd2bf0a0dfc7f4",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3593",
+        "kind": "g2_intent",
+        "wall_ns": 17733815665682,
+        "cid": "4201ccd6d5b94a348ac035088649915f",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 192,
+          "y": 252
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3594",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "4201ccd6d5b94a348ac035088649915f",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3595",
+        "kind": "metric",
+        "wall_ns": 17733819834223,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3594",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0152465105056763,
+          "world_m": [
+            0.10435976861346907,
+            -9.421960107149435e-07,
+            0.0016276374860076936
+          ],
+          "world_delta_m": [
+            -0.011636838147627004,
+            0.06846741335978754,
+            -0.019260430080788343
+          ],
+          "tcp_delta_m": [
+            -0.011173616116801866,
+            -0.06839433045552915,
+            0.01978718589302792
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005802035331726074,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3597",
+        "kind": "g2_result",
+        "wall_ns": 17733819894612,
+        "cid": "4201ccd6d5b94a348ac035088649915f",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3599",
+        "kind": "g2_intent",
+        "wall_ns": 17733819966410,
+        "cid": "eff414c0a5c84bce99e346023696b704",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 196,
+          "y": 252
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3600",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "eff414c0a5c84bce99e346023696b704",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3601",
+        "kind": "metric",
+        "wall_ns": 17733824093804,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3600",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9878089427947998,
+          "world_m": [
+            0.12576984881219022,
+            0.008523344471386054,
+            0.019150238252744645
+          ],
+          "world_delta_m": [
+            0.009773242051094144,
+            0.0769917000271843,
+            -0.0017378293140513923
+          ],
+          "tcp_delta_m": [
+            0.009875563635906952,
+            -0.07697578938952505,
+            0.0018599125577888035
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.03470742702484131,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3603",
+        "kind": "g2_result",
+        "wall_ns": 17733824155119,
+        "cid": "eff414c0a5c84bce99e346023696b704",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3605",
+        "kind": "g2_intent",
+        "wall_ns": 17733824229177,
+        "cid": "3ca01368241240b0b69da237cb5cfafa",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 200,
+          "y": 252
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3606",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "3ca01368241240b0b69da237cb5cfafa",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 200,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3607",
+        "kind": "metric",
+        "wall_ns": 17733828385292,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3606",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 200,
+            "y": 252
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9864895939826965,
+          "world_m": [
+            0.12679934900546952,
+            0.017024822973570334,
+            0.019992819818915097
+          ],
+          "world_delta_m": [
+            0.010802742244373442,
+            0.08549317852936858,
+            -0.0008952477478809395
+          ],
+          "tcp_delta_m": [
+            0.010894892928019052,
+            -0.08547994157763927,
+            0.0010320753622315583
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005937516689300537,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3609",
+        "kind": "g2_result",
+        "wall_ns": 17733828456864,
+        "cid": "3ca01368241240b0b69da237cb5cfafa",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3611",
+        "kind": "g2_intent",
+        "wall_ns": 17733828536860,
+        "cid": "974b91b7a1914008a85d469240caa911",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 184,
+          "y": 256
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3612",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "974b91b7a1914008a85d469240caa911",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 184,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3613",
+        "kind": "metric",
+        "wall_ns": 17733832648671,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3612",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 184,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0037622451782227,
+          "world_m": [
+            0.11790136417682273,
+            -0.01732474950088492,
+            0.0016099652361055705
+          ],
+          "world_delta_m": [
+            0.0019047574157266545,
+            0.05114360605491333,
+            -0.019278102330690466
+          ],
+          "tcp_delta_m": [
+            0.0023500426265854104,
+            -0.0510597796940503,
+            0.019450397626624205
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005677342414855957,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3615",
+        "kind": "g2_result",
+        "wall_ns": 17733832713586,
+        "cid": "974b91b7a1914008a85d469240caa911",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3617",
+        "kind": "g2_intent",
+        "wall_ns": 17733832783317,
+        "cid": "8efb70a63e444055b1df18b2fa1f6e49",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 188,
+          "y": 256
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3618",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "8efb70a63e444055b1df18b2fa1f6e49",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3619",
+        "kind": "metric",
+        "wall_ns": 17733836958867,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3618",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0037622451782227,
+          "world_m": [
+            0.11790134924896012,
+            -0.008662834181087724,
+            0.0016099639200102267
+          ],
+          "world_delta_m": [
+            0.0019047424878640418,
+            0.05980552137471053,
+            -0.01927810364678581
+          ],
+          "tcp_delta_m": [
+            0.0023577171737153243,
+            -0.0597216142239899,
+            0.019487012989987597
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005677342414855957,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3621",
+        "kind": "g2_result",
+        "wall_ns": 17733837025912,
+        "cid": "8efb70a63e444055b1df18b2fa1f6e49",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3623",
+        "kind": "g2_intent",
+        "wall_ns": 17733837096630,
+        "cid": "b80bc891ce8a471e95e250d5bfa0ffb3",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 192,
+          "y": 256
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3624",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "b80bc891ce8a471e95e250d5bfa0ffb3",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3625",
+        "kind": "metric",
+        "wall_ns": 17733841169802,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3624",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 1.0037622451782227,
+          "world_m": [
+            0.1179013343210975,
+            -9.188612905304123e-07,
+            0.0016099626039148829
+          ],
+          "world_delta_m": [
+            0.001904727560001429,
+            0.06846743669450772,
+            -0.019278104962881154
+          ],
+          "tcp_delta_m": [
+            0.0023653917208452378,
+            -0.0683834487539295,
+            0.019523628353350985
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005677342414855957,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3627",
+        "kind": "g2_result",
+        "wall_ns": 17733841231964,
+        "cid": "b80bc891ce8a471e95e250d5bfa0ffb3",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3629",
+        "kind": "g2_intent",
+        "wall_ns": 17733841300209,
+        "cid": "3f01f84012c14bb09967dc7769d7e884",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 196,
+          "y": 256
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3630",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "3f01f84012c14bb09967dc7769d7e884",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3631",
+        "kind": "metric",
+        "wall_ns": 17733845426012,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3630",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9769122004508972,
+          "world_m": [
+            0.13873044195938766,
+            0.008429333893056364,
+            0.01895401026336474
+          ],
+          "world_delta_m": [
+            0.022733835198291585,
+            0.07689768944885461,
+            -0.001934057303431297
+          ],
+          "tcp_delta_m": [
+            0.022837348440230228,
+            -0.07687058142202155,
+            0.0017865360641184623
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.03427809476852417,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3633",
+        "kind": "g2_result",
+        "wall_ns": 17733845483713,
+        "cid": "3f01f84012c14bb09967dc7769d7e884",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3635",
+        "kind": "g2_intent",
+        "wall_ns": 17733845560165,
+        "cid": "d67f1dddb3b843de8782bbe5a9a4b2a2",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 200,
+          "y": 256
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3636",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "d67f1dddb3b843de8782bbe5a9a4b2a2",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 200,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3637",
+        "kind": "metric",
+        "wall_ns": 17733849701291,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3636",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 200,
+            "y": 256
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9752903580665588,
+          "world_m": [
+            0.13998858378763424,
+            0.01683155922991924,
+            0.02000165393380815
+          ],
+          "world_delta_m": [
+            0.023991977026538158,
+            0.0852999147857175,
+            -0.0008864136329878869
+          ],
+          "tcp_delta_m": [
+            0.024080923915912197,
+            -0.08527616889861342,
+            0.0007485148980198373
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005701661109924316,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3639",
+        "kind": "g2_result",
+        "wall_ns": 17733849761799,
+        "cid": "d67f1dddb3b843de8782bbe5a9a4b2a2",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3641",
+        "kind": "g2_intent",
+        "wall_ns": 17733849833656,
+        "cid": "6b8016dd7ad642adb4bc52644b72069c",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 188,
+          "y": 260
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3642",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "6b8016dd7ad642adb4bc52644b72069c",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3643",
+        "kind": "metric",
+        "wall_ns": 17733854039936,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3642",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9925402998924255,
+          "world_m": [
+            0.1311358098143064,
+            -0.008565972169156768,
+            0.0015891496779620873
+          ],
+          "world_delta_m": [
+            0.015139203053210315,
+            0.05990238338664148,
+            -0.01929891788883395
+          ],
+          "tcp_delta_m": [
+            0.015589837354935276,
+            -0.05980780258198272,
+            0.019233381338904416
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005550980567932129,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3645",
+        "kind": "g2_result",
+        "wall_ns": 17733854101327,
+        "cid": "6b8016dd7ad642adb4bc52644b72069c",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3647",
+        "kind": "g2_intent",
+        "wall_ns": 17733854174029,
+        "cid": "648fb068211242d1b3d56563958edb97",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 192,
+          "y": 260
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3648",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "648fb068211242d1b3d56563958edb97",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3649",
+        "kind": "metric",
+        "wall_ns": 17733858271810,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3648",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9925402998924255,
+          "world_m": [
+            0.1311357950533356,
+            -8.960563091369365e-07,
+            0.0015891483765805292
+          ],
+          "world_delta_m": [
+            0.015139188292239536,
+            0.06846745949948911,
+            -0.019298919190215508
+          ],
+          "tcp_delta_m": [
+            0.015597426101519957,
+            -0.06837279880819398,
+            0.019269587346759317
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005550980567932129,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3651",
+        "kind": "g2_result",
+        "wall_ns": 17733858338753,
+        "cid": "648fb068211242d1b3d56563958edb97",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3653",
+        "kind": "g2_intent",
+        "wall_ns": 17733858409639,
+        "cid": "518bca08f5844ec3bb73a34b7666dc3f",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 196,
+          "y": 260
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3654",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "518bca08f5844ec3bb73a34b7666dc3f",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3655",
+        "kind": "metric",
+        "wall_ns": 17733862573625,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3654",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9662532210350037,
+          "world_m": [
+            0.15140823016249394,
+            0.00833737459110893,
+            0.018762079221822936
+          ],
+          "world_delta_m": [
+            0.03541162340139786,
+            0.07680573014690718,
+            -0.002125988344973101
+          ],
+          "tcp_delta_m": [
+            0.03551630198279136,
+            -0.0767676691265144,
+            0.0017147454954296872
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.03382235765457153,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3657",
+        "kind": "g2_result",
+        "wall_ns": 17733862644359,
+        "cid": "518bca08f5844ec3bb73a34b7666dc3f",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3659",
+        "kind": "g2_intent",
+        "wall_ns": 17733862722686,
+        "cid": "6f2fccebacdd4c7c8a87e2586841ea99",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 200,
+          "y": 260
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3660",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "6f2fccebacdd4c7c8a87e2586841ea99",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 200,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3661",
+        "kind": "metric",
+        "wall_ns": 17733866855324,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3660",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 200,
+            "y": 260
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9643843770027161,
+          "world_m": [
+            0.15284945800487137,
+            0.016643356171903195,
+            0.01998296415521883
+          ],
+          "world_delta_m": [
+            0.0368528512437753,
+            0.08511171172770145,
+            -0.0009051034115772072
+          ],
+          "tcp_delta_m": [
+            0.03693924126767149,
+            -0.08507760264272723,
+            0.0004993128636485278
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.005569756031036377,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3663",
+        "kind": "g2_result",
+        "wall_ns": 17733866917174,
+        "cid": "6f2fccebacdd4c7c8a87e2586841ea99",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3665",
+        "kind": "g2_intent",
+        "wall_ns": 17733866987504,
+        "cid": "74a94b4521024590b34e22b09a38e5c5",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 188,
+          "y": 264
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3666",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "74a94b4521024590b34e22b09a38e5c5",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 264
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3667",
+        "kind": "metric",
+        "wall_ns": 17733871056511,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3666",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 188,
+            "y": 264
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9815611839294434,
+          "world_m": [
+            0.14408169849867836,
+            -0.008471206137253698,
+            0.0015723078333896856
+          ],
+          "world_delta_m": [
+            0.02808509173758228,
+            0.05999714941854455,
+            -0.01931575973340635
+          ],
+          "tcp_delta_m": [
+            0.028533363640525746,
+            -0.05989214262886222,
+            0.018981762326501873
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.0054288506507873535,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3669",
+        "kind": "g2_result",
+        "wall_ns": 17733871116705,
+        "cid": "74a94b4521024590b34e22b09a38e5c5",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3671",
+        "kind": "g2_intent",
+        "wall_ns": 17733871192684,
+        "cid": "58423f47a1374e599a401d0dae5995ee",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 192,
+          "y": 264
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3672",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "58423f47a1374e599a401d0dae5995ee",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 264
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3673",
+        "kind": "metric",
+        "wall_ns": 17733875310167,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3672",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 192,
+            "y": 264
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9815611839294434,
+          "world_m": [
+            0.14408168390098797,
+            -8.737480462204847e-07,
+            0.0015723065464036123
+          ],
+          "world_delta_m": [
+            0.02808507713989189,
+            0.06846748180775203,
+            -0.019315761020392425
+          ],
+          "tcp_delta_m": [
+            0.028540868443185104,
+            -0.06836239601510995,
+            0.019017567836806276
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.0054288506507873535,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3675",
+        "kind": "g2_result",
+        "wall_ns": 17733875372431,
+        "cid": "58423f47a1374e599a401d0dae5995ee",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    },
+    {
+      "intent": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3677",
+        "kind": "g2_intent",
+        "wall_ns": 17733875445214,
+        "cid": "338aa59af05c42709e48e6ecdd7264d2",
+        "parent": "call_c401096bcad2481197d79654",
+        "tool": "surface_point",
+        "args": {
+          "camera": "agentview",
+          "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+          "x": 196,
+          "y": 264
+        },
+        "source": "delegated"
+      },
+      "decision": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3678",
+        "kind": "decision",
+        "observation": "128975e1b7ec49c6922cd371e6b14826/3419",
+        "source": "self",
+        "intent": {
+          "call_id": "338aa59af05c42709e48e6ecdd7264d2",
+          "name": "surface_point",
+          "args": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 264
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617"
+        },
+        "support": [],
+        "adopted": null
+      },
+      "metric": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3679",
+        "kind": "metric",
+        "wall_ns": 17733879889108,
+        "decision": "128975e1b7ec49c6922cd371e6b14826/3678",
+        "result": {
+          "status": "read",
+          "query": {
+            "camera": "agentview",
+            "snapshot_id": "78871b6d456c4dcc98330d3112c54842",
+            "x": 196,
+            "y": 264
+          },
+          "state_id": "128975e1b7ec49c6922cd371e6b1482617",
+          "measured_sim_s": 11.400000000000476,
+          "types": {
+            "world_m": "world point m; move world absolute reference, not a grasp center",
+            "world_delta_m": "world vector m; no direct move mode",
+            "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+          },
+          "axial_m": 0.9612128734588623,
+          "world_m": [
+            0.15968132465897766,
+            0.008293892856043672,
+            0.015014572808633053
+          ],
+          "world_delta_m": [
+            0.043684717897881586,
+            0.07676224841184193,
+            -0.005873494758162984
+          ],
+          "tcp_delta_m": [
+            0.04386538501619105,
+            -0.07670166499869091,
+            0.00528941240053295
+          ],
+          "valid_3x3": 9,
+          "edge_or_missing": false,
+          "depth_span_m": 0.03331226110458374,
+          "quality": "surface only; mixed pixels or occlusion possible"
+        }
+      },
+      "result": {
+        "id": "128975e1b7ec49c6922cd371e6b14826/3681",
+        "kind": "g2_result",
+        "wall_ns": 17733879968916,
+        "cid": "338aa59af05c42709e48e6ecdd7264d2",
+        "parent": "call_c401096bcad2481197d79654",
+        "status": "read",
+        "execution": null
+      }
+    }
+  ],
+  "ledger_prefix_lines": 3683,
+  "ledger_prefix_sha256": "6a435055a9bc92eb26206c2c28cda856ce48598df35d2b70018e53286f569020",
+  "files": {
+    "167.wire": "03f37a622eabb5fec68530cea8e9468a6f079909f87f7d0dca2a29b714b2d897",
+    "167.response": "02da9ab0d6165294228991800cbd1994cb59359f874327bbcb3581e8be2bb113",
+    "168.wire": "0198397de4677f0f9e83ec90b057e5ae1ef5a2e97e070df220870e92d37d86d7"
+  },
+  "offered": true,
+  "behavior_benefit": null,
+  "scope": "Program and measurement identity/rounding/delivery only. No program replay or motion; no semantic label for sampled surfaces."
+}

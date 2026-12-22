@@ -572,3 +572,25 @@ sampling instant within the last control cycle remains unverified. Review the
 native observable sampling and pairing before changing any online geometry.
 The privileged diagnostic is not fed back, used as training labels, or allowed
 to alter S005. Execution/analysis Scientist, independent review pending.
+
+### [Scientist][HC] Actual voluntary Workspace program in S005
+
+python -m rua_r05.program_delivery RUN 167. Native Qwen4 generated a21-pixel
+grid program, executed through the inherited restricted interpreter, reading
+surface_point and rounding the returned geometry. The exact native program,
+21 linked intent/decision/metric/result records, next-wire output and source
+hashes are in results/S005-167-workspace.json. Each returned row numerically
+matches its own sensor measurement. The effective next system input advertises
+Historical saved keys: ["cube_map"]. No physical execution was dispatched,
+state remained228 steps. The Agent next requested read_asset("cube_map") at171
+alongside other reads; original mixed-batch rejection is a separate interface
+issue. Native Workspace saved[] and named Assets are currently separate stores,
+so the shared word "saved" does not establish cross-store retrieval. Do not
+claim retention or reuse has succeeded from a key declaration alone.
+
+This is autonomous measurement-program organization evidence, not a successful
+grasp program, verified object identity map or demonstrated cost improvement.
+The model chose these pixels and structure; no developer grid or correct
+object location was supplied. Developer restrictions still define interpreter
+primitives and allowed tools. Original program/replies were not replayed.
+Scientist audit/execution; Monitor review pending.
