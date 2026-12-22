@@ -70,3 +70,13 @@ Record actual task delivery every turn and physical outcomes at each answer.
 No task sequence or success oracle is injected; no automatic retry. This is an
 explicit development regression on a known scene, not unseen generalization.
 S003 remains the original negative multi-goal record.
+
+R05S005 registered development trial, fresh R04F initial0, reversed object order:
+yellow box place/withdraw toward negative worldY, then blue cube lift/hold after
+a model terminal answer. Same optional Duplex/assets/empty isolated Memory tools,
+model and guards as S004. Source scene and goal order differ, so this is diversity
+and capability testing, not a single-factor comparison or unseen test. No coordinates,
+path, candidate, tool sequence or success oracle are given to the Agent. Observe
+retention of the actual new user goal, actual grasp/place effects, non-target
+disturbance and voluntary tool uptake. No automatic retry or global task cap.
+S004 remains first-task success/second protection failure and is never overwritten.
