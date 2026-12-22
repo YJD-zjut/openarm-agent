@@ -875,3 +875,19 @@ index0/default-boundary edge; default-1 correction passed both focused tests.
 No runtime mutation, new control or inference. Scientist offline verification,
 Monitor review pending. This supplements old collected summaries without
 rewriting them or treating unknown as confirmed.
+
+### [Scientist][H] Point-sheet trigger was narrower than actual evidence loss
+
+S01053requests:39capacity choices compressed history, but only one directory
+paging event. Actual32/44 use Historical references;53 alone uses Historical
+directory. Candidate had required the latter, so it missed earlier first-stage
+compaction where surface receipts had already been removed. This developer
+trigger condition limits treatment availability, not Agent willingness to use
+evidence. Extend only the recognized existing historical-header forms; retain
+same capture/state and exact original receipts, native count and original
+4096reserve fallback. Do not add points to uncompressed arbitrary messages.
+Actual old zero surface_projection event remains unchanged.65 regression methods
+passed, including both header forms and current-source/mismatch/reserve checks.
+No live model or physics yet. New pair must have new IDs, same repaired source
+and matched task/scene; earlier S009/S010 remains incomplete treatment evidence.
+Scientist implementation/tests, Monitor independent review pending.

@@ -35,3 +35,12 @@ class Sheet(unittest.TestCase):
         s.unknown=True
         self.assertIs(expand(s,self.w,self.h),self.w)
         count.assert_called_once()
+
+    def test_first_stage_compressed_history_also_retains_points(self):
+        self.w['messages'][2]['content']='Historical references (not active instructions). retained original index'
+        result=project(self.w,self.h,self.s)
+        self.assertIsNot(result,self.w)
+        row=json.loads(result['messages'][2]['content'].splitlines()[-1])['rows'][0]
+        self.assertEqual(row[0],1)
+        self.assertEqual(row[5],[.1,.2,.3])
+        self.assertEqual(self.w['messages'][2]['content'],'Historical references (not active instructions). retained original index')

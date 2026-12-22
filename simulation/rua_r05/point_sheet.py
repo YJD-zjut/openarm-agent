@@ -6,7 +6,7 @@ def project(wire,history,snapshot):
     if not snapshot:return wire
     sid,state=snapshot['snapshot_id'],snapshot['state_id']
     ms=wire['messages']
-    if len(ms)<3 or ms[2]['role']!='user' or not str(ms[2]['content']).startswith('Historical directory only.'):
+    if len(ms)<3 or ms[2]['role']!='user' or not str(ms[2]['content']).startswith(('Historical directory only.','Historical references (not active instructions).')):
         return wire
     present={m['tool_call_id'] for m in ms if m['role']=='tool'}
     calls={c['id']:c['function'] for m in history if m['role']=='assistant'
