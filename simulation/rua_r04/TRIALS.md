@@ -280,3 +280,4 @@ RB92 isolated -m rua_r04b.independent_ledger b2a069b目录，34件原清单、�
 RB94 isolated -m rua_r04b.compact，对RB88中反复送达的相同PNG字面串按SHA去重，逐件原哈希回读，完整重件仍在两端保留。
 RB95 isolated -m rua_r04b.compact，RB94误将独立保留的stream/*.npz计入精简件必备项，按原bundle规则修正。仍须逐件核对所有physics.npz和原始图像/交互。
 12-22 09:55–09:59 +08 RB96/RB97（各自request事前登记）在b2a069ba sealed/simulation分别用/usr/bin/python3.10、独立offline310/bin/python执行bash r04b_review.sh <python>。对象ca96f325。RB93 python3.12首个浮点文本不合，RB96 totals合而缺mujoco。RB97 Python3.10、NumPy1.26.4、SciPy1.15.3、MuJoCo3.2.7，未改复核脚本或期望输出，六项逐字节合。临时导出4483个所需对象用原git blob逐一核，部分克隆缺无关历史路径，保留stderr。无模型调用、控制或新增积分。
+RB98 isolated -m rua_r04b.late_check PWR01/return目录，回应科学家ca223526：独核RB43A迟到回复具体模型结构、身份及token算账，五条离线篡改负控；原RB85 exit不能代替该核验，不改在途服务。
