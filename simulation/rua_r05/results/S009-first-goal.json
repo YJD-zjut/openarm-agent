@@ -1,0 +1,142 @@
+{
+  "run": "606f203938e94520b030654e9511406b",
+  "after_turn": 27,
+  "state": "83629ed886304a6fbc749b09cad794c58",
+  "boundary_time_s": 6.849999999999468,
+  "steps": 137,
+  "root_tokens": 494615,
+  "closes": [
+    {
+      "turn": 11,
+      "call": "call_2e1d0dd0c0494a30a61fd339",
+      "execution": "83629ed886304a6fbc749b09cad794c5/192",
+      "equal_next_wire": true,
+      "status": "motion_completed",
+      "step": 74,
+      "eef": [
+        0.049263031682332634,
+        0.07512041924064031,
+        0.031814834378465245
+      ],
+      "gap": 0.052013593090099924,
+      "checks": {
+        "empty": false,
+        "supported": true,
+        "opposed_recent": true
+      },
+      "physical_fingers": [
+        [
+          [
+            14,
+            19,
+            true
+          ],
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            16,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ]
+        ],
+        [
+          [
+            14,
+            19,
+            true
+          ],
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            16,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ]
+        ]
+      ]
+    }
+  ],
+  "first_goal_body19": {
+    "net_m": [
+      -0.002205395386463794,
+      -0.05525302095471317,
+      3.469446951953614e-17
+    ],
+    "max_free_opposed_rise_m": 0.04848162417807385,
+    "first_high_time_s": 3.945999999999787,
+    "dy_since_high_m": -0.060088308261635526,
+    "max_neighbor_shift_m": 4.5102810375396984e-17,
+    "table_no_finger_s": 1.2239999999998652,
+    "table_tail_drift_m": 0.0002474785396177648,
+    "tcp_withdrawal_m": 0.117832320497521,
+    "final_tcp_target_distance_m": 0.12562731275135786
+  },
+  "answer": "**Actual outcome: task completed.** Evidence from the execution log and current measurements:\n\n**1. Grasp:** Gripper closed at world (0.049, 0.075, 0.030); contact tracker confirmed opposed finger contacts (gap 0.052 m, `opposed_recent=true`, `empty=false`) \u2014 the yellow box was held.\n\n**2. Lift > 3 cm:** EEF rose from z\u22480.030 to z\u22480.078 (+4.8 cm). Measured box top surface went from z\u22480.0537 (on table) to z\u22480.0949 during carry, i.e. ~4.1 cm above its table height \u2014 box bottom cleared the table (z\u22480.0018) by roughly 4 cm, exceeding the 3 cm requirement.\n\n**3. Move \u2265 5 cm in \u2212Y:** Carried from y\u22480.075 to y\u22480.0164, \u0394y \u2248 \u22125.9 cm, with opposed contact maintained throughout (`opposed_recent=true`, `empty=false` at the transfer boundary).\n\n**4. Left on table:** `lower_until_support` stopped at a contact candidate (z\u22480.031, `supported=true`), then the gripper opened with `supported_open`/`zero_increment` continuity, which completed without the guard stopping (support confirmed at release). Current snapshot confirms: box top surface measured at z\u22480.0537 \u2014 identical to its on-table height \u2014 at world (0.037, 0.018), and the yellow box is visibly resting on the table at the new position in both camera views.\n\n**5. Withdrawal:** Hand raised to z\u22480.149, jaws open (gap 0.079 m), contact tracker `empty=true` \u2014 hand is clear of the box and table.\n\n**Uncertainties:**\n- The contact tracker does not establish object identity; identification of the yellow box rests on visual evidence, which is consistent (yellow box visible at the target location, no other object displaced).\n- Post-release `supported=false`/`empty=true` reflects the hand no longer touching anything, not the box's state; box-on-table is inferred from the measured top-surface height matching table-rest geometry plus imagery, not a direct support measurement of the box after release.\n- Lift clearance was estimated from top-surface measurements (box height ~5.2 cm inferred), not a direct bottom-surface measurement.\n- Final Y displacement (\u22125.7 to \u22125.9 cm) slightly exceeds the 5 cm minimum but with limited margin; the endpoint pose converged within tolerance per the motion receipts.",
+  "files": {
+    "1.response": "15b641e24ab247fd84dbcf10186e55b667431524cebe154ae55a645f1c9eb5f0",
+    "2.response": "6d97f22b0f5732a304e1117d4a579dba738860a771efd93939590480111a4cc7",
+    "3.response": "b90a48fd269ee5bfb3241939ce88dc404deb52ef3a52e4234bbe32af531d452c",
+    "4.response": "38781c43cbb6116de978a7ca1b663cca1dc37086a37c3f8c3e1c9f2c95538392",
+    "5.response": "731b271cbc4c205c38403d2c30834b872dc92c5946920a2788ee3f51874885a1",
+    "6.response": "e056dd5be4e2b5789c926ca87e067ac628d7baa79eabb7246987629cc9a7f36c",
+    "7.response": "e8ebbfe2644d2f7933163a2cb4a7946e6198a9f0aed35aa65606da9f69a97813",
+    "8.response": "bbd3611348bbd4cf2395da08da175a88861963e9f89e97e964a4496574b4e294",
+    "9.response": "ccb6c74320fc8ac0c35f21e1c0156c2fe40d4eec7aeeb78e6e5a3d8f72801e97",
+    "10.response": "25b70cdc036117ad011e7b2c23ca89fa9f2277f7ef398d3ca09c29467d2357a2",
+    "11.response": "88ed45d616e67711836fecdab0ebb3f5f4ada778a134885fda13883ffc11ec71",
+    "12.wire": "bca59a2b635418af8c4064a6352ae67311a8f6f575d230475cb8aaeb46b11a5f",
+    "12.response": "185344d7fffeb63251af3929319586182f00fa8208f59a8ffa54a12507acd5ae",
+    "13.response": "9cc1d7e95ddb483778e5740d4d64748beb27ac5f97d2b95b6a291102f226744d",
+    "14.response": "42aedf7fe88d3054263f0603ac2c882b54fca9253df6b4ae0cdefcd6143de432",
+    "15.response": "0c2aa40b747b2b1cf79d4d307ecb9bc5c5e5a04d7b342a5d643c728f931cd946",
+    "16.response": "7045cbbf00d6e07384c42c39f73f26f5ae24069b0f3ba42ed1ca1bdd0a695984",
+    "17.response": "9e709a378e06a4af00c2764fc992ad5b228c2e49f69347e6b0283328dd20f8d9",
+    "18.response": "8418fbe9c72926d2dcffec00ef3ac78d5e39cb5036b6c03647a58b54f1555750",
+    "19.response": "d4941ec0633104252af6a234b6c4ad5b4594ab45035efd92735568c9f75f7170",
+    "20.response": "7e34aa523ef1f5486ee06cecdfc91ecb2daf88c430b346508ba4b242125957bc",
+    "21.response": "a3d1d6f26a98b698a907f83dab3ca1a88c52243c8519479f91051c89ed016c65",
+    "22.response": "770bdb04018d710dcac142f08e87a6b2460eddf99bf659404de1072224524228",
+    "23.response": "6474a3a283ddf371c6de3ecf969659bcdfbfc4b73c6ae665378c57459599b283",
+    "24.response": "621c3d24c6d79387f06af1afd44965da45ada63206ab6ea01d457563edf861b0",
+    "25.response": "367cdc50d33edc03e187163dc4597c97a5516052369bff96af8d947d1f3b8135",
+    "26.response": "b0a5679c5ff2cefa8bc2cbcae4599b7dd8c3b21d7aa1ffce6d289de614b7ffee",
+    "27.response": "0b0eb7bd946302ce5172f23e1d4ae622b1c7a22a0b9b097fd2cfe54f343ff084"
+  },
+  "scope": "First transfer window only. Receipt delivery does not establish causal use. No automatic training label."
+}
