@@ -47,3 +47,15 @@ Reproduce the offline report in the original dependency/asset environment:
 `python rua_r05/results/S011/audit.py /absolute/path/to/original/run`.
 Originals remain at the path in the R05 work log. No full remote backup or
 independent scientific acceptance is claimed.
+
+Additional zero-integration query uses the **unchanged original** r03_plan.predict
+at the exact last commanded pose and actual pre-contact packet20/time8.9s.
+Original wire45 offered preview_move; ledger contains no matching-state preview
+for that target. Existing robot-only self filtering + legal RGB-D returns4/4
+sampled IK poses, initial palm overlap0 and predicted endpoint palm overlap6,
+finger overlap0, no self contact. See preview_counterfactual.py/json.
+This is an available indication, not an actual Agent-received preview, confirmed
+background identity, calibrated collision detector, alternate-path success or
+proof that forcing previews would improve tasks. Hidden surfaces/whole-arm
+clearance/control mismatch remain outside this predictor. No automatic veto,
+threshold, execution privilege or mandatory tool use has been added.
