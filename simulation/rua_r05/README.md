@@ -229,3 +229,9 @@ The first locally generated21MB gzip-nested draft is not uploaded. Its original
 local draft is kept under ignored results/review-originals.*; no historical
 experiment files were removed or rewritten. This single compact evidence object
 is uploaded to make the existing claims independently reviewable.
+
+Monitor requested D005 originals: results/D005-originals.tar.xz includes exact
+nested model wire/response, timestamps, episode/control/evaluation records and
+the actual step15 source NPZ used by that model request. Every included byte
+verified against manifest results/D005-originals.json. Other original NPZ are
+explicitly omitted, full original source remains local. No rerun or simulation.
