@@ -1,0 +1,172 @@
+{
+  "baseline": "4cb0725df3954ccc904b531f938949cd",
+  "sensor": "05de781827ab4dbf80c58c230088a035",
+  "code": "a93a4639",
+  "source": "developer deterministic",
+  "model_calls": 0,
+  "steps": {
+    "initialization_each": 10,
+    "requested_each": 10,
+    "total_each": 20
+  },
+  "physics": {
+    "evaluation/trace.jsonl": {
+      "byte_equal": true,
+      "physical_fields_equal": true,
+      "rows": 20,
+      "baseline_sha256": "acb90119a63fd359f6d48ead45f2088b0031589737c6ce14673d39d47a1429da",
+      "sensor_sha256": "acb90119a63fd359f6d48ead45f2088b0031589737c6ce14673d39d47a1429da"
+    },
+    "evaluation/a11.jsonl": {
+      "byte_equal": false,
+      "physical_fields_equal": true,
+      "rows": 502,
+      "baseline_sha256": "a41ef301303fc0cdc00d3ae4508774f426ac2bc39003814207a335ee138ec4b8",
+      "sensor_sha256": "165d566dafff13f1eca2bd649401864bbeb684eb904453f2c3859f79a182fcec"
+    },
+    "evaluation/pairs.jsonl": {
+      "byte_equal": false,
+      "physical_fields_equal": true,
+      "rows": 502,
+      "baseline_sha256": "93d1b5d280eaa2b7fcb7136518274c427cb98c9f20b5fd606e03f22c6ac48c0d",
+      "sensor_sha256": "9ac84784483c9caca69ca0bd4cd89add4256ee5401a88d9e2fd44835fc5b97e0"
+    }
+  },
+  "packets": [
+    {
+      "file": "r05-frame-15.npz",
+      "source": {
+        "run": "05de781827ab4dbf80c58c230088a035",
+        "body": "Panda",
+        "evidence": "sha256:c65e65167d3e1ed85db751568eef6e2ddff383b57b5a2c4a10ba93a3097b83b8",
+        "step": 15,
+        "sim_s": 0.7500000000000006,
+        "capture_ns": 10207939779415,
+        "received_ns": 10253643206758,
+        "views": {
+          "agentview": {
+            "rgb": "agentview",
+            "depth": "agentview_z",
+            "K": "agentview_K",
+            "T": "agentview_T"
+          },
+          "robot0_eye_in_hand": {
+            "rgb": "robot0_eye_in_hand",
+            "depth": "robot0_eye_in_hand_z",
+            "K": "robot0_eye_in_hand_K",
+            "T": "robot0_eye_in_hand_T"
+          }
+        },
+        "state": {
+          "eef": [
+            -0.15683390000553157,
+            -0.017474174501270076,
+            0.26169626979910604
+          ],
+          "quat": [
+            0.9995844093465205,
+            3.686800405361401e-05,
+            -0.02882651644037357,
+            0.00019794451170404744
+          ],
+          "jaw": [
+            0.03904650649989518,
+            -0.0390494160615321
+          ]
+        }
+      }
+    },
+    {
+      "file": "r05-frame-20.npz",
+      "source": {
+        "run": "05de781827ab4dbf80c58c230088a035",
+        "body": "Panda",
+        "evidence": "sha256:1c9b7d97a2c7403f54ddb76690c049e8cf6c57d569df02b4986f73fd9dc203c1",
+        "step": 20,
+        "sim_s": 1.0000000000000007,
+        "capture_ns": 10208296802629,
+        "received_ns": 10253706892560,
+        "views": {
+          "agentview": {
+            "rgb": "agentview",
+            "depth": "agentview_z",
+            "K": "agentview_K",
+            "T": "agentview_T"
+          },
+          "robot0_eye_in_hand": {
+            "rgb": "robot0_eye_in_hand",
+            "depth": "robot0_eye_in_hand_z",
+            "K": "robot0_eye_in_hand_K",
+            "T": "robot0_eye_in_hand_T"
+          }
+        },
+        "state": {
+          "eef": [
+            -0.15683434124625417,
+            -0.01745246983313032,
+            0.2616845269706922
+          ],
+          "quat": [
+            0.9995838426373964,
+            1.7115224088926073e-05,
+            -0.028845981945559346,
+            0.00022487979341895975
+          ],
+          "jaw": [
+            0.03923408922329515,
+            -0.03923661139723656
+          ]
+        }
+      }
+    }
+  ],
+  "comparison": "a11 key and pairs first element are independent execution identities; excluded only these from physical comparison",
+  "limitation": "10-step empty-hand hold only; no cognitive use or dynamic task benefit",
+  "analysis_failure": "Initial raw-byte equality assertion failed on independent execution IDs; original runs untouched, diagnosed before conclusion",
+  "historical_readback": {
+    "step": 15,
+    "images": 2,
+    "action_snapshot": false,
+    "unknown_preserved": true,
+    "source": {
+      "run": "05de781827ab4dbf80c58c230088a035",
+      "body": "Panda",
+      "evidence": "sha256:c65e65167d3e1ed85db751568eef6e2ddff383b57b5a2c4a10ba93a3097b83b8",
+      "step": 15,
+      "sim_s": 0.7500000000000006,
+      "capture_ns": 10207939779415,
+      "received_ns": 10272341712289,
+      "views": {
+        "agentview": {
+          "rgb": "agentview",
+          "depth": "agentview_z",
+          "K": "agentview_K",
+          "T": "agentview_T"
+        },
+        "robot0_eye_in_hand": {
+          "rgb": "robot0_eye_in_hand",
+          "depth": "robot0_eye_in_hand_z",
+          "K": "robot0_eye_in_hand_K",
+          "T": "robot0_eye_in_hand_T"
+        }
+      },
+      "state": {
+        "eef": [
+          -0.15683390000553157,
+          -0.017474174501270076,
+          0.26169626979910604
+        ],
+        "quat": [
+          0.9995844093465205,
+          3.686800405361401e-05,
+          -0.02882651644037357,
+          0.00019794451170404744
+        ],
+        "jaw": [
+          0.03904650649989518,
+          -0.0390494160615321
+        ]
+      }
+    }
+  }
+}
