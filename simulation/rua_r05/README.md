@@ -861,3 +861,17 @@ other legal tools. Initial test fixture omitted source attribute (two fixture
 errors), corrected fixture then62full methods passed. No new inference/physics.
 Scientist code/analysis, Monitor independent recheck pending. Current two-trial
 comparison is incomplete/confounded; future runs require new registered IDs.
+
+### [Scientist][HC] End record is cleanup, not evidence of completed interaction
+
+closure_status.py supplements completed_run with native intent/result balance,
+current actual task boundary and answer after last native call. S009 has a final
+answer and no pending native call but remains locked/unknown. S010 has a dangling
+closure_history and no answer after current followup despite end flags false.
+results/S009-010-closure-status.json. Process exit is explicitly None in the
+ledger-only inspector; actual systemd exit1 is documented separately. No task
+success or learning admission inferred. A test without start/task exposed an
+index0/default-boundary edge; default-1 correction passed both focused tests.
+No runtime mutation, new control or inference. Scientist offline verification,
+Monitor review pending. This supplements old collected summaries without
+rewriting them or treating unknown as confirmed.

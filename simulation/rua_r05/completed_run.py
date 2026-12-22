@@ -6,6 +6,7 @@ import json
 from rua_r05.checkpoint import read as checkpoint
 from rua_r05.exchanges import audit as exchanges
 from rua_r05.optional_audit import audit as optional
+from rua_r05.closure_status import inspect as closure_status
 
 
 def collect(root):
@@ -44,7 +45,7 @@ def collect(root):
         try:checks[name]=dict(status='collected',result=fn(root))
         except (OSError,ValueError,KeyError,TypeError,IndexError) as e:
             checks[name]=dict(status='unresolved',error=str(e))
-    return dict(run=root.name,end=events[-1],root_responses=len(numbers),
+    return dict(run=root.name,end=events[-1],closure=closure_status(events),root_responses=len(numbers),
                 root_requests=len([p for p in root.glob('*.wire') if p.stem.isdecimal()]),
                 root_usage=dict(cost),delegated_responses=delegated,
                 tools=dict(tools),terminal_model_messages=replies,
