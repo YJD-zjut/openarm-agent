@@ -891,3 +891,14 @@ passed, including both header forms and current-source/mismatch/reserve checks.
 No live model or physics yet. New pair must have new IDs, same repaired source
 and matched task/scene; earlier S009/S010 remains incomplete treatment evidence.
 Scientist implementation/tests, Monitor independent review pending.
+
+Independent Monitor I01-P14 counterexample (late native result after terminal
+answer) was reproduced exactly against2b54e54a, including its source SHA and
+reported old output. Offline closure collector now separately exposes
+`answer_after_last_native_result` and requires it for interaction completeness.
+Late arrival cannot retroactively support the earlier answer. This still does
+not prove receipt reached model input; exact next-wire binding remains separate.
+Actual S009/S010/S011 classifications are unchanged in
+`results/closure-result-order.json`; original reports/raw records are untouched.
+Monitor contributed the counterexample; Scientist reproduced/fixed, independent
+acceptance of the fix pending. No active S012 code, control or permission changed.

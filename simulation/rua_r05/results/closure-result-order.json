@@ -1,0 +1,178 @@
+{
+  "original_contributor": "Monitor",
+  "independent_reproduction_and_fix": "Scientist",
+  "counterexample": {
+    "source": "2b54e54a",
+    "source_sha256": "2cd17a674b501704d5fa22e045b52aecafa162331ac517a5b04d34624ea9937c",
+    "events": [
+      {
+        "kind": "current_user_task",
+        "id": "task"
+      },
+      {
+        "kind": "g2_intent",
+        "cid": "c",
+        "id": "intent",
+        "tool": "move"
+      },
+      {
+        "kind": "answer",
+        "id": "answer"
+      },
+      {
+        "kind": "g2_result",
+        "cid": "c",
+        "id": "late-result"
+      },
+      {
+        "kind": "end",
+        "locked": false,
+        "unknown": false
+      }
+    ],
+    "result": {
+      "closed": true,
+      "pending_native_calls": [],
+      "answer_after_current_task": true,
+      "answer_after_last_native_call": true,
+      "interaction_complete": true,
+      "locked": false,
+      "unknown": false,
+      "process_exit": null,
+      "task_success": null,
+      "scope": "Ledger completeness only; final answer can still be wrong, isolation unresolved or process unsuccessful."
+    },
+    "interpretation": "Synthetic temporal boundary: answer after intent but before result accepted as complete. No claim current S009/S010 exhibits this ordering; no physical/model calls; completeness does not prove evidence available before answer."
+  },
+  "exact_original_reproduced": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "interaction_complete": true,
+    "locked": false,
+    "unknown": false,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger completeness only; final answer can still be wrong, isolation unresolved or process unsuccessful."
+  },
+  "candidate": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": false,
+    "interaction_complete": false,
+    "locked": false,
+    "unknown": false,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "actual_ledgers": [
+    {
+      "run": "606f203938e94520b030654e9511406b",
+      "sha256": "88c55a7828bf45278ebb65bf0c11731cfdf8a7496c5f17e7e6138d9b5e033622",
+      "original": {
+        "closed": true,
+        "pending_native_calls": [],
+        "answer_after_current_task": true,
+        "answer_after_last_native_call": true,
+        "interaction_complete": true,
+        "locked": true,
+        "unknown": true,
+        "process_exit": null,
+        "task_success": null,
+        "scope": "Ledger completeness only; final answer can still be wrong, isolation unresolved or process unsuccessful."
+      },
+      "candidate": {
+        "closed": true,
+        "pending_native_calls": [],
+        "answer_after_current_task": true,
+        "answer_after_last_native_call": true,
+        "answer_after_last_native_result": true,
+        "interaction_complete": true,
+        "locked": true,
+        "unknown": true,
+        "process_exit": null,
+        "task_success": null,
+        "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+      }
+    },
+    {
+      "run": "d2eaff77d66144ac870c593ee9b29281",
+      "sha256": "8efeda303db20f5fe2998076d14a6b4e073e3f597af08e13b5eb45d5f6eab6ba",
+      "original": {
+        "closed": true,
+        "pending_native_calls": [
+          {
+            "call_id": "call_741176fcc27f466592641506",
+            "tool": "closure_history",
+            "event": "fa62d49fe9d54d2cb96f754ac776a38e/1460",
+            "parent": null
+          }
+        ],
+        "answer_after_current_task": false,
+        "answer_after_last_native_call": false,
+        "interaction_complete": false,
+        "locked": false,
+        "unknown": false,
+        "process_exit": null,
+        "task_success": null,
+        "scope": "Ledger completeness only; final answer can still be wrong, isolation unresolved or process unsuccessful."
+      },
+      "candidate": {
+        "closed": true,
+        "pending_native_calls": [
+          {
+            "call_id": "call_741176fcc27f466592641506",
+            "tool": "closure_history",
+            "event": "fa62d49fe9d54d2cb96f754ac776a38e/1460",
+            "parent": null
+          }
+        ],
+        "answer_after_current_task": false,
+        "answer_after_last_native_call": false,
+        "answer_after_last_native_result": false,
+        "interaction_complete": false,
+        "locked": false,
+        "unknown": false,
+        "process_exit": null,
+        "task_success": null,
+        "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+      }
+    },
+    {
+      "run": "5f419a2c811e4171a0657414793bbda6",
+      "sha256": "fbf958722f39aefad085a4d315d47d9a72efb360f7ac10b67366046e702af2c0",
+      "original": {
+        "closed": true,
+        "pending_native_calls": [],
+        "answer_after_current_task": true,
+        "answer_after_last_native_call": true,
+        "interaction_complete": true,
+        "locked": true,
+        "unknown": false,
+        "process_exit": null,
+        "task_success": null,
+        "scope": "Ledger completeness only; final answer can still be wrong, isolation unresolved or process unsuccessful."
+      },
+      "candidate": {
+        "closed": true,
+        "pending_native_calls": [],
+        "answer_after_current_task": true,
+        "answer_after_last_native_call": true,
+        "answer_after_last_native_result": true,
+        "interaction_complete": true,
+        "locked": true,
+        "unknown": false,
+        "process_exit": null,
+        "task_success": null,
+        "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+      }
+    }
+  ],
+  "model_generations": 0,
+  "physical_integrations": 0,
+  "scope": "Offline order/completeness only. Does not establish actual next-wire delivery or task success; no original raw/result overwritten, no active runtime patched."
+}
