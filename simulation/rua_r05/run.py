@@ -7,7 +7,7 @@ import urllib.request
 
 from r03f_open import trial, pins, config
 from r03re_probe import Continuous
-from r04b_tasks import Tasks
+from rua_r05.workspace import Session
 
 
 def arguments(argv=None):
@@ -41,7 +41,7 @@ def run(a):
                        task=a.task, source='autonomous', stage='R05'), f)
     b = Continuous(cfg)
     try:
-        s = Tasks(b, 'conditional')
+        s = Session(b, 'conditional')
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')

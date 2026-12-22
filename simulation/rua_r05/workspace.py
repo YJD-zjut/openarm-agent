@@ -1,0 +1,46 @@
+"""Optional named task assets alongside the inherited action/program interfaces."""
+from r01_short import tool
+from r04b_tasks import Tasks
+from rua_r05.assets import Assets
+
+
+class Session(Tasks):
+    @property
+    def model_tools(self):
+        tools = super().model_tools
+        if self.diagnostic:
+            return tools
+        return tools + [
+            tool('save_asset', 'Save your task data by key. This records your value and its source; it does not validate it or authorize an action. Saving never replays actions.',
+                 dict(key=dict(type='string', minLength=1), value={}), ['key','value']),
+            tool('read_asset', 'Read historical task data by key, or list saved keys. Assess current applicability yourself. No motion or replay.',
+                 dict(key=dict(type='string', minLength=1)), [])]
+
+    def actor(self, cid, name, a):
+        if name not in ('save_asset','read_asset') or self.diagnostic:
+            return super().actor(cid,name,a)
+        # Asset access has no dependency on a fresh physical snapshot.
+        # Do not dispatch or clear an unknown physical execution.
+        if not cid or cid in self.seen:
+            raise ValueError('duplicate call')
+        self.seen.add(cid)
+        if not hasattr(self, 'assets'):
+            self.assets = Assets(self.arm.run/'task-assets.jsonl')
+        self.event('asset_request',call_id=cid,tool=name,args=a,source=self.source)
+        try:
+            if name == 'save_asset':
+                if set(a) != {'key','value'}:
+                    raise ValueError('key/value required')
+                row=self.assets.put(a['key'],a['value'],dict(
+                    call_id=cid,source=self.source,run=self.arm.run.name,
+                    snapshot_id=None if self.snapshot is None else self.snapshot['snapshot_id'],
+                    verification='agent supplied, unverified'))
+                r=dict(status='read',saved=row)
+            else:
+                if set(a)-{'key'}:
+                    raise ValueError('unexpected argument')
+                r=dict(status='read',asset=self.assets.read(a.get('key')))
+        except (ValueError,TypeError) as e:
+            r=dict(status='not_started',reason=str(e),dispatched=False)
+        self.event('asset_result',call_id=cid,result=r)
+        return r

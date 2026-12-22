@@ -28,3 +28,17 @@ Persistent instructions updated at /home/yjd/openarm_agent/AGENTS.md. Nested
 historical Monitor role notes are historical; this device remains Scientist.
 Shared technical library reviewed at management 03da7fcb. This increment reuses
 our tested execution chain, without copying any new external source.
+
+Second increment, S03: optional save_asset/read_asset support named JSON task
+assets without Python execution. Values carry run/call/source/snapshot and remain
+agent-supplied, unverified historical data. The append journal preserves revisions
+and survives reopening. It is independent of active physical permissions. Reads
+and saves remain possible with unknown physical execution, without clearing it,
+querying a new body state or dispatching motion. This is task-local Workspace,
+not cross-task Memory, validated knowledge or a replay mechanism.
+
+Six zero-integration tests passed, including reopen, revision preservation,
+nonfinite input rejection, corrupt sequence detection, duplicate-call rejection
+and reads under unknown physical execution. No learned applicability or task
+benefit has been demonstrated. R05S001 uses the previous d6d5ebdc entry and has
+not received these new tools. Subsequent trials will record the new version.
