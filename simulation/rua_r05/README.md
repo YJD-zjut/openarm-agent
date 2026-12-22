@@ -745,3 +745,16 @@ recovery_audit, no extra inference/integration. This confirms first-stage
 placement only. S009 second task is in progress. Do not compare its first stage
 to earlier single-task groups as a causal interface or memory improvement.
 Scientist executed/assessed; Monitor independent review pending.
+
+### [Scientist][HC] S006–008 compact originals prepared
+
+handoff.py reuses r02_pack wire/image dedup and adds byte-restorable compressed
+A11/pairs/boundary independent physical records. Local
+runs/r05-handoff-triad.tar.xz contains the three closed episodes; hashes and
+coverage in results/S006-008-handoff.json. Archive reread/decompress and PNG
+restore matched224 included originals against individual original hashes.
+Full source NPZ/XML and declared omissions remain at original paths; this
+is not a full backup and the9MiB binary is retained locally, not uploaded to Git.
+Monitor can request the actual local archive via approved transfer or use
+the original paths on the same device. No claim of off-device backup/review.
+Scientist prepared/verified; Monitor independent receipt pending.
