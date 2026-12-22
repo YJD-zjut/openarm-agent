@@ -33,3 +33,19 @@ assert bodies==original
 base=Review('change').setup();new=EvidenceView('change').setup()
 assert base[0]==new[0] and base[2:]==new[2:] and base[1]==new[1][:-2]
 print('archived 3.675s dual indices queryable; no image delivery implied, mismatched state refused, old prompt/tools retained')
+
+recorded=Path(sys.argv[2])
+rows=[json.loads(l) for l in (recorded/'stream.jsonl').read_text().splitlines() if '"revision"' in l]
+by={}
+for e in rows:by.setdefault(e['reference'],[]).append(e)
+s.subscriptions={k:SimpleNamespace(log=v) for k,v in by.items()};s.run=SimpleNamespace(name=recorded.name)
+w=window(s,0,100)
+found=[r for r in w['frames'] if r['kind']=='recorded_view']
+assert len(found)==len(rows)
+assert [(r['reference'],r['revision']) for r in found]==[(r['reference'],r['revision']) for r in sorted(rows,key=lambda r:(r['time_s'],r['snapshot_id'],r['camera']))]
+original_run=rows[0]['run'];rows[0]['run']='different'
+try:window(s,0,100)
+except ValueError:pass
+else:raise AssertionError('cross-run archive accepted')
+rows[0]['run']=original_run
+print('actual subscription revisions included, cross-run refused, no raw image silently delivered',len(found))

@@ -10,8 +10,18 @@ def window(sim,start_s,end_s,cameras=None):
     if cameras is not None and (not cameras or len(set(cameras))!=len(cameras) or set(cameras)-{'d415','d435'}):
         raise ValueError('invalid cameras')
     rows=[info(sim,*key) for key in sim.cameras_by_id if cameras is None or key[1] in cameras]
-    rows=sorted((r for r in rows if start_s<=r['sim_s']<=end_s),key=lambda r:(r['sim_s'],r['snapshot_id'],r['camera']))
-    return dict(requested_interval_s=[start_s,end_s],frames=rows,sampling='sparse existing observations',
+    rows=[dict(r,kind='snapshot') for r in rows]
+    for reference,stream in getattr(sim,'subscriptions',{}).items():
+        for index,event in enumerate(stream.log,1):
+            if (event['reference']!=reference or event['revision']!=index or
+                    event['run']!=sim.run.name or event['snapshot_id']!=event['state_id']):
+                raise ValueError('recorded observation identity mismatch')
+            if cameras is not None and event['camera'] not in cameras:continue
+            rows.append(dict(snapshot_id=event['snapshot_id'],state_id=event['state_id'],camera=event['camera'],
+                sim_s=event['time_s'],reference=reference,revision=index,kind='recorded_view',
+                source=event['source'],captured_ns=event['captured_ns']))
+    rows=sorted((r for r in rows if start_s<=r['sim_s']<=end_s),key=lambda r:(r['sim_s'],r['snapshot_id'],r['camera'],r['kind']))
+    return dict(requested_interval_s=[start_s,end_s],frames=rows,sampling='existing snapshots and recorded views; no inferred coverage',
                 continuous_coverage=None,new_capture=False,executed=False,
                 meaning='No frame does not establish no event. A returned index does not establish image delivery or use.')
 
