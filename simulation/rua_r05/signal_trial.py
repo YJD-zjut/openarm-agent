@@ -32,13 +32,16 @@ RECEIPT_CASES={f'R05D{i:03}':row for i,row in enumerate((
     ('same','live',True),('same','serial',True)),50)}
 
 
+REPAIRED_CASES=dict(zip((f'R05D{i:03}' for i in range(58,66)),RECEIPT_CASES.values(),strict=True))
+
+
 def main(tag):
     native=False
-    if tag in RECEIPT_CASES:
-        condition,mode,native=RECEIPT_CASES[tag]
+    if tag in (RECEIPT_CASES|REPAIRED_CASES):
+        condition,mode,native=(RECEIPT_CASES|REPAIRED_CASES)[tag]
     else:
         condition,mode=(CASES|FAST_CASES|READY_FAST_CASES)[tag]
-    reasoning_effort='none' if tag in (FAST_CASES|READY_FAST_CASES|RECEIPT_CASES) else 'low'
+    reasoning_effort='none' if tag in (FAST_CASES|READY_FAST_CASES|RECEIPT_CASES|REPAIRED_CASES) else 'low'
     pins()
     load('ES10')
     with Path('runs','g-attempt-'+tag).open('x') as f:

@@ -32,12 +32,12 @@ def analyze(root,enabled):
     return result
 
 
-def batch(base,code):
-    cases={k:(c,m) for k,(c,m,r) in RECEIPT_CASES.items()}
+def batch(base,code,registered=RECEIPT_CASES):
+    cases={k:(c,m) for k,(c,m,r) in registered.items()}
     out=summarize(base,cases)
     for z in out:
         tag=z['tag']
-        c,m,r=RECEIPT_CASES[tag]
+        c,m,r=registered[tag]
         binding=json.loads((base/'runs'/('g-attempt-'+tag)).read_bytes())
         check(binding['code']==code and (binding['condition'],binding['mode'],binding['native_read'])==(c,m,r),'freeze')
         result=analyze(base/'runs'/z['run'],r)
@@ -51,4 +51,6 @@ def batch(base,code):
 
 if __name__=='__main__':
     import sys
-    print(json.dumps(batch(Path(sys.argv[1]),sys.argv[2]),indent=2,allow_nan=False))
+    from rua_r05.signal_trial import REPAIRED_CASES
+    cases=REPAIRED_CASES if sys.argv[3:]==["repaired"] else RECEIPT_CASES
+    print(json.dumps(batch(Path(sys.argv[1]),sys.argv[2],cases),indent=2,allow_nan=False))

@@ -14,7 +14,8 @@ def attach(run,wire,previous,turn,source):
     f=call['function']
     args=json.loads(f['arguments'])
     if (not call['id'] or f['name']!='review_at' or args['step']!=source['step']
-            or [call['id'],f['name'],args]!=previous['call']):
+            or not isinstance(previous['call'],(tuple,list))
+            or (call['id'],f['name'],args)!=tuple(previous['call'])):
         raise ValueError('review request mismatch')
     reply=dict(status='read',step=source['step'],source='recorded pick sample')
     history=[dict(role='assistant',content=None,tool_calls=[call]),

@@ -18,6 +18,11 @@ class Review(unittest.TestCase):
             src=dict(run=run.name,step=20)
             w=dict(messages=[{}, {}, dict(role='user',content=['image'])])
             v=attach(run,w,p,2,src)
+            from r01_a11 import validate_batch
+            live,=validate_batch(dict(finish_reason='tool_calls',message=dict(tool_calls=[call])),{})
+            self.assertEqual(attach(run,w,dict(p,call=live),2,src),v)
+            with self.assertRaises(ValueError):
+                attach(run,w,dict(p,call=('other',*live[1:])),2,src)
             self.assertEqual(len(w['messages']),3)
             self.assertEqual(v['messages'][-1],w['messages'][-1])
             self.assertEqual(v['messages'][2],dict(role='assistant',content=None,tool_calls=[call]))

@@ -1,0 +1,41 @@
+/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/runs/b16a51f0774941509e3aa2944b0e2c6a
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/runs/b16a51f0774941509e3aa2944b0e2c6a
+0 motion_completed  44
+1 motion_completed  59
+2 motion_completed  71
+3 motion_completed  81
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/__main__.py", line 42, in <module>
+    main()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/__main__.py", line 37, in main
+    runpy.run_module(module,run_name='__main__')
+  File "/usr/lib/python3.10/runpy.py", line 227, in run_module
+    return _run_code(code, {}, init_globals, run_name, mod_spec)
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/signal_trial.py", line 65, in <module>
+    main(sys.argv[1])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/signal_trial.py", line 57, in main
+    trial(s,mode,TASK,native_read=native,engine_room=True,reasoning_effort=reasoning_effort)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/r04a_watch.py", line 92, in trial
+    result=future.result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/r04a_watch.py", line 77, in respond
+    current=decide(run,current['epoch']+1,arg['step'],pending,seen,task,review_packet=current if native_read else None,engine_room=engine_room,reasoning_effort=reasoning_effort)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/r04a_watch.py", line 58, in decide
+    wire=attach(run,wire,review_packet,turn,src)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/review_exchange.py", line 18, in attach
+    raise ValueError('review request mismatch')
+ValueError: review request mismatch
