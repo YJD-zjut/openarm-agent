@@ -346,3 +346,9 @@ mixed-write/refresh examples. No actor, protection, snapshot binding or motion
 permission change. S005 original source retains all five per-call rejection
 records and continues unchanged; costs cannot be attributed purely to cognition.
 Online receipt/behavior verification remains pending.
+
+After repeated-task event retention, historical-image projection and actual
+read-batch corrections,47 targeted tests passed at6dcc87e7, including measured
+task windows, optional tool uptake, persistent assets, Memory, sensors, review,
+preview/rotation/refresh guards and inherited physical-budget negative controls.
+Output results/latest-6dcc87e7-regression.log. No physics/model replay.
