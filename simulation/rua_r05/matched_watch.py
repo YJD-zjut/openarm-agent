@@ -16,12 +16,14 @@ CASES = dict(zip((f'R05D{i:03}' for i in range(26,34)), (
     ('late','serial'), ('late','live')),strict=True))
 
 
+COMPLETE_CASES=dict(zip((f"R05D{i:03}" for i in range(42,50)), CASES.values(), strict=True))
+
 class Matched(Trial, DuplexSession):
     """R04 scoped watch command over R05 session. No actuator in inference thread."""
 
 
 def main(tag):
-    condition, mode = CASES[tag]
+    condition, mode = (CASES | COMPLETE_CASES)[tag]
     pins()
     load('ES10')
     with urlopen('http://127.0.0.1:11439/v1/models',timeout=5) as r:
