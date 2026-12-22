@@ -108,3 +108,13 @@ movement, (3) actual independent target19 lift/hold, non-target effects, answer,
 requests/tokens/steps and elapsed time. Never infer uptake solely from delivery.
 If never queried, data availability is untested as an intervention; any performance
 difference cannot be credited to retrieved information. Keep negative outcomes.
+
+R05D006/007 [Scientist][H] developer timing controls, independent fresh R04F
+empty-hand sensor profile, two identical current-state holds of ten steps
+separated by one wall second without physics. D006 original global clock,
+D007 new per-command pacing. Compare measured input first-to-last time deltas,
+sim time, action and state traces, contacts, receipts and publications. No model,
+no task actions, no trial-specific changes to physical guards. This checks
+catch-up after a simulated decision pause, not continuous idle physics.
+Partner runs use a separate worktree and distinct output folders. No restart on
+unknown. The full model trial remains pinned and its writer owns its own world.
