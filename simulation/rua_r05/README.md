@@ -539,3 +539,20 @@ them, but the original requests are not retried. No evaluator, source journal or
 future data is injected. Research/r05-evidence is an offline branch keeping the
 queued paired trials' source immutable. Scientist implementation and analysis,
 Monitor review pending. Two test methods cover condition/delivery negatives and original Memory reuse.
+
+### [Scientist][HC] S005 post hoc pixel attribution, turns163–165
+
+pixel_diagnostic reads packet69/actual.xml/source.jsonl/final qpos and original
+requested pixels, then calls mj_ray with all geometry and visual group1 only,
+at offsets -.5/0/.5. Zero integration, no render/model generation or online
+feedback. results/S005-163-165-rays.json. Actual unchanged physics step228.
+The eye-in-hand point200,315 intersects blue visual body21 across offsets.
+Agentview175,252 and188,260 hit floor; 200,250 and205,250 hit body24 cream
+cheese. Point170,250 changes between blue body21 and floor with subpixel
+offset. Point188,244 can hit gripper; compare explicit geometry profiles.
+This is privileged diagnostic evidence of sampled surfaces, not a new input
+or task-success criterion. Measured median depth and final-qpos ray can differ
+through subpixel phase, sampling time and visual/collision geometry; no
+automatic ground-truth label for the image as a whole. Preserve this competing
+explanation before blaming repeated cognition. Scientist execution/analysis,
+Monitor review pending. No standalone claim of general perception defect.
