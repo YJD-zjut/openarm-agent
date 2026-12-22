@@ -231,6 +231,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         scope.track.release_origin=np.array(before['tcp'])
                         scope.track.release_span=float(min(scope.m.geom_size[g,2] for g in PAD))
                 scope.begin(tuple(key),action,center,count,cmd)
+                if sensor:
+                    clock.begin_command(count,float(env.sim.data.time),key[0])
                 if load_audit=='precision' and cmd and cmd.get('until_support') is True:
                     from r03f_precision import probe_criteria
                     scope.motion_criteria=probe_criteria(cmd)

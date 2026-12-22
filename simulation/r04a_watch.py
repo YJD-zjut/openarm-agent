@@ -29,7 +29,7 @@ def path(run,step):
     return run/('tap.npz' if step==75 else f'frame-{step}.npz')
 
 
-def decide(run,turn,step,prior,seen,task=None):
+def decide(run,turn,step,prior,seen,task=None,*,engine_room=False):
     if step==10:
         src=dict(run=run.name,step=10,capture_ns=None,received_ns=time.monotonic_ns())
         p=run/'0.npz'
@@ -53,10 +53,10 @@ def decide(run,turn,step,prior,seen,task=None):
     wire=dict(model='qwen4',temperature=0,reasoning_effort='low',max_tokens=4096,
               tools=[TOOL,WATCH,STOP],messages=[dict(role='system',content=system),
               dict(role='user',content=task or CUE_TASK.split('Propose one')[0].strip()),image])
-    return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True)
+    return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True,engine_room=engine_room)
 
 
-def respond(run,first,task=None):
+def respond(run,first,task=None,*,engine_room=False):
     """Only recorded evidence and proposals. One consumer, no actuator reference."""
     history=[]
     seen=[]
@@ -71,20 +71,20 @@ def respond(run,first,task=None):
             return dict(ready_ns=current['ready_ns'],packet=current,history=history,
                         disposition=kind,pending=pending)
         if arg['pending'] is not None:pending=arg['pending']
-        current=decide(run,current['epoch']+1,arg['step'],pending,seen,task)
+        current=decide(run,current['epoch']+1,arg['step'],pending,seen,task,engine_room=engine_room)
 
 
-def trial(s,mode,task=None):
+def trial(s,mode,task=None,*,engine_room=False):
     from concurrent.futures import ThreadPoolExecutor
     from r04_duplex import replay, wait_boundary, airborne, delta_goal
     run=s.arm.run
-    first=decide(run,1,10,None,[],task)
+    first=decide(run,1,10,None,[],task,engine_room=engine_room)
     s.event('watch_initial',packet=first)
     with ThreadPoolExecutor(1) as pool:
-        future=pool.submit(respond,run,first,task) if mode=='live' else None
+        future=pool.submit(respond,run,first,task,engine_room=engine_room) if mode=='live' else None
         replay(s,'ES10')
         boundary=time.monotonic_ns()
-        if future is None:future=pool.submit(respond,run,first,task)
+        if future is None:future=pool.submit(respond,run,first,task,engine_room=engine_room)
         while not future.done():wait_boundary(s,future,1)
         result=future.result()
     state=airborne(s)

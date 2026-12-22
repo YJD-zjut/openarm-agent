@@ -80,3 +80,67 @@ path, candidate, tool sequence or success oracle are given to the Agent. Observe
 retention of the actual new user goal, actual grasp/place effects, non-target
 disturbance and voluntary tool uptake. No automatic retry or global task cap.
 S004 remains first-task success/second protection failure and is never overwritten.
+
+R05S006–008 [Scientist][HC] S04/S06 matched development comparison, registered
+before runs. One fresh R04E initial0 per arm, same Qwen4, common Panda gateway,
+same R05S001.txt goal (blue cube lift and hold), same tool schemas including
+optional memory, no prompts about history or prescribed actions. Default session
+without extra sensor/review in all three. Each keeps ordinary task context.
+S006 empty journal, S007 historical excerpt, S008 conditional candidate. Prepare
+separate appendable journals via preview_history.prepare(Path('runs')/SOURCE,
+path, kind). Freeze starting hashes; no sharing later agent writes. No retries,
+no trial-wide caps; preserve protection and unknown. Stop affected runs for
+integrity issues. Never activate training or transfer action permissions.
+
+S002 wires 20–23 of R04F yellow transfer supply only prior model-visible tool
+feedback. Hash and call bindings, unchanged arguments, same measured body and
+snapshot checked offline. Raw and conditional share the excerpt. Conditional
+adds Scientist interpretation of r03_agent.Workspace.actor preview_move and
+prior_snapshot scope. This is a developer-curated interface lesson from real
+autonomous activity, not learned physics or proof of self-generated knowledge.
+No original goals, coordinates, poses, evaluation or future state supplied.
+No automatic injection. Single sequential samples, known regression layout,
+cache/order and generation variation uncontrolled. Not an unseen or causal test.
+
+Record (1) query selected, feedback returned and actual effective-wire delivery,
+(2) later preview choice and stale-depth refusals, including opportunities after
+movement, (3) actual independent target19 lift/hold, non-target effects, answer,
+requests/tokens/steps and elapsed time. Never infer uptake solely from delivery.
+If never queried, data availability is untested as an intervention; any performance
+difference cannot be credited to retrieved information. Keep negative outcomes.
+
+R05D006/007 [Scientist][H] developer timing controls, independent fresh R04F
+empty-hand sensor profile, two identical current-state holds of ten steps
+separated by one wall second without physics. D006 original global clock,
+D007 new per-command pacing. Compare measured input first-to-last time deltas,
+sim time, action and state traces, contacts, receipts and publications. No model,
+no task actions, no trial-specific changes to physical guards. This checks
+catch-up after a simulated decision pause, not continuous idle physics.
+Partner runs use a separate worktree and distinct output folders. No restart on
+unknown. The full model trial remains pinned and its writer owns its own world.
+
+R05D008–013 [Scientist][HC] S02 isolated conditional successor comparison.
+Use python -m rua_r05.signal_trial TAG. Fixed verified ES10 lift E02 via
+r04a_watch; held motion only through the single Session writer. No release,
+training, full autonomous pick claim, or direction chosen by developer. The
+model may commit immediately, request samples, leave a provisional intent,
+cancel or abstain. Study the signal at step20 rather than lift end (older
+R04S131–136 naturally requested step81, leaving little pick time). Explicit
+time is a task requirement, not a tool prescription. New cue is a visual
+material change only. No hidden condition in the prompt. No expiry/cap on
+task decisions; legacy r04a_watch now accepts explicit R05 engine room for
+counting, token allowance and transport. No change to old default.
+Original CueClock for both arms, no assumption of real-time pacing. Clock
+origins start at first physical input after initial model call. Measure
+actual per-step latency and residual drift. D006/007 concern the separate
+sensor profile only. R05D008 cue/live, 009 cue/serial, 010 unrelated/serial,
+011 unrelated/live, 012 unchanged/live, 013 unchanged/serial. One each, no
+retries. Serial processes requested recorded views after prefix; both use
+guarded holds until handoff. Classify completion during prefix, during hold,
+or after last physical sample separately. A response delivered after prefix
+does not prove a timely prefix decision. Keep real snapshots, timestamps,
+sampled commands, held-object displacement from pre-shift through tail, all
+diagnostics and costs. Compare actual chosen observation and direction, not
+only schedule. Reuse historical S264 late evidence separately; do not pool.
+This constrained task is not a full-body autonomous trial. No claims about
+replanning ongoing motor commands. Shared local inference lock before startup.

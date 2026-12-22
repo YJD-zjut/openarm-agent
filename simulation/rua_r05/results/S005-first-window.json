@@ -1,0 +1,213 @@
+{
+  "run": "919fc9dc83cd4bb6a9a585d07eebf543",
+  "after_turn": 60,
+  "state": "128975e1b7ec49c6922cd371e6b1482614",
+  "boundary_time_s": 9.649999999999892,
+  "steps": 193,
+  "root_tokens": 1223350,
+  "closes": [
+    {
+      "turn": 6,
+      "call": "call_89a4c3c644d643a384cccdba",
+      "execution": "128975e1b7ec49c6922cd371e6b14826/99",
+      "equal_next_wire": true,
+      "status": "motion_completed",
+      "step": 58,
+      "eef": [
+        0.06361871525435599,
+        0.07320469652212376,
+        0.1197601137540094
+      ],
+      "gap": 0.004001060075797435,
+      "checks": {
+        "empty": true,
+        "supported": false,
+        "opposed_recent": false
+      },
+      "physical_fingers": [
+        [],
+        []
+      ]
+    },
+    {
+      "turn": 13,
+      "call": "call_b6d65bd594e94e89b9787f33",
+      "execution": "128975e1b7ec49c6922cd371e6b14826/242",
+      "equal_next_wire": true,
+      "status": "motion_completed",
+      "step": 86,
+      "eef": [
+        0.062265027453258924,
+        0.0729893569004474,
+        0.11883602384790003
+      ],
+      "gap": 0.0039986369927621545,
+      "checks": {
+        "empty": true,
+        "supported": false,
+        "opposed_recent": false
+      },
+      "physical_fingers": [
+        [],
+        []
+      ]
+    },
+    {
+      "turn": 45,
+      "call": "call_a1ea245b3d7946c4861533c0",
+      "execution": "128975e1b7ec49c6922cd371e6b14826/804",
+      "equal_next_wire": true,
+      "status": "motion_completed",
+      "step": 124,
+      "eef": [
+        0.06278067811164799,
+        0.07262599820475607,
+        0.030169951872192305
+      ],
+      "gap": 0.05063555651749112,
+      "checks": {
+        "empty": false,
+        "supported": true,
+        "opposed_recent": true
+      },
+      "physical_fingers": [
+        [
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            16,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ]
+        ],
+        [
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            15,
+            19,
+            true
+          ],
+          [
+            16,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ],
+          [
+            17,
+            19,
+            true
+          ]
+        ]
+      ]
+    }
+  ],
+  "first_goal_body19": {
+    "net_m": [
+      -0.0013197364344448709,
+      -0.05530763480489935,
+      6.938893903907228e-17
+    ],
+    "max_free_opposed_rise_m": 0.07140474316478806,
+    "first_high_time_s": 6.449999999999512,
+    "dy_since_high_m": -0.05953572881334358,
+    "max_neighbor_shift_m": 4.5102810375396984e-17,
+    "table_no_finger_s": 1.01800000000034,
+    "table_tail_drift_m": 0.00029370915840186803,
+    "tcp_withdrawal_m": 0.08947375220694011,
+    "final_tcp_target_distance_m": 0.10116711479464963
+  },
+  "answer": "**Outcome: task completed successfully.**\n\n**Evidence:**\n- **Grasp:** At step 124 the gripper closed on the yellow box with confirmed opposed finger contacts (`opposed_recent: true`, gap ~0.05 m at closure).\n- **Lift:** The hand rose from z \u2248 0.030 m to z \u2248 0.099 m with the box held (opposed contact maintained, `supported: false` while airborne) \u2014 a lift of ~7 cm, well over the required 3 cm.\n- **Transport:** Moved in world Y from \u2248 0.073 m to \u2248 0.014 m \u2014 a displacement of ~5.9 cm in the negative Y direction, exceeding the 5 cm requirement.\n- **Placement:** `lower_until_support` stopped at a contact candidate with `supported: true` at z \u2248 0.029 m; the release with `supported_open`/zero-increment control completed, and the contact tracker then reported `empty: true`.\n- **Withdrawal:** The hand moved up to z \u2248 0.119 m, empty and clear.\n- **Final verification (current snapshot):** The yellow box's top surface is measured at world \u2248 (0.037, 0.018, 0.054) \u2014 the same top height (z \u2248 0.053) as at the start, confirming it rests on the table, and its Y position (~0.018) is ~5.5 cm below the original (~0.073). The wrist camera shows the box on the table below the raised, open hand.\n\n**Uncertainties:**\n- Surface samples are pixel-scoped, not object-center measurements; the box's exact center could differ by a centimeter or so, but the top-height and Y-shift evidence is consistent with a table-supported placement.\n- The lateral X position shifted slightly (~0.064 \u2192 ~0.037 in the sampled surface point), which is within the tolerance of pixel sampling and not constrained by the task.\n- The final release was verified only by the contact tracker (`empty: true`) and the visual/depth evidence of the box on the table; no slip after release was observed in the current frame.",
+  "files": {
+    "1.response": "a5863173e68c0fbb913f0452d385e292c0fa364bb38e28aacc3e1a36d17941f7",
+    "2.response": "0c41577ee1bec98ccf9600231d9fe871d1f3dbf7dd010fb817f27af05f78082f",
+    "3.response": "4dd9bbcab4f1c73622f045a4bc196cb49ccbad2cee3fcee23ea7d857f7be3f16",
+    "4.response": "a5cb8d17198253e4bf8c6061b37c61672f0586f54ee17a40215a277a3f7b610d",
+    "5.response": "84c506ecccb0206190848e12eae903b967013fd5c1599430ca35ea961b0bdcf3",
+    "6.response": "9d60fbbd08c195f314b1833175e86814ac2556924430f5ae733d01421537f7ea",
+    "7.wire": "c8d41cc4ae9daa11b47411a0ad6f7d42c380d3cc180010e532c60b3b57b31fc5",
+    "7.response": "6a4df7fd36610b3c4eaa8238b8b325cd6bd43ac4d0648d74c8f98000a14bf1aa",
+    "8.response": "426e5550a02924b9a6ac7c128cd6d465cd9a27784e066acd18bfa50c148c5d91",
+    "9.response": "ac2db1dabd7c92c0bccc9a68c312236fba1b179b86299069278bdd0084f859a4",
+    "10.response": "e2b61e532616197869a1e15b116235723535683618ffa09f18640c12d71942eb",
+    "11.response": "907ec406f04de2b98edf5f2a76c4ca0ee5f4998f72032c24346bb48da1451d49",
+    "12.response": "b9a46a91f4adc3305542df502ab8e794511fd5ef41bd7b6e4863ac2224b9b542",
+    "13.response": "785e84bc04fb0ec5190c4dc92d193088aea9f1702608ab7e69f6bc8c9021427d",
+    "14.wire": "5b8ab1f26507c4f86d80f364fc214a994d9bb050d2174316cdbd362daed34e12",
+    "14.response": "1008824c41ab35f241d1827a53fe9a60c8cc6ba3a2c3424b624197861aff65e9",
+    "15.response": "ba683a68c6a2d89f125b5bad50ce2499ae604bff8b1558dcbcf974d98bd6a54e",
+    "16.response": "60c4186073f6a65e4874284b6b4ed38450676e29a4b04ed384b230c1b6c582db",
+    "17.response": "ac6c8997a14347bad5189e6cafc009669ec8789b91c8f959db5857d88b3e06e1",
+    "18.response": "1d1b6524028931c58f4fe81b0b93784423f1c3483a4d4f917fa458a046eccb83",
+    "19.response": "1b2aa2972e69952107dbaff9a9ece1ca25ac2bed02a77a20103f5e8bdff30276",
+    "20.response": "17aa4ef2af4787e36e784febde206f8e9b8b47beef0c3b938e7d7266192e1b8a",
+    "21.response": "104ca6d87e5099a07fe7f10602bac828bcd3d99b54345efc7032ccc43a80153b",
+    "22.response": "85dafb5a49e419fe1b41e6c6f2967593f77f8a104d0aea5b28d18e3e64cc3bbd",
+    "23.response": "849a7193ea237253233613e92e910b88a83d24ad23361e5d973b140eb3377879",
+    "24.response": "30c71cdb7fca2086d39d1fc596f94dfee840921f163e65390393145e8eac175c",
+    "25.response": "6fb0b229e1b490db013f4852654433939fdf6e49821a05608e2d990983910e72",
+    "26.response": "cfabf49edb6db8e00517bd0d6a1e366e8fcf4593cf9bfed0f2b64d9b9f0622a6",
+    "27.response": "2464274abe7fc68a930da13ffa8b1a9f1cc4c544eb3392115569746150d9975a",
+    "28.response": "7f68d25db38c9157aaa934096d95ac448d0bca9d4ae671c9010e47b33b033146",
+    "29.response": "79d0d767285bf50922a342c2acfa74a8e2ffa01b4edfdf25941fe5770abdb733",
+    "30.response": "a5589b10f070db11f541bf9e2441d33011ac4b166d464310bbdfc96f61faeba4",
+    "31.response": "4074b86ac7ef4132a87bd929ca2ee8368e36cae6adddda6f166e819e514566e7",
+    "32.response": "7513b70a23be28a0c0a99902aa7297fafec55aad0c4138a7e69040748910decb",
+    "33.response": "ad1eda8856cc9ed90409fb72144af6ce3f52afdff9824e23d44e04374ac1ec3e",
+    "34.response": "b83d4e61390c9be3dd43cb01c07f9a358fed4a57ec89e259c2cfe8282cd5f28c",
+    "35.response": "c19b9a5d5a0bca15824dc4b243a07f5550e48975d8c7d93b0a5cea867161af6b",
+    "36.response": "4389725f361de844503491f1d3ea7dc24fd59753a7d3d76ed51340455b3f49a1",
+    "37.response": "eaca5bf80b9bac997ded0d1ee9c47f06aaab7565d7452f59631b3e397771b835",
+    "38.response": "5bdb26a72f0f9f533d450cbdcb84f2909cdcf0b8d73fb8474d2f3796a946d495",
+    "39.response": "524eae95abeb1439589e4b1343508ad644e8d888f274ff1a574fb5f9259da992",
+    "40.response": "ad7e4c05a36cb3bccba3025b2aa0d7e10a83cc542ad9d7c2efe11889608376b5",
+    "41.response": "2b38292976839a1c634d145077913e756f65a37fa4389d5886e6fd07ab9eea09",
+    "42.response": "b635ecbde5e83651d2399b7b176b632733d290c471c53652f79e1a5bf942abe4",
+    "43.response": "96a0469a462ee38643f9374fcc724595f9a5b788ebb96f3f6c81ad1d694b019a",
+    "44.response": "8a5bad579cc9a9e232d4e1a7f5868541e6ef0aa5cac15205571b36dc16ae60cf",
+    "45.response": "0479d8a9acbee1740392796c3198ea300e056662950a6f67536ad285f35d153f",
+    "46.wire": "42dfa5712344cc5f36ee978fc29cfd8f8844eeaedd0fd899ad2ac99138aac034",
+    "46.response": "05de578f5d6f7bcbbbcebba9b0feeae9fe7af386ec550bfed1ae86c270d69291",
+    "47.response": "c1d9a9858949bc1a28713f81328159a932e21621aad7ead625cdf19ef84771d8",
+    "48.response": "9532088ebfd7923fc51c0f529c184c0745c74b100f9a13a3ed7d1b481dee49f3",
+    "49.response": "05c52b22bdcd83d25b8c30ed0b858911149f38cd4501f1f7475d57e645ff283c",
+    "50.response": "f9028aaa7e9059bed95a12eef9c6d9a2456c56be2585876082daad559825f1f9",
+    "51.response": "1450f312b6fae9351121982784b37eeb20d50e7469a4a69c2f3737e563e08376",
+    "52.response": "45a66299db1faa573ad5cc86529bfc147d93593b03ee69c4d00d0c80b9414ac9",
+    "53.response": "d47920e4d75ba1526c144ff8f67910614f624471af73aaa066053fee32d5f031",
+    "54.response": "638a73f6eed3cae0621c0b5a1b794aabe429265c09414432bb187e58519a04bb",
+    "55.response": "3666c42c021454cd3993b6700f9fe71ffab654ed1df92ea3abbf917784989b56",
+    "56.response": "2d54f106840dfb5f0eeca124d15093cbc5185e42ce0631d66879c64e81aaa483",
+    "57.response": "d111fde68e3995bd5d75cd310840a3cb93c2ca6da2b80b1d0960d6043535d5d2",
+    "58.response": "48c57d2ff77ed5616a340478a66961a94c30c9037d43e8d329af5b6f07aaa1f8",
+    "59.response": "408e6271bb28c478726cf6347c215421a4f47a20bfcdb2b2ecbe6941ba886d75",
+    "60.response": "f2ea8c234bd5dc737f1e261eae5272440b3ee861f6f16bd9d6ead2d57ae6b5f2"
+  },
+  "scope": "First transfer window only. Receipt delivery does not establish causal use. No automatic training label."
+}

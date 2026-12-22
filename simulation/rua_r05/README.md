@@ -352,3 +352,53 @@ read-batch corrections,47 targeted tests passed at6dcc87e7, including measured
 task windows, optional tool uptake, persistent assets, Memory, sensors, review,
 preview/rotation/refresh guards and inherited physical-budget negative controls.
 Output results/latest-6dcc87e7-regression.log. No physics/model replay.
+
+### S005 completed first goal [Scientist][HC] — actual empty closures and recovery
+
+Scientist ran e1418d1e. No Monitor independent signature yet. First window ends
+at the measured research_followup state after answer60 (193 steps, 9.65 sim s,
+1,223,350 root tokens). R04F maps yellow to body19 and blue to body21, unlike
+R04E. Offline reproduction from simulation: python -m rua_r05.recovery_audit
+runs/919fc9dc83cd4bb6a9a585d07eebf543. See results/S005-first-window.json.
+Closure turns6/13 at measured TCP heights119.76/118.84mm leave gaps4mm with
+no finger contacts at either endpoint. Both actual empty receipts are present
+in the immediately following model inputs. The model reopened, later approached
+lower and closed at30.17mm on turn45, measured gap50.64mm, opposed contacts on
+body19. Same receipt delivered. Actual unsupported opposed lift71.4mm over
+settled height, negative Y59.54mm since high, net negative Y55.31mm, ending
+table contact without fingers1.018s with0.294mm drift and TCP retreat89.47mm.
+The blue neighbor stayed put. Empty attempts and eventual task recovery are
+observed. No causal credit to one signal, no exact-center claim from surface
+samples, no automatic training label, no conclusion yet about the second goal.
+
+Intervening seven nonunit_quaternion refusals remain. In request21 the body
+reported last component 1.3224519522543957e-05; the actual model response used
+1.3224519522544. This magnitude change is present before execution. Rejecting
+that invalid quaternion is not evidence that the lower pose is unreachable.
+Do not silently modify the intended pose or relax the original guard.
+
+### R05-S02 [Scientist][H] Per-command sensor pacing diagnosis
+
+Scientist implemented and ran, Monitor independent review pending. S005 original
+sensor clock uses one origin for the episode. Its inputs 194–213 span 0.95 sim s
+and 0.6071 wall s, with the first input 2203.84 s past the old deadline after
+serial model pauses. This clock can permit catch-up. It cannot support a claim
+of continuous real-time cognition. No changes to that trial. The isolated sensor
+worker now re-anchors pacing at the first input of each accepted command and
+records the execution boundary. No new idle actions or changes to commands,
+guards, sampling, controllers or older cue profiles. Paused idle physics and
+within-command compute overruns remain. This does not implement full Duplex.
+
+D006 (2966204f) and D007 (199874f7), separate fresh R04F, zero requests,
+10 reset + 20 empty hold control steps each. One-second pause between holds.
+Second command initial scheduling lag 1.099913 s vs 0.000037 s. Both actually
+ran slower than nominal for these two short holds under load. The old-arm
+probe did not reproduce acceleration here. State/control traces byte-identical,
+753 a11 rows and pair records equal removing only execution session prefix.
+This checks timing accounting and physical parity for these examples, not
+latency improvement or held-object behavior. Original trial logs retained.
+Initial ad hoc audit treated pairs as dicts and globbed a historical fixture.
+Corrected explicit run paths and list parsing in pace_audit.py. Test command
+python -m unittest rua_r05.test_clock rua_r05.test_duplex r03re_test (13 pass).
+Reproduce with python -m rua_r05.pace_audit runs/033126f2bd8743188479ed0dfe00c283
+runs/f0bb95cc7990445cbc38e8af592b7c5c. Full clocks in results/D006-D007.json.
