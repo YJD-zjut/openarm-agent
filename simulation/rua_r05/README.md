@@ -800,3 +800,16 @@ release does not resume unknown state, change safety, or turn the single pair
 into a stable causal finding. All future results retain this mid-batch pause.
 S009 evidence results/S009-{closed-summary,second-goal-physical}.json. Monitor
 review pending. No formal acceptance of unknown-classification changes.
+
+### [Scientist][HC] Actual S009/S010 initial-input parity
+
+results/S009-010-initial-parity.json records same config/source29b8ab97 and
+byte-identical decoded initial dual images. A first direct equality assertion
+failed: fresh snapshot/state/task event identities differ and native available
+output25823/25824 differs by one token. Masking only those explicit identity
+strings for offline comparison, and omitting output capacity, yields identical
+request content. No online renaming, seed change, token padding or replay.
+This confirms initial physical/image parity within this pair, not identical
+model paths, single-factor causal purity or eventual point-sheet utility.
+Subsequent histories diverge naturally. Scientist analysis; Monitor review
+pending. S010 is live, first-generation launch failure preserved separately.
