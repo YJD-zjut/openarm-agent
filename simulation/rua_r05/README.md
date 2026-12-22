@@ -261,3 +261,11 @@ interruption and uncertainty, though it lacks this privileged contact identity.
 No outcome or universal failure attribution is promoted to learned knowledge.
 Exact actual inputs, task preservation, both answers/physical results and
 contact evidence: results/S004-inventory.json. Independent review pending.
+
+S004 precontact evidence: model's p5 target(-.004,.124,.12), yaw0 preview
+reported palm0/finger6 visible overlaps and aperture visible_samples0. It later
+directly requested that goal. This provides a concrete warning-to-decision
+relation to examine, without making nonzero overlap a universal failure rule.
+Actual OSC path differs from ideal preview; target contact vs neighboring
+contact is not determined by counts alone, and no alternative's feasibility
+has been established by this trial.
