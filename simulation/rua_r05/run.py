@@ -18,6 +18,7 @@ def arguments(argv=None):
     p.add_argument('--id', required=True)
     p.add_argument('--scene', required=True)
     p.add_argument('--task-file', type=Path, required=True)
+    p.add_argument('--followup-task-file', type=Path, action='append', default=[], help='Further user goals after each terminal answer')
     p.add_argument('--duplex', action='store_true', help='Opt-in delegated in-motion visual review')
     p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
@@ -26,6 +27,9 @@ def arguments(argv=None):
         p.error('id must be an alphanumeric R05S identity')
     a.sensor_stream = a.sensor_stream or a.duplex
     a.task = a.task_file.read_text().strip()
+    a.followups = [p.read_text().strip() for p in a.followup_task_file]
+    if any(not t for t in a.followups):
+        p.error('follow-up tasks must be nonempty')
     if not a.task:
         p.error('task must be nonempty')
     return a
@@ -49,6 +53,7 @@ def run(a):
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
+                       followup_sha256=[sha256(t.encode()).hexdigest() for t in a.followups],
                        interpreter=sys.executable,
                        sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
@@ -76,7 +81,7 @@ def run(a):
                     source='autonomous', runtime='R04 Tasks/Continuous',
                     decision_cap=None, cumulative_token_cap=None,
                     session_seconds=None, step_cap=None)
-            trial(s, a.task, s.deadline)
+            trial(s, a.task, s.deadline, followup_tasks=a.followups)
         finally:
             s.close()
     finally:

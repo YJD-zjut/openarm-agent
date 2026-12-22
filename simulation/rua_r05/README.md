@@ -117,3 +117,16 @@ The integration test checks the actual R05 parse path accepts two independent
 previews, while inherited negative tests retain write/refresh/duplicate guards.
 S001 remains the original d6d5ebdc runtime, including this omission. Its outcome
 cannot be assigned exclusively to model capability. No running instance is patched.
+
+S06 multi-goal entry now exposes existing trial(followup_tasks=...) through
+repeatable --followup-task-file. Each additional user goal is supplied only after
+a terminal response in the same session. Task state and historical results remain.
+No success evaluator gates the next goal and no action sequence is injected.
+Follow-up goal hashes are recorded separately. This is developer-specified task
+continuation availability; autonomous multi-object behavior remains untested.
+
+Broadened local regressions passed 60 tests, fixed source b83033a6. The first
+broader invocation omitted repository-parent PYTHONPATH and one import failed;
+adding the actual deploy package root gave 60/60. Logs retained at
+/tmp/r05sync/regression.log and regression2.log. This is no physical regression
+claim. Actual sampling evidence remains D003/D004 only.
