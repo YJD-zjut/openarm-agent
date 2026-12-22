@@ -203,3 +203,18 @@ repeat, abstain or fail; preserve those outcomes. No claim of autonomous budget
 selection, full autonomous grasp, general continuous runtime, in-flight motion
 revision, learned skill or compute amortization follows from this fixed-prefix
 controlled task. No World/Self/guard/control/source-trajectory change is made.
+
+D014 actual failed before model dispatch: inherited r01_v2_count required Low
+unconditionally, although read-only frontend checks showed valid None template.
+Retain original initialization, error/service exit and0model replies; D015–019
+never started, no hidden retries. New D020–025 repeat the registered case/order
+as new IDs after a scoped engineering correction: count allow_none is default
+False, explicit True only in the controlled engine-window caller. All template,
+special-token/image identity, actual capacity, output-limit and usage checks
+remain; no arithmetic +1 patch or removed checking. Default historical Low
+contract unchanged. Actual local Low/None segment counts1228/1229 verified on
+original dual-image wire without generation. Future real usage still checked.
+No changes to task, image, body/control/guard or sampling path. No hot edits to
+old source. Each new ID once; stop batch on engineering/unknown, no retry.
+This is a new corrected-source development group, not a retroactive replacement
+for D014 or the historical Low group. All prior limitations remain.

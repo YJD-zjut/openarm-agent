@@ -53,7 +53,7 @@ def decide(run,turn,step,prior,seen,task=None,*,engine_room=False,reasoning_effo
     wire=dict(model='qwen4',temperature=0,reasoning_effort=reasoning_effort,max_tokens=4096,
               tools=[TOOL,WATCH,STOP],messages=[dict(role='system',content=system),
               dict(role='user',content=task or CUE_TASK.split('Propose one')[0].strip()),image])
-    return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True,engine_room=engine_room)
+    return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True,engine_room=engine_room,allow_none=reasoning_effort=="none")
 
 
 def respond(run,first,task=None,*,engine_room=False,reasoning_effort="low"):

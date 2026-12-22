@@ -77,5 +77,8 @@ if __name__=='__main__':
     if sys.argv[2:]==['fast']:
         from rua_r05.signal_trial import FAST_CASES
         cases=FAST_CASES
-    elif sys.argv[2:]:raise ValueError('optional group: fast')
+    elif sys.argv[2:]==['fast-v2']:
+        from rua_r05.signal_trial import READY_FAST_CASES
+        cases=READY_FAST_CASES
+    elif sys.argv[2:]:raise ValueError('optional group: fast or fast-v2')
     print(json.dumps(summarize(sys.argv[1],cases),indent=2))

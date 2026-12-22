@@ -17,14 +17,16 @@ FAST_CASES=dict(zip(('R05D014','R05D015','R05D016','R05D017','R05D018','R05D019'
                    [('cue','serial'),('cue','live'),('other','live'),('other','serial'),
                     ('same','serial'),('same','live')]))
 
+READY_FAST_CASES=dict(zip(('R05D020','R05D021','R05D022','R05D023','R05D024','R05D025'),FAST_CASES.values()))
+
 TASK=CUE_TASK.split('Propose one')[0].strip().replace(
     'as the signal.', 'as the signal. Use its colour at step 20 of the ongoing pick. '
     'Earlier or later colours need not represent that instant.')
 
 
 def main(tag):
-    condition,mode=(CASES|FAST_CASES)[tag]
-    reasoning_effort='none' if tag in FAST_CASES else 'low'
+    condition,mode=(CASES|FAST_CASES|READY_FAST_CASES)[tag]
+    reasoning_effort='none' if tag in (FAST_CASES|READY_FAST_CASES) else 'low'
     pins()
     load('ES10')
     with Path('runs','g-attempt-'+tag).open('x') as f:

@@ -41,15 +41,16 @@ def reads_or_single(choice):
         raise ValueError('unsupported batch')
     return batch
 
-def request(run,wire,info,turn,spent,*,paired=False,open_context=False,engine_room=False):
+def request(run,wire,info,turn,spent,*,paired=False,open_context=False,engine_room=False,allow_none=False):
+    if allow_none and not engine_room:raise ValueError('None profile only for explicit engine-window trials')
     if engine_room:
         from r04b_window import room
         if not open_context:raise ValueError('engine room only for independent live trials')
-        wire=dict(wire,max_tokens=room(count(wire)))
+        wire=dict(wire,max_tokens=room(count(wire,allow_none=allow_none)))
     raw=json.dumps(wire).encode()
     (run/f'{turn}.wire').write_bytes(raw)
     audit={}
-    n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=engine_room,engine_window=engine_room)
+    n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=engine_room,engine_window=engine_room,allow_none=allow_none)
     if open_context:
         if not 0<n<=32768-wire['max_tokens'] or spent<0:raise ValueError('context')
     else:check(n,spent)

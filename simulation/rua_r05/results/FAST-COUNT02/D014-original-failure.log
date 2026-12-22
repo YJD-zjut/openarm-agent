@@ -1,0 +1,23 @@
+/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/runs/4132b2cce408476da81aa9a76288aa7b
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/runs/4132b2cce408476da81aa9a76288aa7b
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/rua_r05/signal_trial.py", line 51, in <module>
+    main(sys.argv[1])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/rua_r05/signal_trial.py", line 43, in main
+    trial(s,mode,TASK,engine_room=True,reasoning_effort=reasoning_effort)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/r04a_watch.py", line 81, in trial
+    first=decide(run,1,10,None,[],task,engine_room=engine_room,reasoning_effort=reasoning_effort)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/r04a_watch.py", line 56, in decide
+    return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True,engine_room=engine_room)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/r02_live.py", line 48, in request
+    wire=dict(wire,max_tokens=room(count(wire)))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-duplex/simulation/r01_v2_count.py", line 19, in count
+    raise ValueError('outside V2 contract')
+ValueError: outside V2 contract
