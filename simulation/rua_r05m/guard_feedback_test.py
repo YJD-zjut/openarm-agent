@@ -1,0 +1,50 @@
+import json
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+from rua_r05m.guard_feedback import GuardFeedback,execution_state
+from rua_r05m.evidence import EvidenceView
+
+
+class Feedback(unittest.TestCase):
+    def body(self):
+        return SimpleNamespace(snap='captured',d=SimpleNamespace(time=7.5),ops=[{}],locked=False,
+            planner=SimpleNamespace(allowed='private-owner',payload=(123,'private-pose'),support=True),
+            current=lambda sid:None)
+
+    def test_registration_never_becomes_physical_or_global_authorization(self):
+        sim=self.body();result=execution_state(sim)
+        self.assertTrue(result['guard']['collision_payload_registered'])
+        self.assertTrue(all(value is None for value in result['physical_effect'].values()))
+        self.assertIsNone(result['dispatch_authorization'])
+        self.assertNotIn('private',json.dumps(result))
+        self.assertEqual((sim.d.time,len(sim.ops),sim.snap),(7.5,1,'captured'))
+
+    def test_locked_and_stale_are_readable_without_clearing_them(self):
+        sim=self.body();sim.locked=True
+        def stale(sid):raise ValueError('stale_snapshot')
+        sim.current=stale
+        result=execution_state(sim)
+        self.assertTrue(result['guard']['locked']);self.assertFalse(result['observation']['fresh'])
+        self.assertTrue(sim.locked)
+
+    def test_original_rejection_and_unknown_are_preserved(self):
+        sim=self.body();original=dict(status='stopped',reason='placement_precondition',partial=True,
+            halted=False,delivery='unknown',operation_number=1)
+        with patch.object(EvidenceView,'call',return_value=original):
+            result=GuardFeedback('ordinary').call(sim,'place_on_support',{},None)
+        self.assertEqual({k:v for k,v in result.items() if k!='execution_guard_state'},original)
+        self.assertNotIn('execution_guard_state',original)
+
+    def test_no_snapshot_is_not_claimed_fresh(self):
+        sim=self.body();sim.snap=None
+        self.assertIsNone(execution_state(sim)['observation']['fresh'])
+        self.assertFalse(GuardFeedback('ordinary').call(sim,'execution_state',{'extra':1},None)['dispatched'])
+
+    def test_only_optional_tool_added_original_task_unchanged(self):
+        old=EvidenceView('ordinary').setup();new=GuardFeedback('ordinary').setup()
+        self.assertEqual(old[0],new[0]);self.assertEqual(old[2:],new[2:])
+        self.assertEqual(old[1],new[1][:-1])
+
+
+if __name__=='__main__':unittest.main()
