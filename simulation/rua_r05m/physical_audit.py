@@ -19,6 +19,7 @@ def summarize(rows):
     assert len(physical)%25==0
     assert all(abs(row['time']-index*.002)<1e-8 for index,row in enumerate(physical))
     out={}
+    settled=next((row for row in reversed(rows) if row['key'][0]=='init'),None)
     for target in ('19','21'):
         initial=rows[0]['objects'][target];final=rows[-1]['objects'][target]
         def bilateral(row):
@@ -40,6 +41,11 @@ def summarize(rows):
             first_bilateral_unsupported_above_30mm_s=None if first_air is None else first_air['time'],
             displacement_after_first_air_m=None if first_air is None else [x-y for x,y in zip(final['xyz'],first_air['objects'][target]['xyz'])],
             max_excursion_from_initial_m=max(distance(row['objects'][target]['xyz'],initial['xyz']) for row in rows))
+        if settled is not None:
+            baseline=settled['objects'][target]['xyz'][2]
+            out[target].update(settled_initial_sim_s=settled['time'],settled_initial_z_m=baseline,
+                max_rise_from_settled_initial_m=max(row['objects'][target]['xyz'][2]-baseline for row in rows),
+                final_rise_from_settled_initial_m=final['xyz'][2]-baseline)
     return dict(control_steps=len(physical)//25,integration_pre_scan_rows=len(physical),
                 total_rows=len(rows),last_recorded_sim_s=rows[-1]['time'],objects=out,
                 limitation='Uses original recorded objects/clearance/finger flags; no compiled XML geometry recomputation, no semantic target identity certification, no task success or supervision label.')
