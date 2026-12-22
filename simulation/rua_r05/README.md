@@ -292,3 +292,8 @@ evaluation, cross-body policy transfer or both backends physically validated
 through this gateway. No new backend is silently selected. Eight offline
 launcher/context/task-evidence checks pass, with actual runpy mocked for routing.
 Further integration must use Monitor's actual environment and evidence contract.
+
+OpenArm gateway dependency is supplied by Monitor on research/r05-integration;
+the scientist branch alone intentionally does not duplicate rua_r05m. Use the
+common candidate for that route. Missing Monitor code remains an explicit import
+failure, never a fallback to another body. Gateway routing tests do not start it.
