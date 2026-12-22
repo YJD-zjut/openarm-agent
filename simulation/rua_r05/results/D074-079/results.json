@@ -1,0 +1,1140 @@
+[
+  {
+    "tag": "R05D074",
+    "run": "47b438fca66d4b2aa9a04e582c8c9fcb",
+    "condition": "cue",
+    "mode": "live",
+    "initial": [
+      [
+        "call_2f868b200f6849ac8f4d8c59",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 53135019875956
+      },
+      {
+        "epoch": 2,
+        "kind": "shift",
+        "arg": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 53136721483847
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_ee07069443634098895522a6",
+      "shift_world",
+      {
+        "delta_m": [
+          0.03,
+          0,
+          0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 53135507707876,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 53135026922130,
+      "prefix_end_ns": 53138561899656,
+      "request_send_ns": 53135727317760,
+      "response_received_ns": 53136721348075,
+      "intent_ready_ns": 53136721483847,
+      "request_interval_overlap_prefix_s": 0.994030315,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": true,
+      "new_capture_and_ready_within_prefix": true,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 104,
+        "completion_details": {
+          "reasoning_tokens": 28
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 83,
+        "completion_details": {
+          "reasoning_tokens": 24
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 53136721483847,
+    "prefix_end_ns": 53138561899656,
+    "ready_minus_prefix_end_s": -1.840415809,
+    "consumed_minus_ready_s": 1.857756401,
+    "last_physical_sample_before_ready": 38,
+    "consumed_step": 81,
+    "object_delta_after_handoff_m": [
+      0.029323108593725125,
+      1.9259116804178078e-05,
+      -0.0008457019270501076
+    ],
+    "physical": {
+      "net_m": [
+        -0.02072413449189086,
+        -0.0003839307711679049,
+        0.06375619296586402
+      ],
+      "max_free_opposed_rise_m": 0.06882574829782705,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00044793440247594546,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.00703195978614732
+    },
+    "root_tokens": 2633,
+    "source_wire": "686ef5303d61fc9fd0aa0dc78a63fd3e44ca4ff44b7bc354b5ee2983f5c43aa6",
+    "outcome": [
+      {
+        "id": "ae11cbbfa8ee4a03a9998a3f0852546f/75",
+        "kind": "watch_outcome",
+        "wall_ns": 53139023494247,
+        "status": "motion_completed",
+        "step": 90,
+        "ns": 53139023491102
+      }
+    ],
+    "sha256": {
+      "ae11cbbfa8ee4a03a9998a3f0852546f.jsonl": "011c23f3b7cd6dfbcce36dd7c37340c9657e4ec4b083f295124a447087e0961c",
+      "clock.jsonl": "bee1b39b7b45f74c4bb8d0c853900dc16103a65eef418d021965864160034a82",
+      "candidate-2.json": "2626d2937dbedfc4484ad00bda9624c5ced068d0076fc30b06fcd308d5f24065"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established.",
+    "verified": {
+      "run": "47b438fca66d4b2aa9a04e582c8c9fcb",
+      "ledger": "011c23f3b7cd6dfbcce36dd7c37340c9657e4ec4b083f295124a447087e0961c",
+      "turns": [
+        {
+          "epoch": 1,
+          "step": 10,
+          "frame_sha256": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812",
+          "repeated_capture": false,
+          "kind": "review_at",
+          "proposed_m": null,
+          "prior_m": null,
+          "ready_minus_pick_end_s": -3.5420237,
+          "captured_and_ready_during_pick": false,
+          "wire": "9e5740002cbf6ab5364ec8c1a6886f81d8fb97ada3c153de83503413b2b4d1cb",
+          "response": "fc2402ef6674bdf760a4145625b0862789f66b6914202e433acb6f03ee1a62f4",
+          "native_pair": false,
+          "tokens": 1254,
+          "visible_image_payload": [
+            "f03d0ab9d55ffd6327ac18641a616d2a42316729986f7117776c3af6ced3073e",
+            "6a04d5dad03a3d09bd7421db3c465f46a41faddc6e0890bf0df857ae7c204343"
+          ],
+          "send_to_ready_s": 1.340840783
+        },
+        {
+          "epoch": 2,
+          "step": 20,
+          "frame_sha256": "1b077e0cebd498bd14f25cc1ca8ee9438ca262af7790cfc017419e3289d9ee49",
+          "repeated_capture": false,
+          "kind": "shift_world",
+          "proposed_m": [
+            0.03,
+            0,
+            0
+          ],
+          "prior_m": null,
+          "ready_minus_pick_end_s": -1.840415809,
+          "captured_and_ready_during_pick": true,
+          "wire": "686ef5303d61fc9fd0aa0dc78a63fd3e44ca4ff44b7bc354b5ee2983f5c43aa6",
+          "response": "a416b4a7a96a0741fdfee4b6b0dfc498de1565e8588baab2a6f5b84e67d4db9b",
+          "native_pair": true,
+          "tokens": 1379,
+          "visible_image_payload": [
+            "4c15eae9fb0de9e2c0b66d75ac41d9ca82701c540a312f4553d55f998da32562",
+            "ff1c3dbdf4851ce567dcc2f163d3c9c5110d17938f776e2fdab5dd4017c5776b"
+          ],
+          "send_to_ready_s": 0.994166087
+        }
+      ],
+      "verified_moves_after_consume": 1,
+      "shortened_wait_steps": []
+    },
+    "read_count": 1,
+    "repeated_frames": 0,
+    "ready_after_requested_frame_within_pick": true,
+    "native_read": true
+  },
+  {
+    "tag": "R05D075",
+    "run": "8a8dceab870646a5a3ef8e7368212e51",
+    "condition": "other",
+    "mode": "live",
+    "initial": [
+      [
+        "call_701e8618228d4a11a6f1311b",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 53144293767962
+      },
+      {
+        "epoch": 2,
+        "kind": "shift",
+        "arg": [
+          -0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 53147986773598
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_9553656684ce457e9d0d9943",
+      "shift_world",
+      {
+        "delta_m": [
+          -0.03,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 53144786485318,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 53144305387851,
+      "prefix_end_ns": 53148233837411,
+      "request_send_ns": 53145013120666,
+      "response_received_ns": 53147986634550,
+      "intent_ready_ns": 53147986773598,
+      "request_interval_overlap_prefix_s": 2.973513884,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": true,
+      "new_capture_and_ready_within_prefix": true,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 104,
+        "completion_details": {
+          "reasoning_tokens": 28
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 623,
+        "completion_details": {
+          "reasoning_tokens": 152
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 53147986773598,
+    "prefix_end_ns": 53148233837411,
+    "ready_minus_prefix_end_s": -0.247063813,
+    "consumed_minus_ready_s": 0.26490234,
+    "last_physical_sample_before_ready": 74,
+    "consumed_step": 81,
+    "object_delta_after_handoff_m": [
+      -0.027827182680949025,
+      0.0002120100934481367,
+      0.0011682183347477837
+    ],
+    "physical": {
+      "net_m": [
+        -0.077874425766565,
+        -0.0001911797945239463,
+        0.06577011322766191
+      ],
+      "max_free_opposed_rise_m": 0.06577011322766191,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00025518342583198683,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007012692033398634
+    },
+    "root_tokens": 2776,
+    "source_wire": "12c1dc3c0c4e4b421d6a2b940830f74175f536d08ff4d7aa702ae7eada171859",
+    "outcome": [
+      {
+        "id": "42eb35b9972446398e2bc3822c635384/75",
+        "kind": "watch_outcome",
+        "wall_ns": 53148447475045,
+        "status": "motion_completed",
+        "step": 86,
+        "ns": 53148447471551
+      }
+    ],
+    "sha256": {
+      "42eb35b9972446398e2bc3822c635384.jsonl": "fd1873f247db4df89e6a6d2ca687d584265f869ef6e8a9cf78089e722ad49cfd",
+      "clock.jsonl": "c6ca9cf8b7675aa24c0530367bf45ec193c0e279247b0eedf07dbb3a1c5cda17",
+      "candidate-2.json": "7be28c444c6c3ba01657e08761c47acde95acffe3e26fe7aab0b573083321a71"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established.",
+    "verified": {
+      "run": "8a8dceab870646a5a3ef8e7368212e51",
+      "ledger": "fd1873f247db4df89e6a6d2ca687d584265f869ef6e8a9cf78089e722ad49cfd",
+      "turns": [
+        {
+          "epoch": 1,
+          "step": 10,
+          "frame_sha256": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812",
+          "repeated_capture": false,
+          "kind": "review_at",
+          "proposed_m": null,
+          "prior_m": null,
+          "ready_minus_pick_end_s": -3.940069449,
+          "captured_and_ready_during_pick": false,
+          "wire": "9e5740002cbf6ab5364ec8c1a6886f81d8fb97ada3c153de83503413b2b4d1cb",
+          "response": "7754ec88ab6ab31bff0aa9c1f44868b53c97b88b7867fc75fc471a7640bac29d",
+          "native_pair": false,
+          "tokens": 1255,
+          "visible_image_payload": [
+            "f03d0ab9d55ffd6327ac18641a616d2a42316729986f7117776c3af6ced3073e",
+            "6a04d5dad03a3d09bd7421db3c465f46a41faddc6e0890bf0df857ae7c204343"
+          ],
+          "send_to_ready_s": 0.836799407
+        },
+        {
+          "epoch": 2,
+          "step": 20,
+          "frame_sha256": "057c337cfbfaa153936e089d79dab1477f3bc877b2dfe0cc6da0d209256c55d5",
+          "repeated_capture": false,
+          "kind": "shift_world",
+          "proposed_m": [
+            -0.03,
+            0.0,
+            0.0
+          ],
+          "prior_m": null,
+          "ready_minus_pick_end_s": -0.247063813,
+          "captured_and_ready_during_pick": true,
+          "wire": "12c1dc3c0c4e4b421d6a2b940830f74175f536d08ff4d7aa702ae7eada171859",
+          "response": "e646d9bc3db0cd0a1b2c38c7f4d72b07bd0c418df77a9f4c39b07e2bb63cf58f",
+          "native_pair": true,
+          "tokens": 1521,
+          "visible_image_payload": [
+            "9eb1f8775c418ca77a8293a0ccac72db6b5e466ddee153ae1896fba83360cd8a",
+            "d45b603983351feec342e8f71b43674c795620eb0d102cded251feb38a20f645"
+          ],
+          "send_to_ready_s": 2.973652932
+        }
+      ],
+      "verified_moves_after_consume": 1,
+      "shortened_wait_steps": []
+    },
+    "read_count": 1,
+    "repeated_frames": 0,
+    "ready_after_requested_frame_within_pick": true,
+    "native_read": true
+  },
+  {
+    "tag": "R05D076",
+    "run": "a5f92b2c8e954d8ca1124721cbdb3d7a",
+    "condition": "cue",
+    "mode": "serial",
+    "initial": [
+      [
+        "call_357bcc2579a14fa48ad66c19",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 53153410942211
+      },
+      {
+        "epoch": 2,
+        "kind": "shift",
+        "arg": [
+          0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 53158756414913
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_b286c25a7aeb4da3837d957a",
+      "shift_world",
+      {
+        "delta_m": [
+          0.03,
+          0,
+          0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 53153902794159,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 53153421914410,
+      "prefix_end_ns": 53156957450424,
+      "request_send_ns": 53157196909754,
+      "response_received_ns": 53158756318799,
+      "intent_ready_ns": 53158756414913,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 104,
+        "completion_details": {
+          "reasoning_tokens": 28
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 110,
+        "completion_details": {
+          "reasoning_tokens": 26
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 53158756414913,
+    "prefix_end_ns": 53156957450424,
+    "ready_minus_prefix_end_s": 1.798964489,
+    "consumed_minus_ready_s": 0.03383914,
+    "last_physical_sample_before_ready": 105,
+    "consumed_step": 106,
+    "object_delta_after_handoff_m": [
+      0.029006971639973112,
+      4.79280503404983e-06,
+      -0.0008160462730217172
+    ],
+    "physical": {
+      "net_m": [
+        -0.02186489321359076,
+        -0.0003248895237307134,
+        0.06179541284652239
+      ],
+      "max_free_opposed_rise_m": 0.06602450100080631,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00038889315503875393,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007047223333009342
+    },
+    "root_tokens": 2621,
+    "source_wire": "32fa1c53014856101bc653c5bfb1a7b0db49c45eba6c355b906ad8fc21fa9bde",
+    "outcome": [
+      {
+        "id": "070c728e852d4589ad807ef0c17d2111/117",
+        "kind": "watch_outcome",
+        "wall_ns": 53159081319527,
+        "status": "motion_completed",
+        "step": 113,
+        "ns": 53159081316585
+      }
+    ],
+    "sha256": {
+      "070c728e852d4589ad807ef0c17d2111.jsonl": "97c32688cadb15fbe29ab8b82435aac3fcedaade0b2a300fee158a5982597376",
+      "clock.jsonl": "80edf01c1b4a69fddc3db469194561d465c49575f9f9c3335c3dee6ab5b3210f",
+      "candidate-2.json": "97bb9c20965b43f66e73a2460771486a52ad35c9019c6fff1b55d7129da10618"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established.",
+    "verified": {
+      "run": "a5f92b2c8e954d8ca1124721cbdb3d7a",
+      "ledger": "97c32688cadb15fbe29ab8b82435aac3fcedaade0b2a300fee158a5982597376",
+      "turns": [
+        {
+          "epoch": 1,
+          "step": 10,
+          "frame_sha256": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812",
+          "repeated_capture": false,
+          "kind": "review_at",
+          "proposed_m": null,
+          "prior_m": null,
+          "ready_minus_pick_end_s": -3.546508213,
+          "captured_and_ready_during_pick": false,
+          "wire": "9e5740002cbf6ab5364ec8c1a6886f81d8fb97ada3c153de83503413b2b4d1cb",
+          "response": "5d62cd7f3ea2e212c401de5f421051b9b66fe26762fb2db111197da4b9d85513",
+          "native_pair": false,
+          "tokens": 1235,
+          "visible_image_payload": [
+            "f03d0ab9d55ffd6327ac18641a616d2a42316729986f7117776c3af6ced3073e",
+            "6a04d5dad03a3d09bd7421db3c465f46a41faddc6e0890bf0df857ae7c204343"
+          ],
+          "send_to_ready_s": 0.641119184
+        },
+        {
+          "epoch": 2,
+          "step": 20,
+          "frame_sha256": "20550eda6fb92f4ae7f5278ceab613c63212c060a203acbbe02ee231661a60e8",
+          "repeated_capture": false,
+          "kind": "shift_world",
+          "proposed_m": [
+            0.03,
+            0,
+            0
+          ],
+          "prior_m": null,
+          "ready_minus_pick_end_s": 1.798964489,
+          "captured_and_ready_during_pick": false,
+          "wire": "32fa1c53014856101bc653c5bfb1a7b0db49c45eba6c355b906ad8fc21fa9bde",
+          "response": "2166d232d23a3b67c2e270d11637a9c93f33c7b9caeaba88ab005bae651cfbce",
+          "native_pair": true,
+          "tokens": 1386,
+          "visible_image_payload": [
+            "4c15eae9fb0de9e2c0b66d75ac41d9ca82701c540a312f4553d55f998da32562",
+            "ff1c3dbdf4851ce567dcc2f163d3c9c5110d17938f776e2fdab5dd4017c5776b"
+          ],
+          "send_to_ready_s": 1.559505159
+        }
+      ],
+      "verified_moves_after_consume": 1,
+      "shortened_wait_steps": [
+        1
+      ]
+    },
+    "read_count": 1,
+    "repeated_frames": 0,
+    "ready_after_requested_frame_within_pick": false,
+    "native_read": true
+  },
+  {
+    "tag": "R05D077",
+    "run": "c28c1f765bbe4abea12296c5bc86bbe9",
+    "condition": "other",
+    "mode": "serial",
+    "initial": [
+      [
+        "call_6493dea1b1f540a48dec71dd",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 53164142472084
+      },
+      {
+        "epoch": 2,
+        "kind": "shift",
+        "arg": [
+          -0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 53169951244035
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_b640ce9c68494be6aa4eb737",
+      "shift_world",
+      {
+        "delta_m": [
+          -0.03,
+          0,
+          0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 53164634759485,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 53164153652287,
+      "prefix_end_ns": 53167689386482,
+      "request_send_ns": 53167924532133,
+      "response_received_ns": 53169951108048,
+      "intent_ready_ns": 53169951244035,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 104,
+        "completion_details": {
+          "reasoning_tokens": 28
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 182,
+        "completion_details": {
+          "reasoning_tokens": 55
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 53169951244035,
+    "prefix_end_ns": 53167689386482,
+    "ready_minus_prefix_end_s": 2.261857553,
+    "consumed_minus_ready_s": 0.033867035,
+    "last_physical_sample_before_ready": 123,
+    "consumed_step": 124,
+    "object_delta_after_handoff_m": [
+      -0.02869494712932001,
+      0.00011558058757827477,
+      0.0008150769898369742
+    ],
+    "physical": {
+      "net_m": [
+        -0.07885252057347755,
+        -0.00016916305858761388,
+        0.06391522292212785
+      ],
+      "max_free_opposed_rise_m": 0.06622863034055071,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00023316668989565442,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.00706250731065684
+    },
+    "root_tokens": 2682,
+    "source_wire": "fe372718583d59e75c29534158fb0bcf5d75dd5e6e443e64af4f23177689fa6c",
+    "outcome": [
+      {
+        "id": "b81462cdc4c84d4896cb4fe75018c68c/131",
+        "kind": "watch_outcome",
+        "wall_ns": 53170258281410,
+        "status": "motion_completed",
+        "step": 131,
+        "ns": 53170258278141
+      }
+    ],
+    "sha256": {
+      "b81462cdc4c84d4896cb4fe75018c68c.jsonl": "77e5993ac8b549802c399af2a7bb31fcd11d77330f71950399c63cac11c52e01",
+      "clock.jsonl": "63870b92956db533acbdadf16fb4560c990ed4e368ea4f73bd42617029a91ef8",
+      "candidate-2.json": "2bbd4879f5966a7b7465423b6421ba4b36581c9fcddf086ffd063450d14033f1"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established.",
+    "verified": {
+      "run": "c28c1f765bbe4abea12296c5bc86bbe9",
+      "ledger": "77e5993ac8b549802c399af2a7bb31fcd11d77330f71950399c63cac11c52e01",
+      "turns": [
+        {
+          "epoch": 1,
+          "step": 10,
+          "frame_sha256": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812",
+          "repeated_capture": false,
+          "kind": "review_at",
+          "proposed_m": null,
+          "prior_m": null,
+          "ready_minus_pick_end_s": -3.546914398,
+          "captured_and_ready_during_pick": false,
+          "wire": "9e5740002cbf6ab5364ec8c1a6886f81d8fb97ada3c153de83503413b2b4d1cb",
+          "response": "45e2c214842387c4ceaf6401603b42b3683cdabf385248925218f407178cc402",
+          "native_pair": false,
+          "tokens": 1252,
+          "visible_image_payload": [
+            "f03d0ab9d55ffd6327ac18641a616d2a42316729986f7117776c3af6ced3073e",
+            "6a04d5dad03a3d09bd7421db3c465f46a41faddc6e0890bf0df857ae7c204343"
+          ],
+          "send_to_ready_s": 0.790756045
+        },
+        {
+          "epoch": 2,
+          "step": 20,
+          "frame_sha256": "36b2dc9f166f20f3851c23418d99fa8bd88f7413968ea309bbb8ef58329aed31",
+          "repeated_capture": false,
+          "kind": "shift_world",
+          "proposed_m": [
+            -0.03,
+            0,
+            0
+          ],
+          "prior_m": null,
+          "ready_minus_pick_end_s": 2.261857553,
+          "captured_and_ready_during_pick": false,
+          "wire": "fe372718583d59e75c29534158fb0bcf5d75dd5e6e443e64af4f23177689fa6c",
+          "response": "2389600d119f1e0cc6086583254182bc0228de0fa5dfa3d644d68f6a1c61c641",
+          "native_pair": true,
+          "tokens": 1430,
+          "visible_image_payload": [
+            "9eb1f8775c418ca77a8293a0ccac72db6b5e466ddee153ae1896fba83360cd8a",
+            "d45b603983351feec342e8f71b43674c795620eb0d102cded251feb38a20f645"
+          ],
+          "send_to_ready_s": 2.026711902
+        }
+      ],
+      "verified_moves_after_consume": 1,
+      "shortened_wait_steps": [
+        7
+      ]
+    },
+    "read_count": 1,
+    "repeated_frames": 0,
+    "ready_after_requested_frame_within_pick": false,
+    "native_read": true
+  },
+  {
+    "tag": "R05D078",
+    "run": "6aa1308003614c92ad4bb76f32030a0d",
+    "condition": "same",
+    "mode": "live",
+    "initial": [
+      [
+        "call_f4e811869a75467287d650ec",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 53175436971953
+      },
+      {
+        "epoch": 2,
+        "kind": "shift",
+        "arg": [
+          -0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 53179038205940
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_489ab6a1b02141dba2933221",
+      "shift_world",
+      {
+        "delta_m": [
+          -0.03,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 53175929532235,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 53175448302428,
+      "prefix_end_ns": 53179533666674,
+      "request_send_ns": 53176155234751,
+      "response_received_ns": 53179038103533,
+      "intent_ready_ns": 53179038205940,
+      "request_interval_overlap_prefix_s": 2.882868782,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": true,
+      "new_capture_and_ready_within_prefix": true,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 104,
+        "completion_details": {
+          "reasoning_tokens": 28
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 669,
+        "completion_details": {
+          "reasoning_tokens": 159
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 53179038205940,
+    "prefix_end_ns": 53179533666674,
+    "ready_minus_prefix_end_s": -0.495460734,
+    "consumed_minus_ready_s": 0.512684668,
+    "last_physical_sample_before_ready": 68,
+    "consumed_step": 81,
+    "object_delta_after_handoff_m": [
+      -0.027827182680949025,
+      0.0002120100934481367,
+      0.0011682183347477837
+    ],
+    "physical": {
+      "net_m": [
+        -0.077874425766565,
+        -0.0001911797945239463,
+        0.06577011322766191
+      ],
+      "max_free_opposed_rise_m": 0.06577011322766191,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00025518342583198683,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007012692033398634
+    },
+    "root_tokens": 2769,
+    "source_wire": "c2482a81c8cd72b7c313cf4cea32cb1a2a2172a5a54beb43a149683e54858d0f",
+    "outcome": [
+      {
+        "id": "158ff7d3f37f4fefb4bbdb129ce84927/75",
+        "kind": "watch_outcome",
+        "wall_ns": 53179749981237,
+        "status": "motion_completed",
+        "step": 86,
+        "ns": 53179749977837
+      }
+    ],
+    "sha256": {
+      "158ff7d3f37f4fefb4bbdb129ce84927.jsonl": "3c12baefa350067d54aa1989a4b1b4ba802321b80d7b9176e997daedfebd9837",
+      "clock.jsonl": "46d2d0073a3a7a27741fe3ccbb1606410334d633ec53f04b84f83f93b900dbed",
+      "candidate-2.json": "58512a0eebbfe24b6a0798a6256c517af4d4b1e4e41e83e83edbb99ea65ad548"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established.",
+    "verified": {
+      "run": "6aa1308003614c92ad4bb76f32030a0d",
+      "ledger": "3c12baefa350067d54aa1989a4b1b4ba802321b80d7b9176e997daedfebd9837",
+      "turns": [
+        {
+          "epoch": 1,
+          "step": 10,
+          "frame_sha256": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812",
+          "repeated_capture": false,
+          "kind": "review_at",
+          "proposed_m": null,
+          "prior_m": null,
+          "ready_minus_pick_end_s": -4.096694721,
+          "captured_and_ready_during_pick": false,
+          "wire": "9e5740002cbf6ab5364ec8c1a6886f81d8fb97ada3c153de83503413b2b4d1cb",
+          "response": "0915885d603ee88e242081b9d8c79e4e02baafe0fcc6d125752baa960ce155b1",
+          "native_pair": false,
+          "tokens": 1252,
+          "visible_image_payload": [
+            "f03d0ab9d55ffd6327ac18641a616d2a42316729986f7117776c3af6ced3073e",
+            "6a04d5dad03a3d09bd7421db3c465f46a41faddc6e0890bf0df857ae7c204343"
+          ],
+          "send_to_ready_s": 0.795546382
+        },
+        {
+          "epoch": 2,
+          "step": 20,
+          "frame_sha256": "1a94ca9fc052f3031b7f75e97925dbcdf5019b00fff0ec107e56185b483544c7",
+          "repeated_capture": false,
+          "kind": "shift_world",
+          "proposed_m": [
+            -0.03,
+            0.0,
+            0.0
+          ],
+          "prior_m": null,
+          "ready_minus_pick_end_s": -0.495460734,
+          "captured_and_ready_during_pick": true,
+          "wire": "c2482a81c8cd72b7c313cf4cea32cb1a2a2172a5a54beb43a149683e54858d0f",
+          "response": "915a7267bd5b7104dee80e28bf3a97a7f7e622f0c30dc6c953da009f690187f9",
+          "native_pair": true,
+          "tokens": 1517,
+          "visible_image_payload": [
+            "cde4925692ab2ae1078d41cf61f134226bcd5ff6dc351d45f62c8e1eb316f561",
+            "151963d44a90b965e395098b826a508efdd5ac089ccbf9a8f697922953266be4"
+          ],
+          "send_to_ready_s": 2.882971189
+        }
+      ],
+      "verified_moves_after_consume": 1,
+      "shortened_wait_steps": []
+    },
+    "read_count": 1,
+    "repeated_frames": 0,
+    "ready_after_requested_frame_within_pick": true,
+    "native_read": true
+  },
+  {
+    "tag": "R05D079",
+    "run": "f7d30adfc461426c88204796d1194301",
+    "condition": "same",
+    "mode": "serial",
+    "initial": [
+      [
+        "call_c9abb55276a2400991a3be18",
+        "review_at",
+        {
+          "step": 20
+        }
+      ]
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "kind": "review",
+        "arg": {
+          "step": 20,
+          "pending": null
+        },
+        "prior": null,
+        "source_step": 10,
+        "ready_ns": 53184622778102
+      },
+      {
+        "epoch": 2,
+        "kind": "shift",
+        "arg": [
+          -0.03,
+          0.0,
+          0.0
+        ],
+        "prior": null,
+        "source_step": 20,
+        "ready_ns": 53189579683114
+      }
+    ],
+    "selected": "shift",
+    "final_call": [
+      "call_c611aa47ed034d6fa3ec0ade",
+      "shift_world",
+      {
+        "delta_m": [
+          -0.03,
+          0,
+          0
+        ]
+      }
+    ],
+    "observed_step": 20,
+    "capture_ns": 53185114978028,
+    "timing": {
+      "known": true,
+      "prefix_start_ns": 53184633924861,
+      "prefix_end_ns": 53188168748286,
+      "request_send_ns": 53188401295887,
+      "response_received_ns": 53189579582767,
+      "intent_ready_ns": 53189579683114,
+      "request_interval_overlap_prefix_s": 0.0,
+      "source_captured_within_prefix": true,
+      "ready_within_prefix": false,
+      "new_capture_and_ready_within_prefix": false,
+      "scope": "Temporal evidence only, including request/queue/transport. Not relevance, semantic correctness, actuation, model-only inference time or task value."
+    },
+    "reasoning_observations": [
+      {
+        "turn": 1,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 81,
+        "completion_details": {
+          "reasoning_tokens": 24
+        },
+        "finish_reason": "tool_calls"
+      },
+      {
+        "turn": 2,
+        "requested_reasoning_effort": "low",
+        "actual_model": "qwen4",
+        "reasoning_content_characters": 125,
+        "completion_details": {
+          "reasoning_tokens": 39
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "ready_ns": 53189579683114,
+    "prefix_end_ns": 53188168748286,
+    "ready_minus_prefix_end_s": 1.410934828,
+    "consumed_minus_ready_s": 0.065965046,
+    "last_physical_sample_before_ready": 104,
+    "consumed_step": 105,
+    "object_delta_after_handoff_m": [
+      -0.028686467208443756,
+      0.00011962364543886828,
+      0.0008203801637199082
+    ],
+    "physical": {
+      "net_m": [
+        -0.07959996868834408,
+        -0.00021089273963918742,
+        0.0633971127410365
+      ],
+      "max_free_opposed_rise_m": 0.06574124234231274,
+      "first_high_time_s": 3.763999999999807,
+      "dy_since_high_m": -0.00027489637094722796,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.007045950993752256
+    },
+    "root_tokens": 2630,
+    "source_wire": "faba076877b8e0eab314f305813d8191abc5453b52aeffe2b1f057076ea3bc2e",
+    "outcome": [
+      {
+        "id": "25f4a87d3b3b4551b248a2b6b14e1435/103",
+        "kind": "watch_outcome",
+        "wall_ns": 53189915667231,
+        "status": "motion_completed",
+        "step": 112,
+        "ns": 53189915664143
+      }
+    ],
+    "sha256": {
+      "25f4a87d3b3b4551b248a2b6b14e1435.jsonl": "f723664b1bb4f98e8f69dd100a8e2559eddbfccd939f59f5a70f0a8922eb9899",
+      "clock.jsonl": "578839145bde16bd92a53d95ac4442eadda72ba9a53f6e1e512728914e5096f7",
+      "candidate-2.json": "b4220eef59120c81bf8b497eaec4485b39db408abb0e67d61001088db826e975"
+    },
+    "scope": "Fixed ES10 grasp and controlled signal; voluntary successor. No in-flight motion revision established.",
+    "verified": {
+      "run": "f7d30adfc461426c88204796d1194301",
+      "ledger": "f723664b1bb4f98e8f69dd100a8e2559eddbfccd939f59f5a70f0a8922eb9899",
+      "turns": [
+        {
+          "epoch": 1,
+          "step": 10,
+          "frame_sha256": "3ed16ebb92ee8237d4862ee42bdbe8bb52fea2c7375b6cf32beea95abf1cb812",
+          "repeated_capture": false,
+          "kind": "review_at",
+          "proposed_m": null,
+          "prior_m": null,
+          "ready_minus_pick_end_s": -3.545970184,
+          "captured_and_ready_during_pick": false,
+          "wire": "9e5740002cbf6ab5364ec8c1a6886f81d8fb97ada3c153de83503413b2b4d1cb",
+          "response": "425e8429ebdbef6235295cc69ee5a059b8eb3d234052686c57ed3cbb8013339a",
+          "native_pair": false,
+          "tokens": 1231,
+          "visible_image_payload": [
+            "f03d0ab9d55ffd6327ac18641a616d2a42316729986f7117776c3af6ced3073e",
+            "6a04d5dad03a3d09bd7421db3c465f46a41faddc6e0890bf0df857ae7c204343"
+          ],
+          "send_to_ready_s": 0.593293316
+        },
+        {
+          "epoch": 2,
+          "step": 20,
+          "frame_sha256": "64efc13a78f75dedbd933395fdb9b05939369c900bb7bf7f4ebd2eb49a52a68b",
+          "repeated_capture": false,
+          "kind": "shift_world",
+          "proposed_m": [
+            -0.03,
+            0,
+            0
+          ],
+          "prior_m": null,
+          "ready_minus_pick_end_s": 1.410934828,
+          "captured_and_ready_during_pick": false,
+          "wire": "faba076877b8e0eab314f305813d8191abc5453b52aeffe2b1f057076ea3bc2e",
+          "response": "cee1dcf3ac569c70c40c7760a01226cf8c5ae0077d774702e2ebe9b663fd64cd",
+          "native_pair": true,
+          "tokens": 1399,
+          "visible_image_payload": [
+            "cde4925692ab2ae1078d41cf61f134226bcd5ff6dc351d45f62c8e1eb316f561",
+            "151963d44a90b965e395098b826a508efdd5ac089ccbf9a8f697922953266be4"
+          ],
+          "send_to_ready_s": 1.178387227
+        }
+      ],
+      "verified_moves_after_consume": 1,
+      "shortened_wait_steps": []
+    },
+    "read_count": 1,
+    "repeated_frames": 0,
+    "ready_after_requested_frame_within_pick": false,
+    "native_read": true
+  }
+]

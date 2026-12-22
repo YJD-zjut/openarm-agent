@@ -38,3 +38,5 @@ and denominators unchanged. Independent formal adoption remains pending.
 Complete originals remain local, compact handoffs are not full off-device
 backups. Preserve measured storage availability. No server, hardware, training
 or paid-resource authority expanded.
+
+- [D074–079](results/D074-079/README.md) Low physical successor 6/6 direction, 3/3 live ready during fixed pickup. No in-flight overwrite. Independent review pending.
