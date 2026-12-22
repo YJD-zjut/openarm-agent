@@ -2,6 +2,15 @@
 import argparse,json,time,urllib.request,urllib.error
 from pathlib import Path
 
+def diagnose_stale(request,alerts,active,state,age,threshold):
+ key=(active,state['diagnostic']['last_observed_progress_ns'])
+ if age<threshold or key in alerts:return None
+ # A transport/diagnostic failure is not a completed diagnostic. Leave this
+ # identity eligible for a later observation; never resubmit generation.
+ diagnostic=request('/diagnose',dict(request_id=active))
+ alerts.add(key)
+ return diagnostic
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('--port',type=int,required=True);p.add_argument('--output',required=True);p.add_argument('--service-pid',type=int,required=True);p.add_argument('--diagnostic-after-s',type=float,default=30);a=p.parse_args()
  root=Path(a.output);root.mkdir(parents=True,exist_ok=False)
@@ -20,10 +29,8 @@ def main():
     state=request('/requests/'+active)
     age=state['diagnostic']['progress_age_s']
     if age is None:age=time.monotonic()-accepted_seen
-    key=(active,state['diagnostic']['last_observed_progress_ns'])
-    if age>=a.diagnostic_after_s and key not in alerts:
-     alerts.add(key)
-     diagnostic=request('/diagnose',dict(request_id=active))
+    diagnostic=diagnose_stale(request,alerts,active,state,age,a.diagnostic_after_s)
+    if diagnostic is not None:
      log(alert='no recent worker progress',age_s=age,diagnostic=diagnostic,automatic_cancellation=False)
    if not health['alive']:break
   except Exception as exc:log(observation_error=type(exc).__name__,reason=str(exc))
