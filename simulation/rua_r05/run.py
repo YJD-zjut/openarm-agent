@@ -1,6 +1,9 @@
 """Task-parametric Panda entry. Reuses R04 guards, Workspace and live body."""
 import argparse
 import json
+from hashlib import sha256
+import subprocess
+import sys
 from pathlib import Path
 import time
 import urllib.request
@@ -39,7 +42,12 @@ def run(a):
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
         json.dump(dict(start=time.time(), scene=a.scene, model=models,
-                       task=a.task, source='autonomous', stage='R05'), f)
+                       task=a.task, source='autonomous', stage='R05',
+                       code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                       worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
+                       task_sha256=sha256(a.task.encode()).hexdigest(),
+                       interpreter=sys.executable,
+                       memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     b = Continuous(cfg)
     try:
         s = Session(b, 'conditional')
