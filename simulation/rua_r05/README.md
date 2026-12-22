@@ -163,3 +163,19 @@ of holding/transfer is consistent with these local physical measurements.
 No asset/memory calls occurred, so this provides no Memory/Workspace benefit
 evidence. Full actual wire hashes and separate physical metrics in
 results/S002-inventory.json. No post-answer integration added; Monitor review pending.
+
+Scientist independent review of Monitor 88341912 / M05-AUDIT01:
+61 archived files matched declared SHA/length; 10 manifest entries unavailable
+in the compact package remain unverified. Recomputed the original evaluator from
+actual archived physics/contacts/config/layout/stages, exactly matching its
+evaluation.json. Registered yellow block placed=true, max lift81.3996mm,
+zone error0.97864mm, stable support/withdrawal true. The legacy root placed=false
+belongs to a different original target binding; use registered object and keep
+both fields, never rewrite legacy scores.
+11 actual client requests/responses total139131 tokens. Decoded every image in
+each real request. Both3.675s window images first mentioned in turn6 but their
+pixels were never delivered. No claim that model saw and failed to recognize
+the window event. Full service-wire/token-log matching is not independently
+proved by this compact package. Eight Monitor progress/real CPU bridge protocol
+tests passed from its fixed exported source, no server/model/physics calls.
+Independent review result: results/monitor-M05A01-review.json.
