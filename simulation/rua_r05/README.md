@@ -902,3 +902,19 @@ Actual S009/S010/S011 classifications are unchanged in
 `results/closure-result-order.json`; original reports/raw records are untouched.
 Monitor contributed the counterexample; Scientist reproduced/fixed, independent
 acceptance of the fix pending. No active S012 code, control or permission changed.
+
+S03 optional `--plan-catalogue` candidate: explicitly exposes existing
+Agent-requested preview records as historical data through plan_catalogue().
+No mandatory query or per-turn catalogue injection, ranking, recommended pose,
+new forecast, full freshness verification, geometry truth, execution permission
+or control change. It reuses session.plans, existing inspect_plan and native
+call/event/feedback identity. Original source state/capture and sampled estimate
+remain separate from actual physical result. `same_capture` checks only those
+identities, not the original complete execution-binding contract.
+Default flag off; S012 remains frozen25d4b91a without it. Candidate follows
+actual S012 PREFIX02 retrieval gaps, but causality/need and behavior benefit
+remain unproven; existing recall is a competitive alternative. Archived reads
+never clear unknown; original diagnostic isolation still hides this tool.
+Four zero-integration tests verify copy/source preservation, changed captures,
+empty/invalid data, original non-catalogue delegation and unknown state retention.
+Independent acceptance and actual Agent uptake remain pending.

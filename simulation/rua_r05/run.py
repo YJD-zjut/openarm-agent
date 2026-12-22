@@ -22,6 +22,7 @@ def arguments(argv=None):
     p.add_argument('--duplex', action='store_true', help='Opt-in delegated in-motion visual review')
     p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
+    p.add_argument('--plan-catalogue', action='store_true', help='Optional read of existing Agent-created preview summaries')
     p.add_argument('--point-sheet', action='store_true', help='Retain same-capture measurements when history is paged')
     a = p.parse_args(argv)
     if not a.id.startswith('R05S') or not a.id.isalnum():
@@ -56,7 +57,7 @@ def run(a):
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        followup_sha256=[sha256(t.encode()).hexdigest() for t in a.followups],
                        interpreter=sys.executable,
-                       point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
+                       plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     body=Continuous
     if a.sensor_stream:
@@ -73,6 +74,9 @@ def run(a):
         if a.duplex:
             from rua_r05.duplex import DuplexSession
             policy=DuplexSession
+        if a.plan_catalogue:
+            from rua_r05.plan_catalogue import CatalogueMixin
+            policy=type('CatalogueSession',(CatalogueMixin,policy),{})
         s = policy(b, 'conditional')
         s.point_sheet=a.point_sheet
         s.memory_path = a.memory_file
