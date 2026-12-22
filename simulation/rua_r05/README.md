@@ -758,3 +758,25 @@ is not a full backup and the9MiB binary is retained locally, not uploaded to Git
 Monitor can request the actual local archive via approved transfer or use
 the original paths on the same device. No claim of off-device backup/review.
 Scientist prepared/verified; Monitor independent receipt pending.
+
+### [Scientist][H] Monitor segment_view bc13de6 source review
+
+Fixed bc13de6ac9ed3ac1481bfea719acb04438a4edf3 semantic_view.py,
+semantic_view_test.py and inherited sam3_geometry.py read directly by Scientist.
+The tool appends to original setup, leaves existing sim_class/control intact,
+validates current snapshot both sides of inference and binds query/image/masks/
+weights/request identity before visible geometry. Returned recency correctly
+states same stored capture, not a new exposure. Zero instances are not proof
+of target absence; returned geometry remains candidate evidence.
+
+Read-only review is not reproduction of Monitor's real SAM04/D01 test. Tests
+refer to Monitor's native fixture path, unavailable here; no replacement fixture
+or local/server model call was fabricated. Current SegmentService polls until
+response and has a10s socket timeout per request, with no whole-request progress
+state/cancel integration in this adapter. Suggested follow-up is to reuse the
+existing request lifecycle/progress/cancellation contract and isolate late
+responses by identity, not impose a new arbitrary whole-inference cutoff.
+Submitted mask data is already protected by explicit source matching. Physical
+input scenes may still be semantically ambiguous; no learning/admission follows
+from a valid hash. No automatic integration with running Panda trials, and
+cross-body tool numbers/calibration are not assumed equal.
