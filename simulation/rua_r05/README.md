@@ -200,3 +200,17 @@ actual __file__ paths point to /tmp/r05sync/common. All originals remain in
 /tmp/r05sync/common-corrected.log, common-final.log, common-final2.log.
 Authoritative final output results/common-9571d23e-corrected.log. This corrects
 the prior claim without changing its archived output. No model/physics rerun.
+
+S003 completed with an engineering confound. After first answer turn22, the new
+yellow-box user task was in actual request23, then missing from actual requests
+24/25 after historical compression. The Agent answered the old blue-cube task.
+Do not label this as refusal or inability to follow the missing task. Raw requests
+and outcomes preserved in results/S003-inventory.json. No assets/reviews were
+called. Context projection had preserved initial goal/latest tool round, dropping
+the later user goal. Candidate fix retains the actual active user task in indexed()
+BEFORE inherited real-template counting. research_followup updates its identity;
+initial task is bound explicitly. No answer, action, coordinate or hidden truth
+is added. Old full history is not edited, task text is repeated only if absent.
+Fourteen relevant checks passed, including actual S00323/24/25 wire regression;
+that local-archive regression skips explicitly when the originals are unavailable.
+S003 is not rerun or repaired in place. New behavioral verification needs a new ID.
