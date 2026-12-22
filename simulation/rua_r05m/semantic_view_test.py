@@ -48,6 +48,7 @@ class Semantic(unittest.TestCase):
         self.assertIsNone(result['physical_identity'])
         self.assertFalse(result['grasp_authorized'])
         self.assertFalse(result['new_capture'])
+        self.assertFalse(result['source']['historical'])
         self.assertEqual(self.sim.current.call_count,2)
         self.assertEqual(len(self.requests),1)
 

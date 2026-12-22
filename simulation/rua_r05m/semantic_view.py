@@ -65,7 +65,12 @@ class SegmentService:
         prediction=dict(response,query=description,request_id=rid)
         record.with_suffix('.json').write_text(json.dumps(prediction))
         result=measure(sim.run,record.with_suffix('.json'),record.with_suffix('.npz'))
-        return dict(result,backend='SAM3-71ca477',inference_s=response['inference_s'],
+        # The shared decoder labels archived files historical. Here the native
+        # state was checked again after inference, so state the narrower live
+        # recency claim explicitly; the capture remains simulated, not hardware.
+        return dict(result,source=dict(result['source'],historical=False,
+                    recency='Same current native state verified after inference; stored capture, not a new camera exposure.'),
+            backend='SAM3-71ca477',inference_s=response['inference_s'],
             query_snapshot_current_at_return=True,new_capture=False,executed=False,
             note='Reading does not advance native simulation time. No automatic target association, grasp center or action permission.')
 
