@@ -956,3 +956,11 @@ PNG bytes to next-message encoding with a synthetic rendering stub, stale and
 unknown rejection and original-tool delegation.98 total regressions pass.
 Actual native full-session rendering/model delivery/uptake and behavior remain
 unverified. S012 and queued D014–019 keep their previous frozen branches.
+
+R05-I00 cross-body wrapper increment: optional openarm-semantic/openarm-body
+selections package Monitor's exact runtime modules at fixed source hashes.
+Default old entries and all5 native simulation kernels unchanged. Static setup
+and115 applicable tests pass, six original Monitor image-dependent tests remain
+unverified with preserved failures. See results/adapter-import/README.md for
+commands, original contribution, missing assets and limits. No server/hardware
+operation, rollout or inference was made; this is not multi-body acceptance.

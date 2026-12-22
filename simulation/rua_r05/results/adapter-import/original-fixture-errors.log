@@ -1,0 +1,95 @@
+test_actual_read_exception_gets_state_without_claiming_not_started (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_full_trial_variant_preserves_task_body_and_existing_tools (rua_r05m.guard_feedback_test.Feedback) ... ERROR
+test_locked_and_stale_are_readable_without_clearing_them (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_mismatched_body_state_is_not_silently_joined (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_native_placement_predicate_inputs_do_not_grant_permission (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_no_snapshot_is_not_claimed_fresh (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_non_value_error_keeps_outer_handler (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_only_optional_tool_added_original_task_unchanged (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_original_rejection_and_unknown_are_preserved (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_query_not_hidden_by_operation_count_or_lock (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_registration_never_becomes_physical_or_global_authorization (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_write_exception_is_not_downgraded_to_observation_failure (rua_r05m.guard_feedback_test.Feedback) ... ok
+test_identity_and_lifetime_peaks (rua_r05m.resources_test.Resources) ... ok
+test_metric_failure_is_only_diagnostic (rua_r05m.resources_test.Resources) ... ok
+test_write_failure_does_not_replace_model_error (rua_r05m.resources_test.Resources) ... ok
+test_wrong_worker_does_not_read_device (rua_r05m.resources_test.Resources) ... ok
+test_accepted_wrong_run_rejected_before_poll (rua_r05m.semantic_view_test.Semantic) ... ERROR
+test_connection_failure_never_resubmits (rua_r05m.semantic_view_test.Semantic) ... ERROR
+test_empty_result_is_unknown_identity_and_no_capture (rua_r05m.semantic_view_test.Semantic) ... ERROR
+test_mask_digest_rejected (rua_r05m.semantic_view_test.Semantic) ... ERROR
+test_old_tools_prompt_and_body_preserved (rua_r05m.semantic_view_test.Semantic) ... ERROR
+test_query_model_and_source_mismatch_rejected (rua_r05m.semantic_view_test.Semantic) ... ERROR
+
+======================================================================
+ERROR: test_full_trial_variant_preserves_task_body_and_existing_tools (rua_r05m.guard_feedback_test.Feedback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/guard_feedback_test.py", line 99, in test_full_trial_variant_preserves_task_body_and_existing_tools
+    from rua_r05m.feedback_trial import FeedbackMultiTask
+ModuleNotFoundError: No module named 'rua_r05m.feedback_trial'
+
+======================================================================
+ERROR: test_accepted_wrong_run_rejected_before_poll (rua_r05m.semantic_view_test.Semantic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/semantic_view_test.py", line 24, in setUp
+    shutil.copyfile(original/name,root/name)
+  File "/usr/lib/python3.10/shutil.py", line 254, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/evorua-r05-monitor/simulation/runs/207df9a8a9de4dc7b9dff50306c9176c/24d7e8f4766b4078976fc6178c337332.json'
+
+======================================================================
+ERROR: test_connection_failure_never_resubmits (rua_r05m.semantic_view_test.Semantic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/semantic_view_test.py", line 24, in setUp
+    shutil.copyfile(original/name,root/name)
+  File "/usr/lib/python3.10/shutil.py", line 254, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/evorua-r05-monitor/simulation/runs/207df9a8a9de4dc7b9dff50306c9176c/24d7e8f4766b4078976fc6178c337332.json'
+
+======================================================================
+ERROR: test_empty_result_is_unknown_identity_and_no_capture (rua_r05m.semantic_view_test.Semantic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/semantic_view_test.py", line 24, in setUp
+    shutil.copyfile(original/name,root/name)
+  File "/usr/lib/python3.10/shutil.py", line 254, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/evorua-r05-monitor/simulation/runs/207df9a8a9de4dc7b9dff50306c9176c/24d7e8f4766b4078976fc6178c337332.json'
+
+======================================================================
+ERROR: test_mask_digest_rejected (rua_r05m.semantic_view_test.Semantic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/semantic_view_test.py", line 24, in setUp
+    shutil.copyfile(original/name,root/name)
+  File "/usr/lib/python3.10/shutil.py", line 254, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/evorua-r05-monitor/simulation/runs/207df9a8a9de4dc7b9dff50306c9176c/24d7e8f4766b4078976fc6178c337332.json'
+
+======================================================================
+ERROR: test_old_tools_prompt_and_body_preserved (rua_r05m.semantic_view_test.Semantic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/semantic_view_test.py", line 24, in setUp
+    shutil.copyfile(original/name,root/name)
+  File "/usr/lib/python3.10/shutil.py", line 254, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/evorua-r05-monitor/simulation/runs/207df9a8a9de4dc7b9dff50306c9176c/24d7e8f4766b4078976fc6178c337332.json'
+
+======================================================================
+ERROR: test_query_model_and_source_mismatch_rejected (rua_r05m.semantic_view_test.Semantic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-visual/simulation/rua_r05m/semantic_view_test.py", line 24, in setUp
+    shutil.copyfile(original/name,root/name)
+  File "/usr/lib/python3.10/shutil.py", line 254, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/evorua-r05-monitor/simulation/runs/207df9a8a9de4dc7b9dff50306c9176c/24d7e8f4766b4078976fc6178c337332.json'
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.016s
+
+FAILED (errors=7)

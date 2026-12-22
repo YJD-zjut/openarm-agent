@@ -18,3 +18,9 @@ class Launch(unittest.TestCase):
             main(['panda','--','--id','R05S010'])
         self.assertIs(sys.argv,original)
         self.assertEqual(seen,[('rua_r05.run','__main__',['rua_r05.run','--id','R05S010'])])
+
+    def test_optional_monitor_entries_select_without_import_or_dispatch(self):
+        self.assertEqual(select(['openarm-semantic','R05M12','19040','19042']),
+                         ('rua_r05m.semantic_trial',['R05M12','19040','19042']))
+        self.assertEqual(select(['openarm-body','R05M13','19040','19042']),
+                         ('rua_r05.openarm_body_trial',['R05M13','19040','19042']))

@@ -1,0 +1,75 @@
+"""Opt-in software execution-state feedback, never physical success truth."""
+from agent import spec
+from rua_r05m.evidence import EvidenceView
+from plan import PADS
+
+
+def execution_state(sim):
+    sid=sim.snap
+    fresh=None
+    if sid is not None:
+        try:
+            sim.current(sid)
+            fresh=True
+        except ValueError:
+            fresh=False
+    # This is the same current contact set used by the original guarded
+    # placement predicate. Expose pad booleans only, never private owner IDs.
+    pad_contacts=sim.touch() & PADS if sim.planner.allowed is not None else set()
+    both_pads=PADS <= pad_contacts
+    body=sim.get_robot_state()
+    if (body['run_id']!=sim.run.name or body['sim_time']!=float(sim.d.time)
+            or body['operation_number']!=len(sim.ops)):
+        raise ValueError('execution measurement identity mismatch')
+    return dict(
+        run_id=sim.run.name,sim_s=float(sim.d.time),operation_number=len(sim.ops),
+        source='current native execution guard software; read only',
+        guard=dict(locked=bool(sim.locked),
+                   contact_binding_registered=sim.planner.allowed is not None,
+                   collision_payload_registered=sim.planner.payload is not None,
+                   payload_support_contact_permitted=bool(sim.planner.support)),
+        observation=dict(snapshot_id=sid,fresh=fresh),
+        body_measurement=dict(
+            run_id=body['run_id'],sim_s=body['sim_time'],
+            operation_number=body['operation_number'],
+            joint_state=body['joint_state'],tcp_pose=body['tcp_pose'],
+            source='Current existing encoder-FK state read; not an external pose measurement or carrying verdict.'),
+        current_placement_gate=dict(
+            snapshot_present=sid is not None,
+            collision_payload_registered=sim.planner.payload is not None,
+            both_pad_contacts_with_registered_binding=both_pads,
+            native_precondition_conjunction=bool(sid is not None and sim.planner.payload is not None and both_pads),
+            source='Current original backend.place predicate inputs; after-call state, not reconstructed pre-rejection state.',
+            scope='Necessary software/contact predicate only. Does not establish object identity, carrying, complete feasibility, orientation, permission to dispatch or physical success.'),
+        physical_effect=dict(carrying=None,object_identity=None,task_complete=None),
+        dispatch_authorization=None,executed=False,new_capture=False,
+        meaning='Software registration is distinct from measured contact, actual carrying and task completion. This query grants no action permission; each action retains its original checks.')
+
+
+class GuardFeedback(EvidenceView):
+    # Explicitly scoped to existing observation-only queries. Writes and
+    # unclassified tools keep the original outer unknown/error handling.
+    observation_errors=frozenset({'measure_grasp_axes','sample_evidence','segment','inspect_scene'})
+    def setup(self):
+        cfg,api,prompt,budget=super().setup()
+        api.append(spec('execution_state','只读查询当前执行守护的软件登记与快照时效；不证明实际持物或任务成功，不授予动作权限。',{},[]))
+        return cfg,api,prompt,budget
+
+    def call(self,sim,name,args,events):
+        if name=='execution_state':
+            if args:return dict(error='unexpected argument',dispatched=False)
+            return execution_state(sim)
+        try:
+            result=super().call(sim,name,args,events)
+        except ValueError as exc:
+            if name not in self.observation_errors or name in self.writes:
+                raise
+            # Preserve the original outer-handler error spelling/truncation.
+            # Do not assert not_started: this observation handler was entered.
+            result=dict(error=str(exc)[:220])
+        # Add factual state alongside native feedback, preserving every original
+        # field/check. Native action `error` may be a numerical endpoint residual,
+        # not a failure verdict; neither this attachment nor truthiness grades it.
+        if isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):
+            result=dict(result,execution_guard_state=execution_state(sim))
+        return result
