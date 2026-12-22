@@ -61,3 +61,12 @@ task-wide token/turn/step deadline. Assess each goal at its terminal boundary,
 preserve partial outcomes, unintended disturbance, tool use and costs separately.
 No automatic retry. This is availability/behavior validation, not a matched
 Duplex/Memory benefit comparison or blind generalization test.
+
+R05S004 controlled engineering recovery regression of S003, fresh R04E initial0,
+same first/follow-up task files, same local model/body/sensor/Duplex/memory-tool
+availability. New isolated empty journal S004.jsonl. Only intended runtime
+difference is current-user-task retention through context projection (b775965d).
+Record actual task delivery every turn and physical outcomes at each answer.
+No task sequence or success oracle is injected; no automatic retry. This is an
+explicit development regression on a known scene, not unseen generalization.
+S003 remains the original negative multi-goal record.
