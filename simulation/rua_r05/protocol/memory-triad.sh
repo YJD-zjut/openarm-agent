@@ -11,7 +11,7 @@ for n in 006 007 008; do
 import hashlib,pathlib,json,sys
 p=pathlib.Path(sys.argv[1])
 digest=hashlib.sha256(p.read_bytes()).hexdigest()
-if digest!=json.loads(pathlib.Path('rua_r05/results/S006-008-start.json' ':(exclude)rua_r05/recovery_audit.py').read_text())[p.name]['sha256']:
+if digest!=json.loads(pathlib.Path('rua_r05/results/S006-008-start.json').read_text())[p.name]['sha256']:
     raise ValueError('journal mismatch')
 print(p.name,digest,flush=True)
 PY
