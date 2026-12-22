@@ -12,18 +12,25 @@ from rua_r05.duplex import DuplexSession
 CASES=dict(zip(('R05D008','R05D009','R05D010','R05D011','R05D012','R05D013'),
                [('cue','live'),('cue','serial'),('other','serial'),('other','live'),
                 ('same','live'),('same','serial')]))
+# Same controlled task/body; only requested reasoning profile differs.
+FAST_CASES=dict(zip(('R05D014','R05D015','R05D016','R05D017','R05D018','R05D019'),
+                   [('cue','serial'),('cue','live'),('other','live'),('other','serial'),
+                    ('same','serial'),('same','live')]))
+
 TASK=CUE_TASK.split('Propose one')[0].strip().replace(
     'as the signal.', 'as the signal. Use its colour at step 20 of the ongoing pick. '
     'Earlier or later colours need not represent that instant.')
 
 
 def main(tag):
-    condition,mode=CASES[tag]
+    condition,mode=(CASES|FAST_CASES)[tag]
+    reasoning_effort='none' if tag in FAST_CASES else 'low'
     pins()
     load('ES10')
     with Path('runs','g-attempt-'+tag).open('x') as f:
         json.dump(dict(code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-            condition=condition,mode=mode,task=TASK,prefix='ES10',source='controlled successor'),f)
+            condition=condition,mode=mode,task=TASK,prefix='ES10',source='controlled successor',
+            reasoning_effort=reasoning_effort),f)
 
     class Body(Live):
         worker_flags=('--r04-'+condition,)
@@ -33,7 +40,7 @@ def main(tag):
         s=DuplexSession(b,'conditional')
         try:
             s.event('signal_protocol',source='fixed ES10 pick; voluntary successor only')
-            trial(s,mode,TASK,engine_room=True)
+            trial(s,mode,TASK,engine_room=True,reasoning_effort=reasoning_effort)
         finally:
             s.close()
     finally:

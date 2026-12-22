@@ -176,3 +176,30 @@ only, no S009/S010 replay or overwritten denominators. Stop batch on integrity
 or unknown execution and diagnose before proceeding to the untouched next arm.
 One per condition does not establish stable causal improvement. Source will be
 fixed to the protocol commit before first launch; no hot edits.
+
+R05D014–019 [Scientist][HC] controlled successor timing follow-up, registered
+before any execution. Reuse exactly D008–013's ES10 developer pick, E02 body,
+signal task, dual images, cue/other/same interventions, optional review/shift/
+cancel/abstain tools and native protection. No new task or forced review. Only
+requested reasoning_effort changes from low to none; retain engine-window
+capacity behavior, not an artificial short output limit. Record actual reasoning
+fields/content and provider metadata; a profile name alone does not prove the
+backend honored it. Opposite within-pair order: cue serial/live, other live/
+serial, same serial/live. Each ID runs once, no retries. If a genuine model,
+physics or integrity problem occurs, stop affected batch and diagnose.
+
+Run only after S012 terminates and is inspected, with no other local model
+request or shared physical writer. Do not interrupt or hot-edit S012. The prior
+Low samples remain historical, not a newly randomized same-time causal baseline.
+Primary comparison is matched None live/serial at each signal condition; report
+actual capture/request/response/physical boundaries, choice, final displacement,
+costs, actual images and source identity. No automatic dispatch of pending
+proposals. Late replies cannot change already executed physical events.
+
+Aim: determine whether the earlier relevant-change decisions completed too late
+under the requested reasoning profile, and whether a cheaper profile changes
+information uptake/correctness/timing. It may instead guess, ignore new evidence,
+repeat, abstain or fail; preserve those outcomes. No claim of autonomous budget
+selection, full autonomous grasp, general continuous runtime, in-flight motion
+revision, learned skill or compute amortization follows from this fixed-prefix
+controlled task. No World/Self/guard/control/source-trajectory change is made.
