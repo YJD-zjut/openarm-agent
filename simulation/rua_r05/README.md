@@ -352,3 +352,27 @@ read-batch corrections,47 targeted tests passed at6dcc87e7, including measured
 task windows, optional tool uptake, persistent assets, Memory, sensors, review,
 preview/rotation/refresh guards and inherited physical-budget negative controls.
 Output results/latest-6dcc87e7-regression.log. No physics/model replay.
+
+### S005 completed first goal [Scientist][HC] — actual empty closures and recovery
+
+Scientist ran e1418d1e. No Monitor independent signature yet. First window ends
+at the measured research_followup state after answer60 (193 steps, 9.65 sim s,
+1,223,350 root tokens). R04F maps yellow to body19 and blue to body21, unlike
+R04E. Offline reproduction from simulation: python -m rua_r05.recovery_audit
+runs/919fc9dc83cd4bb6a9a585d07eebf543. See results/S005-first-window.json.
+Closure turns6/13 at measured TCP heights119.76/118.84mm leave gaps4mm with
+no finger contacts at either endpoint. Both actual empty receipts are present
+in the immediately following model inputs. The model reopened, later approached
+lower and closed at30.17mm on turn45, measured gap50.64mm, opposed contacts on
+body19. Same receipt delivered. Actual unsupported opposed lift71.4mm over
+settled height, negative Y59.54mm since high, net negative Y55.31mm, ending
+table contact without fingers1.018s with0.294mm drift and TCP retreat89.47mm.
+The blue neighbor stayed put. Empty attempts and eventual task recovery are
+observed. No causal credit to one signal, no exact-center claim from surface
+samples, no automatic training label, no conclusion yet about the second goal.
+
+Intervening seven nonunit_quaternion refusals remain. In request21 the body
+reported last component 1.3224519522543957e-05; the actual model response used
+1.3224519522544. This magnitude change is present before execution. Rejecting
+that invalid quaternion is not evidence that the lower pose is unreachable.
+Do not silently modify the intended pose or relax the original guard.
