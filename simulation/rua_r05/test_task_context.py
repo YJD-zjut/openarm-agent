@@ -32,3 +32,15 @@ class CurrentTask(unittest.TestCase):
     def test_no_task_is_no_intervention(self):
         wire=dict(messages=[])
         self.assertIs(retain_task(wire,None),wire)
+
+    def test_repeated_identical_task_is_a_distinct_current_event(self):
+        task='Inspect the blue cube.'
+        wire=dict(messages=[dict(role='user',content=task),
+                            dict(role='assistant',content='Completed.')])
+        first=retain_task(wire,task,'episode/1')
+        second=retain_task(first,task,'episode/2')
+        self.assertEqual(len(second['messages']),4)
+        self.assertIn('"event_id": "episode/2"',second['messages'][-1]['content'])
+        self.assertIn(task,second['messages'][-1]['content'])
+        self.assertIs(retain_task(second,task,'episode/2'),second)
+        self.assertEqual(wire['messages'][-1]['content'],'Completed.')

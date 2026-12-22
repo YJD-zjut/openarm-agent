@@ -8,13 +8,15 @@ from rua_r05.task_context import retain_task
 
 class Session(PreviewSet):
     def event(self,kind,**data):
+        result=super().event(kind,**data)
         if kind=='research_followup':
             self.active_task=data['task']
-        return super().event(kind,**data)
+            self.active_task_event=result
+        return result
 
     def indexed(self,wire):
         # Applied before the inherited real template capacity calculation.
-        return retain_task(super().indexed(wire),getattr(self,'active_task',None))
+        return retain_task(super().indexed(wire),getattr(self,'active_task',None),getattr(self,'active_task_event',None))
 
     @property
     def model_tools(self):
