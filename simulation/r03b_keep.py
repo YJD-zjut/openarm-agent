@@ -49,7 +49,13 @@ class Kept(Bound):
             self.seen.add(cid)
             self.log.decide(self.log.obs,self.source,dict(name=name,call_id=cid,args=a,state_id=self.current()['id']))
             if a:return self.feedback(cid,dict(status='not_started',reason='unexpected arguments'))
-            r=dict(status='read',historical=True,records=effects())
+            try:
+                records=effects()
+            except (OSError,ValueError,KeyError,TypeError) as exc:
+                return self.feedback(cid,dict(status='not_started',dispatched=False,
+                    reason='historical closure evidence unavailable or invalid',
+                    history_error=type(exc).__name__,historical=True))
+            r=dict(status='read',historical=True,records=records)
             if self.variant=='conditional':
                 r['scope']='Both preceding approach segments completed. This did not establish clearance during jaw closure. Gap alone does not prove retention. Placement and approach may differ.'
             return self.feedback(cid,r)

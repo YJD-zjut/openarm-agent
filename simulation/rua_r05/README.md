@@ -841,3 +841,23 @@ this does not evidence point-sheet treatment or benefit. Fresh per-session
 IDs and one-token initial output capacity differ from S009; initial physical
 images were identical. Second goal in progress, no full two-goal result yet.
 Scientist execution/evaluation, Monitor independent review pending.
+
+### [Scientist][H/HC] S010 interrupted by missing optional historical asset
+
+S01053root responses1179401tokens. Native closure_history request at53
+failed in r03b_keep.effects because r02_evidence/E/{base4102,read4102}
+originals are absent from the isolated worktree. The final end locked=false/
+unknown=false is a cleanup record, not a completed task. Process exit1 and
+missing second-goal terminal answer take precedence over normal-looking end.
+First placement evidence retained. No surface_projection event occurred before
+failure, so neither positive nor negative point-sheet treatment occurred.
+results/S010-engineering-stop.json. No re-run or resumed unknown execution.
+
+Candidate catches only optional history loading errors at its existing read
+boundary and returns historical-unavailable/not_started with dispatched=false.
+It retains valid history and scope, original call-ID checks and physical guards;
+no substitute historical values or silent empty success. The Agent can continue
+other legal tools. Initial test fixture omitted source attribute (two fixture
+errors), corrected fixture then62full methods passed. No new inference/physics.
+Scientist code/analysis, Monitor independent recheck pending. Current two-trial
+comparison is incomplete/confounded; future runs require new registered IDs.
