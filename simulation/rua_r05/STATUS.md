@@ -7,23 +7,34 @@ Authoritative task list remains RUA-experiments management/stages/R05.md.
 
 |Task|Current evidence|Remaining work|
 |---|---|---|
-|I00|Task-parametric Panda run plus common body launcher, inherited tool/program/planner routes; common exported35 checks|Actual unified body contract beyond routing, common full-run validation|
-|S01|Preserved original guards/partial/unknown; restored PoseFeedback/PreviewSet after Monitor found omission; actual follow-up task compression loss fixed|Independent broader regression and keep new-interface error recovery verified|
-|S02|Actual step15 sensor capture/request occurred during hold; D005 review ready5.139s after motion; opt-in Agent review tools|Actual autonomous use, timely relevant evidence and successor effects with matched controls; idle physics continuity remains absent|
-|S03|Named task assets with revisions/source, reopening tests, existing Python Workspace; S003→S004 current-task retention evidenced|Voluntary asset/program use and physical value, isolated full-session reconciliation|
-|S04|Optional raw-experience journal/query, exact condition comparisons, source/unknown preserved; no forced injection|Model use, reviewed conditional knowledge, no-memory/raw/knowledge behavioral comparison, retention/negative transfer|
-|S05|Original wire/response/physics evidence inventories, independent byte-restorable handoffs; task-scope negative-label counterexample|Independent eligibility judgement and meaningful selected local experience, no automatic supervision|
-|S06|S001 lift/hold; S002 lift/transfer; S003 first placement then task-loss; S004 first placement then real basket-contact stop|Multi-goal full success, unseen layout/orientation, dynamic feedback and recovery; S005 running|
-|I01|Independent Monitor M05-A01 evaluate/image delivery audit; request-progress/CPU bridge tests; merged isolated candidate|New Monitor physical/contact candidates and full service originals where unavailable; reciprocal review not self-signed|
+|I00|Common native body launcher and actual Panda runs; OpenArm setup and M05-A01 client evidence reviewed|Broader common-contract physical validation and reciprocal independent review|
+|S01|Actual mixed preview/read parser failures preserved and candidate fixed; all original guards retained|Monitor recheck and live repair benefit, unresolved S005 payload-error classification|
+|S02|Six fixed-prefix signal pairs, actual decision timing and object translation measured; only unchanged/live ready before prefix end|Timely relevant change response, voluntary common-runtime review, ongoing motion revision; idle physics still paused|
+|S03|S005 model-authored21-point program executed and delivered; native sources and arithmetic audited; current goal retained|Successful program reuse and physical value; offline asset namespace candidate not yet live|
+|S04|Empty/raw/conditional journals each physically lifted; raw/conditional arms never queried Memory|Retrieved content adoption and benefit, held-out applicability, negative transfer; no claim from unused memory|
+|S05|Closed-run collector and actual per-window physical evidence, unknown and false-negative-model-report counterexample|Independent experience eligibility, review packs and complete remote raw availability|
+|S06|S001/002 old operation retained; S005 first placement and second local44mm lift then payload collision/unknown; S006–008 lift/hold|Full autonomous two-goal success, unseen tasks/layouts and recovery; S009 live, S010 queued|
+|I01|Monitor multi-holder revision bug fixed in isolated evidence branch,59 regression methods pass; original Monitor results retained|Monitor independent acceptance and current Monitor increment review|
 
-Keep all denominators. First two achieved local functional goals do not establish
-generalization, Memory improvement, autonomous learning, or complete Duplex.
-S003 second-task failure is confounded by actual missing effective task input.
-S004 second-task stop has real unbound adjacent-basket contact. Neither should
-become a generic model-negative label. Whole-episode target21 scoring is invalid
-for the second goal because prior blue-target lifting was legitimate.
+Sources and fixed versions are linked in README and results. Actual S005
+ended421root requests5924615tokens with unknown. It did physically lift body21
+44.303mm before contact with body19. Final model report of no pickup is not a
+complete physical account. Unknown stop and missing confirmed feedback remain;
+no blind replay, no whole-run model-negative training label.
 
-Original full runs remain local; compact handoffs exclude listed raw NPZ and are
-not full off-device backups. Raw data provenance/known unknown costs stay intact.
-Disk ~7GiB free at latest check; avoid unnecessary duplicate assets and preserve
-originals. Models, guards, production, training and hardware authorization unchanged.
+S006–00814/21/33requests,251523/376885/616452root tokens. All have >30mm free
+opposed lift. S007/008did not query Memory, so no treatment adoption established.
+D008–013successor object X displacement+29.06/+29.06/-28.70/-28.70/-27.83/-28.66mm.
+Ready versus actual prefix end+6.425/+5.932/+9.792/+10.489/-.141/+1.145s.
+These support selected conditional successor behavior and hold-time cognition;
+timely action adjustment and compute efficiency remain unproven.
+
+Running S009/010 remains frozen29b8ab97 in research/r05-integration. New offline
+source, program, asset and journal fixes are research/r05-evidence candidates.
+Do not advance a running source or mix branches in inference. Check actual
+systemd progress before any restart. No automatic retries, historical originals
+and denominators unchanged. Independent formal adoption remains pending.
+
+Complete originals remain local, compact handoffs are not full off-device
+backups. Preserve measured storage availability. No server, hardware, training
+or paid-resource authority expanded.
