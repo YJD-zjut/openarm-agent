@@ -76,3 +76,5 @@ M03-S10 new ordinary4B GPU1/EGL1 deployment corrects S09 numeric selector mismat
 M02-P06 new isolated errors branch from4df0117, proven A06 read ValueError gap. Explicit four existing observation-only queries can attach current guard/body to original error; no not_started/dispatched claims for entered handler. Any write/unclassified/RuntimeError still raises to original outer unknown handling. 22 tests expected, no model/physics. A06 fixed source untouched.
 
 M02-D02 native new initial R05N01 fixture; compare actual EvidenceView stale snapshot exception with optional GuardFeedback same handler, unchanged time/qpos/ctrl/ops/snapshot/lock. Default450 initialization only, zero action/model requests, no extra integration. Separate errors branch; A06 source unchanged.
+
+M01-P06 read-only archived OpenArm body measurements: independent named-joint mj_kinematics TCP vs original recorded pose, no mj_step/session restoration/model calls. Original A02/A03/D06 body records, preserve differences, no extrapolation Panda timing to OpenArm nor contact/camera synchrony proof.
