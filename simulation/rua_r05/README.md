@@ -306,3 +306,13 @@ included using existing r02_pack. Included files were restored in memory and
 SHA-checked; omitted originals explicitly listed in S004-originals-check.json.
 No raw run deletion or full remote backup claim. This supports Monitor review
 of follow-up input retention, task boundaries and real finger/basket contact.
+
+Monitor I01-P06 repeated-task counterexample accepted: matching any historical
+same-text user message cannot prove a new identical user request survived
+compression. Candidate now binds initial user task to current_user_task event and
+follow-ups to the actual research_followup emitted identity. Context appends the
+actual task text with its event ID before template counting; old task/answers do
+not suppress a new event. Existing archive remains untouched. Repeated same-text
+synthetic regression preserves both event identities and deduplicates only the
+same event. Seventeen related tests pass; actual repeated-task behavior pending.
+S005 retains its original source, not hot-patched. Not an added task/action limit.

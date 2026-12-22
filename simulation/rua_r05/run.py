@@ -75,6 +75,7 @@ def run(a):
         s = policy(b, 'conditional')
         s.memory_path = a.memory_file
         s.active_task = a.task
+        s.active_task_event = s.event('current_user_task',task=a.task,source='actual user task file')
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')
