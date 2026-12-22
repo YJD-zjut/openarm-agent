@@ -1,9 +1,10 @@
 """Run the frozen worker with request observation around its existing generate call."""
-import importlib.util,os,sys,json,time
+import importlib.util,os,sys,json,time,faulthandler,signal
 from pathlib import Path
 from rua_r05m.progress import RequestProgress,ObserveAndCancel
 spec=importlib.util.spec_from_file_location('frozen_worker',os.environ['R05_FROZEN_WORKER'])
 base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
+faulthandler.register(signal.SIGUSR1,file=sys.stderr,all_threads=True)
 original=base.turn
 
 def turn(request,i,native,proc,net,device,dtype,stops,cap):
