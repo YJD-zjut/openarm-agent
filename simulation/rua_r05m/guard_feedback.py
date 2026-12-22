@@ -67,8 +67,9 @@ class GuardFeedback(EvidenceView):
             # Preserve the original outer-handler error spelling/truncation.
             # Do not assert not_started: this observation handler was entered.
             result=dict(error=str(exc)[:220])
-        # Add factual guard state after rejection/stopping, preserving every
-        # original status/reason/identity/partial/unknown field and all checks.
+        # Add factual state alongside native feedback, preserving every original
+        # field/check. Native action `error` may be a numerical endpoint residual,
+        # not a failure verdict; neither this attachment nor truthiness grades it.
         if isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):
             result=dict(result,execution_guard_state=execution_state(sim))
         return result
