@@ -2,6 +2,7 @@
 from r01_short import tool
 from r04b_previews import PreviewSet
 from rua_r05.assets import Assets
+from rua_r05.asset_access import read as read_assets
 from rua_r05.memory import Memory
 from rua_r05.task_context import retain_task
 from r03c import protocol
@@ -59,7 +60,7 @@ class Session(PreviewSet):
         return tools + [
             tool('save_asset', 'Save your task data by key. This records your value and its source; it does not validate it or authorize an action. Saving never replays actions.',
                  dict(key=dict(type='string', minLength=1), value={}), ['key','value']),
-            tool('read_asset', 'Read historical task data by key, or list saved keys. Assess current applicability yourself. No motion or replay.',
+            tool('read_asset', 'Read named task assets and current-session Workspace saved results by key, or list both stores. Same-name values are returned separately with their sources. Values remain unverified historical data. No motion or replay.',
                  dict(key=dict(type='string', minLength=1)), [])]
 
     def actor(self, cid, name, a):
@@ -101,7 +102,7 @@ class Session(PreviewSet):
             else:
                 if set(a)-{'key'}:
                     raise ValueError('unexpected argument')
-                r=dict(status='read',asset=self.assets.read(a.get('key')))
+                r=dict(status='read',asset=read_assets(self.assets,getattr(self,'saved',{}),a.get('key')))
         except (ValueError,TypeError) as e:
             r=dict(status='not_started',reason=str(e),dispatched=False)
         self.event('asset_result',call_id=cid,result=r)

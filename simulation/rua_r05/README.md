@@ -594,3 +594,23 @@ The model chose these pixels and structure; no developer grid or correct
 object location was supplied. Developer restrictions still define interpreter
 primitives and allowed tools. Original program/replies were not replayed.
 Scientist audit/execution; Monitor review pending.
+
+### [Scientist][H] Read existing Workspace data through named asset access
+
+S005171 requests read_asset("cube_map"). Original parser first rejected its mixed
+batch, so a missing-key result was not actually delivered then. Separate offline
+reconstruction from the original167→168 result confirms the old Assets-only
+reader would report unknown asset key even though Workspace retained that key.
+results/S005-171-asset-access.json preserves this distinction. asset_access.read
+returns the existing named store unchanged plus explicitly separate Workspace
+value/source when present; the catalogue includes workspace_keys. Same-name
+values are both preserved, not selected or merged. Deepcopy prevents reader
+mutation. Session Workspace provenance is explicitly not indexed per value;
+values remain unverified, ephemeral across process loss, without authority.
+No fresh body state, synthesized observation, physical execution or automatic
+learning. Frozen queued source29b8ab97 remains unchanged. Candidate is confined
+to research/r05-evidence. Initial sparse checkout missed harness01, restoring
+tracked Python sources fixed imports; full56 methods passed with raw archive
+cwd and explicit candidate import roots. Runtime recovery/persistence and
+physical advantage unverified. Scientist implementation and offline checks,
+Monitor independent review pending.
