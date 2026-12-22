@@ -376,3 +376,29 @@ reported last component 1.3224519522543957e-05; the actual model response used
 1.3224519522544. This magnitude change is present before execution. Rejecting
 that invalid quaternion is not evidence that the lower pose is unreachable.
 Do not silently modify the intended pose or relax the original guard.
+
+### R05-S02 [Scientist][H] Per-command sensor pacing diagnosis
+
+Scientist implemented and ran, Monitor independent review pending. S005 original
+sensor clock uses one origin for the episode. Its inputs 194–213 span 0.95 sim s
+and 0.6071 wall s, with the first input 2203.84 s past the old deadline after
+serial model pauses. This clock can permit catch-up. It cannot support a claim
+of continuous real-time cognition. No changes to that trial. The isolated sensor
+worker now re-anchors pacing at the first input of each accepted command and
+records the execution boundary. No new idle actions or changes to commands,
+guards, sampling, controllers or older cue profiles. Paused idle physics and
+within-command compute overruns remain. This does not implement full Duplex.
+
+D006 (2966204f) and D007 (199874f7), separate fresh R04F, zero requests,
+10 reset + 20 empty hold control steps each. One-second pause between holds.
+Second command initial scheduling lag 1.099913 s vs 0.000037 s. Both actually
+ran slower than nominal for these two short holds under load. The old-arm
+probe did not reproduce acceleration here. State/control traces byte-identical,
+753 a11 rows and pair records equal removing only execution session prefix.
+This checks timing accounting and physical parity for these examples, not
+latency improvement or held-object behavior. Original trial logs retained.
+Initial ad hoc audit treated pairs as dicts and globbed a historical fixture.
+Corrected explicit run paths and list parsing in pace_audit.py. Test command
+python -m unittest rua_r05.test_clock rua_r05.test_duplex r03re_test (13 pass).
+Reproduce with python -m rua_r05.pace_audit runs/033126f2bd8743188479ed0dfe00c283
+runs/f0bb95cc7990445cbc38e8af592b7c5c. Full clocks in results/D006-D007.json.
