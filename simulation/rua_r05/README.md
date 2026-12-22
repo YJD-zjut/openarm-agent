@@ -813,3 +813,19 @@ This confirms initial physical/image parity within this pair, not identical
 model paths, single-factor causal purity or eventual point-sheet utility.
 Subsequent histories diverge naturally. Scientist analysis; Monitor review
 pending. S010 is live, first-generation launch failure preserved separately.
+
+### [Scientist][H] Preserve unverified report context without clearing isolation
+
+S005/S009 unknown receipts exposed only ValueError while the existing event had
+reported_first=payload collision. Candidate ack_context retains the original
+exception, command and status and adds an explicitly unconfirmed backend report,
+bound to the same execution ID and original digest. No evaluator/target identity,
+new measured state or execution permission. stop_confirmed remains None.
+The new Session feedback projection cannot clear unknown, control lock or decide
+physical success. Source/cross-execution mismatches produce no added report.
+Actual two archived isolated receipts remain unknown after projection and are
+not modified. results/S005-S009-ack-context.json and60 regression tests passed.
+Candidate only research/r05-evidence; live S010 stays frozen29b8ab97. Actual
+model comprehension or useful stopping/recovery remains untested. Any formal
+safety/feedback-contract adoption still requires independent review. Scientist
+implementation/offline verification, Monitor review pending.

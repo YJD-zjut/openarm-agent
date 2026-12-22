@@ -29,8 +29,15 @@ class Session(PreviewSet):
         except (ValueError,TypeError,KeyError):
             return result
 
+    def feedback(self,cid,result):
+        from rua_r05.ack_context import enrich
+        return super().feedback(cid,enrich(result,getattr(self,'last_unverified_ack',None)))
+
     def event(self,kind,**data):
         result=super().event(kind,**data)
+        if kind=='unverified_ack':
+            from copy import deepcopy
+            self.last_unverified_ack=deepcopy(data)
         if kind=='research_followup':
             self.active_task=data['task']
             self.active_task_event=result
