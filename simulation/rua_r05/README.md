@@ -694,3 +694,24 @@ The independent Monitor review is pending. Fixed seed/layout and one trial per
 arm limit statistical claims. All six queued signal trials ended normally;
 timely evidence/decision/physical outcomes are still being analyzed, not scored
 from the normal process exits. S009 began with its frozen source as registered.
+
+### [Scientist][HC] D008–013 actual timing and physical successor
+
+signal_results.py reads the six fixed-prefix runs, clock, native response and
+independent A11 object history. Pair cue live/serial chose+X, unrelated live/
+serial chose-X, same live/serial chose-X. Within each pair reviewed wire hashes
+match, though state trajectories and timings after prefix differ. Root tokens
+3250/2979/3275/3846/2652/2540 in registered order.
+Ready minus actual step81 physical sample: +6.425/+5.932/+9.792/+10.489/
+-0.141/+1.145s. Only unchanged/live finished during prefix, at last physical
+sample77. Other cognition completed during controller-held waiting; this is
+not evidence of timely ongoing-action correction or a latency benefit.
+All actually issued successor moves report motion_completed. Independent object
+displacements from consumed handoff to final tail are recorded separately from
+whole-run net movement (which includes the fixed pick). Grasp remains an ES10
+developer prefix. Conclusions about direction require the task colour mapping;
+first external model decision did request step20 in each case. No automatic
+routing, policy update or expanded runtime permissions. Results preserve full
+history, timestamps, call, hashes and physical measurements.
+Scientist execution/analysis, Monitor independent review pending. Single each,
+not a stable causal/generic real-time performance claim.
