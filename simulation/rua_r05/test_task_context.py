@@ -44,3 +44,34 @@ class CurrentTask(unittest.TestCase):
         self.assertIn(task,second['messages'][-1]['content'])
         self.assertIs(retain_task(second,task,'episode/2'),second)
         self.assertEqual(wire['messages'][-1]['content'],'Completed.')
+
+class Header(unittest.TestCase):
+    def test_keep_new_goal_separate_from_tool_result(self):
+        from rua_r05.task_context import project_goal
+        w=dict(messages=[dict(role='system',content='scope'),
+                         dict(role='user',content='Initial'),
+                         dict(role='user',content='Historical directory only.'),
+                         dict(role='assistant',tool_calls=[]),
+                         dict(role='tool',content='last receipt')])
+        old=deepcopy(w)
+        x=project_goal(w,'Next','a/4')
+        self.assertEqual(old,w)
+        self.assertEqual(x['messages'][2:],w['messages'][2:])
+        self.assertEqual(x['messages'][0],w['messages'][0])
+        self.assertIn('Initial goal (history): Initial',x['messages'][1]['content'])
+        self.assertIn('"task": "Next"',x['messages'][1]['content'])
+        self.assertIs(x,project_goal(x,'Next','a/4'))
+        self.assertIs(w,project_goal(w,None,None))
+        self.assertNotEqual(project_goal(w,'Initial','a/1'),project_goal(w,'Initial','a/4'))
+    def test_actual_s003_missing_task_legacy_page(self):
+        from rua_r05.task_context import project_goal
+        root=Path('runs/b58817852b914a299638ac575315bed3')
+        if not root.is_dir():self.skipTest('S003 originals absent')
+        prior=json.loads((root/'23.wire').read_bytes())
+        task=next(m['content'] for m in prior['messages'] if m['role']=='user'
+                  and isinstance(m['content'],str) and m['content'].startswith('Now pick up the yellow'))
+        for n in [24,25]:
+            w=json.loads((root/f'{n}.wire').read_bytes())
+            x=project_goal(w,task,'test/23')
+            self.assertIn(task,x['messages'][1]['content'])
+            self.assertEqual(x['messages'][2:],w['messages'][2:])
