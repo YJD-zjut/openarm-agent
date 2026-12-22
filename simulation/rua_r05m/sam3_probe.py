@@ -74,6 +74,10 @@ def main():
                 request_id=f"{manifest['run_id']}/{case['id']}/{index}"
                 prefix=output/f"{case['id']}-{index}"
                 assert not prefix.with_suffix('.json').exists(), 'Never overwrite a prior inference'
+                # A new request must not inherit the last request's result or
+                # duration in a later failure diagnostic.
+                for key in ('inference_s','instances','error_type','error'):
+                    state.pop(key, None)
                 progress('inference_started', request_id=request_id, query=query,
                          image_sha256=case['image_sha256'])
                 start=time.monotonic()
@@ -91,12 +95,20 @@ def main():
                     boxes=result['boxes'].cpu().numpy()
                 torch.cuda.synchronize()
                 elapsed=time.monotonic()-start
-                assert masks.shape==(len(scores), image.height, image.width)
+                np.savez_compressed(prefix.with_suffix('.raw.npz'), masks=masks, scores=scores, boxes=boxes)
+                raw_shape=list(masks.shape)
+                # Transformers can represent a zero-instance result as a flat
+                # empty tensor. Only normalize that exact absence case; never
+                # accept a missing mask for a nonzero instance.
+                if len(scores)==0 and masks.size==0:
+                    masks=masks.reshape(0,image.height,image.width)
+                assert masks.shape==(len(scores), image.height, image.width), (masks.shape,len(scores))
                 np.savez_compressed(prefix.with_suffix('.npz'), masks=masks)
                 meta=dict(request_id=request_id, case=case['id'], query=query,
                     source=case['source'], image_sha256=case['image_sha256'],
                     score_threshold=manifest['score_threshold'], mask_threshold=manifest['mask_threshold'],
                     instances=len(scores), scores=scores.tolist(), boxes_xyxy=boxes.tolist(),
+                    raw_postprocess_mask_shape=raw_shape,
                     pixels=[int(m.sum()) for m in masks], mask_array_sha256=hashlib.sha256(masks.tobytes()).hexdigest(),
                     processed_pixels_sha256=hashlib.sha256(inputs.pixel_values.cpu().numpy().tobytes()).hexdigest(),
                     input_ids=inputs.input_ids.tolist(), inference_s=elapsed,
@@ -111,7 +123,7 @@ def main():
         torch.cuda.empty_cache()
         progress('complete', request_id=None)
     except BaseException as exc:
-        progress('failed', error_type=type(exc).__name__, error=str(exc))
+        progress('failed', error_type=type(exc).__name__, error=repr(exc))
         raise
 
 
