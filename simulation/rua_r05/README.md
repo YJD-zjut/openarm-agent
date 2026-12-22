@@ -556,3 +556,19 @@ through subpixel phase, sampling time and visual/collision geometry; no
 automatic ground-truth label for the image as a whole. Preserve this competing
 explanation before blaming repeated cognition. Scientist execution/analysis,
 Monitor review pending. No standalone claim of general perception defect.
+
+### [Scientist][HC] S005 selected depth disagreement is at an occlusion edge
+
+MUJOCO_GL=egl python -m rua_r05.raster_diagnostic RUN 69 213 226 227 228.
+Static forward plus offscreen depth, no integration or model generation.
+For the selected188,244 pixel, stored1.039016m versus final-qpos render0.977169m;
+the stored3x3 patch contains both ~.977m foreground and1.039m background.
+Static step227 at the same pixel gives1.039018m. Final-state render mean absolute
+difference across all pixels1.171mm, with1568/147456 over1mm. Prior full step227
+has6629 over1mm. Thus matching one pixel does not identify a whole image's
+sample state. Evidence supports edge sensitivity as a competing explanation,
+not a camera calibration failure or63mm point-estimation error. Exact camera
+sampling instant within the last control cycle remains unverified. Review the
+native observable sampling and pairing before changing any online geometry.
+The privileged diagnostic is not fed back, used as training labels, or allowed
+to alter S005. Execution/analysis Scientist, independent review pending.
