@@ -74,6 +74,7 @@ def run(a):
             policy=DuplexSession
         s = policy(b, 'conditional')
         s.memory_path = a.memory_file
+        s.active_task = a.task
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')

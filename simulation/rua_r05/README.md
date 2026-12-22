@@ -179,3 +179,38 @@ the window event. Full service-wire/token-log matching is not independently
 proved by this compact package. Eight Monitor progress/real CPU bridge protocol
 tests passed from its fixed exported source, no server/model/physics calls.
 Independent review result: results/monitor-M05A01-review.json.
+
+Common candidate9571d23e source exported to /tmp/r05sync/common and selected ahead
+of the scientist working copy through PYTHONPATH. Actual module __file__ verified
+for both rua_r05.workspace and rua_r05m.progress. Thirty-five relevant combined
+tests pass, including task assets, memory, sensors, review lifecycle, shared
+preview/feedback guards and Monitor progress/CPU bridge controls. This checks
+candidate source compatibility only; no common full-agent physical run or
+production deployment is inferred. Output results/common-9571d23e.log.
+
+Correction to the immediately preceding export-check entry: first verification
+of __file__ failed because Python put the current directory ahead of PYTHONPATH.
+Thus the original 35-test run mixed scientist and exported monitor source and
+did not prove the claimed fully exported-source check. A second real export
+attempt exposed missing calibration and robot_actions dependencies, then child
+bridge tests lacked exported PYTHONPATH. Fixed by exporting the exact same
+commit's docs/config/src/integrations/deploy and explicitly inserting export
+first in the parent interpreter and child PYTHONPATH. Final35/35 passed and both
+actual __file__ paths point to /tmp/r05sync/common. All originals remain in
+/tmp/r05sync/common-corrected.log, common-final.log, common-final2.log.
+Authoritative final output results/common-9571d23e-corrected.log. This corrects
+the prior claim without changing its archived output. No model/physics rerun.
+
+S003 completed with an engineering confound. After first answer turn22, the new
+yellow-box user task was in actual request23, then missing from actual requests
+24/25 after historical compression. The Agent answered the old blue-cube task.
+Do not label this as refusal or inability to follow the missing task. Raw requests
+and outcomes preserved in results/S003-inventory.json. No assets/reviews were
+called. Context projection had preserved initial goal/latest tool round, dropping
+the later user goal. Candidate fix retains the actual active user task in indexed()
+BEFORE inherited real-template counting. research_followup updates its identity;
+initial task is bound explicitly. No answer, action, coordinate or hidden truth
+is added. Old full history is not edited, task text is repeated only if absent.
+Fourteen relevant checks passed, including actual S00323/24/25 wire regression;
+that local-archive regression skips explicitly when the originals are unavailable.
+S003 is not rerun or repaired in place. New behavioral verification needs a new ID.

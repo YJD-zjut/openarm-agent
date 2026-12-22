@@ -3,9 +3,19 @@ from r01_short import tool
 from r04b_previews import PreviewSet
 from rua_r05.assets import Assets
 from rua_r05.memory import Memory
+from rua_r05.task_context import retain_task
 
 
 class Session(PreviewSet):
+    def event(self,kind,**data):
+        if kind=='research_followup':
+            self.active_task=data['task']
+        return super().event(kind,**data)
+
+    def indexed(self,wire):
+        # Applied before the inherited real template capacity calculation.
+        return retain_task(super().indexed(wire),getattr(self,'active_task',None))
+
     @property
     def model_tools(self):
         tools = super().model_tools
