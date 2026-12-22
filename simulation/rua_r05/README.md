@@ -117,3 +117,40 @@ The integration test checks the actual R05 parse path accepts two independent
 previews, while inherited negative tests retain write/refresh/duplicate guards.
 S001 remains the original d6d5ebdc runtime, including this omission. Its outcome
 cannot be assigned exclusively to model capability. No running instance is patched.
+
+S06 multi-goal entry now exposes existing trial(followup_tasks=...) through
+repeatable --followup-task-file. Each additional user goal is supplied only after
+a terminal response in the same session. Task state and historical results remain.
+No success evaluator gates the next goal and no action sequence is injected.
+Follow-up goal hashes are recorded separately. This is developer-specified task
+continuation availability; autonomous multi-object behavior remains untested.
+
+Broadened local regressions passed 60 tests, fixed source b83033a6. The first
+broader invocation omitted repository-parent PYTHONPATH and one import failed;
+adding the actual deploy package root gave 60/60. Logs retained at
+/tmp/r05sync/regression.log and regression2.log. This is no physical regression
+claim. Actual sampling evidence remains D003/D004 only.
+
+S001 completed autonomously on d6d5ebdc, 69 model requests, 1,422,274 known total
+tokens. Final answer claims success. Independent privileged offline assess(19)
+reports dz=0.0935932721m, clearance=0.0932995900m, above30mm=true, reason=eligible.
+Episode end locked=false/unknown=false. This is an observed lift/hold result,
+not a claim of efficient behavior or long-term retention. No post-answer physical
+integration was appended. Final language estimates 13–14cm table height from a
+visible surface, above the privileged object's ~9.36cm rise; retain the discrepancy
+and do not promote the whole answer as exact numeric supervision.
+The original entry omitted existing multi-preview/PoseFeedback support; later
+b83033a6 repairs this. Its 69-turn cost cannot be attributed exclusively to model.
+Raw run and all file SHA/usage/final/physical indices are results/S001-inventory.json.
+Independent Monitor review remains pending; original trial is never rerun as S001.
+
+R05D005 completed on 7d4ae685. Real step15 dual images were acquired and submitted
+to local Qwen4 during the developer-controlled 54-step empty-hand hold. The
+review finished 5.139271638 wall seconds after the confirmed motion return.
+Capture/send were in-flight; cognitive completion was late. One review used
+705 prompt + 613 completion = 1318 total tokens. No successor was executed.
+The model described visible coloured objects and an apparently empty hand.
+This is controlled timing evidence, not autonomous selection, useful intervention
+or sufficient physical understanding. S002 shared the backend; queue/encoding
+and inference timing must not be generalized to an unloaded backend.
+Exact request/source/result times, usage and raw-file hashes: results/D005-timing.json.

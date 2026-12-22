@@ -38,3 +38,14 @@ so no latency/cost comparison is inferred. No model call is made by this pair.
 Observed free GPU memory ~813 MiB and disk ~7.6 GiB before dispatch; retain errors
 rather than retrying or altering image resolution. Compare physics and publication,
 not task success. No historical file is removed and no fixed task budget is added.
+
+R05D005 controlled in-motion review timing diagnostic, registered 2026-12-22.
+Fresh R04F/initial0; initialize as inherited, 54 current_state empty-hand hold
+steps, original protection and sensor publication. Developer schedules a visual
+description question; local Qwen4 receives only real post-start RGB-D-derived
+images, no oracle. No successor is dispatched. One model request, hardware
+32768 context, original engine capacity behavior. It may queue behind S002,
+so measure actual acquisition/request/physical return/response times and report
+lateness. No fixed task deadline. Do not count as autonomous review selection,
+task success, in-flight correction or proof of useful Duplex. Independent world
+and diagnostic writer lock; original S002 untouched. No retry.

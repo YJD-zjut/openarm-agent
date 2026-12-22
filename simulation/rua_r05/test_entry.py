@@ -34,3 +34,14 @@ class ExistingCapabilities(unittest.TestCase):
         s=object.__new__(Integrated)
         r=s.parse_calls(packet,dict(snapshot_id='s'),spatial=True)
         self.assertEqual([n for _,n,_ in r],['preview_move','preview_move'])
+
+
+class Followups(unittest.TestCase):
+    def test_task_boundary_preserves_separate_user_intents(self):
+        with tempfile.TemporaryDirectory() as d:
+            first=Path(d)/'first';first.write_text('Inspect the blue cube.')
+            second=Path(d)/'second';second.write_text('Now inspect the yellow box.')
+            a=arguments(['--id','R05S003','--scene','R04E','--task-file',str(first),
+                         '--followup-task-file',str(second)])
+            self.assertEqual(a.task,'Inspect the blue cube.')
+            self.assertEqual(a.followups,['Now inspect the yellow box.'])
