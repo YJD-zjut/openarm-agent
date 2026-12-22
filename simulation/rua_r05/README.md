@@ -154,3 +154,12 @@ This is controlled timing evidence, not autonomous selection, useful interventio
 or sufficient physical understanding. S002 shared the backend; queue/encoding
 and inference timing must not be generalized to an unloaded backend.
 Exact request/source/result times, usage and raw-file hashes: results/D005-timing.json.
+
+S002 ended autonomously on d4d43a28: 28 requests, 454128 tokens, 116 total control
+steps. Independent assess target19: rise48.2316mm, clearance48.8661mm, eligible.
+Measured Y displacement after first >30mm airborne event -40.6863mm, neighbor
+max displacement ~4.51e-17m; terminal unknown=false/locked=false. Final claim
+of holding/transfer is consistent with these local physical measurements.
+No asset/memory calls occurred, so this provides no Memory/Workspace benefit
+evidence. Full actual wire hashes and separate physical metrics in
+results/S002-inventory.json. No post-answer integration added; Monitor review pending.
