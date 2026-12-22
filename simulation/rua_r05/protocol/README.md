@@ -160,3 +160,19 @@ capability retention and unintended effects separately. Same initial scene
 does not imply matched later trajectories. Development pair, no retries or
 task-wide ceiling. New source version, not a direct causal comparison to S005.
 Keep unknown separate; no replay or additional task after engineering failure.
+
+R05S011/S012 [Scientist][HC] registered new development pair. Same fresh R04F
+initial0, R05S005.txt then R05S005-followup.txt, local Qwen4 low and existing
+duplex/sensors, separate empty Memory. Both use current candidate with optional
+history-unavailable feedback, source-separated asset reads, journal locking and
+unverified-ack context. S011 baseline, S012 --point-sheet. Point sheet now covers
+both historical compaction stages, all original state/snapshot/source checks.
+No coordinates, scripted program, forced memory, planned path or correct target
+identity to model. No global request/time/step ceiling. Record actual activation,
+original evidence visibility, independent per-task physical windows, native
+calls/feedback, stop/unknown/contact, total root/delegated costs. Early stages
+before activation are not treatment outcomes. Independent fresh instances
+only, no S009/S010 replay or overwritten denominators. Stop batch on integrity
+or unknown execution and diagnose before proceeding to the untouched next arm.
+One per condition does not establish stable causal improvement. Source will be
+fixed to the protocol commit before first launch; no hot edits.
