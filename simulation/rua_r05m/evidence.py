@@ -33,7 +33,7 @@ def embodied(sim,snapshot_id):
     if not observations:raise ValueError('unknown snapshot')
     body=sim.memory.body(snapshot_id)['measurement']
     # Explicit allowlist of the already exposed measurements, no simulator object truth.
-    keys=('state_id','body_id','frame','time_s','tcp_m','quat_xyzw','velocity_m_s','joints','joint_velocity','finger_contacts')
+    keys=('state_id','body_id','frame','time_s','tcp_m','quat_xyzw','velocity_m_s','joints','joint_velocity','finger_slides_m','finger_contacts')
     measurement={k:copy.deepcopy(body[k]) for k in keys if k in body}
     return dict(observation_sources=observations,measurement=measurement,
                 estimate=dict(object_identity=None,carrying=None,world_object_pose=None),

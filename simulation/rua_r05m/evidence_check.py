@@ -19,6 +19,9 @@ assert len(a['frames'])==2 and all(abs(r['sim_s']-3.675)<1e-6 for r in a['frames
 assert a['continuous_coverage'] is None and not a['executed']
 for row in a['frames']:
  e=embodied(s,row['snapshot_id']);assert e['measurement']['state_id']==row['snapshot_id'] and all(x is None for x in e['estimate'].values())
+ assert e['measurement']['finger_slides_m']==bodies[row['snapshot_id']]['finger_slides_m']
+ e['measurement']['finger_slides_m'][0]=-999
+ assert bodies==original, 'returned measurement aliases archived data'
 assert window(s,100,101)['frames']==[]
 for args in [(5,1),(float('nan'),2)]:
  try:window(s,*args)
