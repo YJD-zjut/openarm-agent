@@ -918,3 +918,22 @@ never clear unknown; original diagnostic isolation still hides this tool.
 Four zero-integration tests verify copy/source preservation, changed captures,
 empty/invalid data, original non-catalogue delegation and unknown state retention.
 Independent acceptance and actual Agent uptake remain pending.
+
+S03 diagnostic hand image65db1365-descendant: reuse existing
+harness01.preview35.project with compiled hand box/mesh vertices and original
+preview joints. Removed old schematic fixed pad dimensions/approach arrow;
+no environment/body23/target ID from simulator in the projection. Full-hand
+orange and fingerpad cyan outlines are unoccluded predicted geometry, not an
+actual rendered hand, new camera sample or collision certificate. Original
+images remain separate. A wrong preview/capture, start-joint mismatch or
+complete-target/path mismatch is rejected as inconsistent drawing source,
+without altering any physical action permission. Incomplete prediction is
+explicitly marked, not promoted to a valid final pose.
+
+`python -m rua_r05.plan_image_offline RUN results/S011/preview_counterfactual.json OUT`
+rechecks every original input hash before generating the diagnostic. `OUT` must
+be new; no replay, integration, inference or running-instance code change.
+Three tests cover compiled dimensions, source/path negatives and the original
+S011 source-preserving projection. Actual model delivery, interpretation,
+physical benefits and optional online integration remain unimplemented/unproven.
+This is a source-bound diagnostic image candidate, not a new action policy.
