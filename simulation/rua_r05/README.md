@@ -662,3 +662,20 @@ collision occurred. No change to safety or treating unknown as confirmed.
 The exact reason payload contact is registered as audit error needs separate
 physical/code review. Original unknown and incomplete chain retained.
 results/S005-unknown-diagnosis.json. Scientist analysis, Monitor review pending.
+
+### [Scientist][HC] S005 second goal: physical lift despite negative model report
+
+Correction by additional privileged physical evidence, preserving the original
+terminal answer and unknown state. payload_window.py binds the actual follow-up
+boundary9.65s and R04F body21. Blue cube free/opposed rise44.303mm; samples over
+30mm span16.084–16.250s. The final recorded terminal also has two-sided contact
+and43.726mm table clearance. At16.236s substep7,19, body21 touched prior yellow
+body19 with two recorded geometric contacts. This explains the payload collision
+trigger. The absolute [0,0,.06] command translated horizontally while lifting;
+it was not a vertical increment. Actual gap~50.76mm corresponded to a held cube,
+despite final language calling it open. These do not establish post-stop holding
+or full task success: unknown ack/isolation and missing confirmed stop remain.
+Do not label this as no physical pickup. The model lacked confirmed post-action
+evidence; discrepancy is not solely proof of a model perception error.
+Results S005-second-goal-physical.json, zero integrations/inference, original
+raw unchanged. Scientist post-hoc evaluation; Monitor independent review pending.
