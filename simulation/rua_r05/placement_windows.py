@@ -1,4 +1,4 @@
-"""Offline only. Reuse R04 placement metrics on measured R04F task windows."""
+"""Offline only. Reuse R04 placement metrics on measured R04F/G task windows."""
 import json
 from pathlib import Path
 from hashlib import sha256
@@ -10,7 +10,7 @@ from r01_a11_score import SIDE
 
 def placement(rows, body):
     """Relabel only the two fields read by motion; preserve the raw scene."""
-    check(body in (19,21),'unsupported R04F binding')
+    check(body in (19,21),'unsupported binding')
     other=40-body
     def remap(b):
         return 19 if b==body else 21 if b==other else b
@@ -27,13 +27,43 @@ def placement(rows, body):
         last_links=rows[-1]['objects'][str(body)]['links'])
 
 
+def retention(rows,body,initial_z):
+    def held(r):
+        item=r['objects'][str(body)]
+        return (not item['links'] and item['clearance']>0 and
+                {SIDE[g] for g,b,ok in r['fingers'] if b==body and ok}=={0,1})
+    z=[r['objects'][str(body)]['xyz'][2] for r in rows]
+    qualified=[held(r) and h-initial_z>.03 and h-z[0]>.03 for h,r in zip(z,rows)]
+    start=qualified.index(True) if any(qualified) else None
+    return dict(end_opposed_free=held(rows[-1]),end_z_change_from_initial=z[-1]-initial_z,
+        end_z_change_from_task=z[-1]-z[0],first_above_both_s=None if start is None else rows[start]['time'],
+        lost_samples_after_first=None if start is None else qualified[start:].count(False),
+        observed_after_first_s=None if start is None else rows[-1]['time']-rows[start]['time'])
+
+
+def verify_boxes(xml,scene):
+    import mujoco
+    import numpy as np
+    from r03e_boxes import COLORS,layout
+    cfg=layout(scene)
+    model=mujoco.MjModel.from_xml_path(str(xml))
+    for i,body in enumerate((19,21)):
+        g=one(k for k in range(model.ngeom) if model.geom_bodyid[k]==body and model.geom_rgba[k,3]>0)
+        check(model.geom_type[g]==mujoco.mjtGeom.mjGEOM_BOX and
+              np.array_equal(model.geom_rgba[g],np.array(COLORS[cfg['objects'][i][3]].split(),dtype=np.float32))
+              and np.array_equal(model.geom_size[g]*2,cfg['shapes09'][i][1]),'fixture binding')
+
+
 def evaluate(root):
     root=Path(root)
     ledger=one(root.glob('?'*32+'.jsonl'))
     data=root/'evaluation/a11.jsonl'
     events=list(map(json.loads,ledger.read_bytes().splitlines()))
     check(events[-1]['kind']=='end','unfinished')
-    check(one(e for e in events if e['kind']=='r05_config')['scene']=='R04F','scene')
+    scene=one(e for e in events if e['kind']=='r05_config')['scene']
+    check(scene in ('R04F','R04G'),'scene')
+    verify_boxes(root/'actual.xml',scene)
+    prompts=('R05S005.txt','R05S003.txt') if scene=='R04F' else ('R05S015.txt','R05S015-followup.txt')
     rows=list(map(json.loads,data.read_bytes().splitlines()))
     start=next(r for r in rows if r['terminal'])['time']
     initial=one(e for e in events if e['kind']=='current_user_task')
@@ -52,10 +82,13 @@ def evaluate(root):
     bounds.append(rows[-1]['time'])
     outcomes=[]
     for i,t in enumerate(tasks):
-        task=(Path(__file__).parent/'protocol'/('R05S005.txt','R05S003.txt')[i]).read_text().strip()
+        task=(Path(__file__).parent/'protocol'/prompts[i]).read_text().strip()
         check(t['task']==task,'unexpected requested task')
         part=window(rows,bounds[i],bounds[i+1])
         outcomes.append(dict(task_id=t['id'],task=task,physical=placement(part,(19,21)[i])))
+        if i==1 and scene=='R04G':
+            origin=next(r for r in rows if r['terminal'])
+            outcomes[-1]['retention']=retention(part,21,origin['objects']['21']['xyz'][2])
     return dict(run=root.name,end=events[-1],windows=outcomes,learning_eligibility=None,
                 task_success=None,hashes={str(p.relative_to(root)):sha256(p.read_bytes()).hexdigest()
                                          for p in (ledger,data)})

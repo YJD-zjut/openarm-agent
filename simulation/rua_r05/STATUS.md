@@ -9,11 +9,11 @@ Authoritative task list remains RUA-experiments management/stages/R05.md.
 |---|---|---|
 |I00|Common native body launcher and actual Panda runs; OpenArm setup and M05-A01 client evidence reviewed|Broader common-contract physical validation and reciprocal independent review|
 |S01|Actual mixed preview/read parser failures preserved and candidate fixed; all original guards retained|Monitor recheck and live repair benefit, unresolved S005 payload-error classification|
-|S02|Six fixed-prefix signal pairs, actual decision timing and object translation measured; only unchanged/live ready before prefix end|D042–049 had delegated braking but zero first-segment review completions. Timely relevant change response, voluntary common-runtime review, ongoing motion revision; idle physics still paused|
-|S03|S005 model-authored21-point program executed and delivered; native sources and arithmetic audited; current goal retained|S013 program results read back in session; effect on behavior unclear. S014 writer projection under test|
+|S02|D074–079 joint and serial successor direction 6/6; 3/3 joint ready during fixed grasp. Matched None 2/6|D042–049 had delegated braking but zero first-segment review completions. Natural changes outside controlled signal, voluntary common-runtime review, ongoing motion revision; idle physics still paused|
+|S03|S005 model-authored21-point program executed and delivered; native sources and arithmetic audited; current goal retained|S013 program results read back in session; effect on behavior unclear. S014 goal-header preserved both reports; writer effect not isolated|
 |S04|Empty/raw/conditional journals each physically lifted; raw/conditional arms never queried Memory|Retrieved content adoption and benefit, held-out applicability, negative transfer; no claim from unused memory|
 |S05|Closed-run collector and actual per-window physical evidence, unknown and false-negative-model-report counterexample|Independent experience eligibility, review packs and complete remote raw availability|
-|S06|S001/002 old operation retained; S005 first placement and second local44mm lift then payload collision/unknown; S006–008 lift/hold|Full autonomous two-goal success, unseen tasks/layouts and recovery; S009 payload contact/unknown, S010 historical-asset exception; S011 first placement then background/palm contact stop; S012 subsequent contact/unknown; S013 both measured effects but no second report; S014 in progress|
+|S06|S001/002 old operation retained; S005 first placement and second local44mm lift then payload collision/unknown; S006–008 lift/hold|Full autonomous two-goal success, unseen tasks/layouts and recovery; S009 payload contact/unknown, S010 historical-asset exception; S011 first placement then background/palm contact stop; S012 subsequent contact/unknown; S013 both measured effects but no second report; S014 first placement then palm contact with bystander; S015 R04G registered|
 |I01|Monitor multi-holder revision bug fixed in isolated evidence branch,59 regression methods pass; original Monitor results retained|Monitor independent acceptance and current Monitor increment review|
 
 Sources and fixed versions are linked in README and results. Actual S005
@@ -22,7 +22,7 @@ ended421root requests5924615tokens with unknown. It did physically lift body21
 complete physical account. Unknown stop and missing confirmed feedback remain;
 no blind replay, no whole-run model-negative training label.
 
-S006–00814/21/33requests,251523/376885/616452root tokens. All have >30mm free
+S006–008 14/21/33 requests,251523/376885/616452root tokens. All have >30mm free
 opposed lift. S007/008did not query Memory, so no treatment adoption established.
 D008–013successor object X displacement+29.06/+29.06/-28.70/-28.70/-27.83/-28.66mm.
 Ready versus actual prefix end+6.425/+5.932/+9.792/+10.489/-.141/+1.145s.

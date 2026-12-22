@@ -29,3 +29,19 @@ class Placement(unittest.TestCase):
         with self.assertRaises(ValueError):placement(rows,22)
         rows[0]['terminal']=False
         with self.assertRaises(ValueError):placement(rows,19)
+
+    def test_retention_observes_gaps_and_two_references(self):
+        from rua_r05.placement_windows import retention
+        contacts=[[next(g for g in SIDE if SIDE[g]==i),21,True] for i in (0,1)]
+        def row(t,z,links):
+            return dict(time=t,objects={'21':dict(xyz=[0,0,z],clearance=z,links=links)},
+                        fingers=contacts)
+        sequence=[row(0,.02,[1]),row(1,.04,[])]
+        self.assertIsNone(retention(sequence,21,0)['first_above_both_s'])
+        sequence.extend([row(2,.07,[]),row(3,.07,[23]),row(4,.08,[])])
+        result=retention(sequence,21,0)
+        self.assertTrue(result['end_opposed_free'])
+        self.assertEqual(result['first_above_both_s'],2)
+        self.assertEqual(result['lost_samples_after_first'],1)
+        self.assertEqual(result['observed_after_first_s'],2)
+        self.assertIsNone(retention(sequence,21,.06)['first_above_both_s'])
