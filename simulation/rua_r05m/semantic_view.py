@@ -41,6 +41,7 @@ class SegmentService:
         # Submit once. A disconnected/unknown query never causes resubmission.
         status,accepted=self.call('POST','/submit',payload)
         if (status!=202 or accepted['identity']['request_id']!=rid or
+                accepted['identity']['run_id']!=sim.run.name or
                 accepted['identity']['model_revision']!=WEIGHTS):raise ValueError('semantic request not accepted')
         record.with_suffix('.accepted.json').write_text(json.dumps(accepted))
         identity=accepted['identity']

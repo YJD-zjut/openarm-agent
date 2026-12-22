@@ -30,7 +30,7 @@ class Semantic(unittest.TestCase):
         def call(method,path,value=None):
             if method=='POST':
                 self.requests.append(value)
-                self.identity=dict(request_id=value['client_request_id'],model_revision=WEIGHTS)
+                self.identity=dict(request_id=value['client_request_id'],run_id=self.sim.run.name,model_revision=WEIGHTS)
                 return 202,dict(identity=self.identity)
             q=self.requests[-1];masks=np.zeros((0,480,640),dtype=bool);stream=io.BytesIO();np.savez_compressed(stream,masks=masks)
             r=dict(client_request_id=q['client_request_id'],source=q['source'],description=q['description'],
@@ -69,6 +69,17 @@ class Semantic(unittest.TestCase):
             raise ConnectionError('unknown transport')
         self.service.call=call
         with self.assertRaises(ConnectionError):self.query()
+        self.assertEqual(len(self.requests),1)
+
+    def test_accepted_wrong_run_rejected_before_poll(self):
+        original=self.service.call
+        def call(method,path,value=None):
+            self.assertEqual(method,'POST')
+            code,result=original(method,path,value)
+            result['identity']['run_id']='other-run'
+            return code,result
+        self.service.call=call
+        with self.assertRaisesRegex(ValueError,'not accepted'):self.query()
         self.assertEqual(len(self.requests),1)
 
     def test_old_tools_prompt_and_body_preserved(self):
