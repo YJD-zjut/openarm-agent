@@ -4,6 +4,32 @@ import numpy as np
 from plan import Rot
 
 
+class LocalAlignmentIK:
+    """Same TCP endpoint/native controller, IK seeded by current measurements."""
+    def move(self,q,f,label):
+        if label=='alignment':
+            if self.planner.allowed or self.planner.payload or self.locked:
+                raise ValueError('alignment_state')
+            current=self.d.qpos[9:16].copy()
+            scratch=self.planner.test
+            scratch.qpos[:]=self.d.qpos
+            scratch.qpos[9:16]=q
+            mj.mj_kinematics(self.m,scratch)
+            goal=fk(scratch).copy()
+            local=self.planner.ik(goal,current)
+            if local is None:
+                raise ValueError('local_alignment_ik')
+            if self.planner.check(self.d,[current,local]):
+                raise ValueError('local_alignment_collision')
+            put(self.run/'local-alignment-ik.json',dict(
+                goal_tcp=goal.tolist(),actual_seed=current.tolist(),
+                original_joint_goal=q.tolist(),local_joint_goal=local.tolist(),
+                permission_changed=False,controller_changed=False,
+                semantics='Same native IK and TCP goal, current measured joints as initial solution estimate.'))
+            q=local
+        return super().move(q,f,label)
+
+
 class CartesianAlignment:
     def move(self, q, f, label):
         if label == 'alignment':

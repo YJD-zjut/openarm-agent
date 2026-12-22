@@ -6,7 +6,7 @@ from pathlib import Path
 
 from backend import put
 from rua_r05m.new_task import NewTask
-from rua_r05m.alignment import CartesianAlignment, CartesianDescent
+from rua_r05m.alignment import CartesianAlignment, CartesianDescent, LocalAlignmentIK
 
 
 class Trace(NewTask.sim_class):
@@ -37,12 +37,16 @@ class CartesianTrace(CartesianAlignment, CartesianDescent, Trace):
     pass
 
 
+class LocalTrace(LocalAlignmentIK,Trace):
+    pass
+
+
 def main():
-    if sys.argv[1:] not in ([], ['split'], ['cartesian']):
+    if sys.argv[1:] not in ([], ['split'], ['cartesian'], ['local']):
         raise ValueError('diagnostic variant')
     policy = NewTask('R05N02')
     cfg, api, _, _ = policy.setup()
-    cls = {'split':SplitTrace,'cartesian':CartesianTrace}.get(
+    cls = {'split':SplitTrace,'cartesian':CartesianTrace,'local':LocalTrace}.get(
         sys.argv[1] if sys.argv[1:] else None,Trace)
     sim = cls(cfg)
     print('developer-contact-diagnostic', sim.run.name, flush=True)
