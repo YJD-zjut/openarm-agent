@@ -29,7 +29,7 @@ def path(run,step):
     return run/('tap.npz' if step==75 else f'frame-{step}.npz')
 
 
-def decide(run,turn,step,prior,seen,task=None,*,engine_room=False,reasoning_effort="low"):
+def decide(run,turn,step,prior,seen,task=None,*,review_packet=None,engine_room=False,reasoning_effort="low"):
     if step==10:
         src=dict(run=run.name,step=10,capture_ns=None,received_ns=time.monotonic_ns())
         p=run/'0.npz'
@@ -53,10 +53,13 @@ def decide(run,turn,step,prior,seen,task=None,*,engine_room=False,reasoning_effo
     wire=dict(model='qwen4',temperature=0,reasoning_effort=reasoning_effort,max_tokens=4096,
               tools=[TOOL,WATCH,STOP],messages=[dict(role='system',content=system),
               dict(role='user',content=task or CUE_TASK.split('Propose one')[0].strip()),image])
+    if review_packet is not None:
+        from rua_r05.review_exchange import attach
+        wire=attach(run,wire,review_packet,turn,src)
     return request(run,wire,dict(epoch=turn,source=src,prior=prior),turn,0,open_context=True,engine_room=engine_room,allow_none=reasoning_effort=="none")
 
 
-def respond(run,first,task=None,*,engine_room=False,reasoning_effort="low"):
+def respond(run,first,task=None,*,native_read=False,engine_room=False,reasoning_effort="low"):
     """Only recorded evidence and proposals. One consumer, no actuator reference."""
     history=[]
     seen=[]
@@ -71,20 +74,20 @@ def respond(run,first,task=None,*,engine_room=False,reasoning_effort="low"):
             return dict(ready_ns=current['ready_ns'],packet=current,history=history,
                         disposition=kind,pending=pending)
         if arg['pending'] is not None:pending=arg['pending']
-        current=decide(run,current['epoch']+1,arg['step'],pending,seen,task,engine_room=engine_room,reasoning_effort=reasoning_effort)
+        current=decide(run,current['epoch']+1,arg['step'],pending,seen,task,review_packet=current if native_read else None,engine_room=engine_room,reasoning_effort=reasoning_effort)
 
 
-def trial(s,mode,task=None,*,engine_room=False,reasoning_effort="low"):
+def trial(s,mode,task=None,*,native_read=False,engine_room=False,reasoning_effort="low"):
     from concurrent.futures import ThreadPoolExecutor
     from r04_duplex import replay, wait_boundary, airborne, delta_goal
     run=s.arm.run
     first=decide(run,1,10,None,[],task,engine_room=engine_room,reasoning_effort=reasoning_effort)
     s.event('watch_initial',packet=first)
     with ThreadPoolExecutor(1) as pool:
-        future=pool.submit(respond,run,first,task,engine_room=engine_room,reasoning_effort=reasoning_effort) if mode=='live' else None
+        future=pool.submit(respond,run,first,task,native_read=native_read,engine_room=engine_room,reasoning_effort=reasoning_effort) if mode=='live' else None
         replay(s,'ES10')
         boundary=time.monotonic_ns()
-        if future is None:future=pool.submit(respond,run,first,task,engine_room=engine_room,reasoning_effort=reasoning_effort)
+        if future is None:future=pool.submit(respond,run,first,task,native_read=native_read,engine_room=engine_room,reasoning_effort=reasoning_effort)
         while not future.done():wait_boundary(s,future,1)
         result=future.result()
     state=airborne(s)

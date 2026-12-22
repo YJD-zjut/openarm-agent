@@ -10,6 +10,7 @@ import sys
 
 BACKENDS={
     'panda': 'rua_r05.run',
+    'panda-signal': 'rua_r05.signal_trial',
     'panda-watch': 'rua_r05.matched_watch',
     'openarm': 'rua_r05m.openarm_trial',
     'openarm-layout': 'rua_r05m.new_task',

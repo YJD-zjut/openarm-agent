@@ -24,15 +24,27 @@ TASK=CUE_TASK.split('Propose one')[0].strip().replace(
     'Earlier or later colours need not represent that instant.')
 
 
+# First two schedule-matched contrasts; reverse order for the negative control.
+RECEIPT_CASES={f'R05D{i:03}':row for i,row in enumerate((
+    ('cue','live',False),('cue','live',True),
+    ('other','live',True),('other','live',False),
+    ('cue','serial',True),('other','serial',True),
+    ('same','live',True),('same','serial',True)),50)}
+
+
 def main(tag):
-    condition,mode=(CASES|FAST_CASES|READY_FAST_CASES)[tag]
-    reasoning_effort='none' if tag in (FAST_CASES|READY_FAST_CASES) else 'low'
+    native=False
+    if tag in RECEIPT_CASES:
+        condition,mode,native=RECEIPT_CASES[tag]
+    else:
+        condition,mode=(CASES|FAST_CASES|READY_FAST_CASES)[tag]
+    reasoning_effort='none' if tag in (FAST_CASES|READY_FAST_CASES|RECEIPT_CASES) else 'low'
     pins()
     load('ES10')
     with Path('runs','g-attempt-'+tag).open('x') as f:
         json.dump(dict(code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
             condition=condition,mode=mode,task=TASK,prefix='ES10',source='controlled successor',
-            reasoning_effort=reasoning_effort),f)
+            reasoning_effort=reasoning_effort,native_read=native),f)
 
     class Body(Live):
         worker_flags=('--r04-'+condition,)
@@ -42,7 +54,7 @@ def main(tag):
         s=DuplexSession(b,'conditional')
         try:
             s.event('signal_protocol',source='fixed ES10 pick; voluntary successor only')
-            trial(s,mode,TASK,engine_room=True,reasoning_effort=reasoning_effort)
+            trial(s,mode,TASK,native_read=native,engine_room=True,reasoning_effort=reasoning_effort)
         finally:
             s.close()
     finally:
