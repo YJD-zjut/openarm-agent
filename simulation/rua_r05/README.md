@@ -614,3 +614,18 @@ tracked Python sources fixed imports; full56 methods passed with raw archive
 cwd and explicit candidate import roots. Runtime recovery/persistence and
 physical advantage unverified. Scientist implementation and offline checks,
 Monitor independent review pending.
+
+### [Scientist][HC] Closed-run collection, no automatic scoring
+
+python -m rua_r05.completed_run RUN NEW_OUTPUT.json. Reuses checkpoint,
+exchanges and optional_audit. Records root prompt/completion/total usage,
+delegated usage separately, actual model terminal messages and tool counts.
+Output is exclusive-create. Original end/unknown/locked retained. An
+unresolved sub-audit remains unresolved, rather than hiding the whole run.
+No task success or learning eligibility is assigned by tool/event counts.
+Actual S00442 responses815669tokens match previous frozen accounting; all
+three native audits collected, including isolated final checkpoint. A live
+S005 rejected before writing output. No model inference, physics or replay.
+This supports later independent physical/outcome evaluation, not automatic
+task closure or knowledge admission. Scientist implemented and verified,
+Monitor independent review pending.
