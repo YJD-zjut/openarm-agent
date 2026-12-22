@@ -18,3 +18,13 @@ No reviewed knowledge is injected. This is not a matched Memory-benefit study.
 Local model/config/protection match S001. Starts only after the physical writer
 lock is released. A waiting job is not counted as a model or physical execution.
 Any unknown S001 result remains its own archived record; S002 is a fresh world.
+
+R05D001/R05D002 proposed developer physical sampling comparison.
+R04F initial 0; baseline Continuous vs opt-in sensor, respectively. No models.
+Each starts from a fresh inherited initial state, reads current measured body and
+requests 10 maintain_pose steps using current_state, then stops. All protections
+unchanged. Compare full evaluation trace and commands, publication step/time,
+actual raw dual frames and history readback. Count resets/initialization too.
+This is a 10-step diagnostic action, not a task budget or autonomous skill.
+No source trajectory, evaluator truth or generated command is passed to a model.
+Not executed yet; needs the existing local writer to finish before dispatch.
