@@ -45,13 +45,19 @@ class RequestProgress:
             raise ValueError('nonmonotonic generation')
         if any(type(i) is not int or i<0 for i in ids):raise ValueError('bad token')
         if len(ids)==len(self.tokens):return
+        self.append(ids[len(self.tokens):])
+
+    def append(self,delta):
+        if self.prompt is None:raise ValueError('prefill not started')
+        delta=list(delta)
+        if not delta:return
+        if any(type(i) is not int or i<0 for i in delta):raise ValueError('bad token')
         first=not self.tokens
-        delta=ids[len(self.tokens):]
         with (self.path/'tokens.jsonl').open('a') as out:
             out.write(json.dumps(dict(start=len(self.tokens),token_ids=delta,partial=True))+'\n')
             out.flush()
-        self.tokens=ids
-        self.record('first_token' if first else 'decode',generated_tokens=len(ids),partial=True,
+        self.tokens.extend(delta)
+        self.record('first_token' if first else 'decode',generated_tokens=len(self.tokens),partial=True,
                     elapsed_ns=time.monotonic_ns()-self.started)
 
     def cancelled(self):
@@ -72,5 +78,6 @@ class ObserveAndCancel:
     def __init__(self,journal):self.journal=journal
     def __call__(self,input_ids,scores,**kwargs):
         if len(input_ids)!=1:raise ValueError('single request worker required')
-        self.journal.generated(input_ids[0,self.journal.prompt:].tolist())
+        offset=self.journal.prompt+len(self.journal.tokens)
+        self.journal.append(input_ids[0,offset:].tolist())
         return self.journal.cancelled()
