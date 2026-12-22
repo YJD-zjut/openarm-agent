@@ -1,0 +1,252 @@
+{
+  "S006": {
+    "run": "e76c563b5d5c4ef6a150d86df80bdcdd",
+    "end": {
+      "id": "863bb7f03189429e943358f1eadf2173/248",
+      "kind": "end",
+      "wall_ns": 25933777704418,
+      "locked": false,
+      "unknown": false
+    },
+    "resources": {
+      "prompt_tokens": 237927,
+      "completion_tokens": 13596,
+      "total_tokens": 251523
+    },
+    "requests": 14,
+    "physical": {
+      "net_m": [
+        -0.00033758121445189027,
+        0.0018625787049907083,
+        0.10233478962602792
+      ],
+      "max_free_opposed_rise_m": 0.10233478962602792,
+      "first_high_time_s": 3.881999999999794,
+      "dy_since_high_m": 0.00038499100186543955,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.020697569953790317
+    },
+    "last": {
+      "clearance": 0.10230053613768042,
+      "links": [],
+      "xyz": [
+        0.06266241878554811,
+        -0.0661374212950093,
+        0.12732026704463598
+      ],
+      "quat": [
+        0.995939220292409,
+        -9.197522789657939e-05,
+        -0.0002867374697988586,
+        0.0900276557815871
+      ],
+      "rel": [
+        -0.003183119163228889,
+        -0.02027124423528159,
+        0.0027081010945477183
+      ]
+    },
+    "last_fingers": [
+      [
+        15,
+        19,
+        true
+      ],
+      [
+        15,
+        19,
+        true
+      ],
+      [
+        17,
+        19,
+        true
+      ],
+      [
+        17,
+        19,
+        true
+      ]
+    ],
+    "optional_selected": [
+      {
+        "turn": 4,
+        "calls": [
+          {
+            "id": "call_f5a7c47de574493e874e796f",
+            "name": "workspace",
+            "arguments": "{\"key\": \"scan1\", \"code\": \"pts=[]\\nfor x in range(146,183,6):\\n    for y in range(212,249,6):\\n        r=call(\\\"surface_point\\\", snapshot_id=\\\"61f0299bad22427c85850bf37d1256ac\\\", camera=\\\"agentview\\\", x=x, y=y)\\n        pts.append((x,y,r[\\\"world_m\\\"],r[\\\"depth_span_m\\\"]))\\ntop=[p for p in pts if p[2][2]>0.045]\\nmid=[p for p in pts if 0.008<p[2][2]<=0.045]\\nlow=[p for p in pts if p[2][2]<=0.008]\\nimport statistics\\ndef cen(lst):\\n    if not lst: return None\\n    n=len(lst)\\n    return [round(sum(p[2][i] for p in lst)/n,4) for i in range(3)], n\\nout={\\\"top\\\":cen(top),\\\"mid\\\":cen(mid),\\\"low\\\":cen(low),\\\"top_pts\\\":top,\\\"mid_pts\\\":mid}\"}",
+            "offered": true
+          }
+        ]
+      }
+    ],
+    "source": "S006 empty vs S007 raw excerpt; no group causal claim from single trials",
+    "supervision": null
+  },
+  "S007": {
+    "run": "918a6a5ec66340a797ecd62784665ed7",
+    "end": {
+      "id": "86c2c62b5e2d4a0ebd884b868f2bbd9f/318",
+      "kind": "end",
+      "wall_ns": 26147820479237,
+      "locked": false,
+      "unknown": false
+    },
+    "resources": {
+      "prompt_tokens": 361229,
+      "completion_tokens": 15656,
+      "total_tokens": 376885
+    },
+    "requests": 21,
+    "physical": {
+      "net_m": [
+        -0.0016920989520282995,
+        0.0012351689171130331,
+        0.07718606923611238
+      ],
+      "max_free_opposed_rise_m": 0.07718606923611238,
+      "first_high_time_s": 4.19799999999976,
+      "dy_since_high_m": 0.00020976139496252377,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.02513190706919183
+    },
+    "last": {
+      "clearance": 0.07698129111851296,
+      "links": [],
+      "xyz": [
+        0.0613079010479717,
+        -0.06676483108288697,
+        0.10217154665472043
+      ],
+      "quat": [
+        0.9958965436364801,
+        -0.000930360902129491,
+        -0.0027349087849960116,
+        0.09045291081796504
+      ],
+      "rel": [
+        -0.0037144351118945105,
+        -0.024206138063874366,
+        0.005646114129795011
+      ]
+    },
+    "last_fingers": [
+      [
+        14,
+        19,
+        true
+      ],
+      [
+        15,
+        19,
+        true
+      ],
+      [
+        15,
+        19,
+        true
+      ],
+      [
+        17,
+        19,
+        true
+      ],
+      [
+        17,
+        19,
+        true
+      ]
+    ],
+    "optional_selected": [],
+    "source": "S006 empty vs S007 raw excerpt; no group causal claim from single trials",
+    "supervision": null
+  },
+  "S008": {
+    "run": "c62cf2e34dad4e29a11dd23db3785efd",
+    "end": {
+      "id": "a199c25605e84bb2a6ba8d15eaa29f79/568",
+      "kind": "end",
+      "wall_ns": 27166287634752,
+      "locked": false,
+      "unknown": false
+    },
+    "requests": 33,
+    "resources": {
+      "prompt_tokens": 528072,
+      "completion_tokens": 88380,
+      "total_tokens": 616452
+    },
+    "physical": {
+      "net_m": [
+        -0.0025129721905666827,
+        0.00624764084132319,
+        0.0846025428731749
+      ],
+      "max_free_opposed_rise_m": 0.08785419037420902,
+      "first_high_time_s": 6.041999999999557,
+      "dy_since_high_m": 0.000483553751671105,
+      "max_neighbor_shift_m": 4.5102810375396984e-17,
+      "table_no_finger_s": null,
+      "table_tail_drift_m": null,
+      "tcp_withdrawal_m": null,
+      "final_tcp_target_distance_m": 0.023626870036003885
+    },
+    "last": {
+      "clearance": 0.08450104825237532,
+      "links": [],
+      "xyz": [
+        0.06048702780943332,
+        -0.061752359158676814,
+        0.10958802029178295
+      ],
+      "quat": [
+        0.9944375930379363,
+        -0.001303815559188976,
+        -0.0005293658343285184,
+        0.10531805823180476
+      ],
+      "rel": [
+        -0.0038151900045429493,
+        -0.02255541989179865,
+        0.005909851642140118
+      ]
+    },
+    "last_fingers": [
+      [
+        14,
+        19,
+        true
+      ],
+      [
+        15,
+        19,
+        true
+      ],
+      [
+        15,
+        19,
+        true
+      ],
+      [
+        17,
+        19,
+        true
+      ],
+      [
+        17,
+        19,
+        true
+      ]
+    ],
+    "optional_selected": [],
+    "source": "conditional historical journal available but not queried",
+    "supervision": null
+  }
+}

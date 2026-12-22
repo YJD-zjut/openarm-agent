@@ -679,3 +679,18 @@ Do not label this as no physical pickup. The model lacked confirmed post-action
 evidence; discrepancy is not solely proof of a model perception error.
 Results S005-second-goal-physical.json, zero integrations/inference, original
 raw unchanged. Scientist post-hoc evaluation; Monitor independent review pending.
+
+### [Scientist][HC] S006–008 complete, Memory effect unestablished
+
+Empty/raw/conditional memory trials ended with14/21/33root requests,
+251523/376885/616452tokens. S008 max free opposed rise87.854mm, final net
+84.603mm, target still opposed and airborne. Both S007 and S008 selected no
+Memory query. All three have physical grasp/lift evidence, which shows preserved
+operation but cannot establish retrieval adoption or causal benefit. Do not
+force a query or rewrite treatment descriptions to infer success. S008 output
+claims holding; post-stop duration beyond recorded samples unverified.
+results/S006-008-physical.json retains object, contacts and actual end.
+The independent Monitor review is pending. Fixed seed/layout and one trial per
+arm limit statistical claims. All six queued signal trials ended normally;
+timely evidence/decision/physical outcomes are still being analyzed, not scored
+from the normal process exits. S009 began with its frozen source as registered.
