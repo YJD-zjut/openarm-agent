@@ -65,3 +65,24 @@ class Sampling(unittest.TestCase):
         out=shrink(messages)
         self.assertIn(current,out)
         self.assertNotIn(historical,out)
+
+class Pacing(unittest.TestCase):
+    def test_pause_does_not_buy_simulated_steps(self):
+        from unittest.mock import patch
+        import numpy as np
+        import tempfile
+        from pathlib import Path
+        import json
+        with tempfile.TemporaryDirectory() as d, patch('r02_clock.time.monotonic_ns',return_value=10**10), patch('r02_clock.time.sleep') as sleep:
+            c=SensorClock(Path(d))
+            c.origin=(0.,0)
+            c.previous=('preserve',1)
+            c.begin_command(20,1.,'cmd')
+            c.before(20,1.,np.zeros(7))
+            c.before(21,1.05,np.zeros(7))
+            self.assertEqual(c.previous,('preserve',1))
+            self.assertEqual(c.origin,(1.,10**10))
+            self.assertAlmostEqual(sleep.call_args.args[0],.05)
+            rows=list(map(json.loads,(Path(d)/'clock.jsonl').read_text().splitlines()))
+            self.assertEqual(rows[0]['execution'],'cmd')
+            self.assertEqual(rows[-1]['due_ns'],10050000000)

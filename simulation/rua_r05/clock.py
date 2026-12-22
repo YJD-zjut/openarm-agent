@@ -9,6 +9,12 @@ class SensorClock(Clock):
         super().__init__(out,'D2',capture_step=-1)
         self.period_steps=period_steps
 
+    def begin_command(self, count, sim, execution):
+        # No physics elapsed while the serial caller was thinking. Re-anchor
+        # on the first actual input, never pass that pause as catch-up credit.
+        self.record('pacing_boundary',count,sim,execution=execution)
+        self.origin=None
+
     def packet_name(self,count):
         return f'r05-frame-{count}.npz'
 
