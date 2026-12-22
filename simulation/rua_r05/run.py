@@ -1,0 +1,60 @@
+"""Task-parametric Panda entry. Reuses R04 guards, Workspace and live body."""
+import argparse
+import json
+from pathlib import Path
+import time
+import urllib.request
+
+from r03f_open import trial, pins, config
+from r03re_probe import Continuous
+from r04b_tasks import Tasks
+
+
+def arguments(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--id', required=True)
+    p.add_argument('--scene', required=True)
+    p.add_argument('--task-file', type=Path, required=True)
+    a = p.parse_args(argv)
+    if not a.id.startswith('R05S') or not a.id.isalnum():
+        p.error('id must be an alphanumeric R05S identity')
+    a.task = a.task_file.read_text().strip()
+    if not a.task:
+        p.error('task must be nonempty')
+    return a
+
+
+def run(a):
+    # Validate configuration before reserving a unique attempt. No task labels,
+    # evaluation geometry, action sequences or historical trajectories are read.
+    cfg = config(a.scene, paced=True)
+    pins()
+    with urllib.request.urlopen('http://127.0.0.1:11439/v1/models', timeout=5) as r:
+        models = json.load(r)['data']
+    if not any(m['id'] == 'qwen4' and m['status']['value'] == 'loaded'
+               and m['meta']['n_ctx'] == 32768 for m in models):
+        raise RuntimeError('service configuration unverified')
+    if (Path('r03c_data') / a.id).exists():
+        raise ValueError('archived identity')
+    with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
+        json.dump(dict(start=time.time(), scene=a.scene, model=models,
+                       task=a.task, source='autonomous', stage='R05'), f)
+    b = Continuous(cfg)
+    try:
+        s = Tasks(b, 'conditional')
+        try:
+            if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
+                raise RuntimeError('unexpected cumulative budget')
+            s.event('r05_config', tag=a.id, scene=a.scene, task=a.task,
+                    source='autonomous', runtime='R04 Tasks/Continuous',
+                    decision_cap=None, cumulative_token_cap=None,
+                    session_seconds=None, step_cap=None)
+            trial(s, a.task, s.deadline)
+        finally:
+            s.close()
+    finally:
+        b.close()
+
+
+if __name__ == '__main__':
+    run(arguments())

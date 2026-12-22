@@ -1,0 +1,30 @@
+# R05 first integration increment [Scientist][HC]
+
+R05-I00/S01/S03 candidate. Contributor Scientist. Independent review pending Monitor.
+Management input 03da7fcb, execution parent b2a069ba. Existing R04 entry remains frozen.
+
+Run from simulation with the established Panda environment and local Qwen4 service:
+```sh
+PYTHONPATH=.:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor ../../../v10/benchmark/bin/python -m rua_r05.run --id R05S001 --scene R04E --task-file /absolute/path/task.txt
+```
+This reuses Tasks, Continuous and trial directly. Task text is passed unchanged.
+Direct actions, Python Workspace, professional planning and observations retain
+their existing implementation. No new controller, protection, evaluator or
+action sequence is introduced. No global task token/step/time limit is added.
+The existing hardware context window remains verified at service startup.
+
+Validation on 2026-12-22: two zero-integration entry tests passed in the existing
+v10/benchmark environment. The first invocation from the repository parent used
+the wrong PYTHONPATH and failed import, before any model or simulation creation.
+The corrected invocation passed. Local port 11439 did not respond to the initial
+read-only query; no model request or physics integration has been executed.
+
+This is entry availability evidence only. Actual behavior, genuine in-flight
+feedback-driven cognition, Memory and OpenArm integration remain to be completed.
+Existing R04 Tasks/Continuous is a starting point, not a claim of full Duplex.
+No learning eligibility or physical success is inferred from these tests.
+
+Persistent instructions updated at /home/yjd/openarm_agent/AGENTS.md. Nested
+historical Monitor role notes are historical; this device remains Scientist.
+Shared technical library reviewed at management 03da7fcb. This increment reuses
+our tested execution chain, without copying any new external source.
