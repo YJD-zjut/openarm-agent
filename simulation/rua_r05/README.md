@@ -243,3 +243,21 @@ Ten exported-source guard/progress/real CPU bridge tests passed independently.
 This does not establish deployment on robot-04 or zero callback overhead.
 Monitor3c23dbaf contact/alignment waypoint remains an opt-in candidate pending
 its physical evidence; not switched into the local Panda/default route.
+
+S004 completed on60d44d44:42requests815669tokens166control steps, second task
+present in every actual post-followup request. First task measured lift77.116mm,
+post-high +Y55.663mm, final table/no-finger tail1.116s with0.641mm drift,
+withdrawal104.444mm. Second task target remains supported, no lift. Last approach
+stopped contact_latch after22steps at total166, end locked=true/unknown=false.
+At substep[22,19] actual finger16 contacted body20 at -0.0383mm signed distance.
+Expanded XML identifies body20 as basket_1_main. This is adjacent basket contact,
+not proof of a false protection. No guard is relaxed and no retry is appended.
+
+A whole-trajectory assess(target21) flags prior correct first-task blue lift as
+non_target_lift. That diagnostic is preserved but is inappropriate as second-task
+supervision; second-task-only window returns supported/no lift. Record goal
+boundaries before assigning supervision. The final model truthfully reports
+interruption and uncertainty, though it lacks this privileged contact identity.
+No outcome or universal failure attribution is promoted to learned knowledge.
+Exact actual inputs, task preservation, both answers/physical results and
+contact evidence: results/S004-inventory.json. Independent review pending.
