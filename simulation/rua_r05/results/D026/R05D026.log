@@ -1,0 +1,54 @@
+/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/runs/b14116950a714266a90bc49f6eeff324
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/panda11.py", line 449, in <module>
+    worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/panda11.py", line 42, in worker
+    env = OffScreenRenderEnv(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/env_wrapper.py", line 161, in __init__
+    super().__init__(**kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/env_wrapper.py", line 56, in __init__
+    self.env = TASK_MAPPING[self.problem_name](
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/problems/libero_floor_manipulation.py", line 37, in __init__
+    super().__init__(bddl_file_name, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/bddl_base_domain.py", line 137, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/manipulation/manipulation_env.py", line 162, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/robot_env.py", line 214, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 137, in __init__
+    self._initialize_sim()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 230, in _initialize_sim
+    self.sim = MjSim.from_xml_string(xml)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/r01_first_record.py", line 28, in verify
+    if digest!=Path(__file__).with_name('r01_first_xml.sha256').read_text().strip():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/r01_first_xml.sha256'
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/__main__.py", line 41, in <module>
+    main()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/__main__.py", line 36, in main
+    runpy.run_module(module,run_name='__main__')
+  File "/usr/lib/python3.10/runpy.py", line 227, in run_module
+    return _run_code(code, {}, init_globals, run_name, mod_spec)
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/matched_watch.py", line 54, in <module>
+    main(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/rua_r05/matched_watch.py", line 39, in main
+    b=Body(config('E02',paced=True))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/bridge11.py", line 53, in __init__
+    self.frame(None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-timing/simulation/r01_deadline.py", line 35, in frame
+    raise EOFError('worker exited')
+EOFError: worker exited
