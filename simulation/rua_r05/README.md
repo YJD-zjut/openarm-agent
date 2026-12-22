@@ -279,3 +279,16 @@ Six context/scope tests passed, including missing/invalid boundary negative
 controls and the real archived counterexample. Old evaluation and raw rows are
 unchanged. This is an offline candidate pending Monitor review, not a replacement
 of official task scoring or automatic training eligibility.
+
+I00 common launch gateway (incremental, not complete body-contract unification):
+python -m rua_r05 panda -- <existing Panda run arguments>
+python -m rua_r05 openarm <existing Monitor openarm_trial tag condition port>
+uses the original body entries, preserving arguments, all exposed body tools and
+their independent protections. No service/worker/reset/model side effects occur
+while parsing/help; actual execution is the selected backend's responsibility.
+OpenArm still uses its registered experiment profiles and separate runtime.
+A shared launcher does not prove common tool semantics, arbitrary-task OpenArm
+evaluation, cross-body policy transfer or both backends physically validated
+through this gateway. No new backend is silently selected. Eight offline
+launcher/context/task-evidence checks pass, with actual runpy mocked for routing.
+Further integration must use Monitor's actual environment and evidence contract.
