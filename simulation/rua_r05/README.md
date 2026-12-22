@@ -96,3 +96,15 @@ advice for successor decisions; inherited revocation mechanisms are separate.
 Idle-time physics still follows the original runtime and is not made continuous
 by this flag. Real acquisition/control equivalence, effective model input,
 in-flight vs late completion and main-model use must be checked physically.
+
+Physical sampling check R05D003/D004 completed, code a93a4639. Each fresh
+R04F world used 10 initialization + 10 current-state hold control steps, no model.
+evaluation/trace.jsonl is byte-identical. All a11 fields except execution key and
+all pairs fields except the first identity element match exactly. Independent
+execution IDs are retained in originals. The first analysis incorrectly demanded
+all-byte equality and failed; identity-only differences were then isolated.
+Sensor steps15/20 contain actual dual RGB-D; existing message encoder and
+SensorSession selected step15 readback pass with two images, no action snapshot,
+and unknown physical execution unchanged. Full source/hash/result index:
+results/sensor_pair.json. No claim about longer motion, load or cognitive benefit.
+D001/D002 remain unexecuted. S001 continues separately, no retry.
