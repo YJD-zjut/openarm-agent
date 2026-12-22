@@ -324,3 +324,13 @@ execution from selection or benefit from availability. Two synthetic negative
 tests pass; exact S004 optional-tool availability/selection table is stored in
 results/S004-optional-audit.json. No new model/physics run. This prevents absent
 voluntary use from being hidden by successful direct-action tasks.
+
+S02/S03 historical-image projection correction: sensor_history's descriptive
+label did not start with the inherited shrink() sentinel "Historical only.".
+Although it explicitly denied action permission, the old projection might choose
+that archived pair as the latest dual image. Changed only the label to the existing
+historical sentinel; no new time threshold, image loss, action rule or protection.
+A regression with both a current pair and a later historical pair confirms current
+pair retained, historical pair not substituted. Nine relevant tests pass.
+S005 has made no sensor_history call as of the check, and remains original source.
+This is a candidate engineering risk, not a demonstrated earlier model failure.
