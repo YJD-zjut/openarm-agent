@@ -629,3 +629,24 @@ S005 rejected before writing output. No model inference, physics or replay.
 This supports later independent physical/outcome evaluation, not automatic
 task closure or knowledge admission. Scientist implemented and verified,
 Monitor independent review pending.
+
+### [Scientist][HC] S005 end and first Memory trials actual outcomes
+
+S005421 root responses5924615tokens, end locked=true/unknown=true. First
+yellow transfer remains independently evidenced. Final419 call selected
+frame=world xyz_m=[0,0,.06], an absolute point; its final language calls it a
++.06 vertical move, which does not match native intent. Last worker ran7steps
+318→325 with payload collision at7,19; receipt unknown, no stop confirmation.
+Policy saw unknown and stopped. Native execution-chain audit incomplete, exact
+failure path still under investigation; no replay. Prior source/effect timing
+and perception ambiguities remain. Full originals retained privately; digest
+and original last feedback in results/S005-closed-summary.json.
+
+S006 empty journal and S007 raw historical excerpt completed fresh R04E.
+14/21requests,251523/376885root tokens. Independent A11 motion audit found
+102.335/77.186mm unsupported opposed lift, final recorded object retained
+between fingers. Neighbor displacement below floating-point significance.
+S007 selected no optional Memory query, so this is not successful Memory
+retrieval treatment. See results/S006-007-physical.json; single trials do not
+establish comparative benefit or generalization. S008 still live at16:14.
+Scientist execution/post-run audits; Monitor independent review pending.
