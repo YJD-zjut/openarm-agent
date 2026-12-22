@@ -144,3 +144,19 @@ diagnostics and costs. Compare actual chosen observation and direction, not
 only schedule. Reuse historical S264 late evidence separately; do not pool.
 This constrained task is not a full-body autonomous trial. No claims about
 replanning ongoing motor commands. Shared local inference lock before startup.
+
+R05S009/S010 [Scientist][HC] S03/S06. Fresh R04F initial0 sessions, tasks
+R05S005.txt then R05S005-followup.txt, independent initially empty Memory
+files, --duplex, unchanged physical permissions, Qwen4 and history policy.
+S009 default; S010 additionally --point-sheet. No historical solutions, labels,
+preselected pixels, action macros or stop prompts. The intervention adds only
+omitted surface reads scoped to the current paged snapshot/state, preserving
+the full latest exchange, task, image and tools. If it cannot preserve the
+existing 4096-token reserve, retain the original wire. Actual generation room
+can still shrink; count this cost and treat it as a competing explanation.
+Observe both goals, protections, time/steps/tokens, actual selection of the
+projection, unique vs repeated sampling, progress after page loss, previous
+capability retention and unintended effects separately. Same initial scene
+does not imply matched later trajectories. Development pair, no retries or
+task-wide ceiling. New source version, not a direct causal comparison to S005.
+Keep unknown separate; no replay or additional task after engineering failure.

@@ -486,3 +486,24 @@ observable cadence. We cannot infer the age of other signals or all future
 readings from this match. Do not offset online measurements, change guards or
 label decisions on this basis. Actual reconnect and fresh body reconciliation
 remain untested. Execution and analysis Scientist, independent review pending.
+
+### [Scientist][HC] S003/S005 task context and measured-point retention
+
+Run `python -m rua_r05.retention RUN 61 148` and
+`python -m rua_r05.sheet_probe RUN` on the original S005 archive. The latter
+uses Qwen4 template counting only, reconstructing the capture suffix from the
+original native calls, dual-view index and successive directory entries.
+Results S005-61-148-retention.json and S005-148-sheet.json. Across 88
+post-transition requests, 56 did not directly retain all prior same-capture
+surface receipts by call ID. 136 successful reads, only seven repeated pixels
+across rounds. 138–148 added 27 with no exact repeats. Absence from the wire
+is not erasure from recall, and novel pixels need not be useful. Do not infer
+agent indecision, actual information gain, or the cause of a physical failure.
+At 148 one of 25 past measurements was directly present. Optional sheet adds
+the other 24, 11174 → 14451 prompt tokens, available output 21586 → 18309.
+No generation, no movement or change to S005. Capability benefit unknown.
+Reused native history/recall and real template counting. No extra camera,
+privileged input, compulsory recall or change to planning. 53 tests passed
+using integration imports and raw Scientist archive cwd. Sparse tree alone
+skipped four, first cwd-only attempt imported stale modules (7 loader errors);
+resolve import roots before changing data cwd. Independent review pending.

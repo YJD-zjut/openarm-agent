@@ -31,6 +31,12 @@ class Session(PreviewSet):
             self.active_task_event=result
         return result
 
+    def prepare_context(self,payload,spent):
+        wire=super().prepare_context(payload,spent)
+        if not getattr(self,'point_sheet',False):return wire
+        from rua_r05.point_sheet import expand
+        return expand(self,wire,self.history)
+
     def indexed(self,wire):
         # Applied before the inherited real template capacity calculation.
         return retain_task(super().indexed(wire),getattr(self,'active_task',None),getattr(self,'active_task_event',None))
