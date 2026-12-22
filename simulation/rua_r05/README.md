@@ -937,3 +937,22 @@ Three tests cover compiled dimensions, source/path negatives and the original
 S011 source-preserving projection. Actual model delivery, interpretation,
 physical benefits and optional online integration remain unimplemented/unproven.
 This is a source-bound diagnostic image candidate, not a new action policy.
+
+Optional `--plan-images` connects this derivative only when the Agent explicitly
+calls plan_image(ref,camera). Original inspect_plan, direct movement, planning,
+Workspace and all guards remain. The original complete preview-binding check
+must match current state/source; stale previews remain inspectable historically
+through the original tool, without new pictures claiming current authority.
+Original isolation hides the new tool, unknown/read-only/outstanding execution
+cannot generate a new view. Duplicate native calls remain rejected. This does
+not reduce legal movement access or require use of the picture.
+
+The exact generated PNG and metadata are archived under call-hash filenames and
+bound to native request/result, source state/capture, calibration, current jaw,
+compiled model and sampled path. An additional derivative-image message uses
+the existing extra-image mechanism; it is explicitly not a new observation.
+Four focused zero-integration controls exercise original parser/CLI, actual
+PNG bytes to next-message encoding with a synthetic rendering stub, stale and
+unknown rejection and original-tool delegation.97 total regressions pass.
+Actual native full-session rendering/model delivery/uptake and behavior remain
+unverified. S012 and queued D014–019 keep their previous frozen branches.
