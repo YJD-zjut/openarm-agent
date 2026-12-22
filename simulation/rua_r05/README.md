@@ -457,3 +457,32 @@ is not counted as a full pass. No remote service journal verified here.
 21 tests via python -m unittest rua_r05.test_common rua_r05.test_exchanges
 rua_r05.test_launcher rua_r05.test_entry rua_r05m.guard_test
 rua_r05m.progress_test rua_r05m.bridge_test. CPU synthetic local bridge only.
+
+### [Scientist][HC] S03 / S05 read-only reconciliation, S001–004
+
+Run `python -m rua_r05.checkpoint <run> ...` on the full private originals
+with the same local MuJoCo 3.2.7 and XML assets. See results/S001-004-checkpoint.json
+for input digests and the resulting historical state. No policy input, online
+state restoration, controller replay, fresh observation, or renewed authority.
+Missing or unknown boundaries remain unresolved. An interrupted operation can
+have a valid measured effect without stop confirmation. S004 stays isolated.
+An initial draft rejected *any* worker error, losing S001 partial endpoint
+feedback and the S004 contact halt. The reader now checks the recorded reason
+against the linked effect and retains both error sources. S001 partial is not
+credited as full motion. 13 checks via
+`python -m unittest rua_r05.test_checkpoint rua_r05.test_exchanges rua_r05.test_assets`.
+
+All 36 operations plus four initializations have distinct position samples.
+Trace qpos → r01_shadow.Static.reset → grip site equals terminal A11 XYZ exactly
+in all 40. Worker end46.eef equals only the pre-integration sample at substep
+24 of 25 in each last control cycle, 4 ms before the terminal timestamp;
+max distance 0.546 mm. A one-substep reverse Euler position diagnostic did
+not match (max 0.274 mm remaining). This is a source timing distinction, not
+evidence of task failure, sustained drift, or authorized safe restart.
+panda11.state combines cached robot0_eef_pos and simulation time, r01_d046.decorate
+records it, r01_scope.integrate samples before each step while finish forwards a
+terminal position copy. robosuite single_arm.eef_pos reads site_xpos on its
+observable cadence. We cannot infer the age of other signals or all future
+readings from this match. Do not offset online measurements, change guards or
+label decisions on this basis. Actual reconnect and fresh body reconciliation
+remain untested. Execution and analysis Scientist, independent review pending.
