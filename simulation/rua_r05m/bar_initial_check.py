@@ -11,7 +11,8 @@ def main():
     new=BarTask(semantic_port=0)
     a,b=old.setup(),new.setup()
     keys={k for k in set(a[0])|set(b[0])if a[0].get(k)!=b[0].get(k)}
-    assert keys=={'objects','shapes09'},keys
+    assert keys=={'case','objects','shapes09'},keys
+    assert b[0]['case']=='R05N04-'+a[0]['case'].split('-',1)[1]
     assert a[1]==b[1] and a[3]==b[3] and old.system==new.system
     assert old.sim_class is new.sim_class
     sim=new.sim_class(b[0])
