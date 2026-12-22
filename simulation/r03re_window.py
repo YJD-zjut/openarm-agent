@@ -4,6 +4,7 @@ from r01_a11_guard import reserve, EXT
 
 FLAG='--re-boxes-continuous'
 CLOCK='--g-clock-continuous'
+SENSOR='--r05-sensor-continuous'
 
 from r04b_watchdog import FLAGS
 CUES={('--r04-'+c,):c for c in ('same','cue','other',*FLAGS)}
@@ -28,10 +29,12 @@ def receipt(env,continuous):
                 control_freq=inner.control_freq,segment_max=54,evaluation_steps=EXT)
 
 def check_worker(arm):
-    if arm.worker_flags not in ((FLAG,),(CLOCK,),*CUES) or not arm.isolated_r01 or not arm.window46:
+    if arm.worker_flags not in ((FLAG,),(CLOCK,),(SENSOR,),*CUES) or not arm.isolated_r01 or not arm.window46:
         raise ValueError('continuous session binding')
     meta=json.loads((arm.run/'re_window.json').read_bytes())
-    if meta.get('clock_step')!=(75 if arm.worker_flags!=(FLAG,) else None):
+    if meta.get('clock_step')!=(75 if arm.worker_flags not in ((FLAG,),(SENSOR,)) else None):
         raise ValueError('unexpected clock binding')
+    if arm.worker_flags==(SENSOR,) and meta.get('sensor_period_steps')!=5:
+        raise ValueError('unexpected sensor profile')
     if meta.get('open_steps') is not True or meta.get('ignore_done') is not True:
         raise ValueError('continuous worker receipt')

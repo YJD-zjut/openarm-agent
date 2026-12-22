@@ -1,0 +1,36 @@
+import unittest
+from unittest.mock import patch
+from rua_r05.clock import SensorClock
+
+class Sampling(unittest.TestCase):
+    def test_publication_profile_has_no_action_or_intervention(self):
+        c=SensorClock(None,5)
+        def prior(self,count,*a):
+            self.previous=([0,0,0],count*.05)
+        with patch('r02_clock.Clock.after',prior):
+            c.after(1,None,None,None,None)
+            self.assertEqual(c.capture_step,-1)
+            c.after(5,None,None,None,None)
+            self.assertEqual(c.capture_step,5)
+            c.after(6,None,None,None,None)
+            self.assertEqual(c.capture_step,-1)
+        self.assertEqual(c.packet_name(5),'r05-frame-5.npz')
+        self.assertFalse(hasattr(c,'change'))
+        self.assertEqual(c.mode,'D2')
+    def test_invalid_profile(self):
+        for x in (0,-1,True,1.5):
+            with self.assertRaises(ValueError):SensorClock(None,x)
+    def test_worker_receipt_is_specific_to_sensor_profile(self):
+        import json,tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from r03re_window import check_worker,SENSOR
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            a=SimpleNamespace(run=p,worker_flags=(SENSOR,),isolated_r01=True,window46=True)
+            x=dict(open_steps=True,ignore_done=True,sensor_period_steps=5)
+            (p/'re_window.json').write_text(json.dumps(x))
+            check_worker(a)
+            x['sensor_period_steps']=None
+            (p/'re_window.json').write_text(json.dumps(x))
+            with self.assertRaises(ValueError):check_worker(a)

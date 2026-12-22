@@ -59,3 +59,15 @@ substring and returns all matches, with no fixed top-k. This is the raw-experien
 baseline, not yet reviewed conditional knowledge or demonstrated Memory benefit.
 The eight offline tests include cross-task reopen and condition mismatch/unknown.
 Next behavioral comparisons must keep task context and physical capabilities equal.
+
+S02 groundwork: optional --sensor-stream uses the existing post-control sensor
+observations and Clock publication. No renderer colour intervention is installed.
+It publishes r05-frame-N.npz every five control steps (0.25 simulation seconds at
+the inherited 20Hz controller). This is an explicit acquisition profile, not a
+task/action limit. First velocity needs two measured states. Existing worker flags,
+protection and goal controllers retain their paths. The new worker receipt binds
+sensor_period_steps=5 separately from old fixed-capture cue profiles. Sixteen
+offline checks pass, including inherited control permission/budget tests.
+Physical tracking equivalence, publication latency and actual cognitive use are
+not yet tested. This flag alone is continuous acquisition, not full Duplex.
+R05S001 is still running the original already-loaded worker without this flag.
