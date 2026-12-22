@@ -1,0 +1,17 @@
+....E........
+======================================================================
+ERROR: test_actual_late_wire (r04b_live_test.Reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_live_test.py", line 63, in test_actual_late_wire
+    wire=json.loads(Path('r03c_data/R04S248/4.wire.refs').read_text())
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S248/4.wire.refs'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.031s
+
+FAILED (errors=1)
