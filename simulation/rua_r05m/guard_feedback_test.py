@@ -73,6 +73,16 @@ class Feedback(unittest.TestCase):
         self.assertEqual(old[0],new[0]);self.assertEqual(old[2:],new[2:])
         self.assertEqual(old[1],new[1][:-1])
 
+    def test_full_trial_variant_preserves_task_body_and_existing_tools(self):
+        from rua_r05m.multi_task import MultiTask
+        from rua_r05m.feedback_trial import FeedbackMultiTask
+        old=MultiTask();new=FeedbackMultiTask()
+        a=old.setup();b=new.setup()
+        self.assertIs(old.sim_class,new.sim_class)
+        self.assertEqual(old.system,new.system)
+        self.assertEqual(a[0],b[0]);self.assertEqual(a[2:],b[2:])
+        self.assertEqual(a[1],b[1][:-1])
+
     def test_query_not_hidden_by_operation_count_or_lock(self):
         policy=GuardFeedback('ordinary');api=policy.setup()[1]
         for count in (0,1,3):
