@@ -49,3 +49,12 @@ except ValueError:pass
 else:raise AssertionError('cross-run archive accepted')
 rows[0]['run']=original_run
 print('actual subscription revisions included, cross-run refused, no raw image silently delivered',len(found))
+
+s.d=SimpleNamespace(time=.45)
+# Use a fresh no-recording view to check the meaning of a pre-action empty query.
+one=min(bodies,key=lambda k:bodies[k]['time_s'])
+fresh=SimpleNamespace(cameras_by_id={k:v for k,v in s.cameras_by_id.items() if k[0]==one},snap=one,memory=s.memory,d=s.d)
+q=window(fresh,1,5)
+assert not q['frames'] and q['index_as_of_sim_s']==.45 and q['requested_interval_extends_into_future'] is True
+assert q['latest_available_sample_s']<1
+print('pre-action empty index explicitly scoped to current time, no future availability assertion')

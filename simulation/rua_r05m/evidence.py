@@ -20,8 +20,11 @@ def window(sim,start_s,end_s,cameras=None):
             rows.append(dict(snapshot_id=event['snapshot_id'],state_id=event['state_id'],camera=event['camera'],
                 sim_s=event['time_s'],reference=reference,revision=index,kind='recorded_view',
                 source=event['source'],captured_ns=event['captured_ns']))
+    latest=max((r['sim_s'] for r in rows),default=None)
+    current=None if not hasattr(sim,'d') else float(sim.d.time)
     rows=sorted((r for r in rows if start_s<=r['sim_s']<=end_s),key=lambda r:(r['sim_s'],r['snapshot_id'],r['camera'],r['kind']))
-    return dict(requested_interval_s=[start_s,end_s],frames=rows,sampling='existing snapshots and recorded views; no inferred coverage',
+    return dict(requested_interval_s=[start_s,end_s],index_as_of_sim_s=current,latest_available_sample_s=latest,
+                requested_interval_extends_into_future=None if current is None else end_s>current,frames=rows,sampling='existing snapshots and recorded views; no inferred coverage',
                 continuous_coverage=None,new_capture=False,executed=False,
                 meaning='No frame does not establish no event. A returned index does not establish image delivery or use.')
 
