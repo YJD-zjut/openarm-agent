@@ -97,8 +97,8 @@ def main():
                 elapsed=time.monotonic()-start
                 np.savez_compressed(prefix.with_suffix('.raw.npz'), masks=masks, scores=scores, boxes=boxes)
                 raw_shape=list(masks.shape)
-                # Transformers can represent a zero-instance result as a flat
-                # empty tensor. Only normalize that exact absence case; never
+                # Transformers can leave a zero-instance tensor at its native
+                # mask resolution. Only normalize that exact empty case; never
                 # accept a missing mask for a nonzero instance.
                 if len(scores)==0 and masks.size==0:
                     masks=masks.reshape(0,image.height,image.width)
