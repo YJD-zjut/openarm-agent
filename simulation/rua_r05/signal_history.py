@@ -22,7 +22,7 @@ def one(items):
     return item
 
 
-def verify(run, packet):
+def verify(run, packet, *, transport=False):
     n = packet['epoch']
     raw = (run / f'{n}.wire').read_bytes()
     response = (run / f'{n}.response').read_bytes()
@@ -38,18 +38,31 @@ def verify(run, packet):
     src = packet['source']
     step = src['step']
     p = run / ('0.npz' if step == 10 else 'tap.npz' if step == 75 else f'frame-{step}.npz')
-    if step != 10:
+    if transport and src.get('file'):
+        name=src['file']
+        check(name==Path(name).name and Path(name).stem.isdecimal() and name.endswith('.npz'),'frame name')
+        p=run/name
+        check(src['capture_ns'] is None,'unexpected file capture')
+    elif step != 10:
         check(tap(p, run.name, received_ns=src['received_ns']) ==
               src, 'observation')
     check(src['run']==run.name and src['received_ns'] <= packet['send_ns'] <=
           packet['response_ns'] <= packet['ready_ns'], 'clock')
     messages = json.loads(raw)['messages']
-    check(messages[0]['content'].endswith('Pending world displacement m: ' +
+    if transport:
+        check(src['evidence']=='sha256:'+sha256(p.read_bytes()).hexdigest(),'source hash')
+        check(json.loads(response)['usage']['total_tokens']==packet['spent'],'cost')
+        check('Prior displacement m: '+json.dumps(packet['prior'])+f'. Current image step {step}. ' in
+              messages[0]['content'],'prior not delivered')
+    else:
+        check(messages[0]['content'].endswith('Pending world displacement m: ' +
           json.dumps(packet['prior']) + '.'), 'pending not delivered')
     content = messages[-1]['content']
     images = [c['image_url']['url'] for c in content if c['type']=='image_url']
     check(len(images)==2, 'dual images')
     with np.load(p,allow_pickle=False) as frame:
+        if transport:
+            check(round(float(frame['time'])*20)==step,'frame time')
         for uri,key in zip(images, ('agentview','robot0_eye_in_hand')):
             pixels = np.asarray(Image.open(io.BytesIO(base64.b64decode(uri.split(',')[1]))))
             check(np.array_equal(pixels,frame[key]), 'different wire pixels')
