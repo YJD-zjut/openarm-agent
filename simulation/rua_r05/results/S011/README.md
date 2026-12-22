@@ -59,3 +59,21 @@ background identity, calibrated collision detector, alternate-path success or
 proof that forcing previews would improve tasks. Hidden surfaces/whole-arm
 clearance/control mismatch remain outside this predictor. No automatic veto,
 threshold, execution privilege or mandatory tool use has been added.
+
+Additional privileged static endpoint check: restore only archived pre-contact
+qpos into scratch FK/contact data, then apply the same existing IK path's last
+joint sample, unchanged goal/attitude/jaw. No mj_step, state continuation or
+model input. Before movement: no robot contact and palm/geom119 distance+2.144mm.
+At the last sampled target: TCP position error0.000001773mm, but palm/body23
+contact persists across geoms119/126/133. Contact manifold distances are
+−2.160/−1.267/−1.625mm. Direct mj_geomDistance(66,119) returns−6.505mm; this is
+a separate distance-query value, **not the manifold penetration or real force**.
+Both original API outputs remain visible rather than replacing one with another.
+
+This one archived scene supports endpoint-geometry interference even at accurate
+static IK. Merely routing around obstacles, while keeping the same final hand
+pose, jaw and fixed background, cannot remove that final overlap. It does not
+show that alternative poses/targets or movement of other objects are impossible,
+prove material danger, calibrate the mesh to reality, or establish what the Agent
+could infer from its own images. No privileged collision result is sent online.
+See endpoint_geometry.py/json. Original guard, controller and trial scores remain.

@@ -1,0 +1,141 @@
+{
+  "run": "5f419a2c811e4171a0657414793bbda6",
+  "contributor": "Scientist",
+  "executor": "Scientist",
+  "independent_review": null,
+  "original_goal": {
+    "xyz": [
+      0.0896,
+      -0.074,
+      0.028
+    ],
+    "quat": [
+      1.0,
+      0.0,
+      0.0,
+      6.123233995736766e-17
+    ],
+    "motion_criteria": {
+      "position_m": 0.004,
+      "rotation_rad": 0.08
+    }
+  },
+  "source_control_step": 178,
+  "source_sim_s": 8.899999999999642,
+  "reports": [
+    {
+      "label": "recorded_before",
+      "tcp_world_m": [
+        0.08697395048560809,
+        -0.07389601338179735,
+        0.042530737717114964
+      ],
+      "goal_position_error_m": 0.014766492063871858,
+      "goal_rotation_error_rad": 0.009953879627726807,
+      "contacts": [],
+      "palm_background_geom119_distance_m": 0.002144139154539676,
+      "closest_points_world_m": [
+        [
+          0.09421556074564903,
+          -0.14221694043805724,
+          0.07799498673368188
+        ],
+        [
+          0.09445857992836652,
+          -0.14390317061172406,
+          0.07669310264042434
+        ]
+      ]
+    },
+    {
+      "label": "predicted_last_same_target",
+      "tcp_world_m": [
+        0.08959999840846501,
+        -0.07399999976022416,
+        0.028000000744771034
+      ],
+      "goal_position_error_m": 1.7734598838000647e-09,
+      "goal_rotation_error_rad": 6.889284461924023e-10,
+      "contacts": [
+        {
+          "geom_ids": [
+            119,
+            66
+          ],
+          "body_ids": [
+            23,
+            12
+          ],
+          "distance_m": -0.002160036300411316,
+          "geoms": [
+            "alphabet_soup_1_g7",
+            "gripper0_hand_collision"
+          ],
+          "bodies": [
+            "alphabet_soup_1_main",
+            "gripper0_right_gripper"
+          ]
+        },
+        {
+          "geom_ids": [
+            126,
+            66
+          ],
+          "body_ids": [
+            23,
+            12
+          ],
+          "distance_m": -0.0012671785852603375,
+          "geoms": [
+            "alphabet_soup_1_g14",
+            "gripper0_hand_collision"
+          ],
+          "bodies": [
+            "alphabet_soup_1_main",
+            "gripper0_right_gripper"
+          ]
+        },
+        {
+          "geom_ids": [
+            133,
+            66
+          ],
+          "body_ids": [
+            23,
+            12
+          ],
+          "distance_m": -0.0016251328389063162,
+          "geoms": [
+            "alphabet_soup_1_g21",
+            "gripper0_hand_collision"
+          ],
+          "bodies": [
+            "alphabet_soup_1_main",
+            "gripper0_right_gripper"
+          ]
+        }
+      ],
+      "palm_background_geom119_distance_m": -0.006504831339799316,
+      "closest_points_world_m": [
+        [
+          0.09620634044265627,
+          -0.14455570509294738,
+          0.06827679286980326
+        ],
+        [
+          0.0956016475138877,
+          -0.13907346312470667,
+          0.07172529982539913
+        ]
+      ]
+    }
+  ],
+  "input_sha256": {
+    "actual.xml": "2100d43af49086c9932292269c1580b7a2225e04bb5cd8677916f00a5344ced0",
+    "20.npz": "b1816e833d4754f36cc0d08218d29100e22d8f10b753f3961ece8214e433086f",
+    "evaluation/trace.jsonl": "d6b79acf82279dc17ec7ad22120261bfa9fbd8bae41bd331426299a2cbc99f96"
+  },
+  "model_calls": 0,
+  "physics_integrations": 0,
+  "scope": "Offline privileged world geometry at the actual pre-contact state, same original commanded pose. One existing IK endpoint, not exhaustive IK reachability or physical trial. Rigid final hand pose intersects archived background even with small kinematic endpoint error. No conclusion about alternate pose, path, contact safety, physical materials or Agent ability to foresee this from original images. Oracle result never sent online."
+}
