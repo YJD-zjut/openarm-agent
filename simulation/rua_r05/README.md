@@ -953,6 +953,6 @@ compiled model and sampled path. An additional derivative-image message uses
 the existing extra-image mechanism; it is explicitly not a new observation.
 Four focused zero-integration controls exercise original parser/CLI, actual
 PNG bytes to next-message encoding with a synthetic rendering stub, stale and
-unknown rejection and original-tool delegation.97 total regressions pass.
+unknown rejection and original-tool delegation.98 total regressions pass.
 Actual native full-session rendering/model delivery/uptake and behavior remain
 unverified. S012 and queued D014–019 keep their previous frozen branches.
