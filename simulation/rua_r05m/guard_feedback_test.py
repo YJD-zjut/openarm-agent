@@ -8,7 +8,7 @@ from rua_r05m.evidence import EvidenceView
 
 class Feedback(unittest.TestCase):
     def body(self):
-        return SimpleNamespace(snap='captured',d=SimpleNamespace(time=7.5),ops=[{}],locked=False,
+        return SimpleNamespace(run=SimpleNamespace(name='isolated-run'),snap='captured',d=SimpleNamespace(time=7.5),ops=[{}],locked=False,
             planner=SimpleNamespace(allowed='private-owner',payload=(123,'private-pose'),support=True),
             current=lambda sid:None)
 
@@ -18,6 +18,7 @@ class Feedback(unittest.TestCase):
         self.assertTrue(all(value is None for value in result['physical_effect'].values()))
         self.assertIsNone(result['dispatch_authorization'])
         self.assertNotIn('private',json.dumps(result))
+        self.assertEqual(result['run_id'],'isolated-run');self.assertFalse(result['new_capture'])
         self.assertEqual((sim.d.time,len(sim.ops),sim.snap),(7.5,1,'captured'))
 
     def test_locked_and_stale_are_readable_without_clearing_them(self):
@@ -45,6 +46,14 @@ class Feedback(unittest.TestCase):
         old=EvidenceView('ordinary').setup();new=GuardFeedback('ordinary').setup()
         self.assertEqual(old[0],new[0]);self.assertEqual(old[2:],new[2:])
         self.assertEqual(old[1],new[1][:-1])
+
+    def test_query_not_hidden_by_operation_count_or_lock(self):
+        policy=GuardFeedback('ordinary');api=policy.setup()[1]
+        for count in (0,1,3):
+            for locked in (False,True):
+                sim=self.body();sim.ops=[{}]*count;sim.locked=locked
+                exposed=policy.tools_for(sim,api)
+                self.assertIn('execution_state',{t['function']['name'] for t in exposed})
 
 
 if __name__=='__main__':unittest.main()

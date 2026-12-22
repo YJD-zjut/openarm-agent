@@ -13,7 +13,7 @@ def execution_state(sim):
         except ValueError:
             fresh=False
     return dict(
-        sim_s=float(sim.d.time),operation_number=len(sim.ops),
+        run_id=sim.run.name,sim_s=float(sim.d.time),operation_number=len(sim.ops),
         source='current native execution guard software; read only',
         guard=dict(locked=bool(sim.locked),
                    contact_binding_registered=sim.planner.allowed is not None,
@@ -21,7 +21,7 @@ def execution_state(sim):
                    payload_support_contact_permitted=bool(sim.planner.support)),
         observation=dict(snapshot_id=sid,fresh=fresh),
         physical_effect=dict(carrying=None,object_identity=None,task_complete=None),
-        dispatch_authorization=None,executed=False,
+        dispatch_authorization=None,executed=False,new_capture=False,
         meaning='Software registration is distinct from measured contact, actual carrying and task completion. This query grants no action permission; each action retains its original checks.')
 
 
