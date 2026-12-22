@@ -44,3 +44,13 @@ No claim all imports are globally side-effect-free, that server progress is live
 that weights are installed, or that actual tool calls/rendering/physics succeed.
 Full live integration and independent physical validation remain pending.
 S01225d4b91a and queued timing controls65db1365 stay in their own fixed trees.
+
+Portable interface follow-up: rua_r05.test_semantic_fixture reuses the unchanged
+Monitor test methods with an explicitly synthetic3×4 RGB-D fixture and mocked
+transport instead of pretending to have the missing historical snapshot. All9
+synthetic controls pass, including request/source/model/mask identity, stale
+after polling, one-submit-on-transport-error, unchanged task/tools and malformed
+mask shape. No HTTP/model/simulator is invoked. Applicable combined suite124
+passes. This tests portable contract behavior; it does **not** resolve the six
+missing-original-image verifications or establish SAM visual/physical accuracy.
+Original copied test source and its historical failures remain untouched.
