@@ -58,7 +58,11 @@ def run(a):
         body=SensorBody
     b = body(cfg)
     try:
-        s = Session(b, 'conditional')
+        policy=Session
+        if a.sensor_stream:
+            from rua_r05.sensors import SensorSession
+            policy=SensorSession
+        s = policy(b, 'conditional')
         s.memory_path = a.memory_file
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:

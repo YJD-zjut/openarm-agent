@@ -71,3 +71,10 @@ offline checks pass, including inherited control permission/budget tests.
 Physical tracking equivalence, publication latency and actual cognitive use are
 not yet tested. This flag alone is continuous acquisition, not full Duplex.
 R05S001 is still running the original already-loaded worker without this flag.
+
+SensorSession adds optional sensor_history catalogue and selected actual image
+access for this profile. It uses read_live identity/hash/time checks and existing
+message encoding. Returned images are explicitly historical and never create an
+action snapshot; reads preserve physical unknown. Seventeen offline checks pass.
+No in-flight cognition or physical benefit is claimed by providing this tool.
+Sensor read batching and real publication/tracking equivalence remain to verify.

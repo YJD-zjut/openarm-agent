@@ -34,3 +34,19 @@ class Sampling(unittest.TestCase):
             x['sensor_period_steps']=None
             (p/'re_window.json').write_text(json.dumps(x))
             with self.assertRaises(ValueError):check_worker(a)
+    def test_sensor_catalogue_is_historical_and_unknown_safe(self):
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from rua_r05.sensors import SensorSession
+        with tempfile.TemporaryDirectory() as d:
+            s=object.__new__(SensorSession)
+            s.diagnostic=False;s.seen=set();s.source='autonomous';s.unknown=True
+            s.arm=SimpleNamespace(run=Path(d));s.event=lambda *args,**kw:None
+            (s.arm.run/'r05-frame-15.npz').touch()
+            (s.arm.run/'r05-frame-20.npz').touch()
+            self.assertEqual(s.actor('a','sensor_history',{})['steps'],[15,20])
+            self.assertTrue(s.unknown)
+            r=s.actor('b','sensor_history',{'step':True})
+            self.assertEqual(r['status'],'not_started')
+            self.assertTrue(s.unknown)
