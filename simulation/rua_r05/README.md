@@ -179,3 +179,11 @@ the window event. Full service-wire/token-log matching is not independently
 proved by this compact package. Eight Monitor progress/real CPU bridge protocol
 tests passed from its fixed exported source, no server/model/physics calls.
 Independent review result: results/monitor-M05A01-review.json.
+
+Common candidate9571d23e source exported to /tmp/r05sync/common and selected ahead
+of the scientist working copy through PYTHONPATH. Actual module __file__ verified
+for both rua_r05.workspace and rua_r05m.progress. Thirty-five relevant combined
+tests pass, including task assets, memory, sensors, review lifecycle, shared
+preview/feedback guards and Monitor progress/CPU bridge controls. This checks
+candidate source compatibility only; no common full-agent physical run or
+production deployment is inferred. Output results/common-9571d23e.log.
