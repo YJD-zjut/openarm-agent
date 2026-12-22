@@ -4,11 +4,11 @@ import json
 from hashlib import sha256
 from rua_r05.signal_history import check,audit,one
 from rua_r05.signal_results import summarize
-from rua_r05.signal_trial import RECEIPT_CASES, TASK
+from rua_r05.signal_trial import RECEIPT_CASES,LOW_NATIVE, TASK
 from rua_r05.review_exchange import attach
 
 
-def analyze(root,enabled):
+def analyze(root,enabled,profile='none'):
     result=audit(root)
     previous=None
     for turn in result['turns']:
@@ -16,7 +16,7 @@ def analyze(root,enabled):
         wire=json.loads((root/f'{n}.wire').read_bytes())
         p=json.loads((root/f'candidate-{n}.json').read_bytes())
         ms=wire['messages']
-        check(ms[1]==dict(role='user',content=TASK) and wire['reasoning_effort']=='none','trial question/profile')
+        check(ms[1]==dict(role='user',content=TASK) and wire['reasoning_effort']==profile,'trial question/profile')
         expected=dict(wire,messages=[*ms[:2],ms[-1]])
         if enabled and previous:
             expected=attach(root,expected,previous,n,p['source'])
@@ -40,7 +40,9 @@ def batch(base,code,registered=RECEIPT_CASES):
         c,m,r=registered[tag]
         binding=json.loads((base/'runs'/('g-attempt-'+tag)).read_bytes())
         check(binding['code']==code and (binding['condition'],binding['mode'],binding['native_read'])==(c,m,r),'freeze')
-        result=analyze(base/'runs'/z['run'],r)
+        profile=binding['reasoning_effort']
+        check(profile==('low' if tag in LOW_NATIVE else 'none'),'expected reasoning')
+        result=analyze(base/'runs'/z['run'],r,profile)
         visits=[t for t in result['turns'] if t['step']==20]
         check(sum(t['tokens'] for t in result['turns'])==z['root_tokens'],'cost')
         z.update(verified=result,read_count=len(visits),
@@ -52,5 +54,5 @@ def batch(base,code,registered=RECEIPT_CASES):
 if __name__=='__main__':
     import sys
     from rua_r05.signal_trial import REPAIRED_CASES
-    cases=REPAIRED_CASES if sys.argv[3:]==["repaired"] else RECEIPT_CASES
+    cases=LOW_NATIVE if sys.argv[3:]==['low'] else REPAIRED_CASES if sys.argv[3:]==["repaired"] else RECEIPT_CASES
     print(json.dumps(batch(Path(sys.argv[1]),sys.argv[2],cases),indent=2,allow_nan=False))

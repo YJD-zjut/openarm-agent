@@ -35,10 +35,15 @@ RECEIPT_CASES={f'R05D{i:03}':row for i,row in enumerate((
 REPAIRED_CASES=dict(zip((f'R05D{i:03}' for i in range(58,66)),RECEIPT_CASES.values(),strict=True))
 
 
+# Same six native arms as D059/60/62/63/64/65. Low throughout.
+LOW_NATIVE=dict(zip((f'R05D{i:03}' for i in range(74,80)),
+                    (row for row in REPAIRED_CASES.values() if row[2]),strict=True))
+
+
 def main(tag):
     native=False
-    if tag in (RECEIPT_CASES|REPAIRED_CASES):
-        condition,mode,native=(RECEIPT_CASES|REPAIRED_CASES)[tag]
+    if tag in (RECEIPT_CASES|REPAIRED_CASES|LOW_NATIVE):
+        condition,mode,native=(RECEIPT_CASES|REPAIRED_CASES|LOW_NATIVE)[tag]
     else:
         condition,mode=(CASES|FAST_CASES|READY_FAST_CASES)[tag]
     reasoning_effort='none' if tag in (FAST_CASES|READY_FAST_CASES|RECEIPT_CASES|REPAIRED_CASES) else 'low'
