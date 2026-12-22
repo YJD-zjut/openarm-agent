@@ -108,3 +108,12 @@ SensorSession selected step15 readback pass with two images, no action snapshot,
 and unknown physical execution unchanged. Full source/hash/result index:
 results/sensor_pair.json. No claim about longer motion, load or cognitive benefit.
 D001/D002 remain unexecuted. S001 continues separately, no retry.
+
+Integration correction from Monitor review: the first R05 Session inherited Tasks,
+omitting R04 PoseFeedback and PreviewSet extensions. It could reject independent
+same-snapshot previews and lacked the more explicit rotation-parameter feedback.
+Session now inherits PreviewSet, which already inherits PoseFeedback/Tasks.
+The integration test checks the actual R05 parse path accepts two independent
+previews, while inherited negative tests retain write/refresh/duplicate guards.
+S001 remains the original d6d5ebdc runtime, including this omission. Its outcome
+cannot be assigned exclusively to model capability. No running instance is patched.

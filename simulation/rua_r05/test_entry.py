@@ -5,6 +5,8 @@ import unittest
 from rua_r05.run import arguments
 from r04b_tasks import Tasks
 from r04b_session import Session
+from rua_r05.workspace import Session as Integrated
+from r04b_previews import PreviewSet
 
 class Entry(unittest.TestCase):
     def test_task_is_preserved(self):
@@ -17,3 +19,18 @@ class Entry(unittest.TestCase):
     def test_attempt_identity_cannot_escape(self):
         with self.assertRaises(SystemExit):
             arguments(['--id','../old','--scene','R04E','--task-file','unused'])
+
+
+class ExistingCapabilities(unittest.TestCase):
+    def test_previews_and_pose_feedback_are_in_runtime_chain(self):
+        from r04b_pose_feedback import PoseFeedback
+        import json
+        self.assertTrue(issubclass(Integrated,PreviewSet))
+        self.assertTrue(issubclass(Integrated,PoseFeedback))
+        packet=dict(finish_reason='tool_calls',message=dict(tool_calls=[
+            dict(id=str(i),type='function',function=dict(name='preview_move',
+                arguments=json.dumps(dict(frame='world',xyz_m=[0,0,.1],yaw_world_rad=0))))
+            for i in range(2)]))
+        s=object.__new__(Integrated)
+        r=s.parse_calls(packet,dict(snapshot_id='s'),spatial=True)
+        self.assertEqual([n for _,n,_ in r],['preview_move','preview_move'])
