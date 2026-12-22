@@ -752,7 +752,7 @@ handoff.py reuses r02_pack wire/image dedup and adds byte-restorable compressed
 A11/pairs/boundary independent physical records. Local
 runs/r05-handoff-triad.tar.xz contains the three closed episodes; hashes and
 coverage in results/S006-008-handoff.json. Archive reread/decompress and PNG
-restore matched224 included originals against individual original hashes.
+restore matched169 included originals against individual original hashes.
 Full source NPZ/XML and declared omissions remain at original paths; this
 is not a full backup and the9MiB binary is retained locally, not uploaded to Git.
 Monitor can request the actual local archive via approved transfer or use
