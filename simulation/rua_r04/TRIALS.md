@@ -277,3 +277,4 @@ RB85 PWR01 服务器 tmux -L rua04m RB85 只读 python -m rua_r04b.power_audit�
 12-22 09:47 监工：RB86 isolated -m rua_r04b.power_return 对昨晚三件关机中断+RB81A按原请求逐件核对，评分仅本地副本。RB87 isolated -m rua_r04b.archive_check RB81A RB51C 逐帧核目录与回看。RB88 isolated -m rua_r04a.bundle runs RB03B RB32D RB43A RB43C RB51C 层级归档。原始件不改，迟到模型输出不得执行。
 RB89/90/91 isolated -m rua_r04b.final_tasks b2a069b目录 235 236、-m rua_r04b.feedback_check 对应R04S235/236目录、-m rua_r04b.overnight b2a069b目录，核原始S235/236及S261–264回执、实际交互、信号像素、时钟和物体轨迹。
 RB92 isolated -m rua_r04b.independent_ledger b2a069b目录，34件原清单、轨迹步、wire和回复重构，按身份重算。RB93原脚本独核，b2a069ba detached sealed/simulation下 bash r04b_review.sh ~/evorua-sim-runtime/env/bin/python 读ca96f325，限离线回读，不启动Panda或模型。
+RB94 isolated -m rua_r04b.compact，对RB88中反复送达的相同PNG字面串按SHA去重，逐件原哈希回读，完整重件仍在两端保留。
