@@ -14,3 +14,14 @@
 全部自主索取第20步，逐对双图载荷一致，真实后继方向均符合映射，提起完成后至记录末端均有双侧夹持且无外部支撑。None 同六条件全正向，2/6符合。串行 Low 也全对，因而方向改善不能归功于并行。联合三次新证据取得及意图就绪均落在抓起期间，最窄余量约247ms。已授权的固定抓起未被改写，下一段等第81步交接后才执行。结合 D066–073 图像与指令交叉，有条件性证据支持模型依据观测形成及时、方向有别的后继。仅固定起手和受控信号，单次配对、非随机批序，未证明全自主抓取、自然扰动泛化、在途纠偏或长期节省。不得直接用早到作正确性监督。
 
 复算用已记录运行环境，从 simulation 执行 python -m rua_r05.receipt_results "$BASE" 4fc693c7510d0e0b0dba9322fd7e23608c569352 low 并比对 results.json，再执行 python rua_r05/results/D074-079/pair.py "$BASE/runs" 比对 pairs.json。BASE 指实际 r05-timing/simulation。
+
+## I01 独核入口
+
+监工可在 simulation 下用既有 benchmark 环境（PYTHONPATH 含 .:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor）运行
+
+    x=rua_r05/results/D074-079
+    python "$x/handoff.py" "$x/paired12.tar.xz" | diff - "$x/handoff.json"
+
+不需台式机目录、模型、物理积分或网络。先核原始文件清单，恢复 PNG 复用的 wire，再按新临时目录生成日志寻址行，避免复算时误读台式机绝对路径。复用 batch 对照六个 None、六个 Low 原生回执分支，逐项对比归档 results 中这十二条记录，含读取请求、送达双图、意图时序、真实派发和物体位移。D058、061 是无原生回执对照，未并入此包。打包者自测不等于独核。
+
+本地原档由科学家保管，2026-12-22，r05-timing/simulation/runs 下按 handoff.json 索引，未验证完整异机备份。仅交接足以重新计算这批比较的原件。256件原字节验证，232件未纳入（含其他帧、额外物理诊断及XML），每条 files.json 列出 SHA256。包内额外包含十二份原始分组绑定；包本身按 handoff.json 整体核验。不得将此交接视为全部传感器或执行数据已备份。
