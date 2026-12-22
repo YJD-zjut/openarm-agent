@@ -1,6 +1,7 @@
 """Opt-in software execution-state feedback, never physical success truth."""
 from agent import spec
 from rua_r05m.evidence import EvidenceView
+from plan import PADS
 
 
 def execution_state(sim):
@@ -12,6 +13,10 @@ def execution_state(sim):
             fresh=True
         except ValueError:
             fresh=False
+    # This is the same current contact set used by the original guarded
+    # placement predicate. Expose pad booleans only, never private owner IDs.
+    pad_contacts=sim.touch() & PADS if sim.planner.allowed is not None else set()
+    both_pads=PADS <= pad_contacts
     return dict(
         run_id=sim.run.name,sim_s=float(sim.d.time),operation_number=len(sim.ops),
         source='current native execution guard software; read only',
@@ -20,6 +25,13 @@ def execution_state(sim):
                    collision_payload_registered=sim.planner.payload is not None,
                    payload_support_contact_permitted=bool(sim.planner.support)),
         observation=dict(snapshot_id=sid,fresh=fresh),
+        current_placement_gate=dict(
+            snapshot_present=sid is not None,
+            collision_payload_registered=sim.planner.payload is not None,
+            both_pad_contacts_with_registered_binding=both_pads,
+            native_precondition_conjunction=bool(sid is not None and sim.planner.payload is not None and both_pads),
+            source='Current original backend.place predicate inputs; after-call state, not reconstructed pre-rejection state.',
+            scope='Necessary software/contact predicate only. Does not establish object identity, carrying, complete feasibility, orientation, permission to dispatch or physical success.'),
         physical_effect=dict(carrying=None,object_identity=None,task_complete=None),
         dispatch_authorization=None,executed=False,new_capture=False,
         meaning='Software registration is distinct from measured contact, actual carrying and task completion. This query grants no action permission; each action retains its original checks.')

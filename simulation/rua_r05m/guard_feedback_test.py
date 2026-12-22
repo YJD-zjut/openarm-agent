@@ -4,12 +4,14 @@ import unittest
 from unittest.mock import patch
 from rua_r05m.guard_feedback import GuardFeedback,execution_state
 from rua_r05m.evidence import EvidenceView
+from plan import PADS
 
 
 class Feedback(unittest.TestCase):
     def body(self):
         return SimpleNamespace(run=SimpleNamespace(name='isolated-run'),snap='captured',d=SimpleNamespace(time=7.5),ops=[{}],locked=False,
             planner=SimpleNamespace(allowed='private-owner',payload=(123,'private-pose'),support=True),
+            touch=lambda:set(PADS),
             current=lambda sid:None)
 
     def test_registration_never_becomes_physical_or_global_authorization(self):
@@ -41,6 +43,20 @@ class Feedback(unittest.TestCase):
         sim=self.body();sim.snap=None
         self.assertIsNone(execution_state(sim)['observation']['fresh'])
         self.assertFalse(GuardFeedback('ordinary').call(sim,'execution_state',{'extra':1},None)['dispatched'])
+
+    def test_native_placement_predicate_inputs_do_not_grant_permission(self):
+        sim=self.body()
+        self.assertTrue(execution_state(sim)['current_placement_gate']['native_precondition_conjunction'])
+        for condition in ('no_snapshot','no_payload','no_pad_contact','no_binding'):
+            sim=self.body()
+            if condition=='no_snapshot':sim.snap=None
+            elif condition=='no_payload':sim.planner.payload=None
+            elif condition=='no_pad_contact':sim.touch=lambda:set()
+            else:sim.planner.allowed=None
+            result=execution_state(sim)
+            self.assertFalse(result['current_placement_gate']['native_precondition_conjunction'])
+            self.assertIsNone(result['dispatch_authorization'])
+            self.assertIsNone(result['physical_effect']['carrying'])
 
     def test_only_optional_tool_added_original_task_unchanged(self):
         old=EvidenceView('ordinary').setup();new=GuardFeedback('ordinary').setup()
