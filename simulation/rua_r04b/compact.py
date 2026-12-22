@@ -18,7 +18,7 @@ def check(path,index):
                 raw=ref.sub(lambda m:cache[m[1]],b)
                 assert sha(raw)==expected.pop(f.name)
                 count+=1
-    assert all(n.endswith(('.npy','.gz')) for n in expected),list(expected)[:4]
+    assert all(n.endswith(('.npy','.gz')) or ('/stream/' in n and n.endswith('.npz')) for n in expected),list(expected)[:4]
     print('reconstructed originals',count,'unique reused image literals',len(cache),'external only',len(expected))
 def pack():
     out=Path(os.environ['R04_OUTPUT'])
