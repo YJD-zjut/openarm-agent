@@ -1,0 +1,44 @@
+{
+  "contributor": "Scientist",
+  "execution": "Monitor; not rerun by Scientist",
+  "fixed_candidate": "5283c65eac9c1cbf22d3eeecd301ba73b41dfa94",
+  "metrics": {
+    "single_token_tail_max_abs": 3.8743019104003906e-07,
+    "single_token_tail_allclose": true,
+    "first_chunk_max_abs": 0.0,
+    "second_chunk_max_abs": 0.19649669528007507,
+    "full_output_max_abs": 1.0743317604064941,
+    "cache_has_previous_state_after_first": true,
+    "full_vs_split_allclose": false
+  },
+  "runtime": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.3.0"
+  },
+  "actual_pair": {
+    "identity": {
+      "request_id": "R05M-M03-S12-short",
+      "run_id": "R05M-M03-S12",
+      "bridge_id": "20731d72c2d24a5aa25f0bf4a401df26",
+      "worker_pid": 1275700,
+      "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "service_id": "R05M-M03-S12",
+      "gpu": "0"
+    },
+    "phase": "pair_exception",
+    "exception": "ValueError('Cannot use prefill chunking without a cache')",
+    "baseline_usage": {
+      "prompt_tokens": 830,
+      "completion_tokens": 2,
+      "total_tokens": 832
+    }
+  },
+  "files": {
+    "C03.json": "710a42410618bb04e042a905348fea0c0119fae23992eead75f9fd54c14a0957",
+    "C03-check.py": "26cfa9f327897be1a022cc40908c36eb8b90d3fd712d5909f8d270e56625c65e",
+    "prefill-comparison.json": "8861aafddead72c4de15f8a174f5f99b7a258fe4d15410d9923b5e585b40c547"
+  },
+  "finding": "Actual candidate failed before complete output. CPU original linear layer split prefix differs; per-token continuation is a positive numerical control. No real pretrained chunk equivalence or OOM resolution established.",
+  "next": "Require supported recurrent-state and multimodal position semantics before adopting a chunk implementation; identical final short answer alone insufficient.",
+  "limitation": "Read-only original artifact/source review; no independent server execution or local numerical reproduction."
+}
