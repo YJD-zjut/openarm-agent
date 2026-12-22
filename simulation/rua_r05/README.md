@@ -235,3 +235,11 @@ nested model wire/response, timestamps, episode/control/evaluation records and
 the actual step15 source NPZ used by that model request. Every included byte
 verified against manifest results/D005-originals.json. Other original NPZ are
 explicitly omitted, full original source remains local. No rerun or simulation.
+
+I01 incremental independent review, Monitor f1d47d63: diagnose_stale now adds its
+dedup key only after a successful /diagnose request. Failed diagnostics therefore
+remain retryable while generation is neither restarted nor automatically cancelled.
+Ten exported-source guard/progress/real CPU bridge tests passed independently.
+This does not establish deployment on robot-04 or zero callback overhead.
+Monitor3c23dbaf contact/alignment waypoint remains an opt-in candidate pending
+its physical evidence; not switched into the local Panda/default route.
