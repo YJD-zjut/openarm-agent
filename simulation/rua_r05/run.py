@@ -25,6 +25,7 @@ def arguments(argv=None):
     p.add_argument('--plan-images', action='store_true', help='Optional source-bound sampled hand projection tool')
     p.add_argument('--plan-catalogue', action='store_true', help='Optional read of existing Agent-created preview summaries')
     p.add_argument('--world-delta', action='store_true', help='Explicit world-axis TCP displacement notation')
+    p.add_argument('--motion-sheet', action='store_true', help='Show adjacent historical TCP measurements on paged context')
     p.add_argument('--point-sheet', action='store_true', help='Retain same-capture measurements when history is paged')
     a = p.parse_args(argv)
     if not a.id.startswith('R05S') or not a.id.isalnum():
@@ -59,7 +60,7 @@ def run(a):
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        followup_sha256=[sha256(t.encode()).hexdigest() for t in a.followups],
                        interpreter=sys.executable,
-                       world_delta=a.world_delta,plan_images=a.plan_images,plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
+                       motion_sheet=a.motion_sheet,world_delta=a.world_delta,plan_images=a.plan_images,plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     body=Continuous
     if a.sensor_stream:
@@ -87,6 +88,7 @@ def run(a):
             policy=type('WorldDeltaSession',(WorldDeltaMixin,policy),{})
         s = policy(b, 'conditional')
         s.point_sheet=a.point_sheet
+        s.motion_sheet=a.motion_sheet
         s.memory_path = a.memory_file
         s.active_task = a.task
         s.active_task_event = s.event('current_user_task',task=a.task,source='actual user task file')

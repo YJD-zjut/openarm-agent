@@ -45,9 +45,13 @@ class Session(PreviewSet):
 
     def prepare_context(self,payload,spent):
         wire=super().prepare_context(payload,spent)
-        if not getattr(self,'point_sheet',False):return wire
-        from rua_r05.point_sheet import expand
-        return expand(self,wire,self.history)
+        if getattr(self,'point_sheet',False):
+            from rua_r05.point_sheet import expand
+            wire=expand(self,wire,self.history)
+        if getattr(self,'motion_sheet',False):
+            from rua_r05.motion_history import expand
+            wire=expand(self,wire,self.history)
+        return wire
 
     def indexed(self,wire):
         # Applied before the inherited real template capacity calculation.
