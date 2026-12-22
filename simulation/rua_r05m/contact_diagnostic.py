@@ -1,10 +1,12 @@
 """New isolated developer diagnostic; original A03 is never modified/replayed."""
 import json
 import os
+import sys
 from pathlib import Path
 
 from backend import put
 from rua_r05m.new_task import NewTask
+from rua_r05m.alignment import CartesianAlignment
 
 
 class Trace(NewTask.sim_class):
@@ -27,10 +29,16 @@ class Trace(NewTask.sim_class):
             raise
 
 
+class SplitTrace(CartesianAlignment, Trace):
+    pass
+
+
 def main():
+    if sys.argv[1:] not in ([], ['split']):
+        raise ValueError('diagnostic variant')
     policy = NewTask('R05N02')
     cfg, api, _, _ = policy.setup()
-    sim = Trace(cfg)
+    sim = (SplitTrace if sys.argv[1:] else Trace)(cfg)
     print('developer-contact-diagnostic', sim.run.name, flush=True)
     policy.started(sim)
     evidence = dict(calls=[], observations=[], search=[])
@@ -58,7 +66,8 @@ def main():
                       after_operation=0)
         summary = dict(run=sim.run.name, actor='developer', result=result,
                        original_run='debfa289acd64f1c992107726b23c80b',
-                       changed_control=False, changed_permission=False, model_calls=0)
+                       changed_path=bool(sys.argv[1:]), changed_permission=False,
+                       changed_gains=False, model_calls=0)
         Path(os.environ['R04_OUTPUT'], 'result.json').write_text(json.dumps(summary, indent=2))
     finally:
         put(sim.run / 'diagnostic-calls.json', calls)
