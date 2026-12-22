@@ -17,6 +17,7 @@ class Memory:
     def query(self, text='', conditions=None):
         if not isinstance(text,str) or conditions is not None and not isinstance(conditions,dict):
             raise ValueError('query text/object required')
+        self.store.refresh()
         results=[]
         for row in self.store.records:
             v=row['value']

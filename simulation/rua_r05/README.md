@@ -715,3 +715,21 @@ routing, policy update or expanded runtime permissions. Results preserve full
 history, timestamps, call, hashes and physical measurements.
 Scientist execution/analysis, Monitor independent review pending. Single each,
 not a stable causal/generic real-time performance claim.
+
+### [Scientist][H] Monitor I01-P01 journal multi-holder defect
+
+Assets.put formerly allocated revisions from per-instance cache. Monitor
+reported [1,2,2] from two holders. Candidate uses Linux flock on the existing
+journal, refresh/decode under exclusive lock before assigning revision,
+append/flush/fsync before release; readers use shared lock and refresh.
+Memory.query also refreshes. Reuse standard filesystem locks, no database
+or online approval. Existing malformed sequence and truncated tail still
+raise, and invalid user JSON is checked before file creation. Offline tests
+include two stale holders, explicit corrupt-tail preservation, and two processes
+with20 writes, revisions1–20. 59 full candidate test methods passed against
+Scientist historical archive cwd. Scope local Linux cooperating writers, not
+a cross-host distributed store. Do not delete/replace a live journal inode.
+Crash/power-loss guarantees beyond fsync and explicit corrupt-tail detection
+are unverified. Original Monitor counterexample and logs unchanged. Candidate
+research/r05-evidence only, frozen running versions untouched. Scientist fix/
+tests, independent Monitor recheck pending.

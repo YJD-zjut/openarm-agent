@@ -47,3 +47,38 @@ class Persistence(unittest.TestCase):
             self.assertTrue(s.unknown)
             with self.assertRaises(ValueError):s.actor('b','read_asset',{})
             self.assertEqual([n for n,_ in events],['asset_request','asset_result','asset_request','asset_result'])
+
+    def test_two_holders_refresh_revision_and_reads(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'journal'
+            a,b=Assets(p),Assets(p)
+            a.put('x',1,{})
+            b.put('x',2,{})
+            a.put('x',3,{})
+            self.assertEqual(b.read('x')['revisions'],[1,2,3])
+            self.assertEqual(Assets(p).read('x')['current']['value'],3)
+
+    def test_partial_tail_remains_corrupt_and_not_appended(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'journal';a=Assets(p)
+            p.write_text('{"revision":1}')
+            before=p.read_bytes()
+            with self.assertRaises(ValueError):a.put('x',2,{})
+            self.assertEqual(p.read_bytes(),before)
+
+    def test_two_processes_share_append_transaction(self):
+        import multiprocessing as mp
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'journal'
+            def write(label):
+                a=Assets(p)
+                for i in range(10):a.put(label,i,{})
+            ctx=mp.get_context('fork')
+            jobs=[ctx.Process(target=write,args=(s,)) for s in ('a','b')]
+            for j in jobs:j.start()
+            for j in jobs:
+                j.join(10)
+                self.assertEqual(j.exitcode,0)
+            a=Assets(p)
+            self.assertEqual(len(a.records),20)
+            self.assertEqual({r['revision']for r in a.records},set(range(1,21)))
