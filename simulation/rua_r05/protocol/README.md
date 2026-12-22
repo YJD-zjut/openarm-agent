@@ -118,3 +118,29 @@ no task actions, no trial-specific changes to physical guards. This checks
 catch-up after a simulated decision pause, not continuous idle physics.
 Partner runs use a separate worktree and distinct output folders. No restart on
 unknown. The full model trial remains pinned and its writer owns its own world.
+
+R05D008–013 [Scientist][HC] S02 isolated conditional successor comparison.
+Use python -m rua_r05.signal_trial TAG. Fixed verified ES10 lift E02 via
+r04a_watch; held motion only through the single Session writer. No release,
+training, full autonomous pick claim, or direction chosen by developer. The
+model may commit immediately, request samples, leave a provisional intent,
+cancel or abstain. Study the signal at step20 rather than lift end (older
+R04S131–136 naturally requested step81, leaving little pick time). Explicit
+time is a task requirement, not a tool prescription. New cue is a visual
+material change only. No hidden condition in the prompt. No expiry/cap on
+task decisions; legacy r04a_watch now accepts explicit R05 engine room for
+counting, token allowance and transport. No change to old default.
+Original CueClock for both arms, no assumption of real-time pacing. Clock
+origins start at first physical input after initial model call. Measure
+actual per-step latency and residual drift. D006/007 concern the separate
+sensor profile only. R05D008 cue/live, 009 cue/serial, 010 unrelated/serial,
+011 unrelated/live, 012 unchanged/live, 013 unchanged/serial. One each, no
+retries. Serial processes requested recorded views after prefix; both use
+guarded holds until handoff. Classify completion during prefix, during hold,
+or after last physical sample separately. A response delivered after prefix
+does not prove a timely prefix decision. Keep real snapshots, timestamps,
+sampled commands, held-object displacement from pre-shift through tail, all
+diagnostics and costs. Compare actual chosen observation and direction, not
+only schedule. Reuse historical S264 late evidence separately; do not pool.
+This constrained task is not a full-body autonomous trial. No claims about
+replanning ongoing motor commands. Shared local inference lock before startup.
