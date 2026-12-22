@@ -42,3 +42,10 @@ nonfinite input rejection, corrupt sequence detection, duplicate-call rejection
 and reads under unknown physical execution. No learned applicability or task
 benefit has been demonstrated. R05S001 uses the previous d6d5ebdc entry and has
 not received these new tools. Subsequent trials will record the new version.
+
+S05 evidence increment: inventory() hashes the current raw files and enumerates
+actual requests, responses, known token usage and responses whose usage is
+unknown. It explicitly leaves task outcome and learning eligibility unevaluated.
+The negative test verifies a delivery_unknown response remains unknown rather
+than being counted as zero usage or cognition failure. Seven local checks pass.
+Inventory is an offline record, not a complete-run certificate or scorer.
