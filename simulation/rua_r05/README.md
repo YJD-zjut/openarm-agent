@@ -829,3 +829,15 @@ Candidate only research/r05-evidence; live S010 stays frozen29b8ab97. Actual
 model comprehension or useful stopping/recovery remains untested. Any formal
 safety/feedback-contract adoption still requires independent review. Scientist
 implementation/offline verification, Monitor review pending.
+
+### [Scientist][HC] S010 first placement complete before any sheet activation
+
+Original22requests419533root tokens160steps, followup8.0s. Independent body19
+free/opposed rise57.097mm, Y since high-59.626mm, final netY-52.235mm, table/
+no-finger tail1.524s, drift0.094mm, withdrawal103.967mm. All are measured using
+existing recovery_audit, original task response/receipt hashes retained in
+results/S010-first-goal.json. No surface_projection event before followup, so
+this does not evidence point-sheet treatment or benefit. Fresh per-session
+IDs and one-token initial output capacity differ from S009; initial physical
+images were identical. Second goal in progress, no full two-goal result yet.
+Scientist execution/evaluation, Monitor independent review pending.
