@@ -525,3 +525,17 @@ Scientist implementation and parser verification; Monitor review pending.
 S009/S010 source is advanced together before either trial starts to include
 this proven parser correction. This shared repair is not credited to point
 retention. Original S005 remains e1418d1e. No run has been restarted.
+
+### [Scientist][HC] S04 query delivery and source conditions
+
+Use python -m rua_r05.memory_delivery RUN LAST_COMPLETED_TURN. The last turn
+requires its actual next wire. Audit real calls and returned records, explicit
+condition match/difference/unknown and provenance. Adoption, trust and physical
+benefit remain unknown. S005 through160 selected query_memory at110/129, both
+actually rejected unsafe concurrent actions in e1418d1e, with zero returned
+records. No claim that querying Memory failed to help after retrieving evidence.
+Do not pool these as valid Memory treatment. Existing parser candidate can parse
+them, but the original requests are not retried. No evaluator, source journal or
+future data is injected. Research/r05-evidence is an offline branch keeping the
+queued paired trials' source immutable. Scientist implementation and analysis,
+Monitor review pending. Four condition/delivery and original Memory tests pass.
