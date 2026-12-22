@@ -9,10 +9,13 @@ from plan import PADS
 
 class Feedback(unittest.TestCase):
     def body(self):
-        return SimpleNamespace(run=SimpleNamespace(name='isolated-run'),snap='captured',d=SimpleNamespace(time=7.5),ops=[{}],locked=False,
+        sim=SimpleNamespace(run=SimpleNamespace(name='isolated-run'),snap='captured',d=SimpleNamespace(time=7.5),ops=[{}],locked=False,
             planner=SimpleNamespace(allowed='private-owner',payload=(123,'private-pose'),support=True),
             touch=lambda:set(PADS),
             current=lambda sid:None)
+        sim.get_robot_state=lambda:dict(run_id=sim.run.name,sim_time=sim.d.time,
+            operation_number=len(sim.ops),joint_state=dict(position=[0.]),tcp_pose=dict(source='sim_encoder_FK'))
+        return sim
 
     def test_registration_never_becomes_physical_or_global_authorization(self):
         sim=self.body();result=execution_state(sim)
@@ -57,6 +60,13 @@ class Feedback(unittest.TestCase):
             self.assertFalse(result['current_placement_gate']['native_precondition_conjunction'])
             self.assertIsNone(result['dispatch_authorization'])
             self.assertIsNone(result['physical_effect']['carrying'])
+
+    def test_mismatched_body_state_is_not_silently_joined(self):
+        sim=self.body();original=sim.get_robot_state
+        for mismatch in [dict(run_id='other'),dict(sim_time=8.),dict(operation_number=2)]:
+            sim.get_robot_state=lambda:dict(original(),**mismatch)
+            with self.assertRaisesRegex(ValueError,'identity mismatch'):
+                execution_state(sim)
 
     def test_only_optional_tool_added_original_task_unchanged(self):
         old=EvidenceView('ordinary').setup();new=GuardFeedback('ordinary').setup()

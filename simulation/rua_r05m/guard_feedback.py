@@ -17,6 +17,10 @@ def execution_state(sim):
     # placement predicate. Expose pad booleans only, never private owner IDs.
     pad_contacts=sim.touch() & PADS if sim.planner.allowed is not None else set()
     both_pads=PADS <= pad_contacts
+    body=sim.get_robot_state()
+    if (body['run_id']!=sim.run.name or body['sim_time']!=float(sim.d.time)
+            or body['operation_number']!=len(sim.ops)):
+        raise ValueError('execution measurement identity mismatch')
     return dict(
         run_id=sim.run.name,sim_s=float(sim.d.time),operation_number=len(sim.ops),
         source='current native execution guard software; read only',
@@ -25,6 +29,11 @@ def execution_state(sim):
                    collision_payload_registered=sim.planner.payload is not None,
                    payload_support_contact_permitted=bool(sim.planner.support)),
         observation=dict(snapshot_id=sid,fresh=fresh),
+        body_measurement=dict(
+            run_id=body['run_id'],sim_s=body['sim_time'],
+            operation_number=body['operation_number'],
+            joint_state=body['joint_state'],tcp_pose=body['tcp_pose'],
+            source='Current existing encoder-FK state read; not an external pose measurement or carrying verdict.'),
         current_placement_gate=dict(
             snapshot_present=sid is not None,
             collision_payload_registered=sim.planner.payload is not None,
