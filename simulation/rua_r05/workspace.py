@@ -51,7 +51,8 @@ class Session(PreviewSet):
 
     def indexed(self,wire):
         # Applied before the inherited real template capacity calculation.
-        return retain_task(super().indexed(wire),getattr(self,'active_task',None),getattr(self,'active_task_event',None))
+        from rua_r05.archive_prompt import project
+        return retain_task(project(super().indexed(wire)),getattr(self,"active_task",None),getattr(self,"active_task_event",None))
 
     @property
     def model_tools(self):
