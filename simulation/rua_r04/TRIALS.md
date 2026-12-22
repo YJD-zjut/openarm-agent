@@ -274,3 +274,10 @@ RB76/77/78 isolated -m rua_r04b.final_tasks a0774a2目录 233 234、-m rua_r04b.
 RB79 isolated -m rua_r04b.excerpts 逐件对RB61/68/74原索引校验，保留目标末100个求解步及手接触法向峰和桌面穿入峰原行，含原行号。RB80 isolated -m rua_r04b.review234 a0774a2目录，补核S233原终点锚漂移与起点锚的区别。
 21:47 +08 东哥通知关机，PWR01专属转发关闭，RB03B/32D/43A client终态归档，未知请求仅原服务收尾，不重发、不消费迟到结果。QUEUE17G0在部署前外部停止，RB51A未启动，不按退出0判成功。授权同主机接续，PWR01目录内RB81P独立预检与RB81A（替代未启动RB51A），代码9928450固定archive，runtime.sha256，独立tmux -L rua04m。RB81P同布局无模型冷启动双图。RB81A使用原SVC17G0和Review('change')，保持原4B low/无额外截断，仅传输端口从本地18940直连同主机18440。RB82A原评分，RB83A配对。保留宿主、渲染及软件环境差异；仅隔离仿真。
 RB85 PWR01 服务器 tmux -L rua04m RB85 只读 python -m rua_r04b.power_audit，依次按已结束的监护身份回读3个隔离会话完整原请求与响应。未知不重发，无新增执行。RB84 服务器归档RB81A，命令见remote.sh。
+12-22 09:47 监工：RB86 isolated -m rua_r04b.power_return 对昨晚三件关机中断+RB81A按原请求逐件核对，评分仅本地副本。RB87 isolated -m rua_r04b.archive_check RB81A RB51C 逐帧核目录与回看。RB88 isolated -m rua_r04a.bundle runs RB03B RB32D RB43A RB43C RB51C 层级归档。原始件不改，迟到模型输出不得执行。
+RB89/90/91 isolated -m rua_r04b.final_tasks b2a069b目录 235 236、-m rua_r04b.feedback_check 对应R04S235/236目录、-m rua_r04b.overnight b2a069b目录，核原始S235/236及S261–264回执、实际交互、信号像素、时钟和物体轨迹。
+RB92 isolated -m rua_r04b.independent_ledger b2a069b目录，34件原清单、轨迹步、wire和回复重构，按身份重算。RB93原脚本独核，b2a069ba detached sealed/simulation下 bash r04b_review.sh ~/evorua-sim-runtime/env/bin/python 读ca96f325，限离线回读，不启动Panda或模型。
+RB94 isolated -m rua_r04b.compact，对RB88中反复送达的相同PNG字面串按SHA去重，逐件原哈希回读，完整重件仍在两端保留。
+RB95 isolated -m rua_r04b.compact，RB94误将独立保留的stream/*.npz计入精简件必备项，按原bundle规则修正。仍须逐件核对所有physics.npz和原始图像/交互。
+12-22 09:55–09:59 +08 RB96/RB97（各自request事前登记）在b2a069ba sealed/simulation分别用/usr/bin/python3.10、独立offline310/bin/python执行bash r04b_review.sh <python>。对象ca96f325。RB93 python3.12首个浮点文本不合，RB96 totals合而缺mujoco。RB97 Python3.10、NumPy1.26.4、SciPy1.15.3、MuJoCo3.2.7，未改复核脚本或期望输出，六项逐字节合。临时导出4483个所需对象用原git blob逐一核，部分克隆缺无关历史路径，保留stderr。无模型调用、控制或新增积分。
+RB98 isolated -m rua_r04b.late_check PWR01/return目录，回应科学家ca223526：独核RB43A迟到回复具体模型结构、身份及token算账，五条离线篡改负控；原RB85 exit不能代替该核验，不改在途服务。

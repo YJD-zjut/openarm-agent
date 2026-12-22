@@ -14,7 +14,7 @@ def load(f):return json.loads(f.read_bytes())
 def rgb(b):return np.array(Image.open(io.BytesIO(b))).tobytes()
 def sha(b):return hashlib.sha256(b).hexdigest()
 for tag in sys.argv[1:]:
-    p=Path((out.parent/('R04M-'+tag)/'log').read_text().splitlines()[-1])
+    p=Path('runs')/(out.parent/('R04M-'+tag)/'log').read_text().split()[1]
     ops=load(p/'operations.json')
     sources={o['alignment']['snapshot_id']:o['operation_number'] for o in ops if 'alignment' in o}
     requests=sorted(p.glob('*.request.json'),key=lambda f:int(f.name.split('.')[0]))
