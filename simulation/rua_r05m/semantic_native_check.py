@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import subprocess
 import numpy as np
 from rua_r05m.new_task import NewTask
 from rua_r05m.semantic_view import SemanticView
@@ -17,7 +18,13 @@ def main():
         try:
             code,health=policy.semantic.call('GET','/')
             if code==200 and health['alive'] and health['worker']['profile']=='sam3-existing-rgb':break
-        except OSError:pass
+        except OSError:
+            # A dead startup must not become an endless readiness wait. SSH
+            # transport failure alone is not evidence the remote job ended.
+            status=subprocess.run(['ssh','-T','-o','BatchMode=yes','-o','RemoteCommand=none',
+                '-o','ConnectTimeout=5','evorua',
+                'test ! -f /data/vla/YJD_rua/experiments-lite/R05M-M01-SAM04/exit'],capture_output=True)
+            if status.returncode==1:raise RuntimeError('Dedicated SAM startup already terminal')
         time.sleep(2)
     fixture=NewTask()
     config,_,_,_=fixture.setup()
