@@ -269,3 +269,13 @@ relation to examine, without making nonzero overlap a universal failure rule.
 Actual OSC path differs from ideal preview; target contact vs neighboring
 contact is not determined by counts alone, and no alternative's feasibility
 has been established by this trial.
+
+Post-run evaluation-scope candidate: task_evidence.window selects only a measured
+task interval and requires its exact recorded boundaries; no step-to-time rate
+conversion or full-trajectory fallback. It never imports into the online policy.
+S004 regression binds research_followup.state_id to actual preceding receipt.body,
+then confirms old whole-episode non_target_lift vs second-window supported.
+Six context/scope tests passed, including missing/invalid boundary negative
+controls and the real archived counterexample. Old evaluation and raw rows are
+unchanged. This is an offline candidate pending Monitor review, not a replacement
+of official task scoring or automatic training eligibility.
