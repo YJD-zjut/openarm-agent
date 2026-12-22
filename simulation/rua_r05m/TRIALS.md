@@ -157,3 +157,5 @@ M01-P11 Monitor laptop systemd offline. -m rua_r05m.history_delivery RB16C=<orig
 M04-D08 Monitor systemd, -m rua_r05m.measured_transfer constant native. Fresh paired control to D07, same seed, views, controller, read path and pose, no color change. Never retry an interrupted write. Raw simulation/runs/<id>, R05M-jobs/M04-D08.
 
 M04-D09 Monitor systemd, -m rua_r05m.measured_transfer other native. Same as D07 except intervention on moved yellow box instead of stationary blue box. No event frame selected for a model. Separate new world, developer-only and no policy calls, no retries. Raw simulation/runs/<id>, R05M-jobs/M04-D09.
+
+M04-D10 Monitor developer pose control. -m rua_r05m.measured_transfer change turned. As D07 with only the registered 0.20 rad right terminal joint initial posture (also seen in R05N02), pre-init joint limits, real planner and guards kept. New systemd and world, no unknown replay. 0 model, no forced continuation on failure. Diagnostic outputs as D07 and native runs/<id>.
