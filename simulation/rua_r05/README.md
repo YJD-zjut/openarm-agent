@@ -316,3 +316,11 @@ not suppress a new event. Existing archive remains untouched. Repeated same-text
 synthetic regression preserves both event identities and deduplicates only the
 same event. Seventeen related tests pass; actual repeated-task behavior pending.
 S005 retains its original source, not hot-patched. Not an added task/action limit.
+
+S03/S04/S02 uptake audit is now reproducible through optional_audit.py. It reads
+actual tool declarations and actual model calls per request, lists missing replies
+as unavailable and distinguishes an unoffered selection. It does not infer
+execution from selection or benefit from availability. Two synthetic negative
+tests pass; exact S004 optional-tool availability/selection table is stored in
+results/S004-optional-audit.json. No new model/physics run. This prevents absent
+voluntary use from being hidden by successful direct-action tasks.
