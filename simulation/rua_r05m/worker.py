@@ -21,7 +21,21 @@ def turn(request,i,native,proc,net,device,dtype,stops,cap):
             criteria=list(kw.get('stopping_criteria') or [])
             criteria.append(ObserveAndCancel(journal))
             kw['stopping_criteria']=criteria
-            out=net.generate(**kw)
+            # Optional diagnostic only. Preserve the frozen model call and every
+            # original exception; do not turn memory sampling into a budget.
+            resource_observation=os.environ.get('R05_RESOURCE_OBSERVATION')=='1'
+            if resource_observation:
+                import torch
+                from rua_r05m.resources import record_resources
+                record_resources(journal,'before_generate',torch.cuda,device)
+            try:
+                out=net.generate(**kw)
+            except BaseException:
+                if resource_observation:
+                    record_resources(journal,'generate_exception',torch.cuda,device)
+                raise
+            if resource_observation:
+                record_resources(journal,'after_generate',torch.cuda,device)
             journal.generated(out[0,length:].tolist())
             return out
     try:
