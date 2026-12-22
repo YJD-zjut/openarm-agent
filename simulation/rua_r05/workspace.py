@@ -1,11 +1,11 @@
 """Optional named task assets alongside the inherited action/program interfaces."""
 from r01_short import tool
-from r04b_tasks import Tasks
+from r04b_previews import PreviewSet
 from rua_r05.assets import Assets
 from rua_r05.memory import Memory
 
 
-class Session(Tasks):
+class Session(PreviewSet):
     @property
     def model_tools(self):
         tools = super().model_tools
