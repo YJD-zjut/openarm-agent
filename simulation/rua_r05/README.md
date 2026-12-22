@@ -780,3 +780,23 @@ Submitted mask data is already protected by explicit source matching. Physical
 input scenes may still be semantically ambiguous; no learning/admission follows
 from a valid hash. No automatic integration with running Panda trials, and
 cross-body tool numbers/calibration are not assumed equal.
+
+### [Scientist][HC] S009 ended; S010 released after offline diagnosis
+
+S009110root responses1950798tokens. First goal independently placed. Second
+goal did lift blue cube48.233mm; at9.636s/7,19 it contacted prior yellow body19.
+Absolute world target[0,0,.08] again includes horizontal movement. Worker
+returned7steps186→193, payload collision/error/unknown, boundary unverifiable,
+no confirmed stop. Original end locked/unknown preserved, no pickup failure
+label and no stop/hold success claim. Model final text proposes a later lift
+but cannot dispatch after isolation. No automatic replay.
+
+Queued batch correctly stopped before S010. Diagnosis established an actual
+episode-local collision and inherited unknown classification, with valid READY
+rather than worker outage. Scientist now releases the previously registered
+S010 in a fresh unique episode, unchanged29b8ab97 and --point-sheet, not a retry
+of S009. It has independent scene, run ID and empty Memory. This administrative
+release does not resume unknown state, change safety, or turn the single pair
+into a stable causal finding. All future results retain this mid-batch pause.
+S009 evidence results/S009-{closed-summary,second-goal-physical}.json. Monitor
+review pending. No formal acceptance of unknown-classification changes.
