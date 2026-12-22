@@ -78,3 +78,21 @@ message encoding. Returned images are explicitly historical and never create an
 action snapshot; reads preserve physical unknown. Seventeen offline checks pass.
 No in-flight cognition or physical benefit is claimed by providing this tool.
 Sensor read batching and real publication/tracking equivalence remain to verify.
+
+S02 opt-in --duplex candidate implies sensor publication and exposes
+schedule_review/read_review. The Agent chooses whether and what to ask; the
+question attaches to its next motion. A read-only worker gets the first actual
+post-start published sensor packet and calls the existing local inference helper
+in its own archive directory. It has no actuator/session/evaluator access.
+The main model must query and assess advice before selecting a successor.
+No post-start packet means no model request. No review changes a motion or clears
+unknown execution. Actual physical return and review completion are recorded
+separately. Close shuts down physics through the inherited route and then waits
+for outstanding cognition to preserve its evidence. One local review worker
+matches the single-slot backend; this is no task budget.
+Nineteen offline tests pass. This is unverified dynamic candidate infrastructure,
+not evidence of effective Duplex or in-flight correction. It currently supports
+advice for successor decisions; inherited revocation mechanisms are separate.
+Idle-time physics still follows the original runtime and is not made continuous
+by this flag. Real acquisition/control equivalence, effective model input,
+in-flight vs late completion and main-model use must be checked physically.

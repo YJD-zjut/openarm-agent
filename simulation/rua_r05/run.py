@@ -18,11 +18,13 @@ def arguments(argv=None):
     p.add_argument('--id', required=True)
     p.add_argument('--scene', required=True)
     p.add_argument('--task-file', type=Path, required=True)
+    p.add_argument('--duplex', action='store_true', help='Opt-in delegated in-motion visual review')
     p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
     a = p.parse_args(argv)
     if not a.id.startswith('R05S') or not a.id.isalnum():
         p.error('id must be an alphanumeric R05S identity')
+    a.sensor_stream = a.sensor_stream or a.duplex
     a.task = a.task_file.read_text().strip()
     if not a.task:
         p.error('task must be nonempty')
@@ -48,7 +50,7 @@ def run(a):
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        interpreter=sys.executable,
-                       sensor_stream=a.sensor_stream,
+                       sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     body=Continuous
     if a.sensor_stream:
@@ -62,6 +64,9 @@ def run(a):
         if a.sensor_stream:
             from rua_r05.sensors import SensorSession
             policy=SensorSession
+        if a.duplex:
+            from rua_r05.duplex import DuplexSession
+            policy=DuplexSession
         s = policy(b, 'conditional')
         s.memory_path = a.memory_file
         try:
