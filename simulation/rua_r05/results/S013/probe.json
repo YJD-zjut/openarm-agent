@@ -1,0 +1,436 @@
+{
+  "probes": [
+    {
+      "turn": 95,
+      "request": {
+        "key": "cube_probe",
+        "code": "pts = [(162,175),(155,180),(170,180),(162,186),(150,176),(176,176),(120,180),(162,168)]\nres = []\nfor (x,y) in pts:\n    r = call(\"surface_point\", snapshot_id=\"0af9bcd339ff489a87e6b6b1c5960079\", camera=\"agentview\", x=x, y=y)\n    res.append({\"px\":[x,y], \"world\": r.get(\"world_m\"), \"span\": r.get(\"depth_span_m\"), \"valid\": r.get(\"valid_3x3\")})\nout = res"
+      },
+      "points": [
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1850",
+          "camera": "agentview",
+          "px": [
+            162,
+            175
+          ],
+          "world": [
+            0.11017241454575444,
+            -0.058627116708098254,
+            0.19922089124573744
+          ],
+          "span": 0.0024431347846984863,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1856",
+          "camera": "agentview",
+          "px": [
+            155,
+            180
+          ],
+          "world": [
+            0.11038607175779402,
+            -0.07276498079601436,
+            0.18801709108332387
+          ],
+          "span": 0.002474188804626465,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1862",
+          "camera": "agentview",
+          "px": [
+            170,
+            180
+          ],
+          "world": [
+            -0.1732380348890621,
+            -0.058874743341095485,
+            0.021353503384362038
+          ],
+          "span": 0.32696080207824707,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1868",
+          "camera": "agentview",
+          "px": [
+            162,
+            186
+          ],
+          "world": [
+            -0.17308151391212512,
+            -0.08091360893474646,
+            0.002682218404130521
+          ],
+          "span": 0.33237993717193604,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1874",
+          "camera": "agentview",
+          "px": [
+            150,
+            176
+          ],
+          "world": [
+            0.11051778806269497,
+            -0.08214950216677623,
+            0.19716589204539287
+          ],
+          "span": 0.002447366714477539,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1880",
+          "camera": "agentview",
+          "px": [
+            176,
+            176
+          ],
+          "world": [
+            -0.22813428728494412,
+            -0.044778674847271015,
+            0.002074876621200983
+          ],
+          "span": 0.009482145309448242,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1886",
+          "camera": "agentview",
+          "px": [
+            120,
+            180
+          ],
+          "world": [
+            -0.2060949414358615,
+            -0.19859546696717265,
+            0.002045961110431982
+          ],
+          "span": 0.009210705757141113,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1892",
+          "camera": "agentview",
+          "px": [
+            162,
+            168
+          ],
+          "world": [
+            0.11015869791730548,
+            -0.058093803828431295,
+            0.21482655855625382
+          ],
+          "span": 0.002398848533630371,
+          "valid": 9
+        }
+      ]
+    },
+    {
+      "turn": 96,
+      "request": {
+        "code": "out = {}\nwrist = [(220,310),(230,320),(210,300),(240,315),(200,325)]\nag = [(160,178),(168,178),(158,182),(166,170),(152,172)]\nwr = []\nfor (x,y) in wrist:\n    r = call(\"surface_point\", snapshot_id=\"0af9bcd339ff489a87e6b6b1c5960079\", camera=\"robot0_eye_in_hand\", x=x, y=y)\n    wr.append({\"px\":[x,y],\"world\":r.get(\"world_m\"),\"span\":r.get(\"depth_span_m\"),\"valid\":r.get(\"valid_3x3\")})\nagp = []\nfor (x,y) in ag:\n    r = call(\"surface_point\", snapshot_id=\"0af9bcd339ff489a87e6b6b1c5960079\", camera=\"agentview\", x=x, y=y)\n    agp.append({\"px\":[x,y],\"world\":r.get(\"world_m\"),\"span\":r.get(\"depth_span_m\"),\"valid\":r.get(\"valid_3x3\")})\nout[\"wrist\"]=wr\nout[\"agent\"]=agp\nout[\"eef\"]=[0.09803637698122741,-0.06858375972001247,0.21367615929133965]",
+        "key": "blue_probe1"
+      },
+      "points": [
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1911",
+          "camera": "robot0_eye_in_hand",
+          "px": [
+            220,
+            310
+          ],
+          "world": [
+            0.1075088338025815,
+            -0.0781929293615105,
+            0.2248688513719274
+          ],
+          "span": 2.034008502960205e-06,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1917",
+          "camera": "robot0_eye_in_hand",
+          "px": [
+            230,
+            320
+          ],
+          "world": [
+            0.10408201790096455,
+            -0.08162586011724345,
+            0.22487049834463668
+          ],
+          "span": 0.02272556722164154,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1923",
+          "camera": "robot0_eye_in_hand",
+          "px": [
+            210,
+            300
+          ],
+          "world": [
+            0.11093647352053741,
+            -0.07475918750039807,
+            0.22486724368682137
+          ],
+          "span": 1.989305019378662e-06,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1929",
+          "camera": "robot0_eye_in_hand",
+          "px": [
+            240,
+            315
+          ],
+          "world": [
+            0.10580062295965939,
+            -0.08505767798656438,
+            0.22487667261455138
+          ],
+          "span": 2.034008502960205e-06,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1935",
+          "camera": "robot0_eye_in_hand",
+          "px": [
+            200,
+            325
+          ],
+          "world": [
+            0.11601998519783119,
+            -0.07049777074910063,
+            0.2507161068265116
+          ],
+          "span": 0.001406010240316391,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1941",
+          "camera": "agentview",
+          "px": [
+            160,
+            178
+          ],
+          "world": [
+            0.11023521878330389,
+            -0.06277800310999214,
+            0.19247776156652363
+          ],
+          "span": 0.0024620890617370605,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1947",
+          "camera": "agentview",
+          "px": [
+            168,
+            178
+          ],
+          "world": [
+            0.11000613791490543,
+            -0.04709744328417777,
+            0.1923444874077061
+          ],
+          "span": 0.008482873439788818,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1953",
+          "camera": "agentview",
+          "px": [
+            158,
+            182
+          ],
+          "world": [
+            0.11030354218646288,
+            -0.06704957714612843,
+            0.18339555798609875
+          ],
+          "span": 0.0024878382682800293,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1959",
+          "camera": "agentview",
+          "px": [
+            166,
+            170
+          ],
+          "world": [
+            0.11004896863553393,
+            -0.05048657405953645,
+            0.21033333525844217
+          ],
+          "span": 0.002412080764770508,
+          "valid": 9
+        },
+        {
+          "metric": "d3510d51e4b24b8791699190b4f246ea/1965",
+          "camera": "agentview",
+          "px": [
+            152,
+            172
+          ],
+          "world": [
+            0.11045287243438207,
+            -0.07783449573148657,
+            0.20610566669067515
+          ],
+          "span": 0.0024222135543823242,
+          "valid": 9
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "turn": 63,
+      "end": 208,
+      "sim_s": 10.400000000000142,
+      "execution": "d3510d51e4b24b8791699190b4f246ea/1188",
+      "requested_m": [
+        0,
+        0,
+        0.08
+      ],
+      "tcp_dz_mm": 77.55347063672112,
+      "clearance_mm": 77.78315739534564
+    },
+    {
+      "turn": 79,
+      "end": 214,
+      "sim_s": 10.700000000000243,
+      "execution": "d3510d51e4b24b8791699190b4f246ea/1552",
+      "requested_m": [
+        0,
+        0,
+        0.04
+      ],
+      "tcp_dz_mm": 37.2221087989255,
+      "clearance_mm": 115.00052120796855
+    },
+    {
+      "turn": 84,
+      "end": 224,
+      "sim_s": 11.20000000000041,
+      "execution": "d3510d51e4b24b8791699190b4f246ea/1644",
+      "requested_m": [
+        0,
+        0,
+        0.06
+      ],
+      "tcp_dz_mm": 60.06466939677624,
+      "clearance_mm": 174.85581842331598
+    },
+    {
+      "turn": 97,
+      "end": 233,
+      "sim_s": 11.65000000000056,
+      "execution": "d3510d51e4b24b8791699190b4f246ea/1983",
+      "requested_m": [
+        0,
+        0,
+        0.06
+      ],
+      "tcp_dz_mm": 55.917229500023645,
+      "clearance_mm": 230.94962814809946
+    }
+  ],
+  "samples": {
+    "208": [
+      {
+        "snapshot": "a6d5c3a2bc574ef5b14dd0f10444c896",
+        "wire": 65,
+        "sim_s": 10.400000000000142,
+        "rgbd_and_calibration": "cbed35a3c44280516dace402818fe82f2afa09bb40b3d16989d056fd505bdef4"
+      },
+      {
+        "snapshot": "90bae13cd57f41a899e43d425f975646",
+        "wire": 67,
+        "sim_s": 10.400000000000142,
+        "rgbd_and_calibration": "cbed35a3c44280516dace402818fe82f2afa09bb40b3d16989d056fd505bdef4"
+      },
+      {
+        "snapshot": "37141ebcbd2946a48350056be1807f8a",
+        "wire": 69,
+        "sim_s": 10.400000000000142,
+        "rgbd_and_calibration": "cbed35a3c44280516dace402818fe82f2afa09bb40b3d16989d056fd505bdef4"
+      },
+      {
+        "snapshot": "1e8dc9e56454478ea0c9e96075186f12",
+        "wire": 75,
+        "sim_s": 10.400000000000142,
+        "rgbd_and_calibration": "cbed35a3c44280516dace402818fe82f2afa09bb40b3d16989d056fd505bdef4"
+      }
+    ],
+    "214": [
+      {
+        "snapshot": "6859b6a365074a7c9c6c31e77e556c8d",
+        "wire": 81,
+        "sim_s": 10.700000000000243,
+        "rgbd_and_calibration": "846c0836c06835012d82aeff016bcd63c1b8413e28a1244b4ffaf5fe992df1c6"
+      },
+      {
+        "snapshot": "2e948162222f49638c5d9359d68daa86",
+        "wire": 83,
+        "sim_s": 10.700000000000243,
+        "rgbd_and_calibration": "846c0836c06835012d82aeff016bcd63c1b8413e28a1244b4ffaf5fe992df1c6"
+      }
+    ],
+    "224": [
+      {
+        "snapshot": "4842edc96110470dab14fd88a4665ccd",
+        "wire": 86,
+        "sim_s": 11.20000000000041,
+        "rgbd_and_calibration": "839308b3b40ddeb8a73329eaa0ec6557f2ee14f064ad878464feec4566d7dec1"
+      },
+      {
+        "snapshot": "7d17003967874db6a190b6a238baa095",
+        "wire": 89,
+        "sim_s": 11.20000000000041,
+        "rgbd_and_calibration": "839308b3b40ddeb8a73329eaa0ec6557f2ee14f064ad878464feec4566d7dec1"
+      },
+      {
+        "snapshot": "0af9bcd339ff489a87e6b6b1c5960079",
+        "wire": 94,
+        "sim_s": 11.20000000000041,
+        "rgbd_and_calibration": "839308b3b40ddeb8a73329eaa0ec6557f2ee14f064ad878464feec4566d7dec1"
+      }
+    ]
+  },
+  "hashes": {
+    "d3510d51e4b24b8791699190b4f246ea.jsonl": "bbfea759c47e41c0c9bd0b45ee9f1623311dbc7e283abb4b3fcc08e41e9683c1",
+    "65.wire": "a814d9692a3bc860d94751c5e4f574b48bb70bbc2a9af0e8b3678202e4dc26e8",
+    "67.wire": "3f52c9bb20724228e35522a2ad8fbba6dcc0c00d7f92ce792fb44da3e7625750",
+    "69.wire": "22ee1a6764cde499868400fa4550212f87ad8faa194fc7d6f7b09faaa7f66491",
+    "75.wire": "a8e9d55dd1581dae1d50e4fdb40ef858d1af52c199b83f3edd03830e7ff8ac2f",
+    "81.wire": "4abf0c0998943fe9007600dcbf4b37340067ce3ddf79f103209c8058193a94c5",
+    "83.wire": "dff13feaafaed6811788546fa83dba2e48ecbe0ade2e802cfd184b8e36eede2c",
+    "86.wire": "fb9429716ad24096d67554677fb280554cd9c3248abd2655f14f6e0fb2642109",
+    "89.wire": "1db6dc2d12cf911077c141be3aef5d0b80b76186a0b172f5edb154ecddb7be61",
+    "94.wire": "15f6e7f122205bd7d148fb2f65ca07518de02dc65093f949acb8a8a7ee7b9942",
+    "95.response": "402894822e02af3d87848c2b77d1cd0d6726d4453819f6581dc3f85034277a82",
+    "96.wire": "5a22dbb0755b68f6a9b0e3baebb12c3e4515da7dc3ed7cdeab1c83fd515bc5bc",
+    "96.response": "f490bfa2cdc9ca4c74d47476b2ef73a38e4e99dab88a418bc6ed59bb4105bbd8",
+    "97.wire": "3e05ef57ea57c7a28381bfd1d2a0d7904793ebb58bbde4a7cfaad031aeccb031",
+    "63.response": "aa6a5d3cd799387f440830002a46211f7f592f0eea23405b9c373224fd7d90d5",
+    "64.wire": "f77e6ec27e4782bb4fa936aa63fd5193acc343d1c9f229d6bf6fa28b92d0768d",
+    "79.response": "56e0349c49d812179ac638368ece677ed5ad5afe9d68183bf5b7cffe0d7387f8",
+    "80.wire": "c82153f24e67b43d3567e37e2d376e302215e473bedea374cb385d98fcfe8546",
+    "84.response": "3481c47965dcb66c360210e99cbead3ab87f88b4d05de8d90347079e80382320",
+    "85.wire": "2247aa215572180b48ed1635949afe9322483ac5a73143a0f26af07c9dffe77e",
+    "97.response": "565f8b4b0a6fde6b920e8d404b6ff9f3fb67567344a7cb7adaba4bf567bf0806",
+    "98.wire": "642cf5b81b0726a31ae649b3d1c7f83caa283c411b15f67ec3f47939ccbbe8e0",
+    "evaluation/a11.jsonl": "f2a91ea12a4ccbc64a60ee566d248e29a5c26f0816955e97bdb9b6f799c9e735"
+  },
+  "extra_min_blue_clearance_mm": 77.78315739534564,
+  "extra_samples_without_free_opposition": 0,
+  "scope": "Prefix only through preflight 98. No claim that all pixels belong to the intended object or the model acted on them."
+}
