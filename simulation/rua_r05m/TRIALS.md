@@ -354,3 +354,5 @@ M02-P15 P14把setup声明与原实际tools_for注释后的schema直接比而失�
 I00-P14 419d737共享主候选15实际Git模块逐SHA（session用patched标识）独立overlay真导入/help/setup/C26真回执9负控；原本机非rua_r05m依赖，零模型物理，不代完整共享环境/新自主运行，不混H05。
 
 I01-P59 科学家67b8997a补原55wire/response/22npz/preflight，双原RGB逐像素/step-time/原call代码绑定，提取固定point真实MetricView重算30查询并独立child程序，两版元数据差异仅说明，不证明语义点身份/抓取收益。零模型物理。
+
+I01-E25 固定bfac10b S023终态173件subset/原manifest安全解包及成员SHA核；原job/memory额外附档分列，零模型物理，不重复原试次。
