@@ -335,3 +335,5 @@ M03-P13 cancelled绑定局部修改后，复用P06原A09已完成48回执的Boun
 I01-P54 6d013181科学家补原30.wire，按原manifest/preflight/任务起点state及D124/125/128/130实际图片字节独核，补件不重跑不覆盖原包。P13实际为48原回执，登记44笔误修正，不改原成本。零模型积分。
 
 I01-P55 固定bd46c86 D135候选仅GeneratorExp节点AST差分及28实际-I -S独立CPU子进程正负控/RPC假读协议/惰性不自动派发；原S023在跑代码不动，19条拒绝未供原wire不代签。零模型物理。
+
+I01-P56 固定67f97e1 D136静态/已交诊断输出限域核：SimpleNamespace漏supports_world_delta而30读回执均旧说明，原55wire/response22npz未供不代实证；不运行科学家replay.py，不推数值错误/行为失败，零模型物理。
