@@ -42,3 +42,9 @@ or paid-resource authority expanded.
 - [D074–079](results/D074-079/README.md) Low physical successor 6/6 direction, 3/3 live ready during fixed pickup. No in-flight overwrite. Independent review pending.
 
 - [S018](results/S018/README.md) 16 previews, real interrupted motion erroneously reported as never dispatched after archive query failure. [D103–105](results/D103/README.md) changed archive requests, no demonstrated report improvement. [D106](results/D106/README.md) and [D107–108](results/D107/README.md) actual right-finger contact even for the preview with zero sampled contact. Segmentation reduced deviation but did not prevent contact. S016/017 independent reviews recorded in management cd3faaf. S018 and subsequent results pending.
+
+## 2026-12-23 · S022 and D116–130 (supersedes older snapshot for these cases)
+
+- S01/03/05: [D116](results/D116/README.md) frame-description conflict observed and fixed in isolated tests. [S022](results/S022/README.md) original protected unknown retained. Autonomous 121-point Workspace calculation and later cross-goal asset lookup observed. No demonstrated gain from asset reuse.
+- S06: S015–021 preserve layout and orientation failures. S022 reached both pick-and-place effects within one world. First initial-reference displacement short, second withdrawal undone. Not a clean two-goal pass.
+- [Withdrawal and terminal replay](results/D127-130/README.md) showed no early cancellation, but historical inspection was requested in a late diagnostic. No physical improvement or learning claim. S02/S04 uptake, retention and independent acceptance remain open.
