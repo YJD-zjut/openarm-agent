@@ -7,12 +7,16 @@ def main():
  ssh=['ssh','-T','-o','BatchMode=yes','-o','RemoteCommand=none','-o','ConnectTimeout=15','evorua']
  source=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip();records=[]
  for old,new,gpu in [('M03-S27','M03-S28',0),('M01-SAM10','M01-SAM12',2)]:
-  base=rt/'R05M-jobs'/old;req=json.loads((base/'request').read_bytes());files={}
+  base=rt/'R05M-jobs'/old;req=json.loads((base/'request').read_bytes());files={};inherited={}
   for name in req['files']:
    if not name.endswith('.py'):continue
    # Use current committed implementation, never recover or reuse an old service.
    path=root/'simulation'/name
    if not path.is_file():path=root/'deploy/monitor'/name
+   if not path.is_file():
+    path=base/'code'/name
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==req['files'][name],name
+    inherited[name]=dict(original_deployment=old,sha256=req['files'][name],scope='Unchanged frozen existing worker dependency, not current source.')
    assert path.is_file(),name
    files['code/'+name]=path.read_bytes()
   script=(base/'run.sh').read_text().replace(old,new)
@@ -20,7 +24,7 @@ def main():
   script=script.replace('test ! -e "$d/start"','test ! -e "$d/start"')
   script=script.replace('exec 9>',"test ! -e \"$d/start\"\ntrap 'exit 143' TERM\ntrap 'exit 130' INT\nexec 9>")
   files['run.sh']=script.encode()
-  record=dict(id='R05M-'+new,source=source,gpu=gpu,purpose='one registered simple OpenArm R05F01 autonomous trial; no task-specific action order',files={k:hashlib.sha256(v).hexdigest() for k,v in files.items()})
+  record=dict(id='R05M-'+new,source=source,gpu=gpu,inherited_frozen_dependencies=inherited,purpose='one registered simple OpenArm R05F01 autonomous trial; no task-specific action order',files={k:hashlib.sha256(v).hexdigest() for k,v in files.items()})
   files['request.json']=json.dumps(record,indent=2).encode();packet=io.BytesIO()
   with tarfile.open(fileobj=packet,mode='w') as t:
    for name,raw in files.items():
