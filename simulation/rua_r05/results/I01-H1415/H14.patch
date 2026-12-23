@@ -1,0 +1,22 @@
+diff --git a/simulation/rua_g2/body.py b/simulation/rua_g2/body.py
+index 9cb7676..15c73b6 100644
+--- a/simulation/rua_g2/body.py
++++ b/simulation/rua_g2/body.py
+@@ -142,6 +142,8 @@ class Bound(Sweep,Instrumented):
+     def preview(self,snapshot_id,view,index,destination=None):
+         self.current(snapshot_id)
+         # Trial edits are private, including on exhausted search or exception.
++        # Missing and explicitly unknown are distinct for downstream geometry.
++        had_height = 'grasp_height' in vars(self)
+         old = {k:self.__dict__.get(k) for k in ('focus','latest','grasp_height','plans','view_plans')}
+         self.plans = {}
+         try:
+@@ -153,6 +155,8 @@ class Bound(Sweep,Instrumented):
+             return out
+         finally:
+             self.__dict__.update(old)
++            if not had_height:
++                vars(self).pop("grasp_height", None)
+ 
+     def arm_contact(self):
+         if not self.active or self.planner.allowed:

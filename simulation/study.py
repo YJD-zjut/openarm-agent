@@ -135,6 +135,8 @@ def perform(sim, n, a, group, events):
             result["observed_evidence"] = ev
     if "attempt_id" in result:
         keys = "operation_number attempt_id status reason halted partial refresh_required gripper_outcome".split()
+        if n == "place_on_support" and result.get("reason") == "bounded_transport_search_failed":
+            keys.append("transport_search")
         if aeg:
             keys += " observation_before intent actual_base actual_delta error goal_tcp stages body".split()
         return {k: result[k] for k in keys if k in result}
