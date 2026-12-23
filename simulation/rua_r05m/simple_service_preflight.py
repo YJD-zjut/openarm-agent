@@ -2,7 +2,8 @@
 import json,os,subprocess
 from pathlib import Path
 
-def main():
+def main(vlm='M03-S28',sam='M01-SAM12'):
+ assert vlm=='M03-S29' and sam=='M01-SAM13', 'explicit new deployment required'
  script='''import json,hashlib,urllib.request
 from pathlib import Path
 rows=[]
@@ -18,10 +19,13 @@ for name,port in [('M03-S28',19040),('M01-SAM12',19042)]:
  rows.append(dict(tag=r['id'],port=port,pids=ids,birth=birth,worker=h['worker'],deployment=h['deployment'],source_request=r))
 print(json.dumps(rows))
 '''
+ script=script.replace('M03-S28',vlm).replace('M01-SAM12',sam)
  raw=subprocess.check_output(['ssh','-T','-o','BatchMode=yes','-o','RemoteCommand=none','-o','ConnectTimeout=15','evorua','python3 -'],input=script.encode());rows=json.loads(raw)
  out=Path(os.environ['R04_OUTPUT']);(out/'services.json').write_bytes(raw)
  assert rows[0]['worker']['profile']=='openarm-g-native' and rows[0]['worker']['capacity']==262144
  assert rows[0]['worker']['argument_feedback'] and not rows[0]['worker']['thinking_mode']
  (out/'deployment.json').write_text(json.dumps(rows[0]['deployment'],indent=2))
  (out/'audit.json').write_text(json.dumps(dict(services=rows,requests=0,source_files_and_pid_birth_verified=True,scope='Actual idle readiness and zero prior wires, not model task/physical success or arbitrary long-context guarantee.'),indent=2));print('both exact fresh services ready, idle, zero requests and PID birth recorded')
-if __name__=='__main__':main()
+if __name__=='__main__':
+ import sys
+ main(*sys.argv[1:])

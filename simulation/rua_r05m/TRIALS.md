@@ -428,3 +428,8 @@ M05-START16 START15缺本机工作树r04_thinking依赖在任何远端创建/请
 M05-P19 START16两新服务实际ready/idle/零旧wire/部署identity/原文件SHA/PID出生身份与模式配置核，0请求。核通过后仅M05-A15一自然单目标框架试次，不自动续批，绑定服务端清单不靠自报。
 
 M05-P19真实缺argument_feedback字段exit1，未提交模型请求；混用当前deploy/monitor worker与旧r04依赖破坏既有兼容，不能软化客户端。S28/SAM12零wire/idle/原PID出生全核后已严格释放，release-preflight.json保存。修正6个底层native文件整组固定原已验SHA，监控层沿当前固定代码，后继新服务需新ID预检，不复活旧ID。
+
+M05-START17 P19兼容拒绝/原两服务严格回收后，新S29/SAM13、原6底层worker整组SHA固定继承/当前监控包、原GPU0/2独立tmux与锁，0模型请求；不复活S28/SAM12。
+M03-S29 新原4B完整既有参数反馈worker，GPU0/19040，M05-A15准备唯一服务。
+M01-SAM13 新既有SAM3 GPU2/19042，M05-A15准备唯一服务。
+M05-P20 新S29/SAM13实际ready/idle/零wire/文件SHA/PIDbirth/参数反馈与普通模式核，不取消必需字段，0请求。
