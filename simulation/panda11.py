@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -55,6 +55,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         if mode is not None:
             from r02_clock import Clock
             clock = Clock(out,mode)
+    if directed:
+        if not (isolated and continuous and sensor and servo.mode=='old' and not servo.model.size):
+            raise ValueError('isolated baseline translation required')
+        from rua_r05.direction import directed_translation
     if sensor:
         if not continuous or loaded_clock or clock is not None:
             raise ValueError('isolated sensor profile')
@@ -79,7 +83,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'directed_empty':True} if directed else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -341,6 +345,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             ):
                                 break
                             b, u = servo.propose(delta)
+                            if (directed and action=='move' and g==-1 and not pulse
+                                    and brake is None and scope.track.facts.get('empty') is True
+                                    and not scope.track.until_support):
+                                u=directed_translation(delta,u)
                             if paced and scope.track.until_support:
                                 from r03d_support import pace
                                 u = pace(u)
@@ -444,10 +452,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
 
 if __name__ == "__main__":
-    from r03re_window import FLAG,CLOCK,CUES,SENSOR
-    if sys.argv[4:] in ([FLAG],[CLOCK],[SENSOR]) or tuple(sys.argv[4:]) in CUES:
+    from r03re_window import FLAG,CLOCK,CUES,SENSOR,DIRECTED
+    if sys.argv[4:] in ([FLAG],[CLOCK],[SENSOR],[DIRECTED]) or tuple(sys.argv[4:]) in CUES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
-               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:] not in ([FLAG],[SENSOR]),cue=CUES.get(tuple(sys.argv[4:])),sensor=sys.argv[4:]==[SENSOR])
+               a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:] not in ([FLAG],[SENSOR],[DIRECTED]),cue=CUES.get(tuple(sys.argv[4:])),sensor=sys.argv[4:] in ([SENSOR],[DIRECTED]),directed=sys.argv[4:]==[DIRECTED])
         sys.exit(0)
     first = sys.argv[4:] in (["--r01-first"],["--r01-v2-witness"])
     a11={"--r01-a11-189":189,"--r01-a11-375":375}.get(sys.argv[4]) if len(sys.argv)==5 else None
