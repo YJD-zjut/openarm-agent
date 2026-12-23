@@ -77,7 +77,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     if damped_hold and not (d46 and boxes in ('E02','E05') and a11==375):
         raise ValueError('isolated hold binding')
     loads=None
-    if load_audit and not (d46 and boxes in ('E02','E05','R04A','R04B','R04C','R04D','R04E','R04F','R04G') and a11==375):
+    if load_audit and not (d46 and boxes in ('E02','E05','R04A','R04B','R04C','R04D','R04E','R04F','R04G','R05W') and a11==375):
         raise ValueError('isolated boxes required')
     count = 0
     try:

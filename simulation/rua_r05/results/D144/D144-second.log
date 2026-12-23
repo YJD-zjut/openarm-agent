@@ -1,0 +1,39 @@
+/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/runs/5ce412a5df05447098f2853c1e7e4e94
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/panda11.py", line 457, in <module>
+    worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/panda11.py", line 42, in worker
+    env = OffScreenRenderEnv(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/env_wrapper.py", line 161, in __init__
+    super().__init__(**kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/env_wrapper.py", line 56, in __init__
+    self.env = TASK_MAPPING[self.problem_name](
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/problems/libero_floor_manipulation.py", line 37, in __init__
+    super().__init__(bddl_file_name, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/libero/libero/envs/bddl_base_domain.py", line 137, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/manipulation/manipulation_env.py", line 162, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/robot_env.py", line 214, in __init__
+    super().__init__(
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 137, in __init__
+    self._initialize_sim()
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/environments/base.py", line 230, in _initialize_sim
+    self.sim = MjSim.from_xml_string(xml)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_first_record.py", line 35, in verify
+    return original(xml)
+  File "/home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/utils/binding_utils.py", line 1072, in from_xml_string
+    model = mujoco.MjModel.from_xml_string(xml)
+ValueError: Error: mass and inertia of moving bodies must be larger than mjMINVAL
+Element name 'basket_1_main', id 20, line 370
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/results/D144/setup.py", line 8, in <module>
+    body=Continuous(config('R05W',paced=True))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/bridge11.py", line 53, in __init__
+    self.frame(None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_deadline.py", line 35, in frame
+    raise EOFError('worker exited')
+EOFError: worker exited
