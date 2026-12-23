@@ -1,0 +1,23 @@
+usage: rua_r05m.views_trial [-h] --vlm-port VLM_PORT --semantic-port
+                            SEMANTIC_PORT
+                            [--task {R05N01,R05N02,E05-change,E05-constant,E05-other}]
+                            [--deployment-file DEPLOYMENT_FILE]
+                            [--request-journal REQUEST_JOURNAL]
+                            tag
+
+Explicit optional OpenArm observation stack on the existing natural tasks. No
+process/service starts here. Existing action APIs, task text, guards and
+controller are inherited. New tools do not schedule observation or motion.
+
+positional arguments:
+  tag
+
+options:
+  -h, --help            show this help message and exit
+  --vlm-port VLM_PORT
+  --semantic-port SEMANTIC_PORT
+  --task {R05N01,R05N02,E05-change,E05-constant,E05-other}
+  --deployment-file DEPLOYMENT_FILE
+                        Optional fixed site identity from preflight
+  --request-journal REQUEST_JOURNAL
+                        New separate directory for bound request receipts

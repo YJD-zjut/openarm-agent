@@ -17,6 +17,8 @@ BACKENDS={
     'openarm-multi': 'rua_r05m.multi_task',
     'openarm-semantic': 'rua_r05m.semantic_trial',
     'openarm-body': 'rua_r05.openarm_body_trial',
+    'openarm-views': 'rua_r05m.views_trial',
+    'openarm-simple': 'rua_r05m.simple_framework',
 }
 
 def select(argv):

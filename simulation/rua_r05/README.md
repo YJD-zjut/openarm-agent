@@ -1,3 +1,22 @@
+# 当前共同隔离入口（R05，2026-12-23）
+
+从simulation目录使用对应平台已经验证的Python与环境：
+
+```bash
+python -m rua_r05 --help
+python -m rua_r05 panda -- --help
+python -m rua_r05 openarm-views -- --help
+python -m rua_r05 openarm-simple -- --help
+```
+
+`panda`继承原任务文件/布局/工具选择。`openarm-views`接监工ResearchViews已有可选观测/身体/反馈栈；`openarm-simple`接H10保留腕视角预览的**单物体**入口，显式`--task hold`或`--task relocate`。它们只新增选择，不替换原八入口，不预设Agent调用哪些工具或如何运动。各自模型、相机、动作数值、保护和运行环境保持独立，统一启动命令不等于统一底层能力或跨本体迁移。
+
+OpenArm命令级`OPENARM_SIM_ROOT`应指向当地已校验的资产根（含assets/v1和stock.urdf）；使用既有平台环境/部署清单，不因--help在Panda Python中通过就假定其物理接触引擎已通过OpenArm验收。`--vlm-port`、`--semantic-port`、`--deployment-file`、`--request-journal`均显式提供，入口不自动创建模型服务、下载权重或访问学校服务器。真实实验使用新ID/新日志，不能从这里操作真机。
+
+当前实际结果与未决以RUA-experiments的management/stages/R05.md为准。帮助/导入/解析通过不是自主操作、认知收益或正式基线验收。
+
+## 历史增量记录（以下保留当时版本与证据边界）
+
 # R05 first integration increment [Scientist][HC]
 
 R05-I00/S01/S03 candidate. Contributor Scientist. Independent review pending Monitor.
