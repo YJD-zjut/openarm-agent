@@ -15,3 +15,20 @@ def append(w,history):
     header,sep,tail=text.partition('\n')
     note=header+'\nHistorical execution boundaries for this goal only. TCP/contact samples, not object identity, current state or task verdict. '+projected+sep+tail
     return dict(w,messages=[*ms[:2],dict(ms[2],content=note),*ms[3:]])
+
+
+def expand(session,wire,history):
+    from harness01.context import compact
+    from r01_v2_count import count
+    from r04b_window import WINDOW,SLACK,room
+    start=getattr(session,'goal_history_start',0)
+    if type(start) is not int or not 0<=start<=len(history):
+        raise ValueError('invalid goal history boundary')
+    selected=append(wire,history[start:])
+    if selected is wire:
+        return wire
+    n=count(dict(compact(selected),max_tokens=4096))
+    fits=n+4096+SLACK<=WINDOW
+    session.event('task_boundary_projection',selected=fits,prompt=n,history_start=start,
+                  goal=getattr(session,'active_task_event',None))
+    return dict(selected,max_tokens=room(n)) if fits else wire

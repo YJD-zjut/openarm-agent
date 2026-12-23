@@ -59,6 +59,7 @@ class Session(PreviewSet):
             from copy import deepcopy
             self.last_unverified_ack=deepcopy(data)
         if kind=='research_followup':
+            self.goal_history_start=len(getattr(self,'history',[]))
             self.active_task=data['task']
             self.active_task_event=result
         return result
@@ -70,6 +71,9 @@ class Session(PreviewSet):
             wire=expand(self,wire,self.history)
         if getattr(self,'motion_sheet',False):
             from rua_r05.motion_history import expand
+            wire=expand(self,wire,self.history)
+        if getattr(self,'task_boundaries',False):
+            from rua_r05.paged_evidence import expand
             wire=expand(self,wire,self.history)
         if getattr(self,'dispatch_scope',False) and self.diagnostic:
             from rua_r05.dispatch_scope import expand
