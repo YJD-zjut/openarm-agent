@@ -514,4 +514,4 @@ M05-LOCAL16 A16真实delivery_unknown终态后本地完整原件tar/逐成员SHA
 
 I00-SOURCECACHE1 原H0508CHECK1真实活跃卡Git lazy fetch且TLS失败，固定b8c1e976七小源经GitHub contents取回并与commit ls-tree Gitblob身份/SHA逐核后写cache对象，不改分支/refs/worktree，不重复模型物理或重启原job；仅来源补齐，不当测试通过。
 
-I00-H0508CHECK2 原CHECK1已核真实卡TLS源码fetch且无test-result，七原blob经SOURCECACHE1逐commit身份核已补齐后，仅停止自有只读诊断unit/原143保留；新ID复核使用原固定源及既有fixture，GIT_NO_LAZY_FETCH=1禁止隐式网络。非超时重试模型/物理/未知派发，限定合成服务语义测试，不代共同全闭包收益。
+I00-H0508CHECK2 勘误：SOURCECACHE1补齐七原blob后，原CHECK1在停止前已自行exit0并完成6测试，stop命令实际未找到unit，没有143或中断。复核脚本前置assert失败后shell仍续行，导致多开一次同样的6项纯CPU合成服务测试，CHECK2也0；这是重复验证，不计12独立案例。GIT_NO_LAZY_FETCH仅父命令设置未传systemd子环境，不能称已禁隐式网络；实际原blob均已缓存，无新模型/积分。保留两个真实exit/log/来源，不因重复验证扩大验收范围。
