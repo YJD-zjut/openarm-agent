@@ -447,3 +447,5 @@ M05-P22 A15真实execute_grasp_attempt在1.5s触旧Fixture对block1的颜色回�
 M05-P23 P22只跨旧1.5秒起点，原同callback4秒恢复也访问block1；同候选独立新实例开发者保持至4.05s覆盖两边界，不重复模型/抓取，不改旧结果，原Live积分/控制/保护，零Agent动作/语言。
 
 M05-AUDIT15 独立托管等待真实A15 unit终态和原events，复制原physics/contacts/config/layout/operations/stages和数值轮响应到临时档运行原evaluate，不写原件；只看实际blue对象字段，不套红物体wrapper，分原部分执行/回执/终答/后被动采样。无新模型/积分/动作，不追通过，原候选和冻结树分开。
+
+M05-P24 A15真实终态后按原100Hz physics/contacts与events.sim_s分离终答前双指无桌支撑>50mm保持/事后1.2s被动采样；原evaluate严格指标不变，核自有服务释放，不改原评分/数据，零模型积分。
