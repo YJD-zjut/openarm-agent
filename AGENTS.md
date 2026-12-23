@@ -1,5 +1,5 @@
-## R05 2026-12-23 12:30真实接续（下文旧在途为历史）
-先读~/EVORUA_HANDOVER.md，真实终态优先。A10/11/12/13均已结束、自有模型服务已按身份释放；未知A10不重发。A13原档自主取图2请求3459Token，不等在线任务收益。最新I01-P48/P49核S022和十个离线反事实，原30.wire待补；完整阶段M01–05/I00/I01继续，唯一工单~/evorua-management/management/stages/R05.md。科学家唯一共享入口，I00-H03四模块待固定接线/独核，不能自动切生产/扩大训练真机付费新阶段。最新报告research/r05_monitor/INDEPENDENT_P19_P21.md在管理库；继承保护/unknown/原评分及长期规范，不按下文旧PID恢复。
+## R05 2026-12-23 12:43真实接续（下文旧在途为历史）
+先读~/EVORUA_HANDOVER.md和管理库唯一R05工单，M01–05/I00/I01保持完整active。A10–13已结束/旧自有服务已按身份释放，unknown不重发。新增C26真实普通4B一次精确取消exit0/两PID消失/自有GPU释放，部分2Token无完整usage；P11发现消费者cancelled身份9反例，9d33396候选/P12及P13原48回执回归已通过，待科学家独核。P50/P53/P54核D116/D127–134及原30补件，原63/81仅限域缺测；I00-H03+H04待科学家唯一入口固定接线。不恢复旧ID、不干预Scientist在跑S023、不扩大训练/真机/付费/生产或新阶段。实际原档/终态优先，候选不代独审/正式采纳。
 
 ## R05 监工本地接续 · 2026-12-23（当前优先）
 本工作树 research/r05-monitor-resilience 从88b45324合入74d70df，当前交付0df571c。正式唯一工单 management/stages/R05.md 的M01–M05/I00/I01保持；当前管理交付d55b1bb3，研究报告 research/r05_monitor/LOCAL_PAIR_REVIEW.md。D07–10为开发者隔离物理对照，P12返回真实像素，CL01/02为既有CLIPSeg512次离线分割，不冒称Agent自主使用。A10原01f5996c6e3c413ea6e090e5396a13db的末请求ad611972a7da44e88d23a7cd2063d6f4是delivery_unknown，绝不重发；学校停机前服务终态、释放及完整二副本待恢复后先读核。原A06早已OOM结束，以下旧“在途”均历史。冻结树保留。
