@@ -472,3 +472,5 @@ M04-P05 A16原25轮check_motion/同原6fe548...body归档18关节与原cfg离线
 M05-P26 Scientist H09 aa9d0a46反例后修：旧实际MRO ViewBody→Event→Live，不是简单Fixture替换；SimpleBody继承完整ViewBody只_integrate显式委托Live绕Event颜色callback。4.05s新原生开发者保持覆盖两边界、preview真实原方法身份/fit_wrist两合法值进原stale gate/临时cfg恢复，零模型Agent动作；不热修原A16/不称有效腕视角预览或抓取收益。
 
 M05-P27 A16原已完成0–33response前缀只读核check_motion完整参数/同样例next wire真实回执/精确重复与不同snapshot/frame/rotation分组；不改变Agent能力/预算，不推内部思考/唯一因果/认知负监督，不当整轮结果，零模型积分。
+
+I01-E31 固定a844e145 S028终态原subset/manifest安全获取/逐成员SHA，不重复物理/模型，不把对方派生摘要当独立结果；随后优先实际usage/双plan_image误拒/末撤手接触与unknown/部分运动分列。
