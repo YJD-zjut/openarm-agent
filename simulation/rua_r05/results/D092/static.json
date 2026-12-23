@@ -1,0 +1,2895 @@
+{
+  "packet_minus_trace_jaw_m": [
+    -3.5058982004315675e-07,
+    4.593579788422786e-07
+  ],
+  "hashes": {
+    "aa1b00f685b34c04b1b6d72073419a31.jsonl": "497653d645660130b7ec56085202b3ac63fb4b4cc223ddb8612acb945d46dfa6",
+    "evaluation/trace.jsonl": "adb2a07975552bb7275994a166e5d8b45900f716204b339852e036cd00bde6e8",
+    "actual.xml": "d284b61e411e461b94d118835d64106f20e873410922bf16fe90e156e518c74e",
+    "3.npz": "6b7bae3774b58451d960fc54ce36496d3ef289821ff8f12d00c8aa6c78e30db7"
+  },
+  "cases": [
+    {
+      "ref": "p2",
+      "yaw_deg": 0,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.07,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 2212,
+          "finger": 320
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 2212,
+          "finger": 320
+        },
+        "samples": 20,
+        "expected": 20,
+        "seconds": 0.9509363999995912,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.06999999928319305,
+              0.09169833625574193,
+              0.04360000012990626
+            ],
+            [
+              0.06999999928760764,
+              0.1702360268025358,
+              0.04360000014566056
+            ]
+          ],
+          "gap_m": 0.07853769054679387,
+          "visible_samples": 7,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 5,
+              "first_tcp_world_m": [
+                0.07322682891656494,
+                0.11993979546378263,
+                0.10610670131368521
+              ],
+              "last": 19
+            }
+          ],
+          "finger": [
+            {
+              "first": 8,
+              "first_tcp_world_m": [
+                0.07253536542819657,
+                0.12230983925430244,
+                0.09194097963336362
+              ],
+              "last": 19
+            }
+          ],
+          "goal_index": 19
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 5,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07322682891656494,
+            0.11993979546378263,
+            0.10610670131368521
+          ]
+        },
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0729963410860046,
+            0.12072981006039508,
+            0.10138479408711276
+          ]
+        },
+        {
+          "index": 7,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07276585325742714,
+            0.12151982465747341,
+            0.0966628868587702
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07253536542819657,
+            0.12230983925430244,
+            0.09194097963336362
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07230487759860392,
+            0.12309985385115783,
+            0.08721907240523988
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07207438976825398,
+            0.12388986844732172,
+            0.08249716517822964
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07184390193890652,
+            0.12467988304481795,
+            0.077775257950052
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07161341410913698,
+            0.12546989764025912,
+            0.07305335072345084
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07138292627748051,
+            0.12625991223619715,
+            0.06833144349737982
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07115243844612061,
+            0.12704992683168495,
+            0.06360953626980781
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07092195061532929,
+            0.12783994142670427,
+            0.05888762904387533
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07069146278135231,
+            0.12862995602175087,
+            0.05416572181749693
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07046097495009937,
+            0.12941997061651458,
+            0.04944381459073964
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07023048711666736,
+            0.1302099852107434,
+            0.044721907363425434
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.06999999928519524,
+            0.13099999980566893,
+            0.040000000137790176
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "yaw_deg": -45,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.07,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.9238795325112867,
+            -0.3826834323650898,
+            -2.3432602026631493e-17,
+            5.657130561438501e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 77
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 100
+        },
+        "samples": 20,
+        "expected": 20,
+        "seconds": 0.9826854510001795,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.04220952665243794,
+              0.10320952734019762,
+              0.04360000107334849
+            ],
+            [
+              0.09774406021672753,
+              0.1587440609046452,
+              0.04360000147106053
+            ]
+          ],
+          "gap_m": 0.07853769054679392,
+          "visible_samples": 103,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [
+            {
+              "first": 17,
+              "first_tcp_world_m": [
+                0.07046097511059932,
+                0.1294199709858211,
+                0.04944381569975824
+              ],
+              "last": 19
+            }
+          ],
+          "goal_index": 19
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 5,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07322682897700337,
+            0.1199397956944515,
+            0.10610670203652278
+          ]
+        },
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07299634115381402,
+            0.12072981030796992,
+            0.10138479484834044
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07069146293341917,
+            0.1286299563876968,
+            0.05416572290677449
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07046097511059932,
+            0.1294199709858211,
+            0.04944381569975824
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.0702304872870311,
+            0.13020998557833,
+            0.04472190848956205
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.06999999946112528,
+            0.13100000017240163,
+            0.0400000012723709
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "yaw_deg": 45,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.07,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.9238795325112867,
+            0.3826834323650898,
+            2.3432602026631493e-17,
+            5.657130561438501e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 30,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 39,
+          "finger": 2
+        },
+        "samples": 20,
+        "expected": 20,
+        "seconds": 0.97492018200046,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.0977904721761314,
+              0.10320952675005567,
+              0.04360000110629729
+            ],
+            [
+              0.042255938640323114,
+              0.15874406034298455,
+              0.04360000072308998
+            ]
+          ],
+          "gap_m": 0.07853769054679391,
+          "visible_samples": 99,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 5,
+              "first_tcp_world_m": [
+                0.07322682894331832,
+                0.11993979507035535,
+                0.10610670201598793
+              ],
+              "last": 19
+            }
+          ],
+          "finger": [
+            {
+              "first": 8,
+              "first_tcp_world_m": [
+                0.0725353654886103,
+                0.12230983884536213,
+                0.09194098040217263
+              ],
+              "last": 9
+            },
+            {
+              "first": 11,
+              "first_tcp_world_m": [
+                0.07184390202070198,
+                0.12467988264632596,
+                0.0777752587678713
+              ],
+              "last": 11
+            }
+          ],
+          "goal_index": 19
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 5,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07322682894331832,
+            0.11993979507035535,
+            0.10610670201598793
+          ]
+        },
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07299634112597009,
+            0.12072980966012054,
+            0.10138479481179251
+          ]
+        },
+        {
+          "index": 7,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07276585330525635,
+            0.12151982425089886,
+            0.09666288760887407
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0725353654886103,
+            0.12230983884536213,
+            0.09194098040217263
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07230487766667021,
+            0.12309985344395327,
+            0.08721907319311432
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07207438984563304,
+            0.12388986804287636,
+            0.08249716598192418
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07184390202070198,
+            0.12467988264632596,
+            0.0777752587678713
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07161341419878423,
+            0.12546989725115587,
+            0.07305335154603783
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07138292637423782,
+            0.12625991185848023,
+            0.06833144432653065
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07115243854724757,
+            0.12704992646831642,
+            0.06360953710093462
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07092195071886666,
+            0.12783994108000882,
+            0.058887629871526875
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.0706914628925031,
+            0.1286299556974433,
+            0.05416572263868473
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07046097505994155,
+            0.1294199703137731,
+            0.049443815401048
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07023048722564247,
+            0.1302099849327146,
+            0.04472190816072946
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.06999999938967152,
+            0.1309999995538644,
+            0.040000000914533734
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "yaw_deg": -90,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.07,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.7071067811865476,
+            -0.7071067811865475,
+            -4.329780281177466e-17,
+            4.329780281177467e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 34
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 49
+        },
+        "samples": 33,
+        "expected": 33,
+        "seconds": 1.0481435609999608,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.030698336153170972,
+              0.13100000040296644,
+              0.04360000056904702
+            ],
+            [
+              0.10923602669996504,
+              0.13100000040909157,
+              0.043600000575754194
+            ]
+          ],
+          "gap_m": 0.07853769054679408,
+          "visible_samples": 123,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [
+            {
+              "first": 24,
+              "first_tcp_world_m": [
+                0.0710948168975447,
+                0.12724743107087802,
+                0.06242906000235515
+              ],
+              "last": 32
+            }
+          ],
+          "goal_index": 32
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 25,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68"
+          ],
+          "tcp": [
+            0.07095796474790256,
+            0.12771650224309442,
+            0.05962542757754524
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68"
+          ],
+          "tcp": [
+            0.07082111259839237,
+            0.12818557341370665,
+            0.056821795152045385
+          ]
+        },
+        {
+          "index": 27,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07068426044911517,
+            0.12865464458394718,
+            0.05401816272512584
+          ]
+        },
+        {
+          "index": 28,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07054740829944689,
+            0.12912371575311493,
+            0.05121453029743235
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07041055614956168,
+            0.12959278692032677,
+            0.04841089786907511
+          ]
+        },
+        {
+          "index": 30,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07027370400121935,
+            0.13006185808714896,
+            0.04560726543811719
+          ]
+        },
+        {
+          "index": 31,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07013685185184912,
+            0.13053092925212878,
+            0.04280363300644825
+          ]
+        },
+        {
+          "index": 32,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.06999999970268336,
+            0.13100000041596005,
+            0.04000000057240362
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "yaw_deg": 90,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.07,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.7071067811865476,
+            0.7071067811865475,
+            4.329780281177466e-17,
+            4.329780281177467e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 35
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 1,
+          "finger": 54
+        },
+        "samples": 33,
+        "expected": 33,
+        "seconds": 1.0668610550001176,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.10930166335564014,
+              0.1309999996224121,
+              0.043600000352295235
+            ],
+            [
+              0.03076397280884613,
+              0.13099999963365436,
+              0.043600000311682624
+            ]
+          ],
+          "gap_m": 0.078537690546794,
+          "visible_samples": 123,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 8,
+              "first_tcp_world_m": [
+                0.07328445136499993,
+                0.11974229160276349,
+                0.10728717861379415
+              ],
+              "last": 8
+            }
+          ],
+          "finger": [
+            {
+              "first": 24,
+              "first_tcp_world_m": [
+                0.07109481700563317,
+                0.1272474302175644,
+                0.062429059815615945
+              ],
+              "last": 32
+            }
+          ],
+          "goal_index": 32
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07314759921566116,
+            0.12021136275962531,
+            0.10448354619486375
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.0730107470709889,
+            0.12068043391608431,
+            0.10167991377521264
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07287389492449696,
+            0.12114950507437583,
+            0.09887628135492259
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07273704277875884,
+            0.12161857623288187,
+            0.09607264893463356
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07260019063037434,
+            0.12208764739222519,
+            0.09326901651329732
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07246333848358762,
+            0.12255671855292206,
+            0.09046538409059397
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07232648633571705,
+            0.12302578971457044,
+            0.08766175166816749
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07218963418817603,
+            0.1234948608776094,
+            0.08485811924505424
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07205278204166479,
+            0.12396393204032333,
+            0.08205448681833415
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07191592989538328,
+            0.12443300320575065,
+            0.07925085439304667
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07177907774728969,
+            0.12490207437088567,
+            0.07644722196538514
+          ]
+        },
+        {
+          "index": 20,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07164222559862332,
+            0.12537114553842646,
+            0.07364358953770979
+          ]
+        },
+        {
+          "index": 21,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.0715053734508679,
+            0.1258402167055458,
+            0.07083995710882866
+          ]
+        },
+        {
+          "index": 25,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71"
+          ],
+          "tcp": [
+            0.07095796485660989,
+            0.12771650138920002,
+            0.059625427383607155
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71"
+          ],
+          "tcp": [
+            0.07082111270793578,
+            0.12818557256265403,
+            0.05682179494969945
+          ]
+        },
+        {
+          "index": 27,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07068426055819156,
+            0.12865464373693963,
+            0.054018162514491375
+          ]
+        },
+        {
+          "index": 28,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07054740840870265,
+            0.12912371491275257,
+            0.05121453007959709
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07041055625923655,
+            0.12959278608878788,
+            0.04841089764322509
+          ]
+        },
+        {
+          "index": 30,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.0702737041083168,
+            0.13006185726640965,
+            0.04560726520731101
+          ]
+        },
+        {
+          "index": 31,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07013685195830162,
+            0.13053092844445188,
+            0.04280363277046241
+          ]
+        },
+        {
+          "index": 32,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.0699999998082968,
+            0.13099999962200284,
+            0.04000000033197226
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p3",
+      "yaw_deg": 0,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.08,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 2155,
+          "finger": 89
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 2155,
+          "finger": 89
+        },
+        "samples": 20,
+        "expected": 20,
+        "seconds": 0.9660265689999505,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.07999999912271533,
+              0.09169833619180077,
+              0.043600000267065654
+            ],
+            [
+              0.07999999912615659,
+              0.1702360267385948,
+              0.043600000304566726
+            ]
+          ],
+          "gap_m": 0.07853769054679403,
+          "visible_samples": 8,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 5,
+              "first_tcp_world_m": [
+                0.07585840781473732,
+                0.11993979544494567,
+                0.10610670145149668
+              ],
+              "last": 19
+            }
+          ],
+          "finger": [
+            {
+              "first": 9,
+              "first_tcp_world_m": [
+                0.0770417196299115,
+                0.1230998538241845,
+                0.08721907254419493
+              ],
+              "last": 19
+            }
+          ],
+          "goal_index": 19
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 5,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07585840781473732,
+            0.11993979544494567,
+            0.10610670145149668
+          ]
+        },
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0761542357699759,
+            0.12072981004010563,
+            0.10138479422398153
+          ]
+        },
+        {
+          "index": 7,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07645006372345564,
+            0.1215198246353318,
+            0.0966628869976435
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07674589167798757,
+            0.12230983922986417,
+            0.09194097977088223
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.0770417196299115,
+            0.1230998538241845,
+            0.08721907254419493
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07733754758181653,
+            0.12388986841918107,
+            0.08249716531737546
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07763337553311599,
+            0.12467988301261436,
+            0.07777525809048993
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07792920348563484,
+            0.12546989760534308,
+            0.07305335086595692
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07822503143579676,
+            0.12625991219805646,
+            0.06833144363760324
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07852085938663646,
+            0.1270499267904582,
+            0.06360953641293225
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.0788166873364405,
+            0.12783994138265017,
+            0.0588876291865182
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66",
+            "environment:basket_1_main/gripper0_rightfinger:88/71"
+          ],
+          "tcp": [
+            0.07911251528369632,
+            0.1286299559731259,
+            0.05416572196062147
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07940834323220557,
+            0.1294199705638853,
+            0.04944381473475623
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0797041711777661,
+            0.13020998515443252,
+            0.04472190750995593
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0799999991240677,
+            0.1309999997427247,
+            0.040000000285832074
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p3",
+      "yaw_deg": -45,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.08,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.9238795325112867,
+            -0.3826834323650898,
+            -2.3432602026631493e-17,
+            5.657130561438501e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 102
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 102
+        },
+        "samples": 20,
+        "expected": 20,
+        "seconds": 0.9799854240000059,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.05220952662984346,
+              0.10320952716814777,
+              0.04360000091713093
+            ],
+            [
+              0.10774406014738552,
+              0.1587440607793431,
+              0.04360000129047975
+            ]
+          ],
+          "gap_m": 0.07853769054679406,
+          "visible_samples": 168,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [
+            {
+              "first": 17,
+              "first_tcp_world_m": [
+                0.07940834352754143,
+                0.12941997086859164,
+                0.04944381558793115
+              ],
+              "last": 19
+            }
+          ],
+          "goal_index": 19
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 17,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07940834352754143,
+            0.12941997086859164,
+            0.04944381558793115
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07970417147172103,
+            0.13020998544721155,
+            0.04472190834884679
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07999999941487343,
+            0.13100000002242992,
+            0.040000001103961555
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p3",
+      "yaw_deg": 45,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.08,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.9238795325112867,
+            0.3826834323650898,
+            2.3432602026631493e-17,
+            5.657130561438501e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 44,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 57,
+          "finger": 1
+        },
+        "samples": 20,
+        "expected": 20,
+        "seconds": 0.9828741889996309,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.10779047200182075,
+              0.10320952685317926,
+              0.0436000008568304
+            ],
+            [
+              0.052255938504038583,
+              0.15874406048413442,
+              0.0436000005645821
+            ]
+          ],
+          "gap_m": 0.07853769054679403,
+          "visible_samples": 176,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 5,
+              "first_tcp_world_m": [
+                0.07585840801064538,
+                0.11993979510385921,
+                0.10610670206649761
+              ],
+              "last": 19
+            }
+          ],
+          "finger": [
+            {
+              "first": 10,
+              "first_tcp_world_m": [
+                0.07733754778009178,
+                0.12388986812573782,
+                0.0824971659346828
+              ],
+              "last": 10
+            }
+          ],
+          "goal_index": 19
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 5,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07585840801064538,
+            0.11993979510385921,
+            0.10610670206649761
+          ]
+        },
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07615423596488931,
+            0.12072980970413084,
+            0.10138479484585279
+          ]
+        },
+        {
+          "index": 7,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0764500639251493,
+            0.12151982430568756,
+            0.09666288762027843
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0767458918812815,
+            0.12230983891122102,
+            0.09194098039504543
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07704171983206144,
+            0.12309985351665859,
+            0.08721907316557749
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07733754778009178,
+            0.12388986812573782,
+            0.0824971659346828
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07763337573067855,
+            0.12467988273728213,
+            0.07777525869912491
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07792920367619723,
+            0.12546989735192718,
+            0.07305335146025324
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07822503162266807,
+            0.12625991196691116,
+            0.06833144421754932
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.0785208595644859,
+            0.12704992658398534,
+            0.06360953697373727
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07881668750136436,
+            0.12783994120153244,
+            0.05888762972754988
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07911251543878461,
+            0.12862995582058082,
+            0.05416572247710445
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07940834337206723,
+            0.1294199704395089,
+            0.04944381522228433
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07970417130549526,
+            0.1302099850612997,
+            0.04472190796715948
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07999999923201227,
+            0.13099999967953588,
+            0.04000000071058431
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p3",
+      "yaw_deg": -90,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.08,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.7071067811865476,
+            -0.7071067811865475,
+            -4.329780281177466e-17,
+            4.329780281177467e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 246
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 501
+        },
+        "samples": 33,
+        "expected": 33,
+        "seconds": 1.0688438549996135,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.04069833617046871,
+              0.1310000003544801,
+              0.04360000044417955
+            ],
+            [
+              0.11923602671726279,
+              0.13100000037576337,
+              0.043600000448426886
+            ]
+          ],
+          "gap_m": 0.07853769054679408,
+          "visible_samples": 123,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [
+            {
+              "first": 24,
+              "first_tcp_world_m": [
+                0.07859481694508819,
+                0.1272474310685853,
+                0.062429059919248145
+              ],
+              "last": 32
+            }
+          ],
+          "goal_index": 32
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 25,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68"
+          ],
+          "tcp": [
+            0.07877046479175201,
+            0.12771650223668982,
+            0.059625427486954416
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68"
+          ],
+          "tcp": [
+            0.07894611263826769,
+            0.1281855734012879,
+            0.05682179505564412
+          ]
+        },
+        {
+          "index": 27,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07912176048629178,
+            0.12865464456740386,
+            0.05401816262428508
+          ]
+        },
+        {
+          "index": 28,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07929740833309522,
+            0.12912371573093537,
+            0.05121453018951411
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07947305617968084,
+            0.12959278689305406,
+            0.04841089775524664
+          ]
+        },
+        {
+          "index": 30,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07964870402520562,
+            0.13006185805502773,
+            0.04560726531935645
+          ]
+        },
+        {
+          "index": 31,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.079824351872404,
+            0.1305309292151433,
+            0.04280363288220822
+          ]
+        },
+        {
+          "index": 32,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_leftfinger:93/68",
+            "environment:gripper0_finger_joint1_tip/bbq_sauce_1_main:69/93"
+          ],
+          "tcp": [
+            0.07999999971986836,
+            0.13100000037387566,
+            0.04000000044630518
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p3",
+      "yaw_deg": 90,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.08,
+            0.131,
+            0.04
+          ],
+          "quat": [
+            0.7071067811865476,
+            0.7071067811865475,
+            4.329780281177466e-17,
+            4.329780281177467e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 249
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 4,
+          "finger": 502
+        },
+        "samples": 33,
+        "expected": 33,
+        "seconds": 1.0539752750000844,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.11930166334370158,
+              0.13099999966837067,
+              0.0436000002436657
+            ],
+            [
+              0.040763972796907536,
+              0.13099999969121967,
+              0.043600000217455956
+            ]
+          ],
+          "gap_m": 0.07853769054679405,
+          "visible_samples": 123,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 8,
+              "first_tcp_world_m": [
+                0.07578445144229086,
+                0.11974229159191152,
+                0.10728717860114206
+              ],
+              "last": 9
+            }
+          ],
+          "finger": [
+            {
+              "first": 24,
+              "first_tcp_world_m": [
+                0.07859481702693892,
+                0.1272474302593283,
+                0.06242905973073139
+              ],
+              "last": 32
+            }
+          ],
+          "goal_index": 32
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.0759600992946103,
+            0.12021136275154558,
+            0.10448354617973625
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07613574714438219,
+            0.12068043391114712,
+            0.1016799137546229
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07631139499520594,
+            0.12114950507295084,
+            0.09887628132937651
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07648704284466254,
+            0.12161857623431505,
+            0.09607264890437392
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07666269069355632,
+            0.12208764739848701,
+            0.09326901647900047
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07683833854485327,
+            0.12255671856260383,
+            0.09046538405097299
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07701398639280989,
+            0.12302578972758281,
+            0.08766175162108825
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07718963424252423,
+            0.12349486089338178,
+            0.0848581191933781
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07736528209135445,
+            0.12396393206000232,
+            0.08205448676321248
+          ]
+        },
+        {
+          "index": 18,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07754092994075647,
+            0.12443300322872564,
+            0.07925085433230944
+          ]
+        },
+        {
+          "index": 19,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.0777165777893009,
+            0.12490207439789255,
+            0.07644722190058764
+          ]
+        },
+        {
+          "index": 20,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07789222563680183,
+            0.12537114556847048,
+            0.07364358946893107
+          ]
+        },
+        {
+          "index": 21,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07806787348360814,
+            0.12584021673961976,
+            0.07083995703501517
+          ]
+        },
+        {
+          "index": 25,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71"
+          ],
+          "tcp": [
+            0.07877046487354311,
+            0.12771650143390378,
+            0.05962542729411789
+          ]
+        },
+        {
+          "index": 26,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71"
+          ],
+          "tcp": [
+            0.07894611272040133,
+            0.12818557261046673,
+            0.056821794857254124
+          ]
+        },
+        {
+          "index": 27,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07912176056531636,
+            0.12865464378526223,
+            0.05401816242167867
+          ]
+        },
+        {
+          "index": 28,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07929740841171154,
+            0.12912371496263664,
+            0.05121452998330331
+          ]
+        },
+        {
+          "index": 29,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07947305625911273,
+            0.12959278614117037,
+            0.04841089754461103
+          ]
+        },
+        {
+          "index": 30,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07964870410420648,
+            0.13006185731960015,
+            0.0456072651079152
+          ]
+        },
+        {
+          "index": 31,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07982435194946207,
+            0.13053092849734863,
+            0.042803632669100186
+          ]
+        },
+        {
+          "index": 32,
+          "pairs": [
+            "environment:bbq_sauce_1_main/gripper0_rightfinger:93/71",
+            "environment:gripper0_finger_joint2_tip/bbq_sauce_1_main:72/93"
+          ],
+          "tcp": [
+            0.07999999979569802,
+            0.13099999967504802,
+            0.04000000023055006
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p4",
+      "yaw_deg": 0,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.075,
+            0.116,
+            0.075
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 629,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 629,
+          "finger": 0
+        },
+        "samples": 12,
+        "expected": 12,
+        "seconds": 0.8994663630001014,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.07499999917803538,
+              0.07669833623098596,
+              0.07860000005750477
+            ],
+            [
+              0.07499999918206389,
+              0.15523602677777987,
+              0.07860000006768757
+            ]
+          ],
+          "gap_m": 0.07853769054679391,
+          "visible_samples": 0,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 5,
+              "first_tcp_world_m": [
+                0.07466141851284865,
+                0.11599439396021635,
+                0.10484522046331576
+              ],
+              "last": 11
+            }
+          ],
+          "finger": [],
+          "goal_index": 11
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 4,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.0746049883994836,
+            0.11599345965546354,
+            0.10981942386114774
+          ]
+        },
+        {
+          "index": 5,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07466141851284865,
+            0.11599439396021635,
+            0.10484522046331576
+          ]
+        },
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07471784862546942,
+            0.11599532826518606,
+            0.09987101706121618
+          ]
+        },
+        {
+          "index": 7,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07477427873614079,
+            0.11599626256851463,
+            0.09489681366227856
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07483070884866831,
+            0.11599719687223368,
+            0.08992261026304928
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07488713895964606,
+            0.11599813117494925,
+            0.08494840686224536
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07494356906945156,
+            0.11599906547769682,
+            0.07997420346273029
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66",
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07499999917988989,
+            0.11599999978065759,
+            0.07500000006260064
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p4",
+      "yaw_deg": -45,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.075,
+            0.116,
+            0.075
+          ],
+          "quat": [
+            0.9238795325112867,
+            -0.3826834323650898,
+            -2.3432602026631493e-17,
+            5.657130561438501e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "samples": 17,
+        "expected": 17,
+        "seconds": 0.9257891990000644,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.047209526901987896,
+              0.08820952761207011,
+              0.07860000067392217
+            ],
+            [
+              0.10274406046327392,
+              0.14374406117952135,
+              0.07860000092650095
+            ]
+          ],
+          "gap_m": 0.07853769054679396,
+          "visible_samples": 0,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [],
+          "goal_index": 16
+        }
+      },
+      "oracle_hits": []
+    },
+    {
+      "ref": "p4",
+      "yaw_deg": 45,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.075,
+            0.116,
+            0.075
+          ],
+          "quat": [
+            0.9238795325112867,
+            0.3826834323650898,
+            2.3432602026631493e-17,
+            5.657130561438501e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 7,
+          "finger": 0
+        },
+        "samples": 17,
+        "expected": 17,
+        "seconds": 0.9363978080000379,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.10279047259348062,
+              0.08820952663264027,
+              0.07860000073507437
+            ],
+            [
+              0.04725593904734664,
+              0.14374406021524358,
+              0.07860000045988239
+            ]
+          ],
+          "gap_m": 0.078537690546794,
+          "visible_samples": 0,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [
+            {
+              "first": 6,
+              "first_tcp_world_m": [
+                0.07461204274374388,
+                0.11599357617556029,
+                0.10919764903044457
+              ],
+              "last": 9
+            }
+          ],
+          "finger": [],
+          "goal_index": 16
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 6,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07461204274374388,
+            0.11599357617556029,
+            0.10919764903044457
+          ]
+        },
+        {
+          "index": 7,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:89/66"
+          ],
+          "tcp": [
+            0.07465083844936458,
+            0.11599421849508657,
+            0.10577788419348089
+          ]
+        },
+        {
+          "index": 8,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07468963415644349,
+            0.11599486081690635,
+            0.10235811935506223
+          ]
+        },
+        {
+          "index": 9,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07472842986114997,
+            0.11599550313900589,
+            0.09893835451686257
+          ]
+        },
+        {
+          "index": 10,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07476722556760088,
+            0.11599614546247014,
+            0.09551858967602071
+          ]
+        },
+        {
+          "index": 11,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07480602127524828,
+            0.11599678778760475,
+            0.09209882483267152
+          ]
+        },
+        {
+          "index": 12,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07484481698000607,
+            0.11599743011387535,
+            0.08867905998979372
+          ]
+        },
+        {
+          "index": 13,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07488361268742606,
+            0.11599807244172694,
+            0.08525929514418869
+          ]
+        },
+        {
+          "index": 14,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07492240838955677,
+            0.11599871477099337,
+            0.08183953029848134
+          ]
+        },
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07496120409488267,
+            0.1159993571034808,
+            0.07841976544913447
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07499999980014162,
+            0.11599999943657201,
+            0.0750000005973636
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p4",
+      "yaw_deg": -90,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.075,
+            0.116,
+            0.075
+          ],
+          "quat": [
+            0.7071067811865476,
+            -0.7071067811865475,
+            -4.329780281177466e-17,
+            4.329780281177467e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "samples": 33,
+        "expected": 33,
+        "seconds": 1.0213979500003916,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.03569833619285327,
+              0.11600000022637633,
+              0.0786000002749456
+            ],
+            [
+              0.11423602673964725,
+              0.1160000002234398,
+              0.07860000027815747
+            ]
+          ],
+          "gap_m": 0.07853769054679398,
+          "visible_samples": 0,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [],
+          "goal_index": 32
+        }
+      },
+      "oracle_hits": []
+    },
+    {
+      "ref": "p4",
+      "yaw_deg": 90,
+      "visible": {
+        "target": {
+          "xyz": [
+            0.075,
+            0.116,
+            0.075
+          ],
+          "quat": [
+            0.7071067811865476,
+            0.7071067811865475,
+            4.329780281177466e-17,
+            4.329780281177467e-17
+          ]
+        },
+        "current": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "end": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "peak": {
+          "self_contact": false,
+          "palm": 0,
+          "finger": 0
+        },
+        "samples": 33,
+        "expected": 33,
+        "seconds": 1.0032139530003406,
+        "visible_points": 246699,
+        "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+        "aperture": {
+          "inner_faces_world_m": [
+            [
+              0.11430166335603856,
+              0.11599999973605384,
+              0.07860000021536878
+            ],
+            [
+              0.035763972809244565,
+              0.1159999997323655,
+              0.07860000019279403
+            ]
+          ],
+          "gap_m": 0.07853769054679399,
+          "visible_samples": 0,
+          "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+        },
+        "overlap_location": {
+          "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+          "palm": [],
+          "finger": [],
+          "goal_index": 32
+        }
+      },
+      "oracle_hits": [
+        {
+          "index": 15,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07467023635068272,
+            0.11599453991718861,
+            0.10406800144691639
+          ]
+        },
+        {
+          "index": 16,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.07468963420010274,
+            0.11599486107952835,
+            0.10235811902245215
+          ]
+        },
+        {
+          "index": 17,
+          "pairs": [
+            "environment:basket_1_main/gripper0_right_gripper:88/66"
+          ],
+          "tcp": [
+            0.074709032050579,
+            0.11599518224266821,
+            0.1006482365983755
+          ]
+        }
+      ]
+    }
+  ]
+}
