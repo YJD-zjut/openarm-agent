@@ -546,3 +546,5 @@ M04-FB04 本地 isolated_job.py -m rua_r05m.feedback_wires A16原目录，逐对
 
 M04-FB05 本地 isolated_job.py -m rua_r05m.refusal_geometry_check A16原目录，六快照内原91 IK拒绝，原生只读查询与记录四元数独立换算对比，旧ID、合成碰撞/未分类负控，零积分/派发/生成，audit.json。H13仅候选。
 M04-FB06 本地 isolated_job.py -m rua_r05m.query_failure_native，复用FB03原生只读回归，标准初始化后无动作，不启动服务或生成；同名audit.json。
+
+M04-FB07 同FB05。首核查器漏建Review.call只读依赖cameras_by_id，失败保留；仅补空目录，不模拟观测或改求解。

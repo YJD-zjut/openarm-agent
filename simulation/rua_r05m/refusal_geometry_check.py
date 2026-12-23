@@ -24,6 +24,7 @@ def main(root):
     sim.m=m
     sim.run=root
     sim.ops=[]
+    sim.cameras_by_id={}  # Review.call snapshots the existing catalog even for IK queries.
     sim.planner=Planner(m)
     policy=GuardFeedback('ordinary')
     rows=[]
