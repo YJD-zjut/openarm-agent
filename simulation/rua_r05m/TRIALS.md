@@ -482,3 +482,5 @@ I01-P75 P74错误假定67轮拒绝同42字串，原下一wire实为unavailable o
 I01-P76 D147/D148后继实际usage独核：原S028 E31全部70preflight expected/原wire/response服务prompt/completion/总量/原cap逐核，0服务/模型/积分，不代通用tokenization正确性或自主收益，不改预算。
 
 M05-P28 H10后继实际原生当前快照d415合法面preview(fit_wrist=False/True)两原函数完整返回与状态/cfg不变，零动作语言；若原几何/规划拒绝留原原因不放宽，不冒实际取景/执行收益，不动原A16。
+
+M05-P29 修正P28核查脚本将inspect_scene焦点关联误当候选列表的问题，读取原sim.views实际候选，不更改场景/选择规则/保护；真实当前快照fit_wrist两值预览、动态状态不变，原生拒绝先留audit再失败，0模型/任务动作。不覆盖P28失败，不热改A16。
