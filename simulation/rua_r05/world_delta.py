@@ -4,6 +4,8 @@ from r01_api import vec
 
 
 class WorldDeltaMixin:
+    supports_world_delta = True
+
     @property
     def model_tools(self):
         tools = deepcopy(super().model_tools)

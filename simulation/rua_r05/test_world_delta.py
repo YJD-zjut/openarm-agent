@@ -62,3 +62,33 @@ class TestWorldDelta(unittest.TestCase):
                            (dict(xyz_m=[0,0,float('nan')]),{}),(dict(xyz_m=[0,0,-2]),{})]:
             with self.subTest(args=args,state=state), self.assertRaises(ValueError):
                 self.s.prepare_motion('move',dict(self.a,**args),dict(self.st,**state))
+
+    def test_point_feedback_tracks_actual_motion_option(self):
+        from types import SimpleNamespace
+        import numpy as np
+        from r01_a11 import point
+        data = dict(agentview=np.zeros((384,384,3), dtype=np.uint8),
+                    agentview_z=np.ones((384,384)), agentview_T=np.eye(4),
+                    agentview_K=np.array([[200,0,192],[0,200,192],[0,0,1]]))
+        answers = []
+        for cls in (DuplexSession, Candidate):
+            s = setup(cls)
+            s.arm = SimpleNamespace(data=data)
+            s.current = lambda: dict(id='x', time=1.)
+            s.snapshot = dict(state_id='x', snapshot_id='s', eef=[.1,.2,.3], quat=[1,0,0,0])
+            q = dict(snapshot_id='s',camera='agentview',x=190,y=190)
+            a = point(s,q)
+            meaning = a['types'].pop('world_delta_m')
+            if cls is Candidate:
+                self.assertIn('frame=world_delta', meaning)
+                self.assertIn('current TCP', meaning)
+                self.assertNotIn('no direct', meaning)
+                self.assertIn('surface', meaning)
+            else:
+                self.assertEqual(meaning, 'world vector m; no direct move mode')
+            np.testing.assert_allclose(np.add(s.snapshot['eef'],a['world_delta_m']),a['world_m'])
+            answers.append(a)
+            s.current = lambda: dict(id='y', time=2.)
+            with self.assertRaisesRegex(ValueError,'stale_snapshot'):
+                point(s,q)
+        self.assertEqual(*answers)

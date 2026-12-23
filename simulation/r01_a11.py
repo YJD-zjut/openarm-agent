@@ -74,7 +74,9 @@ def point(s, a):
         query=a,
         **(dict(state_id=sn["state_id"],measured_sim_s=s.current()["time"],
             types=dict(world_m="world point m; move world absolute reference, not a grasp center",
-                       world_delta_m="world vector m; no direct move mode",
+                       world_delta_m=("world vector m from snapshot TCP to visible surface; frame=world_delta adds xyz_m to current TCP. Recompute after motion."
+                                      if getattr(s, "supports_world_delta", False) is True
+                                      else "world vector m; no direct move mode"),
                        tcp_delta_m="local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id")) if s.window46 else {}),
         axial_m=float(z[y, x]),
         world_m=p.tolist(),
