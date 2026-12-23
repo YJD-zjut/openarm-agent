@@ -16,6 +16,18 @@ from r04_event import read_live
 from rua_r05.sensors import SensorSession
 
 
+class MotionWindow(Event):
+    """Single writer closes this interval before the next actor can run."""
+    def __init__(self):
+        super().__init__()
+        self.started_ns = time.monotonic_ns()
+        self.returned_ns = None
+
+    def finish(self):
+        self.returned_ns = time.monotonic_ns()
+        self.set()
+
+
 def review(run,folder,start_step,question,motion_returned):
     start=time.monotonic_ns()
     folder.mkdir(parents=True,exist_ok=False)
@@ -25,6 +37,20 @@ def review(run,folder,start_step,question,motion_returned):
                      key=lambda p:int(p.stem.removeprefix('r05-frame-')))
         if files:
             source=read_live(files[0],run.name)
+            lower = getattr(motion_returned, 'started_ns', None)
+            upper = getattr(motion_returned, 'returned_ns', None)
+            step = int(files[0].stem.removeprefix('r05-frame-'))
+            if source['step'] != step or (lower is not None and source['capture_ns'] < lower):
+                result = dict(status='error', reason='capture identity or start mismatch',
+                              source=source, started_ns=start, finished_ns=time.monotonic_ns())
+                (folder/'result.json').write_text(json.dumps(result))
+                return result
+            if upper is not None and source['capture_ns'] > upper:
+                result = dict(status='no_new_capture', reason='next frame after return',
+                              returned_ns=upper, excluded_step=step,
+                              started_ns=start, finished_ns=time.monotonic_ns())
+                (folder/'result.json').write_text(json.dumps(result))
+                return result
             with np.load(files[0],allow_pickle=False) as frame:
                 image=message(frame)
             break
@@ -101,15 +127,15 @@ class DuplexSession(SensorSession):
             token=sha256(cid.encode()).hexdigest()
             folder=self.arm.run/'reviews'/token
             folder.parent.mkdir(exist_ok=True)
-            done=Event()
+            done=MotionWindow()
             self.review_jobs[token]=self.review_pool.submit(
                 review,self.arm.run,folder,self.current()['steps'],pending['question'],done)
-            self.event('review_attached',reference=token,call_id=cid,question=pending,started_ns=time.monotonic_ns())
+            self.event('review_attached',reference=token,call_id=cid,question=pending,started_ns=done.started_ns)
             try:
                 return super().actor(cid,name,a)
             finally:
-                done.set()
-                self.event('review_motion_returned',reference=token,call_id=cid,returned_ns=time.monotonic_ns())
+                done.finish()
+                self.event('review_motion_returned',reference=token,call_id=cid,returned_ns=done.returned_ns)
         return super().actor(cid,name,a)
 
     def close(self):
