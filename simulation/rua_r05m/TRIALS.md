@@ -305,3 +305,5 @@ I01-P45 S021原40项包核compare_rolls前四原tools开放但未选、p1实际�
 M01-ARCH15 原A13现有完整紧凑模型/服务raw包学校新目录第二副本SHA回读，不重跑模型/物理，不覆盖旧档。
 
 I01-E23 S022固定7ca4a655原subset与originals.sha256独立下载、安全成员/逐SHA核；明确子集而非全备份，零模型积分。
+
+I01-E24 E23因originals.sha256仅覆盖run而包另含job/log/memory失败保留；E24明确这些仅Git包绑定非原manifest成员，逐项原SHA核其他成员，不伪称全原SHA。零模型积分。
