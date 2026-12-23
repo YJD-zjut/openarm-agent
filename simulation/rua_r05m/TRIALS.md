@@ -519,3 +519,5 @@ I00-H0508CHECK2 勘误：SOURCECACHE1补齐七原blob后，原CHECK1在停止前
 I00-CLI01 固定共同09d052f实际CLI源经Gitblob/SHA核，实际select/main+显式runpy后端stub独核十路由/原八映射/参数不改/两新后端异常传播sys.argv恢复/缺选择负控。零后端导入/模型/物理，不代实际--help或统一API/跨本体策略；当前无服务器依赖。
 
 I01-D156157CHECK1 固定D156真实两个方法AST+显式Base/Future隔离读正负控，D157实际delivered函数对S029原5文件与独立负控副本，原文件不变；探测accepted_response确认边界，不把raw/unverified当学习，0模型/积分/新线程，不代共同全MRO或D097原结果复现。
+
+I01-S029FRAME510 固定28b24f9b唯一补件原NPZ2068718字节/c5b241...原SHA，独立解码与既有66.wire两RGB数组逐像素核，step/run/time/回执/原来源绑定；深度K/T仅盘点不冒标定验证。25.5历史不等25.55终态/停稳，0生成积分，不重跑原试次/不改unknown。
