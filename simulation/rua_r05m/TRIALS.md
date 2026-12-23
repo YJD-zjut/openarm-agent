@@ -441,3 +441,5 @@ M05-P21 P20对尚未监听服务过早核验遭ConnectionRefused并exit1，0请�
 M05-POST15 A15独立终态后完整原档/学校二副本/原模型与SAM逐回执对账，normal stop且idle/PIDbirth同才回收S29/SAM13/SSH19–20；unknown保留仅诊断不重发，0新模型/动作。
 M03-SSH19 独立systemd本地19147到学校19040转发，仅自有S29。
 M03-SSH20 独立systemd本地19148到学校19042转发，仅自有SAM13。
+
+M05-P22 A15真实execute_grasp_attempt在1.5s触旧Fixture对block1的颜色回调异常，冻结原38231d5不改/不重试。候选SimpleFramework仅改sim_class为该Fixture直接父Live，去旧任务颜色回调不改物理积分/控制/保护；新原生单目标独立hold至1.55s，明确开发者保持积分非自主动作/抓取成功。

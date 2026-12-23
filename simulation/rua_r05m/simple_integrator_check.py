@@ -1,0 +1,25 @@
+"""Native hold across legacy event boundary; no model or task command."""
+import json,os
+from pathlib import Path
+import numpy as np
+from rua_r04.transient import Fixture
+from rua_r04.live import Live
+from rua_r05m.simple_framework import SimpleFramework
+
+def main():
+ policy=SimpleFramework(semantic_port=19148);cfg,tools,prompt,budget=policy.setup()
+ assert policy.sim_class is Live and Fixture.__bases__==(Live,)
+ sim=policy.sim_class(cfg);policy.started(sim)
+ try:
+  start=float(sim.d.time);ctrl=sim.d.ctrl.copy();first=sim.d.qpos.copy();steps=0
+  # Explicit developer hold diagnostic, not an Agent action or grasp result.
+  while sim.d.time<1.55:
+   sim._integrate();steps+=1
+  assert np.array_equal(ctrl,sim.d.ctrl) and not sim.ops and not sim.locked
+  assert len(sim.cfg['objects'])==1
+  assert not (sim.run/'fixture.jsonl').exists()
+  assert sim.d.time>=1.55
+  result=dict(contributor='Monitor',run=sim.run.name,initial_time=start,final_time=float(sim.d.time),developer_hold_integrations=steps,initial_qpos=first.tolist(),final_qpos=sim.d.qpos.tolist(),control_reference_unchanged=True,agent_actions=0,model_requests=0,removed_callback='Fixture color-only second-object experiment; inherited controls/guards use Live unchanged',scope='New native developer hold through1.5s on one-object fixture. Not grasp motion, autonomous success, safe contact or original A15 repair; original frozen outcome unchanged.')
+  Path(os.environ['R04_OUTPUT'],'audit.json').write_text(json.dumps(result,indent=2));print('same physical base crosses old1.5s color-event boundary without absent-object callback')
+ finally:sim.close()
+if __name__=='__main__':main()

@@ -2,9 +2,15 @@
 from copy import deepcopy
 
 from rua_r05m.views_trial import ResearchViews, build_client
+from rua_r04.live import Live
 
 
 class SimpleFramework(ResearchViews):
+    # The inherited Fixture callback addresses a second object's color at
+    # 1.5/4 s even in its constant condition. This task has no such event.
+    # Live supplies the same physical integrator/guards without that experiment.
+    sim_class = Live
+
     def __init__(self, *, semantic_port):
         super().__init__('R05N01', semantic_port=semantic_port)
 
