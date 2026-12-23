@@ -5,8 +5,8 @@ from hashlib import sha256
 from rua_r05.yaw_witness import Body,DuplexSession,check,one,pins,config
 
 
-def run(root):
-    tag='R05D106'
+def run(root,tag='R05D106'):
+    segments={'R05D106':None,'R05D107':2,'R05D108':4}[tag]
     audit=json.loads(Path('rua_r05/results/S018/audit.json').read_bytes())
     ledger=one(root.glob('?'*32+'.jsonl'))
     check(sha256(ledger.read_bytes()).hexdigest()==audit['input_sha256'][ledger.name],'ledger')
@@ -17,7 +17,7 @@ def run(root):
     check(sha256((root/trace).read_bytes()).hexdigest()==audit['checks']['physical_checkpoint']['result']['input_sha256'][str(trace)],'trace')
     pins()
     with Path('runs/g-attempt-'+tag).open('x') as f:
-        json.dump(dict(source=root.name,ref='p5',role='developer'),f)
+        json.dump(dict(source=root.name,ref='p5',role='developer',segments=segments),f)
     b=Body(config('R04G',paced=True))
     try:
         s=DuplexSession(b,'conditional')
@@ -32,7 +32,10 @@ def run(root):
             check(p['status']=='read' and all(p['prediction'][k]==rec['prediction'][k]
                   for k in ('target','peak','samples','end','overlap_location')),'preview')
             s.event('matched_hover_input',steps=10,capture=rec['snapshot'])
-            r=s.actor('submit','execute_plan',dict(ref=p['ref']))
+            if segments:
+                r=s.actor('submit','follow_plan',dict(ref=p['ref'],segments=segments))
+            else:
+                r=s.actor('submit','execute_plan',dict(ref=p['ref']))
             print(r['status'],r.get('reason'),flush=True)
         finally:
             s.close()
@@ -41,4 +44,4 @@ def run(root):
 
 
 if __name__=='__main__':
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]),*sys.argv[2:])
