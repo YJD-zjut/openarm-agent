@@ -341,3 +341,6 @@ I01-P56 固定67f97e1 D136静态/已交诊断输出限域核：SimpleNamespace�
 I01-P57 固定93680ec原89wire/ledger-prefix独核当前goal两边界/19实际预执行拒绝，preflight不代服务/模型收取；原55记账code对D136声明测量JSON运行3独立child，元数据修正不改该程序结果，不代原22RGBD重算。零新模型物理。
 
 I01-P58 P57错误假设delivery含turn字段失败保留；P58依原delivery.wire逐最近preflight身份配对核88回执，不把89preflight当送达。其余原件/程序回放不改，零模型积分。
+
+M02-P12 新M02-A14非接触自然Self/World判断纯setup差分，原R05N02全部接口/配置/保护/预算不变仅任务不同，无模型物理。
+M02-A14 按protocol/M02-A14.md单次新任务冻结，独立原生初姿/绿柱，合法观察运动自选；新服务/就绪前不发请求，不修原成绩，不作为共享入口已集成。
