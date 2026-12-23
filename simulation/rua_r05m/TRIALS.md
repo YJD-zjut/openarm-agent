@@ -352,3 +352,5 @@ M02-P14 A14真实36–78复合兼容范围被当硬件开口的反例后，只�
 M02-P15 P14把setup声明与原实际tools_for注释后的schema直接比而失败保留；P15按原A14实际0操作应用同一既有tools_for，再核仅兼容说明不同，不用假物理状态、不新动作。零模型积分。
 
 I00-P14 419d737共享主候选15实际Git模块逐SHA（session用patched标识）独立overlay真导入/help/setup/C26真回执9负控；原本机非rua_r05m依赖，零模型物理，不代完整共享环境/新自主运行，不混H05。
+
+I01-P59 科学家67b8997a补原55wire/response/22npz/preflight，双原RGB逐像素/step-time/原call代码绑定，提取固定point真实MetricView重算30查询并独立child程序，两版元数据差异仅说明，不证明语义点身份/抓取收益。零模型物理。
