@@ -15,3 +15,5 @@
 64与65轮实际请求都含蓝块九次派发对应历史摘要。68轮时改为目录，晚于重新接近。68轮模型自主回读了黄盒阶段的 grid_top，69轮实收。历史丢失不能解释首次再接近，仍需分离历史格式、任务边界、注意力、测点误差与重复决策。没有给模型提供这些离线判定。初始空记忆，未选滚转比较或后台复核。两次 Workspace 调用分属不同目标，不能视为能力学习。
 
 100根请求，1600754输入、115860生成、1716614总 Token，284步含10初始化及末次5步实测。归档按原程序 locked/unknown 保留，不重试。完整包仅在科学家台式机 simulation/rua_r05/results/S022/evidence.tar.xz，见 evidence.sha256，tar -d 回读通过。Git subset.tar.xz 包含独立物理复算、关键请求和全部原响应，非全量备份。解包，用 simulation 下 benchmark Python 以 ad765 开头目录为参数运行本目录 segments.py、prefix.py、impact.py 和 -m rua_r05.placement_windows。全件另可复算 grid.py、history.py、-m rua_r05.goal_delivery、completed_run、axis_delivery。prefix 后验分段仅作诊断，不以最优中间状态替换终局。
+
+监工I01-P48/P49指出新增历史图对照的30.wire未包含在subset。补交first-goal-view.tar.xz，仅含原30.wire，tar -d已核。用originals.sha256原条目及ledger第30轮preflight哈希交叉验证。只补缺件，不改变原包或分析。
