@@ -37,6 +37,9 @@ umask 077
 d={shlex.quote(str(run))}
 exec >>"$d/log" 2>&1
 trap 'rc=$?; echo "$(date -Ins) $rc" >"$d/exit"' EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
 test ! -e "$d/start"
 echo "$(date -Ins) $$" >"$d/start"
 cat /proc/self/cgroup >>"$d/start"
