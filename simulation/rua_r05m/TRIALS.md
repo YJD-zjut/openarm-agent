@@ -507,3 +507,5 @@ I01-S029RAW1 固定67e2a1aa原S029 subset/完整manifest只读获取与成员SHA
 I01-S029CHECK1 原67e2a1aa S029161成员SHA后独核77wire/usage/delivery、146/307/421时点物理与末511释放unknown分列、46动作图47实收/后继、64双读与65取510图66实际双图；原510 NPZ未在subset，不冒像素源相等，明确最小缺件请求。0模型积分/新执行，不改原分母/保护，不把重复操作唯一归因模型。
 
 I01-S029CTX1 原S02943.wire与23/41/43实际响应只读比较：同active goal身份、已开指/撤手307步历史边界仍在、41自述不逐字保留的竞争解释，0生成积分，不唯一归因压缩或模型，不注入真值/固定停止流程。
+
+I00-H0508CHECK1 固定共同b8c1e976七原文件SHA隔离overlay，原semantic_view_test用本机既有原fixture执行，服务transport原合成、socket/mj_step陷阱禁止，未选依赖显式Monitor树，非共同全闭包/真实SAM/物理/自主收益。只解除缺fixture不可跑的有限回归，不重复实际模型或积分。
