@@ -89,6 +89,8 @@ class Session(PreviewSet):
     @property
     def model_tools(self):
         tools = super().model_tools
+        if getattr(self,'release_scope',False) and not self.diagnostic:
+            tools = describe_release(tools)
         if self.diagnostic:
             # Isolation prevents physical commands, not access to existing data.
             # Keep mutations on the original diagnostic path; only pure reads
@@ -165,3 +167,16 @@ class Session(PreviewSet):
             r=dict(status='not_started',reason=str(e),dispatched=False)
         self.event('asset_result',call_id=cid,result=r)
         return r
+
+
+def describe_release(tools):
+    """Describe only existing capabilities. Never inject action arguments."""
+    note = (' During a gap in table contact, supported_open allows temporary loss of '
+            'opposed contact while TCP drift and object clearance stay within pad '
+            'half-length bounds. It requires table contact again at the end. '
+            'With zero_increment there is no pose damping. Neither continuity mode '
+            'guarantees stable placement.')
+    return [dict(t,function=dict(f,description=f['description']+note))
+            if (f:=t['function'])['name']=='gripper' and
+            'supported_open' in f['parameters']['properties'].get('release_continuity',{}).get('enum',[])
+            else t for t in tools]

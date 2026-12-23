@@ -36,6 +36,7 @@ def arguments(argv=None):
     p.add_argument('--motion-sheet', action='store_true', help='Show adjacent historical TCP measurements on paged context')
     p.add_argument('--point-sheet', action='store_true', help='Retain same-capture measurements when history is paged')
     p.add_argument('--task-boundaries', action='store_true', help='Keep current-goal historical execution boundaries when context is paged')
+    p.add_argument('--release-scope',action='store_true',help='Describe existing release continuity semantics')
     a = p.parse_args(argv)
     if not a.id.startswith('R05S') or not a.id.isalnum():
         p.error('id must be an alphanumeric R05S identity')
@@ -71,7 +72,7 @@ def run(a):
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        followup_sha256=[sha256(t.encode()).hexdigest() for t in a.followups],
                        interpreter=sys.executable,compare_rolls=a.compare_rolls,pose_axes=a.pose_axes,directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope,prior_depth=a.prior_depth,rejected_geometry=a.rejected_geometry,
-                       asset_sources=a.asset_sources,goal_header=a.goal_header,task_boundaries=a.task_boundaries,motion_sheet=a.motion_sheet,world_delta=a.world_delta,plan_images=a.plan_images,plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
+                       asset_sources=a.asset_sources,goal_header=a.goal_header,task_boundaries=a.task_boundaries,release_scope=a.release_scope,motion_sheet=a.motion_sheet,world_delta=a.world_delta,plan_images=a.plan_images,plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     body=Continuous
     if a.sensor_stream:
@@ -110,6 +111,7 @@ def run(a):
             from rua_r05.roll_options import RollOptions
             policy=type('RollSession',(RollOptions,policy),{})
         s = policy(b, 'conditional')
+        s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
         s.goal_header=a.goal_header
         s.task_boundaries=a.task_boundaries
