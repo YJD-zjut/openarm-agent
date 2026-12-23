@@ -537,3 +537,5 @@ M05-REC17 REC16源归档器缺本地rsync目标父目录而失败，原退出/�
 M05-END16 依赖原REC17真实成功audit，核原315清单同POST16原SHA后学校完整二副本/全目录逐SHA回读；再复用POST16固定release.py及services.json原SHA，保PID birth/ready/idle/全118身份终态，唯一变更回收记录文件名release-REC17。仅自有原S30/SAM14严格释放，不动他人，不重启forward/Agent/模型，不改变客户端unknown或迟到派发，0新模型积分。失败保留已完成步骤不盲重跑。
 
 I01-D160161CHECK1 本机 isolated_job.py -m rua_r05m.review_handoff，R05M-sources/I01-D160161 固定22d0dd78及a4f6636c，对原S029RAW1重建交接、实测纯handoff及负控，逐请求核预算/图片/回执/成本/缓存，不生成不积分不派发；输出同名作业audit.json。
+
+I01-D160161CHECK2 同CHECK1。原验算器误设所有assistant有tool_calls，实际59是旧终答无工具且索引calls=[]，保留失败；仅按assistant角色与实际空数组核。

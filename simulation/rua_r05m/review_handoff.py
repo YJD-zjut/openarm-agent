@@ -41,7 +41,7 @@ for turn in range(1,57):
     for r in refs:
         m = history[r['index']]
         if 'calls' in r:
-            assert [x['function'] for x in m['tool_calls']] == r['calls']
+            assert m['role']=='assistant' and [x['function'] for x in m.get('tool_calls',[])] == r['calls']
         if 'execution' in r:
             assert json.loads(m['content'])['execution']==r['execution']
     changed = mark(w,history,start,task,eid)
