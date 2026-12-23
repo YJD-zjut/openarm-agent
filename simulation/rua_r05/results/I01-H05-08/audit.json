@@ -1,0 +1,68 @@
+{
+  "source_management": "b123461e017e21e1d77f6bba5df1bf09f07b7b74",
+  "patch_sha256": {
+    "H08.patch": "fde1ee2c415fc81e7bf38264e3a124383dc9a1532c4ced71cb7d32d3e1ef3c09",
+    "H07.patch": "3f0cd0ae4064d62bacdfd67338123c1ffe7cd572e2cd034c5ee946b5c255cec9",
+    "H05.patch": "2c59af17a6e48e229aaa82419e2cb044fe0aa74133b71370fe95a7214262ae5b",
+    "H06.patch": "4bf5e9f5ff0f52c7d73a853e846ea7b33a55aae2dee6bb5333df266e4bda1520"
+  },
+  "asset_sources": {
+    "/home/yjd/openarm_agent/sim_ws/assets/v1/pedestal/bimanual.xml": "4eb5329618add78e1f011f007fb5014bfb4ece389f8dadfbeebfa055758efc90",
+    "/home/yjd/openarm_agent/sim_ws/stock.urdf": "a631ef893146d0f294bb0875b7a535fa0699cefbb1dcc872e4ccee5c2fe89f4d"
+  },
+  "setups": [
+    {
+      "task": "hold",
+      "description_changes": [
+        "prepare_grasp_preview",
+        "body_geometry"
+      ],
+      "original_numeric_query_unchanged": true,
+      "nonzero_gravity": {
+        "gravity_base_m_s2": [
+          0.0,
+          0.0,
+          -9.81
+        ],
+        "up_from_gravity_base": [
+          -0.0,
+          -0.0,
+          1.0
+        ],
+        "source": "Current isolated simulation model opt.gravity; world axes coincide with this native base frame.",
+        "meaning": "Up is opposite gravity when nonzero, not image up or a TCP axis. A coordinate sign alone is not a physical direction.",
+        "scope": "Known simulator force-field configuration, not an estimated support-plane normal, new sensor sample or target property. Zero gravity leaves up unknown."
+      },
+      "zero_gravity_up": null,
+      "physical_time_advanced": false
+    },
+    {
+      "task": "relocate",
+      "description_changes": [
+        "prepare_grasp_preview",
+        "body_geometry"
+      ],
+      "original_numeric_query_unchanged": true,
+      "nonzero_gravity": {
+        "gravity_base_m_s2": [
+          0.0,
+          0.0,
+          -9.81
+        ],
+        "up_from_gravity_base": [
+          -0.0,
+          -0.0,
+          1.0
+        ],
+        "source": "Current isolated simulation model opt.gravity; world axes coincide with this native base frame.",
+        "meaning": "Up is opposite gravity when nonzero, not image up or a TCP axis. A coordinate sign alone is not a physical direction.",
+        "scope": "Known simulator force-field configuration, not an estimated support-plane normal, new sensor sample or target property. Zero gravity leaves up unknown."
+      },
+      "zero_gravity_up": null,
+      "physical_time_advanced": false
+    }
+  ],
+  "physics_steps": 0,
+  "model_generations": 0,
+  "scope": "Compiled model + actual query/setup only; no live Sim/renderer/initial settling/server/hardware or autonomous benefit."
+}

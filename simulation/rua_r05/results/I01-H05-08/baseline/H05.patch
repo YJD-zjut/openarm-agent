@@ -1,0 +1,29 @@
+diff --git a/simulation/rua_r05m/views_trial.py b/simulation/rua_r05m/views_trial.py
+index 91dfcf4..989b2c5 100644
+--- a/simulation/rua_r05m/views_trial.py
++++ b/simulation/rua_r05m/views_trial.py
+@@ -3,6 +3,7 @@
+ No process/service starts here. Existing action APIs, task text, guards and
+ controller are inherited. New tools do not schedule observation or motion.
+ """
++from copy import deepcopy
+ from rua_r05m.window_pixels import WindowReview
+ from rua_r05m.body_geometry import BodyGeometryView
+ from rua_r05m.contact_feedback import ContactFeedback
+@@ -18,6 +19,16 @@ class OptionalViews(WindowReview, BodyGeometryView, ContactFeedback):
+         '已有快照与订阅流是不同来源，某类为空不代表另一类为空。')
+ 
+ 
++    def setup(self):
++        cfg,api,prompt,budget=super().setup()
++        api=deepcopy(api)
++        for tool in api:
++            if tool['function']['name']=='prepare_grasp_preview':
++                tool['function']['description']+=(' 这些尺寸是该复合抓取能力的兼容与验证范围，'
++                    '不是夹爪物理开口上下限或完整可用开口；其他接口仍按各自条件独立判断。')
++        return cfg,api,prompt,budget
++
++
+ class ResearchViews(OptionalViews, NewTask):
+     pass
+ 

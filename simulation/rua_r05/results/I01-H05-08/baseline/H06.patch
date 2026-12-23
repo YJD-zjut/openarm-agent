@@ -1,0 +1,37 @@
+diff --git a/simulation/rua_r05m/body_geometry.py b/simulation/rua_r05m/body_geometry.py
+index 8b042f5..19a3635 100644
+--- a/simulation/rua_r05m/body_geometry.py
++++ b/simulation/rua_r05m/body_geometry.py
+@@ -28,6 +28,11 @@ def query(sim):
+         distance=mj.mj_geomDistance(m,copy,*ids,1.,closest)
+         return dict(collision_geometry_min_distance_m=float(distance),
+                     closest_points_base_m=closest.reshape(2,3).tolist())
++    gravity=np.asarray(m.opt.gravity,dtype=float)
++    if gravity.shape!=(3,) or not np.isfinite(gravity).all():
++        raise ValueError("invalid model gravity")
++    norm=float(np.linalg.norm(gravity))
++    up=None if norm==0 else (-gravity/norm).tolist()
+     actual=separation()
+     references=[]
+     # Existing native interface targets only; no new numeric action parameter.
+@@ -40,6 +45,11 @@ def query(sim):
+         frame='base',length_unit='m',source='current simulation encoder qpos + current collision model',
+         TCP=dict(T_base_tcp=T.tolist(),axes_in_base={name:T[:3,i].tolist()for i,name in enumerate('xyz')},
+                  semantics='TCP +Z points toward fingers; opposed fingers open along local Y.'),
++        physical_reference=dict(gravity_base_m_s2=gravity.tolist(),
++            up_from_gravity_base=up,
++            source='Current isolated simulation model opt.gravity; world axes coincide with this native base frame.',
++            meaning='Up is opposite gravity when nonzero, not image up or a TCP axis. A coordinate sign alone is not a physical direction.',
++            scope='Known simulator force-field configuration, not an estimated support-plane normal, new sensor sample or target property. Zero gravity leaves up unknown.'),
+         current_fingers=dict(single_slides_m=source_qpos[addresses].tolist(),**actual),
+         joint_slide_limits_m=m.jnt_range[joints].tolist(),
+         interface_references=references,
+@@ -52,7 +62,7 @@ def query(sim):
+ class BodyGeometryView(SemanticView):
+     def setup(self):
+         cfg,tools,prompt,budget=super().setup()
+-        tools.append(spec('body_geometry','可选只读身体几何：当前TCP轴/指间碰撞几何距离/原接口开闭参考和关节范围。不是有效夹持开口、物体适配或许可，不移动。'))
++        tools.append(spec('body_geometry','可选只读身体几何：当前TCP轴/重力及向上参考/指间碰撞几何距离/原接口开闭参考和关节范围。不是有效夹持开口、物体适配或许可，不移动。'))
+         return cfg,tools,prompt,budget
+     def call(self,sim,name,args,events):
+         if name!='body_geometry':return super().call(sim,name,args,events)

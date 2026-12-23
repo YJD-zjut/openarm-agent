@@ -56,6 +56,9 @@ class ArgumentFeedback:
             if f['name'] in self.writes:
                 p = f['parameters']
                 if 'after_operation' in p.get('properties', {}):
+                    # deepcopy(tools) preserves shared leaf aliases (e.g. integer
+                    # index/pixel schemas); detach the field before annotating it.
+                    p['properties']['after_operation'] = deepcopy(p['properties']['after_operation'])
                     p['properties']['after_operation']['description'] = (
                         'Latest completed/returned operation number; a rejected request does not increment it.')
                     if sim.ops and 'after_operation' not in p.setdefault('required', []):

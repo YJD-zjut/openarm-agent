@@ -1,0 +1,36 @@
+diff --git a/simulation/rua_r05m/guard_feedback.py b/simulation/rua_r05m/guard_feedback.py
+index f50dd61..193fde7 100644
+--- a/simulation/rua_r05m/guard_feedback.py
++++ b/simulation/rua_r05m/guard_feedback.py
+@@ -4,6 +4,22 @@ from rua_r05m.evidence import EvidenceView
+ from plan import PADS
+ 
+ 
++def planning_scope(sim):
++    """Report the existing planner's assumptions, not a measured load verdict."""
++    return dict(
++        run_id=sim.run.name,sim_s=float(sim.d.time),operation_number=len(sim.ops),
++        source='Current native Planner configuration used by this query',
++        collision_geometry='Existing compiled simulation collision model; not a complete observed-world reconstruction',
++        rigid_registered_payload_included=sim.planner.payload is not None,
++        registered_payload_assumption='Stored rigid TCP-to-payload transform on scratch data; no slip or deformation prediction',
++        support_contact_mode=bool(sim.planner.support),
++        physical_carrying=None,observed_payload_geometry_complete=None,
++        dispatch_authorization=None,
++        scope='Path feasibility within this model only. No payload registration does not prove an empty hand. '
++              'Registration does not prove current grip, identity, actual attachment or safe physical motion. '
++              'The requested path does not cover an unrequested later action; dispatch retains all original checks.')
++
++
+ def execution_state(sim):
+     sid=sim.snap
+     fresh=None
+@@ -67,6 +83,8 @@ class GuardFeedback(EvidenceView):
+             # Preserve the original outer-handler error spelling/truncation.
+             # Do not assert not_started: this observation handler was entered.
+             result=dict(error=str(exc)[:220])
++        if name=='check_motion' and isinstance(result,dict):
++            result=dict(result,collision_scope=planning_scope(sim))
+         # Add factual state alongside native feedback, preserving every original
+         # field/check. Native action `error` may be a numerical endpoint residual,
+         # not a failure verdict; neither this attachment nor truthiness grades it.
