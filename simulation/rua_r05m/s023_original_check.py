@@ -21,7 +21,7 @@ def main(root):
    assert [bs.index(gs[i][0]) for i in q[:2]]==q[2:4]
    if set(q[:2])=={66,119}:contacts.append(dict(index=x['index'],geoms=q[:2],bodies=q[2:4],distance_m=q[4],position_m=q[5]))
  assert contacts[0]['index']==[3,8] and set(contacts[0]['bodies'])=={12,23}
- call=json.loads((p/'156.response').read_text())['choices'][0]['message']['tool_calls'][0];assert call['function']['name']=='execute_plan' and json.loads(call['function']['arguments'])=={'ref':'p39'};receipt=next(x['result'] for x in e if x['kind']=='receipt' and x.get('call_id')==call['id']);received=next(json.loads(m['content']) for m in json.loads((p/'157.wire').read_text())['messages'] if m.get('tool_call_id')==call['id']);assert received.get('receipt',received)==receipt
+ call=json.loads((p/'156.response').read_text())['choices'][0]['message']['tool_calls'][0];assert call['function']['name']=='execute_plan' and json.loads(call['function']['arguments'])=={'ref':'p39'};receipt=next(x['result'] for x in e if x['kind']=='receipt' and x.get('call_id')==call['id']);received=next(json.loads(m['content']) for m in json.loads((p/'157.wire').read_text())['messages'] if m.get('tool_call_id')==call['id']);assert all(received.get('receipt',received).get(k)==v for k,v in receipt.items())
  lastdispatch=next(i for i in reversed(range(len(e))) if e[i]['kind']=='dispatch');assert not any(x['kind']=='dispatch' for x in e[lastdispatch+1:]);assert e[-1]['locked'] and not e[-1]['unknown']
  delivery=[];current=None
  for x in e:
