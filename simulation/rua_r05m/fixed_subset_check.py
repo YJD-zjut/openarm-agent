@@ -1,5 +1,5 @@
 """Read-only fixed Git archive acquisition/member verification, no peer code execution."""
-import hashlib,json,os,subprocess,tarfile
+import hashlib,json,os,re,subprocess,tarfile
 from pathlib import Path
 
 def main(cache,destination,ref,prefix,archive_name='subset.tar.xz',manifest_name='originals.sha256',manifest_mode='archive'):
@@ -14,14 +14,20 @@ def main(cache,destination,ref,prefix,archive_name='subset.tar.xz',manifest_name
     with tarfile.open(dest/'evidence.tar.xz') as t:
         members=t.getmembers();names=[m.name for m in members if m.isfile()];assert len(names)==len(set(names))
         unmanifested={};provided=set()
+        run_root=None
         if manifest_mode=='run_relative':
-            assert len({Path(n).parts[0] for n in names})==1
+            # Job logs can accompany a single original run. They are bound
+            # by the fixed Git archive, not by the run's original manifest.
+            roots={Path(n).parts[0] for n in names if re.fullmatch('[0-9a-f]{32}',Path(n).parts[0])}
+            assert len(roots)==1
+            run_root=roots.pop()
         for m in members:
             assert m.isfile() or m.isdir()
             assert not m.name.startswith('/') and '..' not in Path(m.name).parts
             if m.isfile():
                 digest=hashlib.sha256(t.extractfile(m).read()).hexdigest()
-                key=m.name if manifest_mode=='archive' else str(Path(*Path(m.name).parts[1:]))
+                key=(str(Path(*Path(m.name).parts[1:]))
+                     if manifest_mode=='run_relative' and Path(m.name).parts[0]==run_root else m.name)
                 if key in checks:
                     assert digest==checks[key]
                     provided.add(key)

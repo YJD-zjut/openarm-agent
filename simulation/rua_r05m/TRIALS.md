@@ -489,3 +489,5 @@ I01-P77 固定a844e145两纯读parse_calls候选/原协议函数AST独立抽取�
 
 I01-E32 固定c5b041fd D151原subset只读获取，显式R05D151-subset.tar.xz/R05D151.sha256/run_relative单run根SHA核；不执行Scientist核查器/物理/模型，不重复S028下载，后继比原控制trace。
 I01-E33 固定c5b041fd D152原subset只读获取，同显式文件/单run根manifest模式，0模型物理，缺件如实记，不当自主恢复。
+
+I01-E34 E32错误假定archive只含原run根，实际另附job日志，初核失败保留；固定c5b041fd同D151原包只读后继，以唯一32hex run根对应manifest，其余固定Git附档明确分列，不放宽原文件SHA/安全解包，不重跑物理。
