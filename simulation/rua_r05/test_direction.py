@@ -39,3 +39,12 @@ class Direction(unittest.TestCase):
                         check_worker(worker)
                     else:
                         with self.assertRaises(ValueError):check_worker(worker)
+
+    def test_entry(self):
+        from rua_r05.run import arguments
+        args=['--id','R05S019','--scene','R04G','--task-file',__file__]
+        self.assertFalse(arguments(args+['--duplex']).directed_empty)
+        with self.assertRaises(SystemExit):
+            arguments(args+['--directed-empty'])
+        for flag in ('--duplex','--sensor-stream'):
+            self.assertTrue(arguments(args+[flag,'--directed-empty']).directed_empty)

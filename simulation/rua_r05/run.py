@@ -22,6 +22,7 @@ def arguments(argv=None):
     p.add_argument('--duplex', action='store_true', help='Opt-in delegated in-motion visual review')
     p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
+    p.add_argument('--directed-empty', action='store_true', help='Isolated sensor worker: preserve empty-hand translation direction')
     p.add_argument('--dispatch-scope', action='store_true', help='Separate refused archive reads from the original isolated execution')
     p.add_argument('--prior-depth', action='store_true', help='Compare preview with preceding observed geometry separately')
     p.add_argument('--rejected-geometry', action='store_true', help='Report visible geometry on unstarted implicit-orientation support requests')
@@ -36,6 +37,8 @@ def arguments(argv=None):
     if not a.id.startswith('R05S') or not a.id.isalnum():
         p.error('id must be an alphanumeric R05S identity')
     a.sensor_stream = a.sensor_stream or a.duplex
+    if a.directed_empty and not a.sensor_stream:
+        p.error('--directed-empty requires --sensor-stream or --duplex')
     a.task = a.task_file.read_text().strip()
     a.followups = [p.read_text().strip() for p in a.followup_task_file]
     if any(not t for t in a.followups):
@@ -64,14 +67,14 @@ def run(a):
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        followup_sha256=[sha256(t.encode()).hexdigest() for t in a.followups],
-                       interpreter=sys.executable,dispatch_scope=a.dispatch_scope,prior_depth=a.prior_depth,rejected_geometry=a.rejected_geometry,
+                       interpreter=sys.executable,directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope,prior_depth=a.prior_depth,rejected_geometry=a.rejected_geometry,
                        asset_sources=a.asset_sources,goal_header=a.goal_header,motion_sheet=a.motion_sheet,world_delta=a.world_delta,plan_images=a.plan_images,plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     body=Continuous
     if a.sensor_stream:
-        from r03re_window import SENSOR
+        from r03re_window import SENSOR,DIRECTED
         class SensorBody(Continuous):
-            worker_flags=(SENSOR,)
+            worker_flags=(DIRECTED if a.directed_empty else SENSOR,)
         body=SensorBody
     b = body(cfg)
     try:
@@ -109,7 +112,7 @@ def run(a):
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')
-            s.event('r05_config', tag=a.id, dispatch_scope=a.dispatch_scope, prior_depth=a.prior_depth, rejected_geometry=a.rejected_geometry, scene=a.scene, task=a.task,
+            s.event('r05_config', tag=a.id, directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope, prior_depth=a.prior_depth, rejected_geometry=a.rejected_geometry, scene=a.scene, task=a.task,
                     source='autonomous', runtime='R04 Tasks/Continuous',
                     decision_cap=None, cumulative_token_cap=None,
                     session_seconds=None, step_cap=None)
