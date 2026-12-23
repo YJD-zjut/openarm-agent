@@ -8,6 +8,22 @@ from r01_shadow import Static,cloud
 from r01_b2 import rays,kinds,maximum_filter
 from r01_shadow_check import hand
 
+def hand_sampler(s,tree):
+    m,d=s.m,s.d
+    shapes=hand(m)
+    def sample(j):
+        d.qpos[:7]=j
+        mj.mj_fwdPosition(m,d)
+        own=any(all(int(m.geom_bodyid[g]) in s.robot for g in c.geom) for c in d.contact)
+        count=[0,0]
+        for g,(n,b) in shapes.items():
+            center=d.geom_xpos[g]
+            pts=tree.data[tree.query_ball_point(center,m.geom_rbound[g])]
+            if len(pts):
+                count[int(m.body(m.geom_bodyid[g]).name!='gripper0_right_gripper')]+=int(np.sum((((pts-center)@d.geom_xmat[g].reshape(3,3))@n.T+b<=0).all(axis=1)))
+        return dict(self_contact=own,palm=count[0],finger=count[1])
+    return sample
+
 def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False,profile=False):
     start=time.perf_counter()
     s=Static(xml)
@@ -21,18 +37,7 @@ def predict(xml,p,q,goal,*,locate=False,via=None,inspect_gap=False,profile=False
     if math.dist(x,p['eef'])>.001 or (R.inv()*Rotation.from_quat(p['quat'])).magnitude()>.01:raise ValueError('FK mismatch')
     clouds=visible_clouds(s,p)
     tree=cKDTree(np.vstack(list(clouds.values())))
-    shapes=hand(m)
-    def sample(j):
-        d.qpos[:7]=j
-        mj.mj_fwdPosition(m,d)
-        own=any(all(int(m.geom_bodyid[g]) in s.robot for g in c.geom) for c in d.contact)
-        count=[0,0]
-        for g,(n,b) in shapes.items():
-            center=d.geom_xpos[g]
-            pts=tree.data[tree.query_ball_point(center,m.geom_rbound[g])]
-            if len(pts):
-                count[int(m.body(m.geom_bodyid[g]).name!='gripper0_right_gripper')]+=int(np.sum((((pts-center)@d.geom_xmat[g].reshape(3,3))@n.T+b<=0).all(axis=1)))
-        return dict(self_contact=own,palm=count[0],finger=count[1])
+    sample=hand_sampler(s,tree)
     a=np.array(goal['xyz'])
     rot=Rotation.from_quat(goal['quat'])
     if via is not None:
