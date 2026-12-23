@@ -269,3 +269,5 @@ I01-P36 P35把悬停后15次新预览当全程总数而断言失败保留；原w
 M01-P16 既有A12档案仅历史只读provider预检：原四query/schema复用，禁动作/跨run，原档SHA和时点/存储不变，无模型/物理。
 
 M01-P17 P16复用完整OptionalViews错误路径触发需要在线planner的GuardFeedback，失败保留；P17只复用WindowReview既有历史query，不虚构planner/body状态。四schema逐A12实际wire核同，零模型/物理。
+
+M01-P18 P17因WindowReview经MotionEvidence仍继承GuardFeedback而错误分支需在线planner，原失败保留。P18直接委托原collect/SnapshotArchive/embodied纯历史读取函数，schema不变，不构造假在线状态，零模型/物理。

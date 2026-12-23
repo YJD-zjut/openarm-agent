@@ -5,7 +5,9 @@ from types import SimpleNamespace
 from jsonschema import validate
 from rua_r05m.window_review_check import restore
 from rua_r05m.views_trial import build_client
-from rua_r05m.window_pixels import WindowReview
+from rua_r05m.window_pixels import WindowReview,collect
+from rua_r04b.review import SnapshotArchive
+from rua_r05m.evidence import embodied
 from deploy.monitor.open_worker import PROFILE
 
 ALLOWED=frozenset({'observation_window','snapshot_catalog','review_snapshot','embodied_evidence'})
@@ -28,8 +30,10 @@ class ArchiveReader:
         if name not in ALLOWED:return dict(error='archive_read_only_tool_unavailable',executed=False,dispatch_authorization=None),[]
         spec=next(t['function'] for t in self.tools if t['function']['name']==name)
         validate(args,spec['parameters'])
-        result=self.policy.call(self.sim,name,args,None)
-        images=self.policy.images_for(self.sim,name,args,result)
+        if name=='observation_window':result=collect(self.policy,self.sim,**args)
+        elif name=='embodied_evidence':result=embodied(self.sim,**args)
+        else:result=SnapshotArchive.call(self.policy,self.sim,name,args,None)
+        images=result.pop('_images',[])
         return result,images
 
 
