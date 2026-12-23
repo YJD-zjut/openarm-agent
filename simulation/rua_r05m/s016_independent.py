@@ -35,8 +35,11 @@ def main(root):
     move=next(r for r in ledger if r['kind']=='receipt' and r.get('result',{}).get('reason')=='contact_latch')
     callid=move['call_id'];assert next(n for n,c,k in calls if c==callid)==10
     wire11=json.loads((p/'11.wire').read_text());tool=[json.loads(m['content']) for m in wire11['messages'] if m.get('role')=='tool' and m.get('tool_call_id')==callid]
-    assert len(tool)==1 and tool[0]['execution']==move['result']['execution']
-    assert tool[0]['contact_validity']['current']=='unknown' if 'contact_validity' in tool[0] else tool[0]['body']['contact_validity']['current']=='unknown'
+    assert len(tool)==1
+    delivered=tool[0]['receipt']
+    assert delivered['execution']==move['result']['execution']
+    assert delivered==move['result']
+    assert delivered['body']['contact_validity']['current']=='unknown'
     end=next(r for r in reversed(ledger) if r['kind']=='end')
     out=dict(contributor='Monitor',archive_sha256=hashlib.sha256((root/'evidence.tar.xz').read_bytes()).hexdigest(),contacts=contacts,scan_counts=[a['scans'] for a in audit],measurements=len(measure),target_max_rise_m=maxrise,target_final_delta_m=target[-1]['xyz'][2]-target[0]['xyz'][2],usage=sums,tools=calls,interruption_delivered_in_request=11,actual_steps=move['result']['actual_steps'],last_execution=move['result']['execution'],stop_confirmed=None,end=end,model_calls=0,physical_integrations=0,scope='All original pair geom/body cross-links checked against saved expanded XML ordering, not recompiled model or independent physical reproduction. Interruption delivery confirmed; evaluator identity remains offline.')
     Path(os.environ['R04_OUTPUT'],'audit.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))

@@ -231,3 +231,5 @@ M05-A12 Monitor one registered natural task replication after P15. Exactly same 
 I01-P22 独立核D096原派发/返回/第15帧、实际review函数AST离线正负控，拦截HTTP，零模型/积分；既有1.6MB原包不重传。
 
 I01-P23 S016原完整包独立逐pair几何/body映射、guard与模型wire送达、成本/物理效果；零模型/积分，不调用科学家score。
+
+I01-P24 P23原工具回执含receipt包装字段，初核脚本KeyError保留；P24依原wire解包并核完整receipt相等，不变原证据，零模型/积分。
