@@ -281,3 +281,5 @@ M03-P10 原四bridge真实HTTP/CPU故障回归，核ID-only旧调用兼容、错
 I01-E21 固定科学家001b4a1a七包140原件独立下载/逐包及成员SHA核/安全解包，持久job，无模型积分，不调用check.py，不代科学结论。
 
 I01-H02 按科学家请求打包A11/A12既有最小原件：首查询wire/response、末答、calls、未标注区间原图、原物理摘要/窗口，不重跑模型/积分。逐成员SHA回读。
+
+I01-P37 001b4a1a已核S015最小包原ledger/a11/指定close-lift-carry-lower/unknown实收，沉降初始基准与首次样本分列，零模型积分。
