@@ -358,3 +358,5 @@ I01-P59 科学家67b8997a补原55wire/response/22npz/preflight，双原RGB逐像
 I01-E25 固定bfac10b S023终态173件subset/原manifest安全解包及成员SHA核；原job/memory额外附档分列，零模型物理，不重复原试次。
 
 I01-P60 P59原55前缀截至preflight不含后继intent，StopIteration失败保留；P60从已核E25同ledger身份终态取55实际意图绑定，原55wire/response22RGBD不改，不重跑模型/物理。
+
+I01-P61 固定bfac10b S023原终态E25按任务派发identity分物理窗、XML掌接触、156/157原回执、89已真实delivery及选定投影、158成本/185步4625扫描独核；不代全87原wire/接触对象语义/投影因果，零模型积分。
