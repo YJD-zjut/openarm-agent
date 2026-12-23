@@ -9,7 +9,11 @@ from rua_r05m.contact_feedback import ContactFeedback
 from rua_r05m.new_task import NewTask
 
 
-class ResearchViews(WindowReview, BodyGeometryView, ContactFeedback, NewTask):
+class OptionalViews(WindowReview, BodyGeometryView, ContactFeedback):
+    pass
+
+
+class ResearchViews(OptionalViews, NewTask):
     pass
 
 
@@ -33,7 +37,7 @@ def main(argv=None):
     parser.add_argument('tag')
     parser.add_argument('--vlm-port',type=int,required=True)
     parser.add_argument('--semantic-port',type=int,required=True)
-    parser.add_argument('--task',choices=('R05N01','R05N02'),default='R05N01')
+    parser.add_argument('--task',choices=('R05N01','R05N02','E05-change','E05-constant','E05-other'),default='R05N01')
     parser.add_argument('--deployment-file',help='Optional fixed site identity from preflight')
     parser.add_argument('--request-journal',help='New separate directory for bound request receipts')
     args=parser.parse_args(argv)
@@ -42,7 +46,8 @@ def main(argv=None):
     if (args.deployment_file is None)!=(args.request_journal is None):
         parser.error('deployment file and request journal must be paired')
     model=build_client(args.tag,args.vlm_port,args.deployment_file,args.request_journal)
-    policy=ResearchViews(args.task,semantic_port=args.semantic_port)
+    policy=(OptionalViews(args.task.removeprefix('E05-'),semantic_port=args.semantic_port)
+            if args.task.startswith('E05-')else ResearchViews(args.task,semantic_port=args.semantic_port))
     return run(args.tag,model=model,experiment=policy,effort='low',limit=None)
 
 
