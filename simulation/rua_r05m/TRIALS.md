@@ -443,3 +443,5 @@ M03-SSH19 独立systemd本地19147到学校19040转发，仅自有S29。
 M03-SSH20 独立systemd本地19148到学校19042转发，仅自有SAM13。
 
 M05-P22 A15真实execute_grasp_attempt在1.5s触旧Fixture对block1的颜色回调异常，冻结原38231d5不改/不重试。候选SimpleFramework仅改sim_class为该Fixture直接父Live，去旧任务颜色回调不改物理积分/控制/保护；新原生单目标独立hold至1.55s，明确开发者保持积分非自主动作/抓取成功。
+
+M05-P23 P22只跨旧1.5秒起点，原同callback4秒恢复也访问block1；同候选独立新实例开发者保持至4.05s覆盖两边界，不重复模型/抓取，不改旧结果，原Live积分/控制/保护，零Agent动作/语言。
