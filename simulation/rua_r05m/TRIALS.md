@@ -521,3 +521,5 @@ I00-CLI01 固定共同09d052f实际CLI源经Gitblob/SHA核，实际select/main+�
 I01-D156157CHECK1 固定D156真实两个方法AST+显式Base/Future隔离读正负控，D157实际delivered函数对S029原5文件与独立负控副本，原文件不变；探测accepted_response确认边界，不把raw/unverified当学习，0模型/积分/新线程，不代共同全MRO或D097原结果复现。
 
 I01-S029FRAME510 固定28b24f9b唯一补件原NPZ2068718字节/c5b241...原SHA，独立解码与既有66.wire两RGB数组逐像素核，step/run/time/回执/原来源绑定；深度K/T仅盘点不冒标定验证。25.5历史不等25.55终态/停稳，0生成积分，不重跑原试次/不改unknown。
+
+M02-NATIVEEXP01 原A15首0/1交换+BoundService原journal，OpenArm native原经历适配现有Memory形状；复用已校验身份/完成进度/响应fingerprint与原events/nextwire同。共享固定Memory.record/query真实新journal回环/unknown条件保留，六独立副本错身份/缺接受/错摘要/重复/next未知/错反馈负控，0模型积分，不默认在线/不读评价真值/不升监督或跨本体策略收益，不动原试次/Scientist分支。
