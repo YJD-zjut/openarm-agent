@@ -327,3 +327,5 @@ M03-C26 既有学校4B一个真实decode后错身份拒取消/正确取消/诊�
 I01-P53 在P52已有原件上补D131/133追加10/11条边界逐原ledger先后/执行身份/实际body字段核，不调用科学家投影器，不证明未提供的原81请求或各旧回执已送达。零模型积分。
 
 M03-P11 真实C26末回执消费者check_progress纯回放：保留state/progress正确但cancelled完整identity变异及缺失是否被接受，候选修复前预期暴露9反例；不声称服务器错杀，零新增模型/物理。
+
+M03-P12 在P11真实原取消正控及9篡改反例上验证BoundService cancelled身份局部候选；只补完整已接受identity/request_id绑定，合法C26终态仍可读，无新增模型/物理、不改ID-only旧server兼容。

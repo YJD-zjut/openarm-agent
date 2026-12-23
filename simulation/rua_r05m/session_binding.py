@@ -42,6 +42,10 @@ def check_progress(state, identity, prior=None):
     terminal = [k for k in ("failure","cancelled","response") if k in state]
     if len(terminal)>1:
         raise ValueError("ambiguous transport terminal")
+    if "cancelled" in state:
+        c=state["cancelled"]
+        if c.get("identity") != identity or c.get("request_id") != identity["request_id"]:
+            raise ValueError("unbound cancellation")
     if "response" in state:
         r=state["response"]
         if (r["bridge_request_id"]!=identity["bridge_id"] or r["client_request_id"]!=identity["request_id"]
