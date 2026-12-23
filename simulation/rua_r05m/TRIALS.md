@@ -480,3 +480,5 @@ I01-P74 固定a844e145 S028原E31全70wire/response及a11/control/ledger独立�
 I01-P75 P74错误假定67轮拒绝同42字串，原下一wire实为unavailable or invalid reference，初核失败保留；P75核原各status与完整不同原因，不依对方摘要写一致，0模型积分，原样例不改。
 
 I01-P76 D147/D148后继实际usage独核：原S028 E31全部70preflight expected/原wire/response服务prompt/completion/总量/原cap逐核，0服务/模型/积分，不代通用tokenization正确性或自主收益，不改预算。
+
+M05-P28 H10后继实际原生当前快照d415合法面preview(fit_wrist=False/True)两原函数完整返回与状态/cfg不变，零动作语言；若原几何/规划拒绝留原原因不放宽，不冒实际取景/执行收益，不动原A16。
