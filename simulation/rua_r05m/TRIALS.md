@@ -470,3 +470,5 @@ I01-P73 固定3295ca3模板排序候选独核：6排列/8独立变化负控与�
 M04-P05 A16原25轮check_motion/同原6fe548...body归档18关节与原cfg离线compiled原Planner.ik复算，FK精确核同，原求解参数不变；恒等查询正控/6个对称20mm开发者IK探针，只计算无碰撞/载荷/路径授权。0模型/物理积分/派发，原试次不动/不向Agent送答案/不称全局不可达。
 
 M05-P26 Scientist H09 aa9d0a46反例后修：旧实际MRO ViewBody→Event→Live，不是简单Fixture替换；SimpleBody继承完整ViewBody只_integrate显式委托Live绕Event颜色callback。4.05s新原生开发者保持覆盖两边界、preview真实原方法身份/fit_wrist两合法值进原stale gate/临时cfg恢复，零模型Agent动作；不热修原A16/不称有效腕视角预览或抓取收益。
+
+M05-P27 A16原已完成0–33response前缀只读核check_motion完整参数/同样例next wire真实回执/精确重复与不同snapshot/frame/rotation分组；不改变Agent能力/预算，不推内部思考/唯一因果/认知负监督，不当整轮结果，零模型积分。
