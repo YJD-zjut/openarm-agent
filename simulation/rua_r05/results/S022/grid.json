@@ -1,0 +1,136 @@
+{
+  "program": {
+    "key": "grid_top",
+    "code": "pts=[]\nfor px in range(195,250,5):\n    for row in range(198,242,4):\n        r=call('surface_point', snapshot_id='510093e246474477a1df0949ce3653cb', camera='agentview', x=px, y=row)\n        w=r.get('world_m')\n        if w and w[2]>0.03:\n            pts.append((px,row,round(w[0],4),round(w[1],4),round(w[2],4)))\nout={'n':len(pts),'pts':pts}"
+  },
+  "source": [
+    "510093e246474477a1df0949ce3653cb",
+    "62645221cf0a491592628bbc73c6898e0",
+    0.5000000000000003
+  ],
+  "grid_size": 121,
+  "selected": 31,
+  "before": [
+    {
+      "id": "call_cbde595afc1b43e1bee8776c",
+      "type": "function",
+      "function": {
+        "name": "preview_move",
+        "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.057, 0.062, 0.13], \"yaw_world_rad\": 0}"
+      }
+    }
+  ],
+  "after": [
+    {
+      "id": "call_97f1a37ed68a42c99d63251c",
+      "type": "function",
+      "function": {
+        "name": "preview_move",
+        "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.033, 0.076, 0.045], \"yaw_world_rad\": 0}"
+      }
+    }
+  ],
+  "contradictions_first_seven": [
+    {
+      "turn": 3,
+      "cid": "call_db6d525c6e4948e08497d389"
+    },
+    {
+      "turn": 4,
+      "cid": "call_db6d525c6e4948e08497d389"
+    },
+    {
+      "turn": 4,
+      "cid": "call_af660d42705c4a88a964268a"
+    },
+    {
+      "turn": 4,
+      "cid": "call_3ddc0577d2494102a8524d51"
+    },
+    {
+      "turn": 4,
+      "cid": "call_80f23a64a9a742ccbefb5cf3"
+    },
+    {
+      "turn": 4,
+      "cid": "call_6a35d223b08f432499669121"
+    },
+    {
+      "turn": 4,
+      "cid": "call_34debbbd96c4466caf538b8d"
+    },
+    {
+      "turn": 5,
+      "cid": "call_db6d525c6e4948e08497d389"
+    },
+    {
+      "turn": 5,
+      "cid": "call_af660d42705c4a88a964268a"
+    },
+    {
+      "turn": 5,
+      "cid": "call_3ddc0577d2494102a8524d51"
+    },
+    {
+      "turn": 5,
+      "cid": "call_80f23a64a9a742ccbefb5cf3"
+    },
+    {
+      "turn": 5,
+      "cid": "call_6a35d223b08f432499669121"
+    },
+    {
+      "turn": 5,
+      "cid": "call_34debbbd96c4466caf538b8d"
+    },
+    {
+      "turn": 6,
+      "cid": "call_db6d525c6e4948e08497d389"
+    },
+    {
+      "turn": 6,
+      "cid": "call_af660d42705c4a88a964268a"
+    },
+    {
+      "turn": 6,
+      "cid": "call_3ddc0577d2494102a8524d51"
+    },
+    {
+      "turn": 6,
+      "cid": "call_80f23a64a9a742ccbefb5cf3"
+    },
+    {
+      "turn": 6,
+      "cid": "call_6a35d223b08f432499669121"
+    },
+    {
+      "turn": 6,
+      "cid": "call_34debbbd96c4466caf538b8d"
+    },
+    {
+      "turn": 7,
+      "cid": "call_db6d525c6e4948e08497d389"
+    },
+    {
+      "turn": 7,
+      "cid": "call_af660d42705c4a88a964268a"
+    },
+    {
+      "turn": 7,
+      "cid": "call_3ddc0577d2494102a8524d51"
+    },
+    {
+      "turn": 7,
+      "cid": "call_80f23a64a9a742ccbefb5cf3"
+    },
+    {
+      "turn": 7,
+      "cid": "call_6a35d223b08f432499669121"
+    },
+    {
+      "turn": 7,
+      "cid": "call_34debbbd96c4466caf538b8d"
+    }
+  ],
+  "scope": "Exposure and ordering, not causal use, semantic identity or grasp success."
+}
