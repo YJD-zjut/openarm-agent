@@ -6,6 +6,21 @@ from PIL import Image
 
 
 class PlanImageMixin:
+    def parse_calls(self, choice, snapshot, *, spatial):
+        parsed = super().parse_calls(choice, snapshot, spatial=spatial)
+        if not (spatial and snapshot and not getattr(self, 'diagnostic', False)
+                and len(parsed) > 1 and all(name == 'invalid_batch' and
+                    args.get('error') == 'unsafe concurrent actions'
+                    for _, name, args in parsed)):
+            return parsed
+        if any(call['function']['name'] != 'plan_image'
+               for call in choice['message']['tool_calls']):
+            return parsed
+        # Pure projections, individually source-checked by the actor. The
+        # existing message loop preserves each image after its own receipt.
+        from r03c import protocol
+        return protocol(choice, snapshot, spatial=True, additional_reads=('plan_image',))
+
     @property
     def model_tools(self):
         tools=super().model_tools

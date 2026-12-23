@@ -8,6 +8,20 @@ from rua_r05.workspace import Session
 
 
 class SensorSession(Session):
+    def parse_calls(self, choice, snapshot, *, spatial):
+        parsed = super().parse_calls(choice, snapshot, spatial=spatial)
+        if not (len(parsed) > 1 and all(name == 'invalid_batch' and
+                args.get('error') == 'unsafe concurrent actions'
+                for _, name, args in parsed)):
+            return parsed
+        names = {c['function']['name'] for c in choice['message']['tool_calls']}
+        if 'sensor_history' not in names or names - {'sensor_history', 'last_receipt', 'past_view'}:
+            return parsed
+        # These are archive reads, including during isolation. No current
+        # snapshot, frame acquisition, state reconciliation or motion needed.
+        from r03c import protocol
+        return protocol(choice, snapshot, spatial=spatial, additional_reads=('sensor_history',))
+
     @property
     def model_tools(self):
         tools=super().model_tools
