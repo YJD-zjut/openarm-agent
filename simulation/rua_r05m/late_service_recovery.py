@@ -34,11 +34,28 @@ def main(host, original):
         raw,health=query(host,port,'/')
         (out/(label+'-health.json')).write_bytes(raw)
         assert health['active']is None and health['alive']is True
-        assert health['deployment']['service_id']==service
-        assert health['deployment']['worker_pid']==worker
+        if 'deployment'in health:
+            assert health['deployment']['service_id']==service
+            assert health['deployment']['worker_pid']==worker
+        # The original frozen A10 bridge predates the optional deployment field.
+        # Bind its existing records and PIDs rather than hotpatching the service.
         subprocess.run(['rsync','-a','-e','ssh -T -o RemoteCommand=none -o BatchMode=yes',
                         host+':'+str(root/service)+'/',str(out/label)+'/'],check=True)
         assert read(out/label/'service/pid.json')==dict(bridge=bridge,worker=worker)
+        assert health['worker']==read(out/label/'service/ready.json')
+        script=('import json,pathlib,sys\n'
+                f'ids={ [bridge,worker]!r}\n'
+                'out={}\n'
+                'for pid in ids:\n'
+                ' p=pathlib.Path("/proc")/str(pid)\n'
+                ' out[pid]=dict(cmdline=p.joinpath("cmdline").read_bytes().decode().split(chr(0)),stat=p.joinpath("stat").read_text())\n'
+                'print(json.dumps(out))\n')
+        raw=subprocess.check_output(['ssh','-T','-o','RemoteCommand=none','-o','BatchMode=yes',host,'python3','-'],input=script.encode())
+        (out/(label+'-processes.json')).write_bytes(raw)
+        processes=json.loads(raw)
+        assert 'rua_r05m.bridge'in processes[str(bridge)]['cmdline']
+        assert str(root/service/'service')in processes[str(bridge)]['cmdline']
+        assert any(str(root/service/'code/rua_r05m')in a for a in processes[str(worker)]['cmdline'])
     server=out/'vlm/service'
     replies={}
     wire_names=set()
