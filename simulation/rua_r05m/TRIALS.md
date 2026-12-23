@@ -495,3 +495,5 @@ I01-E34 E32错误假定archive只含原run根，实际另附job日志，初核�
 I01-P78 固定c5b041fd原D151/152与S028控制ledger/a11/trace独核：原18命令/300步字节前缀、D151全trace原manifestSHA、63轮原提案非执行、D152两段17+10/接触与终态分列。零新模型物理，不把开发者路径算自主恢复/通用策略，不改原成绩。
 
 M04-IK01 A16原25/96轮实际query/绑定encoderFK，只读比较现有SciPy dogbox/trf方法；原残差/seed/关节范围/90nfev/gtol/1e-4判据不变，identity正控/100m不可达负控。记录成功与失败，不搜参追阳性；无碰撞/载荷/运动执行许可，无新模型积分，不热改A16或给Agent答案。依据官方least_squares源码/文档，候选不代正式采纳。
+
+M04-FB01 H11局部查询反馈：原check_motion ValueError过去绕过H08规划范围说明，候选保留原error而附原planner范围/局部求解阶段/全局可行性未知；原生identity/100m IK真实失败/错误snapshot与原EvidenceView+outer error逐字段一致，time/qpos/qvel/ctrl/ops/锁/载荷/许可同。0模型任务动作，不热改A16/不放宽规划或保护，不把描述澄清当能力收益。
