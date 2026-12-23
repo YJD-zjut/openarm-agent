@@ -11,14 +11,12 @@ class SensorSession(Session):
     @property
     def model_tools(self):
         tools=super().model_tools
-        if self.diagnostic:
-            return tools
         return tools + [tool('sensor_history',
-            'Read motion-time dual RGB-D history. Omit step for the available index; request a published step to see the actual dual images. Historical data does not create a current action snapshot or authorize motion.',
+            'Read motion-time dual RGB-D history, including after an isolated execution. Omit step for the available index; request a published step to see the actual dual images. Historical data does not create a current action snapshot, reconcile an unknown execution or authorize motion.',
             dict(step=dict(type='integer',minimum=1)),[])]
 
     def actor(self,cid,name,a):
-        if name!='sensor_history' or self.diagnostic:
+        if name!='sensor_history':
             return super().actor(cid,name,a)
         if not cid or cid in self.seen:
             raise ValueError('duplicate call')
