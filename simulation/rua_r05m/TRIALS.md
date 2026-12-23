@@ -552,3 +552,5 @@ M04-FB07 同FB05。首核查器漏建Review.call只读依赖cameras_by_id，失�
 I01-S3031A 本机 isolated_job.py -m rua_r05m.placement_review，I01-S3031下固定d96fe33b/a9e0ac52/f8418a66原件及原S029，逐SHA/交接/物理窗/指触与无承托持续复算。0新生成/积分/派发。audit.json。
 
 I01-MEM165A 本机 isolated_job.py -m rua_r05m.memory_pair_review 核I01-D165固定068fe4cb/c223ed8f原包、S022/023原账本与八点来源；只读不执行输出，零生成/派发/积分。audit.json。
+
+M04-PV01 本地 isolated_job.py -m rua_r05m.preview_state_check 原SimpleFramework标准初始化，只读真实预览有效/错误索引及已有高度对照，核grasp_height有无与数值。无新模型或任务动作，audit.json。
