@@ -16,6 +16,7 @@ for f in root.glob('*.npz'):
             data=dict(z);source=f;break
 assert data is not None
 s=SimpleNamespace(snapshot=obs['snapshot'],current=lambda:obs['body'],window46=True,arm=SimpleNamespace(data=data))
+s.supports_world_delta=any(t['function']['name']=='move' and 'world_delta' in t['function']['parameters']['properties']['frame']['enum'] for t in w['tools'])
 code=json.loads(json.loads((root/'55.response').read_bytes())['choices'][0]['message']['tool_calls'][0]['function']['arguments'])['code']
 reports=[]
 real=subprocess.Popen
