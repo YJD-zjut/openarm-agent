@@ -9,7 +9,7 @@ def main(root):
         tag=f'R05D{i:03}';raw=(p/f'{tag}.wire').read_bytes();rraw=(p/f'{tag}.response').read_bytes();w=json.loads(raw);r=json.loads(rraw);m=json.loads((p/f'{tag}.json').read_text());parent=json.loads(parents[m['turn']].read_text())
         assert hashlib.sha256(raw).hexdigest()==m['sha'] and hashlib.sha256(rraw).hexdigest()==m['response_sha']
         a=copy.deepcopy(w);b=copy.deepcopy(parent);a.pop('max_tokens');b.pop('max_tokens');a['messages'][-1]=b['messages'][-1];assert a==b
-        closure=next(c for c in w['messages'][-2]['tool_calls'] if c['id']==w['messages'][-1]['tool_call_id']);assert closure['function']['name']=='closure_history'
+        closure=next(c for msg in reversed(w['messages'][:-1]) for c in msg.get('tool_calls',[]) if c['id']==w['messages'][-1]['tool_call_id']);assert closure['function']['name']=='closure_history'
         data=json.loads(w['messages'][-1]['content']);assert data['status']=='read' and data['historical']
         assert len(data['records'])==(0 if m['mode']=='e' else 2)
         if m['mode']!='e':assert data['records'][0]['status']=='motion_completed' and data['records'][1]['status']=='interrupted'
