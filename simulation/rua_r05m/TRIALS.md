@@ -509,3 +509,5 @@ I01-S029CHECK1 原67e2a1aa S029161成员SHA后独核77wire/usage/delivery、146/
 I01-S029CTX1 原S02943.wire与23/41/43实际响应只读比较：同active goal身份、已开指/撤手307步历史边界仍在、41自述不逐字保留的竞争解释，0生成积分，不唯一归因压缩或模型，不注入真值/固定停止流程。
 
 I00-H0508CHECK1 固定共同b8c1e976七原文件SHA隔离overlay，原semantic_view_test用本机既有原fixture执行，服务transport原合成、socket/mj_step陷阱禁止，未选依赖显式Monitor树，非共同全闭包/真实SAM/物理/自主收益。只解除缺fixture不可跑的有限回归，不重复实际模型或积分。
+
+M05-LOCAL16 A16真实delivery_unknown终态后本地完整原件tar/逐成员SHA/源前后无改，独立托管，远端SSH超时不假装二副本完成；原末request不重发/服务不按旧ID回收，不新模型或积分，大包本地留存仅小manifest/audit上Git。
