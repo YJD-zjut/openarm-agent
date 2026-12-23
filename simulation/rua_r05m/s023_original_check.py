@@ -4,7 +4,7 @@ from pathlib import Path
 
 def main(root):
  p=Path(root)/'raw/3ea5b5f29dc6457da1ac2da141b94318';e=list(map(json.loads,(p/'47eaf2d4ddcf4327a79a49fb36c40df6.jsonl').read_text().splitlines()));a=list(map(json.loads,(p/'evaluation/a11.jsonl').read_text().splitlines()));c=list(map(json.loads,(p/'control/audit.jsonl').read_text().splitlines()))
- follow=next(i for i,x in enumerate(e) if x['kind']=='research_followup');firstkeys={x['execution'] for x in e[:follow] if x['kind']=='dispatch'};secondkeys={x['execution'] for x in e[follow:] if x['kind']=='dispatch'};assert len(firstkeys)==9 and len(secondkeys)==3
+ follow=next(i for i,x in enumerate(e) if x['kind']=='research_followup');firstkeys={x['execution'] for x in e[:follow] if x['kind']=='dispatch'};secondkeys={x['execution'] for x in e[follow:] if x['kind']=='dispatch'};assert len(firstkeys)==9 and len(secondkeys)==4
  initial=next(x for x in a if x['key'][0]=='init' and x['terminal']);windows=[]
  for body,keys in [(19,firstkeys),(21,secondkeys)]:
   rows=[x for x in a if x['key'][0] in keys];start=initial['objects'][str(body)]['xyz'];held=[x for x in rows if {f[0] for f in x['fingers'] if f[1]==body and f[2]}>={15,17} and not x['objects'][str(body)]['links']];tail=[]
