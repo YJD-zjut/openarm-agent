@@ -23,7 +23,7 @@ def main(root):
   if turn in (42,67):
    calls=r['choices'][0]['message']['tool_calls'];nextwire=json.loads((p/f'{turn+1}.wire').read_bytes());received=[]
    for c in calls:
-    v=next(json.loads(m['content']) for m in nextwire['messages'] if m.get('tool_call_id')==c['id']);assert 'unsafe concurrent actions' in json.dumps(v);received.append(dict(call=c,received=v))
+    v=next(json.loads(m['content']) for m in nextwire['messages'] if m.get('tool_call_id')==c['id']);assert v['status']=='not_started';received.append(dict(call=c,received=v))
    batches.append(dict(turn=turn,calls=received))
  assert sum(costs)==1194663
  scans=sum(x['scans'] for x in ctrl);steps=sum(x['receipt']['steps'] for x in ctrl);assert steps==304 and scans==7600

@@ -476,3 +476,5 @@ M05-P27 A16原已完成0–33response前缀只读核check_motion完整参数/同
 I01-E31 固定a844e145 S028终态原subset/manifest安全获取/逐成员SHA，不重复物理/模型，不把对方派生摘要当独立结果；随后优先实际usage/双plan_image误拒/末撤手接触与unknown/部分运动分列。
 
 I01-P74 固定a844e145 S028原E31全70wire/response及a11/control/ledger独立分两任务提离/位移/桌支撑尾/撤手4步3子步接触和unknown实收/42及67双读实际拒绝，成本及7600扫描核，零模型积分，不重跑或复制对方checker。
+
+I01-P75 P74错误假定67轮拒绝同42字串，原下一wire实为unavailable or invalid reference，初核失败保留；P75核原各status与完整不同原因，不依对方摘要写一致，0模型积分，原样例不改。
