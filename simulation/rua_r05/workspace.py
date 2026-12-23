@@ -17,6 +17,8 @@ class Session(PreviewSet):
         # Parsing only. Each tool still validates its real snapshot/state at
         # dispatch. Preview storage cannot authorize or execute a movement.
         additional={'experience','read_asset','query_memory','read_review'}
+        if getattr(self,'roll_comparison_enabled',False) and not self.diagnostic:
+            additional.add('compare_rolls')
         names={c['function']['name'] for c in choice['message']['tool_calls']}
         # R04 Refresh defers a single new frame until after all tool receipts.
         # Named asset reads do not use or change the current camera binding.

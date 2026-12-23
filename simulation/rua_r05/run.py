@@ -22,6 +22,7 @@ def arguments(argv=None):
     p.add_argument('--duplex', action='store_true', help='Opt-in delegated in-motion visual review')
     p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
+    p.add_argument('--compare-rolls', action='store_true', help='Read-only fixed-position tool-axis orientation comparison')
     p.add_argument('--pose-axes', action='store_true', help='Show world axes on requested previews')
     p.add_argument('--directed-empty', action='store_true', help='Isolated sensor worker: preserve empty-hand translation direction')
     p.add_argument('--dispatch-scope', action='store_true', help='Separate refused archive reads from the original isolated execution')
@@ -68,7 +69,7 @@ def run(a):
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
                        followup_sha256=[sha256(t.encode()).hexdigest() for t in a.followups],
-                       interpreter=sys.executable,pose_axes=a.pose_axes,directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope,prior_depth=a.prior_depth,rejected_geometry=a.rejected_geometry,
+                       interpreter=sys.executable,compare_rolls=a.compare_rolls,pose_axes=a.pose_axes,directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope,prior_depth=a.prior_depth,rejected_geometry=a.rejected_geometry,
                        asset_sources=a.asset_sources,goal_header=a.goal_header,motion_sheet=a.motion_sheet,world_delta=a.world_delta,plan_images=a.plan_images,plan_catalogue=a.plan_catalogue,point_sheet=a.point_sheet,sensor_stream=a.sensor_stream,duplex=a.duplex,
                        memory_file=None if a.memory_file is None else str(a.memory_file.resolve())), f)
     body=Continuous
@@ -104,6 +105,9 @@ def run(a):
         if a.pose_axes:
             from rua_r05.pose_axes import PoseAxes
             policy=type('PoseSession',(PoseAxes,policy),{})
+        if a.compare_rolls:
+            from rua_r05.roll_options import RollOptions
+            policy=type('RollSession',(RollOptions,policy),{})
         s = policy(b, 'conditional')
         s.dispatch_scope=a.dispatch_scope
         s.goal_header=a.goal_header
@@ -116,7 +120,7 @@ def run(a):
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')
-            s.event('r05_config', tag=a.id, pose_axes=a.pose_axes,directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope, prior_depth=a.prior_depth, rejected_geometry=a.rejected_geometry, scene=a.scene, task=a.task,
+            s.event('r05_config', tag=a.id, compare_rolls=a.compare_rolls,pose_axes=a.pose_axes,directed_empty=a.directed_empty,dispatch_scope=a.dispatch_scope, prior_depth=a.prior_depth, rejected_geometry=a.rejected_geometry, scene=a.scene, task=a.task,
                     source='autonomous', runtime='R04 Tasks/Continuous',
                     decision_cap=None, cumulative_token_cap=None,
                     session_seconds=None, step_cap=None)
