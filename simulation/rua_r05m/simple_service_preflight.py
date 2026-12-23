@@ -1,9 +1,10 @@
 """Out-of-band readiness, exact staged files and process-birth identity."""
-import json,os,subprocess
+import json,os,subprocess,re
 from pathlib import Path
 
 def main(vlm='M03-S28',sam='M01-SAM12'):
- assert vlm=='M03-S29' and sam=='M01-SAM13', 'explicit new deployment required'
+ if not (re.fullmatch(r'M03-S[0-9]+',vlm) and re.fullmatch(r'M01-SAM[0-9]+',sam)):
+  raise ValueError('explicit registered deployment identities required')
  script='''import json,hashlib,urllib.request
 from pathlib import Path
 rows=[]

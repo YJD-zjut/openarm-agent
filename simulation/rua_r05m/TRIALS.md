@@ -451,3 +451,9 @@ M05-AUDIT15 独立托管等待真实A15 unit终态和原events，复制原physic
 M05-P24 A15真实终态后按原100Hz physics/contacts与events.sim_s分离终答前双指无桌支撑>50mm保持/事后1.2s被动采样；原evaluate严格指标不变，核自有服务释放，不改原评分/数据，零模型积分。
 
 M05-A16-PREP 在原单目标已完成A15后，准备同一简单世界搬放意图；SimpleRelocate只改自然任务和case标签，原全部工具/无旧色变Live/控制保护不变，模型自主位置/参数/顺序；protocol/M05-A16-PREP.md预列评价与启动条件，当前零服务/请求/积分，不算自动续批或已成功。
+
+M05-START18 A16原R05独立简单任务登记，旧A15已收尾，新S30/SAM14、原GPU0/2锁/独立tmux、原worker完整哈希组/当前监控层，不动别人任务，0请求。
+M03-S30 A16新普通原4B GPU0/19040。
+M01-SAM14 A16新原SAM3 GPU2/19042。
+M05-P25 新S30/SAM14实际ready/idle/零wire/PIDbirth/原模式/必需字段与文件SHA核，0任务请求；仅真实就绪后运行，不把loading误判终止/重启。
+M05-A16 一次新R05F01-relocate单目标搬放框架验证，源/服务预检通过后固定独立工作树/持久unit，Agent自己选目标位置/工具/参数/停止，无任务动作脚本、控制保护不变，无自动重试。
