@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import numpy as np
 
@@ -25,7 +26,7 @@ def query(host, port, suffix):
     return raw,json.loads(raw)
 
 
-def main(host, original):
+def main(host, original, reuse=None):
     out=Path(os.environ['R04_OUTPUT'])
     root=Path('/data/vla/YJD_rua/experiments-lite')
     fixed=[('vlm','R05M-M03-S21',19040,1300241,1300245),
@@ -39,8 +40,11 @@ def main(host, original):
             assert health['deployment']['worker_pid']==worker
         # The original frozen A10 bridge predates the optional deployment field.
         # Bind its existing records and PIDs rather than hotpatching the service.
-        subprocess.run(['rsync','-a','-e','ssh -T -o RemoteCommand=none -o BatchMode=yes',
-                        host+':'+str(root/service)+'/',str(out/label)+'/'],check=True)
+        if reuse is None:
+            subprocess.run(['rsync','-a','-e','ssh -T -o RemoteCommand=none -o BatchMode=yes',
+                            host+':'+str(root/service)+'/',str(out/label)+'/'],check=True)
+        else:
+            shutil.copytree(reuse/label,out/label)
         assert read(out/label/'service/pid.json')==dict(bridge=bridge,worker=worker)
         assert health['worker']==read(out/label/'service/ready.json')
         script=('import json,pathlib,sys\n'
@@ -73,11 +77,15 @@ def main(host, original):
         assert response['client_request_id']==rid and response['bridge_request_id']==identity['bridge_id']
         progress=read(server/'requests'/rid/'status.json')
         assert progress['identity']==identity and progress['phase']=='completed'and progress['partial']is False
+        events=[json.loads(line)for line in (server/'requests'/rid/'events.jsonl').read_bytes().splitlines()]
+        assert events and all(e['identity']==identity for e in events)and events[-1]['phase']=='completed'
         u=response['usage'];assert u['total_tokens']==u['prompt_tokens']+u['completion_tokens']
         token_file=server/'requests'/rid/'tokens.jsonl'
         tokens=[]
         for line in token_file.read_bytes().splitlines():
-            e=json.loads(line);assert e['identity']==identity and e['start']==len(tokens)and e['partial']
+            e=json.loads(line)
+            if 'identity'in e:assert e['identity']==identity
+            assert e['start']==len(tokens)and e['partial']is True
             tokens+=e['token_ids']
         assert tokens==response['token_ids']and len(tokens)==u['completion_tokens']
         if client.get('delivery')=='reply_received':
@@ -90,7 +98,8 @@ def main(host, original):
         rows.append(dict(turn=turn,request_id=rid,disposition=disposition,usage=u,
                          identity=identity,phase=progress['phase'],completion_wall_ns=progress['wall_ns'],
                          original_client_sha256=sha((original/f'{turn}.response.json').read_bytes()),
-                         server_response_sha256=sha((server/(rid+'.response.json')).read_bytes())))
+                         server_response_sha256=sha((server/(rid+'.response.json')).read_bytes()),
+                         token_identity='Original path plus full token/terminal match; old token rows have no embedded identity'))
     assert wire_names=={p.name[:-10]for p in server.glob('*.wire.json')}
     assert len(rows)==45 and sum(r['disposition']=='original_client_received'for r in rows)==44
     last=rows[-1];rid=last['request_id'];raw,status=query(host,19040,'/requests/'+rid)
@@ -125,4 +134,4 @@ def main(host, original):
           'service total',result['all_service_tokens'],'SAM',len(semantic),'no dispatch')
 
 
-if __name__=='__main__':main(sys.argv[1],Path(sys.argv[2]))
+if __name__=='__main__':main(sys.argv[1],Path(sys.argv[2]),None if len(sys.argv)==3 else Path(sys.argv[3]))
