@@ -233,3 +233,5 @@ I01-P22 独立核D096原派发/返回/第15帧、实际review函数AST离线正�
 I01-P23 S016原完整包独立逐pair几何/body映射、guard与模型wire送达、成本/物理效果；零模型/积分，不调用科学家score。
 
 I01-P24 P23原工具回执含receipt包装字段，初核脚本KeyError保留；P24依原wire解包并核完整receipt相等，不变原证据，零模型/积分。
+
+I01-P25 原P24完整相等因工具层新增original_move/resolved_frame失败保留；逐原字段保持相等，另外两字段严格匹配原模型实际参数及坐标契约，不删改原回执。零模型/积分。

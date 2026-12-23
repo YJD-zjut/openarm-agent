@@ -38,7 +38,11 @@ def main(root):
     assert len(tool)==1
     delivered=tool[0]['receipt']
     assert delivered['execution']==move['result']['execution']
-    assert delivered==move['result']
+    assert {k:delivered[k] for k in move['result']}==move['result']
+    assert set(delivered)-set(move['result'])=={'original_move','resolved_frame'}
+    actual_request=json.loads(json.loads((p/'10.response').read_text())['choices'][0]['message']['tool_calls'][0]['function']['arguments'])
+    assert delivered['original_move']==actual_request
+    assert delivered['resolved_frame']=='world point m, orientation xyzw'
     assert delivered['body']['contact_validity']['current']=='unknown'
     end=next(r for r in reversed(ledger) if r['kind']=='end')
     out=dict(contributor='Monitor',archive_sha256=hashlib.sha256((root/'evidence.tar.xz').read_bytes()).hexdigest(),contacts=contacts,scan_counts=[a['scans'] for a in audit],measurements=len(measure),target_max_rise_m=maxrise,target_final_delta_m=target[-1]['xyz'][2]-target[0]['xyz'][2],usage=sums,tools=calls,interruption_delivered_in_request=11,actual_steps=move['result']['actual_steps'],last_execution=move['result']['execution'],stop_confirmed=None,end=end,model_calls=0,physical_integrations=0,scope='All original pair geom/body cross-links checked against saved expanded XML ordering, not recompiled model or independent physical reproduction. Interruption delivery confirmed; evaluator identity remains offline.')
