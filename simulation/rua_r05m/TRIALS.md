@@ -243,3 +243,5 @@ I01-P27 D097完整60项原件独核来源/响应SHA、捕获派发返回就绪�
 I01-P28 P27将review挂接时刻误同控制输入开始，时刻对账失败保留；P28分别记实际step11 input和review_attached，不放宽容差，零模型/积分。
 
 I01-P29 S018原86项包逐调用身份对账、实际中断实收与后继last_receipt查询错误/分页，零模型/积分，不改单次结果。
+
+M02-P11 复用现有OpenArm get_operation_status：A12原五操作/22wire，实际invoke AST只读复读、越界拒绝/dispatch禁止，零模型/积分；不新增工具。
