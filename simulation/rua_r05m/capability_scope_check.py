@@ -1,10 +1,13 @@
 """Prepared-tool schema regression against actual immutable A14 model input."""
 import copy,json,os
 from pathlib import Path
+from types import SimpleNamespace
 from rua_r05m.self_view_trial import SelfViewTask
 
 def main(root):
     root=Path(root);old=json.loads((root/'0.request.json').read_text())['tools'];task=SelfViewTask('R05N02',semantic_port=19146);cfg,new,_,budget=task.setup();assert budget is None
+    assert json.loads((root/'operations.json').read_text())==[]
+    new=task.tools_for(SimpleNamespace(ops=[]),new)
     assert len(old)==len(new) and [x['function']['name'] for x in old]==[x['function']['name'] for x in new]
     changed=[]
     for a,b in zip(old,new):
