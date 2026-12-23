@@ -13,19 +13,35 @@ class ResearchViews(WindowReview, BodyGeometryView, ContactFeedback, NewTask):
     pass
 
 
+def build_client(tag, port, deployment_file=None, request_journal=None):
+    from rua_r05m.client import MonitoredService
+    if (deployment_file is None)!=(request_journal is None):
+        raise ValueError('deployment file and separate request journal must be supplied together')
+    options=dict(port=port,timeout=10,thinking=False,run_id=tag)
+    if deployment_file is None:return MonitoredService(262144,**options)
+    import json
+    from pathlib import Path
+    from rua_r05m.session_binding import BoundService
+    return BoundService(262144,endpoint=json.loads(Path(deployment_file).read_bytes()),
+                        journal=request_journal,**options)
+
+
 def main(argv=None):
     import argparse
-    from rua_r05m.client import MonitoredService
     from study import run
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('tag')
     parser.add_argument('--vlm-port',type=int,required=True)
     parser.add_argument('--semantic-port',type=int,required=True)
     parser.add_argument('--task',choices=('R05N01','R05N02'),default='R05N01')
+    parser.add_argument('--deployment-file',help='Optional fixed site identity from preflight')
+    parser.add_argument('--request-journal',help='New separate directory for bound request receipts')
     args=parser.parse_args(argv)
     for port in (args.vlm_port,args.semantic_port):
         if not 1<=port<=65535:parser.error('explicit existing service ports required')
-    model=MonitoredService(262144,port=args.vlm_port,timeout=10,thinking=False,run_id=args.tag)
+    if (args.deployment_file is None)!=(args.request_journal is None):
+        parser.error('deployment file and request journal must be paired')
+    model=build_client(args.tag,args.vlm_port,args.deployment_file,args.request_journal)
     policy=ResearchViews(args.task,semantic_port=args.semantic_port)
     return run(args.tag,model=model,experiment=policy,effort='low',limit=None)
 
