@@ -63,6 +63,11 @@ with tempfile.TemporaryDirectory() as tmp:
             raise AssertionError('altered request passed')
         finally:
             f.write_bytes(saved)
+    if real:
+        published=json.loads(subprocess.check_output(['git','-C',sys.argv[1],'show',
+            '1861482:research/r05_monitor/M02-NATIVEEXP02/raw-memory.jsonl']))
+        assert prov==published['provenance'] and published['value']==row['value']
+        p=prov
     # Query the original published row, never persist synthetic provenance.
     s=object.__new__(Session)
     s.diagnostic=None
@@ -84,4 +89,4 @@ with tempfile.TemporaryDirectory() as tmp:
         assert results[body]==dict(body='equal' if body==conditions['body'] else 'different',tool='equal',payload='unknown')
     print(json.dumps(dict(source=p['run'],original_sha_checks=len(p['source_hashes']),
         receipts='original' if real else 'synthetic only',changed_inputs_rejected=rejected,
-        published_value_match=True,query=results,learning='not established',physics=0,generations=0),indent=2))
+        published_value_match=True,exp02_provenance_match=True if real else None,query=results,learning='not established',physics=0,generations=0),indent=2))
