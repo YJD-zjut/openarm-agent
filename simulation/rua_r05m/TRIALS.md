@@ -541,3 +541,5 @@ I01-D160161CHECK1 本机 isolated_job.py -m rua_r05m.review_handoff，R05M-sourc
 I01-D160161CHECK2 同CHECK1。原验算器误设所有assistant有tool_calls，实际59是旧终答无工具且索引calls=[]，保留失败；仅按assistant角色与实际空数组核。
 
 M04-IK02 isolated_job.py 本机 -m rua_r05m.seed_audit 原A16 run目录；全96实收check_motion按原测量重构，同原Planner/边界/阈值，对拒绝项仅比较关节范围中点和此前各不同实测快照种子，首解保留FK复差及最大关节差；不查未来、不作路径/载荷许可，不调用模型不积分不派发。记录同名作业audit.json，未解不推全局不可达。
+
+M04-FB04 本地 isolated_job.py -m rua_r05m.feedback_wires A16原目录，逐对检查原下一请求实际送入的工具消息/转换工具可见性/名义与实测位移，含117服务收到但终答未交付单列。无新生成/积分/派发，audit.json。
