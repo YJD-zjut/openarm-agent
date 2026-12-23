@@ -554,3 +554,5 @@ I01-S3031A 本机 isolated_job.py -m rua_r05m.placement_review，I01-S3031下固
 I01-MEM165A 本机 isolated_job.py -m rua_r05m.memory_pair_review 核I01-D165固定068fe4cb/c223ed8f原包、S022/023原账本与八点来源；只读不执行输出，零生成/派发/积分。audit.json。
 
 M04-PV01 本地 isolated_job.py -m rua_r05m.preview_state_check 原SimpleFramework标准初始化，只读真实预览有效/错误索引及已有高度对照，核grasp_height有无与数值。无新模型或任务动作，audit.json。
+
+M04-PV02 同PV01原生只读四条件，H14仅精确恢复grasp_height字段存在性，原操作/几何/求解规则不动。
