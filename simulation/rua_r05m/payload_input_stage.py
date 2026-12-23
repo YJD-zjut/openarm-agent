@@ -38,7 +38,7 @@ def main(cache, destination, paired):
             assert z[camera+'_z'].shape == rgb.shape[:2] and z[camera+'_K'].shape==(3,3) and z[camera+'_T'].shape==(4,4)
             cases.append(dict(id=camera,image=camera+'.png',image_sha256=hashes[png.name],
                 queries=['blue cube','yellow rectangular box'],source=dict(run='a7ffc51b554c45a5be01bbd308611ceb',
-                    step=int(z['step']),sim_s=float(z['time']),camera=camera,scope='recorded RGB only, not object truth'))))
+                    step=int(z['step']),sim_s=float(z['time']),camera=camera,scope='recorded RGB only, not object truth')))
     manifest = dict(run_id='R05D143',seed=101,model_directory='/data/vla/YJD_rua/input/sam3-71ca477',
         weights_sha256='6d06f0a5f84e435071fe6603e61d0b4cc7b40e0d39d487cfd4d67d8cc11cc14a',
         score_threshold=.5,mask_threshold=.5,cases=cases)
