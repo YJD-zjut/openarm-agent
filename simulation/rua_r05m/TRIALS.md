@@ -517,3 +517,5 @@ I00-SOURCECACHE1 原H0508CHECK1真实活跃卡Git lazy fetch且TLS失败，固�
 I00-H0508CHECK2 勘误：SOURCECACHE1补齐七原blob后，原CHECK1在停止前已自行exit0并完成6测试，stop命令实际未找到unit，没有143或中断。复核脚本前置assert失败后shell仍续行，导致多开一次同样的6项纯CPU合成服务测试，CHECK2也0；这是重复验证，不计12独立案例。GIT_NO_LAZY_FETCH仅父命令设置未传systemd子环境，不能称已禁隐式网络；实际原blob均已缓存，无新模型/积分。保留两个真实exit/log/来源，不因重复验证扩大验收范围。
 
 I00-CLI01 固定共同09d052f实际CLI源经Gitblob/SHA核，实际select/main+显式runpy后端stub独核十路由/原八映射/参数不改/两新后端异常传播sys.argv恢复/缺选择负控。零后端导入/模型/物理，不代实际--help或统一API/跨本体策略；当前无服务器依赖。
+
+I01-D156157CHECK1 固定D156真实两个方法AST+显式Base/Future隔离读正负控，D157实际delivered函数对S029原5文件与独立负控副本，原文件不变；探测accepted_response确认边界，不把raw/unverified当学习，0模型/积分/新线程，不代共同全MRO或D097原结果复现。
