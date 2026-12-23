@@ -69,6 +69,9 @@ class Session(PreviewSet):
         if getattr(self,'motion_sheet',False):
             from rua_r05.motion_history import expand
             wire=expand(self,wire,self.history)
+        if getattr(self,'dispatch_scope',False) and self.diagnostic:
+            from rua_r05.dispatch_scope import expand
+            wire=expand(self,wire)
         return wire
 
     def indexed(self,wire):
