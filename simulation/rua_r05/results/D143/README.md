@@ -7,6 +7,6 @@ export PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../de
 "$SAM_PYTHON" rua_r05/results/D143/prepare.py "$MODEL_DIRECTORY" /absolute/new/D143-manifest.json
 "$SAM_PYTHON" -m rua_r05m.sam3_probe /absolute/new/D143-manifest.json /absolute/new/D143-output
 ```
-manifest应放于本目录或把cases内image改为本目录PNG的绝对路径后重新登记哈希。四次分割前向（2相机×2描述），模型检查点沿原固定哈希；不下载、不训练、不生成语言、不积分、不执行机器人动作。转移时用Git固定commit，并先核本目录inputs SHA及现有sam3_probe源码，不需传模型。
+prepare.py将cases图像绑定为当前检出的绝对路径，manifest可写到指定新目录。四次分割前向（2相机×2描述），模型检查点沿原固定哈希；不下载、不训练、不生成语言、不积分、不执行机器人动作。转移时用Git固定commit，并先核本目录inputs SHA及现有sam3_probe源码，不需传模型。
 
 收到结果后，先核每个mask的原图SHA、所有候选和观察时点，再用observed_sweep.points/intervals查每对候选。不默认最高分为正确身份，不融合不同相机成完整形状，不把表面包围盒当载荷真实体积或安全许可。分割失败、歧义及不足均有效结论。D142颜色阈值失败完整保留，本包不计新增SAM3实验结果。

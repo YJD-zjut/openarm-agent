@@ -12,7 +12,7 @@ with np.load(packet) as z:
  for camera in ('agentview','robot0_eye_in_hand'):
   image=here/(camera+'.png')
   assert np.array_equal(np.asarray(Image.open(image)),z[camera])
-  cases.append(dict(id=camera,image=image.name,image_sha256=h(image),
+  cases.append(dict(id=camera,image=str(image.resolve()),image_sha256=h(image),
      queries=['blue cube','yellow rectangular box'],
      source=dict(run='a7ffc51b554c45a5be01bbd308611ceb',step=int(z['step']),
                  sim_s=float(z['time']),camera=camera,scope='recorded RGB only, not object truth')))
