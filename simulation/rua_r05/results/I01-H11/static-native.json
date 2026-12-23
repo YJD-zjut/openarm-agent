@@ -1,0 +1,278 @@
+{
+  "contributor": "Scientist",
+  "source": "Monitor H11 cf751621",
+  "physics_steps": 0,
+  "model_generations": 0,
+  "live_sim_constructor": false,
+  "cases": [
+    {
+      "case": "identity",
+      "baseline": {
+        "feasible": true,
+        "goal_tcp": [
+          [
+            0.0007963267107331529,
+            0.0,
+            0.9999996829318344,
+            0.38309987853118577
+          ],
+          [
+            -3.6731990421163704e-06,
+            -0.9999999999932536,
+            2.9250674385227074e-09,
+            -0.15349919077453475
+          ],
+          [
+            0.9999996829250882,
+            -3.673200206771221e-06,
+            -0.0007963267107278238,
+            0.47769447727097913
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "executed": false,
+        "nominal_base": {
+          "frame": "base",
+          "unit": "m",
+          "delta_x": 0.0,
+          "delta_y": 0.0,
+          "delta_z": 0.0
+        },
+        "query_basis": {
+          "sim_s": 0.0,
+          "operation_count": 0,
+          "tcp_base_m": [
+            0.38309987853118577,
+            -0.15349919077453475,
+            0.47769447727097913
+          ],
+          "source": "current encoder FK, not historical image pose"
+        },
+        "requested_snapshot": "uncaptured",
+        "snapshot_valid_for_dispatch": false,
+        "current_snapshot": null,
+        "meaning": "IK/collision result only; actual dispatch independently checks references, identity and protection"
+      },
+      "candidate": {
+        "feasible": true,
+        "goal_tcp": [
+          [
+            0.0007963267107331529,
+            0.0,
+            0.9999996829318344,
+            0.38309987853118577
+          ],
+          [
+            -3.6731990421163704e-06,
+            -0.9999999999932536,
+            2.9250674385227074e-09,
+            -0.15349919077453475
+          ],
+          [
+            0.9999996829250882,
+            -3.673200206771221e-06,
+            -0.0007963267107278238,
+            0.47769447727097913
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "executed": false,
+        "nominal_base": {
+          "frame": "base",
+          "unit": "m",
+          "delta_x": 0.0,
+          "delta_y": 0.0,
+          "delta_z": 0.0
+        },
+        "query_basis": {
+          "sim_s": 0.0,
+          "operation_count": 0,
+          "tcp_base_m": [
+            0.38309987853118577,
+            -0.15349919077453475,
+            0.47769447727097913
+          ],
+          "source": "current encoder FK, not historical image pose"
+        },
+        "requested_snapshot": "uncaptured",
+        "snapshot_valid_for_dispatch": false,
+        "current_snapshot": null,
+        "meaning": "IK/collision result only; actual dispatch independently checks references, identity and protection",
+        "collision_scope": {
+          "run_id": "static-I01-H11",
+          "sim_s": 0.0,
+          "operation_number": 0,
+          "source": "Current native Planner configuration used by this query",
+          "collision_geometry": "Existing compiled simulation collision model; not a complete observed-world reconstruction",
+          "rigid_registered_payload_included": false,
+          "registered_payload_assumption": "Stored rigid TCP-to-payload transform on scratch data; no slip or deformation prediction",
+          "support_contact_mode": false,
+          "physical_carrying": null,
+          "observed_payload_geometry_complete": null,
+          "dispatch_authorization": null,
+          "scope": "Path feasibility within this model only. No payload registration does not prove an empty hand. Registration does not prove current grip, identity, actual attachment or safe physical motion. The requested path does not cover an unrequested later action; dispatch retains all original checks."
+        }
+      }
+    },
+    {
+      "case": "far",
+      "baseline": {
+        "error": "ik_unreachable"
+      },
+      "candidate": {
+        "error": "ik_unreachable",
+        "collision_scope": {
+          "run_id": "static-I01-H11",
+          "sim_s": 0.0,
+          "operation_number": 0,
+          "source": "Current native Planner configuration used by this query",
+          "collision_geometry": "Existing compiled simulation collision model; not a complete observed-world reconstruction",
+          "rigid_registered_payload_included": false,
+          "registered_payload_assumption": "Stored rigid TCP-to-payload transform on scratch data; no slip or deformation prediction",
+          "support_contact_mode": false,
+          "physical_carrying": null,
+          "observed_payload_geometry_complete": null,
+          "dispatch_authorization": null,
+          "scope": "Path feasibility within this model only. No payload registration does not prove an empty hand. Registration does not prove current grip, identity, actual attachment or safe physical motion. The requested path does not cover an unrequested later action; dispatch retains all original checks."
+        },
+        "query_failure_scope": {
+          "stage": "local_ik_search",
+          "global_physical_feasibility": null,
+          "collision_path_checked": false,
+          "dispatch_authorization": null,
+          "meaning": "Rejected query in the existing local planner/validator. No physical action was dispatched by this query; the original rejection and all dispatch checks remain. Failure is not proof that every alternative motion or task is impossible."
+        }
+      }
+    },
+    {
+      "case": "other_reference",
+      "baseline": {
+        "feasible": true,
+        "goal_tcp": [
+          [
+            0.0007963267107331529,
+            0.0,
+            0.9999996829318344,
+            0.38309987853118577
+          ],
+          [
+            -3.6731990421163704e-06,
+            -0.9999999999932536,
+            2.9250674385227074e-09,
+            -0.15349919077453475
+          ],
+          [
+            0.9999996829250882,
+            -3.673200206771221e-06,
+            -0.0007963267107278238,
+            0.47769447727097913
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "executed": false,
+        "nominal_base": {
+          "frame": "base",
+          "unit": "m",
+          "delta_x": 0.0,
+          "delta_y": 0.0,
+          "delta_z": 0.0
+        },
+        "query_basis": {
+          "sim_s": 0.0,
+          "operation_count": 0,
+          "tcp_base_m": [
+            0.38309987853118577,
+            -0.15349919077453475,
+            0.47769447727097913
+          ],
+          "source": "current encoder FK, not historical image pose"
+        },
+        "requested_snapshot": "different",
+        "snapshot_valid_for_dispatch": false,
+        "current_snapshot": null,
+        "meaning": "IK/collision result only; actual dispatch independently checks references, identity and protection"
+      },
+      "candidate": {
+        "feasible": true,
+        "goal_tcp": [
+          [
+            0.0007963267107331529,
+            0.0,
+            0.9999996829318344,
+            0.38309987853118577
+          ],
+          [
+            -3.6731990421163704e-06,
+            -0.9999999999932536,
+            2.9250674385227074e-09,
+            -0.15349919077453475
+          ],
+          [
+            0.9999996829250882,
+            -3.673200206771221e-06,
+            -0.0007963267107278238,
+            0.47769447727097913
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "executed": false,
+        "nominal_base": {
+          "frame": "base",
+          "unit": "m",
+          "delta_x": 0.0,
+          "delta_y": 0.0,
+          "delta_z": 0.0
+        },
+        "query_basis": {
+          "sim_s": 0.0,
+          "operation_count": 0,
+          "tcp_base_m": [
+            0.38309987853118577,
+            -0.15349919077453475,
+            0.47769447727097913
+          ],
+          "source": "current encoder FK, not historical image pose"
+        },
+        "requested_snapshot": "different",
+        "snapshot_valid_for_dispatch": false,
+        "current_snapshot": null,
+        "meaning": "IK/collision result only; actual dispatch independently checks references, identity and protection",
+        "collision_scope": {
+          "run_id": "static-I01-H11",
+          "sim_s": 0.0,
+          "operation_number": 0,
+          "source": "Current native Planner configuration used by this query",
+          "collision_geometry": "Existing compiled simulation collision model; not a complete observed-world reconstruction",
+          "rigid_registered_payload_included": false,
+          "registered_payload_assumption": "Stored rigid TCP-to-payload transform on scratch data; no slip or deformation prediction",
+          "support_contact_mode": false,
+          "physical_carrying": null,
+          "observed_payload_geometry_complete": null,
+          "dispatch_authorization": null,
+          "scope": "Path feasibility within this model only. No payload registration does not prove an empty hand. Registration does not prove current grip, identity, actual attachment or safe physical motion. The requested path does not cover an unrequested later action; dispatch retains all original checks."
+        }
+      }
+    }
+  ],
+  "scope": "Compiled static starting configuration, original query MRO and actual IK/collision check; not a settled physical state, new autonomy, planner benefit or global feasibility guarantee."
+}

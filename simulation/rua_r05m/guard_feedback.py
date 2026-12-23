@@ -78,16 +78,32 @@ class GuardFeedback(EvidenceView):
         try:
             result=super().call(sim,name,args,events)
         except ValueError as exc:
-            if name not in self.observation_errors or name in self.writes:
+            if name not in self.observation_errors | {'check_motion'} or name in self.writes:
                 raise
             # Preserve the original outer-handler error spelling/truncation.
             # Do not assert not_started: this observation handler was entered.
             result=dict(error=str(exc)[:220])
         if name=='check_motion' and isinstance(result,dict):
             result=dict(result,collision_scope=planning_scope(sim))
+            if result.get('error'):
+                # These are the original local solver/path-check outcomes,
+                # not a certificate of global physical impossibility. Keep
+                # the outer-handler's original error spelling and result.
+                error=result['error']
+                stage={'ik_unreachable':'local_ik_search',
+                       'planned collision':'model_path_collision_check'}.get(error,'unclassified_query_rejection')
+                result=dict(result,query_failure_scope=dict(
+                    stage=stage,global_physical_feasibility=None,
+                    collision_path_checked=False if error=='ik_unreachable' else
+                        (True if error=='planned collision' else None),
+                    dispatch_authorization=None,
+                    meaning='Rejected query in the existing local planner/validator. '
+                            'No physical action was dispatched by this query; '
+                            'the original rejection and all dispatch checks remain. '
+                            'Failure is not proof that every alternative motion or task is impossible.'))
         # Add factual state alongside native feedback, preserving every original
         # field/check. Native action `error` may be a numerical endpoint residual,
         # not a failure verdict; neither this attachment nor truthiness grades it.
-        if isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):
+        if name!='check_motion' and isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):
             result=dict(result,execution_guard_state=execution_state(sim))
         return result

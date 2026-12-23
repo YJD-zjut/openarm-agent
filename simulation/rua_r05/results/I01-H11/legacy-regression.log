@@ -1,0 +1,302 @@
+EEEE...........r04a-zero-step tmp830nqsg_
+r04a-zero-step tmp8zqkx_g1
+.r04a-zero-step tmprx7rnfz5
+execute_robot_action invalid_arguments
+execute_robot_action complete
+execute_robot_action invalid_arguments
+execute_robot_action complete
+.E....E.............EE..EEE.s.E.E.E.
+======================================================================
+ERROR: test_nested_unknown (r04_archive_test.Archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_archive_test.py", line 11, in test_nested_unknown
+    source=next(e['result'] for e in events('R04S84') if e['kind']=='receipt' and e['result'].get('status')=='unknown' and e['result'].get('components'))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S84/files.json'
+
+======================================================================
+ERROR: test_link (r04_event_test.Link)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_event_test.py", line 8, in test_link
+    a=tap(f'r02_h_review/{run}/tap.npz',run)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_event.py", line 8, in tap
+    data = Path(path).read_bytes()
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r02_h_review/11871ad4ee2f47ea957915665a716703/tap.npz'
+
+======================================================================
+ERROR: test_actual_decisions (r04_handoff_test.Handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_handoff_test.py", line 30, in test_actual_decisions
+    r=timing(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_timing.py", line 9, in timing
+    result=duplex(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_result.py", line 16, in duplex
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S61/files.json'
+
+======================================================================
+ERROR: test_matching_prefix (r04_handoff_test.Handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_handoff_test.py", line 15, in test_matching_prefix
+    fixed=trace(64)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_handoff_test.py", line 13, in trace
+    audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S64/files.json'
+
+======================================================================
+ERROR: test_101_terminal_contacts_hide_transient (r04a_isolation_test.Closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 28, in test_101_terminal_contacts_hide_transient
+    a=list(map(json.loads,gzip.open(root/'R04S101/a11.jsonl.gz')))[-26:]
+  File "/usr/lib/python3.10/gzip.py", line 58, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+  File "/usr/lib/python3.10/gzip.py", line 174, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S101/a11.jsonl.gz'
+
+======================================================================
+ERROR: test_archived_delivery (r04a_isolation_test.Closed) (tag='R04S101')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 14, in test_archived_delivery
+    r=review(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_pair_audit.py", line 14, in review
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S101/files.json'
+
+======================================================================
+ERROR: test_archived_delivery (r04a_isolation_test.Closed) (tag='R04S102')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 14, in test_archived_delivery
+    r=review(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_pair_audit.py", line 14, in review
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S102/files.json'
+
+======================================================================
+ERROR: test_archived_delivery (r04a_isolation_test.Closed) (tag='R04S103')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 14, in test_archived_delivery
+    r=review(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_pair_audit.py", line 14, in review
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S103/files.json'
+
+======================================================================
+ERROR: test_real_s84 (r04a_scope_test.Scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_scope_test.py", line 9, in test_real_s84
+    src=[e['result'] for e in events('R04S84') if e['kind']=='receipt' and e['result'].get('components')]
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S84/files.json'
+
+======================================================================
+ERROR: test_qwen_render (r04b_pose_test.Rotation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_pose_test.py", line 53, in test_qwen_render
+    with open('r03c_data/R04S203/34.wire.refs') as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S203/34.wire.refs'
+
+======================================================================
+ERROR: test_real_omissions (r04b_pose_test.Rotation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_pose_test.py", line 23, in test_real_omissions
+    log=events(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S203/files.json'
+
+======================================================================
+ERROR: test_control (r04b_refresh_test.Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_refresh_test.py", line 19, in test_control
+    self.assertTrue(all(k=='invalid_batch' for _,k,_ in parse(original(i))))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_refresh_test.py", line 11, in original
+    return json.loads((root/'R04S151'/f'{i}.response').read_bytes())['choices'][0]
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S151/6.response'
+
+======================================================================
+ERROR: test_loop (r04b_refresh_test.Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_refresh_test.py", line 34, in test_loop
+    c=original(24)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_refresh_test.py", line 11, in original
+    return json.loads((root/'R04S151'/f'{i}.response').read_bytes())['choices'][0]
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S151/24.response'
+
+======================================================================
+ERROR: test_evidence (r04b_tasks_test.Check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_tasks_test.py", line 46, in test_evidence
+    with gzip.open(root/'R04S201'/'a11.jsonl.gz') as f:rows=list(map(json.loads,f))
+  File "/usr/lib/python3.10/gzip.py", line 58, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+  File "/usr/lib/python3.10/gzip.py", line 174, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S201/a11.jsonl.gz'
+
+======================================================================
+ERROR: test_partial_replay_inputs (r04b_tasks_test.Check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_tasks_test.py", line 43, in test_partial_replay_inputs
+    self.assertRaises(StopIteration,partial,CheckOnly(),'R04S230')
+  File "/usr/lib/python3.10/unittest/case.py", line 738, in assertRaises
+    return context.handle('assertRaises', args, kwargs)
+  File "/usr/lib/python3.10/unittest/case.py", line 201, in handle
+    callable_obj(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_tasks.py", line 39, in partial
+    log=events('R04S104')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S104/files.json'
+
+======================================================================
+ERROR: test_mixed (r04b_test.Contracts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_test.py", line 42, in test_mixed
+    log=events('R04S151')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 29, in restore
+    for key,h in json.loads((src/'files.json').read_text()).items():
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S151/files.json'
+
+======================================================================
+ERROR: test_table_release (r04b_test.Contracts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_test.py", line 52, in test_table_release
+    ends=list(review('R04S145')['boundaries'].values())
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_trace.py", line 57, in review
+    files,n,wire,data=archive(path)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r04a/panda_files.py", line 6, in archive
+    files=read('files.json')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r04a/panda_files.py", line 4, in <lambda>
+    read=lambda n:json.loads((p/n).read_bytes())
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S145/files.json'
+
+----------------------------------------------------------------------
+Ran 53 tests in 0.079s
+
+FAILED (errors=17, skipped=1)
