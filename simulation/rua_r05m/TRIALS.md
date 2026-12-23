@@ -426,3 +426,5 @@ M01-SAM12 新原SAM3服务，GPU2/19042。
 M05-START16 START15缺本机工作树r04_thinking依赖在任何远端创建/请求前exit1，原日志保留；仅该类缺件从旧已验部署原字节按原request SHA核并分列继承来源，非恢复旧ID/旧进程。相同登记新S28/SAM12尚未创建，START16首次实际部署，0请求。
 
 M05-P19 START16两新服务实际ready/idle/零旧wire/部署identity/原文件SHA/PID出生身份与模式配置核，0请求。核通过后仅M05-A15一自然单目标框架试次，不自动续批，绑定服务端清单不靠自报。
+
+M05-P19真实缺argument_feedback字段exit1，未提交模型请求；混用当前deploy/monitor worker与旧r04依赖破坏既有兼容，不能软化客户端。S28/SAM12零wire/idle/原PID出生全核后已严格释放，release-preflight.json保存。修正6个底层native文件整组固定原已验SHA，监控层沿当前固定代码，后继新服务需新ID预检，不复活旧ID。
