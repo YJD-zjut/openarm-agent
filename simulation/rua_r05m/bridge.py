@@ -122,9 +122,14 @@ def serve(a,root,child):
                 if self.path=='/cancel':
                     rid=req.get('request_id')
                     if rid not in identities:return dict(error='unknown_request'),404
+                    # Optional exact accepted identity rejects stale cross-service requests
+                    # before touching the process. Existing request-ID callers remain valid.
+                    identity=identities[rid]
+                    if 'identity' in req and req['identity']!=identity:
+                        return dict(error='cancel_identity_mismatch',identity=identity),409
                     if rid in terminal:return terminal[rid],200
                     if active!=rid or (root/(rid+'.response.json')).exists():return dict(error='already_terminal'),409
-                    marker=dict(request_id=rid,cancel=True,requested_ns=time.time_ns())
+                    marker=dict(request_id=rid,identity=identity,cancel=True,requested_ns=time.time_ns())
                     folder=root/'requests'/rid
                     if folder.exists():(folder/'cancel.json').write_text(json.dumps(marker))
                     # A dedicated worker is the only cancellation target, including prefill.
@@ -132,7 +137,7 @@ def serve(a,root,child):
                     try:code=child.wait(timeout=5)
                     except subprocess.TimeoutExpired:
                         os.killpg(child.pid,signal.SIGKILL);code=child.wait()
-                    value=dict(request_id=rid,phase='cancelled',worker_exit=code,worker_reaped=True,generation_complete=False,usage=None,physical_stop=None)
+                    value=dict(request_id=rid,identity=identity,cancelled_ns=time.time_ns(),phase='cancelled',worker_exit=code,worker_reaped=True,generation_complete=False,usage=None,physical_stop=None)
                     terminal[rid]=value;save(rid+'.cancelled.json',value);active=None
                     return value,200
                 return dict(error='unknown_endpoint'),404

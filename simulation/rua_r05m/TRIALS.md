@@ -273,3 +273,5 @@ M01-P17 P16复用完整OptionalViews错误路径触发需要在线planner的Guar
 M01-P18 P17因WindowReview经MotionEvidence仍继承GuardFeedback而错误分支需在线planner，原失败保留。P18直接委托原collect/SnapshotArchive/embodied纯历史读取函数，schema不变，不构造假在线状态，零模型/物理。
 
 M01-A13 单次原档自主取证新ID已按protocol/M01-A13.md登记，仅准备，P18通过后仍须新S25真实就绪再运行，不恢复A12/不计机器人自主成功。
+
+M03-P09 科学家I01-M03跨服务取消回执身份反例候选：两个真实HTTP/合成CPU子进程同request，错identity取消不杀、正确取消完整身份/幂等；既有ID-only兼容，不部署学校/模型积分。
