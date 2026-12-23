@@ -486,3 +486,6 @@ M05-P28 H10后继实际原生当前快照d415合法面preview(fit_wrist=False/Tr
 M05-P29 修正P28核查脚本将inspect_scene焦点关联误当候选列表的问题，读取原sim.views实际候选，不更改场景/选择规则/保护；真实当前快照fit_wrist两值预览、动态状态不变，原生拒绝先留audit再失败，0模型/任务动作。不覆盖P28失败，不热改A16。
 
 I01-P77 固定a844e145两纯读parse_calls候选/原协议函数AST独立抽取，以明确Base代替上游Session额外fallback，原S02842/67响应参数、缺快照/隔离/混运动/坏身份独立正负控。0模型积分，无actor或整链采纳结论，不替换原拒绝原因/成绩。
+
+I01-E32 固定c5b041fd D151原subset只读获取，显式R05D151-subset.tar.xz/R05D151.sha256/run_relative单run根SHA核；不执行Scientist核查器/物理/模型，不重复S028下载，后继比原控制trace。
+I01-E33 固定c5b041fd D152原subset只读获取，同显式文件/单run根manifest模式，0模型物理，缺件如实记，不当自主恢复。
