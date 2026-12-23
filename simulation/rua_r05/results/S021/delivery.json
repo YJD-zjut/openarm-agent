@@ -1,0 +1,113 @@
+{
+  "run": "583d6e5702214b13b755d0c86b378cfc",
+  "ledger_sha256": "bf53345a95ab668c0087eb70e639c6dea7807cb1aa3ee68420244d369a04be41",
+  "previews": {
+    "p1": {
+      "frame": "world",
+      "xyz_m": [
+        0.0755,
+        0.1267,
+        0.1
+      ],
+      "yaw_world_rad": 0
+    },
+    "p2": {
+      "frame": "world",
+      "xyz_m": [
+        0.0755,
+        0.1267,
+        0.045
+      ],
+      "yaw_world_rad": 0
+    }
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "full_tool_previews": [],
+      "calls": [
+        {
+          "cid": "call_abac8640269c4959b8f44306",
+          "name": "surface_point",
+          "args": "{\"snapshot_id\": \"8a6d1893d1b64a348cc5c7fe8097b696\", \"camera\": \"agentview\", \"x\": 250, \"y\": 225}"
+        },
+        {
+          "cid": "call_31a901ca1b924d56b3988a3c",
+          "name": "hand_geometry",
+          "args": "{}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "full_tool_previews": [],
+      "calls": [
+        {
+          "cid": "call_ced7d5337e574158b96d522c",
+          "name": "preview_move",
+          "args": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1267, 0.1], \"yaw_world_rad\": 0}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "full_tool_previews": [
+        {
+          "ref": "p1",
+          "cid": "call_ced7d5337e574158b96d522c",
+          "jaw_alignment": 1.0
+        }
+      ],
+      "calls": [
+        {
+          "cid": "call_2d486074d14c4f9e92fee01b",
+          "name": "preview_move",
+          "args": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1267, 0.045], \"yaw_world_rad\": 0}"
+        },
+        {
+          "cid": "call_69da2971ade04f2ab9632abc",
+          "name": "hand_relation",
+          "args": "{\"snapshot_id\": \"8a6d1893d1b64a348cc5c7fe8097b696\", \"camera\": \"agentview\", \"x\": 250, \"y\": 225}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "full_tool_previews": [
+        {
+          "ref": "p1",
+          "cid": "call_ced7d5337e574158b96d522c",
+          "jaw_alignment": 1.0
+        },
+        {
+          "ref": "p2",
+          "cid": "call_2d486074d14c4f9e92fee01b",
+          "jaw_alignment": 1.0
+        }
+      ],
+      "calls": [
+        {
+          "cid": "call_2ef80f32de624fdfbb5dfedd",
+          "name": "execute_plan",
+          "args": "{\"ref\": \"p1\"}"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "full_tool_previews": [
+        {
+          "ref": "p1",
+          "cid": "call_ced7d5337e574158b96d522c",
+          "jaw_alignment": 1.0
+        },
+        {
+          "ref": "p2",
+          "cid": "call_2d486074d14c4f9e92fee01b",
+          "jaw_alignment": 1.0
+        }
+      ],
+      "calls": []
+    }
+  ]
+}

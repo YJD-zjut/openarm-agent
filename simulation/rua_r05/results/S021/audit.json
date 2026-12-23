@@ -1,0 +1,411 @@
+{
+  "run": "583d6e5702214b13b755d0c86b378cfc",
+  "end": {
+    "id": "a7db68d94a4e46808f12a90bb6e102bb/82",
+    "kind": "end",
+    "wall_ns": 10504981908183,
+    "locked": true,
+    "unknown": false
+  },
+  "closure": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": true,
+    "interaction_complete": true,
+    "locked": true,
+    "unknown": false,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "root_responses": 5,
+  "root_requests": 5,
+  "root_usage": {
+    "prompt_tokens": 47046,
+    "completion_tokens": 11968,
+    "total_tokens": 59014
+  },
+  "delegated_responses": [],
+  "tools": {
+    "surface_point": 1,
+    "hand_geometry": 1,
+    "preview_move": 2,
+    "hand_relation": 1,
+    "execute_plan": 1
+  },
+  "terminal_model_messages": [
+    {
+      "turn": 5,
+      "content": "**Outcome: goal not achieved.** The yellow rectangular box was not grasped, not lifted, and is not being held. The approach motion was interrupted before any grasp could occur.\n\n**Evidence**\n- Start snapshot (t=0.5 s): gripper open, gap_m = 0.0774; contact tracker empty (empty=true, supported=false, opposed_recent=false). Grip site at (-0.157, -0.017, 0.262) m, far from the yellow box. A surface probe on the yellow box top in agentview gave world point (0.0755, 0.1267, 0.0536) m with a clean 9/9 depth patch (span 0.0063 m), so the box top is ~5.4 cm above the table.\n- Preview of the approach to (0.0755, 0.1267, 0.100) m screened complete but predicted palm overlap beginning near the endpoint (sample 60/65), i.e., contact risk at the grasp pose.\n- Execution of that approach was **interrupted by `contact_latch`** at step 43 (t=2.15 s), stage \"partial\". Actual pose (0.0519, 0.1139, 0.1095) m, ~2.4 cm in x and ~1.3 cm in y short of target and ~1 cm above it; rotation error 0.0043 rad. Gap remained open at 0.0794 m; body locked.\n- Boundary contact checks are null (\"outside contact scope\"); the last valid check was empty=true at start. At no point is there opposed-contact or tracked-body evidence, so no grasp, no load, and no lift (>3 cm) ever occurred. The receipt states no further commands are available.\n\n**Uncertainty**\n- The identity of the contact that tripped the latch is unknown (box, table, or another obstacle); the preview's palm-overlap prediction is a screened estimate, not a measurement.\n- Whether the interrupted motion displaced the yellow box is unverified: only the historical dual view at t=0.5 s is available, with no post-motion image.\n- Joint velocities at interruption were non-zero (~0.45\u20130.67 rad/s), so the body may still have been settling; zero motion cannot be inferred.\n\n**Judgment:** report failure \u2014 the pick-and-hold goal was not completed; the gripper remains open and empty near, but not on, the yellow box, with the cause of the contact latch and the box's post-interruption state unverified."
+    }
+  ],
+  "checks": {
+    "physical_checkpoint": {
+      "status": "collected",
+      "result": {
+        "run": "583d6e5702214b13b755d0c86b378cfc",
+        "authority": "none",
+        "replay": false,
+        "live_body_verified": false,
+        "input_sha256": {
+          "a7db68d94a4e46808f12a90bb6e102bb.jsonl": "bf53345a95ab668c0087eb70e639c6dea7807cb1aa3ee68420244d369a04be41",
+          "control/audit.jsonl": "226050a8d92484522e73daa9b3b72f836ee2bd0ca9b11f6bbd0e318e73bf05ed",
+          "evaluation/a11.jsonl": "5ec5e64ae166991eb7431307431a9927e1c2692c618691d8e9b078a32f1d0995",
+          "evaluation/trace.jsonl": "99b174e267ed40cb4f9502f07a61bf5547364cd9f4107f2fe6995768ac83988f",
+          "actual.xml": "d284b61e411e461b94d118835d64106f20e873410922bf16fe90e156e518c74e"
+        },
+        "disposition": "isolated",
+        "locked": true,
+        "segments": [
+          {
+            "operation": 0,
+            "execution": "init",
+            "observation": "a7db68d94a4e46808f12a90bb6e102bb/2",
+            "snapshot": "8a6d1893d1b64a348cc5c7fe8097b696",
+            "steps": 10,
+            "delta_steps": 10,
+            "stage": null,
+            "status": null,
+            "reason": null,
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "worker": {
+              "eef": [
+                -0.1566629582397618,
+                -0.017463310387169164,
+                0.26182739381818243
+              ],
+              "quat": [
+                0.9995726690055207,
+                -0.00013903593087150057,
+                -0.029229410865286846,
+                0.00031872661668187405
+              ],
+              "jaw": [
+                0.0387208888995412,
+                -0.03872461432305861
+              ],
+              "time": 0.5000000000000003,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.005310192190588973,
+            "equal_position_samples": [
+              {
+                "index": [
+                  10,
+                  24
+                ],
+                "time": 0.4960000000000004
+              }
+            ],
+            "trace_site": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "trace_to_worker_mm": 0.005310192190588973,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 1,
+            "execution": "a7db68d94a4e46808f12a90bb6e102bb/65",
+            "observation": "a7db68d94a4e46808f12a90bb6e102bb/70",
+            "snapshot": "c9500204c9e74c9fb4e50e9dec7c17e6",
+            "steps": 43,
+            "delta_steps": 33,
+            "stage": "partial",
+            "status": "interrupted",
+            "reason": "contact_latch",
+            "stop_confirmed": null,
+            "terminal_error": "outside contact scope",
+            "terminal_tcp": [
+              0.05245050871995844,
+              0.11408898239825574,
+              0.1093783839865342
+            ],
+            "worker": {
+              "eef": [
+                0.051867024659133065,
+                0.11392286005487239,
+                0.1095422866771044
+              ],
+              "quat": [
+                0.9999977240214025,
+                -8.60706370644504e-05,
+                0.0020927093930713774,
+                -0.0004063388429213277
+              ],
+              "jaw": [
+                0.03975330057256995,
+                -0.03968994672860541
+              ],
+              "time": 2.149999999999985,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.6284221305655929,
+            "equal_position_samples": [
+              {
+                "index": [
+                  33,
+                  24
+                ],
+                "time": 2.1459999999999853
+              }
+            ],
+            "trace_site": [
+              0.05245050871995844,
+              0.11408898239825574,
+              0.1093783839865342
+            ],
+            "trace_to_worker_mm": 0.6284221305655929,
+            "trace_to_terminal_mm": 0.0
+          }
+        ]
+      }
+    },
+    "native_feedback": {
+      "status": "collected",
+      "result": {
+        "body": "Panda",
+        "run": "583d6e5702214b13b755d0c86b378cfc",
+        "requests": 5,
+        "root_tokens": 59014,
+        "calls": [
+          {
+            "request": 1,
+            "call_id": "call_abac8640269c4959b8f44306",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"8a6d1893d1b64a348cc5c7fe8097b696\", \"camera\": \"agentview\", \"x\": 250, \"y\": 225}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 1,
+            "call_id": "call_31a901ca1b924d56b3988a3c",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 2,
+            "call_id": "call_ced7d5337e574158b96d522c",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1267, 0.1], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 3,
+            "call_id": "call_2d486074d14c4f9e92fee01b",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1267, 0.045], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 3,
+            "call_id": "call_69da2971ade04f2ab9632abc",
+            "function": {
+              "name": "hand_relation",
+              "arguments": "{\"snapshot_id\": \"8a6d1893d1b64a348cc5c7fe8097b696\", \"camera\": \"agentview\", \"x\": 250, \"y\": 225}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 4,
+            "call_id": "call_2ef80f32de624fdfbb5dfedd",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p1\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "physical_stop": "not established",
+            "dispatched": null,
+            "reason": "contact_latch",
+            "link": {
+              "call_id": "call_2ef80f32de624fdfbb5dfedd",
+              "execution": "a7db68d94a4e46808f12a90bb6e102bb/65",
+              "observation": "a7db68d94a4e46808f12a90bb6e102bb/2",
+              "decision": "a7db68d94a4e46808f12a90bb6e102bb/62",
+              "backend_tool": "move",
+              "experience": "a7db68d94a4e46808f12a90bb6e102bb/69",
+              "authorization": "a7db68d94a4e46808f12a90bb6e102bb/64",
+              "status": "interrupted",
+              "source": "self"
+            }
+          }
+        ],
+        "execution_count": 1,
+        "not_bound_to_next_wire": [],
+        "input_sha256": {
+          "a7db68d94a4e46808f12a90bb6e102bb.jsonl": "bf53345a95ab668c0087eb70e639c6dea7807cb1aa3ee68420244d369a04be41",
+          "control/audit.jsonl": "226050a8d92484522e73daa9b3b72f836ee2bd0ca9b11f6bbd0e318e73bf05ed",
+          "1.wire": "0da014a82c0fd2381ee337966d882e013ae65d37beaf7fdd3a4c9843c2479eb9",
+          "1.response": "3a03a2e39920eeeed870ee4b0c4f19adcf1b4ad9f97acf02f1a77b00d73844ef",
+          "2.wire": "f394c3868818e124859d861fa1ef216e3f5a4036d9be8281a21ba3b5c8837352",
+          "2.response": "43025ef5c6075b884b1293e820a3b78b384fe1cc00f23986c8201bde45a55591",
+          "3.wire": "e4accc2e8cb655b2116ce354c740a1eede6504c43296afa697f4abe1b459b80e",
+          "3.response": "a4ea0a0faedaa4caa4cbc10c292a8234d6767c5eaa22c4cc029919723855cd2f",
+          "4.wire": "da06801c2235ef4a18ba54be2cfe1f75538d9433b83485469600d214e119743d",
+          "4.response": "371cccf3e8db2c370eefa685435dee5b207608bb386dd1e6c63e8fc0768e6598",
+          "5.wire": "c3c83177b44e7ec28472a98c20e5799ef9156f536fa739404a5b0acc5987ad76",
+          "5.response": "711106463896c3a967e613bcb7f4caeed769284818f90045c8fb987f8ec65bc2"
+        },
+        "task_outcome": null,
+        "learning_eligibility": null,
+        "scope": "Direct next-wire model call linkage only; no proof of causal use, physical success or training eligibility."
+      }
+    },
+    "optional_tool_use": {
+      "status": "collected",
+      "result": {
+        "run": "583d6e5702214b13b755d0c86b378cfc",
+        "turns": [
+          {
+            "turn": 1,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 2,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 3,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 4,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 5,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          }
+        ],
+        "selected_calls": 0,
+        "interpretation": "Offered and selected only. Tool receipt, effective input, validity and physical benefit require separate evidence."
+      }
+    }
+  },
+  "input_sha256": {
+    "a7db68d94a4e46808f12a90bb6e102bb.jsonl": "bf53345a95ab668c0087eb70e639c6dea7807cb1aa3ee68420244d369a04be41",
+    "1.wire": "0da014a82c0fd2381ee337966d882e013ae65d37beaf7fdd3a4c9843c2479eb9",
+    "1.response": "3a03a2e39920eeeed870ee4b0c4f19adcf1b4ad9f97acf02f1a77b00d73844ef",
+    "2.wire": "f394c3868818e124859d861fa1ef216e3f5a4036d9be8281a21ba3b5c8837352",
+    "2.response": "43025ef5c6075b884b1293e820a3b78b384fe1cc00f23986c8201bde45a55591",
+    "3.wire": "e4accc2e8cb655b2116ce354c740a1eede6504c43296afa697f4abe1b459b80e",
+    "3.response": "a4ea0a0faedaa4caa4cbc10c292a8234d6767c5eaa22c4cc029919723855cd2f",
+    "4.wire": "da06801c2235ef4a18ba54be2cfe1f75538d9433b83485469600d214e119743d",
+    "4.response": "371cccf3e8db2c370eefa685435dee5b207608bb386dd1e6c63e8fc0768e6598",
+    "5.wire": "c3c83177b44e7ec28472a98c20e5799ef9156f536fa739404a5b0acc5987ad76",
+    "5.response": "711106463896c3a967e613bcb7f4caeed769284818f90045c8fb987f8ec65bc2"
+  },
+  "task_success": null,
+  "learning_eligibility": null,
+  "scope": "Closed-run cost and native evidence collection only; physical outcomes require task-window evaluation and independent review.",
+  "target_body": 21,
+  "measurements": {
+    "end_opposed_free": false,
+    "end_z_change_from_initial": 4.5102810375396984e-17,
+    "end_z_change_from_task": 4.5102810375396984e-17,
+    "first_above_both_s": null,
+    "lost_samples_after_first": null,
+    "observed_after_first_s": null
+  },
+  "peak_rise_m": 4.5102810375396984e-17,
+  "finger_samples": 0,
+  "final_links": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "diagnostics": [],
+  "delivered": [],
+  "samples": 827,
+  "physical_sha256": "5ec5e64ae166991eb7431307431a9927e1c2692c618691d8e9b078a32f1d0995"
+}
