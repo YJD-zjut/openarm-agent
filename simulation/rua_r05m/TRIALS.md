@@ -253,3 +253,5 @@ I00-P13 固定共同0146111实际OpenArm BodyTask导入/原生查询，预核19�
 M05-ARCH13 I00-P13原生初始化/查询原档学校第二副本，原run不改，复用archive_original_runs逐SHA；零模型/任务动作。
 
 M05-ARCH14 ARCH13复用旧归档根触发exist_ok=False而失败，原件保留；ARCH14新独立远端R05M-LOCAL-ARCH14目录，不覆盖旧归档，逐SHA核。
+
+I01-P31 D103–105原输入原样及追加system archive元数据与实际响应；D107/108完整67项包同前10trace、右指篮子接触/守护，无新增模型积分。
