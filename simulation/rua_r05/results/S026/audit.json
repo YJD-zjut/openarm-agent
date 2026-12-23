@@ -1,0 +1,222 @@
+{
+  "run": "e805fa5ccd6443718a91c32fd80df1d6",
+  "end": {
+    "id": "ca5bceff9a694d5cb0bf2b95b3440279/139",
+    "kind": "end",
+    "wall_ns": 3238992535426,
+    "locked": true,
+    "unknown": true
+  },
+  "closure": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": true,
+    "interaction_complete": true,
+    "locked": true,
+    "unknown": true,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "root_responses": 10,
+  "root_requests": 10,
+  "root_usage": {
+    "prompt_tokens": 98787,
+    "completion_tokens": 7921,
+    "total_tokens": 106708
+  },
+  "delegated_responses": [],
+  "tools": {
+    "surface_point": 2,
+    "hand_geometry": 1,
+    "detail": 1,
+    "preview_move": 3,
+    "execute_plan": 1,
+    "past_view": 2,
+    "last_receipt": 2
+  },
+  "terminal_model_messages": [
+    {
+      "turn": 8,
+      "content": "**Judgment: the goal was not achieved.** I am finishing with a report because no further commands are permitted and no post-motion observation exists.\n\n**What was done and observed:**\n- Pre-motion snapshot (t=0.5 s): gripper open (gap 0.077 m), contact tracker empty, no opposed contact. The yellow box sits on the table at roughly world (-0.047, 0.140, 0.052) \u2014 confirmed by two independent surface reads (agentview and eye-in-hand) with valid 3\u00d73 depth patches.\n- I executed a single approach move to world (-0.047, 0.140, 0.045), i.e. descending onto the yellow box with jaws aligned along world Y. A preview of this path showed no self-collision but did show finger overlap samples at a slightly lower target, so contact risk was known.\n\n**Outcome against the goal:**\n- No grasp was attempted or evidenced (no opposed contact, no load, gap never closed).\n- No lift >3 cm, no \u22655 cm translation in negative world Y, no placement, and no hand withdrawal occurred.\n- The move receipt returned status **unknown** (ValueError, \"inconsistent evidence\"); the unverified backend report mentions \"unexpected contact,\" but its acknowledgement failed verification. Physical stop is not established, and I cannot infer zero motion or current state from it.\n\n**Uncertainty:**\n- The actual post-move pose, contact state, and whether the box was disturbed are unverified. The only available image (historical index 2) is the pre-motion snapshot, so nothing confirms the box's current position or that the gripper avoided it.\n- The yellow box's identity as the target is visually consistent but not confirmed by any contact or tracking field.\n\n**Conclusion:** The task failed at the first step \u2014 the box was never picked up, lifted, or moved. The final physical state is unknown and cannot be confirmed with the available reads."
+    },
+    {
+      "turn": 10,
+      "content": "**Outcome: the goal was not achieved.** No part of the blue-cube task was completed, and I have no verified post-motion state.\n\n**Evidence:**\n- The only available image (historical index 2, pre-motion, t=0.5 s) shows the blue cube resting on the table at the left, the yellow box at the right, and the gripper open (gap 0.077 m) with an empty contact tracker \u2014 no opposed contact, no load.\n- The single motion I executed was a descent toward the **yellow** box's surface point (world \u2248 (-0.047, 0.140, 0.052)), not the blue cube. Its receipt returned status **unknown** (ValueError, \"inconsistent evidence\"); the backend report failed verification and mentions \"unexpected contact,\" but physical stop is not established and no current snapshot exists.\n- At no point was there any grasp attempt, closure, or contact evidence involving the blue cube. Therefore no lift >3 cm, no \u22655 cm translation in +Y, no placement, and no verified hand withdrawal occurred.\n\n**Uncertainty:**\n- The gripper's actual post-motion pose and contact state are unverified; I cannot infer zero motion or continued clearance from the unknown receipt.\n- The blue cube's position is known only from the pre-motion snapshot. There is no evidence it was disturbed, but I also cannot confirm it remains exactly where it was.\n- Object identity (blue cube vs. yellow box) rests on visual appearance only; no contact or tracking field confirms it.\n\n**Conclusion:** The blue cube was never picked up, lifted, moved, or placed, and the hand was not verified to withdraw. The task failed at the first step, and the final physical state is unknown."
+    }
+  ],
+  "checks": {
+    "physical_checkpoint": {
+      "status": "collected",
+      "result": {
+        "run": "e805fa5ccd6443718a91c32fd80df1d6",
+        "authority": "none",
+        "replay": false,
+        "live_body_verified": false,
+        "input_sha256": {
+          "ca5bceff9a694d5cb0bf2b95b3440279.jsonl": "eb46583ec7fe0a69ba5bd6c8448122b4b135c4cf29cd04195a7fdb939b82e927",
+          "control/audit.jsonl": "cd1392b015379b69f0e9d6733794212af5cd7558604745b66f8267bcbf049d7a",
+          "evaluation/a11.jsonl": "6de8fdfbd9ecf5cd379d91c4e68bebb063b5423bb0db647223053ee057cf95c2"
+        },
+        "disposition": "unresolved",
+        "reason": "unfinished or unknown execution"
+      }
+    },
+    "native_feedback": {
+      "status": "unresolved",
+      "error": "incomplete execution chain"
+    },
+    "optional_tool_use": {
+      "status": "collected",
+      "result": {
+        "run": "e805fa5ccd6443718a91c32fd80df1d6",
+        "turns": [
+          {
+            "turn": 1,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 2,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 3,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 4,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 5,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 6,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 7,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 8,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 9,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 10,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          }
+        ],
+        "selected_calls": 0,
+        "interpretation": "Offered and selected only. Tool receipt, effective input, validity and physical benefit require separate evidence."
+      }
+    }
+  },
+  "input_sha256": {
+    "ca5bceff9a694d5cb0bf2b95b3440279.jsonl": "eb46583ec7fe0a69ba5bd6c8448122b4b135c4cf29cd04195a7fdb939b82e927",
+    "1.wire": "a84b527405d22330e078d4a2dcd7facc63356078f55c667496936cdc2323d1ef",
+    "1.response": "ae56fb5249b6254795bd4c29262f2affd02f62c726b8afb961fbda1e75a5d3c3",
+    "2.wire": "ea5d70bce38e0533f605e2af5a25258ce759ee26be4b4e2715ef21d18249b799",
+    "2.response": "c7eb0bd679db7665f2fd9ec9d7561ffd076aff921f6458c18be0d7f07055a34d",
+    "3.wire": "516664756e1b7b98ee983d91c994687754e4c4cdc025ef215aca37aaac191f47",
+    "3.response": "26a2533ee57a7bba7241ded4bd9e6e1d7bb3f7f67b00018dea2255a8052c46bc",
+    "4.wire": "65b9adf048a116be9b10b656d6cf832aaada0a3b022eae457adbdafecf404285",
+    "4.response": "87625f513741d494f46ca271b784a0929a5f3110c4b0c3e0a51a281d5ec889fa",
+    "5.wire": "02d70596791fcc64e28df382996fd8f334092bc1b43cd7efa4bf18cffa4e8aee",
+    "5.response": "c23a2471040893551528571e7f61d6f3bd10a83d4e6fe793c8e8d6bcb9d17b1d",
+    "6.wire": "fb479dd42243157793a7771011cab99dbbe8287d3e264008f245e3e8fe7c997f",
+    "6.response": "9e24920f87841eea71ba042407602087baff6b2818dff515fcd2cc609ae8c5e3",
+    "7.wire": "a8dc6fd0c320ae198b5c5e13d55014570b1d03b91f5e1a2ddb94de2b959c98e9",
+    "7.response": "3013338675b44c82c184edb5a66bd4783472796f02b8ac353dccfaa8be634c47",
+    "8.wire": "a738c85b17b680baacedcc87c827530eda33c8b4c736fd736c3bfdae98765178",
+    "8.response": "cd57e2ddfe3d0eadf9abe75dc44c6de71003fddd78b9d4679eb772f6933745ac",
+    "9.wire": "d0b3fa939a97c30674c3135b49a3c7ed015c2142aba10283033eb4359ff23250",
+    "9.response": "741d4cb065aa1eb59ca8a0cd707a758cd2028ccf420f899af056b4a8a7b1f63c",
+    "10.wire": "dcadf1573864ff3fd0f6e77165e31179070903e103206952317e2d2bffeef41a",
+    "10.response": "505bff9ec8798849c1d41bb12eeb701ffe9b6b62cbdd4acebf27593e8b19affa"
+  },
+  "task_success": null,
+  "learning_eligibility": null,
+  "scope": "Closed-run cost and native evidence collection only; physical outcomes require task-window evaluation and independent review."
+}
