@@ -1,0 +1,404 @@
+{
+  "run": "16aa1cd079e84624904a6e5991936702",
+  "end": {
+    "id": "ad3d7cea8cdb446194101db723b36dc0/320",
+    "kind": "end",
+    "wall_ns": 2647250049568,
+    "locked": true,
+    "unknown": true
+  },
+  "closure": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": true,
+    "interaction_complete": true,
+    "locked": true,
+    "unknown": true,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "root_responses": 21,
+  "root_requests": 21,
+  "root_usage": {
+    "prompt_tokens": 393084,
+    "completion_tokens": 11079,
+    "total_tokens": 404163
+  },
+  "delegated_responses": [],
+  "tools": {
+    "surface_point": 5,
+    "hand_geometry": 1,
+    "preview_move": 2,
+    "execute_plan": 2,
+    "observe": 4,
+    "gripper": 1,
+    "maintain_pose": 1,
+    "move": 2,
+    "lower_until_support": 1,
+    "last_receipt": 1,
+    "past_view": 2
+  },
+  "terminal_model_messages": [
+    {
+      "turn": 18,
+      "content": "**Outcome report (task ad3d7cea8cdb446194101db723b36dc0/5):**\n\n**Verified completed:**\n1. **Grasp:** The blue cube was grasped \u2014 opposed finger contact confirmed (empty=false, opposed_recent=true), gap settled at ~0.051 m, consistent with holding the cube.\n2. **Lift:** Grip site raised from z\u22480.046 m to z\u22480.128 m, with the cube top surface measured at ~0.05 m at grasp. The cube was carried well more than 3 cm clear of the table.\n3. **Y translation:** Grip site moved from world Y\u2248\u22120.070 m to Y\u2248+0.0007 m \u2014 a displacement of ~7.1 cm in the positive world Y direction, exceeding the 5 cm requirement, while opposed contact was maintained throughout.\n\n**Unverified / uncertain:**\n4. **Placement and withdrawal:** The final `lower_until_support` command returned status **unknown** \u2014 the backend report failed acknowledgement verification (\"inconsistent evidence\", first reported \"payload collision\"), physical stop was **not established**, and no further commands are permitted. I cannot confirm from any verified evidence that:\n   - the cube was actually set down on the table at the new location,\n   - the gripper released and withdrew,\n   - or whether the cube was dropped, displaced, or is still held.\n\n**Judgment:** The pick, lift (>3 cm), and +Y move (\u22655 cm) portions of the goal are supported by verified contact and pose evidence. The final placement-and-withdraw step is unconfirmed; the last known verified state was the cube held at (0.095, 0.001, 0.128) m. The actual final outcome of the placement cannot be reported with confidence."
+    },
+    {
+      "turn": 21,
+      "content": "**Outcome report for the yellow-box goal:**\n\n**I cannot execute this task in the current session.** The only tools available to me now are historical reads (`past_view`) and the recorded receipt (`last_receipt`) \u2014 there is no live state, no motion, and no gripper control. I will not invent feedback.\n\n**Evidence from the record:**\n\n1. **Last verified state** (snapshot `fab302d2\u2026`, sim time 5.70 s): the gripper held the **blue cube** (opposed contact confirmed, gap \u2248 0.051 m) at world (0.095, 0.001, 0.128) m \u2014 lifted and displaced +7 cm in Y from its original position.\n\n2. **The subsequent placement command** (`lower_until_support` toward z = 0.03 m) returned status **unknown**: the backend report failed acknowledgement verification (\"inconsistent evidence\", first reported \"payload collision\"), physical stop was **not established**, and no further commands were permitted after that failure. Whether the blue cube was set down, dropped, or is still held is **unverified**.\n\n3. **Yellow box location** (from earlier surface reads at the same scene): approximately world (0.11, \u22120.05 to \u22120.085, 0.02\u20130.05) m \u2014 still on the table in the historical images, never grasped.\n\n**Judgment:**\n- The yellow-box task (pick, lift >3 cm, move \u22655 cm in \u2212Y, place, withdraw) was **not performed at all**. No motion toward it was ever commanded or executed.\n- **Uncertainty:** the current physical state is unknown. The gripper may still contain the blue cube above the table, which would need to be resolved (released) before any yellow-box manipulation could safely begin. The yellow box's exact current position and orientation are only known from historical captures, not a current snapshot.\n\n**Recommendation:** restore motion capability and take a fresh observation before attempting the yellow-box task; first confirm and clear whatever the gripper is currently holding."
+    }
+  ],
+  "checks": {
+    "physical_checkpoint": {
+      "status": "collected",
+      "result": {
+        "run": "16aa1cd079e84624904a6e5991936702",
+        "authority": "none",
+        "replay": false,
+        "live_body_verified": false,
+        "input_sha256": {
+          "ad3d7cea8cdb446194101db723b36dc0.jsonl": "e461608294ee9b9ef90f5de634b9e553de1ff99b14207d60d3483d290ae2a9f6",
+          "control/audit.jsonl": "10494c26321dc703b6fea502afb112bb6d4e7240028c6d7ad931eb19dd086238",
+          "evaluation/a11.jsonl": "562478ee68a3e0166ee0438ec97e5ea4341a13825bede92a28e72114f0860d2a"
+        },
+        "disposition": "unresolved",
+        "reason": "unfinished or unknown execution"
+      }
+    },
+    "native_feedback": {
+      "status": "unresolved",
+      "error": "incomplete execution chain"
+    },
+    "optional_tool_use": {
+      "status": "collected",
+      "result": {
+        "run": "16aa1cd079e84624904a6e5991936702",
+        "turns": [
+          {
+            "turn": 1,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 2,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 3,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 4,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 5,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 6,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 7,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 8,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 9,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 10,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 11,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 12,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 13,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 14,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 15,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 16,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 17,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 18,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 19,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 20,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 21,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          }
+        ],
+        "selected_calls": 0,
+        "interpretation": "Offered and selected only. Tool receipt, effective input, validity and physical benefit require separate evidence."
+      }
+    }
+  },
+  "input_sha256": {
+    "ad3d7cea8cdb446194101db723b36dc0.jsonl": "e461608294ee9b9ef90f5de634b9e553de1ff99b14207d60d3483d290ae2a9f6",
+    "1.wire": "8ae69b6045193b81795906d7faeb8152e8c25ed4a83a501a79dbfa5a203eb54d",
+    "1.response": "428ef864cf37ff3fb088f6a1fc416f660c9a8fb8a7d7933b50f131dfb171f81c",
+    "2.wire": "0ae7ab06ea55d0d2e8106fc1876738ec3573c8373179aaeb4acbc913c5107a1a",
+    "2.response": "178f0dec3bb1e7d7046abc362a9942b964243e7617ae2d959a72d437fae48d97",
+    "3.wire": "d6de4b6c2a5d8a7e9497931da1c47201dcaef37d9030ef9308a66e53f632ff77",
+    "3.response": "b1d164b3018b930225a8b433373f761e690fec30f74d7f1273109f96890bebac",
+    "4.wire": "0cc059972fd198fbe526db30d8c9c974d4e45e00f06a0fd9c3bdbec746257c74",
+    "4.response": "01769a9a94a29ebe51b0c07f939d9667bbad1dcfc02afeb5c4977825d12cd28d",
+    "5.wire": "6f1f952bde822449809e8a4d110c1ffea4f710022c2f29570df32b51d3f35526",
+    "5.response": "6e9a0561e5777d857e09f428a65c933cc9c91503a9be095e5d5e4a1ef6a6b3c8",
+    "6.wire": "ec44d6470a23a55574122d52acf42c0fcd4cc7978af0e1b007c4ab340b2e2722",
+    "6.response": "8704a1d7973e321357e9b7433065e5a5591b7ef05f8b068d23737d96e5da85ab",
+    "7.wire": "ee921f38531442c2a29a2b039ae21417a4fba6674520c5fbf0d0c5c687930d5b",
+    "7.response": "18d4a38baefc5f96fd6e17f90aaa0569cad394cb4e589e54c3f0cd7e5c98f849",
+    "8.wire": "497698bcef4b1b3e0f0da979d50305877922ee9bdc16f8634417bb99b1f864b5",
+    "8.response": "42469d5c92d6668df7d47434ebccc75c327c2e1a77d79fb436a34d940770ab56",
+    "9.wire": "24d708d1bc9aeb7092e2866018bba9900241f1deca2507eca80fa67321165915",
+    "9.response": "66389e8a9107584b83a1d9f7d0d2e26007f36fdd99379dd5eead706ab4fb16d5",
+    "10.wire": "7ea58a09ddec4d40f905bcb744724d4fb95f04bb7484cd47744fc699b540ee7b",
+    "10.response": "ffd79b25de5182a91f57fac4b47dacb959dd0589bd63129e61dc06e42704558d",
+    "11.wire": "4c8e1fc69708c999f9aac0c4d9b7eed977f2144210814fc84d59258f86a7033a",
+    "11.response": "6306432c131c03bd0770b630a5bceaf0675f25cd295d437ffa96e2f08b7a22d1",
+    "12.wire": "2b8b5089ed1f6c7ca983293624b64fe1ebcc82e0a77cc036418764eee83f59c5",
+    "12.response": "b4f40b02bf6d7eeeed1cbe91e9203176e0a59ab46f3f1de76283b1648047feb4",
+    "13.wire": "56c2047afc494ddcb717d351bc7e33bf608d35b8d31e64cb25ab4b491ecb928d",
+    "13.response": "e0f4702f770249f99e0e0d433ce76c7c3e1487bd253d1e68db4f42b815944387",
+    "14.wire": "06b2cab742dc03f28c1876e653dc93a10ceab9acaca69f8f31fb781e388631b9",
+    "14.response": "9f588a0bd8352828d8ea52e99455fdda2f0830d8ce0e4ceba8b4a3263a466601",
+    "15.wire": "06ac7c3f9ee4deb894cd3e58ea531dc1b30e5714d61a14db40f1c191489af0b5",
+    "15.response": "f56ff33ad9538bba4d435606014c4e8ec66c989a0ae3bdc9a5a9d2b28de1ad71",
+    "16.wire": "2fb62a51236c44085850889bcd2f596b21d4a1c09ef9b21ce5568a6a315fdb78",
+    "16.response": "55dddaf9f076b7fd452d0a291451d84282665ec2074796c755c75f0409925321",
+    "17.wire": "16acc57fabafde3b0a3ee5f732629af5cd66505269d01e62bd65c690e837a99c",
+    "17.response": "89981c02d40af0d6387046a795e06084fe7ee75a85b8cecae3cbd611c4455fd0",
+    "18.wire": "14663558e45c71a76a1f0976692f94bfc19726f472435ca29cf68bc6062e015d",
+    "18.response": "b2f2785c894c8887f707d03132d1a832b4b05945d87a8d026954d33bc9c8c279",
+    "19.wire": "5e9f032a6616ac3144d6c8b8b7cfcacd59fb01f4729b8896766b16e129d485b5",
+    "19.response": "b7bedffbfbda8af8f4640184a5e271e8548f3067874df1e6042b31991a6406ac",
+    "20.wire": "66a55b41fd9305cc5dee9ed9376ce5fa682943f2e434dac975c858d4f32998bb",
+    "20.response": "c7878981ea493b880dae6e58e9406d3c8c303dee8a8b4bb881eeafff118e3b98",
+    "21.wire": "d665c6992f453dce99251832af0d6135ccd1787f5a2e1ac749f5ab6e7f5aa75c",
+    "21.response": "acf7b6a55bb8737850bffb8e4c8e3c3f0fd3ea7dcdceb4e15227bc561ff66f64"
+  },
+  "task_success": null,
+  "learning_eligibility": null,
+  "scope": "Closed-run cost and native evidence collection only; physical outcomes require task-window evaluation and independent review."
+}
