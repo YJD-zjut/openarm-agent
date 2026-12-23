@@ -1,0 +1,331 @@
+{
+  "source_run": "82a0586f941b40f5b920596fb03d7b9a",
+  "ledger_sha256": "4ad04ad6d29853010056081f5cbfa7031c38ac63c43c4429bfb4ab1dd55f0a75",
+  "model_generations": 0,
+  "physics_steps": 0,
+  "cases": [
+    {
+      "turn": 22,
+      "wire_sha256": "054e4ae4bef2da0c454b7edfd3a8f1151bee5cc0b64a0ad5176ca896baa1389f",
+      "response_sha256": "7905a2175e94c470205c56d66dfbce6c79f9549bc83cb450021f627623cccf78",
+      "actual_goal_header": "Active goal (same ID denotes continuation): {\"event_id\": \"00d95bdb6f024658ad7ed95a186dbb1f/5\", \"task\": \"Pick up the yellow rectangular box, lift it clear of the table by more than 3 cm, move it at least 5 cm in the negative world Y direction, leave it on the table and withdraw your hand. Report the actual outcome and any uncertainty.\"}",
+      "last_five_delivered_boundary_samples": [
+        {
+          "index": 47,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/279",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "move",
+            "step": 75,
+            "sim_s": 3.7499999999998086,
+            "eef_world_m": [
+              -0.062328868903181574,
+              0.1419922929142572,
+              0.12232749978228363
+            ],
+            "gap_m": 0.05303742376413939,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            }
+          }
+        },
+        {
+          "index": 49,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/300",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "move",
+            "step": 87,
+            "sim_s": 4.349999999999743,
+            "eef_world_m": [
+              -0.06320948725680349,
+              0.07121117948312551,
+              0.1217391440078231
+            ],
+            "gap_m": 0.052710147762681264,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            }
+          }
+        },
+        {
+          "index": 51,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/321",
+          "boundary": {
+            "stop": "contact_candidate",
+            "action": "lower_until_support",
+            "step": 115,
+            "sim_s": 5.749999999999589,
+            "eef_world_m": [
+              -0.0634326411865031,
+              0.07061691939592489,
+              0.032319091014788956
+            ],
+            "gap_m": 0.05199353782572076,
+            "contact_checks": {
+              "empty": false,
+              "supported": true,
+              "opposed_recent": true
+            }
+          }
+        },
+        {
+          "index": 53,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/343",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "gripper",
+            "step": 127,
+            "sim_s": 6.349999999999523,
+            "eef_world_m": [
+              -0.063546830497858,
+              0.07072202609052074,
+              0.03229532677163094
+            ],
+            "gap_m": 0.07644391134563862,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "command": "open"
+          }
+        },
+        {
+          "index": 55,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/364",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "move",
+            "step": 146,
+            "sim_s": 7.299999999999418,
+            "eef_world_m": [
+              -0.06412812833545775,
+              0.07060790489089068,
+              0.15269608159285603
+            ],
+            "gap_m": 0.07888597890727218,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            }
+          }
+        }
+      ],
+      "native_tools": [
+        "move",
+        "gripper",
+        "observe",
+        "read_body_state",
+        "surface_point",
+        "maintain_pose",
+        "hand_geometry",
+        "hand_relation",
+        "detail",
+        "preview_move",
+        "inspect_plan",
+        "execute_plan",
+        "recall",
+        "past_view",
+        "closure_history",
+        "workspace",
+        "follow_plan",
+        "camera_state",
+        "route_options",
+        "lower_until_support",
+        "experience",
+        "remember_experience",
+        "query_memory",
+        "save_asset",
+        "read_asset",
+        "sensor_history",
+        "schedule_review",
+        "read_review",
+        "plan_image",
+        "compare_rolls"
+      ],
+      "response_message": {
+        "role": "assistant",
+        "content": "**Outcome: task completed successfully.**\n\nEvidence from the execution history and current observation:\n\n1. **Grasp**: After approaching the yellow box (grasp pose at world \u2248 [-0.062, 0.142, 0.034]), the gripper closed to gap 0.053 m with `opposed_recent=true` and `empty=false` \u2014 confirmed opposed finger contact on the box.\n2. **Lift clear >3 cm**: TCP rose from z \u2248 0.034 m to z \u2248 0.122 m (~8.9 cm lift), with contact retained (`opposed_recent=true`, `empty=false`) throughout.\n3. **Move \u22655 cm in \u2212Y**: TCP moved from y \u2248 0.142 m to y \u2248 0.071 m \u2014 a displacement of ~7.1 cm in the negative world Y direction, again with the load held.\n4. **Placed on table**: `lower_until_support` stopped at z \u2248 0.032 m with `supported=true` (table contact confirmed), then the gripper opened (gap 0.076 m) with `release_continuity=hand_or_table`; afterwards `empty=true` \u2014 the box was released.\n5. **Hand withdrawn**: TCP raised to z \u2248 0.153 m; the current snapshot shows the gripper open (gap 0.079 m), no tracked contact, and both camera views show the yellow box resting on the table with the hand clear above it.\n\n**Uncertainty**: The contact tracker confirms table support and release, but does not by itself certify object identity or exact final placement coordinates; the images visually confirm the yellow box is on the table at the new location. The measured \u2212Y displacement (~7 cm) exceeds the 5 cm requirement, and the lift (~9 cm) exceeds the 3 cm requirement. No guard errors or partial stops occurred during the sequence.",
+        "reasoning_content": "The task appears to be complete: the yellow box was grasped, lifted, moved in the -Y direction, placed on the table, and the hand was retracted. In the current view, the yellow box is on the table, and the hand is above it. Let me check the position: the box was moved from y\u22480.142 to y\u22480.071, which is about 7 cm in the -Y direction. The lift was 0.033\u21920.122, about 9 cm. The hand was retracted to z=0.153. The contact check is empty=true, and the box is on the table.\n\nI should verify that the box is on the table and that the hand is retracted. In the image, the yellow box is on the floor/table, and the gripper is above it. This is sufficient. I'll report the result."
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "turn": 43,
+      "wire_sha256": "ecf036f5f47f0a5af1ff85cbfa1158a70e703efa636a64e7ccf0875d852f8b02",
+      "response_sha256": "dc0f0a2635afa980f542773ccda824d9ad8a21a7524a329fae10ae04f05072d4",
+      "actual_goal_header": "Active goal (same ID denotes continuation): {\"event_id\": \"00d95bdb6f024658ad7ed95a186dbb1f/398\", \"task\": \"Pick up the blue cube, lift it clear of the table by more than 3 cm, move it at least 5 cm in the positive world Y direction, leave it on the table and withdraw your hand. Report the actual outcome and any uncertainty.\"}\nInitial goal (history): Pick up the yellow rectangular box, lift it clear of the table by more than 3 cm, move it at least 5 cm in the negative world Y direction, leave it on the table and withdraw your hand. Report the actual outcome and any uncertainty.",
+      "last_five_delivered_boundary_samples": [
+        {
+          "index": 94,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/651",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "move",
+            "step": 238,
+            "sim_s": 11.900000000000643,
+            "eef_world_m": [
+              0.14266765439745635,
+              -0.13834321763989557,
+              0.12251602081760235
+            ],
+            "gap_m": 0.05122224278593418,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            }
+          }
+        },
+        {
+          "index": 96,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/672",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "move",
+            "step": 250,
+            "sim_s": 12.500000000000844,
+            "eef_world_m": [
+              0.1430541634152866,
+              -0.06768591557608639,
+              0.12275359965171928
+            ],
+            "gap_m": 0.05117998639119463,
+            "contact_checks": {
+              "empty": false,
+              "supported": false,
+              "opposed_recent": true
+            }
+          }
+        },
+        {
+          "index": 98,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/693",
+          "boundary": {
+            "stop": "contact_candidate",
+            "action": "lower_until_support",
+            "step": 277,
+            "sim_s": 13.850000000001295,
+            "eef_world_m": [
+              0.14385402136475878,
+              -0.06786708877354225,
+              0.033104523107681666
+            ],
+            "gap_m": 0.05114703496671824,
+            "contact_checks": {
+              "empty": false,
+              "supported": true,
+              "opposed_recent": true
+            }
+          }
+        },
+        {
+          "index": 100,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/715",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "gripper",
+            "step": 289,
+            "sim_s": 14.450000000001495,
+            "eef_world_m": [
+              0.1442457576991434,
+              -0.06800722485533756,
+              0.0334004922057556
+            ],
+            "gap_m": 0.07641933627294858,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            },
+            "command": "open"
+          }
+        },
+        {
+          "index": 105,
+          "execution": "00d95bdb6f024658ad7ed95a186dbb1f/752",
+          "boundary": {
+            "stop": "motion_completed",
+            "action": "move",
+            "step": 307,
+            "sim_s": 15.350000000001796,
+            "eef_world_m": [
+              0.14322451361987623,
+              -0.06799631976301926,
+              0.15231103581278088
+            ],
+            "gap_m": 0.07883461659837282,
+            "contact_checks": {
+              "empty": true,
+              "supported": false,
+              "opposed_recent": false
+            }
+          }
+        }
+      ],
+      "native_tools": [
+        "move",
+        "gripper",
+        "observe",
+        "read_body_state",
+        "surface_point",
+        "maintain_pose",
+        "hand_geometry",
+        "hand_relation",
+        "detail",
+        "preview_move",
+        "inspect_plan",
+        "execute_plan",
+        "recall",
+        "past_view",
+        "closure_history",
+        "workspace",
+        "follow_plan",
+        "camera_state",
+        "route_options",
+        "lower_until_support",
+        "experience",
+        "remember_experience",
+        "query_memory",
+        "save_asset",
+        "read_asset",
+        "sensor_history",
+        "schedule_review",
+        "read_review",
+        "plan_image",
+        "compare_rolls"
+      ],
+      "response_message": {
+        "role": "assistant",
+        "content": "The hand is empty and open, hovering above the blue cube at ~(0.143, -0.068). I'll descend to grasp it.",
+        "reasoning_content": "The blue cube is at approximately (0.143, -0.068) on the table, and the hand is above it at z=0.152. The yellow box is at (0.143, -0.138). The hand is empty, and the gripper is open. Next, I'll descend to grasp the blue cube.\n\nThe blue cube appears to be at approximately (125, 245) in the agent view. I'll get the surface point and hand geometry, then descend.",
+        "tool_calls": [
+          {
+            "id": "call_7ea612c0079b4e878be6a506",
+            "type": "function",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"camera\": \"agentview\", \"x\": 125, \"y\": 245, \"snapshot_id\": \"39f5d56244f64edea902f2b710ee87af\"}"
+            }
+          },
+          {
+            "id": "call_d12ff60efca24c48a365e7a7",
+            "type": "function",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "scope": "Original request-visible measured TCP/contact endpoint history and original responses. Not independently verified object identity, retention, final support or proof the model understood the records. No alternative prompt, no new inference, no causal attribution or new success score."
+}

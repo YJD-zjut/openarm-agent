@@ -1,0 +1,242 @@
+E.EE...........r04a-zero-step tmpu0mxk9lh
+r04a-zero-step tmpni2lttz6
+.r04a-zero-step tmpgyqwcq8m
+execute_robot_action invalid_arguments
+execute_robot_action complete
+execute_robot_action invalid_arguments
+execute_robot_action complete
+......E..............E......s.E.E...
+======================================================================
+ERROR: test_nested_unknown (r04_archive_test.Archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_archive_test.py", line 11, in test_nested_unknown
+    source=next(e['result'] for e in events('R04S84') if e['kind']=='receipt' and e['result'].get('status')=='unknown' and e['result'].get('components'))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/f74e0b6247becd25d729e2a56895da242f4c60e9998b2894f20750077c365b61.b64'
+
+======================================================================
+ERROR: test_actual_decisions (r04_handoff_test.Handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_handoff_test.py", line 30, in test_actual_decisions
+    r=timing(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_timing.py", line 9, in timing
+    result=duplex(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_result.py", line 16, in duplex
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/5b81c3c664c375baf9f27e30aa640ca6ee80ff7ec83be165609cf5644df03251.b64'
+
+======================================================================
+ERROR: test_matching_prefix (r04_handoff_test.Handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_handoff_test.py", line 15, in test_matching_prefix
+    fixed=trace(64)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04_handoff_test.py", line 13, in trace
+    audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 10, in audit
+    a=json.loads(p.with_suffix('.json').read_bytes())
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/R04S64.json'
+
+======================================================================
+ERROR: test_archived_delivery (r04a_isolation_test.Closed) (tag='R04S101')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 14, in test_archived_delivery
+    r=review(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_pair_audit.py", line 14, in review
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/3eb5bcc1c1e3e0e7a116ab3d165aff19d1c8f9239f355028c3d65879750c0aae.b64'
+
+======================================================================
+ERROR: test_archived_delivery (r04a_isolation_test.Closed) (tag='R04S102')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 14, in test_archived_delivery
+    r=review(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_pair_audit.py", line 14, in review
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/3eb5bcc1c1e3e0e7a116ab3d165aff19d1c8f9239f355028c3d65879750c0aae.b64'
+
+======================================================================
+ERROR: test_archived_delivery (r04a_isolation_test.Closed) (tag='R04S103')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_isolation_test.py", line 14, in test_archived_delivery
+    r=review(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_pair_audit.py", line 14, in review
+    meta=audit(tag,False)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g_ledger.py", line 9, in audit
+    verify(p)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/68f04f19201323cf3b537b2548932ca9f3c29b1a6b152e98bc6decfdb893bc7d.b64'
+
+======================================================================
+ERROR: test_real_s84 (r04a_scope_test.Scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04a_scope_test.py", line 9, in test_real_s84
+    src=[e['result'] for e in events('R04S84') if e['kind']=='receipt' and e['result'].get('components')]
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/f74e0b6247becd25d729e2a56895da242f4c60e9998b2894f20750077c365b61.b64'
+
+======================================================================
+ERROR: test_real_omissions (r04b_pose_test.Rotation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_pose_test.py", line 23, in test_real_omissions
+    log=events(tag)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/a47d2fcaa6c66d18e5509a437cf017c5cbafcb83b97dcb5d2a52aee13953c044.b64'
+
+======================================================================
+ERROR: test_partial_replay_inputs (r04b_tasks_test.Check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_tasks_test.py", line 43, in test_partial_replay_inputs
+    self.assertRaises(StopIteration,partial,CheckOnly(),'R04S230')
+  File "/usr/lib/python3.10/unittest/case.py", line 738, in assertRaises
+    return context.handle('assertRaises', args, kwargs)
+  File "/usr/lib/python3.10/unittest/case.py", line 201, in handle
+    callable_obj(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_tasks.py", line 39, in partial
+    log=events('R04S104')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/68f04f19201323cf3b537b2548932ca9f3c29b1a6b152e98bc6decfdb893bc7d.b64'
+
+======================================================================
+ERROR: test_mixed (r04b_test.Contracts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_test.py", line 42, in test_mixed
+    log=events('R04S151')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03f_evidence.py", line 25, in events
+    verify(d)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02e_audit.py", line 59, in verify
+    restore(out,None)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in restore
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/re.py", line 209, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r02_pack.py", line 31, in <lambda>
+    raw=re.sub(b'@R02PNG([0-9a-f]{64})@',lambda m:(src.parent/(m[1].decode()+'.b64')).read_bytes(),
+  File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'r03c_data/a47d2fcaa6c66d18e5509a437cf017c5cbafcb83b97dcb5d2a52aee13953c044.b64'
+
+----------------------------------------------------------------------
+Ran 53 tests in 1.098s
+
+FAILED (errors=10, skipped=1)
