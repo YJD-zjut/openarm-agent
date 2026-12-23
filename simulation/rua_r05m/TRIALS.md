@@ -445,3 +445,5 @@ M03-SSH20 独立systemd本地19148到学校19042转发，仅自有SAM13。
 M05-P22 A15真实execute_grasp_attempt在1.5s触旧Fixture对block1的颜色回调异常，冻结原38231d5不改/不重试。候选SimpleFramework仅改sim_class为该Fixture直接父Live，去旧任务颜色回调不改物理积分/控制/保护；新原生单目标独立hold至1.55s，明确开发者保持积分非自主动作/抓取成功。
 
 M05-P23 P22只跨旧1.5秒起点，原同callback4秒恢复也访问block1；同候选独立新实例开发者保持至4.05s覆盖两边界，不重复模型/抓取，不改旧结果，原Live积分/控制/保护，零Agent动作/语言。
+
+M05-AUDIT15 独立托管等待真实A15 unit终态和原events，复制原physics/contacts/config/layout/operations/stages和数值轮响应到临时档运行原evaluate，不写原件；只看实际blue对象字段，不套红物体wrapper，分原部分执行/回执/终答/后被动采样。无新模型/积分/动作，不追通过，原候选和冻结树分开。
