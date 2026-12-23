@@ -558,3 +558,5 @@ M04-PV01 本地 isolated_job.py -m rua_r05m.preview_state_check 原SimpleFramewo
 M04-PV02 同PV01原生只读四条件，H14仅精确恢复grasp_height字段存在性，原操作/几何/求解规则不动。
 
 M04-TR01 本机 isolated_job.py -m rua_r05m.transport_scope_check 原A16目录，原关节/FK/观测高度与routes只读复算，碰撞阶段陷阱。真实dispatch/perform方法仅以合成place异常测反馈和同文本负控，零任务动作/积分/生成。输出audit.json。
+
+M04-TR02 本机 isolated_job.py -m rua_r05m.transport_wire_check，SimpleRelocate原生初始化、实际snapshot及外层调用，place方法以A16同类合成异常与真实无载荷拒绝交替，防串号，不触发任何运动/新模型。输出audit.json。
