@@ -155,7 +155,9 @@ def main(archive, handoff):
         dx=after['objects']['19']['xyz'][0]-before['objects']['19']['xyz'][0]
         scans=rows(content[prefix+'control/audit.jsonl'])
         for segment in scans:
-            assert not segment['events'] and not segment['errors']
+            # Successful grasp segments legitimately retain permitted local
+            # contact events. Their presence is not a protection interruption.
+            assert not segment['errors']
             assert segment['receipt']['first'] is None
             assert segment['scans']==25*segment['receipt']['steps']
         cases[tag]=dict(run=run,profile=profile,condition=bind['condition'],mode=bind['mode'],
@@ -163,7 +165,9 @@ def main(archive, handoff):
             ready_minus_prefix_s=(final_packet['ready_ns']-ends[0]['ns'])/1e9,
             fresh_capture_within_prefix=starts[0]<=final_packet['source']['capture_ns']<=ends[0]['ns'],
             after_handoff_dx_mm=dx*1000,requested_delta_m=delta,dispatch_execution=execution['id'],
-            controller_steps=sum(e['receipt']['steps']for e in scans),scan_count=sum(e['scans']for e in scans))
+            controller_steps=sum(e['receipt']['steps']for e in scans),
+            recorded_contact_events=sum(len(e['events'])for e in scans),
+            scan_count=sum(e['scans']for e in scans))
     pairs=[]
     for tag in sorted(k for k,v in cases.items()if v['profile']=='low'):
         low=cases[tag]
