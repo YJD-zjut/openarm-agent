@@ -29,14 +29,18 @@ def main(archive, manifest):
     assert [e['id']for e in ledger]==[owner+'/'+str(i+1)for i in range(len(ledger))]
     assert ledger[-1]['kind']=='end'and ledger[-1]['locked']and ledger[-1]['unknown']
     follow,=[e for e in ledger if e['kind']=='research_followup']
-    reference,=[e for e in ledger if e['kind']=='sample'and e['state']['id']==follow['state_id']]
+    references=[e for e in ledger[:ledger.index(follow)]
+                if e['kind']=='sample'and e['state']['id']==follow['state_id']]
+    assert references
+    assert all(e['state']==references[-1]['state']for e in references)
+    reference=references[-1]
     t0=reference['state']['time']
     physical=rows('evaluation/a11.jsonl')
     initial=min((r for r in physical if r['time']>=t0),key=lambda r:r['time'])
     final=physical[-1]
     bad=next(r for r in physical if r.get('contact_invalid_since'))
     assert bad['index']==[7,19]and bad['error']=='payload collision'
-    assert set(bad['key'])==set([meta['execution'],'panda-bound-2'])
+    assert bad['key']==[meta['execution'],'panda-bound-2']
     pairs=[p for p in bad['pairs']if set(p[2:4])=={19,21}]
     assert pairs
     supported=[]
@@ -47,9 +51,8 @@ def main(archive, manifest):
         if fingers&{14,15}and fingers&{16,17}and not r['objects']['21']['links']:
             held.append(r)
     assert held
-    decision,=[e for e in ledger if e['kind']=='decision'and e['id']==meta['execution'].rsplit('/',1)[0]+'/'+str(int(meta['execution'].rsplit('/',1)[1])-3)]
     execution,=[e for e in ledger if e['kind']=='execution'and e['id']==meta['execution']]
-    assert execution['decision']==decision['id']
+    decision,=[e for e in ledger if e['kind']=='decision'and e['id']==execution['decision']]
     dispatch,=[e for e in ledger if e['kind']=='dispatch'and e['execution']==meta['execution']]
     assert decision['intent']['args']['frame']=='world'
     assert decision['intent']['args']['xyz_m']==dispatch['cmd']['xyz']==[0,0,0.06]
@@ -68,7 +71,8 @@ def main(archive, manifest):
                              message=response['choices'][0]['message'],usage=response.get('usage'))
     result=dict(contributor='Monitor',independent_reviewer='Monitor',original_executor='Scientist',
         archive_sha256=meta['archive_sha256'],verified_files=len(data),ledger_events=len(ledger),
-        task_boundary=dict(event=follow,measured_time=t0,first_sample_time=initial['time']),
+        task_boundary=dict(event=follow,measured_time=t0,first_sample_time=initial['time'],
+                           identical_preceding_state_references=len(references)),
         xml_body_names=names,initial_target_z=initial['objects']['21']['xyz'][2],
         pre_anomaly_bilateral_no_support_samples=len(held),
         pre_anomaly_max_target_rise_mm=1000*(max(r['objects']['21']['xyz'][2]for r in held)-initial['objects']['21']['xyz'][2]),
