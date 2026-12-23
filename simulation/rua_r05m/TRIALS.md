@@ -511,3 +511,5 @@ I01-S029CTX1 原S02943.wire与23/41/43实际响应只读比较：同active goal�
 I00-H0508CHECK1 固定共同b8c1e976七原文件SHA隔离overlay，原semantic_view_test用本机既有原fixture执行，服务transport原合成、socket/mj_step陷阱禁止，未选依赖显式Monitor树，非共同全闭包/真实SAM/物理/自主收益。只解除缺fixture不可跑的有限回归，不重复实际模型或积分。
 
 M05-LOCAL16 A16真实delivery_unknown终态后本地完整原件tar/逐成员SHA/源前后无改，独立托管，远端SSH超时不假装二副本完成；原末request不重发/服务不按旧ID回收，不新模型或积分，大包本地留存仅小manifest/audit上Git。
+
+I00-SOURCECACHE1 原H0508CHECK1真实活跃卡Git lazy fetch且TLS失败，固定b8c1e976七小源经GitHub contents取回并与commit ls-tree Gitblob身份/SHA逐核后写cache对象，不改分支/refs/worktree，不重复模型物理或重启原job；仅来源补齐，不当测试通过。
