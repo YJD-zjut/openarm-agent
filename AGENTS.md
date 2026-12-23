@@ -1,3 +1,7 @@
+## R05 监工本地接续 · 2026-12-23（当前优先）
+本工作树 research/r05-monitor-resilience 从88b45324合入74d70df，当前交付0df571c。正式唯一工单 management/stages/R05.md 的M01–M05/I00/I01保持；当前管理交付d55b1bb3，研究报告 research/r05_monitor/LOCAL_PAIR_REVIEW.md。D07–10为开发者隔离物理对照，P12返回真实像素，CL01/02为既有CLIPSeg512次离线分割，不冒称Agent自主使用。A10原01f5996c6e3c413ea6e090e5396a13db的末请求ad611972a7da44e88d23a7cd2063d6f4是delivery_unknown，绝不重发；学校停机前服务终态、释放及完整二副本待恢复后先读核。原A06早已OOM结束，以下旧“在途”均历史。冻结树保留。
+已有原件和候选逐ID查TRIALS.md及独立systemd输出，接管先核终态，不重复启动。科学家共同入口由其维护，Monitor独立分支增量交评，不默认为生产采纳。学校不可用按工单继续本机；不扩大训练、真机、新阶段或付费授权。原保护和unknown隔离、角色署名、技术复用、原分母及人类现实经验校验规则保持。
+
 ## R05隔离只读异常候选
 本工作树research/r05-monitor-feedback-errors从4df0117独立。A06仍在另一个工作树原HEAD运行，禁止热改。仅修只读ValueError返回当前软件/身体状态；写入或未知工具异常继续原外层unknown处理，不授予动作权限，不新增任务阶段。按R05唯一工作单推进。
 
