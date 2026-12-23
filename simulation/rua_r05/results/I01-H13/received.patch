@@ -1,0 +1,32 @@
+diff --git a/simulation/rua_r05m/guard_feedback.py b/simulation/rua_r05m/guard_feedback.py
+index 6d9a885..ea8cf7c 100644
+--- a/simulation/rua_r05m/guard_feedback.py
++++ b/simulation/rua_r05m/guard_feedback.py
+@@ -1,7 +1,9 @@
+ """Opt-in software execution-state feedback, never physical success truth."""
+ from agent import spec
+ from rua_r05m.evidence import EvidenceView
+-from plan import PADS
++from plan import PADS, fk
++from backend import target
++from rua_perception.embodied import base_effect
+ 
+ 
+ def planning_scope(sim):
+@@ -101,6 +103,16 @@ class GuardFeedback(EvidenceView):
+                             'No physical action was dispatched by this query; '
+                             'the original rejection and all dispatch checks remain. '
+                             'Failure is not proof that every alternative motion or task is impossible.'))
++                # Native solve reached a validated relative target. The serial
++                # query leaves encoder state unchanged, even on rejection.
++                if (error in ('ik_unreachable','planned collision') and
++                        args.get('action')=='move_relative'):
++                    start=fk(sim.d)
++                    result['query_failure_scope']['request_geometry']=dict(
++                        source='Current encoder FK at query, not the supplied image pose',
++                        tcp_base_m=start[:3,3].tolist(),
++                        nominal_base=base_effect(start,target(start,args)),
++                        executed=False)
+         # Add factual state alongside native feedback, preserving every original
+         # field/check. Native action `error` may be a numerical endpoint residual,
+         # not a failure verdict; neither this attachment nor truthiness grades it.
