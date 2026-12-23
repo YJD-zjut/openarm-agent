@@ -6,7 +6,7 @@ from PIL import Image
 def main(sources,original):
     sources=Path(sources);p=Path(original)/'raw/ad765c62a0fd4546a9d7c5dd907bcc94';parents={n:json.loads((p/f'{n}.wire').read_text()) for n in (65,91,100)}
     hist=parents[65]['messages'][2]['content'].partition('record. ')[2];refs,_=json.JSONDecoder().raw_decode(hist);records=[r for r in refs if 'execution' in r and r['index']>=77];assert len(records)==9
-    collected={};groups=[]
+    ledger=[json.loads(x) for x in next(p.glob('[0-9a-f]'*32+'.jsonl')).read_text().splitlines()];follow=next(i for i,x in enumerate(ledger) if x['kind']=='research_followup');collected={};groups=[]
     def pixels(w):
         out=[]
         for m in w['messages']:
@@ -44,7 +44,16 @@ def main(sources,original):
                     turn=meta['turn'];assert turn in (81,91);parent=parents.get(turn)
                     if parent is not None:
                         expected=copy.deepcopy(parent);expected['max_tokens']=w['max_tokens'];expected['messages'][2]=w['messages'][2];assert w==expected
-                    if mode=='boundaries':assert 'Historical execution boundaries for this goal only.' in w['messages'][2]['content']
+                    if mode=='boundaries':
+                        text=w['messages'][2]['content'];marker='Historical execution boundaries for this goal only. TCP/contact samples, not object identity, current state or task verdict. ';assert marker in text
+                        bs,_=json.JSONDecoder().raw_decode(text.split(marker,1)[1]);assert len(bs)==(10 if turn==81 else 11)
+                        cutoff=next(i for i,x in enumerate(ledger) if x['kind']=='preflight' and x['turn']==turn)
+                        keys=[x['execution'] for x in ledger[follow:cutoff] if x['kind']=='dispatch'];assert [x['execution'] for x in bs]==keys
+                        for boundary in bs:
+                            result=next(x['result'] for x in ledger[follow:cutoff] if x['kind']=='receipt' and x.get('result',{}).get('execution')==boundary['execution']);b=boundary['historical_boundary_only'];body=result['body']
+                            assert boundary['status']==result['status'] and b['step']==body['steps'] and b['sim_s']==body['time'] and b['eef_world_m']==body['eef'] and b['gap_m']==body['gap_m'] and b['contact_checks']==body['contact_checks']
+                            assert set(boundary)=={'execution','status','historical_boundary_only'} and set(b)<={'stop','action','step','sim_s','eef_world_m','gap_m','contact_checks','command'}
+                        extra['boundary_fields_match_original_prior_receipts']=True
                     extra=dict(original_parent_supplied=parent is not None,delivered_pngs=pixels(w))
                 calls=r['choices'][0]['message'].get('tool_calls') or []
                 items.append(dict(tag=key,mode=mode,parent_turn=meta.get('turn',100),wire_sha256=meta['sha'],response_sha256=meta['response_sha'],usage=r['usage'],max_tokens=w['max_tokens'],calls=[dict(name=c['function']['name'],args=json.loads(c['function']['arguments'])) for c in calls],text=r['choices'][0]['message'].get('content'),**extra))
