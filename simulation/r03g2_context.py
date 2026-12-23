@@ -17,5 +17,7 @@ def directory(w,history):
             f'via recall(index), original message indices 2 through {last-1}. '
             'Not a current observation. Last historical entry: ')
     if 'recall' not in {t['function']['name'] for t in w.get('tools', [])}:
-        header="Historical directory only. Not a current observation. Last historical entry: "
+        # Index provenance does not imply that every record is retrievable.
+        span=f'Original message indices 2 through {last-1}. ' if last>2 else ''
+        header=f"Historical directory only. {span}Not a current observation. Last historical entry: "
     return dict(w,messages=[*m[:2],dict(role='user',content=header+str(refs[-1]['index'])),*m[3:]])

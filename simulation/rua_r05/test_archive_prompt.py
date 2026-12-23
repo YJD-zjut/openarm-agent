@@ -14,6 +14,16 @@ class Archive(unittest.TestCase):
                                 dict(role='user',content=REFS+READ+'[{"index":3}]'),
                                 dict(role='tool',content=READ)])
 
+    def test_indices_without_recall(self):
+        for history, expected in [(self.history, '2 through 3'),
+                                  (self.history[:2]+self.history[-1:], None)]:
+            note=directory(self.w,history)['messages'][2]['content']
+            self.assertNotIn('recall',note)
+            if expected:
+                self.assertIn(expected,note)
+            else:
+                self.assertNotIn('through',note)
+
     def test_archive(self):
         before=json.dumps(self.w)
         out=project(self.w)
