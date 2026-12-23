@@ -299,3 +299,5 @@ I01-P43 S012原高位后Y/最终初始Y两基准分列、body21真实提离及28
 M03-S25 新学校普通4B/GPU0及SSH16供唯一M01-A13原档诊断；新source全hash/ready/原PID出生/零wire核，取消身份候选仅bridge改变，其余原worker保持。
 
 I01-P44 七包内S011–015指定原响应工具是否实际开放、call_id原ledger与已交下一wire字段一致/缺测分列，零模型积分，不以selected包推全送达。
+
+I01-P45 S021原40项包核compare_rolls前四原tools开放但未选、p1实际派发/5轮实收、掌篮33/20/无目标提离，不以非选判工具无用，零模型积分。
