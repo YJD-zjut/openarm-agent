@@ -25,7 +25,7 @@ def delivered(root, turn, call_id, journal, run_tag):
     wire,response=load(f'{turn}.request.json'),load(f'{turn}.response.json')
     after,next_response=load(f'{turn+1}.request.json'),load(f'{turn+1}.response.json')
     journal_hashes={}
-    for packet in (response,next_response):
+    for request,packet in ((wire,response),(after,next_response)):
         if packet.get('error') or packet.get('delivery')!='reply_received':
             raise ValueError('complete received native response required')
         rid=packet.get('client_request_id')
@@ -43,6 +43,8 @@ def delivered(root, turn, call_id, journal, run_tag):
         post,accepted,terminal=one('post_intent'),one('accepted'),one('transport_response')
         if post['run_id']!=run_tag or records[-1]!=terminal:
             raise ValueError('wrong run or unresolved transport')
+        if fingerprint(dict(request,client_request_id=rid))!=post.get('payload_fingerprint'):
+            raise ValueError('native request fingerprint mismatch')
         check_identity(accepted['identity'],rid,run_tag,post['endpoint'])
         original={k:v for k,v in packet.items()if k!='delivery'}
         if fingerprint(original)!=terminal['response_fingerprint']:
@@ -67,8 +69,8 @@ def delivered(root, turn, call_id, journal, run_tag):
     provenance=dict(run=root.name,run_tag=run_tag,turn=turn,call_id=call_id,
                     native_model=response.get('model'),requested_model=wire.get('model'),
                     extraction='researcher copied terminal native exchange',
-                    verification='accepted identity, completed progress and received response fingerprints; original native/next-wire call and feedback equality',
-                    limitations='No authenticated adversarial-log provenance or complete original prompt fingerprint check. Caller supplies original episode/journal pairing; file hashes are integrity records, not trust certification.',
+                    verification='submitted payload fingerprints, accepted identity, completed progress and received response fingerprints; original native/next-wire call and feedback equality',
+                    limitations='No authenticated adversarial-log provenance. Payload digest covers the submitted wire only, not the worker-rendered prompt. Caller supplies original episode/journal pairing; file hashes are integrity records, not trust certification.',
                     source_hashes=hashes,journal_hashes=journal_hashes)
     json.dumps([content,provenance],allow_nan=False)
     return content,dict(body='OpenArm.native.sim',tool=call['function']['name']),provenance

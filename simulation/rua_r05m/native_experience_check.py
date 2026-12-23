@@ -63,6 +63,10 @@ def main(root,journal,run_tag):
         p=copy/'events.json';saved=p.read_bytes();e=json.loads(saved)
         next(c for c in e['calls']if c['i']==0 and c['id']==cid)['result']={'wrong':'feedback'}
         p.write_text(json.dumps(e));reject('event_feedback_mismatch');p.write_bytes(saved)
+        for turn in (0,1):
+            p=copy/f'{turn}.request.json';saved=p.read_bytes();wire=json.loads(saved)
+            wire['messages'].append(dict(role='user',content='independent substituted message'))
+            p.write_text(json.dumps(wire));reject('submitted_messages_changed_'+str(turn));p.write_bytes(saved)
     assert source_before=={n:hashlib.sha256((root/n).read_bytes()).hexdigest()for n in names}
     (out/'audit.json').write_text(json.dumps(dict(contributor='Monitor',shared_memory_fixed=fixed,
         shared_memory_source_sha256=sources,source_run=root.name,provenance=provenance,
@@ -72,7 +76,7 @@ def main(root,journal,run_tag):
               'No online default, Session.actor, Agent autonomous memory choice, evaluator truth, '
               'physics/learning benefit, production adoption or authenticated source certification. '
               'Six negative controls on independent minimal copies; originals and old scores untouched.'),indent=2))
-    print('native exchange entered existing raw Memory; six provenance negatives rejected, originals unchanged')
+    print('native exchange entered existing raw Memory; eight provenance negatives rejected, originals unchanged')
 
 
 if __name__=='__main__':main(*sys.argv[1:])

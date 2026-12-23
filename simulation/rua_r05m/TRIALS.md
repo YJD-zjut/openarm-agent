@@ -527,3 +527,5 @@ M02-NATIVEEXP01 原A15首0/1交换+BoundService原journal，OpenArm native原经
 I01-D158CHECK1 固定2dc341d5实际Session.model_tools/actor AST与原Assets/Memory/access/prompt函数，显式Base拒绝stub/独立历史fixture，核隔离只读/同名双来源/条件unknown/原store无变/缺Memory/坏身份/写与身体路由回原基类/提示不宣传recall。非完整MRO或S029隔离实放/新模型物理，不代基类保护认证或恢复收益。
 
 I01-D159CHECK1 固定e07cb11f实际delivered函数/原S029五文件正控，两轮分别false/非布尔/缺/错wire/同区间重复/迟到十二负控与不相关其他wire正控，原件SHA不变，不重跑模型物理，不改D157原反例或历史成绩，不把accepted当物理/学习真值。
+
+M02-NATIVEEXP02 增量采纳Scientist共同dde8f8d6原native adapter（固定Gitblob校验），两轮submitted wire+client_request_id指纹与BoundService原post匹配；原A15真实两journal正控/既有六负控+两轮替换消息负控，共八项/现有Memory真实回环，0模型积分。不冒worker渲染/完整提示词语义或恶意日志认证，原EXP01边界与记录保留/不追写，H12共同采纳仍独立记。
