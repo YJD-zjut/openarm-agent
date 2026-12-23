@@ -1,9 +1,12 @@
-import unittest
+import unittest,os
 from pathlib import Path
 import json,numpy as np
 import mujoco as mj
 from rua_r05.plan_image import vertices,draw
 
+
+PREVIEW=Path(__file__).parent/'results/S011/preview_counterfactual.json'
+ARCHIVE=Path(os.environ.get('R05_S011_RUNS','runs'))/'5f419a2c811e4171a0657414793bbda6'
 
 class Geometry(unittest.TestCase):
     def test_compiled_box_dimensions_not_hardcoded_pad_sizes(self):
@@ -22,10 +25,10 @@ class Geometry(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'unknown camera'):
             draw('no-model',{},record,[],'oracle',source_snapshot=snapshot)
 
-    @unittest.skipUnless(Path('/tmp/r05sync/S011-preview-counterfactual.json').exists(),'original S011 diagnostic unavailable')
+    @unittest.skipUnless((ARCHIVE/'20.npz').exists(),'original S011 diagnostic unavailable')
     def test_original_sampled_hand_image_is_source_preserving(self):
-        p=Path('/home/yjd/openarm_agent/sim_ws/hc/r05-evidence/simulation/runs/5f419a2c811e4171a0657414793bbda6')
-        x=json.loads(Path('/tmp/r05sync/S011-preview-counterfactual.json').read_text());pred=x['hypothetical_preview']
+        p=ARCHIVE
+        x=json.loads(PREVIEW.read_text());pred=x['hypothetical_preview']
         record=dict(ref='same-original-goal',state=x['sample']['state']['id'],snapshot=x['sample']['snapshot_id'],prediction=pred)
         snapshot=dict(state_id=record['state'],snapshot_id=record['snapshot'])
         with np.load(p/'20.npz',allow_pickle=False)as z:packet=dict(z)
