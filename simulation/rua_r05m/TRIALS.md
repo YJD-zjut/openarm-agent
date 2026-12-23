@@ -329,3 +329,5 @@ I01-P53 在P52已有原件上补D131/133追加10/11条边界逐原ledger先后/�
 M03-P11 真实C26末回执消费者check_progress纯回放：保留state/progress正确但cancelled完整identity变异及缺失是否被接受，候选修复前预期暴露9反例；不声称服务器错杀，零新增模型/物理。
 
 M03-P12 在P11真实原取消正控及9篡改反例上验证BoundService cancelled身份局部候选；只补完整已接受identity/request_id绑定，合法C26终态仍可读，无新增模型/物理、不改ID-only旧server兼容。
+
+M03-P13 cancelled绑定局部修改后，复用P06原A09已完成44回执的BoundService原输入/usage及8传输异常回放回归；不发新模型/物理，不将候选自测冒称独审。
