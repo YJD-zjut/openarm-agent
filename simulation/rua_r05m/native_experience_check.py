@@ -75,7 +75,8 @@ def main(root,journal,run_tag):
         scope='Native A15 original first exchange; real existing Memory.record/query on new journal. '
               'No online default, Session.actor, Agent autonomous memory choice, evaluator truth, '
               'physics/learning benefit, production adoption or authenticated source certification. '
-              'Six negative controls on independent minimal copies; originals and old scores untouched.'),indent=2))
+              'Negative controls on independent minimal copies; count/names above are authoritative. '
+              'Originals and old scores untouched.'),indent=2))
     print('native exchange entered existing raw Memory; eight provenance negatives rejected, originals unchanged')
 
 
