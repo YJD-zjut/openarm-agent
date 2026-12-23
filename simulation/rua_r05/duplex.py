@@ -88,16 +88,17 @@ class DuplexSession(SensorSession):
     @property
     def model_tools(self):
         tools=super().model_tools
+        read=tool('read_review','Read your existing background review catalogue, or its result by reference, including after isolation. Pending reviews return immediately. No new review is scheduled; advice is not a physical result, state reconciliation or execution permission.',
+                 dict(reference=dict(type='string')),[])
         if self.diagnostic:
-            return tools
+            return tools+[read]
         return tools+[
             tool('schedule_review','Optionally ask the local model a question about new dual images during your next motion. Replaces an unstarted question. No action is selected or changed by the review; use read_review to assess its advice.',
                  dict(question=dict(type='string',minLength=1)),['question']),
-            tool('read_review','Read your background review catalogue, or its current result by reference. Pending reviews return immediately. Review advice is not a physical result or execution permission.',
-                 dict(reference=dict(type='string')),[])]
+            read]
 
     def actor(self,cid,name,a):
-        if name in ('schedule_review','read_review') and not self.diagnostic:
+        if name=='read_review' or (name=='schedule_review' and not self.diagnostic):
             if not cid or cid in self.seen:
                 raise ValueError('duplicate call')
             self.seen.add(cid)
