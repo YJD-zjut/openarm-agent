@@ -19,12 +19,15 @@ def main(base):
     rec=next(x['result'] for x in ledger if x['kind']=='receipt' and x.get('call_id')==call['id'])
     delivered=next(json.loads(m['content']) for m in json.loads((p/'26.wire').read_text())['messages'] if m.get('tool_call_id')==call['id']);delivered=delivered.get('receipt',delivered)
     assert {k:delivered[k] for k in rec}==rec and rec['actual_steps']==5
-    total=0;previews=[]
+    total=0;previews=[];preview_turns=[];execute_turns=[]
     for i in range(1,27):
         r=json.loads((p/f'{i}.response').read_text());total+=r['usage']['total_tokens'];assert r['choices'][0]['finish_reason']!='length'
         for c in r['choices'][0]['message'].get('tool_calls',[]):
-            if c['function']['name']=='preview_move':previews.append(json.loads(c['function']['arguments']))
-    assert total==463063 and len(previews)==15 and all(a['yaw_world_rad']==0 for a in previews)
+            if c['function']['name']=='preview_move':
+                previews.append(json.loads(c['function']['arguments']));preview_turns.append(i)
+            if c['function']['name']=='execute_plan':execute_turns.append(i)
+    assert total==463063 and len(previews)==16 and all(a['yaw_world_rad']==0 for a in previews)
+    post_hover_count=sum(i>execute_turns[0] for i in preview_turns);assert post_hover_count==15
     target=[r['objects']['21']['xyz'][2] for r in measure];assert max(target)<=target[0]
     assert not any(21 in x[:2] for r in measure for x in r['fingers'])
     prefix=(p/'evaluation/trace.jsonl').read_bytes().splitlines(keepends=True)[:47];branches=[]
@@ -38,7 +41,7 @@ def main(base):
         assert not list(q.glob('*.response'))
         branches.append(dict(run=q.name,total_steps=len(trace),post_prefix_steps=len(trace)-47,target_error_m=err,end=end))
     assert len(branches)==2 and sum(r['total_steps'] for r in branches)==149
-    out=dict(contributor='Monitor',archives={d:hashlib.sha256((base/d/'evidence.tar.xz').read_bytes()).hexdigest() for d in ['I01-E18','I01-E19']},root_tokens=total,preview_count=15,all_yaw_zero=True,p15_peak_palm_delivered=1660,first_actual_contacts=contacts[:2],actual_interrupted_steps=5,complete_feedback_delivered_turn=26,branches=branches,model_calls=0,physical_integrations=0,scope='Raw physical/contact and actual input/receipt timing audit. D111/112 static interpolation, closure, history attribution and fully autonomous yaw correction not certified here.')
+    out=dict(contributor='Monitor',archives={d:hashlib.sha256((base/d/'evidence.tar.xz').read_bytes()).hexdigest() for d in ['I01-E18','I01-E19']},root_tokens=total,preview_total=16,post_hover_previews=post_hover_count,all_yaw_zero=True,p15_peak_palm_delivered=1660,first_actual_contacts=contacts[:2],actual_interrupted_steps=5,complete_feedback_delivered_turn=26,branches=branches,model_calls=0,physical_integrations=0,scope='Raw physical/contact and actual input/receipt timing audit. D111/112 static interpolation, closure, history attribution and fully autonomous yaw correction not certified here.')
     Path(os.environ['R04_OUTPUT'],'audit.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))
 
 if __name__=='__main__':
