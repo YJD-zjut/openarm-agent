@@ -478,3 +478,5 @@ I01-E31 固定a844e145 S028终态原subset/manifest安全获取/逐成员SHA，�
 I01-P74 固定a844e145 S028原E31全70wire/response及a11/control/ledger独立分两任务提离/位移/桌支撑尾/撤手4步3子步接触和unknown实收/42及67双读实际拒绝，成本及7600扫描核，零模型积分，不重跑或复制对方checker。
 
 I01-P75 P74错误假定67轮拒绝同42字串，原下一wire实为unavailable or invalid reference，初核失败保留；P75核原各status与完整不同原因，不依对方摘要写一致，0模型积分，原样例不改。
+
+I01-P76 D147/D148后继实际usage独核：原S028 E31全部70preflight expected/原wire/response服务prompt/completion/总量/原cap逐核，0服务/模型/积分，不代通用tokenization正确性或自主收益，不改预算。
