@@ -330,4 +330,6 @@ M03-P11 真实C26末回执消费者check_progress纯回放：保留state/progres
 
 M03-P12 在P11真实原取消正控及9篡改反例上验证BoundService cancelled身份局部候选；只补完整已接受identity/request_id绑定，合法C26终态仍可读，无新增模型/物理、不改ID-only旧server兼容。
 
-M03-P13 cancelled绑定局部修改后，复用P06原A09已完成44回执的BoundService原输入/usage及8传输异常回放回归；不发新模型/物理，不将候选自测冒称独审。
+M03-P13 cancelled绑定局部修改后，复用P06原A09已完成48回执的BoundService原输入/usage及8传输异常回放回归；不发新模型/物理，不将候选自测冒称独审。
+
+I01-P54 6d013181科学家补原30.wire，按原manifest/preflight/任务起点state及D124/125/128/130实际图片字节独核，补件不重跑不覆盖原包。P13实际为48原回执，登记44笔误修正，不改原成本。零模型积分。
