@@ -271,3 +271,5 @@ M01-P16 既有A12档案仅历史只读provider预检：原四query/schema复用�
 M01-P17 P16复用完整OptionalViews错误路径触发需要在线planner的GuardFeedback，失败保留；P17只复用WindowReview既有历史query，不虚构planner/body状态。四schema逐A12实际wire核同，零模型/物理。
 
 M01-P18 P17因WindowReview经MotionEvidence仍继承GuardFeedback而错误分支需在线planner，原失败保留。P18直接委托原collect/SnapshotArchive/embodied纯历史读取函数，schema不变，不构造假在线状态，零模型/物理。
+
+M01-A13 单次原档自主取证新ID已按protocol/M01-A13.md登记，仅准备，P18通过后仍须新S25真实就绪再运行，不恢复A12/不计机器人自主成功。
