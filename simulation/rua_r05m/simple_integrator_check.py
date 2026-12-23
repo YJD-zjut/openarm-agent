@@ -2,7 +2,6 @@
 import json,os
 from pathlib import Path
 import numpy as np
-from rua_r04.transient import Fixture
 from rua_r04.live import Live
 from rua_r04b.visibility import ViewBody
 from rua_r05m.simple_framework import SimpleFramework
@@ -28,8 +27,8 @@ def main(end_s=1.55):
    except ValueError as exc:assert 'stale' in str(exc)
    else:raise AssertionError('original stale-reference gate lost')
    assert sim.cfg is cfg_before
-  result=dict(contributor='Monitor',run=sim.run.name,initial_time=start,final_time=float(sim.d.time),developer_hold_integrations=steps,initial_qpos=first.tolist(),final_qpos=sim.d.qpos.tolist(),control_reference_unchanged=True,agent_actions=0,model_requests=0,removed_callback='Fixture color-only second-object experiment; inherited controls/guards use Live unchanged',scope='New native developer hold through1.5s on one-object fixture. Not grasp motion, autonomous success, safe contact or original A15 repair; original frozen outcome unchanged.')
-  Path(os.environ['R04_OUTPUT'],'audit.json').write_text(json.dumps(result,indent=2));print('same physical base crosses old1.5s color-event boundary without absent-object callback')
+  result=dict(contributor='Monitor',run=sim.run.name,initial_time=start,final_time=float(sim.d.time),developer_hold_integrations=steps,initial_qpos=first.tolist(),final_qpos=sim.d.qpos.tolist(),control_reference_unchanged=True,agent_actions=0,model_requests=0,removed_callback='Event color-only callback bypassed via Live integrator; full ViewBody preview retained',preview_fit_wrist_false_and_true_reach_original_stale_gate=True,preview_cfg_restored=True,scope='New native developer hold through registered end boundary. Not grasp motion, valid-view preview benefit, autonomous success, safe contact or repair of frozen A15/A16; original outcomes unchanged.')
+  Path(os.environ['R04_OUTPUT'],'audit.json').write_text(json.dumps(result,indent=2));print('both optical boundaries bypassed while original wrist-preview method and argument validation remain')
  finally:sim.close()
 if __name__=='__main__':
  import sys
