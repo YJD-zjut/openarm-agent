@@ -27,7 +27,8 @@ for candidate in (False,True):
         reads.append(value)
         return value
     def spawn(args,**kw):
-        if candidate:args=[*args[:3],str(Path(__file__).resolve().parents[1]/'D135/candidate-child.py'),*args[4:]]
+        child=Path(__file__).resolve().parents[1]/'D135/candidate-child.py' if candidate else Path(__file__).with_name('original-child.py')
+        args=[*args[:3],str(child),*args[4:]]
         return real(args,**kw)
     with patch('r03c.subprocess.Popen',spawn):
         result=program(code,{},dispatch,time.monotonic()+20,output_alias=True,limits=(2,96,10,65536))
