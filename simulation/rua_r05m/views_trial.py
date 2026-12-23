@@ -10,7 +10,12 @@ from rua_r05m.new_task import NewTask
 
 
 class OptionalViews(WindowReview, BodyGeometryView, ContactFeedback):
-    pass
+    # Describe the existing two stores accurately. Do not schedule a query,
+    # identify a frame, or promise that a controller exposure always exists.
+    system=WindowReview.system.replace(
+        '后台默认不保存运动期原始帧。',
+        '默认不自动订阅连续图像；控制器可能留下用于对准的稀疏快照，是否存在及时间以当前实际索引为准。'
+        '已有快照与订阅流是不同来源，某类为空不代表另一类为空。')
 
 
 class ResearchViews(OptionalViews, NewTask):
