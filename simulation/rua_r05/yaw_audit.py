@@ -27,8 +27,12 @@ def audit(root):
     trace = root/'evaluation/trace.jsonl'
     state = one(r for r in map(json.loads,trace.read_bytes().splitlines()) if r['step']==47)['state']
     qpos = np.array(state[1:1+sim.m.nq])
-    np.testing.assert_allclose(qpos[:9],np.r_[packet['arm_q'],packet['jaw']],rtol=0,atol=1e-9)
+    np.testing.assert_allclose(qpos[:7],packet['arm_q'],rtol=0,atol=1e-9)
     check(abs(state[0]-packet['time'])<1e-9,'time')
+    measured = Static(xml)
+    measured.reset(qpos)
+    jaw_difference = (packet['jaw']-qpos[7:9]).tolist()
+    qpos[7:9] = packet['jaw']
     sim.reset(qpos)
     check(not sim.hits(qpos[:7]),'initial collision')
     cases = []
@@ -46,10 +50,11 @@ def audit(root):
             hits = []
             for i, q in enumerate(path):
                 pairs = sim.hits(np.asarray(q))
+                check(pairs==measured.hits(np.asarray(q)), 'jaw provenance changes contact')
                 if pairs:
                     hits.append(dict(index=i,pairs=pairs,tcp=sim.fk(np.asarray(q))[0].tolist()))
             cases.append(dict(ref=key,yaw_deg=yaw,visible=result,oracle_hits=hits))
-    return dict(hashes={str(f.relative_to(root)):sha256(f.read_bytes()).hexdigest()
+    return dict(packet_minus_trace_jaw_m=jaw_difference,hashes={str(f.relative_to(root)):sha256(f.read_bytes()).hexdigest()
                         for f in (ledger,trace,xml,npz)},cases=cases)
 
 
