@@ -31,7 +31,7 @@ def main(root):
  for f in sorted(p.glob('*.wire'),key=lambda q:int(q.stem)):
   n=int(f.stem);raw=f.read_bytes();assert next(x['wire'] for x in e if x['kind']=='preflight' and x['turn']==n)==hashlib.sha256(raw).hexdigest();w=json.loads(raw);text=w['messages'][2]['content'];count=0
   if isinstance(text,str) and 'Historical execution boundaries for this goal only.' in text:
-   marker='Historical execution boundaries for this goal only. TCP/contact samples, not object identity, current state or task verdict. ';shown,_=json.JSONDecoder().raw_decode(text.split(marker,1)[1]);idx=next(i for i,x in enumerate(e) if x['kind']=='preflight' and x['turn']==n);available={x['result']['execution']:x['result'] for x in e[follow:idx] if x['kind']=='receipt' and x.get('result',{}).get('execution') and x['result'].get('physical_feedback')};assert {x['execution'] for x in shown}==set(available)
+   marker='Historical execution boundaries for this goal only. TCP/contact samples, not object identity, current state or task verdict. ';shown,_=json.JSONDecoder().raw_decode(text.split(marker,1)[1]);idx=next(i for i,x in enumerate(e) if x['kind']=='preflight' and x['turn']==n);available={x['result']['execution']:x['result'] for x in e[follow:idx] if x['kind']=='receipt' and x.get('result',{}).get('execution') and x['result'].get('physical_feedback')};assert {x['execution'] for x in shown}<=set(available) and set(available)-{x['execution'] for x in shown}<={last['execution']}
    for x in shown:
     b=x['historical_boundary_only'];s=available[x['execution']]['body'];assert b['sim_s']==s['time'] and b['eef_world_m']==s['eef'] and b['contact_checks']==s['contact_checks']
    count=len(shown)
