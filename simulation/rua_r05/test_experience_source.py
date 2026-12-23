@@ -16,8 +16,12 @@ class Sources(unittest.TestCase):
             (root/f'{n}.wire').write_text(json.dumps(v))
         for n,msg in [(1,dict(tool_calls=[call])),(2,dict(content='Uncertain'))]:
             (root/f'{n}.response').write_text(json.dumps(dict(model='qwen4',choices=[dict(message=msg)])))
-        events=[dict(kind='start',body='Panda.sim')]+[
-            dict(kind='preflight',turn=n,wire=hashlib.sha256((root/f'{n}.wire').read_bytes()).hexdigest())for n in (1,2)]+[dict(kind='end',unknown=True)]
+        events=[dict(kind='start',body='Panda.sim')]
+        for n in (1,2):
+            digest=hashlib.sha256((root/f'{n}.wire').read_bytes()).hexdigest()
+            events.extend([dict(kind='preflight',turn=n,wire=digest),
+                dict(kind='delivery',accepted_response=True,wire=digest)])
+        events.append(dict(kind='end',unknown=True))
         (root/('b'*32+'.jsonl')).write_text(''.join(json.dumps(v)+'\n'for v in events))
         return root,reply
 
@@ -50,12 +54,31 @@ class Sources(unittest.TestCase):
     def test_nonfinite_feedback_is_rejected_before_output_creation(self):
         with tempfile.TemporaryDirectory()as td:
             base=Path(td);root,_=self.episode(base);out=base/'no-output'
-            p=root/'2.wire';wire=json.loads(p.read_bytes())
+            p=root/'2.wire';old_digest=hashlib.sha256(p.read_bytes()).hexdigest();wire=json.loads(p.read_bytes())
             wire['messages'][1]['content']='{"value":NaN}'
             p.write_text(json.dumps(wire))
             ledger=next(root.glob('?'*32+'.jsonl'))
             events=list(map(json.loads,ledger.read_text().splitlines()))
-            events[2]['wire']=hashlib.sha256(p.read_bytes()).hexdigest()
+            for event in events:
+                if event.get('wire')==old_digest:
+                    event['wire']=hashlib.sha256(p.read_bytes()).hexdigest()
             ledger.write_text(''.join(json.dumps(e)+'\n'for e in events))
             with self.assertRaises(ValueError):export(root,1,'native',out)
             self.assertFalse(out.exists())
+
+    def test_unaccepted_missing_or_ambiguous_delivery_never_creates_output(self):
+        for mode in ('false','missing','duplicate','wrong_wire','numeric_truth','late'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory()as td:
+                base=Path(td);root,_=self.episode(base);out=base/'no-output'
+                ledger=next(root.glob('?'*32+'.jsonl'))
+                events=list(map(json.loads,ledger.read_text().splitlines()))
+                receipt=next(e for e in events if e['kind']=='delivery')
+                if mode=='false':receipt['accepted_response']=False
+                elif mode=='missing':events.remove(receipt)
+                elif mode=='duplicate':events.insert(events.index(receipt)+1,dict(receipt))
+                elif mode=='wrong_wire':receipt['wire']='foreign'
+                elif mode=='late':events.remove(receipt);events.insert(-1,receipt)
+                else:receipt['accepted_response']=1
+                ledger.write_text(''.join(json.dumps(e)+'\n'for e in events))
+                with self.assertRaisesRegex(ValueError,'acceptance'):export(root,1,'native',out)
+                self.assertFalse(out.exists())

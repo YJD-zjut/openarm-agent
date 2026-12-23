@@ -31,6 +31,15 @@ def delivered(root, turn, call_id):
         pre = [e for e in events if e['kind']=='preflight' and e['turn']==n]
         if len(pre)!=1 or pre[0]['wire'] != hashes[f'{n}.wire']:
             raise ValueError('unbound source wire')
+        # A saved request/response is not by itself evidence that the runtime
+        # accepted that exchange. Delivery events bind the exact wire hash.
+        position=next(i for i,e in enumerate(events) if e is pre[0])
+        boundary=next((i for i in range(position+1,len(events))
+                       if events[i]['kind']=='preflight'),len(events))
+        receipts=[e for e in events[position+1:boundary] if e['kind']=='delivery' and
+                  e.get('wire')==hashes[f'{n}.wire']]
+        if len(receipts)!=1 or receipts[0].get('accepted_response') is not True:
+            raise ValueError('source exchange acceptance not established')
     for req, res in ((wire,response),(after,accepted)):
         if res.get('error') or res.get('model') != req['model'] or len(res.get('choices',[]))!=1:
             raise ValueError('no confirmed model response')
@@ -50,7 +59,7 @@ def delivered(root, turn, call_id):
                  scope='Original model-visible request and feedback only. Not independent physical truth, correct decision, reusable skill or learning label.')
     provenance = dict(run=root.name,turn=turn,call_id=call_id,model=wire['model'],
                       extraction='researcher copied original native exchange',
-                      verification='source and next-request delivery checked; content unverified',
+                      verification='source and next-request accepted delivery checked; content unverified',
                       source_hashes=hashes)
     return value, dict(body='Panda.sim',tool=call['function']['name']), provenance
 
