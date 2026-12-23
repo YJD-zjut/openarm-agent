@@ -1,0 +1,1205 @@
+{
+  "run": "025d082562324bfda1dd3e1978a0b1a1",
+  "end": {
+    "id": "0d6e89b73d1f45fabdbb51d5e3278166/395",
+    "kind": "end",
+    "wall_ns": 9669078446129,
+    "locked": true,
+    "unknown": false
+  },
+  "closure": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": true,
+    "interaction_complete": true,
+    "locked": true,
+    "unknown": false,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "root_responses": 26,
+  "root_requests": 26,
+  "root_usage": {
+    "prompt_tokens": 445112,
+    "completion_tokens": 17951,
+    "total_tokens": 463063
+  },
+  "delegated_responses": [],
+  "tools": {
+    "observe": 2,
+    "surface_point": 7,
+    "hand_geometry": 3,
+    "preview_move": 16,
+    "execute_plan": 2,
+    "inspect_plan": 3
+  },
+  "terminal_model_messages": [
+    {
+      "turn": 26,
+      "content": "**Outcome: task not completed \u2014 the pick was interrupted before any grasp or lift occurred.**\n\n**Evidence:**\n- The descent toward the yellow box (plan p15, target world point [0.0755, 0.1223, 0.045]) was **interrupted by a contact latch** after only 5 steps. Actual end pose: eef \u2248 [0.0867, 0.1260, 0.1082], still ~6.3 cm above the target in Z, with a residual target-minus-actual offset of [-0.011, -0.004, -0.063] m.\n- The gripper gap remained **0.0796 m (open)** throughout; no close command was ever issued, and the last valid contact checks showed `empty=true`, `opposed_recent=false` \u2014 no opposed finger contact evidence exists at any point.\n- The box was never lifted: the gripper site stayed above table level and no lift phase was executed. The \"lift clear by >3 cm and keep holding\" requirement is unmet.\n- The body is now `locked=true` and no further motion commands are permitted; physical stop was not established.\n\n**Uncertainty:**\n- Contact validity at the interruption boundary is **unknown** (\"outside contact scope\"), so I cannot confirm what the latch contacted \u2014 it may have been the yellow box, the table, or the gripper frame. The box may have been nudged or displaced, but no measurement confirms this.\n- Load transfer and settling are unknown; the box's current position/pose is unverified since the last capture.\n- The gripper is locked open at ~8 cm gap; recovery (releasing, re-approaching, or re-grasping) is not possible with the remaining available tools.\n\n**Judgment:** The attempt failed at the approach stage. No grasp, no lift, no retention. Recommend reporting failure with the caveat that the contact-latch trigger object is unidentified."
+    }
+  ],
+  "checks": {
+    "physical_checkpoint": {
+      "status": "collected",
+      "result": {
+        "run": "025d082562324bfda1dd3e1978a0b1a1",
+        "authority": "none",
+        "replay": false,
+        "live_body_verified": false,
+        "input_sha256": {
+          "0d6e89b73d1f45fabdbb51d5e3278166.jsonl": "2888d61aaca1a802444d8ec1fd24a7239f5add943edc0071fd2f25a28e435caa",
+          "control/audit.jsonl": "5ca565639cdbcff007424d8ca0865836d1d89ff41302e39c931b0244d3b37c21",
+          "evaluation/a11.jsonl": "274ac3af18d2dbce1113c73c9081fc71d053a15019acefe55df7ccd2d83aac4f",
+          "evaluation/trace.jsonl": "aabf95d3a1600c54cbd08c3458a34b3cc95fc805a368f5f9ad79351e0d0116e9",
+          "actual.xml": "d284b61e411e461b94d118835d64106f20e873410922bf16fe90e156e518c74e"
+        },
+        "disposition": "isolated",
+        "locked": true,
+        "segments": [
+          {
+            "operation": 0,
+            "execution": "init",
+            "observation": "0d6e89b73d1f45fabdbb51d5e3278166/16",
+            "snapshot": "177b674181624339a53d2fba6a2b80ee",
+            "steps": 10,
+            "delta_steps": 10,
+            "stage": null,
+            "status": null,
+            "reason": null,
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "worker": {
+              "eef": [
+                -0.1566629582397618,
+                -0.017463310387169164,
+                0.26182739381818243
+              ],
+              "quat": [
+                0.9995726690055207,
+                -0.00013903593087150057,
+                -0.029229410865286846,
+                0.00031872661668187405
+              ],
+              "jaw": [
+                0.0387208888995412,
+                -0.03872461432305861
+              ],
+              "time": 0.5000000000000003,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.005310192190588973,
+            "equal_position_samples": [
+              {
+                "index": [
+                  10,
+                  24
+                ],
+                "time": 0.4960000000000004
+              }
+            ],
+            "trace_site": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "trace_to_worker_mm": 0.005310192190588973,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 1,
+            "execution": "0d6e89b73d1f45fabdbb51d5e3278166/62",
+            "observation": "0d6e89b73d1f45fabdbb51d5e3278166/81",
+            "snapshot": "5e8652761bf64d56ad53348ad5622c11",
+            "steps": 47,
+            "delta_steps": 37,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.07569590453291128,
+              0.12276553687770192,
+              0.1296478624254983
+            ],
+            "worker": {
+              "eef": [
+                0.07540684459184882,
+                0.12262381619642423,
+                0.12961242259131509
+              ],
+              "quat": [
+                0.9999986214136855,
+                -0.0002222567242268214,
+                -0.0014223714210892207,
+                0.0008274250519243031
+              ],
+              "jaw": [
+                0.03979220751588045,
+                -0.03974042192516222
+              ],
+              "time": 2.349999999999963,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.32387711076236503,
+            "equal_position_samples": [
+              {
+                "index": [
+                  37,
+                  24
+                ],
+                "time": 2.3459999999999632
+              }
+            ],
+            "trace_site": [
+              0.07569590453291128,
+              0.12276553687770192,
+              0.1296478624254983
+            ],
+            "trace_to_worker_mm": 0.32387711076236503,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 2,
+            "execution": "0d6e89b73d1f45fabdbb51d5e3278166/376",
+            "observation": "0d6e89b73d1f45fabdbb51d5e3278166/381",
+            "snapshot": "b6fbf594b73e41b9b7c5392eee60d521",
+            "steps": 52,
+            "delta_steps": 5,
+            "stage": "partial",
+            "status": "interrupted",
+            "reason": "contact_latch",
+            "stop_confirmed": null,
+            "terminal_error": "outside contact scope",
+            "terminal_tcp": [
+              0.08694751796999442,
+              0.12597601274634393,
+              0.10805547663709364
+            ],
+            "worker": {
+              "eef": [
+                0.08669405487647029,
+                0.12600790327753272,
+                0.10818073564967683
+              ],
+              "quat": [
+                0.9999560248630902,
+                -0.00036816205542500313,
+                -0.00906402458638924,
+                0.002378288250843235
+              ],
+              "jaw": [
+                0.03982870321330115,
+                -0.039795910599413106
+              ],
+              "time": 2.5999999999999353,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.2845177779887216,
+            "equal_position_samples": [
+              {
+                "index": [
+                  5,
+                  24
+                ],
+                "time": 2.5959999999999357
+              }
+            ],
+            "trace_site": [
+              0.08694751796999442,
+              0.12597601274634393,
+              0.10805547663709364
+            ],
+            "trace_to_worker_mm": 0.2845177779887216,
+            "trace_to_terminal_mm": 0.0
+          }
+        ]
+      }
+    },
+    "native_feedback": {
+      "status": "collected",
+      "result": {
+        "body": "Panda",
+        "run": "025d082562324bfda1dd3e1978a0b1a1",
+        "requests": 26,
+        "root_tokens": 463063,
+        "calls": [
+          {
+            "request": 1,
+            "call_id": "call_c705c40b7598472b95bb9cf0",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 2,
+            "call_id": "call_673ec2bd5470434da85e7a33",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"177b674181624339a53d2fba6a2b80ee\", \"camera\": \"agentview\", \"x\": 248, \"y\": 225}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 2,
+            "call_id": "call_b12c3269060e4ccc8058c6a9",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 3,
+            "call_id": "call_225e5a7bae2441818a425fa7",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.13], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 4,
+            "call_id": "call_fa78dc1f5a2641a690159ed7",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p1\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_fa78dc1f5a2641a690159ed7",
+              "execution": "0d6e89b73d1f45fabdbb51d5e3278166/62",
+              "observation": "0d6e89b73d1f45fabdbb51d5e3278166/16",
+              "decision": "0d6e89b73d1f45fabdbb51d5e3278166/59",
+              "backend_tool": "move",
+              "experience": "0d6e89b73d1f45fabdbb51d5e3278166/66",
+              "authorization": "0d6e89b73d1f45fabdbb51d5e3278166/61",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 5,
+            "call_id": "call_dc672c58e6744f6b91ebea31",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 6,
+            "call_id": "call_d5a57c16152a4e30b7f1b970",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"5e8652761bf64d56ad53348ad5622c11\", \"camera\": \"robot0_eye_in_hand\", \"x\": 180, \"y\": 270}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 6,
+            "call_id": "call_d3a4e72b59174855bba92ba1",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"5e8652761bf64d56ad53348ad5622c11\", \"camera\": \"agentview\", \"x\": 240, \"y\": 220}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 6,
+            "call_id": "call_983dd46eafa040f2baef089a",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"5e8652761bf64d56ad53348ad5622c11\", \"camera\": \"agentview\", \"x\": 258, \"y\": 230}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 7,
+            "call_id": "call_5a980e459eb04ecfb782005f",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.035], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 8,
+            "call_id": "call_5d24714dc5eb4f5abccf076b",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.075], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 9,
+            "call_id": "call_234080e7d99b48e2bedf9869",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.03], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 10,
+            "call_id": "call_2f4a9795846c494ebd3643b4",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.06], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 11,
+            "call_id": "call_4a8006876bd843b8b9db9bcf",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.09], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 12,
+            "call_id": "call_2a78629b35674e1a9e201abc",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.11], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 13,
+            "call_id": "call_e5100bc59cd2487fabc08e9c",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.1], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 14,
+            "call_id": "call_6f351966109d4466bab362a5",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.085], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 15,
+            "call_id": "call_a6780ffe19404f6eab3a54aa",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.08], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 16,
+            "call_id": "call_16985547d85a4eac96696e87",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.07], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 17,
+            "call_id": "call_cc7388bdaec04b81b76caa2a",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.065], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 18,
+            "call_id": "call_f7e2ad1732fc40cdabad651e",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.055], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 19,
+            "call_id": "call_ce215b6df9b5460fb32af9ce",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.05], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 20,
+            "call_id": "call_dca4ada370b645cc8ec54d15",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1223, 0.045], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 21,
+            "call_id": "call_e034799e280e45b38e882e87",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 21,
+            "call_id": "call_a4f1039d6d2d4b548518af07",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"5e8652761bf64d56ad53348ad5622c11\", \"camera\": \"agentview\", \"x\": 150, \"y\": 300}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 21,
+            "call_id": "call_6e28bf91a1f4428795897922",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"5e8652761bf64d56ad53348ad5622c11\", \"camera\": \"agentview\", \"x\": 248, \"y\": 218}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 21,
+            "call_id": "call_cb3fc6cba2f34def940a6172",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"5e8652761bf64d56ad53348ad5622c11\", \"camera\": \"agentview\", \"x\": 248, \"y\": 232}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 22,
+            "call_id": "call_2cc61d645b3d49128c1b121e",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.07, 0.122, 0.035], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 23,
+            "call_id": "call_624f3de5c0e9443ab356ee34",
+            "function": {
+              "name": "inspect_plan",
+              "arguments": "{\"ref\": \"p16\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 23,
+            "call_id": "call_4cf83b173d8444e8b99c2b7c",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 24,
+            "call_id": "call_1769c7aaa0bd49f08a2b2427",
+            "function": {
+              "name": "inspect_plan",
+              "arguments": "{\"ref\": \"p14\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 24,
+            "call_id": "call_8db4d59ae3ea4e63afb31775",
+            "function": {
+              "name": "inspect_plan",
+              "arguments": "{\"ref\": \"p15\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 25,
+            "call_id": "call_b897096b36bb4bd2b61c0d28",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p15\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "physical_stop": "not established",
+            "dispatched": null,
+            "reason": "contact_latch",
+            "link": {
+              "call_id": "call_b897096b36bb4bd2b61c0d28",
+              "execution": "0d6e89b73d1f45fabdbb51d5e3278166/376",
+              "observation": "0d6e89b73d1f45fabdbb51d5e3278166/81",
+              "decision": "0d6e89b73d1f45fabdbb51d5e3278166/373",
+              "backend_tool": "move",
+              "experience": "0d6e89b73d1f45fabdbb51d5e3278166/380",
+              "authorization": "0d6e89b73d1f45fabdbb51d5e3278166/375",
+              "status": "interrupted",
+              "source": "self"
+            }
+          }
+        ],
+        "execution_count": 2,
+        "not_bound_to_next_wire": [],
+        "input_sha256": {
+          "0d6e89b73d1f45fabdbb51d5e3278166.jsonl": "2888d61aaca1a802444d8ec1fd24a7239f5add943edc0071fd2f25a28e435caa",
+          "control/audit.jsonl": "5ca565639cdbcff007424d8ca0865836d1d89ff41302e39c931b0244d3b37c21",
+          "1.wire": "4ae6ba038eaa8cd5a68fdc7364051070dde9dc1b38398f0cd89428cfa3d9e08d",
+          "1.response": "b2e5310525fbf012f603204d5e01b11b75d16c5e06b7590d353824cd73028f86",
+          "2.wire": "fd308dd0c61a9c06c124a789de79862b8518cb1d7d3de5537e751911f6138c44",
+          "2.response": "91712b8016e9cd972792468e38a7025c0d4e9e18809ae2d763d89c716cf905b8",
+          "3.wire": "911c351fa1357e7bd8c08443585f4f60f1262798520e2c112c4ff54128ae2d82",
+          "3.response": "aeed538ad8e6a246194fd680257f2f2495e5e2802361de747fe40cd34b57aa0a",
+          "4.wire": "b14520652ecf2ace6369f8bb67d54a21f815576a3904fbfb8d7dbf75bef210bd",
+          "4.response": "fa5c54a66b0f097bce1b10241c558732782b0057395d1a81313e9eda86894f10",
+          "5.wire": "b490f4d67fab4691db1e5313225d2bb05e21858a691057743aaee37f2692cb1a",
+          "5.response": "f5f9d1ab39c1cb0f6f1793b0c5e719a2222d66b3a7f308372859160137ea5a3f",
+          "6.wire": "ac0af6d9b9d880fdf63279e5a393ca8d441fa1a90e0a9249e7039e0b2b4e434f",
+          "6.response": "1aa7c16b9d9fd816351aa1a7eb745be870ad95497d6b910448aa4b437779cc0c",
+          "7.wire": "6d0c32138438e7e80552341956da8cd7941b4e8c22434043b99aab1e4b67e544",
+          "7.response": "a34f9b32c3528cca4bae3ab225d1192702c26b8805f1f072dc1595222b65381c",
+          "8.wire": "c97c0ca5bc5263cb07ba7077294950a1bca7845e26e1ddc3465354a823da9499",
+          "8.response": "2e5af0fcfe434e2d31ec399655bb64f3cb11c534f5c9be0e2936404f3dbf0f2d",
+          "9.wire": "b7da2acfa8468e235b520c2c22369b12e3e1dfd9874fa67f2abd1e866a799c6f",
+          "9.response": "8de6efff1867ee3cdf37625e752e5041928f92dcee074356b35aea9419761780",
+          "10.wire": "ba481eca60d359bdb477c426cb51ea5f4c3962187d2e434f2995e0ce00937cf3",
+          "10.response": "e9d57e3b877934ac6247a1125a841016f234bfc06a8251f0a80524c9489b6f3f",
+          "11.wire": "ec67ca668367f23bd0b0dc213a5f8806a2e347a811780e5a519c32ee9e6cb9ab",
+          "11.response": "029178ee5b6a7beb449c0071665736a122387313b6d5880f0699cb7a7496bd63",
+          "12.wire": "1dc11a86621013db813c0293280bf4c99e9ec668d8267bd3b12205b25d8ef11e",
+          "12.response": "71e6a8f7662420e3a56ad79b61797f0cb108cb5934273d4338ecff8be23be27e",
+          "13.wire": "2b5288994b7d833f327aa20a4edf099c41da64f86a66960f5b19ad5c8a064862",
+          "13.response": "745d4f50eca036ea1444cf857c330f8179dcaac8af41e07dc75298f865041ecd",
+          "14.wire": "6a82604af489bd88010b6c456befe953986ad2f73b6731726ad1c28869f6ed13",
+          "14.response": "6cd8127dbcf0afc94debd6a3507e003298acb7838d8454ee1d5a3fe505dcad1b",
+          "15.wire": "791bb978a71faafe3611f70620d9dd97d2ea8c9aab37661d88fdcf4c55f83b8d",
+          "15.response": "a25cd262fe511eaf801b632c13ced1554101857b0f4dd3c92843cae7ac2a1c85",
+          "16.wire": "6349bb186eed039a21d44db0bb91019b08d08d6caf4519b9bc3ac1d05a4da986",
+          "16.response": "0cf52eb681da7ae326f28b2491b44e29091cfa7d73daa04e768f8d99bbdaf632",
+          "17.wire": "ff3776f29be32ae5bbe56c88c8760a9182deecea3c8b7f179f5837dd95e0b1be",
+          "17.response": "d5b6174cd1322e5b17f1d8e4a11867f6bc3aa607440f87421c51be3baa0076c9",
+          "18.wire": "e9a806cc07c963f778f9d7b68766cbe8b8f072eb6f087830b8fbe1b02e020562",
+          "18.response": "fc3f0b5eb1a03f2a65d9f13ea0f740d41acf3907c3b049cb9897f30b44853719",
+          "19.wire": "583e879fade6956bc3efe57ab1110c1eb6aa460f3533df31977969ddb986cbd5",
+          "19.response": "9fe9c0cf8c35fac9ecbf69d0a79b5f50209d50129f95dbd511dc216782f711f1",
+          "20.wire": "b5316de22ed28680867aef1eca0a1504e73c480b2a56b12f0f7b7efc171a2669",
+          "20.response": "307c3f67ea44cdb7c3def5b466d804f97e819242dc1d8b04bd627a6414218fe6",
+          "21.wire": "53fb310d070689e30cb3ec65d8142371d1f392492f43d7c7a40eeae20fd6111d",
+          "21.response": "7aed3659850514b17ebabec4927768056d6225ed4c530be7a55c85203e8fa563",
+          "22.wire": "3e19dcec9a37ab94d7408efc7ba3f7fa38c317cbdff520e08f3709e1d6704e2b",
+          "22.response": "90c5e524e63572986b7fbe3ccf883c1023b8e86d80a0f4af159222e582d30bb3",
+          "23.wire": "a40b92b9dfdddff123d2aa33513108259ebaf4e7303bc0d281e2e4e394ab9f50",
+          "23.response": "f05efbd9729a5c14a8c0171cbe0c3e8c855e4bd962fcf207b16809971ff4b19f",
+          "24.wire": "f9e61c8d92a87766b3711375695d18af2d4a7bfcee4a97098840fb06d63ae7d9",
+          "24.response": "ef687fff957d272607b2ac7232100f1b8f337d88b1aff50672d9f573fe55ea7f",
+          "25.wire": "187d2dcf7c9afadbe8f619d3be8712a0e33eba18a54275fee3e4af47d3646b29",
+          "25.response": "80e32427db725f67d7562475b95bd129242e79ab8e093f7f57e1734de6f3ab07",
+          "26.wire": "f8a8cb51dbfc6bf5c467f3abab84da19d50b5ad306e9eb2c10817c5e8f07180f",
+          "26.response": "1712e7e9401b174e02e54195e91408028700aba4acbb15aa2718251124229695"
+        },
+        "task_outcome": null,
+        "learning_eligibility": null,
+        "scope": "Direct next-wire model call linkage only; no proof of causal use, physical success or training eligibility."
+      }
+    },
+    "optional_tool_use": {
+      "status": "collected",
+      "result": {
+        "run": "025d082562324bfda1dd3e1978a0b1a1",
+        "turns": [
+          {
+            "turn": 1,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 2,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 3,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 4,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 5,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 6,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 7,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 8,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 9,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 10,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 11,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 12,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 13,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 14,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 15,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 16,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 17,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 18,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 19,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 20,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 21,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 22,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 23,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 24,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 25,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 26,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          }
+        ],
+        "selected_calls": 0,
+        "interpretation": "Offered and selected only. Tool receipt, effective input, validity and physical benefit require separate evidence."
+      }
+    }
+  },
+  "input_sha256": {
+    "0d6e89b73d1f45fabdbb51d5e3278166.jsonl": "2888d61aaca1a802444d8ec1fd24a7239f5add943edc0071fd2f25a28e435caa",
+    "1.wire": "4ae6ba038eaa8cd5a68fdc7364051070dde9dc1b38398f0cd89428cfa3d9e08d",
+    "1.response": "b2e5310525fbf012f603204d5e01b11b75d16c5e06b7590d353824cd73028f86",
+    "2.wire": "fd308dd0c61a9c06c124a789de79862b8518cb1d7d3de5537e751911f6138c44",
+    "2.response": "91712b8016e9cd972792468e38a7025c0d4e9e18809ae2d763d89c716cf905b8",
+    "3.wire": "911c351fa1357e7bd8c08443585f4f60f1262798520e2c112c4ff54128ae2d82",
+    "3.response": "aeed538ad8e6a246194fd680257f2f2495e5e2802361de747fe40cd34b57aa0a",
+    "4.wire": "b14520652ecf2ace6369f8bb67d54a21f815576a3904fbfb8d7dbf75bef210bd",
+    "4.response": "fa5c54a66b0f097bce1b10241c558732782b0057395d1a81313e9eda86894f10",
+    "5.wire": "b490f4d67fab4691db1e5313225d2bb05e21858a691057743aaee37f2692cb1a",
+    "5.response": "f5f9d1ab39c1cb0f6f1793b0c5e719a2222d66b3a7f308372859160137ea5a3f",
+    "6.wire": "ac0af6d9b9d880fdf63279e5a393ca8d441fa1a90e0a9249e7039e0b2b4e434f",
+    "6.response": "1aa7c16b9d9fd816351aa1a7eb745be870ad95497d6b910448aa4b437779cc0c",
+    "7.wire": "6d0c32138438e7e80552341956da8cd7941b4e8c22434043b99aab1e4b67e544",
+    "7.response": "a34f9b32c3528cca4bae3ab225d1192702c26b8805f1f072dc1595222b65381c",
+    "8.wire": "c97c0ca5bc5263cb07ba7077294950a1bca7845e26e1ddc3465354a823da9499",
+    "8.response": "2e5af0fcfe434e2d31ec399655bb64f3cb11c534f5c9be0e2936404f3dbf0f2d",
+    "9.wire": "b7da2acfa8468e235b520c2c22369b12e3e1dfd9874fa67f2abd1e866a799c6f",
+    "9.response": "8de6efff1867ee3cdf37625e752e5041928f92dcee074356b35aea9419761780",
+    "10.wire": "ba481eca60d359bdb477c426cb51ea5f4c3962187d2e434f2995e0ce00937cf3",
+    "10.response": "e9d57e3b877934ac6247a1125a841016f234bfc06a8251f0a80524c9489b6f3f",
+    "11.wire": "ec67ca668367f23bd0b0dc213a5f8806a2e347a811780e5a519c32ee9e6cb9ab",
+    "11.response": "029178ee5b6a7beb449c0071665736a122387313b6d5880f0699cb7a7496bd63",
+    "12.wire": "1dc11a86621013db813c0293280bf4c99e9ec668d8267bd3b12205b25d8ef11e",
+    "12.response": "71e6a8f7662420e3a56ad79b61797f0cb108cb5934273d4338ecff8be23be27e",
+    "13.wire": "2b5288994b7d833f327aa20a4edf099c41da64f86a66960f5b19ad5c8a064862",
+    "13.response": "745d4f50eca036ea1444cf857c330f8179dcaac8af41e07dc75298f865041ecd",
+    "14.wire": "6a82604af489bd88010b6c456befe953986ad2f73b6731726ad1c28869f6ed13",
+    "14.response": "6cd8127dbcf0afc94debd6a3507e003298acb7838d8454ee1d5a3fe505dcad1b",
+    "15.wire": "791bb978a71faafe3611f70620d9dd97d2ea8c9aab37661d88fdcf4c55f83b8d",
+    "15.response": "a25cd262fe511eaf801b632c13ced1554101857b0f4dd3c92843cae7ac2a1c85",
+    "16.wire": "6349bb186eed039a21d44db0bb91019b08d08d6caf4519b9bc3ac1d05a4da986",
+    "16.response": "0cf52eb681da7ae326f28b2491b44e29091cfa7d73daa04e768f8d99bbdaf632",
+    "17.wire": "ff3776f29be32ae5bbe56c88c8760a9182deecea3c8b7f179f5837dd95e0b1be",
+    "17.response": "d5b6174cd1322e5b17f1d8e4a11867f6bc3aa607440f87421c51be3baa0076c9",
+    "18.wire": "e9a806cc07c963f778f9d7b68766cbe8b8f072eb6f087830b8fbe1b02e020562",
+    "18.response": "fc3f0b5eb1a03f2a65d9f13ea0f740d41acf3907c3b049cb9897f30b44853719",
+    "19.wire": "583e879fade6956bc3efe57ab1110c1eb6aa460f3533df31977969ddb986cbd5",
+    "19.response": "9fe9c0cf8c35fac9ecbf69d0a79b5f50209d50129f95dbd511dc216782f711f1",
+    "20.wire": "b5316de22ed28680867aef1eca0a1504e73c480b2a56b12f0f7b7efc171a2669",
+    "20.response": "307c3f67ea44cdb7c3def5b466d804f97e819242dc1d8b04bd627a6414218fe6",
+    "21.wire": "53fb310d070689e30cb3ec65d8142371d1f392492f43d7c7a40eeae20fd6111d",
+    "21.response": "7aed3659850514b17ebabec4927768056d6225ed4c530be7a55c85203e8fa563",
+    "22.wire": "3e19dcec9a37ab94d7408efc7ba3f7fa38c317cbdff520e08f3709e1d6704e2b",
+    "22.response": "90c5e524e63572986b7fbe3ccf883c1023b8e86d80a0f4af159222e582d30bb3",
+    "23.wire": "a40b92b9dfdddff123d2aa33513108259ebaf4e7303bc0d281e2e4e394ab9f50",
+    "23.response": "f05efbd9729a5c14a8c0171cbe0c3e8c855e4bd962fcf207b16809971ff4b19f",
+    "24.wire": "f9e61c8d92a87766b3711375695d18af2d4a7bfcee4a97098840fb06d63ae7d9",
+    "24.response": "ef687fff957d272607b2ac7232100f1b8f337d88b1aff50672d9f573fe55ea7f",
+    "25.wire": "187d2dcf7c9afadbe8f619d3be8712a0e33eba18a54275fee3e4af47d3646b29",
+    "25.response": "80e32427db725f67d7562475b95bd129242e79ab8e093f7f57e1734de6f3ab07",
+    "26.wire": "f8a8cb51dbfc6bf5c467f3abab84da19d50b5ad306e9eb2c10817c5e8f07180f",
+    "26.response": "1712e7e9401b174e02e54195e91408028700aba4acbb15aa2718251124229695"
+  },
+  "task_success": null,
+  "learning_eligibility": null,
+  "scope": "Closed-run cost and native evidence collection only; physical outcomes require task-window evaluation and independent review.",
+  "target_body": 21,
+  "measurements": {
+    "end_opposed_free": false,
+    "end_z_change_from_initial": 4.5102810375396984e-17,
+    "end_z_change_from_task": 4.5102810375396984e-17,
+    "first_above_both_s": null,
+    "lost_samples_after_first": null,
+    "observed_after_first_s": null
+  },
+  "peak_rise_m": 4.5102810375396984e-17,
+  "finger_samples": 0,
+  "final_links": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "diagnostics": [],
+  "delivered": [],
+  "samples": 1053,
+  "physical_sha256": "274ac3af18d2dbce1113c73c9081fc71d053a15019acefe55df7ccd2d83aac4f"
+}
