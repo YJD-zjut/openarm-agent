@@ -104,6 +104,6 @@ class GuardFeedback(EvidenceView):
         # Add factual state alongside native feedback, preserving every original
         # field/check. Native action `error` may be a numerical endpoint residual,
         # not a failure verdict; neither this attachment nor truthiness grades it.
-        if isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):
+        if name!='check_motion' and isinstance(result,dict) and (result.get('error') or result.get('status') in ('stopped','not_started')):
             result=dict(result,execution_guard_state=execution_state(sim))
         return result

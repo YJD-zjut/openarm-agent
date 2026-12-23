@@ -35,6 +35,7 @@ def main():
             except ValueError as exc:
                 old=dict(error=str(exc)[:220])
             result=GuardFeedback('ordinary').call(sim,'check_motion',args,None)
+            assert 'execution_guard_state' not in result
             raw={k:v for k,v in result.items() if k not in
                  {'collision_scope','query_failure_scope','execution_guard_state'}}
             assert raw==old,(label,old,result)
