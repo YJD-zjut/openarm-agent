@@ -22,7 +22,8 @@ def audit(root):
     s=Static(root/'actual.xml')
     trace=list(map(json.loads,(root/'evaluation/trace.jsonl').read_bytes().splitlines()))
     log=list(map(json.loads,one(root.glob('?'*32+'.jsonl')).read_bytes().splitlines()))
-    control=one(x for x in map(json.loads,(root/'control/audit.jsonl').read_bytes().splitlines()) if x['receipt']['execution']!='init')['receipt']
+    controls=[x['receipt'] for x in map(json.loads,(root/'control/audit.jsonl').read_bytes().splitlines()) if x['receipt']['execution']!='init']
+    control=controls[-1]
     rec=one(e['result'] for e in log if e['kind']=='receipt' and
             e['result'].get('execution')==control['execution'])
     plan=one(e for e in log if e['kind']=='workspace_plan' and
@@ -35,8 +36,8 @@ def audit(root):
     ideal=np.array([s.fk(j)[0] for j in path])
     dense=s.inspect(path)
     rows=[v for v in map(json.loads,(root/'evaluation/a11.jsonl').read_bytes().splitlines())
-          if v['key'][0]==control['execution']]
-    first=one(i for i,v in enumerate(rows) if v['index']==control['first']['sample'] and not v['terminal'])
+          if v['key'][0] in {c['execution'] for c in controls}]
+    first=one(i for i,v in enumerate(rows) if v['key'][0]==control['execution'] and v['index']==control['first']['sample'] and not v['terminal'])
     v=rows[first]
     robot_pairs=[p[:4] for p in v['pairs'] if any(b in s.robot for b in p[2:4])]
     check(robot_pairs,'missing contact')

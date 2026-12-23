@@ -40,3 +40,5 @@ backups. Preserve measured storage availability. No server, hardware, training
 or paid-resource authority expanded.
 
 - [D074–079](results/D074-079/README.md) Low physical successor 6/6 direction, 3/3 live ready during fixed pickup. No in-flight overwrite. Independent review pending.
+
+- [S018](results/S018/README.md) 16 previews, real interrupted motion erroneously reported as never dispatched after archive query failure. [D103–105](results/D103/README.md) changed archive requests, no demonstrated report improvement. [D106](results/D106/README.md) and [D107–108](results/D107/README.md) actual right-finger contact even for the preview with zero sampled contact. Segmentation reduced deviation but did not prevent contact. S016/017 independent reviews recorded in management cd3faaf. S018 and subsequent results pending.
