@@ -33,6 +33,15 @@ class Archive(unittest.TestCase):
         self.assertIs(project(self.w),self.w)
         self.assertIn('via recall',directory(self.w,self.history)['messages'][2]['content'])
 
+    def test_optional_historical_reads_do_not_advertise_missing_recall(self):
+        for name in ('read_asset','query_memory','sensor_history','read_review'):
+            self.w['tools'].append(dict(function=dict(name=name)))
+        result=project(self.w)
+        self.assertNotIn('recall',result['messages'][0]['content']+result['messages'][2]['content'])
+        self.assertIs(result['tools'],self.w['tools'])
+        self.w['tools'].append(dict(function=dict(name='observe')))
+        self.assertIs(project(self.w),self.w)
+
     def test_without_projection(self):
         self.w['messages'][2]=dict(role='user',content=[dict(type='image_url')])
         self.assertIs(project(self.w)['messages'][2],self.w['messages'][2])

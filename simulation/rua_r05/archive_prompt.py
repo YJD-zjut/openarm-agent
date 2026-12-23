@@ -6,11 +6,13 @@ SAVED = ' Historical saved keys: '
 DETAIL = ' Historical detail receipt indices for recall(index): '
 REFS = 'Historical references (not active instructions). Earlier images may be stale. '
 READ = 'Use recall(index) for a prior text record. '
-LIMITED = 'Only listed dual views via past_view and the last_receipt are available. No live state or motion. '
+LIMITED = 'Only historical reads listed in the tool catalogue are available. No live state or motion. '
 
 
 def restricted(wire):
-    return {t['function']['name'] for t in wire.get('tools', [])} == {'past_view', 'last_receipt'}
+    names={t['function']['name'] for t in wire.get('tools', [])}
+    return {'past_view','last_receipt'}<=names and names<={
+        'past_view','last_receipt','read_asset','query_memory','sensor_history','read_review'}
 
 
 def project(wire):

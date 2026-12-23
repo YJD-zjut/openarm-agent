@@ -90,7 +90,15 @@ class Session(PreviewSet):
     def model_tools(self):
         tools = super().model_tools
         if self.diagnostic:
-            return tools
+            # Isolation prevents physical commands, not access to existing data.
+            # Keep mutations on the original diagnostic path; only pure reads
+            # remain available, without capturing or reconciling body state.
+            reads=[tool('read_asset', 'Read existing named task assets or Workspace results, including after isolation. Historical unverified data only; no motion, replay or state reconciliation.',
+                        dict(key=dict(type='string',minLength=1)),[])]
+            if getattr(self,'memory_path',None):
+                reads.append(tool('query_memory','Query existing historical experiences after isolation. Conditions and applicability remain unverified; no action or state reconciliation.',
+                    dict(text=dict(type='string'),conditions=dict(type='object')),[]))
+            return tools+reads
         if getattr(self,'memory_path',None):
             tools = tools + [
                 tool('remember_experience', 'Optionally record your experience and conditions for future queries. Your account remains unverified; no knowledge is promoted and no action is replayed.',
@@ -111,7 +119,8 @@ class Session(PreviewSet):
             if not hasattr(self,'asset_writers'):self.asset_writers={}
             remember_write(self.asset_writers,self.saved,a.get('key'),cid,entry,r)
             return r
-        if name not in ('save_asset','read_asset','remember_experience','query_memory') or self.diagnostic:
+        if (name not in ('save_asset','read_asset','remember_experience','query_memory') or
+                (self.diagnostic and name not in ('read_asset','query_memory'))):
             return super().actor(cid,name,a)
         # Asset access has no dependency on a fresh physical snapshot.
         # Do not dispatch or clear an unknown physical execution.
