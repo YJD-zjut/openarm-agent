@@ -503,3 +503,5 @@ M04-FB02 FB01独核器误以为只读check_motion必拒wrong snapshot，原实�
 M04-FB03 H11查询未派发，不因新捕获query error重复附整份关节/执行守护状态；保留原error与有run/time/op来源的规划范围/失败阶段，显式执行权限null。FB02原验证保留，新版本重验原生正负/字段与state不变/写异常外抛，0模型任务动作，不设Token/轮次/时间限。
 
 I01-S029RAW1 固定67e2a1aa原S029 subset/完整manifest只读获取与成员SHA核，无Scientist checker/模型/物理；独立核分时搬放、后续重抓unknown、实际plan_image/隔离历史图送达，旧分母不改、不重复试验。
+
+I01-S029CHECK1 原67e2a1aa S029161成员SHA后独核77wire/usage/delivery、146/307/421时点物理与末511释放unknown分列、46动作图47实收/后继、64双读与65取510图66实际双图；原510 NPZ未在subset，不冒像素源相等，明确最小缺件请求。0模型积分/新执行，不改原分母/保护，不把重复操作唯一归因模型。
