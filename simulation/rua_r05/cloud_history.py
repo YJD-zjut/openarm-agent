@@ -42,7 +42,15 @@ def audit(root):
         for k in ('peak','end','samples','expected','overlap_location'):
             check(new[k]==c['visible'][k],k)
         pairs=sorted({pair for item in c['oracle_hits'] for pair in item['pairs']})
-        rows.append(dict(ref=c['ref'],yaw=c['yaw_deg'],old=old['peak'],now=new['peak'],
+        by_camera = {}
+        if old['peak']['palm'] and not new['peak']['palm']:
+            for age,cloud in zip(('old','now'),clouds):
+                for camera,points in cloud.items():
+                    with patch.object(plan,'visible_clouds',return_value={camera:points}):
+                        part=plan.predict(xml,current,current['arm_q'],c['visible']['target'],locate=True)
+                    check(part['joints']==new['joints'],'changed camera path')
+                    by_camera[age+'_'+camera]=dict(peak=part['peak'],spans=part['overlap_location']['palm'])
+        rows.append(dict(camera_followup=by_camera,ref=c['ref'],yaw=c['yaw_deg'],old=old['peak'],now=new['peak'],
                          old_spans=old['overlap_location']['palm'],pairs=pairs,
                          basket_palm=any(p.endswith((':88/66',':89/66')) for p in pairs)))
     return dict(snapshots=[e['snapshot_id'] for e in snaps],cases=rows)
