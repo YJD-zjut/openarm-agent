@@ -375,3 +375,5 @@ M03-P14 P60真实operator-stop被旧EXIT trap记0的局部修复回归，独立C
 M03-JOB27A P14子作业正常exit0，零模型物理。
 M03-JOB27B P14子作业可控exit7，零模型物理。
 M03-JOB27C P14子作业真实独立systemd已就绪后显式SIGTERM退出143，零模型物理/不影响他人。
+
+I00-P15 固定419d737共享15模块实际native两原初姿初始化，Self/守护/同步双图/按需历史像素与拒跨run/禁控制只读检查；实际导入本地非overlay源码和3配置逐共同Git blob核同，零模型/任务动作，不只help也不冒称自主迁移。
