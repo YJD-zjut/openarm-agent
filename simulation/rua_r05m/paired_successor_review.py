@@ -57,7 +57,7 @@ def main(archive, handoff):
         return re.sub(rb'@R02PNG([0-9a-f]{64})@',replace,raw)
     checked, missing = [], []
     episodes = {}
-    for file, raw in content.items():
+    for file, raw in list(content.items()):
         if not file.endswith('/files.json'): continue
         prefix = file.rsplit('/',1)[0]+'/'
         for name, digest in json.loads(raw).items():
