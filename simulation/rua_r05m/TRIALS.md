@@ -548,3 +548,5 @@ M04-FB05 本地 isolated_job.py -m rua_r05m.refusal_geometry_check A16原目录�
 M04-FB06 本地 isolated_job.py -m rua_r05m.query_failure_native，复用FB03原生只读回归，标准初始化后无动作，不启动服务或生成；同名audit.json。
 
 M04-FB07 同FB05。首核查器漏建Review.call只读依赖cameras_by_id，失败保留；仅补空目录，不模拟观测或改求解。
+
+I01-S3031A 本机 isolated_job.py -m rua_r05m.placement_review，I01-S3031下固定d96fe33b/a9e0ac52/f8418a66原件及原S029，逐SHA/交接/物理窗/指触与无承托持续复算。0新生成/积分/派发。audit.json。
