@@ -7,7 +7,7 @@ from PIL import Image
 from bridge11 import MetricView
 from r01_api import pose
 
-def main(cache,archive):
+def main(cache,archive,terminal):
     out=Path(os.environ['R04_OUTPUT']);ref='67b8997a';prefix='simulation/rua_r05/results/D136/'
     def blob(name):return subprocess.check_output(['git','-c','gc.auto=0','-C',cache,'show',ref+':'+name])
     raw=Path(archive).read_bytes();assert hashlib.sha256(raw).hexdigest()==blob(prefix+'source55.sha256').decode().split()[0]
@@ -25,7 +25,7 @@ def main(cache,archive):
         assert np.array_equal(image,data[camera]);image_proofs.append(dict(camera=camera,shape=list(image.shape),rgb_sha256=hashlib.sha256(image.tobytes()).hexdigest()))
     assert len(image_proofs)==2
     call=r['choices'][0]['message']['tool_calls'][0];assert call['function']['name']=='workspace';code=json.loads(call['function']['arguments'])['code']
-    intent=next(x for x in ledger if x['kind']=='g2_intent' and x['cid']==call['id']);assert intent['args']==json.loads(call['function']['arguments'])
+    terminal_ledger=list(map(json.loads,(Path(terminal)/'raw/3ea5b5f29dc6457da1ac2da141b94318/47eaf2d4ddcf4327a79a49fb36c40df6.jsonl').read_text().splitlines()));intent=next(x for x in terminal_ledger if x['kind']=='g2_intent' and x['cid']==call['id']);assert intent['args']==json.loads(call['function']['arguments'])
     flags=[x['function']['parameters']['properties']['frame']['enum'] for x in w['tools'] if x['function']['name']=='move'];enabled='world_delta' in flags[0]
     ns=dict(np=np,MetricView=MetricView,pose=pose,CAMS=('agentview','robot0_eye_in_hand'));tree=ast.parse(blob('simulation/r01_a11.py'));fn=next(x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='point');exec(compile(ast.Module(body=[fn],type_ignores=[]),'fixed-point','exec'),ns)
     s=SimpleNamespace(snapshot=obs['snapshot'],current=lambda:obs['body'],window46=True,arm=SimpleNamespace(data=data),supports_world_delta=enabled)

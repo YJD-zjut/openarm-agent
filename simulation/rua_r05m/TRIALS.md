@@ -356,3 +356,5 @@ I00-P14 419d737共享主候选15实际Git模块逐SHA（session用patched标识�
 I01-P59 科学家67b8997a补原55wire/response/22npz/preflight，双原RGB逐像素/step-time/原call代码绑定，提取固定point真实MetricView重算30查询并独立child程序，两版元数据差异仅说明，不证明语义点身份/抓取收益。零模型物理。
 
 I01-E25 固定bfac10b S023终态173件subset/原manifest安全解包及成员SHA核；原job/memory额外附档分列，零模型物理，不重复原试次。
+
+I01-P60 P59原55前缀截至preflight不含后继intent，StopIteration失败保留；P60从已核E25同ledger身份终态取55实际意图绑定，原55wire/response22RGBD不改，不重跑模型/物理。
