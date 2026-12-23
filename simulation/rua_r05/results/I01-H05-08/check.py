@@ -1,5 +1,6 @@
 """Static compiled-robot/metadata checks. Never instantiate a live Sim."""
-import importlib.util,json,hashlib
+import importlib.util,json,hashlib,sys
+sys.dont_write_bytecode=True
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
