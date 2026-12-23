@@ -1,0 +1,679 @@
+{
+  "run": "2beec41603a04cbc97996245b6b62b10",
+  "end": {
+    "id": "aa1b00f685b34c04b1b6d72073419a31/170",
+    "kind": "end",
+    "wall_ns": 5895242377353,
+    "locked": true,
+    "unknown": false
+  },
+  "closure": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": true,
+    "interaction_complete": true,
+    "locked": true,
+    "unknown": false,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "root_responses": 12,
+  "root_requests": 12,
+  "root_usage": {
+    "prompt_tokens": 156468,
+    "completion_tokens": 5978,
+    "total_tokens": 162446
+  },
+  "delegated_responses": [],
+  "tools": {
+    "surface_point": 2,
+    "hand_geometry": 1,
+    "preview_move": 4,
+    "execute_plan": 2,
+    "observe": 1,
+    "hand_relation": 1,
+    "last_receipt": 1
+  },
+  "terminal_model_messages": [
+    {
+      "turn": 12,
+      "content": "**Outcome: the goal was not achieved \u2014 the yellow box was never grasped or lifted.**\n\n**Evidence:**\n- Throughout both motions the gripper gap stayed at ~0.0795 m (fully open), and the contact tracker reported `empty=true`, `opposed_recent=false` \u2014 no opposed finger contact with any object, so no grasp of the yellow box ever occurred.\n- First motion (approach to the yellow box region at world [0.0755, 0.1157, 0.13]) completed, but the box remained on the table in both camera views; the eye-in-hand view shows the yellow box still resting on the floor below the gripper.\n- Second motion (lowering toward the box) was **interrupted by `contact_latch`** after only 5 steps, ending at [0.0818, 0.1170, 0.1088] \u2014 about 3.4 cm short of the target in Z. The body is now `locked=true`, and no further commands are permitted.\n\n**Uncertainty:**\n- The contact latch triggered during the descent, but the contact fields at the interruption are outside the valid scope (`current: unknown`), so I cannot confirm what was contacted (possibly the table or the box) or whether the box was displaced.\n- The physical stop is \"not established,\" so residual motion state is unknown; however, with the gap still open and no tracked contact body, there is no evidence the box was ever held.\n\n**Conclusion:** No lift of more than 3 cm occurred; the yellow box was not picked up. The task should be considered failed/incomplete, with the gripper latched and unable to execute further actions."
+    }
+  ],
+  "checks": {
+    "physical_checkpoint": {
+      "status": "collected",
+      "result": {
+        "run": "2beec41603a04cbc97996245b6b62b10",
+        "authority": "none",
+        "replay": false,
+        "live_body_verified": false,
+        "input_sha256": {
+          "aa1b00f685b34c04b1b6d72073419a31.jsonl": "497653d645660130b7ec56085202b3ac63fb4b4cc223ddb8612acb945d46dfa6",
+          "control/audit.jsonl": "3d58014f1b0e0b7ffdda67cd072695c1d8d87632eab93606eacaf684c3e2ed03",
+          "evaluation/a11.jsonl": "1180cdbad8ba91630b6eb88c779ed2391d60c7e3ef7d35cffdf774c90db18fe0",
+          "evaluation/trace.jsonl": "adb2a07975552bb7275994a166e5d8b45900f716204b339852e036cd00bde6e8",
+          "actual.xml": "d284b61e411e461b94d118835d64106f20e873410922bf16fe90e156e518c74e"
+        },
+        "disposition": "isolated",
+        "locked": true,
+        "segments": [
+          {
+            "operation": 0,
+            "execution": "init",
+            "observation": "aa1b00f685b34c04b1b6d72073419a31/2",
+            "snapshot": "3c5407aa2cc4442eabfca661ee471e3d",
+            "steps": 10,
+            "delta_steps": 10,
+            "stage": null,
+            "status": null,
+            "reason": null,
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "worker": {
+              "eef": [
+                -0.1566629582397618,
+                -0.017463310387169164,
+                0.26182739381818243
+              ],
+              "quat": [
+                0.9995726690055207,
+                -0.00013903593087150057,
+                -0.029229410865286846,
+                0.00031872661668187405
+              ],
+              "jaw": [
+                0.0387208888995412,
+                -0.03872461432305861
+              ],
+              "time": 0.5000000000000003,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.005310192190588973,
+            "equal_position_samples": [
+              {
+                "index": [
+                  10,
+                  24
+                ],
+                "time": 0.4960000000000004
+              }
+            ],
+            "trace_site": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "trace_to_worker_mm": 0.005310192190588973,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 1,
+            "execution": "aa1b00f685b34c04b1b6d72073419a31/48",
+            "observation": "aa1b00f685b34c04b1b6d72073419a31/67",
+            "snapshot": "f3da48b800a04d869dfc5b48ef5108e5",
+            "steps": 47,
+            "delta_steps": 37,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.07437926872041377,
+              0.11598972267759058,
+              0.12971623761481849
+            ],
+            "worker": {
+              "eef": [
+                0.07404072288676243,
+                0.11598053159700998,
+                0.12966155609383095
+              ],
+              "quat": [
+                0.9999998807098659,
+                -0.00022470716353212294,
+                -0.000243996819092628,
+                0.00035854218093619506
+              ],
+              "jaw": [
+                0.039801663549205016,
+                -0.039736026997589165
+              ],
+              "time": 2.349999999999963,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.34305659326476806,
+            "equal_position_samples": [
+              {
+                "index": [
+                  37,
+                  24
+                ],
+                "time": 2.3459999999999632
+              }
+            ],
+            "trace_site": [
+              0.07437926872041377,
+              0.11598972267759058,
+              0.12971623761481849
+            ],
+            "trace_to_worker_mm": 0.34305659326476806,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 2,
+            "execution": "aa1b00f685b34c04b1b6d72073419a31/143",
+            "observation": "aa1b00f685b34c04b1b6d72073419a31/148",
+            "snapshot": "866bedc980924d66856a88c6138f5336",
+            "steps": 52,
+            "delta_steps": 5,
+            "stage": "partial",
+            "status": "interrupted",
+            "reason": "contact_latch",
+            "stop_confirmed": null,
+            "terminal_error": "outside contact scope",
+            "terminal_tcp": [
+              0.08191196039897129,
+              0.11691866016504959,
+              0.10864368526412158
+            ],
+            "worker": {
+              "eef": [
+                0.08180911905459134,
+                0.11695927834641898,
+                0.1088289321680314
+              ],
+              "quat": [
+                0.999920971797463,
+                0.00018086451835475081,
+                -0.012361035402543975,
+                0.0022852245884354945
+              ],
+              "jaw": [
+                0.03983942042139989,
+                -0.03978926438372953
+              ],
+              "time": 2.5999999999999353,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.21573732681157884,
+            "equal_position_samples": [
+              {
+                "index": [
+                  5,
+                  24
+                ],
+                "time": 2.5959999999999357
+              }
+            ],
+            "trace_site": [
+              0.08191196039897129,
+              0.11691866016504959,
+              0.10864368526412158
+            ],
+            "trace_to_worker_mm": 0.21573732681157884,
+            "trace_to_terminal_mm": 0.0
+          }
+        ]
+      }
+    },
+    "native_feedback": {
+      "status": "collected",
+      "result": {
+        "body": "Panda",
+        "run": "2beec41603a04cbc97996245b6b62b10",
+        "requests": 12,
+        "root_tokens": 162446,
+        "calls": [
+          {
+            "request": 1,
+            "call_id": "call_b31201073ae845f4abdaa4dd",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"3c5407aa2cc4442eabfca661ee471e3d\", \"camera\": \"agentview\", \"x\": 245, \"y\": 225}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 1,
+            "call_id": "call_7a3ca9e7af2c4f79b7b3fd1d",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 2,
+            "call_id": "call_0bb0fec5ebea4823bbe4c4f5",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.0755, 0.1157, 0.13], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 3,
+            "call_id": "call_d58a369da6484509acba9a2b",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p1\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_d58a369da6484509acba9a2b",
+              "execution": "aa1b00f685b34c04b1b6d72073419a31/48",
+              "observation": "aa1b00f685b34c04b1b6d72073419a31/2",
+              "decision": "aa1b00f685b34c04b1b6d72073419a31/45",
+              "backend_tool": "move",
+              "experience": "aa1b00f685b34c04b1b6d72073419a31/52",
+              "authorization": "aa1b00f685b34c04b1b6d72073419a31/47",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 4,
+            "call_id": "call_562942caa3514c9cb0ff5b1b",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 5,
+            "call_id": "call_e2a521b4228c4aabb1de7239",
+            "function": {
+              "name": "hand_relation",
+              "arguments": "{\"snapshot_id\": \"f3da48b800a04d869dfc5b48ef5108e5\", \"camera\": \"robot0_eye_in_hand\", \"x\": 170, \"y\": 270}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 6,
+            "call_id": "call_14156688e914494a96d716e1",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.07, 0.131, 0.04], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 7,
+            "call_id": "call_bb6c27c1898c4cd9862c36b9",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"f3da48b800a04d869dfc5b48ef5108e5\", \"camera\": \"robot0_eye_in_hand\", \"x\": 170, \"y\": 235}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 8,
+            "call_id": "call_96c840f16d9242938d4c2aca",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.08, 0.131, 0.04], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 9,
+            "call_id": "call_a549a350be0446c3b2bc6d79",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.075, 0.116, 0.075], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 10,
+            "call_id": "call_7fb4b964240b40a5abd441a2",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p4\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "physical_stop": "not established",
+            "dispatched": null,
+            "reason": "contact_latch",
+            "link": {
+              "call_id": "call_7fb4b964240b40a5abd441a2",
+              "execution": "aa1b00f685b34c04b1b6d72073419a31/143",
+              "observation": "aa1b00f685b34c04b1b6d72073419a31/67",
+              "decision": "aa1b00f685b34c04b1b6d72073419a31/140",
+              "backend_tool": "move",
+              "experience": "aa1b00f685b34c04b1b6d72073419a31/147",
+              "authorization": "aa1b00f685b34c04b1b6d72073419a31/142",
+              "status": "interrupted",
+              "source": "self"
+            }
+          },
+          {
+            "request": 11,
+            "call_id": "call_7f1309d7a05d4e36af6c262a",
+            "function": {
+              "name": "last_receipt",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          }
+        ],
+        "execution_count": 2,
+        "not_bound_to_next_wire": [],
+        "input_sha256": {
+          "aa1b00f685b34c04b1b6d72073419a31.jsonl": "497653d645660130b7ec56085202b3ac63fb4b4cc223ddb8612acb945d46dfa6",
+          "control/audit.jsonl": "3d58014f1b0e0b7ffdda67cd072695c1d8d87632eab93606eacaf684c3e2ed03",
+          "1.wire": "f6127b66d68c7b569cd54902afb1a590a1136ffe3411228b1f129859a7dd929a",
+          "1.response": "d48946fe6401becc58f3766ae2df570d5c98f95147360c6f4ed76d8fa996b8f1",
+          "2.wire": "137f73ec6996487e0a69f9f1586f8140d5fa8b7fbdb554236869e0450097182e",
+          "2.response": "41391b917ff0fde098e18771f4143da3059750fc57130e58bd2a90a0a41b0dc3",
+          "3.wire": "6857e7c288cbd2291afc8394b38c0bacd57fed69ec23cff0f7843329a26ebb06",
+          "3.response": "c8618c96ecc9f31dda0b7e1dffd58a17ffe685fa1bf617cbdeacf18796399e97",
+          "4.wire": "d8a795dd6ad6e51114b39e98bb09bded76a8a7fe8a3e39b283cffc27372886f2",
+          "4.response": "eec199694129d23a5890021fadb8790eb4a9ba1d8588e08d212701abfab73edc",
+          "5.wire": "9c674a0bd78ecfb5cd1a60577ae4f58f7f28959d208b1c0e0585fa829adc8087",
+          "5.response": "8f590001103c0f59f9b996257906a31e0a0cbdca8609f0cc21a26928fa69016d",
+          "6.wire": "f8199269c03321e37d35ed07f0e90660cb6dfbf550238fc7c4a2d58db3fd8eec",
+          "6.response": "a71111e4e86e1ee2320f6d2137951bcd351cfa1fd51d17d46d2726d4d368dbcd",
+          "7.wire": "ee862466d086a54cf1d7144fbadc1f3f68152c9b310522d790c4ef224c2bbf79",
+          "7.response": "cc04505ddb2e7490ccee862dee62bfc2a964034a0722c85112d5def26be33cfe",
+          "8.wire": "507f017cc44b015dd33af95782155a60afa63d6747a60f5c1c6fdf530bbd6750",
+          "8.response": "1ce453404b6cbcb480529a1cc5a37d1afee24c92ad79d1362c001392ef4886b6",
+          "9.wire": "0481a7335a777677920dc1dbd6ac12549546d47b159a6f1ce91038f557897294",
+          "9.response": "a91b2a158d84f31d479cdb42ffd25ab1b7968a7a2e0f33cdcea4b5a99677adf3",
+          "10.wire": "62579a01eb768dd8b4b0d4aca71233b46074933ad97fd0b6570d848073987551",
+          "10.response": "d80c7c5dff7e80d9654205a42da1a34bcb4b62542f7958ac9fbd8810e1d52332",
+          "11.wire": "c2594777ed884865e33b3154c1b5f286a2a86440a5545d90af052b7902cc4905",
+          "11.response": "57656398f35defd74911cf614b22d5fd502230ee93b0b068ae76c386834c8665",
+          "12.wire": "09ffbde503f251797f053ed8d49f6021d009cb519e05c552b59997158cd07eda",
+          "12.response": "0a2dd95251ff1882fd009a7887d5142fa510d5b811613d9e38433b92367c1a47"
+        },
+        "task_outcome": null,
+        "learning_eligibility": null,
+        "scope": "Direct next-wire model call linkage only; no proof of causal use, physical success or training eligibility."
+      }
+    },
+    "optional_tool_use": {
+      "status": "collected",
+      "result": {
+        "run": "2beec41603a04cbc97996245b6b62b10",
+        "turns": [
+          {
+            "turn": 1,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 2,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 3,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 4,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 5,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 6,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 7,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 8,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 9,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 10,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 11,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 12,
+            "offered": [],
+            "response_available": true,
+            "calls": []
+          }
+        ],
+        "selected_calls": 0,
+        "interpretation": "Offered and selected only. Tool receipt, effective input, validity and physical benefit require separate evidence."
+      }
+    }
+  },
+  "input_sha256": {
+    "aa1b00f685b34c04b1b6d72073419a31.jsonl": "497653d645660130b7ec56085202b3ac63fb4b4cc223ddb8612acb945d46dfa6",
+    "1.wire": "f6127b66d68c7b569cd54902afb1a590a1136ffe3411228b1f129859a7dd929a",
+    "1.response": "d48946fe6401becc58f3766ae2df570d5c98f95147360c6f4ed76d8fa996b8f1",
+    "2.wire": "137f73ec6996487e0a69f9f1586f8140d5fa8b7fbdb554236869e0450097182e",
+    "2.response": "41391b917ff0fde098e18771f4143da3059750fc57130e58bd2a90a0a41b0dc3",
+    "3.wire": "6857e7c288cbd2291afc8394b38c0bacd57fed69ec23cff0f7843329a26ebb06",
+    "3.response": "c8618c96ecc9f31dda0b7e1dffd58a17ffe685fa1bf617cbdeacf18796399e97",
+    "4.wire": "d8a795dd6ad6e51114b39e98bb09bded76a8a7fe8a3e39b283cffc27372886f2",
+    "4.response": "eec199694129d23a5890021fadb8790eb4a9ba1d8588e08d212701abfab73edc",
+    "5.wire": "9c674a0bd78ecfb5cd1a60577ae4f58f7f28959d208b1c0e0585fa829adc8087",
+    "5.response": "8f590001103c0f59f9b996257906a31e0a0cbdca8609f0cc21a26928fa69016d",
+    "6.wire": "f8199269c03321e37d35ed07f0e90660cb6dfbf550238fc7c4a2d58db3fd8eec",
+    "6.response": "a71111e4e86e1ee2320f6d2137951bcd351cfa1fd51d17d46d2726d4d368dbcd",
+    "7.wire": "ee862466d086a54cf1d7144fbadc1f3f68152c9b310522d790c4ef224c2bbf79",
+    "7.response": "cc04505ddb2e7490ccee862dee62bfc2a964034a0722c85112d5def26be33cfe",
+    "8.wire": "507f017cc44b015dd33af95782155a60afa63d6747a60f5c1c6fdf530bbd6750",
+    "8.response": "1ce453404b6cbcb480529a1cc5a37d1afee24c92ad79d1362c001392ef4886b6",
+    "9.wire": "0481a7335a777677920dc1dbd6ac12549546d47b159a6f1ce91038f557897294",
+    "9.response": "a91b2a158d84f31d479cdb42ffd25ab1b7968a7a2e0f33cdcea4b5a99677adf3",
+    "10.wire": "62579a01eb768dd8b4b0d4aca71233b46074933ad97fd0b6570d848073987551",
+    "10.response": "d80c7c5dff7e80d9654205a42da1a34bcb4b62542f7958ac9fbd8810e1d52332",
+    "11.wire": "c2594777ed884865e33b3154c1b5f286a2a86440a5545d90af052b7902cc4905",
+    "11.response": "57656398f35defd74911cf614b22d5fd502230ee93b0b068ae76c386834c8665",
+    "12.wire": "09ffbde503f251797f053ed8d49f6021d009cb519e05c552b59997158cd07eda",
+    "12.response": "0a2dd95251ff1882fd009a7887d5142fa510d5b811613d9e38433b92367c1a47"
+  },
+  "task_success": null,
+  "learning_eligibility": null,
+  "scope": "Closed-run cost and native evidence collection only; physical outcomes require task-window evaluation and independent review.",
+  "target_body": 21,
+  "measurements": {
+    "end_opposed_free": false,
+    "end_z_change_from_initial": 4.5102810375396984e-17,
+    "end_z_change_from_task": 4.5102810375396984e-17,
+    "first_above_both_s": null,
+    "lost_samples_after_first": null,
+    "observed_after_first_s": null
+  },
+  "peak_rise_m": 4.5102810375396984e-17,
+  "finger_samples": 0,
+  "final_links": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "diagnostics": [],
+  "delivered": [],
+  "samples": 1053,
+  "physical_sha256": "1180cdbad8ba91630b6eb88c779ed2391d60c7e3ef7d35cffdf774c90db18fe0"
+}
