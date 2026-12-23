@@ -18,6 +18,9 @@ def main(root,parent):
         profile=json.loads((p/'re_window.json').read_text());assert profile['directed_empty'] is True and profile['segment_max']==54
         ledger=lines(next(p.glob('[0-9a-f]'*32+'.jsonl')).name);receipt=next(x['result'] for x in reversed(ledger) if x['kind']=='receipt' and 'resolved' in x.get('result',{}));target=np.array(receipt['resolved']['xyz'])
         clock=lines('clock.jsonl');samples={x['step']:np.array(x['eef']) for x in clock if x['kind']=='sample'};inputs=[x for x in clock if x['kind']=='input' and x['step']>10]
+        with np.load(p/'0.npz',allow_pickle=False) as initial:
+            assert int(initial['steps'])==10
+            samples[10]=initial['eef'].copy()
         actual_commands=[]
         for x in inputs:
             delta=target-samples[x['step']-1];old=np.clip(38*delta,-.53,.53);expected=f(delta,old);u=np.array(x['u'][:3])
