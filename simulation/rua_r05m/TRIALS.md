@@ -437,3 +437,7 @@ M05-P20 新S29/SAM13实际ready/idle/零wire/文件SHA/PIDbirth/参数反馈与�
 M05-A15 一次R05F01-hold基础框架完整自主任务，固定协议protocol/M05-A15.md；需P20真实通过、冻结工作树、新独立systemd和原档收尾，当前仅登记不算启动。模型任务/全工具原样，无指定顺序/次数/预算/预设成功。
 
 M05-P21 P20对尚未监听服务过早核验遭ConnectionRefused并exit1，0请求/不重启服务；现原进程完成ready.json，沿同实际S29/SAM13核原身份/idle/零wire/文件，新的只读预检ID，不将观察超时当终态。
+
+M05-POST15 A15独立终态后完整原档/学校二副本/原模型与SAM逐回执对账，normal stop且idle/PIDbirth同才回收S29/SAM13/SSH19–20；unknown保留仅诊断不重发，0新模型/动作。
+M03-SSH19 独立systemd本地19147到学校19040转发，仅自有S29。
+M03-SSH20 独立systemd本地19148到学校19042转发，仅自有SAM13。
