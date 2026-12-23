@@ -17,7 +17,7 @@ def main(root):
         high=next(x for x in held if x['objects'][str(body)]['xyz'][2]-initial[2]>.03)
         end=rr[-1]['objects'][str(body)]['xyz'];tail=[]
         for x in reversed(rr):
-            if x['objects'][str(body)]['links']!=[1] or any(f[1]==body for f in x['fingers']):break
+            if set(x['objects'][str(body)]['links'])!={1} or any(f[1]==body for f in x['fingers']):break
             tail.append(x)
         assert tail
         withdrawal_key=rr[-1]['key'][0];prev=next(x for x in reversed(rr) if x['key'][0]!=withdrawal_key)
