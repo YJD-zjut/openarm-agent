@@ -21,8 +21,18 @@ def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=F
     old=flat(w)  # validates model, PNG dimensions and number of placeholders
     p,plain,cuts=json.loads(subprocess.check_output(['/usr/bin/python3',__file__],
         input=json.dumps(w).encode(),timeout=10))
-    if p!=post('/apply-template',w)['prompt']:
-        raise ValueError('renderer mismatch')
+    actual=post('/apply-template',w)['prompt']
+    if p!=actual:
+        from r01_template_order import align
+        ordered=align(w,p,actual)
+        p,plain,cuts=json.loads(subprocess.check_output(['/usr/bin/python3',__file__],
+            input=json.dumps(ordered).encode(),timeout=10))
+        # Require exact re-rendering, including segment boundaries and control
+        # tokens, and a stable server result. Never waive arbitrary drift.
+        if p!=actual or p!=post('/apply-template',w)['prompt']:
+            raise ValueError('renderer mismatch')
+        if audit is not None:
+            audit['server_tool_order']=[t['function']['name'] for t in ordered['tools']]
     start=0
     ids=[]
     parts=[]

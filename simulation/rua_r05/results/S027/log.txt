@@ -1,0 +1,34 @@
+/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/runs/31383b6cee374ff9ad1e81595645698c
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/yjd/openarm_agent/sim_ws/hc/v10/benchmark/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/__main__.py", line 42, in <module>
+    main()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/__main__.py", line 37, in main
+    runpy.run_module(module,run_name='__main__')
+  File "/usr/lib/python3.10/runpy.py", line 227, in run_module
+    return _run_code(code, {}, init_globals, run_name, mod_spec)
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/run.py", line 137, in <module>
+    run(arguments())
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/run.py", line 129, in run
+    trial(s, a.task, s.deadline, followup_tasks=a.followups)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_a11.py", line 211, in trial
+    return _trial_loop(s, opening(s, task), deadline, core_request, followups,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_a11.py", line 241, in _trial_loop
+    if hasattr(s,"prepare_context"):payload=s.prepare_context(payload,spent)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/workspace.py", line 68, in prepare_context
+    wire=super().prepare_context(payload,spent)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r04b_session.py", line 22, in prepare_context
+    w=super().prepare_context(payload,spent)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r03g2.py", line 115, in prepare_context
+    n=count(compact(w))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_v2_count.py", line 25, in count
+    raise ValueError('renderer mismatch')
+ValueError: renderer mismatch
