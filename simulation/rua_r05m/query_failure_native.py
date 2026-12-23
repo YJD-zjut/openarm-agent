@@ -3,6 +3,7 @@ import copy
 import json
 import os
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 from rua_r05m.simple_framework import SimpleFramework
@@ -38,7 +39,12 @@ def main():
                  {'collision_scope','query_failure_scope','execution_guard_state'}}
             assert raw==old,(label,old,result)
             assert result['collision_scope']['run_id']==sim.run.name
-            if label=='identity':assert result.get('feasible') is True
+            if label in ('identity','wrong_snapshot'):
+                # The inherited read-only query uses the current encoder
+                # state; its snapshot argument is not an execution binding.
+                # Preserve that behavior rather than inventing a new gate.
+                assert result.get('feasible') is True
+                assert result['collision_scope']['dispatch_authorization'] is None
             else:
                 assert result.get('error')
                 scope=result['query_failure_scope']
@@ -53,11 +59,18 @@ def main():
             assert sim.planner.allowed==before['allowed'] and sim.planner.payload==before['payload']
             assert sim.planner.support==before['support']
             rows.append(dict(case=label,args=args,baseline=old,candidate=result))
+        for tool in ('execute_robot_action','execute_grasp_attempt','execute_pose'):
+            with patch.object(EvidenceView,'call',side_effect=ValueError('independent-write-refusal')):
+                try:GuardFeedback('ordinary').call(sim,tool,{},None)
+                except ValueError as exc:assert str(exc)=='independent-write-refusal'
+                else:raise AssertionError('write exception swallowed')
         data=dict(contributor='Monitor',run=sim.run.name,cases=rows,
                   tool_names=[t['function']['name'] for t in tools],
                   original_error_and_feasible_fields_unchanged=True,
                   actual_state_and_guard_unchanged=True,model_calls=0,
                   task_actions=0,scope='Original native read-only validation/planning calls. '
+                  'Inherited query accepts the unused caller snapshot argument; current encoder source '
+                  'and no dispatch authorization remain distinct. Synthetic write-error propagation separately checked. '
                   'No dispatch, no new integration after initialization, no global '
                   'reachability/collision guarantee, no model comprehension or autonomous benefit claim. '
                   'Original frozen A16 untouched.')

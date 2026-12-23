@@ -497,3 +497,5 @@ I01-P78 固定c5b041fd原D151/152与S028控制ledger/a11/trace独核：原18命�
 M04-IK01 A16原25/96轮实际query/绑定encoderFK，只读比较现有SciPy dogbox/trf方法；原残差/seed/关节范围/90nfev/gtol/1e-4判据不变，identity正控/100m不可达负控。记录成功与失败，不搜参追阳性；无碰撞/载荷/运动执行许可，无新模型积分，不热改A16或给Agent答案。依据官方least_squares源码/文档，候选不代正式采纳。
 
 M04-FB01 H11局部查询反馈：原check_motion ValueError过去绕过H08规划范围说明，候选保留原error而附原planner范围/局部求解阶段/全局可行性未知；原生identity/100m IK真实失败/错误snapshot与原EvidenceView+outer error逐字段一致，time/qpos/qvel/ctrl/ops/锁/载荷/许可同。0模型任务动作，不热改A16/不放宽规划或保护，不把描述澄清当能力收益。
+
+M04-FB02 FB01独核器误以为只读check_motion必拒wrong snapshot，原实现实际基于当前编码器读计算，原/候选同返回可行，未授予执行许可；FB01失败保留，不增加新准入门槛。修正独核预期保持原语义，100m仍真实ik_unreachable、原error/全局未知/状态同，另合成三写入ValueError必须继续外抛。不改规划/保护/原A16，0模型任务动作。
