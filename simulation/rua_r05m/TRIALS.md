@@ -297,3 +297,5 @@ I01-P42 S011–014四原件首终答窗口按原已回执execution身份独立�
 I01-P43 S012原高位后Y/最终初始Y两基准分列、body21真实提离及285world绝对schema/unknown实收，零模型积分，不改原评分。
 
 M03-S25 新学校普通4B/GPU0及SSH16供唯一M01-A13原档诊断；新source全hash/ready/原PID出生/零wire核，取消身份候选仅bridge改变，其余原worker保持。
+
+I01-P44 七包内S011–015指定原响应工具是否实际开放、call_id原ledger与已交下一wire字段一致/缺测分列，零模型积分，不以selected包推全送达。
