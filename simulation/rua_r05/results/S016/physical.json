@@ -1,0 +1,144 @@
+{
+  "run": "e2e82745d95844719029358f060dc057",
+  "task": "Pick up the yellow rectangular box, lift it clear of the table by more than 3 cm and keep holding it. Report the actual outcome and any uncertainty.",
+  "source": "autonomous Qwen4 local; no delegated responses",
+  "scene": "R04G",
+  "request_count": 12,
+  "root_tokens": {
+    "prompt_tokens": 159529,
+    "completion_tokens": 9606,
+    "total_tokens": 169135
+  },
+  "tools": {
+    "observe": 2,
+    "surface_point": 5,
+    "hand_geometry": 1,
+    "preview_move": 2,
+    "execute_plan": 1,
+    "lower_until_support": 1,
+    "move": 1,
+    "past_view": 1
+  },
+  "terminal_model_turn": {
+    "turn": 12,
+    "text": "**Outcome: task not completed \u2014 the yellow box was never grasped or lifted.**\n\n**Evidence:**\n- Hover at (0.064, 0.121, 0.16) completed cleanly; eye-in-hand view confirmed the yellow box top at world z \u2248 0.052\u20130.054 m directly below the gripper (surface probe: 9/9 valid depths, span < 1 \u00b5m).\n- Descent toward z = 0.075 was **interrupted by contact_latch** after only 10 steps, stopping at z \u2248 0.1107 m \u2014 about 3.6 cm short of target and still ~5.7 cm above the box top.\n- Throughout, gap_m remained \u2248 0.0795\u20130.0797 m (open, wider than the box), contact_checks stayed empty=true / opposed_recent=false, and the gripper is now **locked** with no further commands permitted.\n- The box was never lifted, so the >3 cm clearance criterion was never approached.\n\n**Uncertainty:**\n- The identity of the object that triggered the contact latch is unknown; contact validity at the boundary was reported \"outside contact scope\" (last valid check was empty). It may have been the fingers or palm contacting the box edge or an adjacent surface, but no evidence distinguishes these.\n- Whether the box was displaced by the interrupted descent cannot be determined from the available reads.\n\n**Judgment:** The pick attempt failed at the approach stage; the box remains on the table (or possibly nudged), and the gripper is locked open. No lift occurred."
+  },
+  "physical": {
+    "evaluation_target_body_id": 21,
+    "initial_center_z_m": 0.027,
+    "final_center_z_m": 0.025985477418608103,
+    "final_center_delta_mm": -1.0145225813918968,
+    "max_center_rise_mm": 0.0,
+    "final_support_body_links": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "target_finger_contact_sample_count": 0,
+    "free_opposed_lift_observed": false,
+    "move_terminal": {
+      "receipt_status": "interrupted",
+      "reason": "contact_latch",
+      "actual_steps": 10,
+      "attempted_total_steps": 55,
+      "contact_validity_online": {
+        "current": "unknown",
+        "index": [
+          10,
+          25
+        ],
+        "reason": "outside contact scope",
+        "last_valid": {
+          "empty": true,
+          "supported": false,
+          "opposed_recent": false
+        },
+        "operation": [
+          "b65f727c661d4149b0d6e54fd6e06ea0/152",
+          "panda-bound-2"
+        ]
+      },
+      "palm_basket_contact_events": [
+        [
+          12,
+          20,
+          false
+        ],
+        [
+          12,
+          20,
+          false
+        ]
+      ],
+      "body_mapping": {
+        "12": "gripper0_right_gripper",
+        "20": "basket_1_main",
+        "21": "bbq_sauce_1_main"
+      }
+    }
+  },
+  "episode_end": {
+    "id": "b65f727c661d4149b0d6e54fd6e06ea0/179",
+    "kind": "end",
+    "wall_ns": 4163147406625,
+    "locked": true,
+    "unknown": false
+  },
+  "source_hashes": {
+    "0.npz": "31631ff5a50fd10ad52cecac7e5b37df501f83ad7ef13206441bf1ee33b9428b",
+    "1.npz": "31631ff5a50fd10ad52cecac7e5b37df501f83ad7ef13206441bf1ee33b9428b",
+    "1.response": "62cfe7c5b98e2e79137b3db5875bb5809c8b1dfba1b800142ea7527dd5db28c4",
+    "1.wire": "3c829d38e17d6a3a53045fcd56d3e88004b10a93dc98cbb89ecf8facad17478e",
+    "10.response": "1b40d7e0a1f8bd96602487f4f0517d3909c56f77bed9ecf67c5de177395917b0",
+    "10.wire": "c6e792b4d9ca50c210f443920591b95787624b761ca73f9523c6481686d66462",
+    "11.response": "4a2fad48a867e0a4277d536f27689d708bfe09a970af2f29af5256993c77b65b",
+    "11.wire": "8e0bd54a368846035993aca6b9fbd3907584dac76c55db4d65be17afbbc0ed71",
+    "12.response": "8413fcebe1b9d1c9939e8cf4c830f24494e0ae869365a3a7e431b659f9d28185",
+    "12.wire": "619723a6b2702019d6d7869c0bad24fef9c2e8598f42531dc703b4858a9b3b49",
+    "2.npz": "31631ff5a50fd10ad52cecac7e5b37df501f83ad7ef13206441bf1ee33b9428b",
+    "2.response": "214c874d32886cd79850254f606a69ffb0bd07885e394a81ad99bdba6869f28f",
+    "2.wire": "ee5f3cabbd158e51dd69c01945aa10c7f0b93606483f7d8c10d80f2c9c168be6",
+    "3.npz": "9691914fb94b0900d5e0c38665814862cf50c1fd7cf2c5c1540decc1bd63d89a",
+    "3.response": "b1aa93547ee2320807fcbfafd88b0c67477db2ce18bc3066a7a4f4d7ea46e1a7",
+    "3.wire": "006620f523d76a2137a062a1d253f720a1d6051f33f86070cbc93bb8fcdf64dc",
+    "4.npz": "8ae7a51cbda7c468d487b5393464ae86c55b31b35ea9d8c8202e35e299046f91",
+    "4.response": "7ded71da3d4c3f48c34f01652f9068e84f9728d17df973616e86905c1a608670",
+    "4.wire": "db4f1116d9dcfab5a722d050093e5c9c07548d539a6eeb24f708f614c0791027",
+    "5.npz": "a82cadf265a16eca82fa118195403aaf65fa98fd9470716dba78c8f36b053bed",
+    "5.response": "02f643f2737d0b2c8fb6b78811461f30bd8bfa76eb8b2fdba013e343252a54cc",
+    "5.wire": "c42510c72dd0f787fa72a9e126c23322ecf58b2bb74364b43ecaf7967fb7a2e4",
+    "6.response": "13517f5634d886fa3c7c8377a8f684df9ab330328f79a3fa9adec55344285813",
+    "6.wire": "c0fe6f9be602c23d1a3ad56043c088e6fc683fdf722dc134c23e4b82e5d7f48d",
+    "7.response": "07a6da7470175d5ec19e88b6a2f475833b35ba3c1bfc4ed9ceabd8e63958ebf0",
+    "7.wire": "164c498b39800d2cf89791bff92821381b71bfb2e840f593fa1e25be17aa8de6",
+    "8.response": "195183ef70a9f5697215b4aaa41e2b69024adafe20a1e3ec519ba835ecbc1838",
+    "8.wire": "bfeeb5ef8b25c00940bd481eea62f8e2a838e79bf7b354647165f2548b4cef55",
+    "9.response": "b6d30ce43e629de4184d3045ed2740a43340f21738c625d5a579cd0545cc559c",
+    "9.wire": "457149f72d7790c4dfaaaaa49a7f4e1d3ad70e558c63317f61cfba576965486d",
+    "actual.xml": "d284b61e411e461b94d118835d64106f20e873410922bf16fe90e156e518c74e",
+    "b65f727c661d4149b0d6e54fd6e06ea0.jsonl": "f1c263c3e08f0c03f60394877e68d6d9a6bde0c8a17672372c8f8cd57dcf9c29",
+    "clock.jsonl": "d2f6337b075cccf7d9b25b06b67dba9e952e818ce8773c68572eaec8c7605303",
+    "config.json": "c4b247953c7345ad4524ea84393933fc8f1070815406d1d12fa6a2b946274ddf",
+    "control/audit.jsonl": "4e0e096f94ddad3a50e1720e673b71edb6f7d321207438cb0529fbc7e6406de8",
+    "evaluation/a11.jsonl": "bd6f04e9b5e2533f2017ced6b700bd4aa8636d1902171810d6c915c2c99fb99c",
+    "evaluation/boundary.jsonl": "4e0e096f94ddad3a50e1720e673b71edb6f7d321207438cb0529fbc7e6406de8",
+    "evaluation/loads.jsonl.gz": "cdb179b77f45544bac6429f937fc9c08402f67abcf94dda09a8fb3eb58b042e8",
+    "evaluation/pairs.jsonl": "494bb6f854b85b7b6aa3622ae9df33e255c2b427f0e90549badc3c4312eb0573",
+    "evaluation/trace.jsonl": "788a8160d4ded6570c066ba218384e65a282c7d7bdefa4d83b5e39220e3299a4",
+    "io.jsonl": "51a66c4dc622b9b320b44d02b2e7f70217e38a650d0f59d4f9d0d97a0d6d2266",
+    "r05-frame-15.npz": "d10dfff3ee14ab09044cf708bbf0b7b88766b74a2931faa579f15f5654df59c1",
+    "r05-frame-20.npz": "8248f36ac648924fcde8f4913f013e6a3262f96e5ce15f7ac44169b6f9f40e75",
+    "r05-frame-25.npz": "0eb63fafe508324a256c78fd4e9d598fa09216eb59e8355dc17039c71aef0a29",
+    "r05-frame-30.npz": "ef619f8451a3bd9413458c9cf562fb018a332031dc25bf224074f9f73780e8d0",
+    "r05-frame-35.npz": "74a313ef5fd375e4dd574f4835279adb2c3ad2ba00f4a623a9e71d8d8f99761d",
+    "r05-frame-40.npz": "0efcdeb01568d7ce72550e3f4a338d538405dc1c5ffada58d9ccdf938fe2150b",
+    "r05-frame-45.npz": "1a9ce15b1cdd065b8de17ebf835602376058852b04750162103be8d7fda5cca6",
+    "r05-frame-50.npz": "3e597c33a49ec80c388697262f9d18a26a64172ab265ef8fccf28f7877619a55",
+    "re_window.json": "7285359d118a8c831169ea351f50b38f192222c3a79bc9b5449b60a7f5067d20",
+    "servo.json": "a6073022aa0d7621b7a5b06fda9d58a6f9090288ef1f87a9ea9b7b179a25c3bf",
+    "source.jsonl": "79931c473962cbe52c696a710446fdf18bc62ad1e40d81e48eaa2d4ae3084a75",
+    "source.xml": "334e6f79d992c72d63eee84248241f7f202b6ca42146c3093a6115e6ae8a73fe"
+  },
+  "scope": "Post-run measurements from recorded MuJoCo state and audit. No task success, safety permission, or learning eligibility inferred beyond these fields."
+}
