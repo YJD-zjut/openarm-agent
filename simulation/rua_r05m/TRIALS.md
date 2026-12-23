@@ -289,3 +289,5 @@ I01-P38 P37错误要求后继任务重复current_user_task事件，原断言失�
 I01-P39 D080–085与两个真实父wire独核SHA/实际closure调用/受控变量/同输入行为差异/成本，零模型积分，不把记忆内容当收益。
 
 I01-P40 P39错误假设closure回执紧邻assistant而漏同批其他读回执，失败保留；P40按真实call_id向前绑定原assistant，其他变量/原件不改，零模型积分。
+
+I01-P41 P40把原hand_relation误记hand_geometry导致负断言失败保留；P41核真实工具名hand_relation，实际未派发动作、不改原输出，零模型积分。

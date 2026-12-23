@@ -18,7 +18,7 @@ def main(root):
         assert r['choices'][0]['finish_reason']!='length'
         total+=r['usage']['total_tokens'];generated+=r['usage']['completion_tokens'];seconds+=m['seconds'];wires[i]=w
         msg=r['choices'][0]['message'];calls=msg.get('tool_calls',[])
-        if i<83:assert calls and not set(c['function']['name'] for c in calls)-{'surface_point','hand_geometry'}
+        if i<83:assert calls and not set(c['function']['name'] for c in calls)-{'surface_point','hand_relation'}
         else:assert not calls and r['choices'][0]['finish_reason']=='stop'
         groups.append(dict(tag=tag,parent_turn=m['turn'],mode=m['mode'],tokens=r['usage']['total_tokens'],completion=r['usage']['completion_tokens'],tools=[c['function']['name'] for c in calls],finish=r['choices'][0]['finish_reason']))
     assert total==95687 and generated==25926
