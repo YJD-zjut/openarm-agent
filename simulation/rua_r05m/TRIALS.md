@@ -523,3 +523,5 @@ I01-D156157CHECK1 固定D156真实两个方法AST+显式Base/Future隔离读正�
 I01-S029FRAME510 固定28b24f9b唯一补件原NPZ2068718字节/c5b241...原SHA，独立解码与既有66.wire两RGB数组逐像素核，step/run/time/回执/原来源绑定；深度K/T仅盘点不冒标定验证。25.5历史不等25.55终态/停稳，0生成积分，不重跑原试次/不改unknown。
 
 M02-NATIVEEXP01 原A15首0/1交换+BoundService原journal，OpenArm native原经历适配现有Memory形状；复用已校验身份/完成进度/响应fingerprint与原events/nextwire同。共享固定Memory.record/query真实新journal回环/unknown条件保留，六独立副本错身份/缺接受/错摘要/重复/next未知/错反馈负控，0模型积分，不默认在线/不读评价真值/不升监督或跨本体策略收益，不动原试次/Scientist分支。
+
+I01-D158CHECK1 固定2dc341d5实际Session.model_tools/actor AST与原Assets/Memory/access/prompt函数，显式Base拒绝stub/独立历史fixture，核隔离只读/同名双来源/条件unknown/原store无变/缺Memory/坏身份/写与身体路由回原基类/提示不宣传recall。非完整MRO或S029隔离实放/新模型物理，不代基类保护认证或恢复收益。
