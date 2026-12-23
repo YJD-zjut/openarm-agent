@@ -28,8 +28,10 @@ def main(root):
     audit=[json.loads(x) for x in (p/'control/audit.jsonl').read_text().splitlines()]
     assert audit[-1]['receipt']['execution']==unknown and audit[-1]['receipt']['first']['reason']=='support recontact'
     assert audit[-1]['receipt']['stop_confirmed'] is None
-    tasks=[r for r in ledger if r['kind']=='current_user_task'];assert len(tasks)==2
-    later=[r for r in ledger if r['kind']=='dispatch' and int(r['id'].split('/')[-1])>int(tasks[-1]['id'].split('/')[-1])];assert not later
+    wire33=json.loads((p/'33.wire').read_text())
+    assert any(m.get('role')=='user' and 'yellow rectangular box' in str(m.get('content')) for m in wire33['messages'])
+    after_unknown=next(r for r in ledger if r['kind']=='receipt' and r.get('result',{}).get('execution')==unknown)
+    later=[r for r in ledger if r['kind']=='dispatch' and int(r['id'].split('/')[-1])>int(after_unknown['id'].split('/')[-1])];assert not later
     out=dict(contributor='Monitor',peer_fixed='001b4a1a',run=p.name,settled_initial_target_xyz=settle,bilateral_unsupported_records=len(good),max_rise_from_settled_initial_m=rise,minimum_world_y_delta_m=negative_y,selected_calls=selected,unknown_execution=unknown,subsequent_task_dispatches=0,model_calls=0,physical_integrations=0,scope='Full supplied physical ledger and selected original response/successor wire only; missing intermediate model requests not invented. Max rise and negative-Y extrema need not occur at same sample. Not whole-task placement success or unique failure cause.')
     Path(os.environ['R04_OUTPUT'],'audit.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))
 
