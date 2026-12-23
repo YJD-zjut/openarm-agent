@@ -435,3 +435,5 @@ M01-SAM13 新既有SAM3 GPU2/19042，M05-A15准备唯一服务。
 M05-P20 新S29/SAM13实际ready/idle/零wire/文件SHA/PIDbirth/参数反馈与普通模式核，不取消必需字段，0请求。
 
 M05-A15 一次R05F01-hold基础框架完整自主任务，固定协议protocol/M05-A15.md；需P20真实通过、冻结工作树、新独立systemd和原档收尾，当前仅登记不算启动。模型任务/全工具原样，无指定顺序/次数/预算/预设成功。
+
+M05-P21 P20对尚未监听服务过早核验遭ConnectionRefused并exit1，0请求/不重启服务；现原进程完成ready.json，沿同实际S29/SAM13核原身份/idle/零wire/文件，新的只读预检ID，不将观察超时当终态。
