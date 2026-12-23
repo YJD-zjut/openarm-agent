@@ -22,6 +22,7 @@ def arguments(argv=None):
     p.add_argument('--duplex', action='store_true', help='Opt-in delegated in-motion visual review')
     p.add_argument('--sensor-stream', action='store_true', help='Opt-in post-control RGB-D publication')
     p.add_argument('--memory-file', type=Path, help='Optional isolated cross-task experience journal')
+    p.add_argument('--rejected-geometry', action='store_true', help='Report visible geometry on unstarted implicit-orientation support requests')
     p.add_argument('--plan-images', action='store_true', help='Optional source-bound sampled hand projection tool')
     p.add_argument('--plan-catalogue', action='store_true', help='Optional read of existing Agent-created preview summaries')
     p.add_argument('--world-delta', action='store_true', help='Explicit world-axis TCP displacement notation')
@@ -88,6 +89,9 @@ def run(a):
         if a.world_delta:
             from rua_r05.world_delta import WorldDeltaMixin
             policy=type('WorldDeltaSession',(WorldDeltaMixin,policy),{})
+        if a.rejected_geometry:
+            from rua_r05.rejected_geometry import RejectedGeometry
+            policy=type('GeometrySession',(RejectedGeometry,policy),{})
         s = policy(b, 'conditional')
         s.goal_header=a.goal_header
         s.asset_sources=a.asset_sources
@@ -99,7 +103,7 @@ def run(a):
         try:
             if s.current()['remaining_actor_steps'] is not None or s.limit is not None:
                 raise RuntimeError('unexpected cumulative budget')
-            s.event('r05_config', tag=a.id, scene=a.scene, task=a.task,
+            s.event('r05_config', tag=a.id, rejected_geometry=a.rejected_geometry, scene=a.scene, task=a.task,
                     source='autonomous', runtime='R04 Tasks/Continuous',
                     decision_cap=None, cumulative_token_cap=None,
                     session_seconds=None, step_cap=None)
