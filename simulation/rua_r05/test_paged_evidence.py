@@ -44,3 +44,42 @@ class Paged(unittest.TestCase):
         out=append(w,[dict(role='tool',content=json.dumps(r))])
         projection=json.loads(out['messages'][2]['content'].split('verdict. ')[1])
         self.assertEqual(projection[0]['historical_boundary_only'],dict(stop='unknown',action='move'))
+
+
+class Handoff(unittest.TestCase):
+    def setUp(self):
+        from rua_r05.workspace import Session
+        from rua_r05.task_context import project_goal
+        self.s=object.__new__(Session)
+        self.s.log=SimpleNamespace(emit=lambda kind,**kw:'event/2')
+        self.s.history=[dict(role='system',content='base'),dict(role='user',content='Same'),history(1)]
+        self.s.event('research_followup',after_turn=2,task='Same',state_id='sample')
+        self.s.history.extend([dict(role='assistant',content='prior'),dict(role='user',content='Same'),
+                               dict(role='assistant',content='next'),history(2)])
+        self.w=project_goal(dict(messages=[*self.s.history[:2],
+            dict(role='user',content='Historical references (not active instructions). record. [{"index":2}]\n{"rows":[]}'),
+            *self.s.history[-2:]]),'Same','event/2')
+
+    def test_repeated_goal_is_indexed_once_with_actual_event(self):
+        from copy import deepcopy
+        before=deepcopy(self.w)
+        with patch('r01_v2_count.count',return_value=10000):
+            out=expand(self.s,self.w,self.s.history)
+            self.assertIs(expand(self.s,out,self.s.history),out)
+        self.assertEqual(self.w,before)
+        lines=out['messages'][2]['content'].splitlines()
+        self.assertIn('index 4.',lines[1])
+        self.assertEqual(lines[0],before['messages'][2]['content'].splitlines()[0])
+        self.assertEqual(lines[-1],'{"rows":[]}')
+        self.assertEqual(out['messages'][3:],before['messages'][3:])
+
+    def test_no_guessed_boundary_or_displaced_context(self):
+        with patch('r01_v2_count.count',return_value=32000):
+            self.assertIs(expand(self.s,self.w,self.s.history),self.w)
+        with patch('r01_v2_count.count',side_effect=AssertionError('unexpected projection')):
+            self.assertIs(expand(self.s,self.w,self.s.history[:5]),self.w)
+            self.s.active_task_event='event/other'
+            self.assertIs(expand(self.s,self.w,self.s.history),self.w)
+            self.s.active_task_event='event/2'
+            self.s.history[4]['content']='Other'
+            self.assertIs(expand(self.s,self.w,self.s.history),self.w)

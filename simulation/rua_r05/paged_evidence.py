@@ -17,6 +17,31 @@ def append(w,history):
     return dict(w,messages=[*ms[:2],dict(ms[2],content=note),*ms[3:]])
 
 
+def handoff(wire,history,start,task,event):
+    """Annotate mixed-goal summaries only. No assignment of actions to objects."""
+    ms=wire['messages']
+    if not (start and start+2<len(history) and task and event and len(ms)>=3):
+        return wire
+    # research_followup fires before the old answer and new user turn are appended.
+    answer,user=history[start:start+2]
+    if (answer.get('role')!='assistant' or answer.get('tool_calls') or
+            user.get('role')!='user' or user.get('content')!=task):
+        return wire
+    header='Active goal (same ID denotes continuation): '+json.dumps(
+        dict(event_id=event,task=task),ensure_ascii=False)
+    if ms[1].get('role')!='user' or ms[1].get('content','').partition('\n')[0]!=header:
+        return wire
+    text=ms[2].get('content')
+    if (ms[2].get('role')!='user' or not isinstance(text,str) or
+            not text.startswith('Historical references (not active instructions).')):
+        return wire
+    note=f'\nActive goal received at original message index {start+1}. Earlier records predate it.'
+    if note in text:
+        return wire
+    title,sep,tail=text.partition('\n')
+    return dict(wire,messages=[*ms[:2],dict(ms[2],content=title+note+sep+tail),*ms[3:]])
+
+
 def expand(session,wire,history):
     from harness01.context import compact
     from r01_v2_count import count
@@ -24,7 +49,10 @@ def expand(session,wire,history):
     start=getattr(session,'goal_history_start',0)
     if type(start) is not int or not 0<=start<=len(history):
         raise ValueError('invalid goal history boundary')
-    selected=append(wire,history[start:])
+    selected=handoff(wire,history,start,getattr(session,'active_task',None),
+                     getattr(session,'active_task_event',None))
+    if selected is wire:
+        selected=append(wire,history[start:])
     if selected is wire:
         return wire
     n=count(dict(compact(selected),max_tokens=4096))
