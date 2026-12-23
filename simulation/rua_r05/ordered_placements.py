@@ -10,8 +10,9 @@ def evaluate(root):
     ledger=one(root.glob('?'*32+'.jsonl'));data=root/'evaluation/a11.jsonl'
     events=list(map(json.loads,ledger.read_bytes().splitlines()))
     check(events[-1]['kind']=='end','unfinished')
-    check(one(e for e in events if e['kind']=='r05_config')['scene']=='R04F','scene')
-    verify_boxes(root/'actual.xml','R04F')
+    scene=one(e for e in events if e['kind']=='r05_config')['scene']
+    check(scene in ('R04F','R05W'),'scene')
+    verify_boxes(root/'actual.xml',scene)
     protocol=Path(__file__).parent/'protocol'
     bindings={(protocol/name).read_text().strip():body for name,body in
               [('R05S005.txt',19),('R05S003.txt',21)]}
