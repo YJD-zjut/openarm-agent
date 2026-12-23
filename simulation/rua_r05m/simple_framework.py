@@ -3,13 +3,19 @@ from copy import deepcopy
 
 from rua_r05m.views_trial import ResearchViews, build_client
 from rua_r04.live import Live
+from rua_r04b.visibility import ViewBody
+
+
+class SimpleBody(ViewBody):
+    """Keep all ViewBody abilities; omit only the unrelated Event color callback."""
+    def _integrate(self):
+        return Live._integrate(self)
 
 
 class SimpleFramework(ResearchViews):
-    # The inherited Fixture callback addresses a second object's color at
-    # 1.5/4 s even in its constant condition. This task has no such event.
-    # Live supplies the same physical integrator/guards without that experiment.
-    sim_class = Live
+    # Event addresses a second object's color even in the constant condition.
+    # Preserve ViewBody.preview(fit_wrist=...) rather than replacing the body.
+    sim_class = SimpleBody
 
     def __init__(self, *, semantic_port):
         super().__init__('R05N01', semantic_port=semantic_port)
