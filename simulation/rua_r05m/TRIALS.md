@@ -525,3 +525,5 @@ I01-S029FRAME510 固定28b24f9b唯一补件原NPZ2068718字节/c5b241...原SHA�
 M02-NATIVEEXP01 原A15首0/1交换+BoundService原journal，OpenArm native原经历适配现有Memory形状；复用已校验身份/完成进度/响应fingerprint与原events/nextwire同。共享固定Memory.record/query真实新journal回环/unknown条件保留，六独立副本错身份/缺接受/错摘要/重复/next未知/错反馈负控，0模型积分，不默认在线/不读评价真值/不升监督或跨本体策略收益，不动原试次/Scientist分支。
 
 I01-D158CHECK1 固定2dc341d5实际Session.model_tools/actor AST与原Assets/Memory/access/prompt函数，显式Base拒绝stub/独立历史fixture，核隔离只读/同名双来源/条件unknown/原store无变/缺Memory/坏身份/写与身体路由回原基类/提示不宣传recall。非完整MRO或S029隔离实放/新模型物理，不代基类保护认证或恢复收益。
+
+I01-D159CHECK1 固定e07cb11f实际delivered函数/原S029五文件正控，两轮分别false/非布尔/缺/错wire/同区间重复/迟到十二负控与不相关其他wire正控，原件SHA不变，不重跑模型物理，不改D157原反例或历史成绩，不把accepted当物理/学习真值。
