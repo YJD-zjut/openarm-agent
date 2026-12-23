@@ -38,6 +38,21 @@ def target(start, a):
     return pose(start[:3, 3] + (r @ u if tcp else u), r @ w if tcp else w @ r)
 
 
+class TransportSearchFailure(ValueError):
+    """Carry only planner-stage counts from this call, never contact truth."""
+    def __init__(self, log):
+        super().__init__("bounded_transport_search_failed")
+        from collections import Counter
+        self.summary = dict(
+            attempted_yaws=len(log),
+            first_failed_check_counts=dict(Counter(row["result"] for row in log)),
+            global_feasibility=None,
+            scope="Bounded local search. transport_ik and support_ik denote unsolved "
+                  "carry and lower waypoints. Later checks may not have run. "
+                  "No action permission or physical outcome inferred.",
+        )
+
+
 class Sim:
     def __init__(self, cfg=None, planner=Planner):
         cfg = self.cfg = cfg or {}
@@ -192,7 +207,7 @@ class Sim:
                 lower_tcp_above_table=getattr(self,"lower_tcp_above_table",None))
             put(self.run / f"transport-{len(self.ops)}.json", log)
             if route is None:
-                raise ValueError("bounded_transport_search_failed")
+                raise TransportSearchFailure(log)
             u, q = route
         else:
             T[:2, 3] = xy
@@ -669,6 +684,8 @@ class Sim:
             op["status"] = "completed"
         except (ValueError, KeyError) as exc:
             op.update(status="stopped", reason=str(exc))
+            if tool == "place_on_support" and isinstance(exc, TransportSearchFailure):
+                op["transport_search"] = exc.summary
         finally:
             op.update(
                 partial=op["status"] == "stopped"

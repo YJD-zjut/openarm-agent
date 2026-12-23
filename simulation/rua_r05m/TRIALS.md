@@ -556,3 +556,5 @@ I01-MEM165A 本机 isolated_job.py -m rua_r05m.memory_pair_review 核I01-D165固
 M04-PV01 本地 isolated_job.py -m rua_r05m.preview_state_check 原SimpleFramework标准初始化，只读真实预览有效/错误索引及已有高度对照，核grasp_height有无与数值。无新模型或任务动作，audit.json。
 
 M04-PV02 同PV01原生只读四条件，H14仅精确恢复grasp_height字段存在性，原操作/几何/求解规则不动。
+
+M04-TR01 本机 isolated_job.py -m rua_r05m.transport_scope_check 原A16目录，原关节/FK/观测高度与routes只读复算，碰撞阶段陷阱。真实dispatch/perform方法仅以合成place异常测反馈和同文本负控，零任务动作/积分/生成。输出audit.json。
