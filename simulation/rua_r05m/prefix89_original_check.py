@@ -17,7 +17,13 @@ def main(cache):
         assert b['step']==body['steps'] and b['sim_s']==body['time'] and b['eef_world_m']==body['eef'] and b['gap_m']==body['gap_m'] and b['contact_checks']==body['contact_checks']
         assert set(r)=={'execution','status','historical_boundary_only'} and set(b)<={'stop','action','step','sim_s','eef_world_m','gap_m','contact_checks','command'}
     projections=[x for x in e if x['kind']=='task_boundary_projection'];assert len(projections)==18 and projections[-1]['selected'] and projections[-1]['goal']==goal
-    delivered=[x['turn'] for x in e if x['kind']=='delivery'];assert max(delivered)==88 and 89 not in delivered
+    delivered=[];current=None
+    for x in e:
+        if x['kind']=='preflight':current=(x['turn'],x['wire'])
+        if x['kind']=='delivery':
+            assert current is not None and x['wire']==current[1] and x['accepted_response']
+            delivered.append(current[0])
+    assert len(delivered)==88 and max(delivered)==88 and 89 not in delivered
     failures=[];intents={x['cid']:(i,x) for i,x in enumerate(e) if x['kind']=='g2_intent'}
     for i,x in enumerate(e):
         if x['kind']!='receipt' or x.get('result',{}).get('output',{}).get('error')!='ValueError: GeneratorExp':continue

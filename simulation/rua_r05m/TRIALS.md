@@ -339,3 +339,5 @@ I01-P55 固定bd46c86 D135候选仅GeneratorExp节点AST差分及28实际-I -S�
 I01-P56 固定67f97e1 D136静态/已交诊断输出限域核：SimpleNamespace漏supports_world_delta而30读回执均旧说明，原55wire/response22npz未供不代实证；不运行科学家replay.py，不推数值错误/行为失败，零模型物理。
 
 I01-P57 固定93680ec原89wire/ledger-prefix独核当前goal两边界/19实际预执行拒绝，preflight不代服务/模型收取；原55记账code对D136声明测量JSON运行3独立child，元数据修正不改该程序结果，不代原22RGBD重算。零新模型物理。
+
+I01-P58 P57错误假设delivery含turn字段失败保留；P58依原delivery.wire逐最近preflight身份配对核88回执，不把89preflight当送达。其余原件/程序回放不改，零模型积分。
