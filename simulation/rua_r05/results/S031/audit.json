@@ -1,0 +1,3068 @@
+{
+  "run": "db74063aa60d4f2597373c49df7675f7",
+  "end": {
+    "id": "741d842dbd8e497fa3c3a5a656b671c2/958",
+    "kind": "end",
+    "wall_ns": 18462777947759,
+    "locked": false,
+    "unknown": false
+  },
+  "closure": {
+    "closed": true,
+    "pending_native_calls": [],
+    "answer_after_current_task": true,
+    "answer_after_last_native_call": true,
+    "answer_after_last_native_result": true,
+    "interaction_complete": true,
+    "locked": false,
+    "unknown": false,
+    "process_exit": null,
+    "task_success": null,
+    "scope": "Ledger ordering only, not proof feedback reached the model. Final answer can be wrong, isolation unresolved or process unsuccessful."
+  },
+  "root_responses": 54,
+  "root_requests": 54,
+  "root_usage": {
+    "prompt_tokens": 796075,
+    "completion_tokens": 39764,
+    "total_tokens": 835839
+  },
+  "delegated_responses": [],
+  "tools": {
+    "observe": 16,
+    "surface_point": 5,
+    "hand_geometry": 5,
+    "preview_move": 13,
+    "execute_plan": 10,
+    "gripper": 4,
+    "lower_until_support": 3,
+    "plan_image": 1
+  },
+  "terminal_model_messages": [
+    {
+      "turn": 25,
+      "content": "**Task outcome: completed.**\n\nEvidence from the final observation (snapshot 9b7f7c9b\u2026, step 142):\n\n- **Grasp:** Jaws closed on the yellow box at the original location (world \u2248 [-0.048, 0.135, 0.035]); opposed contact confirmed (gap 0.052 m, `opposed_recent=true`).\n- **Lift:** Raised to z \u2248 0.10 m \u2014 well above the ~0.035 m table-contact height, i.e. more than 3 cm clear of the table, with the load retained (`empty=false`, `opposed_recent=true` throughout).\n- **Translation:** Moved from y \u2248 0.135 m to y \u2248 0.080 m \u2014 a displacement of about **5.5 cm in the negative world Y direction**, exceeding the 5 cm requirement.\n- **Placement:** `lower_until_support` stopped at `contact_candidate` with `supported=true` at z \u2248 0.034 m, confirming table contact; jaws then opened (gap 0.079 m) and the contact tracker went `empty=true`, indicating release.\n- **Withdrawal:** Hand raised to z \u2248 0.150 m, jaws open, no contact. The agent view shows the yellow box resting on the table at the new position, separated from the hand.\n\n**Uncertainty:** The contact fields confirm release and table support but do not independently verify object identity or exact final placement coordinates; the ~5.5 cm Y displacement is inferred from measured TCP positions (0.135 \u2192 0.080 m), and the box's exact resting pose was not re-measured by surface point after release. Visually, the box appears intact and on the table at the intended new location."
+    },
+    {
+      "turn": 54,
+      "content": "**Outcome: the active goal (blue cube) was completed by the preceding execution sequence; the current state confirms it.**\n\nEvidence from the session history and the current dual view (snapshot `e5d00edd\u2026`, sim t\u224814.65 s):\n\n1. **Grasp:** The hand approached the blue cube at world \u2248 (0.143, \u22120.138, table), closed to gap \u2248 0.051 m with opposed finger contact confirmed (`opposed_recent=true`, `empty=false`) at sim 10.5 s.\n2. **Lift > 3 cm:** Grip site rose from z \u2248 0.045 to z \u2248 0.119 (\u0394 \u2248 7.4 cm) with opposed contact retained; the cube's underside cleared the table by roughly that amount.\n3. **Move \u2265 5 cm in +Y:** Translation from y \u2248 \u22120.138 to y \u2248 \u22120.078 (\u0394 \u2248 +6.0 cm) at z \u2248 0.119, opposed contact retained at every motion boundary.\n4. **Leave on table:** `lower_until_support` stopped at eef z \u2248 0.041 with `supported=true` (contact candidate), then the gripper opened (gap \u2248 0.078 m) using `release_continuity=hand_or_table`; the release receipt reported `empty=true` afterwards.\n5. **Withdraw:** Hand raised to z \u2248 0.178, jaws open, contact tracker empty.\n6. **Current confirmation:** The agent view shows the blue cube resting on the table at world \u2248 (0.143, \u22120.076) (surface point on its pixel: z \u2248 0.0515, top face), with the yellow box still at its earlier placement (\u22120.048, 0.08). The hand is open and clear above.\n\n**Uncertainties:**\n- Object identity (blue cube) is established visually from both cameras, not by the contact tracker; the tracker only attests opposed contact during the grasp.\n- Post-release table support is inferred from the pre-release `supported=true` stop and the current image; the post-open receipt showed `supported=false` with `empty=true`, i.e., the tracker no longer tracks the cube, so support after release was not directly re-measured.\n- Lift clearance and Y-translation are estimated from grip-site displacements; actual OSC path and cube pose may deviate slightly from goals.\n- The hand withdrew vertically (z \u2248 0.178) but remains horizontally above the placement point; if \"withdraw\" requires lateral displacement away from the cube, that has not been performed.\n- The surface point on the cube had a small depth span (0.0056 m), consistent with a single face, but mixed pixels cannot be fully excluded.\n\nNo further motion is required unless a lateral withdrawal is desired."
+    }
+  ],
+  "checks": {
+    "physical_checkpoint": {
+      "status": "collected",
+      "result": {
+        "run": "db74063aa60d4f2597373c49df7675f7",
+        "authority": "none",
+        "replay": false,
+        "live_body_verified": false,
+        "input_sha256": {
+          "741d842dbd8e497fa3c3a5a656b671c2.jsonl": "aed4754274a2bdafc16d348c05b1069ed12d495ebd46746ed1260e3c190420fa",
+          "control/audit.jsonl": "3f8791abcb012aecf6d841ac0afcc389732ddd18e6dfd1be9e0a27f7fadbe5e7",
+          "evaluation/a11.jsonl": "99ff5182816c7e7bae5a87a6a11fa125614b54b4ff42b7095fcc17da01c3d921",
+          "evaluation/trace.jsonl": "55566d2edf27e1d6d110ea9009b0ba8b4826dc8d6818e9bf0d10dd9d5298f504",
+          "actual.xml": "40aa797398422aeeb817c617012d909369605fc3bebd30b05326868ecf0c45ad"
+        },
+        "disposition": "historical_only",
+        "locked": false,
+        "segments": [
+          {
+            "operation": 0,
+            "execution": "init",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/16",
+            "snapshot": "4f5fc13d4671477f83713190a4a17bbe",
+            "steps": 10,
+            "delta_steps": 10,
+            "stage": null,
+            "status": null,
+            "reason": null,
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "worker": {
+              "eef": [
+                -0.1566629582397618,
+                -0.017463310387169164,
+                0.26182739381818243
+              ],
+              "quat": [
+                0.9995726690055207,
+                -0.00013903593087150057,
+                -0.029229410865286846,
+                0.00031872661668187405
+              ],
+              "jaw": [
+                0.0387208888995412,
+                -0.03872461432305861
+              ],
+              "time": 0.5000000000000003,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.005310192190588973,
+            "equal_position_samples": [
+              {
+                "index": [
+                  10,
+                  24
+                ],
+                "time": 0.4960000000000004
+              }
+            ],
+            "trace_site": [
+              -0.1566671349095039,
+              -0.017461250574756813,
+              0.26182484220226454
+            ],
+            "trace_to_worker_mm": 0.005310192190588973,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 1,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/62",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/81",
+            "snapshot": "b9e9d0a3f59045388a50ad14e6085ed1",
+            "steps": 33,
+            "delta_steps": 23,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04998306988281121,
+              0.13422907502852066,
+              0.1196004223386317
+            ],
+            "worker": {
+              "eef": [
+                -0.05029752832085977,
+                0.13387137883060818,
+                0.11978958506792846
+              ],
+              "quat": [
+                0.9999993847368993,
+                -0.0004972988151648039,
+                0.0009245375593494841,
+                0.0003583992345281738
+              ],
+              "jaw": [
+                0.03964894197327876,
+                -0.0394968735335452
+              ],
+              "time": 1.6500000000000012,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.5124580152714785,
+            "equal_position_samples": [
+              {
+                "index": [
+                  23,
+                  24
+                ],
+                "time": 1.6460000000000012
+              }
+            ],
+            "trace_site": [
+              -0.04998306988281121,
+              0.13422907502852066,
+              0.1196004223386317
+            ],
+            "trace_to_worker_mm": 0.5124580152714785,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 2,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/111",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/116",
+            "snapshot": "572d3ff9c0c74bfbaeba6f5e8a957418",
+            "steps": 47,
+            "delta_steps": 14,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04828739631329257,
+              0.13470274198793353,
+              0.03514615345040459
+            ],
+            "worker": {
+              "eef": [
+                -0.04819754734911487,
+                0.1347293996454102,
+                0.03542211917537873
+              ],
+              "quat": [
+                0.9999995135351372,
+                0.00034318210846545627,
+                0.000848193323222125,
+                -0.00036840686045869485
+              ],
+              "jaw": [
+                0.03980351416548242,
+                -0.039734053692407616
+              ],
+              "time": 2.349999999999963,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.2914456183003122,
+            "equal_position_samples": [
+              {
+                "index": [
+                  14,
+                  24
+                ],
+                "time": 2.3459999999999632
+              }
+            ],
+            "trace_site": [
+              -0.04828739631329257,
+              0.13470274198793353,
+              0.03514615345040459
+            ],
+            "trace_to_worker_mm": 0.2914456183003122,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 3,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/130",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/148",
+            "snapshot": "61c9423875f54da5bd734734b421c884",
+            "steps": 65,
+            "delta_steps": 18,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04809065679627431,
+              0.134859895253476,
+              0.0354122744934188
+            ],
+            "worker": {
+              "eef": [
+                -0.048087649033048706,
+                0.13485979496908043,
+                0.03541430597050986
+              ],
+              "quat": [
+                0.9999998044702745,
+                0.0004029170604182286,
+                0.0004508088121448951,
+                -0.000159651710264731
+              ],
+              "jaw": [
+                0.02601665646201498,
+                -0.02609946921855307
+              ],
+              "time": 3.2499999999998637,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.0036309221628688547,
+            "equal_position_samples": [
+              {
+                "index": [
+                  18,
+                  24
+                ],
+                "time": 3.245999999999864
+              }
+            ],
+            "trace_site": [
+              -0.04809065679627431,
+              0.134859895253476,
+              0.0354122744934188
+            ],
+            "trace_to_worker_mm": 0.0036309221628688547,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 4,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/178",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/196",
+            "snapshot": "a1d0c199dcda44878ca1285a0f63a56a",
+            "steps": 76,
+            "delta_steps": 11,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04830166059803616,
+              0.13458246238729638,
+              0.10044265454082044
+            ],
+            "worker": {
+              "eef": [
+                -0.04832653435854437,
+                0.13459497113358837,
+                0.10026711807704758
+              ],
+              "quat": [
+                0.9999998343314536,
+                1.8569604335993972e-05,
+                0.0003350324678110247,
+                -0.0004677023404047269
+              ],
+              "jaw": [
+                0.02598393271413101,
+                -0.026067657369211038
+              ],
+              "time": 3.799999999999803,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.17773075932290708,
+            "equal_position_samples": [
+              {
+                "index": [
+                  11,
+                  24
+                ],
+                "time": 3.7959999999998035
+              }
+            ],
+            "trace_site": [
+              -0.04830166059803616,
+              0.13458246238729638,
+              0.10044265454082044
+            ],
+            "trace_to_worker_mm": 0.17773075932290708,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 5,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/226",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/244",
+            "snapshot": "bee97ca3fa164a4cb022cd1b351b04b4",
+            "steps": 85,
+            "delta_steps": 9,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.047865446560975626,
+              0.08205823530601304,
+              0.10008481938795209
+            ],
+            "worker": {
+              "eef": [
+                -0.047833803123048385,
+                0.08245682174570346,
+                0.10010565128700985
+              ],
+              "quat": [
+                0.9999998066968228,
+                0.0001977112755726096,
+                -0.0005855437172184527,
+                -6.822846182935258e-05
+              ],
+              "jaw": [
+                0.025922399400604843,
+                -0.026075652259553727
+              ],
+              "time": 4.249999999999754,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.40038284814323516,
+            "equal_position_samples": [
+              {
+                "index": [
+                  9,
+                  24
+                ],
+                "time": 4.245999999999754
+              }
+            ],
+            "trace_site": [
+              -0.047865446560975626,
+              0.08205823530601304,
+              0.10008481938795209
+            ],
+            "trace_to_worker_mm": 0.40038284814323516,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 6,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/259",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/280",
+            "snapshot": "ae22120b09c643688eb3d78604d595ef",
+            "steps": 105,
+            "delta_steps": 20,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04816371475051738,
+              0.07974248321168065,
+              0.0363047406693244
+            ],
+            "worker": {
+              "eef": [
+                -0.04816289015895694,
+                0.07974192215971576,
+                0.03649493422953662
+              ],
+              "quat": [
+                0.9999999520956498,
+                0.0002354174333238923,
+                -9.579449104024014e-05,
+                -0.00017666562897741247
+              ],
+              "jaw": [
+                0.025873480277225695,
+                -0.026001674346782317
+              ],
+              "time": 5.249999999999644,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.1901961752421598,
+            "equal_position_samples": [
+              {
+                "index": [
+                  20,
+                  24
+                ],
+                "time": 5.245999999999644
+              }
+            ],
+            "trace_site": [
+              -0.04816371475051738,
+              0.07974248321168065,
+              0.0363047406693244
+            ],
+            "trace_to_worker_mm": 0.1901961752421598,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 7,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/297",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/302",
+            "snapshot": "e0c22b7197c640ee8c6f41b612e2c34f",
+            "steps": 106,
+            "delta_steps": 1,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.048135388184592634,
+              0.07976860274534141,
+              0.03369900464805753
+            ],
+            "worker": {
+              "eef": [
+                -0.04815423069907754,
+                0.07975413988869835,
+                0.033843199822921124
+              ],
+              "quat": [
+                0.9999999552489265,
+                0.00022938822473028697,
+                2.279574734633064e-06,
+                -0.00019203642780036455
+              ],
+              "jaw": [
+                0.02588375266700937,
+                -0.026000847658602062
+              ],
+              "time": 5.299999999999638,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": true,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.14613850631621458,
+            "equal_position_samples": [
+              {
+                "index": [
+                  1,
+                  24
+                ],
+                "time": 5.295999999999639
+              }
+            ],
+            "trace_site": [
+              -0.048135388184592634,
+              0.07976860274534141,
+              0.03369900464805753
+            ],
+            "trace_to_worker_mm": 0.14613850631621458,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 8,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/319",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/352",
+            "snapshot": "67ac23927d30493086d24716391bed4f",
+            "steps": 124,
+            "delta_steps": 18,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04816107540917955,
+              0.07987924250756603,
+              0.03386496518135332
+            ],
+            "worker": {
+              "eef": [
+                -0.04816118249325193,
+                0.0798792846608524,
+                0.033864915051107586
+              ],
+              "quat": [
+                0.9999999846699783,
+                7.825255716736867e-05,
+                -0.00012069031311890309,
+                -9.985202979498304e-05
+              ],
+              "jaw": [
+                0.03901538540004626,
+                -0.039014441601029876
+              ],
+              "time": 6.199999999999539,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.0001255266491458306,
+            "equal_position_samples": [
+              {
+                "index": [
+                  18,
+                  24
+                ],
+                "time": 6.19599999999954
+              }
+            ],
+            "trace_site": [
+              -0.04816107540917955,
+              0.07987924250756603,
+              0.03386496518135332
+            ],
+            "trace_to_worker_mm": 0.0001255266491458306,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 9,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/386",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/406",
+            "snapshot": "9b7f7c9bc3e24e4eabee595e8e03c110",
+            "steps": 142,
+            "delta_steps": 18,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              -0.04830444950443348,
+              0.08001956776364609,
+              0.14979405536551904
+            ],
+            "worker": {
+              "eef": [
+                -0.04831375229420735,
+                0.0800252163502345,
+                0.14955355415124816
+              ],
+              "quat": [
+                0.999999957298983,
+                -0.00017662238825488785,
+                0.00023100921246169896,
+                -2.9005286246381034e-05
+              ],
+              "jaw": [
+                0.03955254783509459,
+                -0.03955246721437272
+              ],
+              "time": 7.09999999999944,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.24074734161313743,
+            "equal_position_samples": [
+              {
+                "index": [
+                  18,
+                  24
+                ],
+                "time": 7.0959999999994405
+              }
+            ],
+            "trace_site": [
+              -0.04830444950443348,
+              0.08001956776364609,
+              0.14979405536551904
+            ],
+            "trace_to_worker_mm": 0.24074734161313743,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 10,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/488",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/509",
+            "snapshot": "4a27d771fdcd4fd5962483868d364921",
+            "steps": 175,
+            "delta_steps": 33,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.14425094453797832,
+              -0.13858868834685356,
+              0.12028432485784031
+            ],
+            "worker": {
+              "eef": [
+                0.14404739963514082,
+                -0.1383231779251362,
+                0.12014780068665895
+              ],
+              "quat": [
+                0.9999962866271308,
+                0.0004715859465094785,
+                -0.002309732159163168,
+                -0.0013672878250341558
+              ],
+              "jaw": [
+                0.039843376277506164,
+                -0.03994570524169211
+              ],
+              "time": 8.749999999999591,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.3613380146461348,
+            "equal_position_samples": [
+              {
+                "index": [
+                  33,
+                  24
+                ],
+                "time": 8.74599999999959
+              }
+            ],
+            "trace_site": [
+              0.14425094453797832,
+              -0.13858868834685356,
+              0.12028432485784031
+            ],
+            "trace_to_worker_mm": 0.3613380146461348,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 11,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/565",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/586",
+            "snapshot": "c59f7f784510424aa426b79ee728e2e2",
+            "steps": 192,
+            "delta_steps": 17,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.14041574796176798,
+              -0.13750010474734609,
+              0.04411267707719235
+            ],
+            "worker": {
+              "eef": [
+                0.14052887522689908,
+                -0.1375237809574994,
+                0.04446360293825821
+              ],
+              "quat": [
+                0.9999913272221991,
+                -9.653919370372632e-05,
+                0.004046547518388165,
+                0.000980619064057314
+              ],
+              "jaw": [
+                0.03993249218072367,
+                -0.039967401103150446
+              ],
+              "time": 9.599999999999875,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.3694689445786768,
+            "equal_position_samples": [
+              {
+                "index": [
+                  17,
+                  24
+                ],
+                "time": 9.595999999999874
+              }
+            ],
+            "trace_site": [
+              0.14041574796176798,
+              -0.13750010474734609,
+              0.04411267707719235
+            ],
+            "trace_to_worker_mm": 0.3694689445786768,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 12,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/623",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/658",
+            "snapshot": "bd3508a5305043e5b9b199b78d35ff75",
+            "steps": 210,
+            "delta_steps": 18,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.1418072952359469,
+              -0.137805106173433,
+              0.0453262213058427
+            ],
+            "worker": {
+              "eef": [
+                0.1417956460031095,
+                -0.1378021562434684,
+                0.045317760068273316
+              ],
+              "quat": [
+                0.9999990065255029,
+                8.228310432373265e-05,
+                0.0013712539745242209,
+                0.000315974736512928
+              ],
+              "jaw": [
+                0.02602499185946943,
+                -0.02533571144306083
+              ],
+              "time": 10.500000000000176,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.014696913067081612,
+            "equal_position_samples": [
+              {
+                "index": [
+                  18,
+                  24
+                ],
+                "time": 10.496000000000175
+              }
+            ],
+            "trace_site": [
+              0.1418072952359469,
+              -0.137805106173433,
+              0.0453262213058427
+            ],
+            "trace_to_worker_mm": 0.014696913067081612,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 13,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/694",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/715",
+            "snapshot": "3843f55d10984dc3823644b1f04a83f6",
+            "steps": 221,
+            "delta_steps": 11,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.14248035179112248,
+              -0.1382117625434145,
+              0.11944531195820451
+            ],
+            "worker": {
+              "eef": [
+                0.14251027939057764,
+                -0.13822085176171417,
+                0.11914615826546011
+              ],
+              "quat": [
+                0.9999990263772742,
+                0.00016521718840090127,
+                -0.0012901742140363718,
+                -0.0005053694494144477
+              ],
+              "jaw": [
+                0.025965979652324524,
+                -0.025274312808670336
+              ],
+              "time": 11.05000000000036,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.3007843197060957,
+            "equal_position_samples": [
+              {
+                "index": [
+                  11,
+                  24
+                ],
+                "time": 11.046000000000358
+              }
+            ],
+            "trace_site": [
+              0.14248035179112248,
+              -0.1382117625434145,
+              0.11944531195820451
+            ],
+            "trace_to_worker_mm": 0.3007843197060957,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 14,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/751",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/772",
+            "snapshot": "d12684c552bc40d6854db867d516314a",
+            "steps": 231,
+            "delta_steps": 10,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.14230071966885544,
+              -0.07863060088785957,
+              0.11878457485651624
+            ],
+            "worker": {
+              "eef": [
+                0.14230951517831164,
+                -0.07898310220756023,
+                0.1187931495669182
+              ],
+              "quat": [
+                0.9999996310536428,
+                -0.0002698077902666962,
+                0.00021525636630638257,
+                0.0007866136472481362
+              ],
+              "jaw": [
+                0.02594829327466499,
+                -0.0251815991050904
+              ],
+              "time": 11.550000000000527,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": false,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.3527152775763739,
+            "equal_position_samples": [
+              {
+                "index": [
+                  10,
+                  24
+                ],
+                "time": 11.546000000000525
+              }
+            ],
+            "trace_site": [
+              0.14230071966885544,
+              -0.07863060088785957,
+              0.11878457485651624
+            ],
+            "trace_to_worker_mm": 0.3527152775763739,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 15,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/790",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/812",
+            "snapshot": "67c0e4530a904e1687b4e61db61f96ba",
+            "steps": 254,
+            "delta_steps": 23,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.14227491449124763,
+              -0.07886451893934188,
+              0.041066366656832304
+            ],
+            "worker": {
+              "eef": [
+                0.14221533024479127,
+                -0.07884880538512835,
+                0.041176212422275205
+              ],
+              "quat": [
+                0.9999999156970489,
+                -7.243775137261155e-05,
+                -0.0003725966636254016,
+                0.00015662181294039042
+              ],
+              "jaw": [
+                0.025810467939866535,
+                -0.025064604654306263
+              ],
+              "time": 12.70000000000091,
+              "empty": false,
+              "contact_facts": {
+                "empty": false,
+                "supported": true,
+                "opposed_recent": true
+              }
+            },
+            "position_difference_mm": 0.12594955497154392,
+            "equal_position_samples": [
+              {
+                "index": [
+                  23,
+                  24
+                ],
+                "time": 12.69600000000091
+              }
+            ],
+            "trace_site": [
+              0.14227491449124763,
+              -0.07886451893934188,
+              0.041066366656832304
+            ],
+            "trace_to_worker_mm": 0.12594955497154392,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 16,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/830",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/851",
+            "snapshot": "26781bc2f1c542308535fd95d837c25a",
+            "steps": 272,
+            "delta_steps": 18,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.14218809505783533,
+              -0.0789372971050362,
+              0.04116638369392632
+            ],
+            "worker": {
+              "eef": [
+                0.14218960188408425,
+                -0.07893760767948589,
+                0.04116752249035306
+              ],
+              "quat": [
+                0.9999999111572344,
+                -8.724895026779311e-05,
+                -0.00040131001844160755,
+                9.499164531856426e-05
+              ],
+              "jaw": [
+                0.039014317126462965,
+                -0.03901330569597586
+              ],
+              "time": 13.600000000001211,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.0019141157579352687,
+            "equal_position_samples": [
+              {
+                "index": [
+                  18,
+                  24
+                ],
+                "time": 13.59600000000121
+              }
+            ],
+            "trace_site": [
+              0.14218809505783533,
+              -0.0789372971050362,
+              0.04116638369392632
+            ],
+            "trace_to_worker_mm": 0.0019141157579352687,
+            "trace_to_terminal_mm": 0.0
+          },
+          {
+            "operation": 17,
+            "execution": "741d842dbd8e497fa3c3a5a656b671c2/887",
+            "observation": "741d842dbd8e497fa3c3a5a656b671c2/908",
+            "snapshot": "e5d00edd7db942d49b64a1fb9a411e19",
+            "steps": 293,
+            "delta_steps": 21,
+            "stage": "complete",
+            "status": "motion_completed",
+            "reason": "",
+            "stop_confirmed": null,
+            "terminal_error": null,
+            "terminal_tcp": [
+              0.1404377661973084,
+              -0.07891456848389537,
+              0.17869091080690583
+            ],
+            "worker": {
+              "eef": [
+                0.140424304849751,
+                -0.07891395095185012,
+                0.17847056487733842
+              ],
+              "quat": [
+                0.9999942325925114,
+                0.00019915680615012477,
+                0.0033828929114159967,
+                0.0002261721239166059
+              ],
+              "jaw": [
+                0.03960751659554421,
+                -0.039606915130104836
+              ],
+              "time": 14.650000000001562,
+              "empty": true,
+              "contact_facts": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              }
+            },
+            "position_difference_mm": 0.22075759987101867,
+            "equal_position_samples": [
+              {
+                "index": [
+                  21,
+                  24
+                ],
+                "time": 14.64600000000156
+              }
+            ],
+            "trace_site": [
+              0.1404377661973084,
+              -0.07891456848389537,
+              0.17869091080690583
+            ],
+            "trace_to_worker_mm": 0.22075759987101867,
+            "trace_to_terminal_mm": 0.0
+          }
+        ]
+      }
+    },
+    "native_feedback": {
+      "status": "collected",
+      "result": {
+        "body": "Panda",
+        "run": "db74063aa60d4f2597373c49df7675f7",
+        "requests": 54,
+        "root_tokens": 835839,
+        "calls": [
+          {
+            "request": 1,
+            "call_id": "call_360a0d73fb45407faa7bde35",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 2,
+            "call_id": "call_a93ab6eee66448a984dd98cb",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"4f5fc13d4671477f83713190a4a17bbe\", \"camera\": \"agentview\", \"x\": 248, \"y\": 195}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 2,
+            "call_id": "call_ddcd7b8e3bd14646b7c4fc64",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 3,
+            "call_id": "call_a7de2f9971754abf8a9f3aaa",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.048, 0.135, 0.12], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 4,
+            "call_id": "call_122499abd0174e03ad3def7e",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p1\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_122499abd0174e03ad3def7e",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/62",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/16",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/59",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/66",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/61",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 5,
+            "call_id": "call_c0b9f081da3c4e39978e1288",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 6,
+            "call_id": "call_9398603d89b84f368fd8718f",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.048, 0.135, 0.035], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 7,
+            "call_id": "call_324d6c47042a48dd82f1b7f6",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p2\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_324d6c47042a48dd82f1b7f6",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/111",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/81",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/108",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/115",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/110",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 8,
+            "call_id": "call_af194b7e4b3943d19fb60ace",
+            "function": {
+              "name": "gripper",
+              "arguments": "{\"command\": \"close\", \"drive_steps\": 18}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_af194b7e4b3943d19fb60ace",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/130",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/116",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/127",
+              "backend_tool": "gripper",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/134",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/129",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 9,
+            "call_id": "call_c7ab5fd31e8e4a15a1bcf8e8",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 10,
+            "call_id": "call_41491e340b8247cca6b97ef3",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.048, 0.135, 0.1], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 11,
+            "call_id": "call_edda3335128b460591c79ffb",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p3\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_edda3335128b460591c79ffb",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/178",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/148",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/175",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/182",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/177",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 12,
+            "call_id": "call_dab77529f86141b59deaf80e",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 13,
+            "call_id": "call_e8ee8871651c45338873d673",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.048, 0.08, 0.1], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 14,
+            "call_id": "call_d203c7c023db40a9a339f6ff",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p4\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_d203c7c023db40a9a339f6ff",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/226",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/196",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/223",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/230",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/225",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 15,
+            "call_id": "call_80623393dddf4154abf81761",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 16,
+            "call_id": "call_8bcb7e20636f49c0b7f53e7b",
+            "function": {
+              "name": "lower_until_support",
+              "arguments": "{\"xyz_m\": [-0.048, 0.08, 0.035], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_8bcb7e20636f49c0b7f53e7b",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/259",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/244",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/256",
+              "backend_tool": "lower_until_support",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/263",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/258",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 17,
+            "call_id": "call_7cfa7e13f8eb4974a72fbe03",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 18,
+            "call_id": "call_1f5c703a52224ca3a752f414",
+            "function": {
+              "name": "lower_until_support",
+              "arguments": "{\"xyz_m\": [-0.048, 0.08, 0.02], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_1f5c703a52224ca3a752f414",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/297",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/280",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/294",
+              "backend_tool": "lower_until_support",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/301",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/296",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 19,
+            "call_id": "call_f6df4ae97d2f4f5e9be390bd",
+            "function": {
+              "name": "gripper",
+              "arguments": "{\"command\": \"open\", \"drive_steps\": 18}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_f6df4ae97d2f4f5e9be390bd",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/319",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/302",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/316",
+              "backend_tool": "gripper",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/323",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/318",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 20,
+            "call_id": "call_7e7555bd77ca4da5895e8cd5",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.048, 0.08, 0.15], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "observe for current depth"
+          },
+          {
+            "request": 21,
+            "call_id": "call_385e04e1051b417c8b61f70c",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 22,
+            "call_id": "call_a33ec298594441debcec070a",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.048, 0.08, 0.15], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 23,
+            "call_id": "call_9cb9d3b6ce0f428291942068",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p5\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_9cb9d3b6ce0f428291942068",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/386",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/352",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/383",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/390",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/385",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 24,
+            "call_id": "call_a8770d73922748a1891158c7",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 26,
+            "call_id": "call_2eac67ac1d554fa697e5e5cd",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"9b7f7c9bc3e24e4eabee595e8e03c110\", \"camera\": \"agentview\", \"x\": 125, \"y\": 245}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 26,
+            "call_id": "call_04a4b7e01e2f4e7e9fb4f2c2",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 27,
+            "call_id": "call_8607a67dfd1945dba8dd6d5b",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.143, -0.138, 0.12], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 28,
+            "call_id": "call_0eda19159e1c47a6b865fcd8",
+            "function": {
+              "name": "plan_image",
+              "arguments": "{\"ref\": \"p6\", \"camera\": \"agentview\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 29,
+            "call_id": "call_6f1a1099e8534454856e1e62",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p6\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_6f1a1099e8534454856e1e62",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/488",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/406",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/485",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/492",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/487",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 30,
+            "call_id": "call_2e261c4fa5b744ec9cb8b617",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 31,
+            "call_id": "call_e17bc494060e418fa90a7303",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"4a27d771fdcd4fd5962483868d364921\", \"camera\": \"agentview\", \"x\": 125, \"y\": 245}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 31,
+            "call_id": "call_09d9f2f6deff4320981bea0e",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 32,
+            "call_id": "call_3572c71d85de47fda953f12f",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.143, -0.138, 0.045], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 33,
+            "call_id": "call_82c9b59686034ac2ba10fbf0",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p7\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_82c9b59686034ac2ba10fbf0",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/565",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/509",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/562",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/569",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/564",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 34,
+            "call_id": "call_470547ab51c740fc996ba00d",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 35,
+            "call_id": "call_32d05e4a04bd4d7a9d75b6e5",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"c59f7f784510424aa426b79ee728e2e2\", \"camera\": \"agentview\", \"x\": 125, \"y\": 245}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 35,
+            "call_id": "call_fe470f198a0b4101a89edb95",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 36,
+            "call_id": "call_99979841ca3b43d4b336eb76",
+            "function": {
+              "name": "gripper",
+              "arguments": "{\"command\": \"close\", \"drive_steps\": 18}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_99979841ca3b43d4b336eb76",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/623",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/586",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/620",
+              "backend_tool": "gripper",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/627",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/622",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 37,
+            "call_id": "call_85c888f1613a425ba686b8ae",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.142, -0.138, 0.12], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "observe for current depth"
+          },
+          {
+            "request": 38,
+            "call_id": "call_4fcc54d5ab1541b5a0508296",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 39,
+            "call_id": "call_a808391d12de42999a1f32f6",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.142, -0.138, 0.12], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 40,
+            "call_id": "call_52a8fd0aa5c24b1099a7a421",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p8\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_52a8fd0aa5c24b1099a7a421",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/694",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/658",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/691",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/698",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/693",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 41,
+            "call_id": "call_0cc2c36d51bb41af95a73ce0",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 42,
+            "call_id": "call_90964aad334c49d19db634be",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.1425, -0.078, 0.119], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 43,
+            "call_id": "call_4d686a86c8ee45fe8c8b21ec",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p9\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_4d686a86c8ee45fe8c8b21ec",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/751",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/715",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/748",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/755",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/750",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 44,
+            "call_id": "call_f163cf125fff4112afce6106",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 45,
+            "call_id": "call_504f0ce2eb614acaa9b95fc3",
+            "function": {
+              "name": "lower_until_support",
+              "arguments": "{\"xyz_m\": [0.1423, -0.079, 0.02], \"yaw_world_rad\": 0, \"motion_criteria\": {\"position_m\": 0.003, \"rotation_rad\": 0.045}}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_504f0ce2eb614acaa9b95fc3",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/790",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/772",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/787",
+              "backend_tool": "lower_until_support",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/794",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/789",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 46,
+            "call_id": "call_57fe097994ba4804a884e7ff",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 47,
+            "call_id": "call_43eacb0dd57949759188b4c6",
+            "function": {
+              "name": "gripper",
+              "arguments": "{\"command\": \"open\", \"drive_steps\": 18, \"release_continuity\": \"hand_or_table\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_43eacb0dd57949759188b4c6",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/830",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/812",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/827",
+              "backend_tool": "gripper",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/834",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/829",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 48,
+            "call_id": "call_42963e3b30cb4a2aab18a60c",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 49,
+            "call_id": "call_f72174e2613b445bab728d0e",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.142, -0.079, 0.18], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 50,
+            "call_id": "call_8bc9e82d47554725b3f7361f",
+            "function": {
+              "name": "execute_plan",
+              "arguments": "{\"ref\": \"p10\"}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": "",
+            "link": {
+              "call_id": "call_8bc9e82d47554725b3f7361f",
+              "execution": "741d842dbd8e497fa3c3a5a656b671c2/887",
+              "observation": "741d842dbd8e497fa3c3a5a656b671c2/851",
+              "decision": "741d842dbd8e497fa3c3a5a656b671c2/884",
+              "backend_tool": "move",
+              "experience": "741d842dbd8e497fa3c3a5a656b671c2/891",
+              "authorization": "741d842dbd8e497fa3c3a5a656b671c2/886",
+              "status": "motion_completed",
+              "source": "self"
+            }
+          },
+          {
+            "request": 51,
+            "call_id": "call_96998595ba664456917d81ab",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 52,
+            "call_id": "call_7b0b9d48223144fc9c145f13",
+            "function": {
+              "name": "surface_point",
+              "arguments": "{\"snapshot_id\": \"e5d00edd7db942d49b64a1fb9a411e19\", \"camera\": \"agentview\", \"x\": 155, \"y\": 245}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 52,
+            "call_id": "call_0b92135cf9574130ae1eedc0",
+            "function": {
+              "name": "hand_geometry",
+              "arguments": "{}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          },
+          {
+            "request": 53,
+            "call_id": "call_435f168eb2d94a7bbb4a53df",
+            "function": {
+              "name": "preview_move",
+              "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.1427, -0.0763, 0.035], \"yaw_world_rad\": 0}"
+            },
+            "next_wire_receipt": true,
+            "history_exact": true,
+            "dispatched": null,
+            "reason": null
+          }
+        ],
+        "execution_count": 17,
+        "not_bound_to_next_wire": [],
+        "input_sha256": {
+          "741d842dbd8e497fa3c3a5a656b671c2.jsonl": "aed4754274a2bdafc16d348c05b1069ed12d495ebd46746ed1260e3c190420fa",
+          "control/audit.jsonl": "3f8791abcb012aecf6d841ac0afcc389732ddd18e6dfd1be9e0a27f7fadbe5e7",
+          "1.wire": "73e9758e2ce721269e295b895dad23da04e643e500784a2c267c3df7367a8d9d",
+          "1.response": "e5bf61818daae97859c8b8a82abd9dc0ae97ea69c9ecf24c22e2670b0cd671ba",
+          "2.wire": "feb1bc1049b2a32780ff6e5da797ff6b4ec89074fefa813ae650a036582cd3ed",
+          "2.response": "4b89590d4984e5d607917020d37536c461e801678f4200750c23b06e4096e9fe",
+          "3.wire": "d241fcdba8b4454edf85929b8ce88db0c757dc4273102d8e5513986527d25370",
+          "3.response": "7300d032024ba8942cfe4175559c401ab7c280e658222a84364f8b8462b757ca",
+          "4.wire": "c5f2cd0a23cc7cae48a8e3d3b7d29a49dfd68b97d3c0e3dc77d678282f7a970b",
+          "4.response": "14f4c0241955227ac70ff8a39c09d0b04123b4e00d2040ece30f9b924ef86add",
+          "5.wire": "67d56110d338e9d8792c8b45f0c36c6d7e06e7e7b885d180d1f800b58e847042",
+          "5.response": "20079bca742c01520a46b76ef3fb2dafd44b5c6dd9dd1e9bdb83bfb09b7b20b0",
+          "6.wire": "cb8067d7c78f4f21d8b5f0a1a63cb6482103eb93ec64180a6af41996aadd8763",
+          "6.response": "dcc3c6341896e582904bdd71637410b9f8dc63c73853c878d7c6ffd0831634bd",
+          "7.wire": "a8c335ece636c1abf57bb861ad819ba1997ded6a7dfa9df8d22516b007616f47",
+          "7.response": "26c434d87416cf43acc84d877548b71a8066f36a240da48ca902a2e5b7b5f754",
+          "8.wire": "7563fe87b5e20645424bdc593448b4a37f3946afa0ebc05d64ea928807eca341",
+          "8.response": "cf0d2e1a5dbda1faeac35bdf908e8052e3a3098e14a0cc95b2c3d3c3f3c93ba4",
+          "9.wire": "d52cec590e0f499e5c8d80b1642ec426cb136d3756dd87e608539abd72c8e59a",
+          "9.response": "ba0686dfb980903c2e005c3aaf37f13bcb45cc2e46d004d29b3dc5de85edf508",
+          "10.wire": "99156cc9a46fc64faab7491b60fd6ac2cb320af48df3a398988893f4fe59a7ca",
+          "10.response": "e7d999ad9aff63e95d56592c93bec1acb86c15be32dbb11471c628ba8f440c0c",
+          "11.wire": "4f5ed49ef8a639cf96cb60d4da159866c258f99068164018bf381ceba9f60810",
+          "11.response": "2462e56eeb0b597b93827eabf1080361ececaaf4f47f1d9e0747fd68fae2b21b",
+          "12.wire": "2598224c79b898c416947fc6d64aaca801978158b6f8e5b24447a44c1a7be1e2",
+          "12.response": "9f3bd69ddde917183467906eb173ad427651cb6e5f61899c1a88652fd3e445e6",
+          "13.wire": "a1fd10d5e57ab6c15961a4658b7b522de2dfa3e77b28ac6da6a80db7139a8fbd",
+          "13.response": "5f3b10193fc19bbf75aba7abb7e1a72e5b2c0d46f952bb316a43c34bf44fc6a1",
+          "14.wire": "a1fa3868a147e6813be1ee81bc02158ac9fc1732d8838ded321ba71092f8ac7d",
+          "14.response": "eef411d6acb01cb69699de8abe825fd597d540e3abd9fcc6b01e9049072014f5",
+          "15.wire": "ba0f0c121fc6767da591c3fae830af5a5218eb85dbcc6630947cc8deba6c683b",
+          "15.response": "4236961ef0f23ec9cddc9217f34f5927c023c41135db307f9f5098698f17025f",
+          "16.wire": "6fae2026678e7de9c21d4aa7b870ae53a98bbb8cc1a9c196d6d260ebaadbecd5",
+          "16.response": "707f5e490e9481ded13a73e605c98ceb21db74bb423022d21fc46cc3e919dc83",
+          "17.wire": "d805aded8d47422e35ee63dd9b4c205a7c727889127e74e49d11783d9f1545fd",
+          "17.response": "80dfe00c742fb90bd1c4e3bae98ac24ee441b6d0fddab487060a4ee0556bcacc",
+          "18.wire": "e895e09e1df45fa9f8de1e78092e7a406b400e23595292071ca741ecf589c72e",
+          "18.response": "0016151421c27a6a6e67b816d333f81792263271101c308d3938e8aec951b5b6",
+          "19.wire": "16ed2fb81873955c35a53dd0f07297172fd2679c197054bef240aa673dd6b9b3",
+          "19.response": "7ce0fe8190cb5ef68edc530f3113cff5d50fb43da16d70d3c7c45ba536a18082",
+          "20.wire": "dd1c898484621a4c6bc9ae0f420ec008647f208795d19c46dc8869c0d7fa1846",
+          "20.response": "49247e919f1077e7964b4bbf66a2c064b77b30afc766c7e32cb79c3da4d83e08",
+          "21.wire": "93a925f71a790f96054dd8456f1db4a812370323a7329cd46f45fd7cc5bae83b",
+          "21.response": "677bf6d956a3b63a76d79855ef7a4203449970c7b316afe212011ba2e964ac2b",
+          "22.wire": "4a77948fb3a114126f6cff899cf11b1d35cb780759b50e2cbbffb73e9c504921",
+          "22.response": "58862d4089ca0d024412e843a97542e979e649e1832adb84ae3332e71923a433",
+          "23.wire": "d6fc5c73e9fb9df3131f80252fc4eb84b28a391dbde7eb5aa9bd340368ca0599",
+          "23.response": "cb5e880ebc0b8c5b7aafc1eb52e51c953ab05c66531df88640d9b107ecd8e916",
+          "24.wire": "3c543004670155e5f4e1ac19ae70f9c50497a1dd1bcd1beb3a997d56ef42d6ce",
+          "24.response": "3c804ccd4b4944b4418aa4967a71f4ed2af4d5be0057a1ad6f3d85363d0a5c7e",
+          "25.wire": "3681bf714e011d62619e174240f481ea6a70efaea302c8eb3b7837fa954bf7ea",
+          "25.response": "a712e755e04a60d7a98440292829a315ce19a2e5f265335c4de6c1fc240b5d54",
+          "26.wire": "62740a90260519e1b83051594127c016f29a15ca687c5bf39f6eb658d4067e65",
+          "26.response": "58eff367b1344e9d0a8185e92de236589cc7dcd168929d358a5fd43ec8675b84",
+          "27.wire": "c315f2a5102fe7001503b62088e54f97f897b681334a8d9fd91731494db87bff",
+          "27.response": "50c6ea09215fd136ab7110b39948dd555c5c413e14d80455361e70009610a5a3",
+          "28.wire": "1be4c09a8341d6327b27ef82f5528764a303bccaaf0db58adab70483670caac4",
+          "28.response": "d47ec00eb7b31bc15e68b67b02c6ef5d06c70a8d046e7bb31632fe0ad0418049",
+          "29.wire": "db8f5bfd0fdd26d15bced4153a2ef9711352813b17e5cff487e7e65667320db8",
+          "29.response": "cf9c518ba009e4db4104aa85affda210c16ed2ae064e2438e426eea57975730d",
+          "30.wire": "67a6b9fb94a28095aaceaf5766b9fd409fc7240197d9c42d46e22801e410b87c",
+          "30.response": "d8f01b07e317371f63fce23efb118a88c6dd5d16e47d041761ae7f03526d47dc",
+          "31.wire": "1db3b1099a7895d26d9cbd4a0b1625ea6e0e72f72183079b7387a73e9e512ae9",
+          "31.response": "4588984f6a2c2d66ea6c7813f0cccb069e7af4116d8544bc6d4dee16b8b12574",
+          "32.wire": "39e2bc658ef639b6ba860e20ea5070637731fd3221f393498e66f3ad40ed49d0",
+          "32.response": "adc8494b815990bd4f335ff4c960f90d74b96b73ab51ca7485c2cb2396c4f4e1",
+          "33.wire": "e969e3dafabbaa8a2f15d4dd5e9e5d97b678bb48a5d2509a0c7ade14c9e81b88",
+          "33.response": "0eb5c2667b3c1a6891e25eb8f679b4cd7a5c3e2dca6a28292fdf0c463659daa4",
+          "34.wire": "97214cc587b7cee801ef2fecc5a8ee4c04f8fd73b59b4a7616cd100eedfa9ad7",
+          "34.response": "8d7ae5508879969902f7cbcc090fccd59f00d02fd126a4df3a98499ef55a51de",
+          "35.wire": "dc0218e0dae97be8daeca0537818187da7bcaf813906ba73780e16d4d1e0ad95",
+          "35.response": "22320dc0c7394c97c853a9ab4521c32116eedd68372cf669f03916eecd6867b0",
+          "36.wire": "b44809cd24585ca9959a320f52dd002f3e26431607da0eb359b6753f5d38f90a",
+          "36.response": "62744eb6ffea660e9690ef7898581bd1ea62752d6c2fde4de9afc278e2d4bd1d",
+          "37.wire": "7c15a4a72598c56c03e27001c5dfc78c94073bfea28753e1f15df8b327a37267",
+          "37.response": "34529c3feafd451228628427ec9a816e077c9641ac4ca8727c0bf848e6ef8ac9",
+          "38.wire": "51dfc28ad1a9def12bfe096e7c8f2c8c724ac978d93417f4297baeba23a6aa21",
+          "38.response": "9f624ff8366fe231d4b6477b34a03adf13fc64491b3c8d92e699cac153d7a0bf",
+          "39.wire": "290bada4d266136021bbf7fbcf39b227e832f54b8b89de72b53d8f152272f236",
+          "39.response": "dce4c53872372b8728c8bb924078ab21ccf297f476fb8a8a276fcf3c2e0b1e22",
+          "40.wire": "463e2dcd9fcebf49bb0b92ba7328b750fb992a15e804aa0dd3a6109228415a2b",
+          "40.response": "abaad59920cf076a91e47e0fc389b884568231388ef6280fc9c30dbe8d17ed87",
+          "41.wire": "8706b422b0925252be8af2cf942a29bbccad8fbbc73ea395a9248179c50861bb",
+          "41.response": "d5181ceb395ee7cf171f4d2321e17ebd2860e7e3730f0d429a6f8fa52a47296b",
+          "42.wire": "db480073b0bb31d58ff6982f09c607c76015d42f2e4a598f65001041f69b48a2",
+          "42.response": "0095c117acf9ae8080869d46afd9c360dd09f8cc97f1ce793d4571fc2013ead4",
+          "43.wire": "7496897bd32c4d6ccdc29461e81d71f10bbd7dc5f601b7961c7953f877fac72a",
+          "43.response": "f3664f6199210191ba83a544a238b753551bf9dde2aa541f379319139b52f950",
+          "44.wire": "f5108167a229cdc2bc5f27035751792ed9dcceb33feb5d5a6abf9d1646a00087",
+          "44.response": "4b48231f2e4d57ca76f88201d41a40227e2d6675c398bb2d136457c8d2b0a777",
+          "45.wire": "0f6c1d6761fd727bd9dc77730449c7397733be05cba4732b454a5d3390ddf25c",
+          "45.response": "dd5975689e2e567232213695875064be7977d69f5c445d78521ee067135e5f40",
+          "46.wire": "65eb5515628f1d2d85a89cafe56dd626b0f1686c8d902eec9a221c64d1756784",
+          "46.response": "28eb7926c6aa3ab3982047fb59730f96f9dc0bcdc48e6ff1115c647b64473c17",
+          "47.wire": "3ee88a884dfac6ddb5265f29398286714cd1d8ce7dee48d2d3e579b3fa98fe1d",
+          "47.response": "19f010ad08e0396631d1ee2ec664db5fb4c7710ffdaf365f75c88f5ab6fc016d",
+          "48.wire": "ffddb66da63466404b6f4b878304fc8755f9b73e32edd436541dfebf97c1b9ad",
+          "48.response": "bb6b152ffc45d901d55b80119ac2dd38f596b9efe23c8a1de0c0cfa3f6b1eda8",
+          "49.wire": "6c5a8c29c37c55cf6a57659e0b670594604f5df105e86908512e3b46cb296ddd",
+          "49.response": "d84771a0a8781cb397c397eb46933d240753cdecec3aae30fd518ef0a560f9d8",
+          "50.wire": "3f3fdd910ba389daed069ff87338f572ab1d5673ec886279025aa43c3978a15b",
+          "50.response": "66500aad03d979fae321b5e63f6474adb4461733deff4622af75f31bb9467a8f",
+          "51.wire": "93aa9c9269183dd273dc01f07bfe0297d960f1e4c28b04f3a04876c0f12fb0f4",
+          "51.response": "d2e89a99e46b8110603a4d3ff8a46b51e937d258679d44b6e75eda59dd4f800a",
+          "52.wire": "27a51c5a338b6e12f925bdacb747be01b01f01da1586aa157e374c2457932353",
+          "52.response": "cdd062c59db7a725d00c1d13f1d812ca5dc3e06d7aa19c7f598f1bfe247b7cec",
+          "53.wire": "7c88b9004be897e45756a32a42605085199543e13c0461781e28f6c4a6ac3aab",
+          "53.response": "70570a9682e9d1218ed31fef9fae72c9755bd067806990bef0a9b7c96bfb92db",
+          "54.wire": "d66595c295a24c30f3b60b5c8b47b3f6024caa56b00d5853abbd8a41b48270e4",
+          "54.response": "d4215bc40d57bb129a9cb9acf2094ccbe82367ecbf7442531a5a70beb3394c83"
+        },
+        "task_outcome": null,
+        "learning_eligibility": null,
+        "scope": "Direct next-wire model call linkage only; no proof of causal use, physical success or training eligibility."
+      }
+    },
+    "optional_tool_use": {
+      "status": "collected",
+      "result": {
+        "run": "db74063aa60d4f2597373c49df7675f7",
+        "turns": [
+          {
+            "turn": 1,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 2,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 3,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 4,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 5,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 6,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 7,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 8,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 9,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 10,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 11,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 12,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 13,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 14,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 15,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 16,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 17,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 18,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 19,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 20,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 21,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 22,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 23,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 24,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 25,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 26,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 27,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 28,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 29,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 30,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 31,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 32,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 33,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 34,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 35,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 36,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 37,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 38,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 39,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 40,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 41,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 42,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 43,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 44,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 45,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 46,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 47,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 48,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 49,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 50,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 51,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 52,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 53,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          },
+          {
+            "turn": 54,
+            "offered": [
+              "query_memory",
+              "read_asset",
+              "read_review",
+              "remember_experience",
+              "save_asset",
+              "schedule_review",
+              "sensor_history",
+              "workspace"
+            ],
+            "response_available": true,
+            "calls": []
+          }
+        ],
+        "selected_calls": 0,
+        "interpretation": "Offered and selected only. Tool receipt, effective input, validity and physical benefit require separate evidence."
+      }
+    }
+  },
+  "input_sha256": {
+    "741d842dbd8e497fa3c3a5a656b671c2.jsonl": "aed4754274a2bdafc16d348c05b1069ed12d495ebd46746ed1260e3c190420fa",
+    "1.wire": "73e9758e2ce721269e295b895dad23da04e643e500784a2c267c3df7367a8d9d",
+    "1.response": "e5bf61818daae97859c8b8a82abd9dc0ae97ea69c9ecf24c22e2670b0cd671ba",
+    "2.wire": "feb1bc1049b2a32780ff6e5da797ff6b4ec89074fefa813ae650a036582cd3ed",
+    "2.response": "4b89590d4984e5d607917020d37536c461e801678f4200750c23b06e4096e9fe",
+    "3.wire": "d241fcdba8b4454edf85929b8ce88db0c757dc4273102d8e5513986527d25370",
+    "3.response": "7300d032024ba8942cfe4175559c401ab7c280e658222a84364f8b8462b757ca",
+    "4.wire": "c5f2cd0a23cc7cae48a8e3d3b7d29a49dfd68b97d3c0e3dc77d678282f7a970b",
+    "4.response": "14f4c0241955227ac70ff8a39c09d0b04123b4e00d2040ece30f9b924ef86add",
+    "5.wire": "67d56110d338e9d8792c8b45f0c36c6d7e06e7e7b885d180d1f800b58e847042",
+    "5.response": "20079bca742c01520a46b76ef3fb2dafd44b5c6dd9dd1e9bdb83bfb09b7b20b0",
+    "6.wire": "cb8067d7c78f4f21d8b5f0a1a63cb6482103eb93ec64180a6af41996aadd8763",
+    "6.response": "dcc3c6341896e582904bdd71637410b9f8dc63c73853c878d7c6ffd0831634bd",
+    "7.wire": "a8c335ece636c1abf57bb861ad819ba1997ded6a7dfa9df8d22516b007616f47",
+    "7.response": "26c434d87416cf43acc84d877548b71a8066f36a240da48ca902a2e5b7b5f754",
+    "8.wire": "7563fe87b5e20645424bdc593448b4a37f3946afa0ebc05d64ea928807eca341",
+    "8.response": "cf0d2e1a5dbda1faeac35bdf908e8052e3a3098e14a0cc95b2c3d3c3f3c93ba4",
+    "9.wire": "d52cec590e0f499e5c8d80b1642ec426cb136d3756dd87e608539abd72c8e59a",
+    "9.response": "ba0686dfb980903c2e005c3aaf37f13bcb45cc2e46d004d29b3dc5de85edf508",
+    "10.wire": "99156cc9a46fc64faab7491b60fd6ac2cb320af48df3a398988893f4fe59a7ca",
+    "10.response": "e7d999ad9aff63e95d56592c93bec1acb86c15be32dbb11471c628ba8f440c0c",
+    "11.wire": "4f5ed49ef8a639cf96cb60d4da159866c258f99068164018bf381ceba9f60810",
+    "11.response": "2462e56eeb0b597b93827eabf1080361ececaaf4f47f1d9e0747fd68fae2b21b",
+    "12.wire": "2598224c79b898c416947fc6d64aaca801978158b6f8e5b24447a44c1a7be1e2",
+    "12.response": "9f3bd69ddde917183467906eb173ad427651cb6e5f61899c1a88652fd3e445e6",
+    "13.wire": "a1fd10d5e57ab6c15961a4658b7b522de2dfa3e77b28ac6da6a80db7139a8fbd",
+    "13.response": "5f3b10193fc19bbf75aba7abb7e1a72e5b2c0d46f952bb316a43c34bf44fc6a1",
+    "14.wire": "a1fa3868a147e6813be1ee81bc02158ac9fc1732d8838ded321ba71092f8ac7d",
+    "14.response": "eef411d6acb01cb69699de8abe825fd597d540e3abd9fcc6b01e9049072014f5",
+    "15.wire": "ba0f0c121fc6767da591c3fae830af5a5218eb85dbcc6630947cc8deba6c683b",
+    "15.response": "4236961ef0f23ec9cddc9217f34f5927c023c41135db307f9f5098698f17025f",
+    "16.wire": "6fae2026678e7de9c21d4aa7b870ae53a98bbb8cc1a9c196d6d260ebaadbecd5",
+    "16.response": "707f5e490e9481ded13a73e605c98ceb21db74bb423022d21fc46cc3e919dc83",
+    "17.wire": "d805aded8d47422e35ee63dd9b4c205a7c727889127e74e49d11783d9f1545fd",
+    "17.response": "80dfe00c742fb90bd1c4e3bae98ac24ee441b6d0fddab487060a4ee0556bcacc",
+    "18.wire": "e895e09e1df45fa9f8de1e78092e7a406b400e23595292071ca741ecf589c72e",
+    "18.response": "0016151421c27a6a6e67b816d333f81792263271101c308d3938e8aec951b5b6",
+    "19.wire": "16ed2fb81873955c35a53dd0f07297172fd2679c197054bef240aa673dd6b9b3",
+    "19.response": "7ce0fe8190cb5ef68edc530f3113cff5d50fb43da16d70d3c7c45ba536a18082",
+    "20.wire": "dd1c898484621a4c6bc9ae0f420ec008647f208795d19c46dc8869c0d7fa1846",
+    "20.response": "49247e919f1077e7964b4bbf66a2c064b77b30afc766c7e32cb79c3da4d83e08",
+    "21.wire": "93a925f71a790f96054dd8456f1db4a812370323a7329cd46f45fd7cc5bae83b",
+    "21.response": "677bf6d956a3b63a76d79855ef7a4203449970c7b316afe212011ba2e964ac2b",
+    "22.wire": "4a77948fb3a114126f6cff899cf11b1d35cb780759b50e2cbbffb73e9c504921",
+    "22.response": "58862d4089ca0d024412e843a97542e979e649e1832adb84ae3332e71923a433",
+    "23.wire": "d6fc5c73e9fb9df3131f80252fc4eb84b28a391dbde7eb5aa9bd340368ca0599",
+    "23.response": "cb5e880ebc0b8c5b7aafc1eb52e51c953ab05c66531df88640d9b107ecd8e916",
+    "24.wire": "3c543004670155e5f4e1ac19ae70f9c50497a1dd1bcd1beb3a997d56ef42d6ce",
+    "24.response": "3c804ccd4b4944b4418aa4967a71f4ed2af4d5be0057a1ad6f3d85363d0a5c7e",
+    "25.wire": "3681bf714e011d62619e174240f481ea6a70efaea302c8eb3b7837fa954bf7ea",
+    "25.response": "a712e755e04a60d7a98440292829a315ce19a2e5f265335c4de6c1fc240b5d54",
+    "26.wire": "62740a90260519e1b83051594127c016f29a15ca687c5bf39f6eb658d4067e65",
+    "26.response": "58eff367b1344e9d0a8185e92de236589cc7dcd168929d358a5fd43ec8675b84",
+    "27.wire": "c315f2a5102fe7001503b62088e54f97f897b681334a8d9fd91731494db87bff",
+    "27.response": "50c6ea09215fd136ab7110b39948dd555c5c413e14d80455361e70009610a5a3",
+    "28.wire": "1be4c09a8341d6327b27ef82f5528764a303bccaaf0db58adab70483670caac4",
+    "28.response": "d47ec00eb7b31bc15e68b67b02c6ef5d06c70a8d046e7bb31632fe0ad0418049",
+    "29.wire": "db8f5bfd0fdd26d15bced4153a2ef9711352813b17e5cff487e7e65667320db8",
+    "29.response": "cf9c518ba009e4db4104aa85affda210c16ed2ae064e2438e426eea57975730d",
+    "30.wire": "67a6b9fb94a28095aaceaf5766b9fd409fc7240197d9c42d46e22801e410b87c",
+    "30.response": "d8f01b07e317371f63fce23efb118a88c6dd5d16e47d041761ae7f03526d47dc",
+    "31.wire": "1db3b1099a7895d26d9cbd4a0b1625ea6e0e72f72183079b7387a73e9e512ae9",
+    "31.response": "4588984f6a2c2d66ea6c7813f0cccb069e7af4116d8544bc6d4dee16b8b12574",
+    "32.wire": "39e2bc658ef639b6ba860e20ea5070637731fd3221f393498e66f3ad40ed49d0",
+    "32.response": "adc8494b815990bd4f335ff4c960f90d74b96b73ab51ca7485c2cb2396c4f4e1",
+    "33.wire": "e969e3dafabbaa8a2f15d4dd5e9e5d97b678bb48a5d2509a0c7ade14c9e81b88",
+    "33.response": "0eb5c2667b3c1a6891e25eb8f679b4cd7a5c3e2dca6a28292fdf0c463659daa4",
+    "34.wire": "97214cc587b7cee801ef2fecc5a8ee4c04f8fd73b59b4a7616cd100eedfa9ad7",
+    "34.response": "8d7ae5508879969902f7cbcc090fccd59f00d02fd126a4df3a98499ef55a51de",
+    "35.wire": "dc0218e0dae97be8daeca0537818187da7bcaf813906ba73780e16d4d1e0ad95",
+    "35.response": "22320dc0c7394c97c853a9ab4521c32116eedd68372cf669f03916eecd6867b0",
+    "36.wire": "b44809cd24585ca9959a320f52dd002f3e26431607da0eb359b6753f5d38f90a",
+    "36.response": "62744eb6ffea660e9690ef7898581bd1ea62752d6c2fde4de9afc278e2d4bd1d",
+    "37.wire": "7c15a4a72598c56c03e27001c5dfc78c94073bfea28753e1f15df8b327a37267",
+    "37.response": "34529c3feafd451228628427ec9a816e077c9641ac4ca8727c0bf848e6ef8ac9",
+    "38.wire": "51dfc28ad1a9def12bfe096e7c8f2c8c724ac978d93417f4297baeba23a6aa21",
+    "38.response": "9f624ff8366fe231d4b6477b34a03adf13fc64491b3c8d92e699cac153d7a0bf",
+    "39.wire": "290bada4d266136021bbf7fbcf39b227e832f54b8b89de72b53d8f152272f236",
+    "39.response": "dce4c53872372b8728c8bb924078ab21ccf297f476fb8a8a276fcf3c2e0b1e22",
+    "40.wire": "463e2dcd9fcebf49bb0b92ba7328b750fb992a15e804aa0dd3a6109228415a2b",
+    "40.response": "abaad59920cf076a91e47e0fc389b884568231388ef6280fc9c30dbe8d17ed87",
+    "41.wire": "8706b422b0925252be8af2cf942a29bbccad8fbbc73ea395a9248179c50861bb",
+    "41.response": "d5181ceb395ee7cf171f4d2321e17ebd2860e7e3730f0d429a6f8fa52a47296b",
+    "42.wire": "db480073b0bb31d58ff6982f09c607c76015d42f2e4a598f65001041f69b48a2",
+    "42.response": "0095c117acf9ae8080869d46afd9c360dd09f8cc97f1ce793d4571fc2013ead4",
+    "43.wire": "7496897bd32c4d6ccdc29461e81d71f10bbd7dc5f601b7961c7953f877fac72a",
+    "43.response": "f3664f6199210191ba83a544a238b753551bf9dde2aa541f379319139b52f950",
+    "44.wire": "f5108167a229cdc2bc5f27035751792ed9dcceb33feb5d5a6abf9d1646a00087",
+    "44.response": "4b48231f2e4d57ca76f88201d41a40227e2d6675c398bb2d136457c8d2b0a777",
+    "45.wire": "0f6c1d6761fd727bd9dc77730449c7397733be05cba4732b454a5d3390ddf25c",
+    "45.response": "dd5975689e2e567232213695875064be7977d69f5c445d78521ee067135e5f40",
+    "46.wire": "65eb5515628f1d2d85a89cafe56dd626b0f1686c8d902eec9a221c64d1756784",
+    "46.response": "28eb7926c6aa3ab3982047fb59730f96f9dc0bcdc48e6ff1115c647b64473c17",
+    "47.wire": "3ee88a884dfac6ddb5265f29398286714cd1d8ce7dee48d2d3e579b3fa98fe1d",
+    "47.response": "19f010ad08e0396631d1ee2ec664db5fb4c7710ffdaf365f75c88f5ab6fc016d",
+    "48.wire": "ffddb66da63466404b6f4b878304fc8755f9b73e32edd436541dfebf97c1b9ad",
+    "48.response": "bb6b152ffc45d901d55b80119ac2dd38f596b9efe23c8a1de0c0cfa3f6b1eda8",
+    "49.wire": "6c5a8c29c37c55cf6a57659e0b670594604f5df105e86908512e3b46cb296ddd",
+    "49.response": "d84771a0a8781cb397c397eb46933d240753cdecec3aae30fd518ef0a560f9d8",
+    "50.wire": "3f3fdd910ba389daed069ff87338f572ab1d5673ec886279025aa43c3978a15b",
+    "50.response": "66500aad03d979fae321b5e63f6474adb4461733deff4622af75f31bb9467a8f",
+    "51.wire": "93aa9c9269183dd273dc01f07bfe0297d960f1e4c28b04f3a04876c0f12fb0f4",
+    "51.response": "d2e89a99e46b8110603a4d3ff8a46b51e937d258679d44b6e75eda59dd4f800a",
+    "52.wire": "27a51c5a338b6e12f925bdacb747be01b01f01da1586aa157e374c2457932353",
+    "52.response": "cdd062c59db7a725d00c1d13f1d812ca5dc3e06d7aa19c7f598f1bfe247b7cec",
+    "53.wire": "7c88b9004be897e45756a32a42605085199543e13c0461781e28f6c4a6ac3aab",
+    "53.response": "70570a9682e9d1218ed31fef9fae72c9755bd067806990bef0a9b7c96bfb92db",
+    "54.wire": "d66595c295a24c30f3b60b5c8b47b3f6024caa56b00d5853abbd8a41b48270e4",
+    "54.response": "d4215bc40d57bb129a9cb9acf2094ccbe82367ecbf7442531a5a70beb3394c83"
+  },
+  "task_success": null,
+  "learning_eligibility": null,
+  "scope": "Closed-run cost and native evidence collection only; physical outcomes require task-window evaluation and independent review."
+}
