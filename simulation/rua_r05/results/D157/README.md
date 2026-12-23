@@ -14,7 +14,7 @@ export只允许显式新输出路径，拒绝覆盖既有文件或写原run；�
 
 check.py选S029原第1轮首surface_point（取样不是挑成功），经原Memory.record和当前真实Session.actor(query_memory)回读。返回同一原记录，body/tool相同、未见payload条件unknown，未访问身体/推理。原run四请求响应/ledger前后SHA不变。example.jsonl为该实际回环原始输出，保留随机记录ID及SHA；脚本再运行会有新的记录ID，源内容/SHA与未验证语义不变。
 
-173项回归167通过6原跳过；新增验证unknown不被提升、条件不匹配/未知、拒覆盖原档、wire变化/调用缺失/未结束来源拒绝。原pipeline未默认启用，不证明模型自主检索、知识正确性、能力增长、成本收益或训练就绪。
+174项回归168通过6原跳过；新增验证unknown不被提升、条件不匹配/未知、拒覆盖原档、wire变化/调用缺失/未结束来源及非有限反馈写入前拒绝。原pipeline未默认启用，不证明模型自主检索、知识正确性、能力增长、成本收益或训练就绪。
 
 ## 使用与边界
 

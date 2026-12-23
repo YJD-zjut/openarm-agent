@@ -46,3 +46,16 @@ class Sources(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'exact call'):delivered(root,1,'foreign')
             p=next(root.glob('?'*32+'.jsonl'));p.write_bytes(b'\n'.join(p.read_bytes().splitlines()[:-1])+b'\n')
             with self.assertRaisesRegex(ValueError,'closed'):delivered(root,1,'native')
+
+    def test_nonfinite_feedback_is_rejected_before_output_creation(self):
+        with tempfile.TemporaryDirectory()as td:
+            base=Path(td);root,_=self.episode(base);out=base/'no-output'
+            p=root/'2.wire';wire=json.loads(p.read_bytes())
+            wire['messages'][1]['content']='{"value":NaN}'
+            p.write_text(json.dumps(wire))
+            ledger=next(root.glob('?'*32+'.jsonl'))
+            events=list(map(json.loads,ledger.read_text().splitlines()))
+            events[2]['wire']=hashlib.sha256(p.read_bytes()).hexdigest()
+            ledger.write_text(''.join(json.dumps(e)+'\n'for e in events))
+            with self.assertRaises(ValueError):export(root,1,'native',out)
+            self.assertFalse(out.exists())
