@@ -474,3 +474,5 @@ M05-P26 Scientist H09 aa9d0a46反例后修：旧实际MRO ViewBody→Event→Liv
 M05-P27 A16原已完成0–33response前缀只读核check_motion完整参数/同样例next wire真实回执/精确重复与不同snapshot/frame/rotation分组；不改变Agent能力/预算，不推内部思考/唯一因果/认知负监督，不当整轮结果，零模型积分。
 
 I01-E31 固定a844e145 S028终态原subset/manifest安全获取/逐成员SHA，不重复物理/模型，不把对方派生摘要当独立结果；随后优先实际usage/双plan_image误拒/末撤手接触与unknown/部分运动分列。
+
+I01-P74 固定a844e145 S028原E31全70wire/response及a11/control/ledger独立分两任务提离/位移/桌支撑尾/撤手4步3子步接触和unknown实收/42及67双读实际拒绝，成本及7600扫描核，零模型积分，不重跑或复制对方checker。
