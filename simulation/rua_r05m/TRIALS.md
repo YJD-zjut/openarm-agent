@@ -267,3 +267,5 @@ I01-P35 S019原87项+D113114原79项：实际p15提示/回执实收、掌碰和�
 I01-P36 P35把悬停后15次新预览当全程总数而断言失败保留；原wire总16/悬停后15分列，不改原计费或证据。零模型积分。
 
 M01-P16 既有A12档案仅历史只读provider预检：原四query/schema复用，禁动作/跨run，原档SHA和时点/存储不变，无模型/物理。
+
+M01-P17 P16复用完整OptionalViews错误路径触发需要在线planner的GuardFeedback，失败保留；P17只复用WindowReview既有历史query，不虚构planner/body状态。四schema逐A12实际wire核同，零模型/物理。

@@ -5,6 +5,8 @@ from rua_r05m.archive_reader import ArchiveReader
 
 def main(root):
     root=Path(root);before={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()};p=ArchiveReader(root)
+    original_api={t['function']['name']:t for t in json.loads((root/'0.request.json').read_text())['tools']}
+    assert all(t==original_api[t['function']['name']] for t in p.tools)
     state=(p.sim.d.time,len(p.sim.ops),p.sim.snap,set(p.sim.cameras_by_id))
     catalog,images=p.call('snapshot_catalog',{});assert catalog['frames'] and not images
     result,images=p.call('observation_window',dict(start_s=1,end_s=5,source_kind='all',include_images=True));assert len(result['frames'])==2 and len(images)==4

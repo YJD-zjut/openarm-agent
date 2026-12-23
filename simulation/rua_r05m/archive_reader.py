@@ -4,7 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from jsonschema import validate
 from rua_r05m.window_review_check import restore
-from rua_r05m.views_trial import OptionalViews,build_client
+from rua_r05m.views_trial import build_client
+from rua_r05m.window_pixels import WindowReview
 from deploy.monitor.open_worker import PROFILE
 
 ALLOWED=frozenset({'observation_window','snapshot_catalog','review_snapshot','embodied_evidence'})
@@ -18,7 +19,7 @@ class ArchiveReader:
     def __init__(self,root):
         self.root=Path(root).resolve(strict=True)
         event=json.loads((self.root/'events.json').read_text());assert event['termination']=='stop'
-        self.cut=float(event['sim_s']);self.policy=OptionalViews('change',semantic_port=0)
+        self.cut=float(event['sim_s']);self.policy=WindowReview('change')
         _,api,_,_=self.policy.setup();self.tools=[copy.deepcopy(t) for t in api if t['function']['name'] in ALLOWED]
         assert {t['function']['name'] for t in self.tools}==ALLOWED
         self.sim=restore(self.root);self.sim.d=SimpleNamespace(time=self.cut)
