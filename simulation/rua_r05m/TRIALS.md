@@ -501,3 +501,5 @@ M04-FB01 H11局部查询反馈：原check_motion ValueError过去绕过H08规划
 M04-FB02 FB01独核器误以为只读check_motion必拒wrong snapshot，原实现实际基于当前编码器读计算，原/候选同返回可行，未授予执行许可；FB01失败保留，不增加新准入门槛。修正独核预期保持原语义，100m仍真实ik_unreachable、原error/全局未知/状态同，另合成三写入ValueError必须继续外抛。不改规划/保护/原A16，0模型任务动作。
 
 M04-FB03 H11查询未派发，不因新捕获query error重复附整份关节/执行守护状态；保留原error与有run/time/op来源的规划范围/失败阶段，显式执行权限null。FB02原验证保留，新版本重验原生正负/字段与state不变/写异常外抛，0模型任务动作，不设Token/轮次/时间限。
+
+I01-S029RAW1 固定67e2a1aa原S029 subset/完整manifest只读获取与成员SHA核，无Scientist checker/模型/物理；独立核分时搬放、后续重抓unknown、实际plan_image/隔离历史图送达，旧分母不改、不重复试验。
