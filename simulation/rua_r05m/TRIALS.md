@@ -229,3 +229,5 @@ M03-S24 and M01-SAM09 Monitor new independent server tmux instances with same co
 M05-A12 Monitor one registered natural task replication after P15. Exactly same original E05-change task/body/tools/protection/models as A11, only neutral observation-source system wording changed; fresh world/request/service IDs and possible normal backend variation disclosed. Agent freely chooses actions, source filters, observations or stopping. No need to use a tool or achieve target; no forced first failure, no Token/round/time cap. One new trial, no automatic retry or extra success-seeking repeats. Evaluate physical effect, actual index/pixel delivery, evidence use and unknown separately, preserve all outcomes. A single changed result is not causal proof. Independent systemd and fixed source; same post-terminal raw/hash/audit/release protocol.
 
 I01-P22 独立核D096原派发/返回/第15帧、实际review函数AST离线正负控，拦截HTTP，零模型/积分；既有1.6MB原包不重传。
+
+I01-P23 S016原完整包独立逐pair几何/body映射、guard与模型wire送达、成本/物理效果；零模型/积分，不调用科学家score。
