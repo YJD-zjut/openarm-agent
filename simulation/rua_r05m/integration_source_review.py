@@ -9,8 +9,11 @@ import sys
 
 
 def main(cache, fixed):
+    repo=Path(__file__).resolve().parents[2]
+    common=subprocess.check_output(['git','-C',str(repo),'rev-parse','--path-format=absolute','--git-common-dir'],text=True).strip()
+    env=dict(os.environ,GIT_NO_LAZY_FETCH='1',GIT_ALTERNATE_OBJECT_DIRECTORIES=str(Path(common)/'objects'))
     def show(version, path):
-        return subprocess.check_output(['git','-C',str(cache),'show',version+':'+path])
+        return subprocess.check_output(['git','-C',str(cache),'show',version+':'+path],env=env)
     assert subprocess.check_output(['git','-C',str(cache),'rev-parse',fixed],text=True).strip()==fixed
     manifest=json.loads(show(fixed,'simulation/rua_r05/results/adapter-import/manifest.json'))
     rows=[]
@@ -39,7 +42,7 @@ def main(cache, fixed):
         copied_exact=rows,unchanged_kernels=kernels,explicit_entry=entry,
         entry_sha256=hashlib.sha256(raw).hexdigest(),bases=bases,
         current_monitor_differences=[r['path']for r in rows if not r['current_monitor_same']],
-        scope='Actual fixed source bytes, original author provenance, kernel preservation and explicit adapter wiring only. No imports, model calls or physical steps. Current Monitor differences are later candidates, not implicit integration failures or granted runtime behavior.')
+        scope='Actual fixed source bytes, original author provenance, kernel preservation and explicit adapter wiring only. Existing Git object databases read without lazy network fetch. No imports, model calls or physical steps. Current Monitor differences are later candidates, not implicit integration failures or granted runtime behavior.')
     (Path(os.environ['R04_OUTPUT'])/'audit.json').write_text(json.dumps(output,indent=2))
     print('independently verified',len(rows),'exact imported files and',len(kernels),'unchanged kernels')
     print('later Monitor differences',output['current_monitor_differences'])
