@@ -531,3 +531,5 @@ I01-D159CHECK1 固定e07cb11f实际delivered函数/原S029五文件正控，两�
 M02-NATIVEEXP02 增量采纳Scientist共同dde8f8d6原native adapter（固定Gitblob校验），两轮submitted wire+client_request_id指纹与BoundService原post匹配；原A15真实两journal正控/既有六负控+两轮替换消息负控，共八项/现有Memory真实回环，0模型积分。不冒worker渲染/完整提示词语义或恶意日志认证，原EXP01边界与记录保留/不追写，H12共同采纳仍独立记。
 
 M05-REC16 东哥告知服务器恢复，先真实核S30/SAM14原PID/birth/ready/idle匹配，原末5eff...服务completed194输出/73927Token但client未知不重发。独立托管原118wire/回复/进度/token全对账及服务原档本地复制，原件无变，0新模型积分；不恢复原Agent/不派发迟到选择。二副本及严格自有释放后继分开。
+
+M05-REC17 REC16源归档器缺本地rsync目标父目录而失败，原退出/日志保留，无模型重发/物理；仅建新独立目标目录修，仍按原S30/SAM14出生身份/idle与118原件对账，不改A16原记录或未知交付。

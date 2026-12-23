@@ -36,6 +36,7 @@ print(json.dumps(result))
 '''.replace('CONFIG',repr(row))
         raw=subprocess.check_output([*ssh,host,'python3','-'],input=script.encode())
         (out/(label+'-processes.json')).write_bytes(raw)
+        (out/label/'service').mkdir(parents=True,exist_ok=False)
         subprocess.run(['rsync','-a','-e',' '.join(ssh),host+':'+str(remote/row['tag']/'service')+'/',
                         str(out/label/'service')+'/'],check=True)
     server=out/'vlm/service';rows=[];request_ids=set()
