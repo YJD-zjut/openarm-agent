@@ -25,6 +25,15 @@ class ViewBody(Event):
             scratch.qpos[9:16]=q
             mj.mj_forward(self.m,scratch)
             row['extra_inspection_move']=key in self.view_plans
+            row['projection_source'] = dict(
+                kind='model_projection_not_observation',
+                camera='d435', mount='right_wrist',
+                input_snapshot_id=snapshot_id, input_camera=view,
+                input_surface_index=index,
+                pose='extra_inspection' if key in self.view_plans else 'nominal_preview',
+                right_arm_q_rad=np.asarray(q).tolist(),
+                scope='Candidate pose only. No captured pixels or visibility guarantee.')
+
             try:
                 uv=self.projection(self.views[view][index],fk(scratch))
                 row['projected_border_px']=round(float(min(uv.min(),([640,480]-uv).min())),2)
@@ -39,5 +48,5 @@ class ViewChoice:
         f,=[x['function'] for x in tools if x['function']['name']=='prepare_grasp_preview']
         f['parameters']['properties']['fit_wrist']=dict(type='boolean',description=
             '可选。在现有接近点和接触点之间试算额外腕部取景位，执行对应preview时包含该运动。默认false。')
-        f['description']+=' projected_border_px是腕相机预计边缘余量，负值表示可能裁切；不保证可见或获准接触。'
+        f['description']+=' projected_border_px 是候选姿态下 D435 右腕相机的投影预测，不是实拍。负值表示可能裁切，正值也不保证完整可见。投影不授权接触。'
         return cfg,tools,prompt,budget
