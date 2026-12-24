@@ -577,3 +577,5 @@ I01-D168169A 本机 isolated_job.py -m rua_r05m.wait_and_repair_review 固定bb1
 I01-RB98A 本机 isolated_job.py -m rua_r05m.rb98_export 只读比对R04原52与16G0迟到服务对，补独核缺件pair.tar.xz、audit.json。无生成/重放/积分。
 
 I01-RB98B 同A只读，A误将模型请求别名与返回的全名比较，依据原open_worker.py:24–25校正，增加原revision校验，保留A退出1。
+
+I01-RB95A 本机 isolated_job.py -m rua_r05m.rb95_mirror 原RB88索引689件逐SHA比对本地和学校PWR01原档流，单列四后补评估、124外置。只读零推理积分，cross.tsv、audit.json。
