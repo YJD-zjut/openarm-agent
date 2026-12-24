@@ -52,10 +52,12 @@ def main():
     p.add_argument('--deployment-file',required=True)
     p.add_argument('--request-journal',required=True)
     p.add_argument('--task',choices=('hold','relocate'),default='hold')
+    p.add_argument("--snapshot-context", action="store_true", help="project consecutive same-clock snapshots on the wire only")
     a=p.parse_args()
     if not all(1<=x<=65535 for x in (a.vlm_port,a.semantic_port)):p.error('invalid explicit service port')
     model=build_client(a.tag,a.vlm_port,a.deployment_file,a.request_journal)
     policy = SimpleFramework if a.task=='hold' else SimpleRelocate
+    policy.snapshot_context=a.snapshot_context
     return run(a.tag,model=model,experiment=policy(semantic_port=a.semantic_port),effort='low',limit=None)
 
 

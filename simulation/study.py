@@ -198,6 +198,9 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
             if opened:
                 data.pop("max_tokens")
                 data["profile"] = experiment.profile
+            if opened and getattr(experiment, "snapshot_context", False):
+                from rua_r05.snapshot_context import project
+                data["messages"] = project(hist)
             put(sim.run / f"{i}.request.json", data)
             t = clock()
             try:

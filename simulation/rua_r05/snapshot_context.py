@@ -1,0 +1,86 @@
+"""Optional model-input view. No control, cache substitution or history mutation."""
+import json
+from io import BytesIO
+from base64 import b64decode
+import numpy as np
+from PIL import Image
+
+
+def _capture(triple):
+    assistant, reply, images = triple
+    if [m['role'] for m in triple] != ['assistant','tool','user']:
+        return
+    calls = assistant.get('tool_calls', [])
+    if len(calls)!=1 or calls[0]['function']['name']!='get_robot_snapshot':
+        return
+    call=calls[0]
+    if call['id']!=reply['tool_call_id'] or json.loads(call['function']['arguments'])!={}:
+        return
+    data=json.loads(reply['content'])
+    clock=data['clock']
+    t=clock['sample_s']
+    if (not data['snapshot_id'] or clock['source']!='simulation' or
+            not np.isfinite(t) or data['body_measurement']['sim_time']!=t or
+            data['operation_number']!=data['body_measurement']['operation_number'] or
+            'error' in data or data.get('execution_unknown')):
+        return
+    content=images['content']
+    if len(content)!=4:return
+    photos={}
+    for i in (0,2):
+        camera=content[i]['text']
+        url=content[i+1]['image_url']['url']
+        if camera not in ('d415','d435') or not url.startswith('data:image/png;base64,'):return
+        with Image.open(BytesIO(b64decode(url.split(',',1)[1],validate=True))) as im:
+            if im.mode!='RGB':return
+            photos[camera]=np.array(im,dtype=np.int16)
+    if len(photos)!=2:return
+    state={k:v for k,v in data.items() if k not in ('snapshot_id','clock')}
+    clock_state={k:v for k,v in clock.items() if k not in ('previous_query','delta_s')}
+    return data,(state,clock_state),photos
+
+
+def project(messages):
+    """Reduce only an uninterrupted suffix. Always transmit the latest native pair."""
+    rows=[]
+    try:
+        for end in range(len(messages),2,-3):
+            row=_capture(messages[end-3:end])
+            if row is None:break
+            if rows:
+                newer=rows[-1]
+                if (row[1]!=newer[1] or newer[0]['clock']['delta_s']!=0 or
+                    newer[0]['clock']['previous_query']!=[row[0]['snapshot_id'],row[0]['clock']['sample_s']]):
+                    break
+            rows.append(row)
+        if len(rows)<2:return messages
+        rows.reverse()
+        if len({d['snapshot_id'] for d,_,_ in rows})!=len(rows):return messages
+        # Count exact differences without deciding what matters to the agent.
+        stats={}
+        for cam,first in rows[0][2].items():
+            counts=[];peaks=[]
+            for _,_,pics in rows[1:]:
+                if pics[cam].shape!=first.shape:return messages
+                diff=np.abs(pics[cam]-first)
+                counts.append(int(np.any(diff,axis=2).sum()))
+                peaks.append(int(diff.max()))
+            stats[cam]=dict(latest_pixels=counts[-1],max_pixels=max(counts),
+                            max_channel_difference=max(peaks))
+        start=len(messages)-3*len(rows)
+        # Never suppress a distinct text decision or an intervening tool result.
+        last=messages[-3].get('content')
+        if any(messages[k].get('content')!=last for k in range(start+3,len(messages)-3,3)):
+            return messages
+        ids=[row[0]['snapshot_id'] for row in rows]
+        note=('同一仿真时刻连续取图，操作号和报告的身体、表面测量相同。'
+              '首末双图原样保留；中间重复请求按索引归档。相对首图的RGB差异统计不判断任务意义。'
+              '可用 review_snapshot 主动回看原图。历史ID不授予执行权。'
+              +json.dumps(dict(sim_s=rows[-1][0]['clock']['sample_s'],snapshot_ids=ids,
+                              rgb=stats),ensure_ascii=False))
+        # Attach to the first image message, never alter a tool receipt.
+        anchor=messages[start+2]
+        return [*messages[:start+2],dict(anchor,content=[*anchor['content'],dict(type='text',text=note)]),
+                *messages[-3:]]
+    except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError):
+        return messages
