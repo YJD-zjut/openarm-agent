@@ -585,3 +585,6 @@ I01-RB95B 同A只读双端比对。A退出1因后补四件不在执行目录。�
 M05-P31 本机 isolated_job.py -m rua_r05m.a17_timing 30 只读已落盘9–30回复与10–31下一输入，核A17规划拒因、合法修订、图像字节/像素与时间，非终态不干预。
 
 M05-INTENT17 本机 isolated_job.py -m rua_r05m.relocation_evidence /home/yjd/evorua-r05-a17/simulation/runs/c51614bb3fd84045bcf5a0f5c7ff15b4 依原unit终态，只读分列双指承载与原搬放效果、排除被动末段，无推理积分。
+
+M05-END17 本机 isolated_job.py -m rua_r05m.finish_a17 POST17 非正常终止保留后一次性核325异机原件、43服务配对、42完成及唯末OOM、原worker已退出、idle与birth、严格回收自有两桥/SAM及转发。无重放。
+M05-P32 本机 isolated_job.py -m rua_r05m.a17_timing all 终态全部9–41轮后继原输入，复用P31核图像及真实时间。
