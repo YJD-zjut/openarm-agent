@@ -581,3 +581,5 @@ I01-RB98B 同A只读，A误将模型请求别名与返回的全名比较，依�
 I01-RB95A 本机 isolated_job.py -m rua_r05m.rb95_mirror 原RB88索引689件逐SHA比对本地和学校PWR01原档流，单列四后补评估、124外置。只读零推理积分，cross.tsv、audit.json。
 
 I01-RB95B 同A只读双端比对。A退出1因后补四件不在执行目录。改从实际reconcile目录读该四件，保留原685项与两端独立SHA。
+
+M05-P31 本机 isolated_job.py -m rua_r05m.a17_timing 30 只读已落盘9–30回复与10–31下一输入，核A17规划拒因、合法修订、图像字节/像素与时间，非终态不干预。
