@@ -631,3 +631,5 @@ M05-R06CHECK1 Monitor isolated_job -m rua_r05m.simple_service_preflight M03-S35 
 M05-R06E01 Monitor isolated_job -m rua_r06m.autonomous R05M-M05-R06E01 --vlm-port 19155 --semantic-port 19156 --deployment-file R05M-jobs/M05-R06CHECK1/deployment.json --request-journal R05M-jobs/M05-R06E01/requests. Same semantic goal as A18, snapshot_context c9dfe5d7 and Space 5ccaddb. Agent chooses actions, observe input and effect. No unknown replay.
 M05-R06POST1 POST18 adapted for new birth identities and fixed source. Verify all originals, receipts and second copy before release.
 M05-R06SCORE1 Monitor isolated_job -m rua_r05m.b01_score runs/<actual E01 run> after terminal. No model or motion.
+
+M01-R06TRACE1 Monitor laptop independent terminal receipt readback -m rua_r06m.timeline ~/evorua-r06-e01/simulation/runs/77ea525502994631803749194743acdb ~/evorua-sim-runtime/R05M-jobs/M05-R06E01, original terminal data only, no generation or dispatch.
