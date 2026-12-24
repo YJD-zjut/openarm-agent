@@ -19,3 +19,9 @@ Scientist 本机实现、执行、复算，原 A17/B03 为 Monitor；Monitor 待
     o=rua_r05/results/B02
     bash "$o/local.sh" "$o/replay.py" "$A17" | cmp - "$o/replay.json"
     bash rua_r05/results/B05/regress.sh "$(dirname "$(dirname "$A17")")"
+
+## 实际负结果 · 10:53:40 +08
+
+B183 本机一次完成，36033 输入、136 生成、10图，计时799.52 s（从模型加载至解码结束），进程峰值18900472 KiB。模型文字考虑改用手动移动，但唯一生成的调用仍是 get_robot_snapshot({})。未见本次第一步转向新信息，不能判定后续仍会循环，更不能把所有复查看成错误。相同动作也出现在原 A17 最后有效回复及监工 S32/S33 的未压缩重放。B179/180 缺测，不估计同后端因果效应。输入变短本身不提供可行落点信息，也不能消除一次错误后继续取图的可能。建议下一次自然任务优先核可用落点证据和新的真实决策，保留复查权，不按次数强制行动。
+
+request.json 是四次同哈希输入的单份原件，response.json 为唯一完成的 B183，见 B178/181/182/183.log。复核 bash rua_r05/results/B02/local.sh rua_r05/results/B02/receipt.py "$A17"。B178 的错误、B181/182 的系统终止均无完整响应，未知消耗不填零。开发过程中的配置选择不代表服务部署。

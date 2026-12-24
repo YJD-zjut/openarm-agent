@@ -14,3 +14,7 @@
 ## 回归
 
 simulation 目录执行 bash rua_r05/results/B05/regress.sh /path/to/RUA-experiments/research/r05_monitor 。需原本机两个历史 runs 根及对应依赖，参见 I01-historical。regress.log 保留实际输出。186 与 35 项有交叠，不相加；H14/H15、八组 Duplex 原件、B02 活动复查、B01/B03 原件及静态复算均比对；S030/S031 两包哈希和原结论再算一致。S030 未知仍隔离，S031 正例保留，不等于已做新端到端保持实验。管理 92135e0 至 ec731b3 的 A16/A17 及两组 M05-POST 原目录无差异。无新增评价、监督或能力授权。离线核验不能替代自主恢复。
+
+## 固定版原件索引
+
+运行实现 c3be2d3f，交互重放与回归 7766ec46。B02 单次诊断 c8b6f26a，B04 e8e54527 / 7af09efe。B02/B04/B05 文件 SHA256 与长度在 originals.json，B04 每例全清单另见 ../B04/index.json，入包标记为真者可远端复核。原运行完整目录位于 Scientist 台式 sim_ws/hc/r05-common/simulation/runs，2026-12-24 本地重算，不声称所有文件有异机备份。在原环境从 simulation 运行 python3 rua_r05/results/B05/index.py | cmp - rua_r05/results/B05/originals.json 。管理原包由 Monitor 持有，指纹见 cross.txt。B183 单次实收后决策见 ../B02/receipt.txt，B04 独核见管理 5519305。本次只快进隔离共同候选，未启用任何新服务或变更默认部署。
