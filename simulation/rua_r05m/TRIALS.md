@@ -618,3 +618,5 @@ I01-B04A Monitor local isolated_job -m rua_r05m.b04_review 84e027eb B04 original
 M04-B01H Monitor local isolated_job -m rua_r05m.b01_pair_check, A18 two scratch negatives and B01E positive, gated predicted pair diagnostic vs B01G; no dynamics.
 
 M05-EFFECT18 Monitor local isolated_job -m rua_r05m.b01_score /home/yjd/evorua-r05-a18/simulation/runs/d46bcd5e92ad4968915df00e522ba546 read-only, job dir. Earlier launcher rejected compound ID before start.
+
+I01-B02A Monitor local isolated_job -m rua_r05m.b02_verify fixed c9dfe5d7 A17 43 inputs, 54 readbacks, B183 and B05. No model or simulation. Job dir.
