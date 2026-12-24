@@ -610,3 +610,5 @@ M05-P33 本机 isolated_job.py -m rua_r05m.simple_service_preflight M03-S34 M01-
 M05-A18 本机独立冻结树 isolated_job.py -m rua_r05m.b01_autonomous R05M-M05-A18 --vlm-port 19153 --semantic-port 19154 --deployment-file ~/evorua-sim-runtime/R05M-jobs/M05-P33/deployment.json --request-journal ~/evorua-sim-runtime/R05M-jobs/M05-A18/requests。原A17任务和简单布局，新增可选只读check_placement和几何解释。无答案/顺序/调用限额，监测控制、拒绝、实际搬放支撑撤离、自主停止、终态。B03已验证分块候选，仅此隔离试次，不作单因素推断。
 M05-POST18 原POST17脚本固定哈希换身份，异机副本/服务回执/正常终态及idle出生身份核后仅释放自有资源。
 M05-AUDIT18 本机 simple_terminal_audit 实际终态副本核。M05-EFFECT18 本机 b01_score 原轨迹排除被动样本，独立触发。
+
+M04-B01F 本机 isolated_job.py -m rua_r05m.b01_archive 逐原样本比对两开发者前缀与A17，原档两份落学校 experiments-lite/M04-B01F-B01 逐SHA，精简物理包供独核。
