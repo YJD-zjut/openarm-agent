@@ -48,7 +48,14 @@ for i in range(31,40):
         assert old==source and 'relative_geometry' not in old, old.get('error')
         metrics=single.pop('relative_geometry')
         assert single==old
-        batch=dict(snapshot_id=sid,points=points)
+        raw_batch=dict(snapshot_id=sid,points=points)
+        # BODY5 created numpy offsets directly, bypassing the tool JSON boundary.
+        assert type(points[1]["x_m"]) is np.float64
+        for driver in (baseline,agent):
+            rejected=driver.call(sim,"placement_probes",raw_batch,{})
+            assert rejected["rows"][1]["error"]=="invalid_metres", rejected
+        batch=json.loads(json.dumps(raw_batch,allow_nan=False))
+        assert type(batch["points"][1]["x_m"]) is float
         actual=agent.call(sim,'placement_probes',batch,{})
         original=baseline.call(sim,'placement_probes',batch,{})
         for item in actual['rows'][:2]:
