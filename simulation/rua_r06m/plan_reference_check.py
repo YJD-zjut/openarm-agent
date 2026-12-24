@@ -1,6 +1,8 @@
 """Exercise the real OpenArm reference check with no physical dispatch."""
 from unittest.mock import patch
-from rua_g2.body import Bound, Sweep
+from rua_g2.body import Bound, Instrumented
+from types import SimpleNamespace
+import numpy as np
 
 body = object.__new__(Bound)
 body.ops = []
@@ -9,9 +11,9 @@ body.plans = {'valid': ('s', 0, None, None), 'old': ('prev', 0, None, None),
 body.snap = 's'
 
 
-def current(sid):
-    if sid != body.snap:
-        raise ValueError('stale_snapshot')
+body.d = SimpleNamespace(time=0.45, qpos=np.zeros(18))
+body.stamp = body.snap
+body.scene_state = (body.d.time, body.d.qpos.tobytes(), 0)
 
 
 def call(key, sid='s'):
@@ -19,8 +21,8 @@ def call(key, sid='s'):
                          holding_state='empty', after_operation=0)
 
 
-with patch.object(Bound, 'current', staticmethod(current)), patch.object(
-        Sweep, 'dispatch', return_value={'sentinel': True}) as downstream:
+with patch.object(
+        Instrumented, 'dispatch', return_value={'sentinel': True}) as downstream:
     for key, reason in [('plan_0', 'not_in_current_registry'),
                         ('bad', 'invalid_record'), ('short', 'invalid_record')]:
         reply = call(key)
