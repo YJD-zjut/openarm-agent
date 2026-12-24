@@ -657,3 +657,5 @@ M01-R06INPUT1 Monitor laptop isolated_job -m rua_r06m.input_check. PAIR1 full na
 I01-R06CAP1 Monitor laptop isolated_job -m rua_r06m.cap006 fixed 632443ba extracted parser methods. All two/three read combinations including route_options, insert six excluded tools at every position, state and duplicate checks. Synthetic only. R05M-jobs/I01-R06CAP1. No inference, physical or service work.
 
 I01-R06CAP2 Monitor laptop isolated_job -m rua_r06m.cap006. CAP1 missing fixture defer_refresh_image, exercise both settings. Preserve first failure. No model/actor.
+
+M01-R06REVIEW1 Monitor laptop isolated_job -m rua_r06m.review_check. PAIR1 real dual RGB packet with synthetic transport, delayed, exception, invalid tool answer and failed response, duplicate suppression. No real inference, robot, or simulator action. Output R05M-jobs/M01-R06REVIEW1.
