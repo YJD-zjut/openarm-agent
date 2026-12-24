@@ -595,3 +595,5 @@ M03-B03A 本机 isolated_job.py -m rua_r05m.b03 原41/42请求输入、服务、
 M03-B03B 本机 isolated_job.py -m rua_r05m.b03_launch，学校tmux rua05m独立 M03-S32 GPU1:19041 原S31实现和 M03-S33 GPU3:19043 既有delta_sequence 512。各按原41、42完整输入顺序、每项最多一次新ID，无工具派发，异常止本臂，无时间/Token截断。原guard跟踪与逐身份释放，原请求状态不变。
 
 M04-B01B 本机 isolated_job.py -m rua_r05m.b01_range 复用A17精确重建状态，仅静态原规划、腕点上界与邻域开发者控制，不派发。
+
+M04-B01C 本机 isolated_job.py -m rua_r05m.b01_bound 仅编译模型静态关节轴上界核对，32构型不变量及两点全部高度姿态对照。
