@@ -4,6 +4,18 @@ from scipy.spatial.transform import Rotation
 from plan import pose, Planner, mj
 
 
+def _blocked(planner, step, bad):
+    """Report the original sweep's first rejection only on opt-in trials."""
+    if bad and getattr(planner, 'explain_sweep', False):
+        def label(value):
+            if not isinstance(value, str) or value.startswith("block"):
+                return 'scene_geometry'
+            return value
+        a, b, distance = bad[0]
+        step['first_predicted_pair'] = [label(a), label(b), float(distance)]
+    return bad
+
+
 def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False, *, lower_tcp_above_table=None):
     """Same waypoint heights, joint bounds and IK tolerances as place()."""
     for deg in [0, 10, -10, 20, -20, 30, -30, 45, -45]:
@@ -35,18 +47,18 @@ def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False, *, 
             if not route["path"]:
                 step["result"] = "carry_blocked"
                 continue
-        elif proxy.check(start, [seed, u]):
+        elif _blocked(planner, step, proxy.check(start, [seed, u])):
             step["result"] = "carry_blocked"
             continue
         proxy.support = True
-        if proxy.check(start, [u, q]):
+        if _blocked(planner, step, proxy.check(start, [u, q])):
             step["result"] = "lower_blocked"
             continue
         after = mj.MjData(m)
         after.qpos[:] = proxy.test.qpos
         after.qpos[16:18] = 0.044
         proxy.allowed = proxy.payload = None
-        if proxy.check(after, [q, u]):
+        if _blocked(planner, step, proxy.check(after, [q, u])):
             step["result"] = "withdraw_blocked"
             continue
         step["result"] = "nominal_clear"

@@ -53,6 +53,15 @@ class TransportSearchFailure(ValueError):
         )
 
 
+        predicted = [dict(yaw_delta_deg=row['yaw_delta_deg'], stage=row['result'],
+                          pair_gap_m=row['first_predicted_pair']) for row in log
+                     if 'first_predicted_pair' in row]
+        if predicted:
+            self.summary.update(first_predicted_pairs=predicted,
+                                prediction_scope="First rejected pair in each blocked sampled sweep. "
+                                "Signed gap in metres, prediction only, not observed contact.")
+
+
 class Sim:
     def __init__(self, cfg=None, planner=Planner):
         cfg = self.cfg = cfg or {}
