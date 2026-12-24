@@ -573,3 +573,5 @@ M05-AUDIT17 本机isolated_job.py -m rua_r05m.simple_terminal_audit <A17真实ru
 M05-POST17 复用POST16固定脚本及回执复核，替换本次身份路径，独立systemd单写，出终态归档学校二副本逐SHA，正常终态且服务身份、全回执及idle核同才回收自有S31/SAM15与SSH23/24。异常保留，不重发。
 
 I01-D168169A 本机 isolated_job.py -m rua_r05m.wait_and_repair_review 固定bb108557/d9612654，复用P19和E06原包12条、E01原包S001与独立inventory，实际等待/物体及两对修订后真实回执复算。无生成、积分或模型程序执行，audit.json。
+
+I01-RB98A 本机 isolated_job.py -m rua_r05m.rb98_export 只读比对R04原52与16G0迟到服务对，补独核缺件pair.tar.xz、audit.json。无生成/重放/积分。
