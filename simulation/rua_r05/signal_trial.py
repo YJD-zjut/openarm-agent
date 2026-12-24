@@ -43,6 +43,8 @@ LOW_NATIVE=dict(zip((f'R05D{i:03}' for i in range(74,80)),
 REVISION = dict(zip(('R05B170','R05B171','R05B172','R05B173'),
                     [('cue','live'),('other','serial'),('other','live'),('cue','serial')], strict=True))
 
+REVISION.update(zip(("R05B174","R05B175","R05B176","R05B177"),reversed(list(REVISION.values())),strict=True))
+
 def main(tag):
     native=False
     if tag in REVISION:
