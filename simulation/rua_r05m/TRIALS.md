@@ -591,3 +591,5 @@ M05-P32 本机 isolated_job.py -m rua_r05m.a17_timing all 终态全部9–41轮�
 
 M04-B01A 本机 isolated_job.py -m rua_r05m.b01 开发者新实例重建已知抓取，校验原关节FK及载荷绑定后只读两原落点高度/姿态/偏航及携载扫掠。非自主，不写原档。
 M03-B03A 本机 isolated_job.py -m rua_r05m.b03 原41/42请求输入、服务、显存和终态比对。
+
+M03-B03B 本机 isolated_job.py -m rua_r05m.b03_launch，学校tmux rua05m独立 M03-S32 GPU1:19041 原S31实现和 M03-S33 GPU3:19043 既有delta_sequence 512。各按原41、42完整输入顺序、每项最多一次新ID，无工具派发，异常止本臂，无时间/Token截断。原guard跟踪与逐身份释放，原请求状态不变。
