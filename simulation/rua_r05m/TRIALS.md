@@ -665,3 +665,5 @@ M05-R06LIVE1 Monitor laptop isolated_job -m rua_r06m.host_review. One new B01 de
 M05-R06LIVE2 Monitor laptop isolated_job -m rua_r06m.host_review. Fresh single developer simulation and one read-only school S37 GPU0 Qwen3.5-4B request, same timing design as LIVE1 with native PROFILE restored. No prior delivery, no replay. R05M-jobs/M05-R06LIVE2 and simulation/runs/<logged>, experiments-lite/R05M-M03-S37.
 
 I01-R06CAP3 Monitor laptop isolated_job -m rua_r06m.cap006 /home/yjd/evorua-sim-runtime/R05M-sources/c9204c3d original c9204c3d turns 30/32/35/38 verified SHA, parser-only fixed CAP2 implementation, no model or physics. R05M-jobs/I01-R06CAP3.
+
+M01-R06AGE1 Monitor laptop isolated_job -m rua_r06m.age. Read only LIVE2 simulation and model receipt, bracket reply with actual captures and audit sampled contact and arm change. R05M-jobs/M01-R06AGE1. No inference or physics.
