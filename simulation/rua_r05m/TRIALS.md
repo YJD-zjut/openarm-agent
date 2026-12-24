@@ -659,3 +659,5 @@ I01-R06CAP1 Monitor laptop isolated_job -m rua_r06m.cap006 fixed 632443ba extrac
 I01-R06CAP2 Monitor laptop isolated_job -m rua_r06m.cap006. CAP1 missing fixture defer_refresh_image, exercise both settings. Preserve first failure. No model/actor.
 
 M01-R06REVIEW1 Monitor laptop isolated_job -m rua_r06m.review_check. PAIR1 real dual RGB packet with synthetic transport, delayed, exception, invalid tool answer and failed response, duplicate suppression. No real inference, robot, or simulator action. Output R05M-jobs/M01-R06REVIEW1.
+
+M05-R06LIVE1 Monitor laptop isolated_job -m rua_r06m.host_review. One new B01 developer grasp with native stream, review first in-operation dual image using one existing school Qwen3.5 4B S36 delta512 GPU0 tmux rua05m port19040 via job-owned localhost19157. No SAM, control from model, resubmission or episode replay. Measure ready relative to dispatch return. R05M-jobs/M05-R06LIVE1, simulation/runs/<logged>, school experiments-lite/R05M-M03-S36. Exact receipt and PID birth before release. If failure preserve for manual reconciliation.
