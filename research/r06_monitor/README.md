@@ -2,7 +2,7 @@
 
 ## M01 能力分层审计
 
-提交：待提交（当前工作树）。
+提交：`c2a06cdae7bec503423890538456b84a07b4845f`。
 
 `simulation/rua_r06m/capability_layers.py` 提供只读的五层能力对账：
 `physical_potential`、`implemented`、`authorized`、`exposed`、`used`。
