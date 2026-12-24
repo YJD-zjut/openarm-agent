@@ -1,15 +1,16 @@
 """Developer-only isolated held-state comparison, never registered as an agent tool."""
-import json
+import json,sys
 from unittest.mock import patch
 import numpy as np
 from rua_r05m.b01 import prefix,out
-from rua_r06m.autonomous import PreviewRelocate, BodyRelocate
+from rua_r06m.autonomous import PreviewRelocate, BodyRelocate, RadialRelocate
 from rua_r06m.space import fk
 
 s=prefix()
 try:
     base=PreviewRelocate(semantic_port=19152)
-    candidate=BodyRelocate(semantic_port=19152)
+    radial='--radial' in sys.argv
+    candidate=(RadialRelocate if radial else BodyRelocate)(semantic_port=19152)
     candidate.started(s)
     sid=candidate.call(s,'get_robot_snapshot',{},dict(observations=[],calls=[],search=[]))['snapshot_id']
     def state():
@@ -38,6 +39,12 @@ try:
             assert one==before and row['checks']==before['checks']
             assert delta==row.pop('relative_geometry') and row==old
             np.testing.assert_allclose(delta['base_xy_from_current_tcp_m'],[a-x,b-y],atol=1e-12,rtol=0)
+            if radial:
+                bounds=delta['nominal_radial_bounds']
+                for phase,margin in zip(('high','low'),delta['high_low_wrist_bound_margin_m']):
+                    band=bounds[phase]
+                    assert (margin>=0)==(band.get('signed_margin_m',-1)>=0)
+                print(bounds,flush=True)
             assert initial==state()
             print(i,old['nominal_clear'],delta['high_low_wrist_bound_margin_m'],flush=True)
         assert actual==original
