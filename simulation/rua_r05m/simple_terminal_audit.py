@@ -5,7 +5,7 @@ from evaluate import evaluate
 
 def main(root,unit='evorua-R05M-M05-A15'):
  root=Path(root);out=Path(os.environ['R04_OUTPUT'])
- if unit not in ('evorua-R05M-M05-A15','evorua-R05M-M05-A16'):raise ValueError('registered trial only')
+ if unit not in ('evorua-R05M-M05-A15','evorua-R05M-M05-A16','evorua-R05M-M05-A17'):raise ValueError('registered trial only')
  while subprocess.run(['systemctl','--user','is-active','--quiet',unit]).returncode==0:
   time.sleep(2)
  assert (root/'events.json').is_file(),'no original terminal event file; do not infer outcome'

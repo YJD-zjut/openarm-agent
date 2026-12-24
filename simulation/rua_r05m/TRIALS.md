@@ -560,3 +560,14 @@ M04-PV02 同PV01原生只读四条件，H14仅精确恢复grasp_height字段存�
 M04-TR01 本机 isolated_job.py -m rua_r05m.transport_scope_check 原A16目录，原关节/FK/观测高度与routes只读复算，碰撞阶段陷阱。真实dispatch/perform方法仅以合成place异常测反馈和同文本负控，零任务动作/积分/生成。输出audit.json。
 
 M04-TR02 本机 isolated_job.py -m rua_r05m.transport_wire_check，SimpleRelocate原生初始化、实际snapshot及外层调用，place方法以A16同类合成异常与真实无载荷拒绝交替，防串号，不触发任何运动/新模型。输出audit.json。
+
+2026-12-24 北京时间，东哥恢复R05服务器研发。单独一次新实例，不续跑或重发A16。Agent独立选择桌面位置、行为、取证与停止。原单蓝块简单布局、原用户目标、与A16相同的部署及保护，接H10/11/13/14/15，因此非单变量对照。按提离、搬运、稳定桌面释放、撤手、终答分项判读，区分名义/反馈送达/实际物体效果，不要求触发拒绝或调用SAM，无学习标签，无时间轮次硬限制。
+M05-START19 本机isolated_job.py -m rua_r05m.simple_service_start M03-S31 M01-SAM15。学校既有普通4B和SAM3，原M03独立桥、真实进度、取消、严格身份，tmux -L rua05m及GPU锁。日志学校experiments-lite/R05M-<id>，本地R05M-jobs/<id>。
+M03-S31 GPU0 19040独立4B，仅A17。
+M01-SAM15 GPU2 19042独立SAM3，仅A17。
+M03-SSH23 systemd用户evorua-R05M-SSH23 19151转19040。
+M03-SSH24 systemd用户evorua-R05M-SSH24 19152转19042。
+M05-P30 本机isolated_job.py -m rua_r05m.simple_service_preflight M03-S31 M01-SAM15 实核ready/身份、监控源码与原部署比对、零在途，预检后再发。
+M05-A17 独立冻结~/evorua-r05-a17，本机isolated_job.py -m rua_r05m.simple_framework R05M-M05-A17 --task relocate --vlm-port 19151 --semantic-port 19152 --deployment-file <M05-P30>/deployment.json --request-journal <M05-A17>/requests。单写，仅新ID一次，未知停不重发，完整保留原结果。
+M05-AUDIT17 本机isolated_job.py -m rua_r05m.simple_terminal_audit <A17真实run> evorua-R05M-M05-A17 等实际终态后只读核成本与物理。
+M05-POST17 复用POST16固定脚本及回执复核，替换本次身份路径，独立systemd单写，出终态归档学校二副本逐SHA，正常终态且服务身份、全回执及idle核同才回收自有S31/SAM15与SSH23/24。异常保留，不重发。
