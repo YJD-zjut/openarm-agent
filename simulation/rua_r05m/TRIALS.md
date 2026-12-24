@@ -643,3 +643,5 @@ M05-R06ARCH1 Monitor laptop -m rua_r05m.audit_episode original E01 77ea525502994
 M01-R06TRACE2 Monitor laptop -m rua_r06m.timeline identical E01 original and job as TRACE1. Distinguish accepted notices from worker identity samples. No replay. ARCH1 unnecessary as POST1 already saved archive.
 
 M01-R06FRAME1 Monitor laptop isolated_job -m rua_r06m.frame_receipts ~/evorua-r06-e01/simulation/runs/77ea525502994631803749194743acdb. All original snapshot metadata, joint sample differences, images vs client messages, native resolution depth and K/T. No model, replay or physical integration. Output R05M-jobs/M01-R06FRAME1.
+
+M01-R06STREAM1 Monitor laptop isolated_job -m rua_r06m.stream_check. New developer OpenArm hold diagnostic, existing Live watch_cameras, 300 simulator hold steps, one writer, concurrent read-only packet consumption and six negative controls, R05M-jobs/M01-R06STREAM1. No Agent, server, task action or hardware.
