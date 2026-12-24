@@ -47,7 +47,23 @@ alt=copy.deepcopy(triple);alt[3]['content']='复查理由不同'
 assert project(alt)==alt
 alt=copy.deepcopy(triple);alt[-1]['content'][1]['image_url']['url']='bad'
 assert project(alt)==alt
-assert project(hist+req(9)['messages'][-3:])==project(hist)+req(9)['messages'][-3:]
+# Synthetic boundary and image perturbations use archived real camera inputs.
+fresh=req(9)['messages'][-3:]
+assert project(hist+fresh)==project(hist)+fresh
+late=copy.deepcopy(fresh)
+clocked=json.loads(late[1]['content'])
+clocked['clock'].update(previous_query=[ids[-1],rows[-1]['clock']['sample_s']],sample_s=10.,delta_s=10.-rows[-1]['clock']['sample_s'])
+clocked['body_measurement']['sim_time']=10.
+late[1]['content']=json.dumps(clocked)
+assert project(hist+late)==project(hist)+late
+alternate=copy.deepcopy(triple)
+alternate[-1]=copy.deepcopy(req(1)['messages'][-1])
+assert project(alternate)[-1]==alternate[-1]
+repeated=copy.deepcopy(triple)
+repeated[-3]['tool_calls'][0]['id']=repeated[-2]['tool_call_id']=triple[0]['tool_calls'][0]['id']
+assert project(repeated)==repeated
+assert len({a[i+'d415.png'] for i in ids[-27:]})==27
+print('27 distinct d415 PNGs, latest exact even on same-clock image swap')
 print('broken chains, malformed, distinct intent, cross-clock OK')
 def forbid(*a,**k):raise AssertionError('external effect')
 with tempfile.TemporaryDirectory() as tmp,patch.object(mj,'mj_step',forbid),patch('socket.socket.connect',forbid):
@@ -82,7 +98,8 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(mj,'mj_step',forbid),patc
         def tools_for(self,sim,api):return req(42)['tools']
     for enabled in [False,True]:
         policy=Replay(semantic_port=19999);policy.snapshot_context=enabled
-        for end in ['service_exception','delivery_unknown','review_snapshot']:
+        for end in ['service_exception','delivery_unknown','review_snapshot','review_unavailable']:
+            policy.tools_for=lambda sim,api:[t for t in req(42)['tools'] if end!='review_unavailable' or t['function']['name']!='review_snapshot']
             seen=[]
             def invoke(d):
                 seen.append(copy.deepcopy(d))
@@ -95,7 +112,7 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(mj,'mj_step',forbid),patc
             with contextlib.redirect_stdout(io.StringIO()):run('B02',model=invoke,experiment=policy,effort='low',limit=None)
             events=json.loads((s.run/'events.json').read_bytes())
             assert events['termination']==('delivery_unknown' if end=='delivery_unknown' else 'service_exception'),events['termination']
-            assert seen[0]['messages']==(project(hist) if enabled else hist)
+            assert seen[0]['messages']==(project(hist) if enabled and end!='review_unavailable' else hist)
             assert json.loads((s.run/'history.json').read_bytes())[:len(hist)]==hist
             if end=='review_snapshot':
                 assert len(seen)==2 and seen[1]['messages'][:-3]==seen[0]['messages']

@@ -14,12 +14,16 @@ def _capture(triple):
     if len(calls)!=1 or calls[0]['function']['name']!='get_robot_snapshot':
         return
     call=calls[0]
+    if (set(assistant)-{'role','content','tool_calls'} or call.get('type')!='function'
+            or not isinstance(call.get('id'),str) or not call['id']):return
     if call['id']!=reply['tool_call_id'] or json.loads(call['function']['arguments'])!={}:
         return
     data=json.loads(reply['content'])
     clock=data['clock']
     t=clock['sample_s']
     if (not isinstance(data['snapshot_id'],str) or not data['snapshot_id'] or clock['source']!='simulation' or
+            not isinstance(data.get('surfaces'),dict) or not data['body_measurement'].get('source') or
+            type(t) not in (int,float) or type(data['operation_number']) is not int or
             not np.isfinite(t) or data['body_measurement']['sim_time']!=t or
             data['operation_number']!=data['body_measurement']['operation_number'] or
             'error' in data or data.get('execution_unknown')):
@@ -28,6 +32,7 @@ def _capture(triple):
     if len(content)!=4:return
     photos={}
     for i in (0,2):
+        if content[i]['type']!='text' or content[i+1]['type']!='image_url':return
         camera=content[i]['text']
         url=content[i+1]['image_url']['url']
         if camera in photos or camera not in ('d415','d435') or not url.startswith('data:image/png;base64,'):return
@@ -42,45 +47,48 @@ def _capture(triple):
 
 def _suffix(messages):
     """Reduce only an uninterrupted suffix. Always transmit the latest native pair."""
-    rows=[]
+    if len(messages)<9:return messages
     try:
-        for end in range(len(messages),2,-3):
-            row=_capture(messages[end-3:end])
-            if row is None:break
-            if rows:
-                newer=rows[-1]
-                if (row[1]!=newer[1] or newer[0]['clock']['delta_s']!=0 or
-                    newer[0]['clock']['previous_query']!=[row[0]['snapshot_id'],row[0]['clock']['sample_s']]):
-                    break
-            rows.append(row)
-        if len(rows)<3:return messages
-        rows.reverse()
-        if len({d['snapshot_id'] for d,_,_ in rows})!=len(rows):return messages
-        # Count exact differences without deciding what matters to the agent.
-        stats={}
-        for cam,first in rows[0][2].items():
-            counts=[];peaks=[]
-            for _,_,pics in rows[1:]:
-                if pics[cam].shape!=first.shape:return messages
-                diff=np.abs(pics[cam]-first)
-                counts.append(int(np.any(diff,axis=2).sum()))
-                peaks.append(int(diff.max()))
-            stats[cam]=dict(latest_pixels=counts[-1],max_pixels=max(counts),
-                            max_channel_difference=max(peaks))
-        start=len(messages)-3*len(rows)
-        # Never suppress a distinct text decision or an intervening tool result.
+        # Do not retain decoded images for every earlier capture.
         last=messages[-3].get('content')
-        if any(messages[k].get('content')!=last for k in range(start+3,len(messages)-3,3)):
+        if any(messages[k].get('content')!=last for k in range(3,len(messages)-3,3)):
             return messages
-        ids=[row[0]['snapshot_id'] for row in rows]
+        ids=[]
+        stats={}
+        calls=set()
+        for k in range(0,len(messages),3):
+            row=_capture(messages[k:k+3])
+            if row is None:return messages
+            data,state,pics=row
+            call=messages[k]['tool_calls'][0]['id']
+            if call in calls:return messages
+            calls.add(call)
+            if not ids:
+                first=pics
+                anchor_state=state
+                sample=data['clock']['sample_s']
+            else:
+                clock=data['clock']
+                if (state!=anchor_state or clock['delta_s']!=0 or
+                        clock['previous_query']!=[ids[-1],sample]):
+                    return messages
+                for cam,img in first.items():
+                    if pics[cam].shape!=img.shape:return messages
+                    diff=np.abs(pics[cam]-img)
+                    count=int(np.any(diff,axis=2).sum())
+                    prior=stats.get(cam,{})
+                    stats[cam]=dict(latest_pixels=count,max_pixels=max(count,prior.get('max_pixels',0)),
+                        max_channel_difference=max(int(diff.max()),prior.get('max_channel_difference',0)))
+            ids.append(data['snapshot_id'])
+        if len(set(ids))!=len(ids):return messages
         note=('同一仿真时刻连续取图，操作号和报告的身体、表面测量相同。'
               '首末双图原样保留；中间重复请求按索引归档。相对首图的RGB差异统计不判断任务意义。'
               '可用 review_snapshot 主动回看原图。历史ID不授予执行权。'
-              +json.dumps(dict(sim_s=rows[-1][0]['clock']['sample_s'],snapshot_ids=ids,
+              +json.dumps(dict(sim_s=sample,snapshot_ids=ids,
                               rgb=stats),ensure_ascii=False))
         # Attach to the first image message, never alter a tool receipt.
-        anchor=messages[start+2]
-        return [*messages[:start+2],dict(anchor,content=[*anchor['content'],dict(type='text',text=note)]),
+        anchor=messages[2]
+        return [*messages[:2],dict(anchor,content=[*anchor['content'],dict(type='text',text=note)]),
                 *messages[-3:]]
     except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError):
         return messages
