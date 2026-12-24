@@ -633,3 +633,5 @@ M05-R06POST1 POST18 adapted for new birth identities and fixed source. Verify al
 M05-R06SCORE1 Monitor isolated_job -m rua_r05m.b01_score runs/<actual E01 run> after terminal. No model or motion.
 
 M01-R06TRACE1 Monitor laptop independent terminal receipt readback -m rua_r06m.timeline ~/evorua-r06-e01/simulation/runs/77ea525502994631803749194743acdb ~/evorua-sim-runtime/R05M-jobs/M05-R06E01, original terminal data only, no generation or dispatch.
+
+M03-R06C01 Monitor local isolated_job -m rua_r06m.contact_contract original E01 turn 3 vs future select_contact contract and 16 combinations. No execution, services or model.

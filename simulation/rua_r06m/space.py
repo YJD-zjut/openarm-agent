@@ -53,6 +53,15 @@ def probe(sim, snapshot_id, points):
 class Space(PlacementPreview):
     def setup(self):
         cfg,api,prompt,budget=super().setup()
+        # Keep box valid as a containment check for either selection mode.
+        contact = next(t['function'] for t in api if t['function']['name']=='select_contact')
+        contact['parameters']['oneOf'] = [
+            {'required':['pixel'], 'not':{'required':['index']}},
+            {'required':['index'], 'not':{'anyOf':[{'required':['pixel']},
+                                                    {'required':['center_base_m']}]}},
+        ]
+        contact['description'] += (' pixel 和 index 必须且只能填一个。box 仅约束所选像素，'
+                                   '不能独立选点。center_base_m 仅可随 pixel 提供。')
         item=dict(type='object',properties=dict(
             frame=dict(type='string',enum=['base_xy','base_offset']),
             x_m=dict(type='number'),y_m=dict(type='number')),
