@@ -22,6 +22,8 @@ for row in index.read_text().splitlines():
     digest, size, name = row.split("\t")
     _, rid, rest = name.split("/",2)
     tag, base = runs[rid]
+    if tag in ("RB32D","RB43A") and rest in ("evaluation.json","layers.json"):
+        base = Path.home() / "evorua-r04b-reconcile/simulation"
     local = (base / name).read_bytes()
     assert (len(local), sha(local)) == (int(size), digest)
     key = tag + "/" + rest
