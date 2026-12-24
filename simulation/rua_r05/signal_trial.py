@@ -40,9 +40,14 @@ LOW_NATIVE=dict(zip((f'R05D{i:03}' for i in range(74,80)),
                     (row for row in REPAIRED_CASES.values() if row[2]),strict=True))
 
 
+REVISION = dict(zip(('R05B170','R05B171','R05B172','R05B173'),
+                    [('cue','live'),('other','serial'),('other','live'),('cue','serial')], strict=True))
+
 def main(tag):
     native=False
-    if tag in (RECEIPT_CASES|REPAIRED_CASES|LOW_NATIVE):
+    if tag in REVISION:
+        condition,mode=REVISION[tag]
+    elif tag in (RECEIPT_CASES|REPAIRED_CASES|LOW_NATIVE):
         condition,mode,native=(RECEIPT_CASES|REPAIRED_CASES|LOW_NATIVE)[tag]
     else:
         condition,mode=(CASES|FAST_CASES|READY_FAST_CASES)[tag]
@@ -51,7 +56,7 @@ def main(tag):
     load('ES10')
     with Path('runs','g-attempt-'+tag).open('x') as f:
         json.dump(dict(code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-            condition=condition,mode=mode,task=TASK,prefix='ES10',source='controlled successor',
+            condition=condition,mode=mode,task=CUE_TASK if tag in REVISION else TASK,prefix='ES10',source='controlled successor',
             reasoning_effort=reasoning_effort,native_read=native),f)
 
     class Body(Live):
@@ -62,6 +67,10 @@ def main(tag):
         s=DuplexSession(b,'conditional')
         try:
             s.event('signal_protocol',source='fixed ES10 pick; voluntary successor only')
+            if tag in REVISION:
+                from r04_duplex import trial as propose_twice
+                propose_twice(s,mode,clear=True)
+                return
             trial(s,mode,TASK,native_read=native,engine_room=True,reasoning_effort=reasoning_effort)
         finally:
             s.close()
