@@ -615,3 +615,4 @@ M04-B01F 本机 isolated_job.py -m rua_r05m.b01_archive 逐原样本比对两开
 
 M04-B01G 本机 isolated_job.py -m rua_r05m.b01_contact 只读 A18 已送达11/15输入与原快照关节，A17重建载荷作同状态对照，原轨迹首碰对与扩展偏航静态核对，不改在途。
 I01-B04A Monitor local isolated_job -m rua_r05m.b04_review 84e027eb B04 original SHA/pixel/physics audit only; job directory outputs.
+M04-B01H Monitor local isolated_job -m rua_r05m.b01_pair_check, A18 two scratch negatives and B01E positive, gated predicted pair diagnostic vs B01G; no dynamics.

@@ -60,6 +60,7 @@ def preview(s,snapshot_id,x_m,y_m):
         raise ValueError('unsupported_orientation')
     metrics,z=point_scope(s,x_m,y_m)
     p=Planner(s.m)
+    p.explain_sweep=True
     p.allowed,p.payload,p.clearance=s.planner.allowed,s.planner.payload,s.planner.clearance
     log=[]
     route=routes(s.m,s.d,T[:3,:3],np.array([x_m,y_m]),z,s.d.qpos[9:16].copy(),p,log,
@@ -70,6 +71,11 @@ def preview(s,snapshot_id,x_m,y_m):
                 limitation='Original local IK and collision sweeps with rigid registered payload. No dynamics, grip, support or release guarantee; actual dispatch rechecks independently.')
 
 class PlacementPreview:
+    def started(self, sim):
+        result=super().started(sim)
+        sim.planner.explain_sweep=True
+        return result
+
     def setup(self):
         cfg,api,prompt,budget=super().setup()
         api.append(spec('check_placement','只读试算自己选的 Base 桌面 XY 米坐标。持物时用当前快照检查搬运、下放和撤手的名义路线，不移动、不释放、不消耗快照。返回桌沿余量与腕点几何上界。可选，非动作前提。',
