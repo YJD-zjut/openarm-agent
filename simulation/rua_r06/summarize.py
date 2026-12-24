@@ -18,7 +18,7 @@ def summarize(d):
             [('cache_used',True),('no_cached_tokens',False)]
             for z in [[t['prefill_ms'] for t in ts if bool(t['cached'])==selector]]},
         next_receipts=sum(bool(r['next_wire_receipt']) for r in c['calls']),calls=len(c['calls']),
-        invalid=refused,operations=c['execution_count'],unlinked=c['not_bound_to_next_wire'],
+        top_level_reason_only=refused,operations=c['execution_count'],unlinked=c['not_bound_to_next_wire'],
         frames=len(frames),live=len(live),pre_return=sum(f['before_receipt'] for f in live),
         median_live_read_ms=median(f['ms'] for f in live) if live else None)
 

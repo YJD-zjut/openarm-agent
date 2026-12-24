@@ -1,5 +1,5 @@
 """Post-exit only. Local full run stays intact. Verify a portable replay-free subset."""
-import json,tarfile,hashlib,sys
+import tarfile,hashlib,sys
 from pathlib import Path
 
 
