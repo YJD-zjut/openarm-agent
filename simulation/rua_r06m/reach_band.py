@@ -1,5 +1,6 @@
 """Necessary radial interval for a fixed-tilt base-Z yaw family. Descriptive only."""
 from math import hypot, isfinite, sqrt
+from numbers import Real
 
 
 def wrist_bands(g):
@@ -13,9 +14,10 @@ def wrist_bands(g):
         # component cannot be inferred from its norm or TCP-local Z alone.
         u, v, w = g['base_wrist_offset_m']
         b = g['shoulder_to_wrist_upper_bound']
-        if not all(type(t) in (int, float) and isfinite(t)
+        if not all(isinstance(t, Real) and not isinstance(t, bool) and isfinite(t)
                    for t in (sx, sy, sz, x, y, high, low, u, v, w, b)) or b <= 0:
             return None
+        sx, sy, sz, x, y, high, low, u, v, w, b = map(float, (sx, sy, sz, x, y, high, low, u, v, w, b))
         radius, lever = hypot(x-sx, y-sy), hypot(u, v)
         if not all(map(isfinite, (radius, lever))):
             return None
