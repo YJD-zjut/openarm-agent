@@ -37,7 +37,7 @@ class LayerEvidence:
     note: str | None = None
 
     def __post_init__(self) -> None:
-        if not (type(self.value) is bool or self.value == UNKNOWN):
+        if not (type(self.value) is bool or (isinstance(self.value, str) and self.value == UNKNOWN)):
             raise ValueError("layer value must be true, false or unknown")
         if not isinstance(self.source, str) or not self.source.strip():
             raise ValueError("layer source is required")
@@ -64,7 +64,7 @@ class CapabilityRecord:
 def _tri(value: Any) -> bool | str:
     if value is None:
         return UNKNOWN
-    if type(value) is bool or value == UNKNOWN:
+    if type(value) is bool or (isinstance(value, str) and value == UNKNOWN):
         return value
     raise ValueError(f"invalid tri-state value: {value!r}")
 
@@ -107,16 +107,28 @@ def record(name: str, layers: Mapping[str, Any]) -> CapabilityRecord:
     }
 
     findings: list[str] = []
-    if normalized["exposed"].value is True and normalized["authorized"].value is not True:
-        findings.append("exposed_without_confirmed_authority")
-    if normalized["used"].value is True and normalized["exposed"].value is not True:
-        findings.append("use_without_confirmed_exposure")
-    if normalized["used"].value is True and normalized["authorized"].value is not True:
-        findings.append("use_without_confirmed_authority")
-    if normalized["physical_potential"].value is False and normalized["used"].value is True:
-        findings.append("use_conflicts_with_physical_potential")
-    if normalized["implemented"].value is False and normalized["exposed"].value is True:
-        findings.append("exposed_without_implementation")
+    # Only call a pair contradictory when both records describe the same
+    # capability context.  A false value from a different task, session or
+    # body configuration cannot disprove a positive observation elsewhere.
+    dependencies = (
+        ("implemented", "physical_potential"),
+        ("authorized", "implemented"),
+        ("exposed", "authorized"),
+        ("exposed", "implemented"),
+        ("used", "exposed"),
+        ("used", "authorized"),
+        ("used", "implemented"),
+        ("used", "physical_potential"),
+    )
+    for downstream, prerequisite in dependencies:
+        observed = normalized[downstream]
+        prior = normalized[prerequisite]
+        if observed.value is not True or prior.value is not False:
+            continue
+        if observed.scope == prior.scope and observed.scope != "unspecified":
+            findings.append(f"positive_{downstream}_conflicts_with_{prerequisite}_false")
+        else:
+            findings.append(f"{downstream}_{prerequisite}_scope_unlinked")
     if any(x.value == UNKNOWN for x in normalized.values()):
         findings.append("incomplete_layer_evidence")
 
@@ -169,12 +181,12 @@ def _controls() -> None:
     })
     assert "incomplete_layer_evidence" in missing.findings
     contradiction = record("openarm.dispatch", {
-        "authorized": {"value": False, "source": "fixture.policy"},
-        "exposed": {"value": True, "source": "fixture.api"},
-        "used": {"value": True, "source": "fixture.event"},
+        "authorized": {"value": False, "source": "fixture.policy", "scope": "fixture/run"},
+        "exposed": {"value": True, "source": "fixture.api", "scope": "fixture/run"},
+        "used": {"value": True, "source": "fixture.event", "scope": "fixture/run"},
     })
-    assert "exposed_without_confirmed_authority" in contradiction.findings
-    assert "use_without_confirmed_authority" in contradiction.findings
+    assert "positive_exposed_conflicts_with_authorized_false" in contradiction.findings
+    assert "positive_used_conflicts_with_authorized_false" in contradiction.findings
 
 
 if __name__ == "__main__":
