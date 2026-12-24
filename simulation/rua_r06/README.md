@@ -16,3 +16,6 @@ S002 在全新空记忆实例复用 S001 条件、原有评价与停止规则一
 
 ## 双工基础
 stream.py 复用 SensorClock、read_live 数据和单调时钟。参考 Amazon Ora 851ec44 的 [Streaming Session](https://github.com/amazon-far/Ora/blob/851ec44c128d8507c576c1036290cf78af5b2fad/ora/inference/streaming/session.py#L178)（本轮阅读文件 SHA256 d0d253c28e5addce8106d564aec562f34897c936297513e8efcc1bb927f7c9d4）待处理观测替换思路。独立实现，未复制代码或引入外部依赖。仅自动流单槽替换，已选和显式读单独保留，时间倒序拒纳自动槽，原帧可回看。S001 旁路仅核实采集、队列、运动时序，无推理/写入权限。实际消费及动态任务待验。
+
+## Monitor E01 / STREAM1 [HC] 独核
+管理 c73d4e8，Monitor 执行，Scientist 只读复算。运行 `python -m rua_r06.monitor /path/to/RUA-experiments/research/r06_monitor | cmp - rua_r06/monitor.json`。本机未复跑 OpenArm 或服务器。E01 的65个上传文件逐项核摘要，缺件见 JSON。15次实际请求与历史、回复、14项工具回执一致。相同快照下模型先查 (0.5,−0.2) 再查 (0.4,−0.1)，后者通过局部预检后由模型提交。提离83.80 mm，水平位移71.99 mm，末段只接触桌面4.10 s。分开看第一段垂直撤离40.76 mm和两段合计81.58 mm。支持本次抓搬放和改选，不证明知道失败原因、执行失败后恢复或批量查询贡献。STREAM1 按发布/接收身份与时序，3、4两包在 step 内采集并就绪。未获原NPZ，不声称重新核验像素或控制干预。M06建议按 reference + camera 分流，revision 不等于物理控制步，勿混两台机器时钟。
