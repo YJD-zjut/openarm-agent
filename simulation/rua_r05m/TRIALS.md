@@ -653,3 +653,5 @@ M01-R06DELTA1 Monitor laptop isolated_job -m rua_r06m.compare_packets. PAIR1 ori
 M01-R06PHASE1 Monitor laptop isolated_job -m rua_r06m.phase_receipts PAIR1 read-only. Count captured and ready packets inside dispatch and strictly before a later pre-close capture on local monotonic clock. Cross-check all original hashes and nearest recorded right-arm velocity. No replay, model, integration or dispatch. R05M-jobs/M01-R06PHASE1.
 
 M01-R06INPUT1 Monitor laptop isolated_job -m rua_r06m.input_check. PAIR1 full native RGB transfer and provenance negatives, both streams. R05M-jobs/M01-R06INPUT1. Offline only, no dispatch or model.
+
+I01-R06CAP1 Monitor laptop isolated_job -m rua_r06m.cap006 fixed 632443ba extracted parser methods. All two/three read combinations including route_options, insert six excluded tools at every position, state and duplicate checks. Synthetic only. R05M-jobs/I01-R06CAP1. No inference, physical or service work.
