@@ -601,3 +601,6 @@ M04-B01C 本机 isolated_job.py -m rua_r05m.b01_bound 仅编译模型静态关�
 M04-B01D 本机 isolated_job.py -m rua_r05m.b01_validate 新开发者单物体见证，绝不提供给自主Agent。过期、两原点、开发者近点只读检查不改变状态。原派发首拒后刷新并以开发者近点检查实际搬放，保护不改。
 
 M03-B03C 本机 isolated_job.py -m rua_r05m.b03_review 等S32/S33真实exit，归档原件，复核完整输入、服务、生成ID与显存及回收。
+
+M03-B03D 同C原档只读审计。C错误读取events内增量ID，真实ID按tokens.jsonl逐段复算，保留C错误。
+M04-B01E 本机 isolated_job.py -m rua_r05m.b01_score runs/549583298c2c450e882e9bb61ca6456d 开发者见证接触、物体轨迹、释放与撤离对账。

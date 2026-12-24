@@ -31,10 +31,9 @@ for name in ['S32','S33']:
         assert all(x['identity']==ident for x in ev)
         assert ev[-1]['phase']==row['phase']
         ids=[]
-        for x in ev:
-            if x['phase']=='decode':
-                assert x['start']==len(ids)
-                ids+=x['token_ids']
+        for x in (load("tokens.jsonl") if (s/"requests"/rid/"tokens.jsonl").exists() else []):
+            assert x["partial"] and x["start"]==len(ids)
+            ids+=x["token_ids"]
         if row['phase']=='completed':
             assert ids==response['token_ids'] and len(ids)==row['usage']['completion_tokens']
             assert row['usage']['prompt_tokens']==orig[i]['prefill']
