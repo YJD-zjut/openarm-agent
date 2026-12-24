@@ -622,3 +622,5 @@ M05-EFFECT18 Monitor local isolated_job -m rua_r05m.b01_score /home/yjd/evorua-r
 I01-B02A Monitor local isolated_job -m rua_r05m.b02_verify fixed c9dfe5d7 A17 43 inputs, 54 readbacks, B183 and B05. No model or simulation. Job dir.
 
 I01-B02B Monitor local isolated_job -m rua_r05m.b02_verify original snapshot fetch for terminated A17. A wrapper correctly refused non-stop. No model or physics.
+
+M02-R06P01 R06 Monitor local isolated_job -m rua_r06m.verify developer single isolated grasp prefix; compare A17/A18 original stops, absolute vs relative clear, stale and no integration during probes. R05M-jobs/M02-R06P01, no server.
