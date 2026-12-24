@@ -571,3 +571,5 @@ M05-P30 本机isolated_job.py -m rua_r05m.simple_service_preflight M03-S31 M01-S
 M05-A17 独立冻结~/evorua-r05-a17，本机isolated_job.py -m rua_r05m.simple_framework R05M-M05-A17 --task relocate --vlm-port 19151 --semantic-port 19152 --deployment-file <M05-P30>/deployment.json --request-journal <M05-A17>/requests。单写，仅新ID一次，未知停不重发，完整保留原结果。
 M05-AUDIT17 本机isolated_job.py -m rua_r05m.simple_terminal_audit <A17真实run> evorua-R05M-M05-A17 等实际终态后只读核成本与物理。
 M05-POST17 复用POST16固定脚本及回执复核，替换本次身份路径，独立systemd单写，出终态归档学校二副本逐SHA，正常终态且服务身份、全回执及idle核同才回收自有S31/SAM15与SSH23/24。异常保留，不重发。
+
+I01-D168169A 本机 isolated_job.py -m rua_r05m.wait_and_repair_review 固定bb108557/d9612654，复用P19和E06原包12条、E01原包S001与独立inventory，实际等待/物体及两对修订后真实回执复算。无生成、积分或模型程序执行，audit.json。
