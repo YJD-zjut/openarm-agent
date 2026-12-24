@@ -38,6 +38,7 @@ for path,name in [('rua_r05/workspace.py','Session'),('rua_r05/sensors.py','Sens
 def session(cls):
     s=ns[cls]()
     s.diagnostic=s.unknown=s.readonly=False
+    s.defer_refresh_image=False
     s.log=SimpleNamespace(inflight=False)
     return s
 
@@ -54,20 +55,22 @@ def denied(rows):
 reads=('route_options','plan_image','hand_geometry')
 writes=('move','execute_plan','follow_plan','gripper','observe','preview_move')
 positive=negative=0
-for size in [2,3]:
-    for names in itertools.product(reads,repeat=size):
-        if 'route_options' not in names:continue
-        packet=choice(names)
-        assert denied(parse(a,packet))
-        actual=parse(b,packet)
-        assert actual==[(x['id'],x['function']['name'],json.loads(x['function']['arguments']))
-                         for x in packet['message']['tool_calls']]
-        positive+=1
-        for w in writes:
-            for i in range(size+1):
-                names2=names[:i]+(w,)+names[i:]
-                assert denied(parse(b,choice(names2))),names2
-                negative+=1
+for refresh in (False,True):
+    a.defer_refresh_image=b.defer_refresh_image=refresh
+    for size in [2,3]:
+        for names in itertools.product(reads,repeat=size):
+            if 'route_options' not in names:continue
+            packet=choice(names)
+            assert denied(parse(a,packet))
+            actual=parse(b,packet)
+            assert actual==[(x['id'],x['function']['name'],json.loads(x['function']['arguments']))
+                             for x in packet['message']['tool_calls']]
+            positive+=1
+            for w in writes:
+                for i in range(size+1):
+                    names2=names[:i]+(w,)+names[i:]
+                    assert denied(parse(b,choice(names2))),names2
+                    negative+=1
 for s,k in [(b,'unknown'),(b,'readonly'),(b,'diagnostic'),(b.log,'inflight')]:
     setattr(s,k,True)
     assert denied(parse(b,choice(reads)))
