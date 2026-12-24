@@ -19,7 +19,7 @@ def _capture(triple):
     data=json.loads(reply['content'])
     clock=data['clock']
     t=clock['sample_s']
-    if (not data['snapshot_id'] or clock['source']!='simulation' or
+    if (not isinstance(data['snapshot_id'],str) or not data['snapshot_id'] or clock['source']!='simulation' or
             not np.isfinite(t) or data['body_measurement']['sim_time']!=t or
             data['operation_number']!=data['body_measurement']['operation_number'] or
             'error' in data or data.get('execution_unknown')):
@@ -30,7 +30,7 @@ def _capture(triple):
     for i in (0,2):
         camera=content[i]['text']
         url=content[i+1]['image_url']['url']
-        if camera not in ('d415','d435') or not url.startswith('data:image/png;base64,'):return
+        if camera in photos or camera not in ('d415','d435') or not url.startswith('data:image/png;base64,'):return
         with Image.open(BytesIO(b64decode(url.split(',',1)[1],validate=True))) as im:
             if im.mode!='RGB':return
             photos[camera]=np.array(im,dtype=np.int16)
@@ -40,7 +40,7 @@ def _capture(triple):
     return data,(state,clock_state),photos
 
 
-def project(messages):
+def _suffix(messages):
     """Reduce only an uninterrupted suffix. Always transmit the latest native pair."""
     rows=[]
     try:
@@ -53,7 +53,7 @@ def project(messages):
                     newer[0]['clock']['previous_query']!=[row[0]['snapshot_id'],row[0]['clock']['sample_s']]):
                     break
             rows.append(row)
-        if len(rows)<2:return messages
+        if len(rows)<3:return messages
         rows.reverse()
         if len({d['snapshot_id'] for d,_,_ in rows})!=len(rows):return messages
         # Count exact differences without deciding what matters to the agent.
@@ -84,3 +84,45 @@ def project(messages):
                 *messages[-3:]]
     except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError):
         return messages
+
+def project(messages):
+    """Project completed runs too, so a new action does not restore the whole backlog.
+
+    Treat any intervening tool/answer as a barrier. Preserve prior decisions
+    with distinct text, and fall back to the original on ambiguity.
+    """
+    projected=[]
+    group=[]
+    def flush():
+        projected.extend(_suffix(group))
+        group.clear()
+    i=0
+    while i<len(messages):
+        m=messages[i]
+        if (i+2<len(messages) and m.get('role')=='assistant'
+                and messages[i+1].get('role')=='tool'
+                and messages[i+2].get('role')=='user'
+                and isinstance(messages[i+2].get('content'),list)):
+            calls=m.get('tool_calls')
+            if (isinstance(calls,list) and len(calls)==1 and isinstance(calls[0],dict)
+                    and isinstance(calls[0].get('function'),dict)
+                    and calls[0]['function'].get('name')=='get_robot_snapshot'):
+                if group:
+                    try:
+                        prev=json.loads(group[-2]['content'])
+                        new=json.loads(messages[i+1]['content'])
+                        continuous=(new['clock']['delta_s']==0 and
+                            new['clock']['previous_query']==[prev['snapshot_id'],prev['clock']['sample_s']] and
+                            new['clock']['sample_s']==prev['clock']['sample_s'] and
+                            new['operation_number']==prev['operation_number'])
+                    except (KeyError,ValueError,TypeError):
+                        continuous=False
+                    if not continuous:flush()
+                group.extend(messages[i:i+3])
+                i+=3
+                continue
+        flush()
+        projected.append(m)
+        i+=1
+    flush()
+    return projected

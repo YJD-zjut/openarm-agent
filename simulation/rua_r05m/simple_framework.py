@@ -57,8 +57,9 @@ def main():
     if not all(1<=x<=65535 for x in (a.vlm_port,a.semantic_port)):p.error('invalid explicit service port')
     model=build_client(a.tag,a.vlm_port,a.deployment_file,a.request_journal)
     policy = SimpleFramework if a.task=='hold' else SimpleRelocate
-    policy.snapshot_context=a.snapshot_context
-    return run(a.tag,model=model,experiment=policy(semantic_port=a.semantic_port),effort='low',limit=None)
+    instance=policy(semantic_port=a.semantic_port)
+    instance.snapshot_context=a.snapshot_context
+    return run(a.tag,model=model,experiment=instance,effort='low',limit=None)
 
 
 if __name__=='__main__':print(main())

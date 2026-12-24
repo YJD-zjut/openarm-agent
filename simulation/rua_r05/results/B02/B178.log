@@ -1,0 +1,62 @@
+Qwen/Qwen3.5-4B 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a all files verified
+2.6.0+cpu 5.3.0 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 18237.31it/s]
+B178 36033 10
+Setting `pad_token_id` to `eos_token_id`:248059 for open-end generation.
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/results/B02/probe.py", line 43, in <module>
+    if __name__=='__main__':main()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/results/B02/probe.py", line 33, in main
+    ids=model.generate(**x,do_sample=False,max_new_tokens=model.config.text_config.max_position_embeddings-size,
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/generation/utils.py", line 2535, in generate
+    result = decoding_method(
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/generation/utils.py", line 2728, in _sample
+    outputs = self._prefill(
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/generation/utils.py", line 3776, in _prefill
+    return self(**model_inputs, return_dict=True)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/utils/generic.py", line 843, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/models/qwen3_5/modeling_qwen3_5.py", line 2024, in forward
+    outputs = self.model(
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/utils/generic.py", line 843, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1775, in forward
+    outputs = self.language_model(
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/utils/generic.py", line 917, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/utils/output_capturing.py", line 253, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1372, in forward
+    hidden_states = decoder_layer(
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/modeling_layers.py", line 93, in __call__
+    return super().__call__(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/models/qwen3_5/modeling_qwen3_5.py", line 865, in forward
+    hidden_states, _ = self.self_attn(
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v10/torchlib/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/models/qwen3_5/modeling_qwen3_5.py", line 774, in forward
+    attn_output, attn_weights = attention_interface(
+  File "/home/yjd/openarm_agent/sim_ws/v19a/extras/transformers/integrations/sdpa_attention.py", line 92, in sdpa_attention_forward
+    attn_output = torch.nn.functional.scaled_dot_product_attention(
+RuntimeError: [enforce fail at alloc_cpu.cpp:118] err == 0. DefaultCPUAllocator: can't allocate memory: you tried to allocate 83096133696 bytes. Error code 12 (Cannot allocate memory)
