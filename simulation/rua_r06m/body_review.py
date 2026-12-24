@@ -34,14 +34,18 @@ for i in range(31,40):
     T[:3,3]=source['geometry']['current_tcp']
     xy=source['geometry']['requested_xy']
     points=[dict(frame='base_xy',x_m=xy[0],y_m=xy[1]),dict(frame='base_offset',x_m=xy[0]-T[0,3],y_m=xy[1]-T[1,3]),{}]
-    def replay(s,key,x,y):
-        s.current(key)
-        assert np.allclose([x,y],xy,atol=1e-12,rtol=0)
+    def replay(s,snapshot_id,x_m,y_m):
+        s.current(snapshot_id)
+        assert np.allclose([x_m,y_m],xy,atol=1e-12,rtol=0)
         return source
+    # Reproduce BODY4: positional-only naming in the fake fails keyword dispatch.
+    with patch.object(placement_preview,'preview',new=lambda s,key,x,y:source):
+        broken=baseline.call(sim,'check_placement',args,{})
+        assert 'unexpected keyword argument' in broken['error'] and broken['executed'] is False
     with patch.object(space,'fk',return_value=T),patch.object(space,'preview',side_effect=replay),patch.object(placement_preview,'preview',side_effect=replay):
         single=agent.call(sim,'check_placement',args,{})
         old=baseline.call(sim,'check_placement',args,{})
-        assert old==source and 'relative_geometry' not in old
+        assert old==source and 'relative_geometry' not in old, old.get('error')
         metrics=single.pop('relative_geometry')
         assert single==old
         batch=dict(snapshot_id=sid,points=points)
