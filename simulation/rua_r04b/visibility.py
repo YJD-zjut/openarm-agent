@@ -14,7 +14,31 @@ class ViewBody(Event):
         try:
             if fit_wrist:
                 self.cfg=dict(old,predict09=True,learn09=False)
-            result=super().preview(snapshot_id,view,index,destination)
+            offset = len(self.candidates) if hasattr(self, 'candidates') else None
+            try:
+                result=super().preview(snapshot_id,view,index,destination)
+            except ValueError as error:
+                if str(error) != 'candidate_search_exhausted' or offset is None:
+                    raise
+                # Same per-call stage accounting as unified10.preview10. Do not
+                # infer a budget cutoff from count, or publish seeds/contact IDs.
+                from collections import Counter
+                rows = self.candidates[offset:]
+                stages = {'contact_ik', 'approach_ik', 'inspection_ik', 'collision'}
+                if not rows or not all(
+                    isinstance(row, dict) and row.get('snapshot_id') == snapshot_id
+                    and row.get('stage') in stages and row.get('rejected')
+                    for row in rows
+                ):
+                    raise
+                return dict(
+                    error=str(error), executed=False, options=[],
+                    checked=dict(Counter(row['stage'] for row in rows)),
+                    search_evidence=dict(
+                        snapshot_id=snapshot_id, input_camera=view,
+                        input_surface_index=index, attempts=len(rows),
+                        scope='Local preview search only. Collision means predicted, '
+                              'not observed. Global feasibility and cutoff cause unknown.'))
         finally:
             self.cfg=old
         scratch=mj.MjData(self.m)
