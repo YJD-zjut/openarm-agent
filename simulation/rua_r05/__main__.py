@@ -19,6 +19,7 @@ BACKENDS={
     'openarm-body': 'rua_r05.openarm_body_trial',
     'openarm-views': 'rua_r05m.views_trial',
     'openarm-simple': 'rua_r05m.simple_framework',
+    'openarm-placement': 'rua_r05m.b01_autonomous',
 }
 
 def select(argv):

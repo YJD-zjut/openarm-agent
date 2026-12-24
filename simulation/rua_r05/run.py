@@ -38,8 +38,8 @@ def arguments(argv=None):
     p.add_argument('--task-boundaries', action='store_true', help='Keep current-goal historical execution boundaries when context is paged')
     p.add_argument('--release-scope',action='store_true',help='Describe existing release continuity semantics')
     a = p.parse_args(argv)
-    if not a.id.startswith('R05S') or not a.id.isalnum():
-        p.error('id must be an alphanumeric R05S identity')
+    if not a.id.startswith(('R05S','R06S')) or not a.id.isalnum():
+        p.error('id must be an alphanumeric R05S or R06S identity')
     a.sensor_stream = a.sensor_stream or a.duplex
     if a.directed_empty and not a.sensor_stream:
         p.error('--directed-empty requires --sensor-stream or --duplex')
@@ -66,7 +66,7 @@ def run(a):
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
         json.dump(dict(start=time.time(), scene=a.scene, model=models,
-                       task=a.task, source='autonomous', stage='R05',
+                       task=a.task, source='autonomous', stage=a.id[:3],
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
