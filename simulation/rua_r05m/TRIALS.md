@@ -599,3 +599,5 @@ M04-B01B 本机 isolated_job.py -m rua_r05m.b01_range 复用A17精确重建状�
 M04-B01C 本机 isolated_job.py -m rua_r05m.b01_bound 仅编译模型静态关节轴上界核对，32构型不变量及两点全部高度姿态对照。
 
 M04-B01D 本机 isolated_job.py -m rua_r05m.b01_validate 新开发者单物体见证，绝不提供给自主Agent。过期、两原点、开发者近点只读检查不改变状态。原派发首拒后刷新并以开发者近点检查实际搬放，保护不改。
+
+M03-B03C 本机 isolated_job.py -m rua_r05m.b03_review 等S32/S33真实exit，归档原件，复核完整输入、服务、生成ID与显存及回收。
