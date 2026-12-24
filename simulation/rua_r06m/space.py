@@ -5,7 +5,7 @@ from plan import PADS, fk
 from rua_r05m.placement_preview import PlacementPreview, preview
 
 
-def probe(sim, snapshot_id, points):
+def probe(sim, snapshot_id, points, *, describe=None):
     sim.current(snapshot_id)
     if not isinstance(points, list) or not points:
         raise ValueError('nonempty_points_required')
@@ -37,6 +37,10 @@ def probe(sim, snapshot_id, points):
         except ValueError as exc:
             row['error']=str(exc)
             continue
+        if describe is not None:
+            details=describe(r).get("relative_geometry")
+            if details is not None:
+                row["relative_geometry"]=details
         row.update(nominal_clear=r['nominal_route_found'],checks=r['checks'],
                    table_center_margins_m=r['geometry']['table_edge_margins_xy'])
     sim.current(snapshot_id)
@@ -75,7 +79,18 @@ class Space(PlacementPreview):
     def call(self,sim,name,args,events):
         if name=='placement_probes':
             try:
-                return probe(sim,**args)
+                return probe(sim,describe=getattr(self,"describe_placement",None),**args)
             except (TypeError,ValueError,OverflowError) as e:
                 return dict(error=str(e)[:140],executed=False)
         return super().call(sim,name,args,events)
+
+class BodySpace(Space):
+    """Add spatial context only to explicit previews, never to dispatch."""
+    from rua_r06m.relative_placement import relative_placement as _relative
+    describe_placement=staticmethod(_relative)
+
+    def call(self,sim,name,args,events):
+        result=super().call(sim,name,args,events)
+        if name=='check_placement' and isinstance(result,dict):
+            return self.describe_placement(result)
+        return result
