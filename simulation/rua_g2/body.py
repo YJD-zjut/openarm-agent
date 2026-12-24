@@ -191,8 +191,18 @@ class Bound(Sweep,Instrumented):
                     self.grasp_height = self.focus['height']
                 elif tool=='execute_pose':
                     self.current(args.pop('snapshot_id'))
-                    if args['plan_id'] not in self.plans or type(self.plans[args['plan_id']][1])!=int:
-                        raise ValueError('stale_plan')
+                    plan_id = args['plan_id']
+                    if plan_id not in self.plans:
+                        # The current snapshot was checked above. Absence here
+                        # does not establish that the ID was never issued.
+                        return dict(dispatched=False, error='stale_plan',
+                                    plan_reference='not_in_current_registry',
+                                    snapshot_current_at_check=True)
+                    record = self.plans[plan_id]
+                    if not isinstance(record, (tuple, list)) or len(record) != 4 or type(record[1]) is not int:
+                        return dict(dispatched=False, error='stale_plan',
+                                    plan_reference='invalid_record',
+                                    snapshot_current_at_check=True)
             except ValueError as exc:
                 return dict(dispatched=False,error=str(exc))
             result = super().dispatch(tool,**args)
