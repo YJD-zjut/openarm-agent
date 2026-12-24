@@ -588,3 +588,6 @@ M05-INTENT17 本机 isolated_job.py -m rua_r05m.relocation_evidence /home/yjd/ev
 
 M05-END17 本机 isolated_job.py -m rua_r05m.finish_a17 POST17 非正常终止保留后一次性核325异机原件、43服务配对、42完成及唯末OOM、原worker已退出、idle与birth、严格回收自有两桥/SAM及转发。无重放。
 M05-P32 本机 isolated_job.py -m rua_r05m.a17_timing all 终态全部9–41轮后继原输入，复用P31核图像及真实时间。
+
+M04-B01A 本机 isolated_job.py -m rua_r05m.b01 开发者新实例重建已知抓取，校验原关节FK及载荷绑定后只读两原落点高度/姿态/偏航及携载扫掠。非自主，不写原档。
+M03-B03A 本机 isolated_job.py -m rua_r05m.b03 原41/42请求输入、服务、显存和终态比对。
