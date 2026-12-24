@@ -52,7 +52,7 @@ def arguments(argv=None):
     return a
 
 
-def run(a):
+def run(a, *, plan_read_mixin=None):
     # Validate configuration before reserving a unique attempt. No task labels,
     # evaluation geometry, action sequences or historical trajectories are read.
     cfg = config(a.scene, paced=True)
@@ -94,7 +94,7 @@ def run(a):
             policy=type('CatalogueSession',(CatalogueMixin,policy),{})
         if a.plan_images:
             from rua_r05.plan_image_view import PlanImageMixin
-            policy=type('PlanImageSession',(PlanImageMixin,policy),{})
+            policy=type('PlanImageSession',(plan_read_mixin or PlanImageMixin,policy),{})
         if a.world_delta:
             from rua_r05.world_delta import WorldDeltaMixin
             policy=type('WorldDeltaSession',(WorldDeltaMixin,policy),{})
