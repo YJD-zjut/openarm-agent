@@ -118,3 +118,34 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(mj,'mj_step',forbid),patc
                 assert len(seen)==2 and seen[1]['messages'][:-3]==seen[0]['messages']
                 assert ids[-11] in seen[1]['messages'][-1]['content'][0]['text']
             print(enabled,end,len(seen),events['termination'])
+
+# Exercise the complete loop, including study.run's own reading/encoding of
+# both archived PNGs per receipt. No hard-coded action is sent to a robot.
+with tempfile.TemporaryDirectory() as tmp,patch.object(mj,'mj_step',forbid),patch('socket.socket.connect',forbid):
+    s.run=Path(tmp)
+    expected=json.loads(Path(__file__).with_name('replay.json').read_text())
+    class Chain(Replay):
+        def begin(self,sim,hist0,events):return req(15)['messages']
+        def call(self,sim,name,args,events):
+            assert name=='get_robot_snapshot' and args=={}
+            result=rows[-27+len(events['calls'])]
+            sim.snap=result['snapshot_id']
+            for cam in cams:
+                f=sim.snap+cam+'.png'
+                (sim.run/f).write_bytes(a[f])
+            return result
+    for enabled in [False,True]:
+        policy=Chain(semantic_port=19999)
+        policy.snapshot_context=enabled
+        calls=[]
+        def transport(d):
+            i=15+len(calls)
+            assert digest(d)==expected[i]['projected' if enabled else 'raw'],i
+            calls.append(i)
+            return read(str(i)+'.response')
+        with contextlib.redirect_stdout(io.StringIO()):run('chain',model=transport,experiment=policy,effort='low',limit=None)
+        ev=json.loads((s.run/'events.json').read_bytes())
+        assert calls==list(range(15,43)),(calls,ev.get('exception'))
+        assert len(ev['calls'])==27 and ev['termination']=='service_exception'
+        assert json.loads((s.run/'history.json').read_bytes())==hist
+        print('archived tool chain',enabled,len(calls),'requests',len(ev['calls']),'snapshots; complete history and wire hashes match')
