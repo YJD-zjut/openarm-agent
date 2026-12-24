@@ -29,7 +29,7 @@ def frame(meta, camera, run, sid, sample_s, depth):
     return K,T,depth
 
 
-def compare(source, target):
+def compare(source, target, *, residual_map=False):
     K,T,z = source
     L,U,d = target
     h,w = d.shape
@@ -45,12 +45,33 @@ def compare(source, target):
     buf = np.full(d.shape,np.inf)
     np.minimum.at(buf,(v[inside],u[inside]),uv[2,inside])
     valid = np.isfinite(buf)&np.isfinite(d)&(d>0)
+    if residual_map:
+        residual = np.full(d.shape, np.nan)
+        residual[valid] = (buf[valid]-d[valid])*1000
+        return residual
     diff = (buf[valid]-d[valid])*1000
     return dict(valid_source=len(x),behind=int((~front).sum()),
                 out_of_view=int((~inside).sum()),projected=int(inside.sum()),
                 unique_projected=int(np.isfinite(buf).sum()),common=len(diff),
                 signed_mm=np.percentile(diff,[10,50,90]).tolist() if len(diff) else None,
                 abs_mm=np.percentile(abs(diff),[50,90,99]).tolist() if len(diff) else None)
+
+
+def paired(actual, alternative):
+    """Same destination rays; the contributing source points can differ."""
+    if actual.shape != alternative.shape:
+        raise ValueError('target grid mismatch')
+    x, y = np.isfinite(actual), np.isfinite(alternative)
+    common = x & y
+    a, b = np.abs(actual[common]), np.abs(alternative[common])
+    def quantiles(v):
+        return np.percentile(v, [10, 50, 90]).tolist() if v.size else None
+    return dict(shared=int(common.sum()), actual_only=int((x & ~y).sum()),
+                stale_only=int((y & ~x).sum()), neither=int((~x & ~y).sum()),
+                actual_abs_mm=quantiles(a), stale_abs_mm=quantiles(b),
+                stale_minus_actual_mm=quantiles(b-a),
+                actual_closer=int((a < b).sum()), stale_closer=int((b < a).sum()),
+                equal=int((a == b).sum()), shared_mask_sha256=sha(common.tobytes()))
 
 
 def audit(root, manifest):
@@ -76,7 +97,9 @@ def audit(root, manifest):
                 except ValueError:
                     continue
                 raise AssertionError('mismatched capture')
-        rows.append(dict(sid=sid,sample_s=t,run=root.name,
+        stale = (b[0],initial,b[2])
+        match = paired(compare(a,b,residual_map=True),compare(a,stale,residual_map=True))
+        rows.append(dict(paired=match,sid=sid,sample_s=t,run=root.name,
                          wrist_shift_mm=float(np.linalg.norm(b[1][:3,3]-initial[:3,3])*1000),
                          chest_to_wrist=compare(a,b),wrist_to_chest=compare(b,a),
                          counterfactual_initial_wrist_pose=compare(a,(b[0],initial,b[2]))))
@@ -96,9 +119,22 @@ if __name__=='__main__':
     shifted[2,3] = 5
     assert compare((k,t,z),(k,shifted,z))['behind']==4
     out = Path(os.environ['R04_OUTPUT'])
+    tiny = paired(np.array([[1.,np.nan,-5.,np.nan]]),np.array([[-2.,1.,np.nan,np.nan]]))
+    assert (tiny['shared'],tiny['actual_only'],tiny['stale_only'],tiny['neither']) == (1,1,1,1)
+    assert tiny['stale_minus_actual_mm'] == [1.]*3
+    assert paired(np.array([np.nan]),np.array([0.]))['actual_abs_mm'] is None
+    previous=json.loads((out/'prior.json').read_bytes())
     results=[]
     for i,p in enumerate(sys.argv[1:],1):
         rows=audit(Path(p),out/f'E0{i}.tsv')
+        assert len(rows)==len(previous[i-1])
+        for r,old in zip(rows,previous[i-1]):
+            assert r['sid']==old['sid'] and r['run']==old['run']
+            q=r['paired']
+            assert q['shared']+q['actual_only']==old['chest_to_wrist']['common']
+            assert q['shared']+q['stale_only']==old['counterfactual_initial_wrist_pose']['common']
+            assert q['shared']==q['equal']+q['actual_closer']+q['stale_closer']
+        assert rows[0]['paired']['equal']==rows[0]['paired']['shared']>0
         results.append(rows)
         for r in rows:
             print(i,round(r['sample_s'],3),round(r['wrist_shift_mm'],2),
