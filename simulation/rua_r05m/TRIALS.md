@@ -604,3 +604,9 @@ M03-B03C 本机 isolated_job.py -m rua_r05m.b03_review 等S32/S33真实exit，�
 
 M03-B03D 同C原档只读审计。C错误读取events内增量ID，真实ID按tokens.jsonl逐段复算，保留C错误。
 M04-B01E 本机 isolated_job.py -m rua_r05m.b01_score runs/549583298c2c450e882e9bb61ca6456d 开发者见证接触、物体轨迹、释放与撤离对账。
+
+M05-START20 本机 isolated_job.py -m rua_r05m.simple_service_start M03-S34 M01-SAM16 delta512 学校tmux独立单写，S34 GPU0已测分块、SAM16 GPU2原服务。M03-S34 M01-SAM16 仅A18，不自动续批。
+M05-P33 本机 isolated_job.py -m rua_r05m.simple_service_preflight M03-S34 M01-SAM16 检查启动身份、源码、idle与零请求。
+M05-A18 本机独立冻结树 isolated_job.py -m rua_r05m.b01_autonomous R05M-M05-A18 --vlm-port 19153 --semantic-port 19154 --deployment-file ~/evorua-sim-runtime/R05M-jobs/M05-P33/deployment.json --request-journal ~/evorua-sim-runtime/R05M-jobs/M05-A18/requests。原A17任务和简单布局，新增可选只读check_placement和几何解释。无答案/顺序/调用限额，监测控制、拒绝、实际搬放支撑撤离、自主停止、终态。B03已验证分块候选，仅此隔离试次，不作单因素推断。
+M05-POST18 原POST17脚本固定哈希换身份，异机副本/服务回执/正常终态及idle出生身份核后仅释放自有资源。
+M05-AUDIT18 本机 simple_terminal_audit 实际终态副本核。M05-EFFECT18 本机 b01_score 原轨迹排除被动样本，独立触发。

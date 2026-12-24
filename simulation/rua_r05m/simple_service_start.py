@@ -2,7 +2,8 @@
 import hashlib,io,json,os,shlex,subprocess,tarfile
 from pathlib import Path
 
-def main(vlm='M03-S28',sam='M01-SAM12'):
+def main(vlm='M03-S28',sam='M01-SAM12',mode='original'):
+ if mode not in ('original','delta512'):raise ValueError(mode)
  root=Path(__file__).resolve().parents[2];rt=Path(os.environ['OPENARM_SIM_ROOT']);out=Path(os.environ['R04_OUTPUT'])
  ssh=['ssh','-T','-o','BatchMode=yes','-o','RemoteCommand=none','-o','ConnectTimeout=15','evorua']
  source=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip();records=[]
@@ -23,6 +24,12 @@ def main(vlm='M03-S28',sam='M01-SAM12'):
   script=script.replace("trap 'rc=$?;echo", "trap 'rc=$?;echo")
   script=script.replace('test ! -e "$d/start"','test ! -e "$d/start"')
   script=script.replace('exec 9>',"test ! -e \"$d/start\"\ntrap 'exit 143' TERM\ntrap 'exit 130' INT\nexec 9>")
+  if gpu==0 and mode=='delta512':
+   for name in ('delta_sequence_worker','delta_sequence','hybrid_prefill'):
+    rel='rua_r05m/'+name+'.py'
+    files['code/'+rel]=(root/'simulation'/rel).read_bytes()
+   assert script.count('/rua_r05m/worker.py')==1
+   script=script.replace('/rua_r05m/worker.py','/rua_r05m/delta_sequence_worker.py')
   files['run.sh']=script.encode()
   record=dict(id='R05M-'+new,source=source,gpu=gpu,inherited_frozen_dependencies=inherited,purpose='one registered simple OpenArm R05F01 autonomous trial; no task-specific action order',files={k:hashlib.sha256(v).hexdigest() for k,v in files.items()})
   files['request.json']=json.dumps(record,indent=2).encode();packet=io.BytesIO()
