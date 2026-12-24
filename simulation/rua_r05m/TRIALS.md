@@ -583,3 +583,5 @@ I01-RB95A 本机 isolated_job.py -m rua_r05m.rb95_mirror 原RB88索引689件逐S
 I01-RB95B 同A只读双端比对。A退出1因后补四件不在执行目录。改从实际reconcile目录读该四件，保留原685项与两端独立SHA。
 
 M05-P31 本机 isolated_job.py -m rua_r05m.a17_timing 30 只读已落盘9–30回复与10–31下一输入，核A17规划拒因、合法修订、图像字节/像素与时间，非终态不干预。
+
+M05-INTENT17 本机 isolated_job.py -m rua_r05m.relocation_evidence /home/yjd/evorua-r05-a17/simulation/runs/c51614bb3fd84045bcf5a0f5c7ff15b4 依原unit终态，只读分列双指承载与原搬放效果、排除被动末段，无推理积分。
