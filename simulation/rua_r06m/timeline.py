@@ -43,6 +43,10 @@ def inspect(run, job):
             trace=[json.loads(line) for line in journal.read_text().splitlines()]
             assert all(e['request_id']==rid for e in trace)
             samples=[e['worker_event'] for e in trace if e.get('worker_event')]
+            notices=[w for w in samples if 'identity' not in w]
+            assert all(w=={'phase':'accepted','generated_tokens':None} for w in notices)
+            row['unattributed_accept_notices']=len(notices)
+            samples=[w for w in samples if 'identity' in w]
             for w in samples:
                 assert w['identity']['request_id']==rid
             row.update(request_id=rid,phases=sorted({w['phase'] for w in samples}),

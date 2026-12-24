@@ -639,3 +639,5 @@ M03-R06C01 Monitor local isolated_job -m rua_r06m.contact_contract original E01 
 M03-R06C02 Monitor local isolated_job -m rua_r06m.contact_contract using E01 original, dynamic tools_for with previous operation and live argument validator. No dispatch or model.
 
 M05-R06ARCH1 Monitor laptop -m rua_r05m.audit_episode original E01 77ea525502994631803749194743acdb vs POST1/vlm-server on terminal, SHA index, wire checks and private compact archive.
+
+M01-R06TRACE2 Monitor laptop -m rua_r06m.timeline identical E01 original and job as TRACE1. Distinguish accepted notices from worker identity samples. No replay. ARCH1 unnecessary as POST1 already saved archive.
