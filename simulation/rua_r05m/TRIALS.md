@@ -612,3 +612,5 @@ M05-POST18 原POST17脚本固定哈希换身份，异机副本/服务回执/正�
 M05-AUDIT18 本机 simple_terminal_audit 实际终态副本核。M05-EFFECT18 本机 b01_score 原轨迹排除被动样本，独立触发。
 
 M04-B01F 本机 isolated_job.py -m rua_r05m.b01_archive 逐原样本比对两开发者前缀与A17，原档两份落学校 experiments-lite/M04-B01F-B01 逐SHA，精简物理包供独核。
+
+M04-B01G 本机 isolated_job.py -m rua_r05m.b01_contact 只读 A18 已送达11/15输入与原快照关节，A17重建载荷作同状态对照，原轨迹首碰对与扩展偏航静态核对，不改在途。
