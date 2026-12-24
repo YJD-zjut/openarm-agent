@@ -11,7 +11,7 @@ from rua_r05m.views_trial import build_client
 
 def main():
     out=Path(os.environ['R04_OUTPUT'])
-    model=build_client('R05M-M05-R06LIVE1',19157,out/'deployment.json',out/'requests')
+    model=build_client('R05M-M05-R06LIVE2',19157,out/'deployment.json',out/'requests')
     policy=PreviewRelocate(semantic_port=19156)
     sim=policy.sim_class(policy.setup()[0])
     print('run',sim.run,flush=True)

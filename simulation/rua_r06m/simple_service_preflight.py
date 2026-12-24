@@ -2,7 +2,7 @@
 import json,os,subprocess,re
 from pathlib import Path
 
-def main(vlm='M03-S36',sam='M01-SAM12'):
+def main(vlm='M03-S37',sam='M01-SAM12'):
  if not (re.fullmatch(r'M03-S[0-9]+',vlm) and re.fullmatch(r'M01-SAM[0-9]+',sam)):
   raise ValueError('explicit registered deployment identities required')
  script='''import json,hashlib,urllib.request

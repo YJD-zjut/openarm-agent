@@ -2,7 +2,7 @@
 import hashlib,io,json,os,shlex,subprocess,tarfile
 from pathlib import Path
 
-def main(vlm='M03-S36',sam='M01-SAM12',mode='original'):
+def main(vlm='M03-S37',sam='M01-SAM12',mode='original'):
  if mode not in ('original','delta512'):raise ValueError(mode)
  root=Path(__file__).resolve().parents[2];rt=Path(os.environ['OPENARM_SIM_ROOT']);out=Path(os.environ['R04_OUTPUT'])
  ssh=['ssh','-T','-o','BatchMode=yes','-o','RemoteCommand=none','-o','ConnectTimeout=15','evorua']
@@ -31,7 +31,7 @@ def main(vlm='M03-S36',sam='M01-SAM12',mode='original'):
    assert script.count('/rua_r05m/worker.py')==1
    script=script.replace('/rua_r05m/worker.py','/rua_r05m/delta_sequence_worker.py')
   files['run.sh']=script.encode()
-  record=dict(id='R05M-'+new,source=source,gpu=gpu,inherited_frozen_dependencies=inherited,purpose='R06LIVE1 developer visual timing only',files={k:hashlib.sha256(v).hexdigest() for k,v in files.items()})
+  record=dict(id='R05M-'+new,source=source,gpu=gpu,inherited_frozen_dependencies=inherited,purpose='R06LIVE2 developer visual timing only',files={k:hashlib.sha256(v).hexdigest() for k,v in files.items()})
   files['request.json']=json.dumps(record,indent=2).encode();packet=io.BytesIO()
   with tarfile.open(fileobj=packet,mode='w') as t:
    for name,raw in files.items():

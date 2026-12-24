@@ -33,7 +33,8 @@ class Review:
     def _infer(self, run, rows, question):
         msg = visual_input(run,rows)
         msg['content'].insert(0,dict(type='text',text=question))
-        wire = dict(model='qwen4',messages=[msg],tools=[],temperature=0,reasoning_effort='low')
+        from deploy.monitor.open_worker import PROFILE
+        wire = dict(profile=PROFILE,model='qwen4',messages=[msg],tools=[],temperature=0,reasoning_effort='low')
         self.save('wire.json',wire)
         start = time.monotonic_ns()
         try:
