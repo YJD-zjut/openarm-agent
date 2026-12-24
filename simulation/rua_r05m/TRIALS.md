@@ -575,3 +575,5 @@ M05-POST17 复用POST16固定脚本及回执复核，替换本次身份路径，
 I01-D168169A 本机 isolated_job.py -m rua_r05m.wait_and_repair_review 固定bb108557/d9612654，复用P19和E06原包12条、E01原包S001与独立inventory，实际等待/物体及两对修订后真实回执复算。无生成、积分或模型程序执行，audit.json。
 
 I01-RB98A 本机 isolated_job.py -m rua_r05m.rb98_export 只读比对R04原52与16G0迟到服务对，补独核缺件pair.tar.xz、audit.json。无生成/重放/积分。
+
+I01-RB98B 同A只读，A误将模型请求别名与返回的全名比较，依据原open_worker.py:24–25校正，增加原revision校验，保留A退出1。
