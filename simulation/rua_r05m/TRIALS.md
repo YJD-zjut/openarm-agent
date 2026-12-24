@@ -624,3 +624,10 @@ I01-B02A Monitor local isolated_job -m rua_r05m.b02_verify fixed c9dfe5d7 A17 43
 I01-B02B Monitor local isolated_job -m rua_r05m.b02_verify original snapshot fetch for terminated A17. A wrapper correctly refused non-stop. No model or physics.
 
 M02-R06P01 R06 Monitor local isolated_job -m rua_r06m.verify developer single isolated grasp prefix; compare A17/A18 original stops, absolute vs relative clear, stale and no integration during probes. R05M-jobs/M02-R06P01, no server.
+
+R06 E01 OpenArm single blue object A18 task, one unscripted simulation on fixed detached worktree ~/evorua-r06-e01. No cap on inference duration or number of calls, stop under native termination/error protections. Score task effects per b01_score, separate new choices from scripted controls and historical outcomes.
+M05-R06START1 Monitor isolated_job -m rua_r05m.simple_service_start M03-S35 M01-SAM17 delta512; R05M-jobs under existing runtime; tmux -L rua05m on evorua, model 4B existing GPU0, SAM3 GPU2, SSH27/28 persistent localhost 19155/19156 to 19040/19042. No prior requests.
+M05-R06CHECK1 Monitor isolated_job -m rua_r05m.simple_service_preflight M03-S35 M01-SAM17, verify readiness, identities and source. No client requests.
+M05-R06E01 Monitor isolated_job -m rua_r06m.autonomous R05M-M05-R06E01 --vlm-port 19155 --semantic-port 19156 --deployment-file R05M-jobs/M05-R06CHECK1/deployment.json --request-journal R05M-jobs/M05-R06E01/requests. Same semantic goal as A18, snapshot_context c9dfe5d7 and Space 5ccaddb. Agent chooses actions, observe input and effect. No unknown replay.
+M05-R06POST1 POST18 adapted for new birth identities and fixed source. Verify all originals, receipts and second copy before release.
+M05-R06SCORE1 Monitor isolated_job -m rua_r05m.b01_score runs/<actual E01 run> after terminal. No model or motion.
