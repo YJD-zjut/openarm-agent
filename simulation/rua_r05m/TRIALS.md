@@ -649,3 +649,5 @@ M01-R06STREAM1 Monitor laptop isolated_job -m rua_r06m.stream_check. New develop
 M01-R06PAIR1 Monitor laptop isolated_job -m rua_r06m.stream_pair. Matched known B01 developer grasp on two new worlds with native Live 0.25 s dual stream. Serial consumption after return vs concurrent consumption, same controller, no model, no external service. Compare complete logged physics, contacts, RGB and delivery clocks. R05M-jobs/M01-R06PAIR1. Stop on unknown or failed first operation.
 
 M01-R06DELTA1 Monitor laptop isolated_job -m rua_r06m.compare_packets. PAIR1 original 136 packets only, quantify failed equality by field, no replay. R05M-jobs/M01-R06DELTA1.
+
+M01-R06PHASE1 Monitor laptop isolated_job -m rua_r06m.phase_receipts PAIR1 read-only. Count captured and ready packets inside dispatch and strictly before a later pre-close capture on local monotonic clock. Cross-check all original hashes and nearest recorded right-arm velocity. No replay, model, integration or dispatch. R05M-jobs/M01-R06PHASE1.
