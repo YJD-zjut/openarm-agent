@@ -12,5 +12,5 @@
 
 主43次715040 Token（生成20611），旁1次871（生成48），含复位282步，首计时事件至结束409.53s，末态无未知。原件 simulation/runs/6d713e287d7f44f6a91435a47e8273d7，195项清单从 runs 下已校验，异地全量未核。subset.sha256 已核，解包 subset.tar.xz 后从 simulation 用 python -m rua_r06.paired_windows <解包的运行目录> 及 rua_r06.session_cost 复算与提交逐字节相同。visual.json 为初始参考区域，物体移动后不能把原像素当实例。contact.json 仅首段。无额外学习授权。
 
-### 2026-12-26 19:15 追加纠误，替代上文“写入”表述
+### 2026-12-26 19:17 追加纠误，替代上文“写入”表述
 逐条绑定 4/5/15/16.response 原生调用 ID 到 ledger receipt：4轮 p1 + save_asset、15轮 p4 + save_asset 分别整批 not_started（unsafe concurrent actions），两个方向均仅是模型写出的提议，没有任何 asset_result 或持久化暂案。第5轮单独 p1 在 /92 完成，16轮单独 p4 在 /277 完成。与本机 task-assets.jsonl 不存在相符。故可说模型表达了相反方向、后继执行与新证据一致，不能计作工作区写入或复用成功。S030 第23轮也出现拒绝，但其4/16轮各有实际 asset_result。保留混合写限制作为待评估交互成本，未取消物理写保护，不改变原物效。

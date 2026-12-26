@@ -14,7 +14,7 @@ def score(root):
     chain=audit(root,'Panda')
     goal,=[e for e in ledger if e['kind']=='current_user_task']
     tags=[e['tag'] for e in ledger if e['kind']=='r05_config']
-    drafts={f'R06S{i:03}' for i in (*range(14,20),27,28,29,30)}
+    drafts={f'R06S{i:03}' for i in (*range(14,20),27,28,29,30,32,33)}
     draft=any(t in drafts for t in tags)
     if draft:check(len(tags)==1,'ambiguous draft identity')
     task='draft_task.txt' if draft else 'signal_task.txt'
@@ -25,7 +25,8 @@ def score(root):
     physical=lines(root/'evaluation/a11.jsonl')
     rows,_=partition(physical,ledger,[])
     profile=json.loads((root/'re_window.json').read_bytes())['signal']
-    early={'R06S027':('cue','early-live'),'R06S028':('cue','early-serial'),
+    early={'R06S032':('cue','frame-live'),'R06S033':('cue','frame-serial'),
+           'R06S027':('cue','early-live'),'R06S028':('cue','early-serial'),
            'R06S030':('cue','early-pull'),'R06S029':('other','early-live')}
     if len(tags)==1 and tags[0] in early:
         check(profile==early[tags[0]][0],'early profile')
@@ -63,6 +64,26 @@ def score(root):
     finish,=[e for e in ledger if e['kind']=='watch_return']
     check(start['call_id']==finish['call_id']==opinion['call_id'] and start['task']==goal['id']==opinion['task'],'identity')
     out.update(opinion=opinion,mode=start['mode'],return_ns=finish['returned_ns'])
+    if opinion['status']=='frame':
+        from rua_r06.watch import caption,review_step
+        mode=start['mode']
+        check(early[tags[0]]==(profile,mode),'frame mode')
+        check(opinion['step']==review_step(start['start_step'],mode),'sample step')
+        picture=render(root,opinion)
+        picture['content'][0]['text']=caption(opinion)+picture['content'][0]['text']
+        check(start['started_ns']<=opinion['capture_ns']<=finish['returned_ns'],'frame scope')
+        check(opinion['capture_ns']<=opinion['received_ns']<=opinion['ready_ns']<=opinion['wall_ns'],'frame time')
+        if mode=='frame-serial':check(finish['returned_ns']<=opinion['received_ns'],'serial')
+        turns=[]
+        for e in ledger:
+            if e['kind']!='preflight':continue
+            w=(root/f"{e['turn']}.wire").read_bytes()
+            check(sha256(w).hexdigest()==e['wire'],'main hash')
+            if picture in json.loads(w)['messages']:
+                check(e['wall_ns']>=opinion['wall_ns'] and opinion['projected'],'premature image')
+                turns.append(e['turn'])
+        out.update(frame_turns=turns,ready_vs_return_ms=(opinion['ready_ns']-finish['returned_ns'])/1e6)
+        return out
     if opinion['status']!='advice':return out
     folder=root/'r06-opinion'
     info=json.loads((folder/'candidate-1.json').read_bytes())

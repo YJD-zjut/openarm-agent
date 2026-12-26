@@ -32,6 +32,8 @@ def verify(out):
             else:shutil.copyfile(p,root/key)
         measured=score(root)
         check(measured==json.loads((out/'score.json').read_bytes()),'score')
+        if (measured.get('opinion') or {}).get('status')=='frame':
+            return dict(frame_turns=measured['frame_turns'],ready_vs_return_ms=measured['ready_vs_return_ms'])
         if (measured.get('opinion') or {}).get('status')!='advice':return dict(review='missing')
         return dict(trace=trace(root),contact=audit(root))
 

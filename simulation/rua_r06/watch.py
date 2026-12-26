@@ -21,7 +21,7 @@ def render(run,entry):
 
 def review_step(initial,mode):
     # The post-step image at initial+1 precedes the renderer intervention.
-    if mode in ('early-live','early-serial','early-pull'):
+    if mode in ('early-live','early-serial','early-pull','frame-live','frame-serial'):
         return ((initial+1)//5+1)*5
     if mode in ('live','serial'):
         return (initial//5+2)*5
@@ -30,6 +30,8 @@ def review_step(initial,mode):
 
 def advise(root,folder,initial,goal,call_id,mode,window):
     """Pick the same target sample in both arms. Never infer a movement outcome."""
+    if mode=='frame-serial':
+        window.wait()
     step=review_step(initial,mode)
     def emit(kind,**fields):
         with (folder/'feed.jsonl').open('a') as log:
@@ -48,6 +50,11 @@ def advise(root,folder,initial,goal,call_id,mode,window):
         raise ValueError('frame identity')
     if mode in ('serial','early-serial'):window.wait()
     image=render(root,packet)
+    if mode in ('frame-live','frame-serial'):
+        image['content'][0]['text']=caption(packet)+image['content'][0]['text']
+        return dict(status='frame',step=step,evidence=packet['evidence'],
+                    capture_ns=packet['capture_ns'],received_ns=packet['received_ns'],
+                    ready_ns=time.monotonic_ns(),frame=image)
     wire=dict(model='qwen4',temperature=0,reasoning_effort='none',max_tokens=4096,
               tools=[],messages=[dict(role='system',content=
                 'Review one pair of historical images taken during a gripper operation. '
@@ -74,6 +81,10 @@ def background(root,folder,start,goal,cid,window,gid):
     with (folder/'background.json').open('x') as f:
         json.dump(result,f,allow_nan=False)
     return result
+
+
+def caption(packet):
+    return f"Historical dual image during this command, step {packet['step']}, {packet['evidence']}. Not a current snapshot or permission. "
 
 
 class Watch:
@@ -125,13 +136,16 @@ class Watch:
             except Exception as exc:
                 self.event('watch_failed',call_id=cid,error=repr(exc))
                 raise
-        usable=(advice['status']=='advice' and not self.unknown and not self.readonly
+        frame=advice.pop('frame',None)
+        usable=(advice['status'] in ('advice','frame') and not self.unknown and not self.readonly
                 and result.get('status')=='motion_completed'
                 and not self.log.inflight and not self.diagnostic and self.active_task_event==gid
                 and advice['capture_ns']<=w.returned_ns and result.get('execution')
                 and not getattr(self,'extra',None))
         self.event('watch_result',call_id=cid,task=gid,projected=bool(usable),**advice)
-        if usable:
+        if usable and advice['status']=='frame':
+            self.extra=frame
+        elif usable:
             body=dict(task=gid,source_call=cid,sample=advice['step'],evidence=advice['evidence'],
                       historical_opinion=advice['text'])
             self.extra=dict(role='user',content='Automatic read-only model opinion during this command. '
