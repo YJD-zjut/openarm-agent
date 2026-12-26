@@ -56,14 +56,17 @@ def span(points, body):
             break
         tail.append(s)
     # Also distinguish net movement from movement after clearing 30 mm.
-    over = next((s for s in high if s['gap'] > .03), None)
+    over = next((s for s in high if s['xyz'][2]-first['xyz'][2] > .03), None)
+    gap_over = next((s for s in high if s['gap'] > .03), None)
     def dy(s):
         return 1000 * (last['xyz'][1] - s['xyz'][1])
     return dict(samples=len(seq), finger=sum(s['any'] for s in seq),
                 table=sum(s['table'] for s in seq), free=len(high),
+                peak_center_lift_mm=max((1000*(s['xyz'][2]-first['xyz'][2]) for s in high),default=None),
+                after_lift_y_mm=None if over is None else dy(over),
                 peak_clearance_mm=max((s['gap'] * 1000 for s in high), default=None),
                 start=first, end=last, net_y_mm=dy(first),
-                after_clear_y_mm=None if over is None else dy(over),
+                after_clear_y_mm=None if gap_over is None else dy(gap_over),
                 tail_s=last['t'] - tail[-1]['t'] if tail else None,
                 tail_drift_mm=max((1000*math.dist(s['xyz'],tail[-1]['xyz']) for s in tail),default=None),
                 max_drift_mm=max(1000*math.dist(s['xyz'],first['xyz']) for s in seq))
@@ -154,10 +157,11 @@ def signal(c, by, wire, calls, rows):
         for m in w['messages']:
             if m['role']!='user' or not isinstance(m['content'],list):continue
             label = m['content'][0].get('text','')
-            if 'snapshot' not in label:continue
+            label=label.removeprefix('Historical capture, not current. ')
+            if not label.startswith('{"snapshot":'):continue
             img = next(images(m),None)
             if img is None:continue
-            meta = json.loads(label)
+            meta = json.JSONDecoder().raw_decode(label)[0]
             snap = meta.get('snapshot',{})
             if not isinstance(snap,dict) or not snap.get('snapshot_id'):continue
             frames.setdefault(snap['snapshot_id'],dict(first_wire=t,**describe(img)))
@@ -270,11 +274,11 @@ def audit(number):
             seq.extend(chunks[k])
             if ops[k]['action']=='release':
                 follow=next((i for i in opids if i>k and ops[i]['action']=='close'),opids[-1]+1)
-                withdrawal=follow-1
-                window=seq+[p for i in opids if k<i<=withdrawal for p in chunks[i]]
-                releases.append(dict(release=k,last=withdrawal,
-                    after_release_tcp_mm=1000*math.dist(chunks[k][-1]['tcp'],chunks[withdrawal][-1]['tcp']),
-                    box=span(window,19),cube=span(window,21)))
+                for withdrawal in sorted({min(k+1,follow-1),follow-1}):
+                    window=seq+[p for i in opids if k<i<=withdrawal for p in chunks[i]]
+                    releases.append(dict(release=k,last=withdrawal,
+                        after_release_tcp_mm=1000*math.dist(chunks[k][-1]['tcp'],chunks[withdrawal][-1]['tcp']),
+                        box=span(window,19),cube=span(window,21)))
         spans.append(dict(goal=task,turns=[a,b],first=opids[0],last=opids[-1],
             box=span(seq,19),cube=span(seq,21),releases=releases))
     assets=[]
