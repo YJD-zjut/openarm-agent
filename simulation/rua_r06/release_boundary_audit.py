@@ -19,6 +19,24 @@ def summarize(run_dir):
     receipt = a.get('receipt', {})
     samples = a.get('samples', [])
     first = receipt.get('first')
+    # Keep the terminal sample as an observation, but explicitly mark it untrusted
+    # when the guard already found an earlier anomaly. This distinguishes a
+    # recorded table contact from an independently verified stable release.
+    terminal = {}
+    try:
+        frames = [json.loads(x) for x in (root / 'evaluation/a11.jsonl').read_text().splitlines()]
+        rows = [x for x in frames if x.get('key') == receipt.get('execution')]
+        if rows:
+            last = rows[-1]
+            terminal = {
+                'sample': last.get('index'),
+                'fingers_empty': not bool(last.get('fingers')),
+                'object_links': {k: v.get('links') for k, v in last.get('objects', {}).items()},
+                'guard_anomaly_preceded': first is not None,
+                'not_independent_stability_evidence': first is not None,
+            }
+    except (OSError, ValueError, TypeError):
+        terminal = {'unavailable': True}
     return {
         'run': root.name,
         'command': a.get('cmd'),
@@ -29,6 +47,7 @@ def summarize(run_dir):
         'release_steps_recorded': receipt.get('steps'),
         'sample_count': len(samples),
         'audit_error': a.get('error') or None,
+        'last_recorded_state': terminal,
         'scope': 'recorded release samples only; no task-success or model-error inference',
     }
 
