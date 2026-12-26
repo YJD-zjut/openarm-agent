@@ -1,5 +1,5 @@
 """Scripted tool transport only. Reuse HIST1 setup without a policy or intervention."""
-import json
+import json,sys
 from time import monotonic_ns
 from pathlib import Path
 import numpy as np
@@ -90,7 +90,7 @@ class Driver(Caller):
 
 
 if __name__=='__main__':
-    with Resident(OUT/'professional-service',OUT.name,'cpu') as client:
+    with Resident(OUT/'professional-service',OUT.name,'cpu',port=int(sys.argv[1])) as client:
         try:
             with Fixture(task=TASKS[0],semantic_port=19152,predictor=client.predict) as policy:
                 caller=Driver(policy.profile)
