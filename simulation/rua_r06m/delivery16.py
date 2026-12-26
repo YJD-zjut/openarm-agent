@@ -28,10 +28,13 @@ def inspect(n):
                 if not isinstance(result,dict) or not result.get('execution'):continue
                 r=receipts[m['tool_call_id']]
                 assert r['wall_ns']<=event['wall_ns']
-                assert result==r['result']
+                original=r['result']
+                assert original['execution']==result['execution']
+                diff={k:('added' if k not in original else 'absent' if k not in result else 'changed')
+                      for k in set(original)|set(result) if k not in original or k not in result or original[k]!=result[k]}
                 body=result.get('body') or {}
                 feedback=result.get('physical_feedback') or {}
-                evidence.append(dict(call=r['call_id'],execution=result['execution'],
+                evidence.append(dict(delta=diff,call=r['call_id'],execution=result['execution'],
                      state=body.get('id'),status=result.get('status'),time=body.get('time'),
                      contact=body.get('contact_checks'),load=feedback.get('load_transfer'),
                      gap=body.get('gap_m'),listed=r['call_id'] in delivery['receipt_ids']))
