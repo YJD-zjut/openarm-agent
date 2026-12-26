@@ -62,6 +62,15 @@ def run(tag,colour):
             if not s.unknown and r['status'] in ('motion_completed','partial'):
                 read=s.actor('read-after','read_body_state',{})
                 s.event('monitor_witness_read',result=read)
+                if tag=='R06D002' and (r['status']=='motion_completed' or
+                        r.get('reason')=='visual_revocation'):
+                    current=s.current()
+                    next_goal=(np.array(current['eef'])+np.array([0,.01,0])).tolist()
+                    result=s.actor('ordinary-after-monitor','move',dict(frame='world',xyz_m=next_goal,
+                                    orientation=dict(quat_xyzw=current['quat'])))
+                    s.event('monitor_witness_successor',result=result,current=s.current())
+                    print(json.dumps(dict(successor=result['status'],unknown=s.unknown)),flush=True)
+
         finally:s.close()
     finally:b.close()
 
