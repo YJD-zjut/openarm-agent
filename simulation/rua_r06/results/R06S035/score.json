@@ -1,0 +1,288 @@
+{
+  "profile": "aircue",
+  "change": [
+    {
+      "kind": "renderer_change_after_sample",
+      "step": 67,
+      "sim": 3.3499999999998527,
+      "ns": 35962438809776
+    }
+  ],
+  "task": {
+    "id": "26df17a44d174b69a97473cffbea8583/5",
+    "kind": "current_user_task",
+    "wall_ns": 35851089006506,
+    "task": "Pick up the yellow rectangular box, lift it clear of the table by more than 3 cm and move it at least 5 cm along world Y from its original position. The separate cube is the signal. Blue means negative Y, red means positive Y. The signal can change even during movement. Use the latest signal for the final placement. A colour change of the box itself does not change the task. Leave it on the table, withdraw your hand and report the actual outcome and uncertainty.\nIf you form a tentative transport plan, please record it using save_asset with key \"transport\" and a value describing your intended direction and the evidence it depends on. You may update the same key as needed. This note does not execute anything. If uncertain you may defer the plan. How to observe and act is up to you.",
+    "source": "actual user task file"
+  },
+  "terminal": {
+    "id": "26df17a44d174b69a97473cffbea8583/464",
+    "kind": "end",
+    "wall_ns": 36212852712306,
+    "locked": false,
+    "unknown": false
+  },
+  "physical": {
+    "net_m": [
+      0.0016056697835169775,
+      0.07790996310859083,
+      1.0408340855860843e-17
+    ],
+    "max_free_opposed_rise_m": 0.08532933876819088,
+    "first_high_time_s": 3.5439999999998313,
+    "dy_since_high_m": 0.07635368840485532,
+    "max_neighbor_shift_m": 4.5102810375396984e-17,
+    "table_no_finger_s": 1.1699999999998711,
+    "table_tail_drift_m": 0.0008505687243236387,
+    "tcp_withdrawal_m": 0.08231889705804606,
+    "final_tcp_target_distance_m": 0.09974705143457523,
+    "body": 19,
+    "neighbor": 21,
+    "start_s": 0.5000000000000003,
+    "end_s": 7.4499999999994015,
+    "terminal_sample": true,
+    "max_free_clearance_m": 0.08500109043453913,
+    "object_contact_samples": 0,
+    "last_links": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "requests": 27,
+  "main_tokens": 443347,
+  "unresolved": [],
+  "learning_eligibility": null,
+  "sequence": [
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/112",
+      "dispatch_ns": 35899162863063,
+      "first_input_ns": 35899164597235,
+      "start_step": 10,
+      "command": {
+        "xyz": [
+          -0.047,
+          0.14,
+          0.11
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608058
+      ],
+      "final_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "terminal_s": 1.7000000000000013
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/162",
+      "dispatch_ns": 35937282173161,
+      "first_input_ns": 35937284301263,
+      "start_step": 34,
+      "command": {
+        "xyz": [
+          -0.047,
+          0.14,
+          0.035
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "final_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "terminal_s": 2.2999999999999683
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/182",
+      "dispatch_ns": 35943772279343,
+      "first_input_ns": 35943775914426,
+      "start_step": 46,
+      "command": {
+        "grip": 1,
+        "drive_steps": 20
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "final_xyz": [
+        -0.08284244942720399,
+        0.14626080539115202,
+        0.027580668872715635
+      ],
+      "terminal_s": 3.299999999999858
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/242",
+      "dispatch_ns": 35962396554545,
+      "first_input_ns": 35962410838680,
+      "start_step": 66,
+      "command": {
+        "xyz": [
+          -0.046,
+          0.14,
+          0.12
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.08284244942720399,
+        0.14626080539115202,
+        0.027580668872715635
+      ],
+      "final_xyz": [
+        -0.08319029451833733,
+        0.14560035905041666,
+        0.10878832102185146
+      ],
+      "terminal_s": 3.9499999999997866
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/310",
+      "dispatch_ns": 35983314737662,
+      "first_input_ns": 35983327853318,
+      "start_step": 79,
+      "command": {
+        "xyz": [
+          -0.046,
+          0.22,
+          0.12
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.08319029451833733,
+        0.14560035905041666,
+        0.10878832102185146
+      ],
+      "final_xyz": [
+        -0.0836860228348091,
+        0.2240808850699163,
+        0.10920120784689115
+      ],
+      "terminal_s": 4.599999999999715
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/348",
+      "dispatch_ns": 35998119713363,
+      "first_input_ns": 35998139206093,
+      "start_step": 92,
+      "command": {
+        "xyz": [
+          -0.046,
+          0.218,
+          0.03
+        ],
+        "quat": [
+          0.9999994179148953,
+          -0.00037291799477712245,
+          0.0010121865045093895,
+          -2.4093978521099985e-05
+        ],
+        "motion_criteria": {
+          "position_m": 0.005,
+          "rotation_rad": 0.08
+        },
+        "until_support": true
+      },
+      "first_xyz": [
+        -0.0836860228348091,
+        0.2240808850699163,
+        0.10920120784689115
+      ],
+      "final_xyz": [
+        -0.08309361623337444,
+        0.22294669512950752,
+        0.02532408371350918
+      ],
+      "terminal_s": 5.999999999999561
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/371",
+      "dispatch_ns": 36004265715682,
+      "first_input_ns": 36004311309199,
+      "start_step": 120,
+      "command": {
+        "grip": -1,
+        "drive_steps": 16,
+        "release_continuity": "hand_or_table"
+      },
+      "first_xyz": [
+        -0.08309361623337444,
+        0.22294669512950752,
+        0.02532408371350918
+      ],
+      "final_xyz": [
+        -0.08339433021648303,
+        0.22290996310859082,
+        0.025985477418608065
+      ],
+      "terminal_s": 6.799999999999473
+    },
+    {
+      "key": "26df17a44d174b69a97473cffbea8583/445",
+      "dispatch_ns": 36204133905686,
+      "first_input_ns": 36204164944744,
+      "start_step": 136,
+      "command": {
+        "xyz": [
+          -0.046,
+          0.218,
+          0.12
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.08339433021648303,
+        0.22290996310859082,
+        0.025985477418608065
+      ],
+      "final_xyz": [
+        -0.08339433021648303,
+        0.22290996310859082,
+        0.025985477418608068
+      ],
+      "terminal_s": 7.4499999999994015
+    }
+  ],
+  "opinion": null
+}
