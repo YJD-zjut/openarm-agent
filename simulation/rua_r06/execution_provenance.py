@@ -63,6 +63,8 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         reported_execution = _id((receipt or {}).get("result") or {}, "execution")
         if receipt and xid and reported_execution != xid:
             problems.append("receipt_execution_mismatch")
+        if execution is not None and positions.get(id(d), -1) > positions.get(id(execution), -1):
+            problems.append("execution_before_decision")
         if execution is not None and dispatches:
             if positions.get(id(execution), -1) > positions.get(id(dispatches[0]), -1):
                 problems.append("dispatch_before_execution")
