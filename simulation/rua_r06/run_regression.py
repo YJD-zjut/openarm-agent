@@ -1,36 +1,53 @@
-"""Reproducible R06/R05 regression entry point.
-Uses the checked-in project simulation environment when available and fails clearly
-instead of treating a wrong interpreter as a production failure.
-"""
-from __future__ import annotations
-import argparse, os, subprocess, sys
+"""Use the invoking Panda interpreter. Never write the Git index."""
+import argparse
+from contextlib import contextmanager
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SITE = Path('/home/yjd/openarm_agent/sim_ws/offline18f/accept/releases/0afd37c8050964c476a59a81244d0ddec2df7a28/env/lib/python3.10/site-packages')
+
+
+@contextmanager
+def fixture():
+    path = ROOT/'rua_r05/results/D143/r05-frame-225.npz'
+    original = subprocess.check_output(
+        ['git','show','HEAD:simulation/'+str(path.relative_to(ROOT))],cwd=ROOT)
+    if path.exists():
+        if path.read_bytes()!=original:
+            raise SystemExit('D143 differs from HEAD, left untouched')
+        yield
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as f:
+        f.write(original)
+    try:
+        yield
+    finally:
+        if path.is_file() and not path.is_symlink() and path.read_bytes()==original:
+            path.unlink()
+
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument('--suite', choices=('r06','r05','both'), default='r06')
-    p.add_argument('--site-packages', type=Path, default=DEFAULT_SITE)
-    a=p.parse_args()
-    missing=[x for x in ('mujoco','numpy','PIL','cv2') if not (a.site_packages/x).exists()]
-    if missing:
-        raise SystemExit(f'Incomplete simulation dependency directory: {missing}. Refusing to report a code failure.')
-    env=os.environ.copy(); env['PYTHONPATH']=f'{a.site_packages}:{ROOT}:{ROOT.parent}'; env['PYTHONWARNINGS']='default'
-    suites=[] if a.suite=='both' else [a.suite]
-    if a.suite=='both': suites=['r06','r05']
-    for suite in suites:
-        cmd=[sys.executable,'-m','unittest','discover','-s',f'rua_{suite}','-p','test_*.py','-q']
-        if suite=='r05':
-            # This fixture is tracked but omitted by the sparse checkout. Restore only
-            # for the run and put it back under skip-worktree afterwards.
-            fixture=ROOT/f'rua_{suite}/results/D143/r05-frame-225.npz'
-            if not fixture.exists():
-                subprocess.run(['git','show',f'HEAD:simulation/{fixture.relative_to(ROOT)}'],cwd=ROOT,stdout=fixture.open('wb'),check=True)
-                subprocess.run(['git','update-index','--skip-worktree',str(fixture.relative_to(ROOT))],cwd=ROOT,check=True)
-        print(f'[{suite}] $ {" ".join(cmd)}',flush=True)
-        subprocess.run(cmd,cwd=ROOT,env=env,check=True)
-    print('REGRESSION PASS', flush=True)
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--suite',choices=('r06','r05','both'),default='r06')
+    parser.add_argument('--site-packages',type=Path,help='optional explicit dependency override')
+    args=parser.parse_args()
+    paths=[ROOT,ROOT.parent]
+    if args.site_packages:
+        paths.insert(0,args.site_packages.resolve(strict=True))
+    env=dict(os.environ,PYTHONPATH=os.pathsep.join(map(str,paths)),PYTHONNOUSERSITE='1')
+    def run(*args):
+        return subprocess.run([sys.executable,*args],cwd=ROOT,env=env).returncode
+    if run('-c','import sys, mujoco, numpy, PIL, cv2, scipy; print(sys.executable, sys.version.split()[0], mujoco.__version__, numpy.__version__, cv2.__version__, flush=True)'):
+        raise SystemExit('Dependency check failed. Use the Panda benchmark interpreter.')
+    def suite(name):
+        rc=run('-m','unittest','discover','-s','rua_'+name,'-p','test_*.py','-q')
+        if rc: raise SystemExit(rc)
+    if args.suite!='r05':suite('r06')
+    if args.suite!='r06':
+        with fixture():suite('r05')
 
-if __name__=='__main__': main()
+
+if __name__=='__main__':main()
