@@ -4,10 +4,14 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 import json,hashlib,runpy,sys
 
-new=len(sys.argv)>1 and sys.argv[1]=='bdec74a9'
-module=SRC/('bdec74a9_release.py' if new else '9608a5e3_release.py')
+revision=sys.argv[1] if len(sys.argv)>1 else '9608a5e3'
+expected={'9608a5e3':'605f5b6a8ff1835d759c913618c0a58e4f847d87273ab8fe3e0107fe43c8f47e',
+          'bdec74a9':'f4c80f195d973e2d499bea66164ea463872221995faaa0586a6acc108bea2b38',
+          '785121ca':'193fb4b3cb97a4b6b2c3738fc6cbd83f67fdd127f855d0021c1579b929de6975'}
+new=revision!='9608a5e3'
+module=SRC/(revision+'_release.py')
 digest=hashlib.sha256(module.read_bytes()).hexdigest()
-assert digest==('f4c80f195d973e2d499bea66164ea463872221995faaa0586a6acc108bea2b38' if new else '605f5b6a8ff1835d759c913618c0a58e4f847d87273ab8fe3e0107fe43c8f47e')
+assert digest==expected[revision]
 summarize=runpy.run_path(str(module))['summarize']
 
 def examine(tag):
@@ -53,6 +57,10 @@ def examine(tag):
             (p/'evaluation/a11.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in rows))
             value=test()
             controls[name]=value.get(field,value)
+    if revision=='785121ca':
+        for obs in [original[field],*controls.values()]:
+            assert obs['stability_claim_allowed'] is False
+            assert obs['stability_evidence_status']=='not_assessed_by_this_audit'
     return dict(run=root,integrity=case['integrity'],release_count=sum(x['action']=='release' for x in ops),
                 execution=key,observed=original,first=note(faults[0]) if faults else None,
                 last_hand=note(last_hand) if last_hand else None,terminal=note(terminal),
