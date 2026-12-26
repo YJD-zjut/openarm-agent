@@ -694,3 +694,4 @@ I01-R06PACK7 Monitor laptop isolated_job -m rua_r06m.suffix_unpack late7. 787e6e
 I01-R06LATE7 Monitor laptop isolated_job -m rua_r06m.late_review 7. S007 PACK7. Full-frame image hashes, direction, at-turn historical availability, paired exchanges, side and physical reconstruction. No physics/generation.
 I01-R06WCH1 Monitor laptop isolated_job -m rua_r06m.watch_review 3da9f219b7ed2fe7f3771f1329e028b8e2c6fd20. Fixed sensor snippets and real actor/receipt probes. Synthetic inputs, no worker, model or physics. Exit records harness health, evidence raw outcomes.
 I01-R06X7 Monitor laptop isolated_job -m rua_r06m.exchange_delta. Recompute 6d058071 seven archives vs actual event/preflight/decision and unchanged original hashes. No service or physics.
+I01-R06WCH2 Monitor laptop isolated_job -m rua_r06m.watch_review 3799779b original WCH1 exact probes on Scientist correction; no model or physics.
