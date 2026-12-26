@@ -6,11 +6,14 @@ from rua_r05.order_witness import Body,DuplexSession,pins,config,check
 
 
 def run(tag):
-    check(tag in ('R06D003','R06D004','R06D005','R06D006'),'tag')
+    check(tag in ('R06D003','R06D004','R06D005','R06D006','R06D009'),'tag')
     mode='hand_or_table' if tag=='R06D003' else 'supported_open'
     current=tag=='R06D006'
     source,run_id,steps=('R06S014','5403ea0f89474a8d9d4addac4fedf39e',87) if current else (
         'R06S010','af1e4c6a39d44e448d1649384378ecd3',182)
+    damped=tag=='R06D009'
+    if damped:
+        source,run_id,steps='R06S020','111c6852c7f3443fa27324c417dc10c5',136
     root=Path('runs')/run_id
     refs={k:h for h,k in (x.split('  ',1) for x in Path(f'rua_r06/results/{source}/originals.sha256').read_text().splitlines())}
     def read(name):
@@ -23,6 +26,9 @@ def run(tag):
         check(audits[-1]['cmd']==dict(grip=-1,release_continuity='hand_or_table',
                                        release_control='zero_increment'),'unexpected source release')
         del alternative['drive_steps']  # preserve native default, only continuity changes
+    if damped:
+        check(audits[-1]['cmd']==dict(grip=-1,drive_steps=12,release_continuity='hand_or_table'),'original')
+        alternative=dict(command='open',drive_steps=12,release_continuity='hand_or_table',stabilize_release=True)
     prefix=audits[1:-1]
     check(all(a['receipt']['status']=='segment_finished' and not a['errors'] and not a['error'] for a in prefix),'unconfirmed prefix')
     index={e['id']:e for e in events}
@@ -36,7 +42,11 @@ def run(tag):
         worker_flags=('--r06-cue',)
     b=(CueBody if current else Body)(config('R05W',paced=True));print(b.run,flush=True)
     try:
-        s=DuplexSession(b,'conditional');s.source='deterministic'
+        policy=DuplexSession
+        if damped:
+            from rua_r05.world_delta import WorldDeltaMixin
+            policy=type('DeltaSession',(WorldDeltaMixin,DuplexSession),{})
+        s=policy(b,'conditional');s.source='deterministic'
         try:
             s.event('release_control_witness',tag=tag,source=root.name)
             for i,a in enumerate(prefix):
