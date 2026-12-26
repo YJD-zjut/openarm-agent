@@ -1,10 +1,23 @@
-"""Compact read-only release-boundary summary.
+"""Read-only release-boundary fact extractor.
 
-This utility reports what the recorded samples establish at a release boundary. It
-never replays a run, changes a guard, or promotes an unknown receipt.
+It separates command issuance, guard anomaly, terminal observation and withdrawal
+receipt. It never replays a run or converts unknown into success/failure.
 """
 import json
 from pathlib import Path
+
+
+def _frames(root, execution):
+    path = root / 'evaluation/a11.jsonl'
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        key = row.get('key')
+        if key == execution or (isinstance(key, list) and key and key[0] == execution):
+            out.append(row)
+    return out
 
 
 def summarize(run_dir):
@@ -13,42 +26,39 @@ def summarize(run_dir):
     releases = [a for a in audits if a.get('action') == 'release']
     if not releases:
         raise ValueError('no release audit')
-    # A run may contain an earlier setup release and the target release.
-    # Summarize the final recorded release without inferring anything about the earlier one.
-    a = releases[-1]
-    receipt = a.get('receipt', {})
-    samples = a.get('samples', [])
+    release = releases[-1]
+    receipt = release.get('receipt') or {}
+    execution = receipt.get('execution')
+    rows = _frames(root, execution)
     first = receipt.get('first')
-    # Keep the terminal sample as an observation, but explicitly mark it untrusted
-    # when the guard already found an earlier anomaly. This distinguishes a
-    # recorded table contact from an independently verified stable release.
-    terminal = {}
-    try:
-        frames = [json.loads(x) for x in (root / 'evaluation/a11.jsonl').read_text().splitlines()]
-        rows = [x for x in frames if (x.get('key') == receipt.get('execution') or (isinstance(x.get('key'), list) and x['key'][0] == receipt.get('execution')))]
-        if rows:
-            last = rows[-1]
-            terminal = {
-                'sample': last.get('index'),
-                'fingers_empty': not bool(last.get('fingers')),
-                'object_links': {k: v.get('links') for k, v in last.get('objects', {}).items()},
-                'guard_anomaly_preceded': first is not None,
-                'not_independent_stability_evidence': first is not None,
-            }
-    except (OSError, ValueError, TypeError):
-        terminal = {'unavailable': True}
+    terminal = rows[-1] if rows else None
+    withdraw = [a for a in audits if a.get('action') in ('move', 'withdraw') and
+                a.get('start', 0) >= release.get('end', 0)]
     return {
         'run': root.name,
-        'command': a.get('cmd'),
-        'dispatch_support_is_not_inferred': True,
-        'receipt_status': receipt.get('status'),
-        'unknown': receipt.get('status') == 'unknown',
-        'first_fault': first,
-        'release_steps_recorded': receipt.get('steps'),
-        'sample_count': len(samples),
-        'audit_error': a.get('error') or None,
-        'last_recorded_state': terminal,
-        'scope': 'recorded release samples only; no task-success or model-error inference',
+        'command_issued': release.get('cmd'),
+        'command_range': [release.get('start'), release.get('end')],
+        'receipt': {
+            'status': receipt.get('status'),
+            'steps': receipt.get('steps'),
+            'unknown': receipt.get('status') == 'unknown',
+            'first_guard_anomaly': first,
+            'audit_error': release.get('error') or None,
+        },
+        'terminal_observation': None if terminal is None else {
+            'sample': terminal.get('index'),
+            'fingers_empty': not bool(terminal.get('fingers')),
+            'object_links': {k: v.get('links') for k, v in terminal.get('objects', {}).items()},
+            'terminal_flag': terminal.get('terminal'),
+            'preceded_by_guard_anomaly': first is not None,
+            'stability_claim_allowed': first is None,
+        },
+        'post_release_motion_records': [
+            {'action': a.get('action'), 'start': a.get('start'), 'end': a.get('end'),
+             'status': (a.get('receipt') or {}).get('status')}
+            for a in withdraw
+        ],
+        'scope': 'facts from recorded samples only; no task-success, model-error, or stability inference beyond explicit fields',
     }
 
 
