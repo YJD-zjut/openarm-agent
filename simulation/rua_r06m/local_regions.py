@@ -134,6 +134,9 @@ class LocalRegions(PreviewRelocate):
                  meaning='actual local professional call; not source capture, agent delivery or control'),allow_nan=False),file=f)
         return meta
 
+    def region_context(self,regions,region):
+        return {}
+
     def _load(self,sim,query_id):
         if not isinstance(query_id,str) or len(query_id)!=64 or any(c not in '0123456789abcdef' for c in query_id):
             raise ValueError('invalid query ID')
@@ -189,6 +192,7 @@ class LocalRegions(PreviewRelocate):
             if data:raise ValueError('region geometry and pagination are separate queries')
             reply=dict(query_id=key,region_id=region,geometry=result.geometry(region),
                        recency=recency(sim,result.obs,result.archive),semantic_object_id=None)
+            reply.update(self.region_context(result,region))
             # Match the existing captured-source recency, including motion after last snapshot.
             reply['geometry']['source']['historical']=reply['recency']['historical']
             if include:
