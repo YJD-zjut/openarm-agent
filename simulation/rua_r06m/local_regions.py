@@ -140,7 +140,8 @@ class LocalRegions(PreviewRelocate):
     def region_context(self,regions,region):
         return {}
 
-    def _load(self,sim,query_id):
+    @staticmethod
+    def _load(sim,query_id):
         if not isinstance(query_id,str) or len(query_id)!=64 or any(c not in '0123456789abcdef' for c in query_id):
             raise ValueError('invalid query ID')
         directory=sim.run/'local-semantic-regions'

@@ -1,7 +1,7 @@
 """Optional research subscription. The reader only sees published files, never the physics writer."""
 import json
 from pathlib import Path
-from threading import Event, Lock, Thread
+from threading import Condition, Event, Lock, Thread
 from time import monotonic_ns
 from types import SimpleNamespace
 from uuid import uuid4
@@ -54,6 +54,8 @@ class Reader:
         self.store=store
         self.predictor=predictor
         self.lock=Lock()
+        self.changed=Condition(self.lock)
+        self.ended=False
         self.stop=Event()
         self.rows=[]
         self.error=None
@@ -99,11 +101,15 @@ class Reader:
                 self.feed.box.finish(item['seq'],row)
                 with self.lock:
                     self.rows.append(row)
+                    self.changed.notify_all()
         except Exception as exc:
             with self.lock:
                 self.error=dict(kind=type(exc).__name__,detail=str(exc)[:240])
             self.emit('reader_error',error=self.error)
         finally:
+            with self.changed:
+                self.ended=True
+                self.changed.notify_all()
             self.emit('end',completed=len(self.rows),stop_requested=self.stop.is_set())
 
     def read(self,after=0):
