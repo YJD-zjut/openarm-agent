@@ -55,11 +55,9 @@ from rua_r06m.motion_read import Consumer
 from rua_r06m import axis_scope,relative_placement
 out=Path(os.environ['R04_OUTPUT'])
 stage=Path.cwd().parent
-runpy.run_module('rua_r06m.watch_entry_check',run_name='__main__')
-os.environ['R04_OUTPUT']=str(out/'controls')
-(out/'controls').mkdir()
-runpy.run_module('rua_r06m.review_checks',run_name='__main__')
-os.environ['R04_OUTPUT']=str(out)
+(out/'first').write_text('developer input 0')
+(out/'following').write_text('developer input 1')
+tested=[]
 def client(wire):
     raise AssertionError('must not call policy')
 def stub(tag,model,experiment,effort,limit,followup_tasks):
@@ -71,13 +69,20 @@ def stub(tag,model,experiment,effort,limit,followup_tasks):
     names=[v['function']['name'] for v in experiment.tools_for(NS(ops=[]),api)
             if 'during_motion' in v['function']['parameters']['properties']]
     assert set(names)==experiment.writes
+    tested.append(names)
     return names
 args=['openarm-continuation',out.name,'--layout','pair','--task-file',str(out/'first'),
     '--followup-task-file',str(out/'following'),'--vlm-port','19151','--semantic-port','19152',
     '--deployment-file','unused','--request-journal','unused','--motion-review','overlap']
 with patch.object(study,'run',stub),patch.object(simple_framework,'build_client',return_value=client):
     names=body.main(args)['__name__']
-assert names=='__main__'
+assert names=='__main__' and len(tested)==1
+runpy.run_module('rua_r06m.watch_entry_check',run_name='__main__')
+os.environ['R04_OUTPUT']=str(out/'controls')
+(out/'controls').mkdir()
+runpy.run_module('rua_r06m.review_checks',run_name='__main__')
+os.environ['R04_OUTPUT']=str(out)
+
 sources=json.loads((out/'sources.json').read_bytes())
 imports=set()
 for m in tuple(sys.modules.values()):
@@ -87,7 +92,7 @@ for m in tuple(sys.modules.values()):
         name=str(p.relative_to(stage))
         assert name in sources['files'] or name in sources['drivers'],name
         imports.add(name)
-    elif p.is_relative_to(Path.home()) and not p.is_relative_to(Path(os.environ['OPENARM_SIM_ROOT'])/'env'):
+    elif p.is_relative_to(Path.home()) and not any(p.is_relative_to(Path(d).resolve()) for d in (sys.prefix,sys.base_prefix)):
         raise AssertionError(str(p))
 (out/'imports.json').write_text(json.dumps(sorted(imports),indent=2))
 # Exercise only a synthetic completed receipt; fail a secondary output, not the underlier.
@@ -111,7 +116,7 @@ with patch.object(mr,'save',inject):
     except OSError as err:
         assert str(err)=='synthetic secondary archive error' and len(s.ops)==1
         save(out/'finding.json',dict(synthetic=True,receipt=s.ops[0],exception=str(err),
-             escaped_handler=True,common_imports=len(imports),entry=names))
+             escaped_handler=True,common_imports=len(imports),entry=tested[0]))
     else:raise AssertionError('hypothesis falsified')
 """
 subprocess.run([sys.executable,'-c',code,sys.argv[1]],env=env,cwd=sim,check=True)
