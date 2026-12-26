@@ -7,7 +7,7 @@ out=Path(os.environ['R04_OUTPUT'])
 job=out.parent/'M05-R06MOVEREAD1'
 root=Path('runs')/(job/'run').read_text()
 manifest=json.loads((out.parent/'I01-R06MVERIFY1/sha.json').read_bytes())
-for name in ('layout.json','stream.jsonl','physics.npz'):
+for name in ('layout.json','stream.jsonl','physics.npz','window.json'):
     assert hashlib.sha256((root/name).read_bytes()).hexdigest()==manifest[name]
 def lines(path):return list(map(json.loads,path.read_bytes().splitlines()))
 frames=lines(root/'stream.jsonl')
@@ -35,9 +35,25 @@ addr=json.loads((root/'layout.json').read_bytes())['block0']
 with np.load(root/'physics.npz',allow_pickle=False) as ar:
     time=ar['time']
     xyz=ar['qpos'][:,addr:addr+3]
+# Final frame falls between the 10 ms physics rows. Bind its exact
+# controller window to both archived exposures, never snap to the nearest.
+from .window_alignment import exact
+w=json.loads((root/'window.json').read_bytes())
+tail=[*w['T0'],w['T1'],w['T2']]
+for e in frames[-2:]:
+    path=root/'stream'/e['file']
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==manifest['stream/'+e['file']]
+    with np.load(path,allow_pickle=False) as ar:body=json.loads(str(ar['body']))
+    terminal=exact(e,body,tail)
+    assert terminal is not None and terminal['sample']==len(time)
+    assert len(body['joints']['position'])==addr
+    (out/(e['camera']+'-body.json')).write_text(json.dumps(body))
+(out/'window.json').write_bytes((root/'window.json').read_bytes())
+time=np.append(time,terminal['t'])
+xyz=np.vstack([xyz,terminal['qpos'][addr:addr+3]])
 assert np.all(np.diff(time)>0)
 def at(t):
-    idx,=np.flatnonzero(np.isclose(time,t,atol=1e-9,rtol=0))
+    idx,=np.flatnonzero(time==t)
     return int(idx)
 report=[]
 for row in times:
