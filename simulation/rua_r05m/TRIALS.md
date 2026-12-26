@@ -761,3 +761,4 @@ I01-R06LINE20C Monitor laptop isolated_job -m rua_r06m.lineage20 . Compare recen
 I01-R06LINE20D Monitor laptop isolated_job -m rua_r06m.lineage20 . LINE20C evidence write failed from variable typo, preserve failure. Same two samples, raw records only.
 I01-R06LINE21 Monitor laptop isolated_job -m rua_r06m.lineage20 43f1fdcc . Same archived originals and mutations, only Scientist tracer varies. No model or physics.
 I01-R06LINE22 Monitor laptop isolated_job -m rua_r06m.lineage20 cd50f5af . Same archived originals and mutations for second fixed tracer update. No model or physics.
+I01-R06LINE23 Monitor laptop isolated_job -m rua_r06m.lineage20 6706bd79 . Original seven archives, eight prior mutations, check wall_ns and step denominators plus reversed controls where two values exist. No policy or physics.

@@ -7,7 +7,7 @@ from .contrast14 import load,SRC,OUT
 
 import sys
 version=sys.argv[1] if len(sys.argv)>1 else '1ee21c73'
-hashes={'1ee21c73':'cc20723bd587668193dd471f162f343af979330d749a585fd023de1eadb52ed0',
+hashes={'6706bd79':'e975032c51481a75a614031e15e7b9f22605bae05c935a3cf7634647d2c71f73','1ee21c73':'cc20723bd587668193dd471f162f343af979330d749a585fd023de1eadb52ed0',
         '43f1fdcc':'60e87f7e30b9102ec12f34c487ea379e05dba9ed999e5a8ae884857cf531ce9c',
         'cd50f5af':'36957df73fdbb17e92b0a33255e57b2d78f76dddfa9fc9be2600fa2c6d6f72b8'}
 p=SRC/(version+'_trace.py')
@@ -116,3 +116,30 @@ for tag in ['R06S020','R06D009']:
     assert item['orphan_dispatch_execution_ids']==result['orphan_dispatch']
     verified.append(case['run'])
 (OUT/'sample_check.json').write_text(json.dumps(dict(verified=verified,remaining=sorted(set(cases)-set(verified))),indent=2))
+
+if version=='6706bd79':
+    current=(SRC/'6706bd79.json').read_bytes()
+    assert sha256(current).hexdigest()=='0bc485ce630424178ebc15d7d1d46a97fc1dded2322a93f09f16e4bfd9b4ce64'
+    sample={item['run']:item for item in json.loads(current)['runs']}
+    checks={}
+    for tag in ('R06S020','R06D009'):
+        case=load(tag)
+        original=case['log']
+        traced=trace(original)
+        evidence=sample[case['run']]
+        counters={}
+        for field,category in [('wall_ns','time_order_violations'),('step','step_order_violations')]:
+            active=[(idx,e[field]) for idx,e in enumerate(original) if type(e.get(field)) in (int,float)]
+            expected=[dict(previous_index=i,index=j) for (i,x),(j,y) in zip(active,active[1:]) if x>y]
+            assert traced[category]==expected==evidence[category]
+            counters[field]=dict(present=len(active),total=len(original),injected=False)
+            if len(active)>=2:
+                changed=deepcopy(original)
+                i,x=active[0]
+                j,y=active[1]
+                changed[j][field]=x-1
+                assert dict(previous_index=i,index=j) in trace(changed)[category]
+                counters[field]['injected']=True
+        checks[tag]=counters
+    (OUT/'clocks.json').write_text(json.dumps(checks,indent=2))
+    print(checks)
