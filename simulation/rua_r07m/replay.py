@@ -8,7 +8,6 @@ from pathlib import Path
 import sys
 import tarfile
 
-from rua_r06.state_replay import Window
 from rua_r06m.openarm_feed import OpenArmFeed
 from .handoff import Capture, Handoff, contact_changes
 
@@ -30,6 +29,10 @@ def rejects(fn, *args):
 
 
 def panda(root):
+    # Its transitive legacy import reads ../../R01/a0/views.json at import time.
+    from contextlib import chdir
+    with chdir(root.parent/"R01"/"a0"):
+        from rua_r06.state_replay import Window
     data = root/'subset.tar.xz'
     archive = digest(data.read_bytes())
     assert archive == (root/'subset.sha256').read_text().split()[0]
