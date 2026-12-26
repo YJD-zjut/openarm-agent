@@ -47,7 +47,8 @@ def summarize(run_dir):
         },
         'terminal_observation': None if terminal is None else {
             'sample': terminal.get('index'),
-            'contact_pairs_empty_observation': not bool(terminal.get('fingers')),
+            'contact_pairs_empty_observation': (None if 'fingers' not in terminal or not isinstance(terminal.get('fingers'), list)
+                                             else len(terminal['fingers']) == 0),
             'contact_pairs_empty_is_not_gripper_state': True,
             'object_links': {k: v.get('links') for k, v in terminal.get('objects', {}).items()},
             'terminal_flag': terminal.get('terminal'),

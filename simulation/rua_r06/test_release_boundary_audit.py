@@ -28,6 +28,15 @@ class ReleaseBoundaryAuditTest(unittest.TestCase):
         self.assertTrue(out['terminal_observation']['contact_pairs_empty_is_not_gripper_state'])
         self.assertTrue(out['terminal_observation']['preceded_by_guard_anomaly'])
 
+
+    def test_missing_contact_field_is_unknown_not_empty(self):
+        root = self.make_run(unknown=True)
+        frame = json.loads((root / 'evaluation/a11.jsonl').read_text())
+        frame.pop('fingers')
+        (root / 'evaluation/a11.jsonl').write_text(json.dumps(frame) + "\n")
+        out = summarize(root)
+        self.assertIsNone(out['terminal_observation']['contact_pairs_empty_observation'])
+
     def test_confirmed_release_has_no_prior_guard_anomaly(self):
         out = summarize(self.make_run(unknown=False))
         self.assertFalse(out['receipt']['unknown'])
