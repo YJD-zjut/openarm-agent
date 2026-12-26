@@ -1,5 +1,5 @@
 """Deterministic new-instance monitor connection. No model or autonomy claim."""
-import json,sys
+import json,sys,subprocess
 from pathlib import Path
 from hashlib import sha256
 import numpy as np
@@ -35,7 +35,10 @@ def run(tag,colour):
     ops=list(map(json.loads,raw.splitlines()))[1:9]
     check(ops[-1]['end']==107 and all(not a['error'] and not a['errors'] and a['receipt']['status']=='segment_finished' for a in ops),'prefix')
     with Path('runs/g-attempt-'+tag).open('x') as f:
-        json.dump(dict(tag=tag,colour=colour,source=root.name,source_hash=sha256(raw).hexdigest(),role='developer witness; not autonomous',model_requests=0),f)
+        json.dump(dict(tag=tag,colour=colour,source=root.name,source_hash=sha256(raw).hexdigest(),role='developer witness; not autonomous',model_requests=0,
+                       code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                       worktree=subprocess.check_output(['git','status','--porcelain'],text=True),
+                       driver_sha256=sha256(Path(__file__).read_bytes()).hexdigest()),f)
     pins();b=Body(config('R05W',paced=True));print(b.run,flush=True)
     try:
         s=Session(b,'conditional');s.source='deterministic'
