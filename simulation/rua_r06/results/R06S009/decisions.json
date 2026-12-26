@@ -1,0 +1,1382 @@
+{
+  "run": "1a9b940ddb0b473ca162b38712f078dd",
+  "decisions": [
+    {
+      "turn": 1,
+      "wire_sha256": "be8617fc17e88c5e1589f1922a1050534f6e759a0540bfa3b606c4e9cdae8135",
+      "response_sha256": "972304385f6cf29fbdfa2af4d58217ed18a0cea469462bcd45482ed277706b9f",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_0e59647f58f743d2973f8c5d",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"a7a773be93364a7494a7c56b5ae3af3a\", \"camera\": \"agentview\", \"x\": 250, \"y\": 195}"
+          }
+        },
+        {
+          "id": "call_744699fac4be4d338a260508",
+          "type": "function",
+          "function": {
+            "name": "surface_point",
+            "arguments": "{\"snapshot_id\": \"a7a773be93364a7494a7c56b5ae3af3a\", \"camera\": \"agentview\", \"x\": 125, \"y\": 245}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/16",
+          "kind": "receipt",
+          "wall_ns": 4420121235419,
+          "call_id": "call_0e59647f58f743d2973f8c5d",
+          "result": {
+            "status": "read",
+            "query": {
+              "snapshot_id": "a7a773be93364a7494a7c56b5ae3af3a",
+              "camera": "agentview",
+              "x": 250,
+              "y": 195
+            },
+            "state_id": "8f9c6a37eaa24909a43c36f4ae7ee6fa0",
+            "measured_sim_s": 0.5000000000000003,
+            "types": {
+              "world_m": "world point m; move world absolute reference, not a grasp center",
+              "world_delta_m": "world vector m from snapshot TCP to visible surface; frame=world_delta adds xyz_m to current TCP. Recompute after motion.",
+              "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+            },
+            "axial_m": 1.1164133548736572,
+            "world_m": [
+              -0.04717516218773543,
+              0.13969227361411052,
+              0.05354160104887795
+            ],
+            "world_delta_m": [
+              0.10948779605202638,
+              0.15715558400127969,
+              -0.20828579276930448
+            ],
+            "tcp_delta_m": [
+              0.1214250184407784,
+              -0.15731834707753475,
+              0.20143318769780716
+            ],
+            "valid_3x3": 9,
+            "edge_or_missing": false,
+            "depth_span_m": 0.0038262605667114258,
+            "quality": "surface only; mixed pixels or occlusion possible"
+          }
+        },
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/21",
+          "kind": "receipt",
+          "wall_ns": 4420128759445,
+          "call_id": "call_744699fac4be4d338a260508",
+          "result": {
+            "status": "read",
+            "query": {
+              "snapshot_id": "a7a773be93364a7494a7c56b5ae3af3a",
+              "camera": "agentview",
+              "x": 125,
+              "y": 245
+            },
+            "state_id": "8f9c6a37eaa24909a43c36f4ae7ee6fa0",
+            "measured_sim_s": 0.5000000000000003,
+            "types": {
+              "world_m": "world point m; move world absolute reference, not a grasp center",
+              "world_delta_m": "world vector m from snapshot TCP to visible surface; frame=world_delta adds xyz_m to current TCP. Recompute after motion.",
+              "tcp_delta_m": "local vector m from grip_site in body axes at this snapshot; current_tcp only at same state or snapshot_tcp with this snapshot_id"
+            },
+            "axial_m": 0.9563224911689758,
+            "world_m": [
+              0.14270316329485333,
+              -0.13823085276247493,
+              0.05151643980982201
+            ],
+            "world_delta_m": [
+              0.29936612153461517,
+              -0.12076754237530576,
+              -0.21031095400836042
+            ],
+            "tcp_delta_m": [
+              0.31117965399015773,
+              0.12055416586236053,
+              0.19253437985396832
+            ],
+            "valid_3x3": 9,
+            "edge_or_missing": false,
+            "depth_span_m": 0.0028597116470336914,
+            "quality": "surface only; mixed pixels or occlusion possible"
+          }
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "wire_sha256": "e53dc89d9bf7f3f2c8a974a715dd4eb2da2a2d94d19c692b46c2efd8d6f24fc0",
+      "response_sha256": "207794b4f8c1c265b90a8a7ea887660efa9e7c9579fa8076070cc59c78083fb8",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_99552d9a24ae4940b0644f96",
+          "type": "function",
+          "function": {
+            "name": "preview_move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.047, 0.14, 0.16], \"yaw_world_rad\": 0}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/33",
+          "kind": "receipt",
+          "wall_ns": 4428087801075,
+          "call_id": "call_99552d9a24ae4940b0644f96",
+          "result": {
+            "status": "read",
+            "ref": "p1",
+            "state": "8f9c6a37eaa24909a43c36f4ae7ee6fa0",
+            "snapshot": "a7a773be93364a7494a7c56b5ae3af3a",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.047,
+                0.14,
+                0.16
+              ],
+              "yaw_world_rad": 0
+            },
+            "prediction": {
+              "target": {
+                "xyz": [
+                  -0.047,
+                  0.14,
+                  0.16
+                ],
+                "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  6.123233995736766e-17
+                ]
+              },
+              "current": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "end": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "peak": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "samples": 45,
+              "expected": 45,
+              "seconds": 0.8769118390000585,
+              "visible_points": 257286,
+              "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+              "aperture": {
+                "inner_faces_world_m": [
+                  [
+                    -0.047000000822321926,
+                    0.10177911021270553,
+                    0.16360000064301652
+                  ],
+                  [
+                    -0.04700000076186533,
+                    0.17822461343530507,
+                    0.1636000005727551
+                  ]
+                ],
+                "gap_m": 0.07644550322259955,
+                "visible_samples": 0,
+                "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+              },
+              "overlap_location": {
+                "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+                "palm": [],
+                "finger": [],
+                "goal_index": 44
+              },
+              "goal_axes": {
+                "approach_world": [
+                  0.0,
+                  -1.2246467991473532e-16,
+                  -1.0
+                ],
+                "jaw_axis_world": [
+                  0.0,
+                  -1.0,
+                  1.2246467991473532e-16
+                ],
+                "scope": "Requested TCP +Z and finger separation axis (+Y, sign interchangeable). Changing height alone preserves these axes at fixed orientation. You can compare your own positions and orientations using preview_move. Neither axis predicts the actual path or a grasp."
+              }
+            },
+            "preview_scope": {
+              "complete": true,
+              "checked_samples": 45,
+              "expected_samples": 45,
+              "endpoint": "screened",
+              "collision_scope": "observed sampled geometry; unknown space and actual tracking remain unverified",
+              "execution": "direct execution follows the goal controller, not necessarily the predicted joint path",
+              "available": "direct move/execute_plan, inspect_plan, follow_plan routes, or a new agent-chosen goal remain available"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "wire_sha256": "883d01e8434c14abe9f3f7ab5229b7e612eecf9b3c643f123bc1697663d07563",
+      "response_sha256": "5868f599310733926048b3f6eea7bc75fa7a4432183840e3739763774ad4700e",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_06b65f9db5064b32aa70583f",
+          "type": "function",
+          "function": {
+            "name": "execute_plan",
+            "arguments": "{\"ref\": \"p1\"}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/54",
+          "kind": "receipt",
+          "wall_ns": 4434748406896,
+          "call_id": "call_06b65f9db5064b32aa70583f",
+          "result": {
+            "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/48",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 34,
+            "operation_number": 1,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.0008983163370678005,
+              -4.9649525480310874e-05,
+              0.0005153129810991086
+            ],
+            "rotation_error_rad": 0.0023208246362122114,
+            "resolved": {
+              "xyz": [
+                -0.047,
+                0.14,
+                0.16
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ]
+            },
+            "actual_steps": 24,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 1.7000000000000013,
+            "body": {
+              "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa1",
+              "eef": [
+                -0.0478983163370678,
+                0.14004964952548032,
+                0.1594846870189009
+              ],
+              "quat": [
+                0.999999326721701,
+                -0.0006809630137282752,
+                -0.00020129128516539215,
+                0.0009177839266723677
+              ],
+              "surface": 0.0,
+              "base_z": 0.0,
+              "gap_m": 0.07918245803784715,
+              "steps": 34,
+              "time": 1.7000000000000013,
+              "locked": false,
+              "status": "confirmed",
+              "workspace_upper_z": 1.415762332715346,
+              "remaining_actor_steps": null,
+              "contact_checks": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              },
+              "measured_joint_velocity_rad_s": [
+                0.07266427839362628,
+                0.25940709094381076,
+                0.04372372345521868,
+                0.38121752032035616,
+                -0.12945363138903876,
+                -0.23039630972557018,
+                0.21369984409472945
+              ],
+              "motion_capabilities": {
+                "default_convergence": {
+                  "position_m": 0.003,
+                  "rotation_rad": 0.045
+                },
+                "segment_steps": 54,
+                "requested_precision": "not guaranteed",
+                "pose_maintenance": true
+              },
+              "grip_site_velocity_world_m_s": [
+                0.06487726020017703,
+                0.07306229876762366,
+                -0.014193254870910292
+              ],
+              "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+            },
+            "physical_feedback": {
+              "request": {
+                "name": "move",
+                "args": {
+                  "frame": "world",
+                  "xyz_m": [
+                    -0.047,
+                    0.14,
+                    0.16
+                  ],
+                  "yaw_world_rad": 0
+                }
+              },
+              "accepted": {
+                "state_id": "8f9c6a37eaa24909a43c36f4ae7ee6fa0",
+                "snapshot_id": null,
+                "frame": "world",
+                "xyz": [
+                  -0.047,
+                  0.14,
+                  0.16
+                ],
+                "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  6.123233995736766e-17
+                ]
+              },
+              "start_step": 10,
+              "start_s": 0.5000000000000003,
+              "force_N": null,
+              "load_transfer": "unknown",
+              "settled": "unknown",
+              "end_step": 34,
+              "end_s": 1.7000000000000013,
+              "actual_steps": 24,
+              "actual_pose_source": "receipt.body.eef/quat",
+              "contact_source": "Panda guard contact_checks at boundary",
+              "stop": "motion_completed",
+              "target_minus_actual_world_m": [
+                0.0008983163370678005,
+                -4.9649525480310874e-05,
+                0.0005153129810991086
+              ],
+              "rotation_error_rad": 0.0023208246362122114
+            },
+            "step_scope": {
+              "session_total": 34,
+              "this_dispatch": 24
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "wire_sha256": "23c36da3464d3647362c0519801267eaeb632e1137d461b0200675e229cf97e3",
+      "response_sha256": "577ad8ed0a1fe93d24522ae1b368c533c5eaab8041f20b6b21ff3b0e18c80425",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_cfa196298f2a4523b927de9b",
+          "type": "function",
+          "function": {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/70",
+          "kind": "receipt",
+          "wall_ns": 4437215801371,
+          "call_id": "call_cfa196298f2a4523b927de9b",
+          "result": {
+            "status": "read",
+            "snapshot_id": "272737ba4acc4dd39767b6b885bf1c2a",
+            "body": {
+              "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa1",
+              "eef": [
+                -0.0478983163370678,
+                0.14004964952548032,
+                0.1594846870189009
+              ],
+              "quat": [
+                0.999999326721701,
+                -0.0006809630137282752,
+                -0.00020129128516539215,
+                0.0009177839266723677
+              ],
+              "surface": 0.0,
+              "base_z": 0.0,
+              "gap_m": 0.07918245803784715,
+              "steps": 34,
+              "time": 1.7000000000000013,
+              "locked": false,
+              "status": "confirmed",
+              "workspace_upper_z": 1.415762332715346,
+              "remaining_actor_steps": null,
+              "contact_checks": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              },
+              "measured_joint_velocity_rad_s": [
+                0.07266427839362628,
+                0.25940709094381076,
+                0.04372372345521868,
+                0.38121752032035616,
+                -0.12945363138903876,
+                -0.23039630972557018,
+                0.21369984409472945
+              ],
+              "motion_capabilities": {
+                "default_convergence": {
+                  "position_m": 0.003,
+                  "rotation_rad": 0.045
+                },
+                "segment_steps": 54,
+                "requested_precision": "not guaranteed",
+                "pose_maintenance": true
+              },
+              "grip_site_velocity_world_m_s": [
+                0.06487726020017703,
+                0.07306229876762366,
+                -0.014193254870910292
+              ],
+              "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "wire_sha256": "ca0f5414d633f06999217217a00e98688565428608332f5f4d5597a2d181a054",
+      "response_sha256": "218f8fbaca368e1dbbac4d7443a13a8e0d881529276a00825fdf53a5a091ac5c",
+      "content": "The hand is above the yellow box, which remains on the table. I'll descend to grasp height and close.",
+      "calls": [
+        {
+          "id": "call_f16de6581cd94dba90c28259",
+          "type": "function",
+          "function": {
+            "name": "preview_move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.047, 0.14, 0.06], \"yaw_world_rad\": 0}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/82",
+          "kind": "receipt",
+          "wall_ns": 4449518609026,
+          "call_id": "call_f16de6581cd94dba90c28259",
+          "result": {
+            "status": "read",
+            "ref": "p2",
+            "state": "8f9c6a37eaa24909a43c36f4ae7ee6fa1",
+            "snapshot": "272737ba4acc4dd39767b6b885bf1c2a",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.047,
+                0.14,
+                0.06
+              ],
+              "yaw_world_rad": 0
+            },
+            "prediction": {
+              "target": {
+                "xyz": [
+                  -0.047,
+                  0.14,
+                  0.06
+                ],
+                "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  6.123233995736766e-17
+                ]
+              },
+              "current": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "end": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "peak": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "samples": 21,
+              "expected": 21,
+              "seconds": 0.8965038749993255,
+              "visible_points": 249957,
+              "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+              "aperture": {
+                "inner_faces_world_m": [
+                  [
+                    -0.04700000058229324,
+                    0.1008350116284414,
+                    0.06360000024842341
+                  ],
+                  [
+                    -0.04700000057720057,
+                    0.17901746966628834,
+                    0.06360000030461105
+                  ]
+                ],
+                "gap_m": 0.07818245803784694,
+                "visible_samples": 0,
+                "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+              },
+              "overlap_location": {
+                "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+                "palm": [],
+                "finger": [],
+                "goal_index": 20
+              },
+              "prior_depth": {
+                "snapshot": "a7a773be93364a7494a7c56b5ae3af3a",
+                "step": 10,
+                "seconds": 0.797065150999515,
+                "peak": {
+                  "palm": 0,
+                  "finger": 0
+                },
+                "first_palm_sample": null,
+                "scope": "Previous distinct depth input only along this same proposed path. Objects may have moved. Counts depend on view. Zero does not imply clearance."
+              },
+              "goal_axes": {
+                "approach_world": [
+                  0.0,
+                  -1.2246467991473532e-16,
+                  -1.0
+                ],
+                "jaw_axis_world": [
+                  0.0,
+                  -1.0,
+                  1.2246467991473532e-16
+                ],
+                "scope": "Requested TCP +Z and finger separation axis (+Y, sign interchangeable). Changing height alone preserves these axes at fixed orientation. You can compare your own positions and orientations using preview_move. Neither axis predicts the actual path or a grasp."
+              }
+            },
+            "preview_scope": {
+              "complete": true,
+              "checked_samples": 21,
+              "expected_samples": 21,
+              "endpoint": "screened",
+              "collision_scope": "observed sampled geometry; unknown space and actual tracking remain unverified",
+              "execution": "direct execution follows the goal controller, not necessarily the predicted joint path",
+              "available": "direct move/execute_plan, inspect_plan, follow_plan routes, or a new agent-chosen goal remain available"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "wire_sha256": "df4b904865d7bb24bd32569e282713400f8db189ea39f9778e4ee69e1613fddd",
+      "response_sha256": "1526c6168dd51d2a7d6d19c52a76b1e41522828236bf4e6c29e58447531effd3",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_2ce95618939f414db4fbc64d",
+          "type": "function",
+          "function": {
+            "name": "execute_plan",
+            "arguments": "{\"ref\": \"p2\"}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/103",
+          "kind": "receipt",
+          "wall_ns": 4451942799405,
+          "call_id": "call_2ce95618939f414db4fbc64d",
+          "result": {
+            "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/97",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 50,
+            "operation_number": 2,
+            "stage": "complete",
+            "target_minus_actual_world_m": [
+              0.00034541245533336457,
+              0.00025076578680294226,
+              -0.001208396779057777
+            ],
+            "rotation_error_rad": 0.0024721459265917766,
+            "resolved": {
+              "xyz": [
+                -0.047,
+                0.14,
+                0.06
+              ],
+              "quat": [
+                1.0,
+                0.0,
+                0.0,
+                6.123233995736766e-17
+              ]
+            },
+            "actual_steps": 16,
+            "permission": "ordinary",
+            "prior_snapshot": "historical",
+            "measured_time": 2.4999999999999463,
+            "body": {
+              "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa2",
+              "eef": [
+                -0.047345412455333365,
+                0.13974923421319707,
+                0.061208396779057775
+              ],
+              "quat": [
+                0.9999992360619114,
+                0.0002640814157122695,
+                0.0011127471850025433,
+                -0.000468967270286633
+              ],
+              "surface": 0.0,
+              "base_z": 0.0,
+              "gap_m": 0.07959456068016851,
+              "steps": 50,
+              "time": 2.4999999999999463,
+              "locked": false,
+              "status": "confirmed",
+              "workspace_upper_z": 1.415762332715346,
+              "remaining_actor_steps": null,
+              "contact_checks": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              },
+              "measured_joint_velocity_rad_s": [
+                0.04129121695371218,
+                0.15717796140821963,
+                -0.056336808441485905,
+                -0.04159247401110065,
+                -0.05546941566256516,
+                0.2253022215819115,
+                0.0438383883849587
+              ],
+              "motion_capabilities": {
+                "default_convergence": {
+                  "position_m": 0.003,
+                  "rotation_rad": 0.045
+                },
+                "segment_steps": 54,
+                "requested_precision": "not guaranteed",
+                "pose_maintenance": true
+              },
+              "grip_site_velocity_world_m_s": [
+                -0.018045041652773146,
+                -0.005049349922890092,
+                -0.0851560754065824
+              ],
+              "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+            },
+            "physical_feedback": {
+              "request": {
+                "name": "move",
+                "args": {
+                  "frame": "world",
+                  "xyz_m": [
+                    -0.047,
+                    0.14,
+                    0.06
+                  ],
+                  "yaw_world_rad": 0
+                }
+              },
+              "accepted": {
+                "state_id": "8f9c6a37eaa24909a43c36f4ae7ee6fa1",
+                "snapshot_id": null,
+                "frame": "world",
+                "xyz": [
+                  -0.047,
+                  0.14,
+                  0.06
+                ],
+                "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  6.123233995736766e-17
+                ]
+              },
+              "start_step": 34,
+              "start_s": 1.7000000000000013,
+              "force_N": null,
+              "load_transfer": "unknown",
+              "settled": "unknown",
+              "end_step": 50,
+              "end_s": 2.4999999999999463,
+              "actual_steps": 16,
+              "actual_pose_source": "receipt.body.eef/quat",
+              "contact_source": "Panda guard contact_checks at boundary",
+              "stop": "motion_completed",
+              "target_minus_actual_world_m": [
+                0.00034541245533336457,
+                0.00025076578680294226,
+                -0.001208396779057777
+              ],
+              "rotation_error_rad": 0.0024721459265917766
+            },
+            "step_scope": {
+              "session_total": 50,
+              "this_dispatch": 16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "wire_sha256": "7f2fb48a0d3c2af828d7c0de69e4d87d2db8e1f3065bc01b9930cf3678e68f1f",
+      "response_sha256": "590444984b7c56cc15fa293c9e36180b35ed112493789379bc015317de33f9c5",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_80c247bcd623447cb5c7bedd",
+          "type": "function",
+          "function": {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/118",
+          "kind": "receipt",
+          "wall_ns": 4455100327178,
+          "call_id": "call_80c247bcd623447cb5c7bedd",
+          "result": {
+            "status": "read",
+            "snapshot_id": "96c0f18150ce4724bba8cadb6ece0f30",
+            "body": {
+              "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa2",
+              "eef": [
+                -0.047345412455333365,
+                0.13974923421319707,
+                0.061208396779057775
+              ],
+              "quat": [
+                0.9999992360619114,
+                0.0002640814157122695,
+                0.0011127471850025433,
+                -0.000468967270286633
+              ],
+              "surface": 0.0,
+              "base_z": 0.0,
+              "gap_m": 0.07959456068016851,
+              "steps": 50,
+              "time": 2.4999999999999463,
+              "locked": false,
+              "status": "confirmed",
+              "workspace_upper_z": 1.415762332715346,
+              "remaining_actor_steps": null,
+              "contact_checks": {
+                "empty": true,
+                "supported": false,
+                "opposed_recent": false
+              },
+              "measured_joint_velocity_rad_s": [
+                0.04129121695371218,
+                0.15717796140821963,
+                -0.056336808441485905,
+                -0.04159247401110065,
+                -0.05546941566256516,
+                0.2253022215819115,
+                0.0438383883849587
+              ],
+              "motion_capabilities": {
+                "default_convergence": {
+                  "position_m": 0.003,
+                  "rotation_rad": 0.045
+                },
+                "segment_steps": 54,
+                "requested_precision": "not guaranteed",
+                "pose_maintenance": true
+              },
+              "grip_site_velocity_world_m_s": [
+                -0.018045041652773146,
+                -0.005049349922890092,
+                -0.0851560754065824
+              ],
+              "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 8,
+      "wire_sha256": "b1ead1a4a5c55d3a931dcca42215df4f42772112f2f3edd2737537763156f4b6",
+      "response_sha256": "ee964ea34b162c8dd78f217ecf644b81485a47eac31ee4248ef746bceae85ec6",
+      "content": "The yellow box is centered between the jaws. Closing the gripper to grasp it.",
+      "calls": [
+        {
+          "id": "call_15bf55ba07c6417ab58bea36",
+          "type": "function",
+          "function": {
+            "name": "gripper",
+            "arguments": "{\"command\": \"close\", \"drive_steps\": 12}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/137",
+          "kind": "receipt",
+          "wall_ns": 4460584367462,
+          "call_id": "call_15bf55ba07c6417ab58bea36",
+          "result": {
+            "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/131",
+            "revision": "panda-bound-2",
+            "status": "motion_completed",
+            "reason": "",
+            "steps": 62,
+            "operation_number": 3,
+            "stage": "complete",
+            "body": {
+              "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa3",
+              "eef": [
+                -0.044109592983445564,
+                0.13576127018362547,
+                0.06405605628344421
+              ],
+              "quat": [
+                0.9999995711470485,
+                0.0007491001491805593,
+                0.0001782029650895569,
+                -0.0005145856462891903
+              ],
+              "surface": 0.0,
+              "base_z": 0.0,
+              "gap_m": 0.013911622159168083,
+              "steps": 62,
+              "time": 3.09999999999988,
+              "locked": false,
+              "status": "confirmed",
+              "workspace_upper_z": 1.415762332715346,
+              "remaining_actor_steps": null,
+              "contact_checks": {
+                "empty": false,
+                "supported": true,
+                "opposed_recent": true
+              },
+              "measured_joint_velocity_rad_s": [
+                0.0054745362447091266,
+                0.007711209672158941,
+                -0.0002539647587137914,
+                0.026755589902424864,
+                0.018431858319122942,
+                -0.04191513525569803,
+                -0.019023719115722787
+              ],
+              "motion_capabilities": {
+                "default_convergence": {
+                  "position_m": 0.003,
+                  "rotation_rad": 0.045
+                },
+                "segment_steps": 54,
+                "requested_precision": "not guaranteed",
+                "pose_maintenance": true
+              },
+              "grip_site_velocity_world_m_s": [
+                0.0022768355914935118,
+                0.0025901826875516245,
+                0.0010814786513496284
+              ],
+              "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+            },
+            "physical_feedback": {
+              "request": {
+                "name": "gripper",
+                "args": {
+                  "command": "close",
+                  "drive_steps": 12
+                }
+              },
+              "accepted": {
+                "grip": 1,
+                "drive_steps": 12
+              },
+              "start_step": 50,
+              "start_s": 2.4999999999999463,
+              "force_N": null,
+              "load_transfer": "unknown",
+              "settled": "unknown",
+              "end_step": 62,
+              "end_s": 3.09999999999988,
+              "actual_steps": 12,
+              "actual_pose_source": "receipt.body.eef/quat",
+              "contact_source": "Panda guard contact_checks at boundary",
+              "stop": "motion_completed"
+            },
+            "step_scope": {
+              "session_total": 62,
+              "this_dispatch": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "wire_sha256": "3a4e3b138f91a85c748017cb58f3aa032aa4a6bf313233e679e04506075aaed6",
+      "response_sha256": "cda4a851229e2bae4ed9bf6a44131daa15348efd7712be40bfeb1e7bb6325104",
+      "content": "The gripper has closed on the yellow box (opposed contact confirmed, gap 0.014 m). The blue cube signal indicates negative world Y. I'll lift the box clear of the table first.",
+      "calls": [
+        {
+          "id": "call_510af0e3da504afb92d70826",
+          "type": "function",
+          "function": {
+            "name": "preview_move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.044, 0.136, 0.13], \"yaw_world_rad\": 0}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/151",
+          "kind": "receipt",
+          "wall_ns": 4469461463487,
+          "call_id": "call_510af0e3da504afb92d70826",
+          "result": {
+            "status": "not_started",
+            "reason": "observe for current depth"
+          }
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "wire_sha256": "e7e09f830e5186718b761b5813f22aab96dcb9726e1c8356be8618432bab6dd4",
+      "response_sha256": "acd206a20242b35a6dd4360f42d9bd1df66a2120940d1a0b3befb96a50c35571",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_ea527bac7ff34709aad55476",
+          "type": "function",
+          "function": {
+            "name": "observe",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/165",
+          "kind": "receipt",
+          "wall_ns": 4470724446409,
+          "call_id": "call_ea527bac7ff34709aad55476",
+          "result": {
+            "status": "read",
+            "snapshot_id": "ff96f91faabe417aa54223b1b37a2da4",
+            "body": {
+              "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa3",
+              "eef": [
+                -0.044109592983445564,
+                0.13576127018362547,
+                0.06405605628344421
+              ],
+              "quat": [
+                0.9999995711470485,
+                0.0007491001491805593,
+                0.0001782029650895569,
+                -0.0005145856462891903
+              ],
+              "surface": 0.0,
+              "base_z": 0.0,
+              "gap_m": 0.013911622159168083,
+              "steps": 62,
+              "time": 3.09999999999988,
+              "locked": false,
+              "status": "confirmed",
+              "workspace_upper_z": 1.415762332715346,
+              "remaining_actor_steps": null,
+              "contact_checks": {
+                "empty": false,
+                "supported": true,
+                "opposed_recent": true
+              },
+              "measured_joint_velocity_rad_s": [
+                0.0054745362447091266,
+                0.007711209672158941,
+                -0.0002539647587137914,
+                0.026755589902424864,
+                0.018431858319122942,
+                -0.04191513525569803,
+                -0.019023719115722787
+              ],
+              "motion_capabilities": {
+                "default_convergence": {
+                  "position_m": 0.003,
+                  "rotation_rad": 0.045
+                },
+                "segment_steps": 54,
+                "requested_precision": "not guaranteed",
+                "pose_maintenance": true
+              },
+              "grip_site_velocity_world_m_s": [
+                0.0022768355914935118,
+                0.0025901826875516245,
+                0.0010814786513496284
+              ],
+              "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "wire_sha256": "41f292df4b5ee9420a8a74bca22091b7c47a7ece35a582d2ba090a93f4693633",
+      "response_sha256": "b760f0e9022d145b6c02adfbb4e3cabfad38eb301d06eeb52f064e376c5e5563",
+      "content": "The box is grasped (opposed contact, gap 0.014 m). Now lifting it clear of the table.",
+      "calls": [
+        {
+          "id": "call_e15a0c098a3d4911bbf701e2",
+          "type": "function",
+          "function": {
+            "name": "preview_move",
+            "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.044, 0.136, 0.13], \"yaw_world_rad\": 0}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/177",
+          "kind": "receipt",
+          "wall_ns": 4480684532414,
+          "call_id": "call_e15a0c098a3d4911bbf701e2",
+          "result": {
+            "status": "read",
+            "ref": "p3",
+            "state": "8f9c6a37eaa24909a43c36f4ae7ee6fa3",
+            "snapshot": "ff96f91faabe417aa54223b1b37a2da4",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.044,
+                0.136,
+                0.13
+              ],
+              "yaw_world_rad": 0
+            },
+            "prediction": {
+              "target": {
+                "xyz": [
+                  -0.044,
+                  0.136,
+                  0.13
+                ],
+                "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  6.123233995736766e-17
+                ]
+              },
+              "current": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "end": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "peak": {
+                "self_contact": false,
+                "palm": 0,
+                "finger": 0
+              },
+              "samples": 15,
+              "expected": 15,
+              "seconds": 0.862322213999505,
+              "visible_points": 250324,
+              "limits": "Visible depth overlap counts only. Hidden surfaces, arm-environment clearance, closing, load and OSC deviations unknown. Null end means incomplete local IK. Not safety or grasp assurance.",
+              "aperture": {
+                "inner_faces_world_m": [
+                  [
+                    -0.044000000387130096,
+                    0.12477134071512877,
+                    0.13359999981055196
+                  ],
+                  [
+                    -0.044000000383832776,
+                    0.13768296287429682,
+                    0.13359999979997358
+                  ]
+                ],
+                "gap_m": 0.012911622159168058,
+                "visible_samples": 0,
+                "limits": "Between tip AABB inner faces at planned pose. Nonzero does not prove grasp or identity; zero may mean occlusion. Finger bodies can also contact."
+              },
+              "overlap_location": {
+                "basis": "Sampled ideal path, not time or OSC. Empty lists do not imply clearance. Finger contact during approach is distinct from closing.",
+                "palm": [],
+                "finger": [],
+                "goal_index": 14
+              },
+              "prior_depth": {
+                "snapshot": "96c0f18150ce4724bba8cadb6ece0f30",
+                "step": 50,
+                "seconds": 0.8470072049994997,
+                "peak": {
+                  "palm": 0,
+                  "finger": 0
+                },
+                "first_palm_sample": null,
+                "scope": "Previous distinct depth input only along this same proposed path. Objects may have moved. Counts depend on view. Zero does not imply clearance."
+              },
+              "goal_axes": {
+                "approach_world": [
+                  0.0,
+                  -1.2246467991473532e-16,
+                  -1.0
+                ],
+                "jaw_axis_world": [
+                  0.0,
+                  -1.0,
+                  1.2246467991473532e-16
+                ],
+                "scope": "Requested TCP +Z and finger separation axis (+Y, sign interchangeable). Changing height alone preserves these axes at fixed orientation. You can compare your own positions and orientations using preview_move. Neither axis predicts the actual path or a grasp."
+              }
+            },
+            "preview_scope": {
+              "complete": true,
+              "checked_samples": 15,
+              "expected_samples": 15,
+              "endpoint": "screened",
+              "collision_scope": "observed sampled geometry; unknown space and actual tracking remain unverified",
+              "execution": "direct execution follows the goal controller, not necessarily the predicted joint path",
+              "available": "direct move/execute_plan, inspect_plan, follow_plan routes, or a new agent-chosen goal remain available"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 12,
+      "wire_sha256": "3e343e80096ceab20140835d7e39877fa01e2cf1407e98684fe671e04ffad2c2",
+      "response_sha256": "12e01f5084ab230a48b751b871fe5f88f9e9c323dccf786cf0b9e1c010db219a",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_c3e50743e5464edb857b34db",
+          "type": "function",
+          "function": {
+            "name": "execute_plan",
+            "arguments": "{\"ref\": \"p3\"}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/196",
+          "kind": "receipt",
+          "wall_ns": 4482457767405,
+          "call_id": "call_c3e50743e5464edb857b34db",
+          "result": {
+            "status": "unknown",
+            "reason": "ValueError",
+            "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/192",
+            "revision": "panda-bound-2",
+            "unverified_backend_report": {
+              "evidence": {
+                "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/192",
+                "received_digest": "7331f6e01ccf65df309d9d75e3de53f4db2399263a7b112488b1068e7c0fa3f5",
+                "verification_error": {
+                  "type": "ValueError",
+                  "message": "inconsistent evidence"
+                },
+                "reported_status": "unknown",
+                "reported_first": "load continuity unknown"
+              },
+              "verification": "not confirmed",
+              "scope": "Backend report failed acknowledgement verification. It may describe actual motion or contact; do not infer zero motion or treat it as current verified state.",
+              "stop_confirmed": null,
+              "execution_permission": false
+            },
+            "physical_feedback": {
+              "request": {
+                "name": "move",
+                "args": {
+                  "frame": "world",
+                  "xyz_m": [
+                    -0.044,
+                    0.136,
+                    0.13
+                  ],
+                  "yaw_world_rad": 0
+                }
+              },
+              "accepted": {
+                "state_id": "8f9c6a37eaa24909a43c36f4ae7ee6fa3",
+                "snapshot_id": null,
+                "frame": "world",
+                "xyz": [
+                  -0.044,
+                  0.136,
+                  0.13
+                ],
+                "quat": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  6.123233995736766e-17
+                ]
+              },
+              "start_step": 62,
+              "start_s": 3.09999999999988,
+              "force_N": null,
+              "load_transfer": "unknown",
+              "settled": "unknown",
+              "stop": "unknown"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 13,
+      "wire_sha256": "29d1f903c99f3c4a04b062d2056b5039518501a58a22f3d85ab2b80303835c05",
+      "response_sha256": "b0d4f9c6c703239b7fb92b1bb334ea15313cd1a92608fafb69ace94312b9b158",
+      "content": "",
+      "calls": [
+        {
+          "id": "call_f028cd4db9ee4132b787f3eb",
+          "type": "function",
+          "function": {
+            "name": "sensor_history",
+            "arguments": "{}"
+          }
+        },
+        {
+          "id": "call_862944053ecf49cbba45eda4",
+          "type": "function",
+          "function": {
+            "name": "last_receipt",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "id": "8f9c6a37eaa24909a43c36f4ae7ee6fa/210",
+          "kind": "receipt",
+          "wall_ns": 4486099269684,
+          "call_id": "call_862944053ecf49cbba45eda4",
+          "result": {
+            "status": "read",
+            "historical": true,
+            "record": {
+              "receipt": {
+                "status": "unknown",
+                "reason": "ValueError",
+                "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/192",
+                "revision": "panda-bound-2",
+                "unverified_backend_report": {
+                  "evidence": {
+                    "execution": "8f9c6a37eaa24909a43c36f4ae7ee6fa/192",
+                    "received_digest": "7331f6e01ccf65df309d9d75e3de53f4db2399263a7b112488b1068e7c0fa3f5",
+                    "verification_error": {
+                      "type": "ValueError",
+                      "message": "inconsistent evidence"
+                    },
+                    "reported_status": "unknown",
+                    "reported_first": "load continuity unknown"
+                  },
+                  "verification": "not confirmed",
+                  "scope": "Backend report failed acknowledgement verification. It may describe actual motion or contact; do not infer zero motion or treat it as current verified state.",
+                  "stop_confirmed": null,
+                  "execution_permission": false
+                },
+                "physical_feedback": {
+                  "request": {
+                    "name": "move",
+                    "args": {
+                      "frame": "world",
+                      "xyz_m": [
+                        -0.044,
+                        0.136,
+                        0.13
+                      ],
+                      "yaw_world_rad": 0
+                    }
+                  },
+                  "accepted": {
+                    "state_id": "8f9c6a37eaa24909a43c36f4ae7ee6fa3",
+                    "snapshot_id": null,
+                    "frame": "world",
+                    "xyz": [
+                      -0.044,
+                      0.136,
+                      0.13
+                    ],
+                    "quat": [
+                      1.0,
+                      0.0,
+                      0.0,
+                      6.123233995736766e-17
+                    ]
+                  },
+                  "start_step": 62,
+                  "start_s": 3.09999999999988,
+                  "force_N": null,
+                  "load_transfer": "unknown",
+                  "settled": "unknown",
+                  "stop": "unknown"
+                }
+              },
+              "physical_stop": "not established",
+              "available": "Only read recorded feedback or earlier images, or finish. Never infer zero motion from unknown. No further commands."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 14,
+      "wire_sha256": "e9e0facb774b147ee43ce3f8a5229655e3a370f4400d1223a62ce68ee5e9551a",
+      "response_sha256": "0f5161432182a40ee8c3deea347938153ae4d7e9c4e60ba9c098a8c0dd91ecb9",
+      "content": "**Final report \u2014 task 8f9c6a37eaa24909a43c36f4ae7ee6fa/5**\n\n**What was verified:**\n1. **Signal read:** The direction cube is **blue**, indicating negative world Y. The yellow box was located at approximately world (-0.047, 0.140, 0.054) via depth sampling.\n2. **Approach:** The hand moved to the box position and descended to grasp height (z \u2248 0.061 m), confirmed by motion receipt with the box centered between the jaws in both camera views.\n3. **Grasp:** Gripper close executed; boundary feedback confirmed **opposed contact** (opposed_recent=true, gap 0.014 m, supported=true). This is measured finger contact evidence, though identity of the grasped body is not established by contact fields alone \u2014 the eye-in-hand view showed the yellow box between the jaws at close.\n4. **Lift attempt:** A move to (-0.044, 0.136, 0.13) \u2014 ~6.6 cm above the table, which would satisfy the >3 cm lift \u2014 was dispatched (execution 8f9c6a37eaa24909a43c36f4ae7ee6fa/192).\n\n**What is unresolved:**\n- The lift dispatch returned **status unknown** with a backend verification failure (\"inconsistent evidence\", \"load continuity unknown\"). Physical stop was **not established**. I cannot infer zero motion from this, nor confirm the motion occurred.\n- No current snapshot exists after step 62; historical frames predate the lift. Therefore I cannot confirm: whether the box was lifted, whether it remained grasped, whether any Y translation occurred, or where the box and hand now are.\n- The required \u22655 cm move in negative world Y was **never dispatched** \u2014 the lift was the first step of that sequence, and its outcome is unconfirmed.\n\n**Outcome judgment:** The task is **not confirmed complete**. A grasp of the yellow box was verified at step 62, but the subsequent lift is unverified and the directional translation was never executed or confirmed. The hand may be holding the box aloft, may have dropped it, or may be in an unknown state \u2014 this cannot be resolved with the remaining read-only tools.\n\n**Uncertainty:** High regarding current physical state. No further commands are permitted per the dispatch record, so I am finishing here rather than attempting recovery.",
+      "calls": [],
+      "receipts": []
+    }
+  ],
+  "scope": "Public message content and selected tools, hashed original inputs and receipts. Lexical retrieval is not semantic annotation, an executable commitment, revision identity or causal evidence. No hidden reasoning read."
+}
