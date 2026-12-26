@@ -1,0 +1,91 @@
+"""Read-only decision-to-physical-receipt provenance.
+
+The tracer deliberately does not infer task success or model error.  It only
+binds a decision, execution request, dispatch, receipt and reported status when
+identifiers support the binding. Missing or conflicting links remain explicit.
+"""
+from __future__ import annotations
+from collections import Counter
+from typing import Any, Iterable
+
+
+def _id(event: dict[str, Any], key: str) -> str | None:
+    value = event.get(key)
+    return value if isinstance(value, str) and value else None
+
+
+def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    rows = list(events)
+    decisions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x}
+    executions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "execution") if x}
+    by_decision: dict[str, list[dict[str, Any]]] = {}
+    for e in rows:
+        if e.get("kind") != "execution":
+            continue
+        d = _id(e, "decision")
+        if d:
+            by_decision.setdefault(d, []).append(e)
+    by_execution: dict[str, list[dict[str, Any]]] = {}
+    for e in rows:
+        if e.get("kind") == "dispatch":
+            key = _id(e, "execution")
+            if key:
+                by_execution.setdefault(key, []).append(e)
+    by_call: dict[str, list[dict[str, Any]]] = {}
+    for e in rows:
+        if e.get("kind") == "receipt":
+            key = _id(e, "call_id")
+            if key:
+                by_call.setdefault(key, []).append(e)
+
+    records = []
+    for d in [e for e in rows if e.get("kind") == "decision"]:
+        did = _id(d, "id")
+        call_id = _id((d.get("intent") or {}), "call_id")
+        candidates = by_decision.get(did or "", [])
+        problems: list[str] = []
+        if not did:
+            problems.append("decision_missing_id")
+        if len(candidates) != 1:
+            problems.append("execution_missing_or_duplicate")
+        execution = candidates[0] if len(candidates) == 1 else None
+        xid = _id(execution or {}, "id")
+        dispatches = by_execution.get(xid or "", [])
+        if len(dispatches) != 1:
+            problems.append("dispatch_missing_or_duplicate")
+        receipt_rows = by_call.get(call_id or "", [])
+        if len(receipt_rows) != 1:
+            problems.append("receipt_missing_or_duplicate")
+        receipt = receipt_rows[0] if len(receipt_rows) == 1 else None
+        reported_execution = _id((receipt or {}).get("result") or {}, "execution")
+        if receipt and xid and reported_execution != xid:
+            problems.append("receipt_execution_mismatch")
+        result = (receipt or {}).get("result") or {}
+        status = result.get("status") if isinstance(result, dict) else None
+        unknown = status == "unknown" or result.get("unknown") is True if isinstance(result, dict) else False
+        records.append({
+            "decision_id": did, "call_id": call_id, "execution_id": xid,
+            "decision_name": ((d.get("intent") or {}).get("name")),
+            "dispatch_count": len(dispatches), "receipt_count": len(receipt_rows),
+            "status": status, "unknown": bool(unknown),
+            "provenance": "bound" if not problems else "unbound",
+            "problems": problems,
+        })
+
+    referenced = {r["execution_id"] for r in records if r["execution_id"]}
+    orphan_dispatch = sorted(set(by_execution) - referenced)
+    orphan_receipt = sorted({r for key, rows_ in by_call.items()
+                             for r in [_id((rows_[0].get("result") or {}), "execution")]
+                             if r and r not in referenced})
+    return {
+        "records": records,
+        "counts": dict(Counter(r["provenance"] for r in records)),
+        "unknown_execution_ids": [r["execution_id"] for r in records if r["unknown"]],
+        "orphan_dispatch_execution_ids": orphan_dispatch,
+        "orphan_receipt_execution_ids": orphan_receipt,
+        "claims": {
+            "physical_receipt_is_not_task_success": True,
+            "unknown_is_not_model_failure": True,
+            "unbound_is_not_repaired": True,
+        },
+    }

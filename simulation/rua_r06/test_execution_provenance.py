@@ -1,0 +1,43 @@
+import unittest
+from rua_r06.execution_provenance import trace
+
+
+def events(status="motion_completed", execution="x"):
+    return [
+        {"kind":"decision", "id":"d", "intent":{"name":"move", "call_id":"q"}},
+        {"kind":"execution", "id":"x", "decision":"d"},
+        {"kind":"dispatch", "execution":"x", "cmd":{"xyz":[0,0,0.1]}},
+        {"kind":"receipt", "call_id":"q", "result":{"execution":execution,"status":status}},
+    ]
+
+
+class ExecutionProvenance(unittest.TestCase):
+    def test_binds_complete_chain(self):
+        out=trace(events())
+        self.assertEqual(out["counts"], {"bound": 1})
+        self.assertEqual(out["records"][0]["provenance"], "bound")
+        self.assertFalse(out["records"][0]["unknown"])
+
+    def test_unknown_is_explicit_and_not_failure_label(self):
+        out=trace(events("unknown"))
+        self.assertEqual(out["unknown_execution_ids"], ["x"])
+        self.assertTrue(out["claims"]["unknown_is_not_model_failure"])
+
+    def test_mismatched_receipt_is_unbound(self):
+        out=trace(events(execution="other"))
+        self.assertIn("receipt_execution_mismatch", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
+    def test_missing_receipt_and_orphan_dispatch_are_visible(self):
+        raw=events()[:-1] + [{"kind":"dispatch", "execution":"orphan", "cmd":{}}]
+        out=trace(raw)
+        self.assertIn("receipt_missing_or_duplicate", out["records"][0]["problems"])
+        self.assertEqual(out["orphan_dispatch_execution_ids"], ["orphan"])
+
+    def test_duplicate_receipt_is_not_collapsed(self):
+        raw=events()+[{"kind":"receipt", "call_id":"q", "result":{"execution":"x","status":"motion_completed"}}]
+        out=trace(raw)
+        self.assertIn("receipt_missing_or_duplicate", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["receipt_count"], 2)
+
+if __name__ == "__main__": unittest.main()
