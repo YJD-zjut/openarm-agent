@@ -77,8 +77,12 @@ def main():
         wp,rp=root/f'{turn}.wire',root/f'{turn}.response'
         w=json.loads(wp.read_bytes())
         m=w['messages'];reply=json.loads(rp.read_bytes())['choices'][0]['message']
-        text=m[2]['content']
-        refs=json.JSONDecoder().raw_decode(text[text.index('['):])[0]
+        candidates=[x['content'] for x in m if x['role']=='user' and
+                    isinstance(x.get('content'),str) and
+                    x['content'].startswith(('Historical references ', 'Historical directory only.'))]
+        assert len(candidates)<=1
+        text=candidates[0] if candidates else ''
+        refs=json.JSONDecoder().raw_decode(text[text.index('['):])[0] if '[' in text else []
         names=[t['function']['name'] for t in w['tools']]
         open_mode=next((c['function']['arguments'] for c in reply.get('tool_calls') or [] if c['function']['name']=='gripper'),None)
         history.append(dict(turn=turn,paged=text.startswith('Historical directory only.'),
