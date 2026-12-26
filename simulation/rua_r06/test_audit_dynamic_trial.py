@@ -7,7 +7,7 @@ from rua_r06.audit_dynamic_trial import audit
 
 
 class DynamicTrialAudit(unittest.TestCase):
-    def make_run(self, *, monitor=False, unknown=False):
+    def make_run(self, *, monitor=False, unknown=False, changed=False):
         root = Path(tempfile.mkdtemp())
         events = [
             {"kind": "start"},
@@ -22,6 +22,9 @@ class DynamicTrialAudit(unittest.TestCase):
         events.append({"kind": "end"})
         (root / ("a" * 32 + ".jsonl")).write_text(
             "\n".join(json.dumps(x) for x in events) + "\n")
+        (root / "clock.jsonl").write_text(
+            json.dumps({"kind": "renderer_change_after_sample", "step": 10}) + "\n"
+            if changed else "")
         (root / "1.response").write_text(json.dumps({"choices": [{
             "message": {"content": "", "tool_calls": []},
             "finish_reason": "stop"}]}))
@@ -42,3 +45,8 @@ class DynamicTrialAudit(unittest.TestCase):
         out = audit(self.make_run(monitor=False))
         self.assertEqual(out["dispatch_names"], [])
         self.assertEqual(out["decision_names"][-1], "move")
+
+    def test_renderer_change_is_read_from_clock_stream(self):
+        out = audit(self.make_run(changed=True))
+        self.assertEqual(len(out["renderer_changes"]), 1)
+        self.assertEqual(out["renderer_changes"][0]["step"], 10)

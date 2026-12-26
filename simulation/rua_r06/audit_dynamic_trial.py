@@ -36,6 +36,8 @@ def _responses(root: Path) -> list[dict[str, Any]]:
 def audit(root: Path) -> dict[str, Any]:
     ledger_path = next(root.glob("?" * 32 + ".jsonl"))
     events = lines(ledger_path)
+    clock_path = root / "clock.jsonl"
+    clock = lines(clock_path) if clock_path.exists() else []
     manifest = json.loads((root.parent / f"g-attempt-{root.name}").read_bytes()) \
         if (root.parent / f"g-attempt-{root.name}").exists() else {}
 
@@ -67,7 +69,7 @@ def audit(root: Path) -> dict[str, Any]:
     ]
     changes = [
         {k: e.get(k) for k in ("kind", "execution", "step", "sim", "wall_ns") if k in e}
-        for e in events if e.get("kind") == "renderer_change_after_sample"
+        for e in clock if e.get("kind") == "renderer_change_after_sample"
     ]
     unknown = []
     for e in events:
