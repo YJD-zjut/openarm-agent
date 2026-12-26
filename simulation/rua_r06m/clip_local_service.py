@@ -36,7 +36,7 @@ class ClipClient:
                 health['worker']['revision']!=WEIGHTS or not health['alive']):
             raise ValueError('professional service identity differs')
         rid=uuid4().hex
-        payload=dict(client_request_id=rid,run_id=self.run,source=source,description=description,
+        payload=dict(client_request_id=rid,run_id=self.run,messages=[],tools=[],source=source,description=description,
                      image_sha256=__import__('hashlib').sha256(image).hexdigest(),
                      image_base64=base64.b64encode(image).decode())
         from PIL import Image
