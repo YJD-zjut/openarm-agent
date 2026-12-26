@@ -46,7 +46,10 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
     records = []
     for d in [e for e in rows if e.get("kind") == "decision"]:
         did = _id(d, "id")
-        call_id = _id((d.get("intent") or {}), "call_id")
+        intent = d.get("intent")
+        if not isinstance(intent, dict):
+            intent = {}
+        call_id = _id(intent, "call_id")
         candidates = by_decision.get(did or "", [])
         problems: list[str] = []
         if not did:
@@ -85,7 +88,7 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         )
         records.append({
             "decision_id": did, "call_id": call_id, "execution_id": xid,
-            "decision_name": ((d.get("intent") or {}).get("name")),
+            "decision_name": intent.get("name"),
             "dispatch_count": len(dispatches), "receipt_count": len(receipt_rows),
             "status": status, "unknown": bool(unknown),
             "provenance": "bound" if not problems else "unbound",

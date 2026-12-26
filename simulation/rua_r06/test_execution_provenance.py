@@ -84,4 +84,10 @@ class ExecutionProvenance(unittest.TestCase):
         self.assertIn("decision_duplicate_id", out["records"][0]["problems"])
         self.assertEqual(out["records"][0]["provenance"], "unbound")
 
+    def test_malformed_decision_intent_is_unbound_without_crash(self):
+        raw=events(); raw[0]["intent"] = "malformed"
+        out=trace(raw)
+        self.assertIn("receipt_missing_or_duplicate", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
 if __name__ == "__main__": unittest.main()
