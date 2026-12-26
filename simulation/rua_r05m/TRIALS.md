@@ -132,3 +132,4 @@ I01-R06FAN2 Monitor isolated_job laptop -m rua_r06m.fanout 19336 baseline . Comp
 I01-R06FAN3 Monitor isolated_job laptop -m rua_r06m.fanout 19337 baseline . Use distinct loopback port after FAN2 bind refused before inference. Same FAN1 scope, preserve all failures.
 I01-R06FAN4 Monitor isolated_job laptop -m rua_r06m.fanout 19338 baseline . Pass the registered baseline flag explicitly after FAN3 recorded results but failed at exit. Same FAN1 scope, preserve all failures.
 I01-R06FAN5 Monitor isolated_job laptop -m rua_r06m.fanout 19339 fixed . Detach caller views and retain per-inference IDs independently of shared region IDs. Same FAN1 scope, preserve all failures.
+I01-R06MAGE1 Monitor laptop isolated_job -m rua_r06m.motion_age . All 19 MOVEREAD1 records. Use original exposure/publication clocks at packet save and bracketing physical samples only for offline object drift. No inference, new motion, scores or new timing gates.
