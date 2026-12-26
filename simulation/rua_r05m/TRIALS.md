@@ -673,3 +673,5 @@ I01-R06REF12 Monitor laptop isolated_job -m rua_r06m.suffix_compare. Same fixed 
 I01-R06REF12B Monitor local isolated_job -m rua_r06m.suffix_compare. Restore R01/a0/views.json from research/mujoco/r01_a0 exact b558e854; same 04cd44bb inputs and output checks, no simulation.
 I01-R06REF12C Monitor laptop isolated_job -m rua_r06m.suffix_compare. All transitive Python imports matched to 04cd44bb including deferred session_type delegate. Same PACK12 and TAIL12, reference outputs only.
 I01-R06LOCAL4 Monitor laptop isolated_job -m rua_r06m.local_receipts. Apply request_lifecycle to final 97 local journals, check request/reply fingerprints and actual progress. No network or replay. Job directory JSON.
+I01-R06REF12D Monitor laptop isolated_job -m rua_r06m.suffix_compare. Same inputs, restore R05S005/003 prompt texts from fixed 04cd44bb, hash matched. No simulator or server.
+I01-R06LOCAL4B Monitor laptop isolated_job -m rua_r06m.local_receipts. Same client records. Omit absent response key for progress-only samples as required by check_progress. No server.

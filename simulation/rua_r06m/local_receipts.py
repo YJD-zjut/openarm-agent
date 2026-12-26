@@ -35,7 +35,7 @@ for i in range(len(paths)):
     for item in history[2:-1]:
         if item['event']!='sample':continue
         ev=item['worker_event']
-        check_progress(dict(identity=ident,progress=ev,response=None),ident,prior)
+        check_progress(dict(identity=ident,progress=ev),ident,prior)
         prior=ev
     usage=None
     if end['event']=='transport_response':
