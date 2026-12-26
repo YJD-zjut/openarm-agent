@@ -130,3 +130,4 @@ I01-R06COMMONW3 Monitor laptop isolated_job -m rua_r06m.common_watch 19334 . COM
 I01-R06FAN1 Monitor isolated_job laptop -m rua_r06m.fanout 19336 baseline . Two recorded MOVEREAD1 camera pairs, duplicate D415 subscription, six real CPU professional calls. Concurrent failed/slow sinks, negative metadata and aliased client return probes on isolated copies. No policy or physics.
 I01-R06FAN2 Monitor isolated_job laptop -m rua_r06m.fanout 19336 baseline . Compare consumer payloads without conflating independent read clocks. Same FAN1 scope, preserve all failures.
 I01-R06FAN3 Monitor isolated_job laptop -m rua_r06m.fanout 19337 baseline . Use distinct loopback port after FAN2 bind refused before inference. Same FAN1 scope, preserve all failures.
+I01-R06FAN4 Monitor isolated_job laptop -m rua_r06m.fanout 19338 baseline . Pass the registered baseline flag explicitly after FAN3 recorded results but failed at exit. Same FAN1 scope, preserve all failures.
