@@ -35,3 +35,8 @@
 - 原26项回归随新增接口与测量扩大至42项零积分通过，数量不代替范围。磁盘3508c91a仅清下载缓存及可恢复副本、wheel去重；约3.5GiB可用，完整原件二副本缺口仍在。原始request/轨迹未删。
 
 当前优先看S011完整端到端结果、Monitor新交核及两端自主连续目标/实际自主监视；真实异步程序后继版本/承诺前缀、可查询停止/资源交接、长期备份与正式Foundation验收仍未证足。不得用本增量或工程修复替代这些最终能力要求，继续围绕原工单研发，不标整个R06完成。
+
+## 2026-12-26 S012/S013 continuous-task evidence
+- S012: first yellow object completed verified placement/withdrawal; blue object had two verified intermediate placement/withdrawal windows, then a later release ended unknown. The final unknown is isolated; no post-unknown continuation is treated as execution. A separate `README.md` and `intermediate-releases.json` preserve exact task-window and release-terminal scopes.
+- S013: one independent run with the request-identity pagination patch. Yellow object completed verified placement/withdrawal; blue object lift/positive-Y transport was verified, final `hand_or_table` release entered unknown at step 2 (`release support lost`). This run did not have an online shadow observer, so its empty quarantine file is not an isolation proof. Do not claim S013 complete or use it as causal evidence for the pagination patch.
+- Both runs strengthen intermediate physical capability evidence while leaving S03/S04 dynamic autonomous revision, S05 full Native Duplex, S10 stable multi-object completion, I01 backup and final Foundation acceptance open. Server work is deferred to next week by Owner schedule, not a technical failure.
