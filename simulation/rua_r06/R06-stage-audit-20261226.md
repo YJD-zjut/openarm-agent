@@ -78,3 +78,7 @@ PYTHONPATH="$R06_SIM_SITE:$PWD:$PWD/.." \
 ### 开源技术复用边界
 
 R06继续复用项目参考库中固定版本的 Ora、Robodive、PyRUA-Skydive/Duplex、MuJoCo/robosuite和Contact Harness的可验证思想或既有接口。当前没有复制第三方代码、没有新增依赖，也没有把帧替换、时钟频率或队列状态当作物理抢占、安全停止或任务成功。若后续进入S03–S05，仅先做Shadow/只读对照，保留动作发布、执行回执、停稳及原始证据血缘。
+
+## 2026-12-26 回归覆盖计数更正
+
+此前的 `60/60` 是动态审计修正后的阶段计数。加入 H10-CR 释放对照回归及其后续现有测试后，使用同一项目解释器直接运行 `unittest discover -s rua_r06 -p 'test_*.py' -q` 的当前覆盖为 **71/71**，`run_regression.py --suite r06` 同样返回通过。两者不改写历史60项记录，当前报告应以71项作为现行本地测试覆盖数。
