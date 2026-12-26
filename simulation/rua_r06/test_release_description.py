@@ -10,6 +10,8 @@ class ReleaseDescription(unittest.TestCase):
         self.assertNotIn('Supported open only.',f['description'])
         self.assertIn('either continuity mode',f['description'])
         self.assertIn('confirmed table support at dispatch',f['description'])
+        self.assertIn('mutually exclusive with release_control',f['description'])
+        self.assertNotIn('Supported open may request stabilize_release',f['description'])
         for mode in ('hand_or_table','supported_open'):
             self.assertEqual(reserve(dict(grip=-1,drive_steps=14,release_control='zero_increment',release_continuity=mode)),14)
         with self.assertRaises(ValueError):reserve(dict(grip=-1,release_continuity='supported_open'))
