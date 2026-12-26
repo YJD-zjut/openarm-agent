@@ -109,7 +109,9 @@ class LocalRegions(PreviewRelocate):
         if not isinstance(query_id,str) or len(query_id)!=64 or any(c not in '0123456789abcdef' for c in query_id):
             raise ValueError('invalid query ID')
         directory=sim.run/'local-semantic-regions'
-        meta=json.loads((directory/(query_id+'.json')).read_bytes())
+        record=directory/(query_id+'.json')
+        if not record.is_file():raise ValueError('unknown query ID')
+        meta=json.loads(record.read_bytes())
         if meta['run']!=sim.run.name or meta['query_id']!=query_id:
             raise ValueError('foreign query')
         if meta['source_file']!=query_id+'-source.npz':
@@ -164,7 +166,9 @@ class LocalRegions(PreviewRelocate):
                 reply['_images']=[dict(type='text',text='Captured semantic response mask, not object identity or a new camera image.'),
                     dict(type='image_url',image_url=dict(url='data:image/png;base64,'+mask))]
             return reply
-        except (ValueError,KeyError,TypeError,IndexError,OSError) as exc:
+        except OSError:
+            return dict(error='local evidence unavailable',executed=False,dispatched=False,action_authorization=None)
+        except (ValueError,KeyError,TypeError,IndexError) as exc:
             return dict(error=str(exc)[:240],executed=False,dispatched=False,action_authorization=None)
 
     def images_for(self,sim,name,args,result):

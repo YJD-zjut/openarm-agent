@@ -72,5 +72,7 @@ empty=next(k.identity for k,_,_ in entries if k.count==0)
 errors=[]
 for args in [(b,a,y,x),(a,a,x,x),(a,b,y,x),(empty,b,empty+':1',y),('0'*64,b,x,y)]:
     errors.append(call(*args)['error'])
+assert errors[-1]=='unknown query ID' and all('/' not in e for e in errors)
+assert len(cases)==57 and len(journal)==22
 print(len(cases),errors)
 (out/'summary.json').write_text(json.dumps(dict(matches=len(cases),errors=errors,source_count=len(entries))))
