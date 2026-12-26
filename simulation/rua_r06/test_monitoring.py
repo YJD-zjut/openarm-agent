@@ -29,3 +29,56 @@ class Monitoring(unittest.TestCase):
         with self.assertRaises(ValueError):accept(dict(self.cmd,grip=-1),**self.state)
         self.cmd['watch_pixel']['pixel']=[384,0]
         with self.assertRaises(ValueError):accept(self.cmd,**self.state)
+
+
+class BodyStub:
+    diagnostic=unknown=readonly=False
+    def __init__(self):
+        from types import SimpleNamespace
+        import numpy as np
+        self.seen=set();self.log=SimpleNamespace(inflight=False);self.events=[];self.writes=0
+        self.snapshot=dict(snapshot_id='s',state_id='b')
+        self.arm=SimpleNamespace(data=dict(agentview=np.zeros((384,384,3),dtype=np.uint8)))
+        self.state='b'
+    def current(self):return dict(id=self.state)
+    def event(self,k,**kw):self.events.append((k,kw))
+    def feedback(self,c,r):return r
+    def actor(self,c,n,a):
+        self.writes+=1
+        self.prepare_motion(n,a,self.current())
+        return dict(status='motion_completed')
+    def prepare_motion(self,n,a,s):return {},dict(xyz=[0,0,.2],quat=[1,0,0,0]),54
+
+
+from rua_r06.monitoring import MonitoredMotion
+class Session(MonitoredMotion,BodyStub):pass
+
+
+class Invocation(unittest.TestCase):
+    def test_explicit_selection_does_not_move(self):
+        s=Session()
+        r=s.actor('q','monitor_next_move',dict(snapshot_id='s',pixel=[2,3]))
+        self.assertEqual(r['status'],'read');self.assertEqual(s.writes,0)
+        r=s.actor('m','move',{})
+        self.assertEqual(s.writes,1);self.assertIsNone(s.active_monitor)
+        self.assertIsNone(s.pending_monitor)
+
+    def test_stale_monitor_never_degrades_to_unmonitored_move(self):
+        s=Session();s.actor('q','monitor_next_move',dict(snapshot_id='s',pixel=[2,3]))
+        s.state='new'
+        self.assertEqual(s.actor('m','move',{})['status'],'not_started')
+        self.assertEqual(s.writes,0)
+        self.assertEqual(s.actor('m2','move',{})['status'],'motion_completed')
+
+    def test_unknown_and_duplicate(self):
+        s=Session();s.unknown=True
+        self.assertEqual(s.actor('q','monitor_next_move',dict(snapshot_id='s',pixel=[2,3]))['status'],'not_started')
+        with self.assertRaises(ValueError):s.actor('q','monitor_next_move',{})
+        self.assertEqual(s.writes,0)
+
+    def test_monitor_attaches_only_actual_move_not_preview(self):
+        s=Session();s.actor('q','monitor_next_move',dict(snapshot_id='s',pixel=[2,3]))
+        self.assertNotIn('watch_pixel',s.prepare_motion('move',{},s.current())[1])
+        s.active_monitor=s.pending_monitor
+        self.assertIn('watch_pixel',s.prepare_motion('move',{},s.current())[1])
+        self.assertNotIn('watch_pixel',s.prepare_motion('preview_move',{},s.current())[1])
