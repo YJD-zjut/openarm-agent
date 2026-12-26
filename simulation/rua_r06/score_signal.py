@@ -14,7 +14,7 @@ def score(root):
     chain=audit(root,'Panda')
     goal,=[e for e in ledger if e['kind']=='current_user_task']
     tags=[e['tag'] for e in ledger if e['kind']=='r05_config']
-    drafts={f'R06S{i:03}' for i in range(14,20)}
+    drafts={f'R06S{i:03}' for i in (*range(14,20),27,28,29)}
     draft=any(t in drafts for t in tags)
     if draft:check(len(tags)==1,'ambiguous draft identity')
     task='draft_task.txt' if draft else 'signal_task.txt'
@@ -25,7 +25,11 @@ def score(root):
     physical=lines(root/'evaluation/a11.jsonl')
     rows,_=partition(physical,ledger,[])
     profile=json.loads((root/'re_window.json').read_bytes())['signal']
-    if task=='air_task.txt':
+    early={'R06S027':('cue','early-live'),'R06S028':('cue','early-serial'),
+           'R06S029':('other','early-live')}
+    if len(tags)==1 and tags[0] in early:
+        check(profile==early[tags[0]][0],'early profile')
+    elif task=='air_task.txt':
         check(profile=={'R06S025':'aircue','R06S026':'airother'}[tags[0]],'airborne profile')
     else:
         check(profile in ('cue','late','other'),'profile')
@@ -57,8 +61,13 @@ def score(root):
     folder=root/'r06-opinion'
     info=json.loads((folder/'candidate-1.json').read_bytes())
     packet=info['source']
+    base=start['start_step']
+    expected=(base//5+2)*5
+    if len(tags)==1 and tags[0] in early:
+        check(start['mode']==early[tags[0]][1],'early mode')
+        expected=next(n for n in range(base+2,base+7) if n%5==0)
     check(packet['run']==root.name and packet['evidence']==opinion['evidence'] and
-          packet['step']==opinion['step']==(start['start_step']//5+2)*5,'source')
+          packet['step']==opinion['step']==expected,'source')
     wire=(folder/'1.wire').read_bytes()
     raw=(folder/'1.response').read_bytes()
     check(sha256(wire).hexdigest()==info['wire'] and sha256(raw).hexdigest()==info['response_sha'],'opinion hashes')

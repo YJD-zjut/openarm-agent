@@ -85,3 +85,16 @@ class Coverage(unittest.TestCase):
             self.assertEqual(s.writes,1)
             self.assertEqual(s.events[-1][0],'watch_failed')
             self.assertFalse(hasattr(s,'extra'))
+
+
+class Timing(unittest.TestCase):
+    def test_first_unambiguous_scheduled_frame(self):
+        from rua_r06.watch import review_step
+        for start in range(10,65):
+            for mode in ('live','serial'):
+                self.assertEqual(review_step(start,mode),(start//5+2)*5)
+                first=review_step(start,'early-'+mode)
+                self.assertEqual(first%5,0)
+                self.assertTrue(start+1 < first <= start+6)
+        with self.assertRaises(ValueError):
+            review_step(10,'invalid')

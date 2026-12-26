@@ -13,7 +13,7 @@ def main(argv):
     profile=argparse.ArgumentParser(add_help=False,allow_abbrev=False)
     from rua_r06.signal import PROFILES
     profile.add_argument('--signal',choices=tuple(PROFILES.values()))
-    profile.add_argument('--review-mode',choices=('live','serial'))
+    profile.add_argument('--review-mode',choices=('live','serial','early-live','early-serial'))
     profile.add_argument('--motion-monitor',action='store_true')
     profile.add_argument('--memory-index',action='store_true')
     options,rest=profile.parse_known_args(rest)

@@ -19,11 +19,18 @@ def render(run,entry):
         return message(frame)
 
 
+def review_step(initial,mode):
+    # The post-step image at initial+1 precedes the renderer intervention.
+    if mode in ('early-live','early-serial'):
+        return ((initial+1)//5+1)*5
+    if mode in ('live','serial'):
+        return (initial//5+2)*5
+    raise ValueError('unknown review mode')
+
+
 def advise(root,folder,initial,goal,call_id,mode,window):
     """Pick the same target sample in both arms. Never infer a movement outcome."""
-    # Second strictly post-start sample avoids a capture coincident with the
-    # renderer update. The trigger is part of the experimental design only.
-    step=(initial//5+2)*5
+    step=review_step(initial,mode)
     def emit(kind,**fields):
         with (folder/'feed.jsonl').open('a') as log:
             print(json.dumps(dict(kind=kind,ns=time.monotonic_ns(),**fields)),file=log)
@@ -39,7 +46,7 @@ def advise(root,folder,initial,goal,call_id,mode,window):
     packet=read_live(root/f'r05-frame-{step}.npz',root.name)
     if packet['step']!=step or packet['capture_ns']<window.started_ns:
         raise ValueError('frame identity')
-    if mode=='serial':window.wait()
+    if mode in ('serial','early-serial'):window.wait()
     image=render(root,packet)
     wire=dict(model='qwen4',temperature=0,reasoning_effort='none',max_tokens=4096,
               tools=[],messages=[dict(role='system',content=
