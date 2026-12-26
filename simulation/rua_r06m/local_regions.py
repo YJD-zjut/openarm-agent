@@ -134,6 +134,9 @@ class LocalRegions(PreviewRelocate):
                  meaning='actual local professional call; not source capture, agent delivery or control'),allow_nan=False),file=f)
         return meta
 
+    def segment_once(self,obs,description):
+        return segment_observation(obs,description)
+
     def region_context(self,regions,region):
         return {}
 
@@ -177,7 +180,7 @@ class LocalRegions(PreviewRelocate):
                 data=dict(args);description=data.pop('description')
                 obs,archive=source(sim,**data)
                 start=monotonic_ns()
-                result=segment_observation(obs,description)
+                result=self.segment_once(obs,description)
                 end=monotonic_ns()
                 meta=self._store(sim,result,archive,start,end)
                 return dict(query_id=meta['query_id'],result=result.page(),

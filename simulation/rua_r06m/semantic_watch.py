@@ -136,6 +136,11 @@ class SemanticWatch(BodyView):
     def _store(self,*args,**kwargs):
         with self.storage:return super()._store(*args,**kwargs)
 
+    def segment_once(self,obs,description):
+        def predict(*args):
+            with self.device:return self.predictor(*args)
+        return segment_observation(obs,description,predictor=predict)
+
     def _predict(self,stop,*args):
         with self.device:
             if stop.is_set():
