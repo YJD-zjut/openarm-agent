@@ -110,4 +110,4 @@ for tag in ['R06S020','R06D009']:
     assert item['decision_count']==sum(result['summary'].values())
     assert item['orphan_dispatch_execution_ids']==result['orphan_dispatch']
     verified.append(case['run'])
-(out/'sample_check.json').write_text(json.dumps(dict(verified=verified,remaining=sorted(set(cases)-set(verified))),indent=2))
+(OUT/'sample_check.json').write_text(json.dumps(dict(verified=verified,remaining=sorted(set(cases)-set(verified))),indent=2))
