@@ -730,3 +730,4 @@ M03-R06QUERY2 Monitor laptop isolated_job -m rua_r06m.persistent_read_check same
 I01-R06PACKS13 Monitor laptop isolated_job -m rua_r06m.suffix_unpack s13 fixed952ecc77 all130 submitted raw members plus original208 manifest, no simulation/model.
 I01-R06SERA13 Monitor laptop isolated_job -m rua_r06m.serial_audit 13 original58 exchanges, live task boundary, all14 actual dispatches, original costs and unknown. Independent read-only.
 I01-R06MID13 Monitor laptop isolated_job -m rua_r06m.intermediate12 13 per-close prefix physical windows and model historical input of original S013; check unknown [6,7], retain raw ending without success label, zero physics/model.
+I01-R06HOME1 Monitor laptop isolated_job -m rua_r06m.home_analysis original local professional output vs legacy selection, unchanged image figures, original S012/S013 per-substep contact timelines, no model or physics. R05M-jobs/I01-R06HOME1.
