@@ -20,7 +20,7 @@ OUT=Path(os.environ['R04_OUTPUT'])
 def save(path,record):
     with path.open('x') as f:json.dump(record,f,indent=2,allow_nan=False)
 
-def main(reference):
+def main(reference,*,predictor=None):
     policy=PreviewRelocate(semantic_port=19156)
     sim=policy.sim_class(policy.setup()[0])
     ended,finished,started,analyzing=Event(),Event(),Event(),Event()
@@ -60,7 +60,7 @@ def main(reference):
                          request_role='developer fixed professional query',description='blue cube')
                 try:
                     obs=feed.observation(source,camera)
-                    regions=segment_observation(obs,'blue cube')
+                    regions=segment_observation(obs,'blue cube',predictor=predictor)
                     stem=str(item['seq'])+'-'+camera
                     target=OUT/(stem+'.npz')
                     np.savez_compressed(target,probability=regions.probability,labels=regions.labels)

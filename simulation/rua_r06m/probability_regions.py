@@ -109,11 +109,11 @@ class ProbabilityRegions:
         return self.obs.geometry(self.mask(region_id),current_state_id)
 
 
-def segment_observation(obs,description,*,threshold=.5):
+def segment_observation(obs,description,*,threshold=.5,predictor=None):
     """One professional-model query on actual captured pixels, no new exposure."""
     derived=_coherent(obs)
     original=binding(obs)
-    probability,metadata=predict(obs.view,[description])[0]
+    probability,metadata=(predict if predictor is None else predictor)(obs.view,[description])[0]
     if binding(obs)!=original or _derived(obs)!=derived:
         raise ValueError('source changed during inference')
     return ProbabilityRegions(obs,probability,description,metadata,threshold=threshold)
