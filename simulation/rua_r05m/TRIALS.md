@@ -681,3 +681,4 @@ I01-R06CUE34B Monitor laptop isolated_job -m rua_r06m.cue_audit. Same physical s
 I01-R06CUE34C Monitor laptop isolated_job -m rua_r06m.cue_audit. Same read-only package, extend to bilateral lift from reset terminal, actual post-lift Y, neighbor, support drift and withdrawal.
 I01-R06HAND4 Monitor laptop isolated_job -m rua_r06m.handoff4. Offline readback and compact SHA handoff of RAW4 and 97 client journals for Scientist b981b27e. Job dir only, no server.
 I01-R06HAND4B Monitor laptop isolated_job -m rua_r06m.handoff4. Same inputs. Accept indexed canonical relative subpaths for segment-7 assets, retaining path safety and hashes.
+M02-R06AXIS1 Monitor laptop isolated_job -m rua_r06m.axis_review. E04 full 97 local turns; check fixed-axis geometry against measured orientation, unchanged radial output and synthetic reachable projections. No dispatch/server/production.

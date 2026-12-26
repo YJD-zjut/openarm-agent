@@ -118,3 +118,21 @@ class RadialSpace(BodySpace):
     """Same checker and action authority, with nominal radial bounds."""
     def descriptor(self, sim):
         return lambda value: describe_at(sim, value)
+
+
+class AxisSpace(RadialSpace):
+    """Research variant only. Keep frozen RadialSpace and original routes unchanged."""
+    def descriptor(self, sim):
+        from .axis_scope import axis_scope
+        previous = super().descriptor(sim)
+        def describe(value):
+            result = previous(value)
+            relative = result.get('relative_geometry')
+            if relative is not None and 'nominal_radial_bounds' in relative:
+                g = result['geometry']
+                offset = fk(sim.d)[:3,:3] @ np.asarray(g['wrist_axis_point_in_tcp'])
+                axes = axis_scope(dict(g, base_wrist_offset_m=offset.tolist()))
+                if axes is not None:
+                    relative['nominal_axis_scope'] = axes
+            return result
+        return describe
