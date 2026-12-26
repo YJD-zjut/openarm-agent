@@ -19,8 +19,8 @@ tools=list(map(json.loads,(job/'tools.jsonl').read_bytes().splitlines()))
 action=tools[4]
 assert action['name']=='execute_grasp_attempt'
 received={}
-for turn in (5,12):
-    tool=tools[turn-1]
+reads=[t for t in tools if t['name']=='read_region_watch']
+for turn,tool in zip((5,12),reads,strict=True):
     assert tool['name']=='read_region_watch' and tool['start']>action['end']
     echo,=[m for m in load(str(turn+1)+'.request.json')['messages'] if m.get('tool_call_id')=='fix-'+str(turn)]
     assert json.loads(echo['content'])==calls[turn]
