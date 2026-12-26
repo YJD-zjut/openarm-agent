@@ -18,12 +18,17 @@ def score(root):
     draft=any(t in drafts for t in tags)
     if draft:check(len(tags)==1,'ambiguous draft identity')
     task='draft_task.txt' if draft else 'signal_task.txt'
+    if tags in (['R06S025'],['R06S026']):
+        task='air_task.txt'
     check(goal['task']==Path(__file__).with_name(task).read_text().strip(),'goal')
     verify_boxes(root/'actual.xml','R05W')
     physical=lines(root/'evaluation/a11.jsonl')
     rows,_=partition(physical,ledger,[])
     profile=json.loads((root/'re_window.json').read_bytes())['signal']
-    check(profile in ('cue','late','other'),'profile')
+    if task=='air_task.txt':
+        check(profile=={'R06S025':'aircue','R06S026':'airother'}[tags[0]],'airborne profile')
+    else:
+        check(profile in ('cue','late','other'),'profile')
     clock=lines(root/'clock.jsonl')
     changes=[c for c in clock if c['kind']=='renderer_change_after_sample']
     check(len(changes)<=1,'multiple events')

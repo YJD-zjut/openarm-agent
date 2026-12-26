@@ -2,7 +2,7 @@
 from rua_r05.clock import SensorClock
 from r04_clock import CueClock
 
-PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer')}
+PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer','aircue','airother')}
 
 
 class SignalClock(SensorClock):
@@ -13,7 +13,14 @@ class SignalClock(SensorClock):
         self.anchor=None
         self.changed=False
 
-    def begin_action(self,count,action):
+    def begin_action(self,count,action,*,cmd=None,facts=None):
+        if self.case in ('aircue','airother'):
+            # Experimental timing only. Never require the agent to arm a watch.
+            if (self.anchor is None and action=='carry' and isinstance(cmd,dict)
+                    and set(cmd)-{'watch_pixel'}=={'xyz','quat'}
+                    and facts==dict(empty=False,supported=False,opposed_recent=True)):
+                self.anchor=count
+            return
         trigger='carry' if self.case=='transfer' else 'close'
         if self.anchor is None and action==trigger:
             self.anchor=count
@@ -25,7 +32,7 @@ class SignalClock(SensorClock):
             tick=self.anchor+1
             if self.case=='late':tick=(self.anchor//self.period_steps+2)*self.period_steps
             if count==tick:
-                CueClock.change(sim,'other' if self.case=='other' else 'cue')
+                CueClock.change(sim,'other' if self.case in ('other','airother') else 'cue')
                 self.record('renderer_change_after_sample',count,float(state['time']))
                 self.changed=True
         super().after(count,obs,state,cu,sim)

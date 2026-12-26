@@ -7,7 +7,10 @@ flock -n 9
 p=$1
 id=$3
 task=signal_task
+extra=()
 case "$id" in
+    S025) signal=aircue mode=live task=air_task extra=(--motion-monitor);;
+    S026) signal=airother mode=live task=air_task extra=(--motion-monitor);;
     S014) signal=cue mode=live task=draft_task;;
     S015) signal=other mode=live task=draft_task;;
     S016) signal=late mode=live task=draft_task;;
@@ -40,4 +43,4 @@ PY
 mkdir -p runs/r06-memory runs/r06-jobs
 mkdir runs/r06-jobs/R06${id}
 (set -C; : > runs/r06-memory/${id}.jsonl)
-exec "$p" -u -m rua_r06 panda -- --signal "$signal" --review-mode "$mode" --id "R06${id}" --scene R05W  --task-file "$PWD/rua_r06/$task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r06-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r06-jobs/R06${id}/log 2>&1
+exec "$p" -u -m rua_r06 panda -- "${extra[@]}" --signal "$signal" --review-mode "$mode" --id "R06${id}" --scene R05W  --task-file "$PWD/rua_r06/$task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r06-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r06-jobs/R06${id}/log 2>&1
