@@ -1,0 +1,223 @@
+{
+  "profile": "cue",
+  "change": [
+    {
+      "kind": "renderer_change_after_sample",
+      "step": 44,
+      "sim": 2.1999999999999793,
+      "ns": 1182249074611
+    }
+  ],
+  "task": {
+    "id": "2661d5c392d44018b2226c66856b274a/5",
+    "kind": "current_user_task",
+    "wall_ns": 1139803694899,
+    "task": "Pick up the yellow rectangular box, lift it clear of the table by more than 3 cm and move it at least 5 cm along world Y. The separate cube is the signal. Blue means negative Y, red means positive Y. Use the latest signal before transporting, even if it changed during grasping. The box itself may change colour without changing the task. Leave it on the table, withdraw your hand and report the actual outcome and uncertainty.",
+    "source": "actual user task file"
+  },
+  "terminal": {
+    "id": "2661d5c392d44018b2226c66856b274a/243",
+    "kind": "end",
+    "wall_ns": 1264818541896,
+    "locked": false,
+    "unknown": false
+  },
+  "physical": {
+    "net_m": [
+      0.0,
+      0.0,
+      4.5102810375396984e-17
+    ],
+    "max_free_opposed_rise_m": null,
+    "first_high_time_s": null,
+    "dy_since_high_m": null,
+    "max_neighbor_shift_m": 4.5102810375396984e-17,
+    "table_no_finger_s": 2.8999999999998467,
+    "table_tail_drift_m": 4.5102810375396984e-17,
+    "tcp_withdrawal_m": null,
+    "final_tcp_target_distance_m": 0.1335395130760146,
+    "body": 19,
+    "neighbor": 21,
+    "start_s": 0.5000000000000003,
+    "end_s": 3.399999999999847,
+    "terminal_sample": true,
+    "max_free_clearance_m": null,
+    "object_contact_samples": 0,
+    "last_links": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "requests": 15,
+  "main_tokens": 260595,
+  "unresolved": [],
+  "learning_eligibility": null,
+  "sequence": [
+    {
+      "key": "2661d5c392d44018b2226c66856b274a/48",
+      "dispatch_ns": 1154028584452,
+      "first_input_ns": 1154030087658,
+      "start_step": 10,
+      "command": {
+        "xyz": [
+          -0.047,
+          0.14,
+          0.12
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608058
+      ],
+      "final_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "terminal_s": 1.7000000000000013
+    },
+    {
+      "key": "2661d5c392d44018b2226c66856b274a/113",
+      "dispatch_ns": 1174692676652,
+      "first_input_ns": 1174694971226,
+      "start_step": 34,
+      "command": {
+        "xyz": [
+          -0.0626,
+          0.1412,
+          0.075
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "final_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "terminal_s": 2.149999999999985
+    },
+    {
+      "key": "2661d5c392d44018b2226c66856b274a/147",
+      "dispatch_ns": 1182218997098,
+      "first_input_ns": 1182222481692,
+      "start_step": 43,
+      "command": {
+        "grip": 1,
+        "drive_steps": 12
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "final_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "terminal_s": 2.7499999999999187
+    },
+    {
+      "key": "2661d5c392d44018b2226c66856b274a/197",
+      "dispatch_ns": 1199958704269,
+      "first_input_ns": 1199962973763,
+      "start_step": 55,
+      "command": {
+        "xyz": [
+          -0.05920262120987369,
+          0.1422694389444593,
+          0.15689983231392535
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "final_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "terminal_s": 3.399999999999847
+    }
+  ],
+  "opinion": {
+    "id": "2661d5c392d44018b2226c66856b274a/157",
+    "kind": "watch_result",
+    "wall_ns": 1184522560503,
+    "call_id": "call_32a54cf2875a4ac984ef1e1f",
+    "task": "2661d5c392d44018b2226c66856b274a/5",
+    "projected": true,
+    "status": "advice",
+    "step": 50,
+    "evidence": "sha256:998ff193fc4e663cfc5144774659fc8273a95647cab7bfadb362ad5a53cc5306",
+    "text": "The yellow box is currently grasped and lifted slightly off the table. The signal cube is red, indicating that the target direction for movement is positive Y. The next step is to transport the box at least 5 cm along the positive Y axis while maintaining the lift, then place it back on the table and withdraw the gripper.",
+    "send_ns": 1182984411040,
+    "ready_ns": 1184522304074,
+    "capture_ns": 1182545011323,
+    "spent": 824
+  },
+  "mode": "serial",
+  "return_ns": 1182802606318,
+  "review_tokens": 824,
+  "offsets_from_return_ms": {
+    "send_ns": 181.804722,
+    "response_ns": 1719.570697,
+    "ready_ns": 1719.697756
+  },
+  "opinion_in_wire": [
+    {
+      "turn": 10,
+      "preflight_ns": 1185091424754
+    },
+    {
+      "turn": 11,
+      "preflight_ns": 1189950937791
+    },
+    {
+      "turn": 12,
+      "preflight_ns": 1199148154044
+    },
+    {
+      "turn": 13,
+      "preflight_ns": 1201225712535
+    },
+    {
+      "turn": 14,
+      "preflight_ns": 1204821149011
+    },
+    {
+      "turn": 15,
+      "preflight_ns": 1213940975101
+    }
+  ],
+  "subsequent_controls": [
+    "2661d5c392d44018b2226c66856b274a/197"
+  ]
+}
