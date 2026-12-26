@@ -30,7 +30,8 @@ class ReleaseBoundaryAuditTest(unittest.TestCase):
     def test_confirmed_release_has_no_prior_guard_anomaly(self):
         out = summarize(self.make_run(unknown=False))
         self.assertFalse(out['receipt']['unknown'])
-        self.assertTrue(out['terminal_observation']['stability_claim_allowed'])
+        self.assertFalse(out['terminal_observation']['stability_claim_allowed'])
+        self.assertEqual(out['terminal_observation']['stability_evidence_status'], 'not_assessed_by_this_audit')
 
 
 if __name__ == '__main__':

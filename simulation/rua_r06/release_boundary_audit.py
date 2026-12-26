@@ -51,7 +51,8 @@ def summarize(run_dir):
             'object_links': {k: v.get('links') for k, v in terminal.get('objects', {}).items()},
             'terminal_flag': terminal.get('terminal'),
             'preceded_by_guard_anomaly': first is not None,
-            'stability_claim_allowed': first is None,
+            'stability_claim_allowed': False,
+            'stability_evidence_status': 'not_assessed_by_this_audit',
         },
         'post_release_motion_records': [
             {'action': a.get('action'), 'start': a.get('start'), 'end': a.get('end'),
