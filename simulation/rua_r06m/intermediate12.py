@@ -6,8 +6,9 @@ from .release_sequence import OUT,rows,geom,sides,table,delta
 from .serial_audit import metrics
 
 
-def main():
-    root,=(OUT.parent/'I01-R06PACKS12/R06S012').glob('?'*32)
+def main(n=12):
+    assert n in (12,13)
+    root,=(OUT.parent/f'I01-R06PACKS{n}/R06S{n:03d}').glob('?'*32)
     log_path,=root.glob('?'*32+'.jsonl')
     log=list(rows(log_path))
     ops=list(rows(root/'control/audit.jsonl'))[1:]
@@ -15,7 +16,7 @@ def main():
     by_id={o['receipt']['execution']:[r for r in samples if r['key'][0]==o['receipt']['execution']] for o in ops}
     join,=[e for e in log if e['kind']=='research_followup']
     split=sum(e['kind']=='dispatch' for e in log[:log.index(join)])
-    assert split==9 and len(ops)==32
+    assert (split,len(ops))==((9,32) if n==12 else (7,14))
     known=ops[:-1]
     assert all(x['receipt']['status']=='segment_finished' for x in known)
     assert ops[-1]['receipt']['status']=='unknown'
@@ -59,9 +60,9 @@ def main():
     unknown=by_id[ops[-1]['receipt']['execution']]
     first=next(r for r in unknown if r['error'])
     receipt=ops[-1]['receipt']
-    assert first['index']==receipt['first']['sample']==[2,22]
+    assert first['index']==receipt['first']['sample']==([2,22] if n==12 else [6,7])
     assert all(r['time']>=first['time'] for r in unknown if r['error'])
-    assert unknown[-1]['terminal'] and receipt['steps']==2 and len(unknown)==51
+    assert unknown[-1]['terminal'] and len(unknown)==receipt['steps']*25+1
     bad_id=receipt['execution']
     dispatch=[e for e in log if e['kind']=='dispatch']
     assert dispatch[-1]['execution']==bad_id
@@ -73,7 +74,7 @@ def main():
         last_fingers=sides(unknown[-1],21),later_dispatches=0,confirmed_physical_stop=None)
     history=[]
     source_hashes={}
-    for turn in range(1,84):
+    for turn in range(1,1+sum(e['kind']=='charge' for e in log)):
         wp,rp=root/f'{turn}.wire',root/f'{turn}.response'
         w=json.loads(wp.read_bytes())
         m=w['messages'];reply=json.loads(rp.read_bytes())['choices'][0]['message']
@@ -104,4 +105,6 @@ def main():
     print('paged',[(h['turn'],h['past_release_arguments']) for h in history if h['paged']])
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import sys
+    main(int(sys.argv[1]) if len(sys.argv)>1 else 12)
