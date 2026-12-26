@@ -759,3 +759,5 @@ I01-R06LINE20 Monitor laptop isolated_job -m rua_r06m.lineage20 . Fixed 1ee21c73
 I01-R06LINE20B Monitor laptop isolated_job -m rua_r06m.lineage20 . Add exact ID comparison and separate unbound status/name counts before attributing missing links. Same fixed archived input only.
 I01-R06LINE20C Monitor laptop isolated_job -m rua_r06m.lineage20 . Compare recently published 11de9fbb samples S020 and D009 against raw records. Third run missing locally, no substitution. No inference or dynamics.
 I01-R06LINE20D Monitor laptop isolated_job -m rua_r06m.lineage20 . LINE20C evidence write failed from variable typo, preserve failure. Same two samples, raw records only.
+I01-R06LINE21 Monitor laptop isolated_job -m rua_r06m.lineage20 43f1fdcc . Same archived originals and mutations, only Scientist tracer varies. No model or physics.
+I01-R06LINE22 Monitor laptop isolated_job -m rua_r06m.lineage20 cd50f5af . Same archived originals and mutations for second fixed tracer update. No model or physics.

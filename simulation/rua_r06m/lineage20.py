@@ -5,8 +5,13 @@ from copy import deepcopy
 import json,runpy
 from .contrast14 import load,SRC,OUT
 
-p=SRC/'1ee21c73_trace.py'
-assert sha256(p.read_bytes()).hexdigest()=='cc20723bd587668193dd471f162f343af979330d749a585fd023de1eadb52ed0'
+import sys
+version=sys.argv[1] if len(sys.argv)>1 else '1ee21c73'
+hashes={'1ee21c73':'cc20723bd587668193dd471f162f343af979330d749a585fd023de1eadb52ed0',
+        '43f1fdcc':'60e87f7e30b9102ec12f34c487ea379e05dba9ed999e5a8ae884857cf531ce9c',
+        'cd50f5af':'36957df73fdbb17e92b0a33255e57b2d78f76dddfa9fc9be2600fa2c6d6f72b8'}
+p=SRC/(version+'_trace.py')
+assert sha256(p.read_bytes()).hexdigest()==hashes[version]
 trace=runpy.run_path(str(p))['trace']
 
 
@@ -93,7 +98,7 @@ for variant in ('duplicate_decision','receipt_before_dispatch','missing_status',
     changes[variant]=review(rows,s['ops'])
     assert changes[variant]['problems']
     print(variant,changes[variant].get('summary'),changes[variant].get('trace_error'))
-(OUT/'result.json').write_text(json.dumps(dict(original=report,mutations=changes),indent=2))
+(OUT/'result.json').write_text(json.dumps(dict(source=version,original=report,mutations=changes),indent=2))
 
 samples=(SRC/'11de9fbb.json').read_bytes()
 assert sha256(samples).hexdigest()=='2c0d1e8e6b3ae76a062810cbf1158fe429452f683294fbb59a3a85d56b2d8b07'
