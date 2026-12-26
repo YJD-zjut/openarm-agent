@@ -208,6 +208,90 @@ def signal(c, by, wire, calls, rows):
                 main=frames, sampled_box=physical(nearest,19), sampled_cube=physical(nearest,21),
                 opinion=text, cost=record['spent'], wire=record['wire'], response=record['response_sha'])
 
+def frame_handoff(c, by, wire, rows):
+    """Compare archived arrays to actual messages, not the actor's frame score."""
+    folder=SRC/c['tag']
+    manifest={v.split(None,1)[1]:v.split()[0] for v in (folder/'originals.sha256').read_text().splitlines()}
+    def extra(file):
+        raw=file.read_bytes()
+        assert sha256(raw).hexdigest()==manifest[c['run']+'/'+str(file.relative_to(folder))]
+        return raw
+    assert not [s for s in manifest if '/r06-opinion/' in s and s.endswith(('.wire','.response'))]
+    begin,ev,end=[one(by(k)) for k in ('watch_start','watch_result','watch_return')]
+    assert begin['call_id']==ev['call_id']==end['call_id'] and ev['projected']
+    assert begin['task']==ev['task']==one(by('current_user_task'))['id']
+    assert one(by('current_user_task'))['task']==(SRC/'c3470947/draft_task.txt').read_text().strip()
+    row=one(x for x in rows if x['call']==ev['call_id'])
+    receipt=one(r for r in by('receipt') if r['call_id']==row['call'])
+    n=row['turn']
+    step=ev['step']
+    assert row['action']=='close' and begin['start_step']==row['from_step']<step<=row['to_step']
+    following=rows[rows.index(row)+1]
+    clock=list(map(json.loads,c['content'][c['run']+'/clock.jsonl'].splitlines()))
+    window=[r for r in clock if row['from_step']<r['step']<=row['to_step']]
+    inputs=[r for r in window if r['kind']=='input']
+    assert len(inputs)==row['to_step']-row['from_step']
+    sample=one(r for r in window if r['kind']=='sample' and r['step']==step)
+    pub=one(r for r in window if r['kind']=='publish' and r['step']==step)
+    change=one(r for r in clock if r['kind']=='renderer_change_after_sample')
+    assert begin['started_ns']<=change['ns']<=ev['capture_ns']<=sample['ns']<=pub['ns']
+    assert pub['ns']<=ev['received_ns']<=ev['ready_ns']<=ev['wall_ns']
+    assert pub['ns']<=receipt['wall_ns']<=end['returned_ns']<=ev['wall_ns']<=by('preflight')[n]['wall_ns']
+    feed=list(map(json.loads,extra(folder/'r06-opinion/feed.jsonl').splitlines()))
+    src=one(e['source'] for e in feed if e['kind']=='queued' and e['source']['step']==step)
+    assert src['run']==c['run'] and src['evidence']==ev['evidence'] and src['capture_ns']==ev['capture_ns']
+    assert src['sim_s']==pub['sim']==sample['sim']
+    files=sorted(folder.glob('r05-frame-*.npz'))
+    frames={int(f.stem.split('-')[-1]):extra(f) for f in files}
+    assert 'sha256:'+sha256(frames[step]).hexdigest()==ev['evidence']
+    photos=[]
+    for t,w in wire.items():
+        for m in w['messages']:
+            if m.get('role')!='user' or not isinstance(m['content'],list):continue
+            label=m['content'][0].get('text','')
+            if label.startswith('Historical dual image during this command'):
+                assert ev['evidence'] in label and ('step %d,'%step) in label
+                photos.append((t,m))
+    assert photos[0][0]==n+1 and all(m==photos[0][1] for t,m in photos)
+    picture=photos[0][1]
+    pair=list(images(picture))
+    assert len(pair)==2
+    with np.load(BytesIO(frames[step]),allow_pickle=False) as a:
+        assert a['time']==src['sim_s'] and a['capture_ns']==ev['capture_ns'] and a['step']==step
+        for k,v in json.loads(picture['content'][0]['text'].split('permission. ')[1]).items():
+            assert np.array_equal(a[k],v)
+        for k,v in src['state'].items():assert np.array_equal(a[k],v)
+        for k,v in zip(('agentview','robot0_eye_in_hand'),pair):assert np.array_equal(a[k],v)
+    first=next(im for m in wire[1]['messages'] for im in images(m))
+    r,g,b=first.astype(int).transpose(2,0,1)
+    blue=(b>r+50)&(b>g+50)
+    rr,gg,bb=pair[0].astype(int).transpose(2,0,1)
+    assert first.shape==pair[0].shape and blue.any()
+    visible=one(json.loads(m['content']) for m in wire[n+1]['messages'] if m.get('tool_call_id')==row['call'])
+    assert visible['execution']==row['id'] and visible['steps']==row['to_step']
+    assert visible['body']['contact_checks']==receipt['result']['body']['contact_checks']
+    samples=[physical(p,19) for p in c['points'] if p['key'][0]==row['id']]
+    at=one(v for v in samples if v['t']==sample['sim'])
+    ready=ev['ready_ns']
+    anchors=dict(last_input=inputs[-1]['ns'],last_sample=max(e['ns'] for e in window if e['kind']=='sample'),
+                 return_ns=end['returned_ns'])
+    delta={k:(ready-v)/1e6 for k,v in anchors.items()}
+    first_input=one(e for e in clock if e['step']==following['from_step']+1 and e['kind']=='input')
+    assert by('delivery')[n]['wall_ns']<first_input['ns'] and following['turn']>n
+    moves=one(t['function']['description'] for t in wire[following['turn']]['tools'] if t['function']['name']=='move')
+    before=wire[following['turn']]['messages']
+    return dict(mode=begin['mode'],sample=step,source=src,change=change,close=row['id'],return_step=row['to_step'],
+        projected_turns=[t for t,_ in photos],first_turn=n+1,frame_files=list(frames),
+        initial_blue_pixels=int(blue.sum()),later_red_in_initial_blue=int((blue&(rr>gg)&(rr>bb)).sum()),
+        exact_pair_rgb=[sha256(im.tobytes()).hexdigest() for im in pair],
+        at_frame=at,at_end=samples[-1],received_checks=visible['body']['contact_checks'],
+        first_contact_minus_frame_ms=1000*(next(s['t'] for s in samples if s['any'])-at['t']),
+        ready_minus_ms=delta,next_input_after_return_ms=(first_input['ns']-end['returned_ns'])/1e6,
+        next_execution=following['id'],next_action_turn=following['turn'],move_description=moves,
+        next_has_task=any(supplied(m,one(by('current_user_task'))['task']) for m in before),
+        completion_tokens=sum(json.loads(c['content'][c['run']+f'/{t}.response'])['usage']['completion_tokens'] for t in wire))
+
+
 def audit(number):
     tag='R06S%03d'%number
     c=load(tag)
@@ -317,7 +401,8 @@ def audit(number):
             assert fn['name']=='save_asset' and json.loads(fn['arguments'])['value']==v['value']
             assert one(r['result'] for r in by('asset_result') if r['call_id']==cid)['saved']==v
             assets.append(dict(turn=n,**v))
-    review=signal(c,by,wire,calls,rows) if by('watch_start') else None
+    handoff=bool(by('watch_start') and one(by('watch_start'))['mode'].startswith('frame-'))
+    review=signal(c,by,wire,calls,rows) if by('watch_start') and not handoff else None
     attempts=[]
     for cid,(n,fn) in calls.items():
         if fn['name']!='save_asset':continue
@@ -378,7 +463,7 @@ def audit(number):
             tcp_gap_mm=math.dist(edge[0]['tcp'],edge[1]['tcp'])*1000,
             generated=sum(json.loads(raw(f'{i}.response'))['usage']['completion_tokens'] for i in wire),
             task_tokens=[sum(t['cost'] for t in phase) for phase in (turns[:split],turns[split:])])
-    report=dict(note_attempts=attempts,succession=succession,run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
+    report=dict(frame=frame_handoff(c,by,wire,rows) if handoff else None,note_attempts=attempts,succession=succession,run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
         main_cost=spent,turns=turns,control_steps=ops[-1]['end'],physics_samples=pos,rows=rows,
         end=log[-1],spans=spans,assets=assets,opinion=review,reads=len(by('review_read')),
         memory_calls=sum(r['tools'].count('query_memory') for r in turns))
