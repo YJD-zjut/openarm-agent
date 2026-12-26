@@ -712,3 +712,4 @@ I01-R06JOIN1 Monitor laptop isolated_job -m unittest -v rua_g.test_open rua_r06m
 I01-R06PACK10 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 10 . Original subset R06S010 661a23ec and D003 1cfb27ea, independently verify 75+13 hashes, offline only.
 I01-R06PACKD4 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d4 . D004 5dabd8ae match 13 portable SHA, no control or inference.
 I01-R06PACKD5 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d5 . D005 f08dfe82 match 13 portable hashes, no control or inference.
+I01-R06REL10 Monitor laptop isolated_job -m rua_r06m.release_sequence . S001,S002,S010,D003–5 raw packets, first off-table scan and permissions, matching physical fields, hold, release and withdrawal. No physics or inference.
