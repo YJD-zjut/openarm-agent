@@ -26,7 +26,7 @@ def choose(image,colour):
 
 
 def run(tag,colour):
-    check((tag,colour) in [('R06D001','blue'),('R06D002','yellow')],'registered condition')
+    check((tag,colour) in [('R06D001','blue'),('R06D002','yellow'),('R06D007','yellow')],'registered condition')
     root=Path('runs/85444851ac7a43b982a05c6154819b62')
     manifests=Path('rua_r06/results/R06S007/originals.sha256')
     refs={k:h for h,k in (l.split('  ',1) for l in manifests.read_text().splitlines())}
@@ -62,7 +62,10 @@ def run(tag,colour):
             if not s.unknown and r['status'] in ('motion_completed','partial'):
                 read=s.actor('read-after','read_body_state',{})
                 s.event('monitor_witness_read',result=read)
-                if tag=='R06D002' and (r['status']=='motion_completed' or
+                if tag=='R06D007':
+                    from rua_r06.handoff import pause
+                    pause(s,r)
+                if tag in ('R06D002','R06D007') and (r['status']=='motion_completed' or
                         r.get('reason')=='visual_revocation'):
                     current=s.current()
                     next_goal=(np.array(current['eef'])+np.array([0,.01,0])).tolist()
