@@ -61,7 +61,9 @@ with Resident(out/'professional-service',out.name,'cpu',port=int(sys.argv[1])) a
             for r in readers:r.stop.set()
             for r in readers:r.thread.join()
             for c in [*consumers,broken,delay]:c.thread.join()
-        assert broken.error and broken.cursor==0 and delay.cursor==2 and blocked==sinks[0]
+        assert broken.error and broken.cursor==0 and delay.cursor==2 and len(blocked)==len(sinks[0])
+        for x,y in zip(blocked,sinks[0],strict=True):
+            assert dict(x,read_ns=y['read_ns'],prepared_ns=y['prepared_ns'])==y
         assert all(c.cursor==2 and not c.error for c in consumers)
         assert len(client.records)==6 and all(r['delivered'] for r in client.records)
         report.update(broken=broken.error,slow_cursor=delay.cursor,packets=sinks)
