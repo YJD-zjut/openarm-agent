@@ -23,6 +23,8 @@ def audit(root):
     assert read('layout.json')=={'block0':18} and not cfg.get('margin11')
     m=make(cfg)
     d=mj.MjData(m)
+    assert m.opt.integrator==mj.mjtIntegrator.mjINT_IMPLICITFAST
+    shifts={k:[] for k in (-2,-1,0,1)}
     recorded=read('contacts.json')
     with np.load(root/'physics.npz',allow_pickle=False) as ar:
         ts,q,v,u=[ar[k] for k in ['time','qpos','qvel','ctrl']]
@@ -47,6 +49,16 @@ def audit(root):
         assert d.time==t
         prior=edges(recorded[i])
         now=edges([(contact_name(m,c.geom1),contact_name(m,c.geom2)) for c in d.contact])
+        # Static qpos perturbation only. For implicitfast the position increment
+        # uses the updated velocity. Other offsets are sensitivity controls,
+        # not claims to recover samples at those times.
+        for k,errors in shifts.items():
+            d.qpos[:]=q[i]
+            mj.mj_integratePos(m,d.qpos,v[i],k*m.opt.timestep)
+            mj.mj_fwdPosition(m,d)
+            candidate=edges([(contact_name(m,c.geom1),contact_name(m,c.geom2)) for c in d.contact])
+            if candidate!=prior:
+                errors.append(dict(i=i,edge=set(candidate)!=set(prior),pad=flags(candidate)!=flags(prior)))
         if i in sensor:
             b=sensor[i]
             assert np.array_equal(b['joints'],q[i,:18])
@@ -62,10 +74,10 @@ def audit(root):
             changes.append(dict(index=i,t=t,trace=detail(prior),position=detail(now)))
     return dict(run=root.name,source={n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in names},
         dt=m.opt.timestep,integrator=int(m.opt.integrator),states=len(ts),camera_states=len(cameras),
-        matched=len(sensor),totals=dict(totals),changes=changes)
+        matched=len(sensor),shifts=shifts,totals=dict(totals),changes=changes)
 rows=[]
 for arg in sys.argv[1:]:
     row=audit(Path(arg))
     rows.append(row)
-    print({k:v for k,v in row.items() if k not in ('changes','source')},flush=True)
+    print({k:v for k,v in row.items() if k not in ('changes','source','shifts')},flush=True)
 (out/'result.json').write_text(json.dumps(dict(mujoco=mj.__version__,rows=rows),allow_nan=False))
