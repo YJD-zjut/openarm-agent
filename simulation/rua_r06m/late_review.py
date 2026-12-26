@@ -10,10 +10,10 @@ from rua_r06m.cue_audit import check, images, out
 from rua_r06m.exchange_review import audit
 
 
-def inspect(n):
+def inspect(n, *, unknown=False):
     pack = 'I01-R06PACK'+str(n)
     tag = 'R06S%03d'%n
-    root, mask, side, snap, change = check(tag,pack)
+    root, mask, side, snap, change = check(tag,pack,unknown=unknown)
     lineage = audit(n,pack)
     assert lineage['run'] == root.name
     cache = {}

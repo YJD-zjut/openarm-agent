@@ -17,7 +17,7 @@ def images(wire):
                 if a['type']=='image_url':
                     raw=base64.b64decode(a['image_url']['url'].split(',')[1],validate=True)
                     yield np.asarray(Image.open(io.BytesIO(raw)).convert('RGB')).astype(int)
-def check(tag, pack=None):
+def check(tag, pack=None, *, unknown=False):
     src=out.parents[1]/'R05M-sources'/tag
     side=src/'r06-opinion'
     q=json.loads((side/'candidate-1.json').read_bytes())
@@ -96,7 +96,7 @@ def check(tag, pack=None):
         if r[2] or not r[3]:break
         support.append(r)
     span=support[0][1]-support[-1][1] if support else 0
-    assert not events[-1]['unknown'] and not events[-1]['locked']
+    assert events[-1]['unknown'] is unknown and events[-1]['locked'] is unknown
     valid=high is not None and support and support[-1][1]>high[0]
     result=dict(peak_opposed_rise_mm=peak*1000,first_high=high,
                 post_high_y_mm=None if high is None else (rows[-1][4][1]-high[1])*1000,
