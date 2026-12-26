@@ -40,4 +40,18 @@ class ExecutionProvenance(unittest.TestCase):
         self.assertIn("receipt_missing_or_duplicate", out["records"][0]["problems"])
         self.assertEqual(out["records"][0]["receipt_count"], 2)
 
+    def test_receipt_before_dispatch_is_unbound(self):
+        raw=events()
+        raw[2], raw[3] = raw[3], raw[2]
+        out=trace(raw)
+        self.assertIn("receipt_before_dispatch", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
+    def test_dispatch_before_execution_is_unbound(self):
+        raw=events()
+        raw[1], raw[2] = raw[2], raw[1]
+        out=trace(raw)
+        self.assertIn("dispatch_before_execution", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
 if __name__ == "__main__": unittest.main()

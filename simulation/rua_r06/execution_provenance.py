@@ -16,6 +16,7 @@ def _id(event: dict[str, Any], key: str) -> str | None:
 
 def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
     rows = list(events)
+    positions = {id(event): index for index, event in enumerate(rows)}
     decisions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x}
     executions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "execution") if x}
     by_decision: dict[str, list[dict[str, Any]]] = {}
@@ -60,6 +61,12 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         reported_execution = _id((receipt or {}).get("result") or {}, "execution")
         if receipt and xid and reported_execution != xid:
             problems.append("receipt_execution_mismatch")
+        if execution is not None and dispatches:
+            if positions.get(id(execution), -1) > positions.get(id(dispatches[0]), -1):
+                problems.append("dispatch_before_execution")
+        if dispatches and receipt_rows:
+            if positions.get(id(receipt_rows[0]), -1) < positions.get(id(dispatches[0]), -1):
+                problems.append("receipt_before_dispatch")
         result = (receipt or {}).get("result") or {}
         status = result.get("status") if isinstance(result, dict) else None
         unknown = status == "unknown" or result.get("unknown") is True if isinstance(result, dict) else False
