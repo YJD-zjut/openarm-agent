@@ -6,7 +6,7 @@ from rua_r05.order_witness import Body,DuplexSession,pins,config,check
 
 
 def run(tag):
-    check(tag in ('R06D003','R06D004'),'tag')
+    check(tag in ('R06D003','R06D004','R06D005'),'tag')
     mode='hand_or_table' if tag=='R06D003' else 'supported_open'
     root=Path('runs/af1e4c6a39d44e448d1649384378ecd3')
     refs={k:h for h,k in (x.split('  ',1) for x in Path('rua_r06/results/R06S010/originals.sha256').read_text().splitlines())}
@@ -42,6 +42,14 @@ def run(tag):
                 release_continuity=mode,release_control='zero_increment'))
             s.event('release_control_outcome',result=r,current=s.current())
             print(json.dumps(dict(status=r['status'],unknown=s.unknown,steps=s.current()['steps'])),flush=True)
+            if tag=='R06D005' and r['status']=='motion_completed' and not s.unknown:
+                x=s.current()
+                goal=list(x['eef']);goal[2]+=.10
+                result=s.actor('withdraw-once','move',dict(frame='world',xyz_m=goal,
+                               orientation=dict(quat_xyzw=x['quat'])))
+                s.event('release_withdrawal',result=result,current=s.current())
+                print(json.dumps(dict(withdrawal=result['status'],unknown=s.unknown)),flush=True)
+
         finally:s.close()
     finally:b.close()
 
