@@ -38,13 +38,24 @@ def main():
     if args.site_packages:
         paths.insert(0,args.site_packages.resolve(strict=True))
     env=dict(os.environ,PYTHONPATH=os.pathsep.join(map(str,paths)),PYTHONNOUSERSITE='1')
-    def run(*args):
-        return subprocess.run([sys.executable,*args],cwd=ROOT,env=env).returncode
+    def run(*args, quiet=False):
+        result = subprocess.run([sys.executable,*args], cwd=ROOT, env=env,
+                                text=True, capture_output=quiet)
+        if quiet:
+            if result.returncode:
+                sys.stderr.write(result.stdout or '')
+                sys.stderr.write(result.stderr or '')
+            return result.returncode
+        return result.returncode
     if run('-c','import sys, mujoco, numpy, PIL, cv2, scipy; print(sys.executable, sys.version.split()[0], mujoco.__version__, numpy.__version__, cv2.__version__, flush=True)'):
         raise SystemExit('Dependency check failed. Use the Panda benchmark interpreter.')
     def suite(name):
-        rc=run('-m','unittest','discover','-s','rua_'+name,'-p','test_*.py','-q')
+        # Some negative-control tests intentionally call argparse.error.  Keep
+        # those diagnostics inside the passing subprocess, but surface all
+        # output if the suite itself fails.
+        rc=run('-m','unittest','discover','-s','rua_'+name,'-p','test_*.py','-q', quiet=True)
         if rc: raise SystemExit(rc)
+        print(f'{name} regression passed', flush=True)
     if args.suite!='r05':suite('r06')
     if args.suite!='r06':
         with fixture():suite('r05')
