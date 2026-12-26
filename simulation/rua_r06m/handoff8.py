@@ -20,7 +20,19 @@ trace=gzip.decompress((SRC/'R06D008/trace.jsonl.gz').read_bytes())
 assert sha256(trace).hexdigest()==digest('R06D008')
 rows=trace.splitlines(keepends=True)
 assert [json.loads(x)['step'] for x in rows]==list(range(1,124))
-assert sha256(b''.join(rows[:110])).hexdigest()==digest('R06D002')
+prefix=sha256(b''.join(rows[:110])).hexdigest()
+assert prefix==json.loads((SRC/'R06D008/measure.json').read_bytes())['prefix_sha256']
+other=load('R06D002')
+def through_brake(trial):
+    result=[]
+    for op in trial['ops']:
+        if op['end']>110:break
+        samples=[p for p in trial['points'] if p['key'][0]==op['receipt']['execution']]
+        assert len(samples)==op['receipt']['steps']*25+1 and samples[-1]['terminal']
+        result.extend([{k:v for k,v in p.items() if k!='key'} for p in samples])
+    assert len(result)==2760
+    return result
+assert through_brake(d)==through_brake(other)
 index={e['id']:e for e in log}
 writes=[e for e in log if e['kind']=='dispatch']
 ids=[e['execution'] for e in writes]
@@ -53,7 +65,7 @@ for key,kind in zip(ids[-3:],('monitor_witness_outcome','maintenance_outcome','m
         max_displacement_mm=1000*max(dist(position(x),position(before)) for x in samples),
         min_clearance_mm=1000*min(x['objects']['19']['clearance'] for x in samples),
         bilateral_samples=sum({int(g>=16) for g,b,ok in x['fingers'] if b==19 and ok}=={0,1} for x in samples)))
-report=dict(run=d['run'],integrity=d['integrity'],prefix110_sha=digest('R06D002'),initial=reference,
+report=dict(run=d['run'],integrity=d['integrity'],prefix110_sha=prefix,matched_a11_samples=2760,d002_full_trace_prefix_verified=None,initial=reference,
             trigger=seen,stale=stale,windows=windows,confirmed_rest=None)
 (OUT/'result.json').write_text(json.dumps(report,indent=2))
 print(windows)
