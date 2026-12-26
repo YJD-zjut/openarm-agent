@@ -82,3 +82,7 @@ Local isolated unit evorua-R05M-M05-R07W1 on laptop with the existing isolated_j
 M05-R07W2 [Monitor][HC] R07-A Independent endpoint of W1 developer fixture only, after physical exit. Unchanged b3650364 B01 grader cuts off passive tail. Keep stage, support, release, withdrawal, lateral displacement and raw results separate. No new dynamics or model.
 
 Local isolated unit evorua-R05M-M05-R07W2 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r05m.b01_score runs/a9886cb44e8a4f949b40971cf7ff0376. Logs, source and outcome under R05M-jobs/M05-R07W2. No retries, school services, training, real robot or production.
+
+I01-R07V1 [Monitor][HC] R07-A A04 offline independent audit of the three fixed Scientist subsets at dc1e526c from frozen 1ef33418. Verify bytes, registered tasks, camera-state and delivered pixels, actual model calls, decisions, authorizations, inputs, scan coverage, box motion and interruption. Inspect RGB-D projected 21 center for all frames, no model/evaluation feedback, no physical replay. Preserve all arms and missing evidence.
+
+Local isolated unit evorua-R05M-I01-R07V1 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.panda ~/evorua-sim-runtime/R05M-sources/R07S001 ~/evorua-sim-runtime/R05M-sources/R07S002 ~/evorua-sim-runtime/R05M-sources/R07S003. Logs, source and outcome under R05M-jobs/I01-R07V1. No retries, school services, training, real robot or production.
