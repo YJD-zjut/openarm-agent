@@ -6,7 +6,7 @@ from rua_r05.order_witness import Body,DuplexSession,pins,config,check
 
 
 def run(tag):
-    check(tag in ('R06D003','R06D004','R06D005','R06D006','R06D009','R06D010','R06D011'),'tag')
+    check(tag in ('R06D003','R06D004','R06D005','R06D006','R06D009','R06D010','R06D011','R06D012','R06D013'),'tag')
     mode='hand_or_table' if tag=='R06D003' else 'supported_open'
     current=tag=='R06D006'
     source,run_id,steps=('R06S014','5403ea0f89474a8d9d4addac4fedf39e',87) if current else (
@@ -14,6 +14,9 @@ def run(tag):
     reverse=tag in ('R06D009','R06D010','R06D011')
     if reverse:
         source,run_id,steps='R06S020','111c6852c7f3443fa27324c417dc10c5',136
+    box=tag in ('R06D012','R06D013')
+    if box:
+        source,run_id,steps='R06S022','c45806a89bd1403b9e0641bcb981488d',129
     root=Path('runs')/run_id
     refs={k:h for h,k in (x.split('  ',1) for x in Path(f'rua_r06/results/{source}/originals.sha256').read_text().splitlines())}
     def read(name):
@@ -32,6 +35,11 @@ def run(tag):
         if tag=='R06D009':alternative['stabilize_release']=True
         else:alternative['release_control']='zero_increment'
         if tag=='R06D011':alternative['release_continuity']='supported_open'
+    if box:
+        check(audits[-1]['cmd']==dict(grip=-1,drive_steps=15,release_continuity='hand_or_table'),'box original')
+        check(audits[-2]['table_phases']['dispatch_table'] is True,'source dispatch')
+        alternative=dict(command='open',drive_steps=15,release_control='zero_increment',
+                         release_continuity='hand_or_table' if tag=='R06D012' else 'supported_open')
     prefix=audits[1:-1]
     check(all(a['receipt']['status']=='segment_finished' and not a['errors'] and not a['error'] for a in prefix),'unconfirmed prefix')
     index={e['id']:e for e in events}
@@ -46,7 +54,7 @@ def run(tag):
     b=(CueBody if current else Body)(config('R05W',paced=True));print(b.run,flush=True)
     try:
         policy=DuplexSession
-        if reverse:
+        if reverse or box:
             from rua_r05.world_delta import WorldDeltaMixin
             policy=type('DeltaSession',(WorldDeltaMixin,DuplexSession),{})
         s=policy(b,'conditional');s.source='deterministic'
@@ -64,9 +72,9 @@ def run(tag):
             r=s.actor('alternative-release','gripper',alternative)
             s.event('release_control_outcome',result=r,current=s.current())
             print(json.dumps(dict(status=r['status'],unknown=s.unknown,steps=s.current()['steps'])),flush=True)
-            if tag in ('R06D005','R06D006','R06D011') and r['status']=='motion_completed' and not s.unknown:
+            if tag in ('R06D005','R06D006','R06D011','R06D012','R06D013') and r['status']=='motion_completed' and not s.unknown:
                 x=s.current()
-                if tag=='R06D011':
+                if tag=='R06D011' or box:
                     check(x['locked'] is False and x['status']=='confirmed' and x['contact_checks']['empty'] is True,'withdrawal precondition')
                 goal=list(x['eef']);goal[2]+=.10
                 result=s.actor('withdraw-once','move',dict(frame='world',xyz_m=goal,
