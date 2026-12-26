@@ -5,26 +5,32 @@ from .contrast14 import load, OUT
 from .delivery16 import inspect
 
 
-def audit():
-    data=load('R06S017')
-    turns=inspect(17)
+def audit(n=17):
+    data=load('R06S0'+str(n))
+    turns=inspect(n)
     raw=data['content']
     def item(n,kind):
         return json.loads(raw[data['run']+'/'+str(n)+'.'+kind])
     def reply(n):
         return item(n,'response')['choices'][0]['message']
     notes=[]
-    for n in (3,12):
-        call,=reply(n)['tool_calls']
+    for turn in ((3,12) if n==17 else (5,)):
+        call,=reply(turn)['tool_calls']
         assert call['function']['name']=='save_asset'
         args=json.loads(call['function']['arguments'])
         assert args['key']=='transport'
-        echo,=[m for m in item(n+1,'wire')['messages'] if m.get('tool_call_id')==call['id']]
-        notes.append(dict(turn=n,value=args['value'],receipt=json.loads(echo['content'])))
-    assert turns[10]['tools']==['observe']
-    assert any('negative Y' in str(m['content']) and str(m['content']).startswith('Automatic') for m in item(11,'wire')['messages'])
-    fresh=turns[11]['snapshots'][-1]
-    assert fresh['image_refs'] and fresh['snapshot'] not in [s['snapshot'] for s in turns[10]['snapshots']]
+        echo,=[m for m in item(turn+1,'wire')['messages'] if m.get('tool_call_id')==call['id']]
+        notes.append(dict(turn=turn,value=args['value'],receipt=json.loads(echo['content'])))
+    if n==17:
+        assert turns[10]['tools']==['observe']
+        assert any('negative Y' in str(m['content']) and str(m['content']).startswith('Automatic') for m in item(11,'wire')['messages'])
+        fresh=turns[11]['snapshots'][-1]
+        assert fresh['image_refs'] and fresh['snapshot'] not in [s['snapshot'] for s in turns[10]['snapshots']]
+    else:
+        fresh=turns[12]['snapshots'][-1]
+        for turn in (13,19,23):
+            text=reply(turn)['content'].lower()
+            assert 'green' in text and 'blue' in text
     log=data['log']
     assert log[-1]['kind']=='end' and not log[-1]['locked'] and not log[-1]['unknown']
     ops=data['ops']
@@ -59,13 +65,13 @@ def audit():
         panels=[m['content'] for m in wire['messages'] if isinstance(m['content'],list)]
         uri=next(q['image_url']['url'] for q in panels[-1] if q['type']=='image_url')
         return np.array(Image.open(io.BytesIO(base64.b64decode(uri.split(',')[1]))).convert('RGB'),dtype=int)
-    initial,side,current=map(frame,['1','r06-opinion/1','12'])
+    initial,side,current=map(frame,['1','r06-opinion/1',('12' if n==17 else '13')])
     def blue(x):return (x[:,:,2]>x[:,:,0]) & (x[:,:,2]>x[:,:,1])
-    mask=blue(initial)&blue(side)&blue(current[:,:,::-1])
+    mask=blue(initial)&blue(side)&(blue(current[:,:,::-1]) if n==17 else blue(current))
     y,x=np.nonzero(mask)
     pixels=dict(count=len(x),bbox=[int(x.min()),int(y.min()),int(x.max()),int(y.max())],
                 rgb_medians=[np.median(img[mask],axis=0).tolist() for img in [initial,side,current]])
-    assert [r['receipt']['saved']['revision'] for r in notes]==[1,2]
+    assert [r['receipt']['saved']['revision'] for r in notes]==([1,2] if n==17 else [1])
     assert all(r['receipt']['saved']['value']==r['value'] for r in notes)
     return dict(pixel_change=pixels,drift_from_end_mm=1000*max(dist(pos(p),pos(a[-1])) for p in settled),run=data['run'],source=data['integrity'],main=len(turns),
         cost=sum(item(i,'response')['usage']['total_tokens'] for i in range(1,len(turns)+1)),
@@ -79,10 +85,11 @@ def audit():
         withdrawal_from_release_mm=1000*dist(opened['tcp'],a[-1]['tcp']),
         withdrawal_from_contact_window_mm=1000*dist(settled[-1]['tcp'],a[-1]['tcp']),
         neighbor_max_mm=1000*max(dist(p['objects']['21']['xyz'],start['objects']['21']['xyz']) for p in a),
-        final=reply(len(turns))['content'])
+        public_updates=[reply(t)['content'] for t in ([13,19,23] if n==18 else [12])],final=reply(len(turns))['content'])
 
 
 if __name__=='__main__':
-    result=audit()
+    import sys
+    result=audit(int(sys.argv[1]) if len(sys.argv)>1 else 17)
     (OUT/'result.json').write_text(json.dumps(result,indent=2))
     print({k:v for k,v in result.items() if isinstance(v,(float,int))})
