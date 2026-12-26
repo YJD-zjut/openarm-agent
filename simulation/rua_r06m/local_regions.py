@@ -16,6 +16,7 @@ from rua_r04.history import frame
 from rua_r04b.review import info
 from rua_perception.observation import Observation
 from .autonomous import PreviewRelocate
+from .visible_change import compare
 from .probability_regions import ProbabilityRegions,segment_observation
 
 
@@ -65,6 +66,10 @@ class LocalRegions(PreviewRelocate):
                      limit=dict(type='integer',minimum=1),min_pixels=dict(type='integer',minimum=1),
                      region_id=dict(type='string',minLength=1),include_mask=dict(type='boolean')),
                 ['query_id'])])
+        fields=['first_query_id','first_region_id','second_query_id','second_region_id']
+        api.append(spec('compare_visible_regions',
+            '只读比较自行选定的两个不同时刻可见区域，按采集时间从早到晚。返回Base位移及静止、刚性随手两种假设的差异（米）。遮挡、视角和分割误差可产生表观位移，不确认同物或持有。',
+            {k:dict(type='string',minLength=1) for k in fields},fields))
         return cfg,api,prompt,budget
 
     def _store(self,sim,regions,archive,start,end):
@@ -86,11 +91,17 @@ class LocalRegions(PreviewRelocate):
                   backend=regions.metadata,threshold=regions.threshold,binding=regions.source_binding,
                   probability_sha256=sha256(dest.read_bytes()).hexdigest(),run=sim.run.name)
         record=directory/(query+'.json')
-        if record.exists() and json.loads(record.read_bytes())!=meta:
-            raise ValueError('query identity collision')
-        if not record.exists():record.write_text(json.dumps(meta,allow_nan=False))
+        if record.exists():
+            # The region identity binds captured inputs and the probability map.
+            # Invocation timings and request IDs belong to the per-call journal.
+            old=json.loads(record.read_bytes())
+            stable=lambda m: {k:v for k,v in m.items() if k!='backend'}
+            if stable(old)!=stable(meta) or old['backend'].get('weights_sha256')!=meta['backend'].get('weights_sha256'):
+                raise ValueError('query identity collision')
+        else:
+            with record.open('x') as f:json.dump(meta,f,allow_nan=False)
         with (directory/'queries.jsonl').open('a') as f:
-            print(json.dumps(dict(query_id=query,start_ns=start,end_ns=end,
+            print(json.dumps(dict(query_id=query,start_ns=start,end_ns=end,backend=regions.metadata,
                  meaning='actual local professional call; not source capture, agent delivery or control'),allow_nan=False),file=f)
         return meta
 
@@ -116,9 +127,17 @@ class LocalRegions(PreviewRelocate):
         return result
 
     def call(self,sim,name,args,events):
-        if name not in ('segment_evidence','read_semantic_regions'):
+        if name not in ('segment_evidence','read_semantic_regions','compare_visible_regions'):
             return super().call(sim,name,args,events)
         try:
+            if name=='compare_visible_regions':
+                first=self._load(sim,args['first_query_id'])
+                second=self._load(sim,args['second_query_id'])
+                comparison=compare(first,args['first_region_id'],second,args['second_region_id'],
+                                   first_run=sim.run.name,second_run=sim.run.name)
+                return dict(comparison=comparison,first_recency=recency(sim,first.obs),
+                            second_recency=recency(sim,second.obs),executed=False,
+                            dispatched=False,action_authorization=None)
             if name=='segment_evidence':
                 data=dict(args);description=data.pop('description')
                 obs,archive=source(sim,**data)

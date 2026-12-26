@@ -39,6 +39,13 @@ try:driver._store(sim,again,addr,r['start_ns'],r['end_ns'])
 except ValueError as exc:
     print('same source, probability and model, synthetic elapsed-only change:',exc,flush=True)
     raise
+journal=list(map(json.loads,(sim.run/'local-semantic-regions/queries.jsonl').read_bytes().splitlines()))
+assert len(journal)==22 and journal[0]['query_id']==journal[-1]['query_id']
+assert journal[0]['backend']!=journal[-1]['backend']
+bad=ProbabilityRegions(reg.obs,reg.probability,reg.description,dict(reg.metadata,weights_sha256='foreign'))
+try:driver._store(sim,bad,addr,r['start_ns'],r['end_ns'])
+except ValueError:pass
+else:raise AssertionError('wrong model accepted')
 schema()
 name='compare_visible_regions'
 spec,=[s['function'] for s in driver.tools_for(sim,driver.setup()[1]) if s['function']['name']==name]
