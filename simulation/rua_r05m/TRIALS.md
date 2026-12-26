@@ -762,3 +762,5 @@ I01-R06LINE20D Monitor laptop isolated_job -m rua_r06m.lineage20 . LINE20C evide
 I01-R06LINE21 Monitor laptop isolated_job -m rua_r06m.lineage20 43f1fdcc . Same archived originals and mutations, only Scientist tracer varies. No model or physics.
 I01-R06LINE22 Monitor laptop isolated_job -m rua_r06m.lineage20 cd50f5af . Same archived originals and mutations for second fixed tracer update. No model or physics.
 I01-R06LINE23 Monitor laptop isolated_job -m rua_r06m.lineage20 6706bd79 . Original seven archives, eight prior mutations, check wall_ns and step denominators plus reversed controls where two values exist. No policy or physics.
+I01-R06LINE23B Monitor laptop isolated_job -m rua_r06m.lineage20 6706bd79 . LINE23 mistyped sample digest failed, compare git show bytewise with source before correcting fixture digest. Same read-only scope.
+M04-R06BODYPOST Monitor laptop isolated_job -m rua_r05m.b01_score /home/yjd/evorua-r06-observation/simulation/runs/3a05008bb2334555a399a04821e54b91 . Original frozen R05 scoring, developer BODYVIEW1 only, no model or physics.

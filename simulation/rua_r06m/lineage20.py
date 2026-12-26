@@ -119,7 +119,7 @@ for tag in ['R06S020','R06D009']:
 
 if version=='6706bd79':
     current=(SRC/'6706bd79.json').read_bytes()
-    assert sha256(current).hexdigest()=='0bc485ce630424178ebc15d7d1d46a97fc1dded2322a93f09f16e4bfd9b4ce64'
+    assert sha256(current).hexdigest()=='90716c35e1299fa17886c6a3c9e28cddf177c24aeb7f8098a1ecbef4f5e8676c'
     sample={item['run']:item for item in json.loads(current)['runs']}
     checks={}
     for tag in ('R06S020','R06D009'):
