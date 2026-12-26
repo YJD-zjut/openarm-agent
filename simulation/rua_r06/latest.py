@@ -6,7 +6,7 @@ from rua_r06.stream import MotionFeed
 from rua_r06.watch import caption, render
 
 
-def prepare(root, start, window, serial):
+def prepare(root, start, window, serial, observer=None):
     if serial:
         window.wait()
     feed = MotionFeed(root, start, lambda *a, **kw: None)
@@ -26,6 +26,8 @@ def prepare(root, start, window, serial):
             stages.append(dict(step=src['step'], capture_ns=src['capture_ns'],
                                received_ns=src['received_ns'], ready_ns=monotonic_ns(),
                                evidence=src['evidence']))
+            if observer is not None:
+                observer.sample_once(src,image)
             feed.box.finish(item['seq'], 'prepared')
         if returned:
             return image, stages, sorted(feed.seen)
@@ -38,11 +40,17 @@ class Latest:
                 or self.diagnostic or self.readonly or self.unknown or self.log.inflight
                 or getattr(self,'pending_review',None)):
             return super().actor(cid,name,args)
-        start = self.current()['steps']
+        state = self.current()
+        start = state['steps']
+        observer = None
+        if self.review_mode in ('latest-after','latest-during'):
+            from rua_r07.paired import offer
+            observer = offer(self,state,cid)
         task = self.active_task_event
         w = MotionWindow()
         with ThreadPoolExecutor(max_workers=1) as pool:
-            job = pool.submit(prepare,self.arm.run,start,w,self.review_mode=='latest-serial')
+            job = pool.submit(prepare,self.arm.run,start,w,self.review_mode=='latest-serial',
+                              *((observer,) if observer else ()))
             try:
                 result = super().actor(cid,name,args)
             finally:
@@ -50,6 +58,8 @@ class Latest:
             try:
                 image, stages, seen = job.result()
             except Exception as exc:
+                if observer is not None and observer.future is not None:
+                    observer.returned(self,w,False,None)
                 self.event('latest_unavailable',call_id=cid,task=task,error=type(exc).__name__)
                 return result
         end = None if self.unknown or self.log.inflight else self.current()['steps']
@@ -61,6 +71,8 @@ class Latest:
         self.event('latest_window',task=task,call_id=cid,mode=self.review_mode,
                    execution=result.get('execution'),start=start,end=end,seen=seen,stages=stages,
                    started_ns=w.started_ns,returned_ns=w.returned_ns,projected=show)
+        if observer is not None:
+            observer.returned(self,w,show,image)
         if show:
             self.extra=image
         return result

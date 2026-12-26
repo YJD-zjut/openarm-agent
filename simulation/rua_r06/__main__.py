@@ -13,7 +13,7 @@ def main(argv):
     profile=argparse.ArgumentParser(add_help=False,allow_abbrev=False)
     from rua_r06.signal import PROFILES
     profile.add_argument('--signal',choices=tuple(PROFILES.values()))
-    profile.add_argument('--review-mode',choices=('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial'))
+    profile.add_argument('--review-mode',choices=('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial','latest-after','latest-during'))
     profile.add_argument('--motion-monitor',action='store_true')
     profile.add_argument('--memory-index',action='store_true')
     options,rest=profile.parse_known_args(rest)
@@ -23,8 +23,8 @@ def main(argv):
     if bool(options.signal)!=bool(options.review_mode):
         profile.error('signal and review mode must be specified together')
     args=run.arguments(rest)
-    if not args.id.startswith('R06S'):
-        raise ValueError('R06 trial identity required')
+    if not args.id.startswith(('R06S','R07S')):
+        raise ValueError('R06 or R07 trial identity required')
     args.motion_monitor=monitored
     policy=PlanReads
     if monitored:

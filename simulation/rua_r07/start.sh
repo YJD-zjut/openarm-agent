@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+p=$1
+rev=$2
+case "$3" in
+  S001) mode=latest-live;;
+  S002) mode=latest-after;;
+  S003) mode=latest-during;;
+  *) exit 2;;
+esac
+id=R07$3
+test "$(git rev-parse HEAD)" = "$rev"
+if [ "${4-}" != worker ]; then
+  for name in "g-attempt-$id" "r07-jobs/$id" "$id-launch.log";do test ! -e runs/"$name";done
+  systemd-run --user --unit="evorua-$id" --working-directory="$PWD" -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit /bin/bash rua_r07/start.sh "$p" "$rev" "$3" worker
+  exit
+fi
+id=$3
+signal=aircue
+task=air_task
+extra=(--motion-monitor)
+export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
+export OPENARM_SIM_ROOT=$(realpath ../../..)
+exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
+flock -n 9
+test "$(git rev-parse HEAD)" = "$2"
+git diff --quiet HEAD -- '*.py' rua_r05/protocol rua_r06 rua_r07
+test ! -e runs/g-attempt-R07${id}
+test ! -e r03c_data/R07${id}
+test -s r01_first_xml.sha256
+"$p" - <<'PY'
+from r03f_open import pins,config
+from r03b_keep import effects
+from hashlib import sha256
+import r03e_boxes
+pins();config('R05W',paced=True)
+print('Optional fixture closure records:',len(effects()))
+for f,h in r03e_boxes.PINS.items():
+    if sha256((r03e_boxes.ROOT/f).read_bytes()).hexdigest()!=h:raise ValueError(f)
+PY
+mkdir -p runs/r07-memory runs/r07-jobs
+mkdir runs/r07-jobs/R07${id}
+(set -C; : > runs/r07-memory/${id}.jsonl)
+exec "$p" -u -m rua_r06 panda -- "${extra[@]}" --signal "$signal" --review-mode "$mode" --id "R07${id}" --scene R05W  --task-file "$PWD/rua_r06/$task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r07-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r07-jobs/R07${id}/log 2>&1

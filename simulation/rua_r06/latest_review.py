@@ -41,6 +41,11 @@ def review(root):
                        capture_to_return_ms=(e['returned_ns']-s['capture_ns'])/1e6)
             msg=render(root,src)
             msg['content'][0]['text']=caption(src)+msg['content'][0]['text']
+            for side in events:
+                if side["kind"]=="auto_opinion" and side["call_id"]==e["call_id"] and side["offered"]:
+                    ref="motion-"+sha256(e["call_id"].encode()).hexdigest()
+                    check(ref==side["reference"] and side["task"]==e["task"],"side binding")
+                    msg["content"].append(dict(type="text",text="Optional read_review reference for a historical image review of this command, possibly pending. Not permission. "+ref))
             frames[caption(src)]=(msg,row,e['wall_ns'])
         elif e['kind']=='preflight':
             raw=(root/f"{e['turn']}.wire").read_bytes()

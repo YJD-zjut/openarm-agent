@@ -38,8 +38,8 @@ def arguments(argv=None):
     p.add_argument('--task-boundaries', action='store_true', help='Keep current-goal historical execution boundaries when context is paged')
     p.add_argument('--release-scope',action='store_true',help='Describe existing release continuity semantics')
     a = p.parse_args(argv)
-    if not a.id.startswith(('R05S','R06S')) or not a.id.isalnum():
-        p.error('id must be an alphanumeric R05S or R06S identity')
+    if not a.id.startswith(('R05S','R06S','R07S')) or not a.id.isalnum():
+        p.error('id must be an alphanumeric R05S, R06S or R07S identity')
     a.sensor_stream = a.sensor_stream or a.duplex
     if a.directed_empty and not a.sensor_stream:
         p.error('--directed-empty requires --sensor-stream or --duplex')
@@ -57,8 +57,8 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     # evaluation geometry, action sequences or historical trajectories are read.
     if signal is not None:
         from rua_r06.signal import PROFILES
-        if (not a.id.startswith('R06S') or a.scene!='R05W' or not a.duplex or not a.directed_empty
-                or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial') or signal not in PROFILES.values()):
+        if (not a.id.startswith(('R06S','R07S')) or a.scene!='R05W' or not a.duplex or not a.directed_empty
+                or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial','latest-after','latest-during') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
     cfg = config(a.scene, paced=True)
     pins()
