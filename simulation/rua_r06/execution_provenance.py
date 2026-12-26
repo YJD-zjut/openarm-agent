@@ -22,6 +22,21 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
                                if not isinstance(event, dict)]
     rows = [event for event in raw_rows if isinstance(event, dict)]
     positions = {id(event): index for index, event in enumerate(rows)}
+    time_order_violations: list[dict[str, Any]] = []
+    step_order_violations: list[dict[str, Any]] = []
+    previous_wall: tuple[int, int] | None = None
+    previous_step: tuple[int, int] | None = None
+    for index, event in enumerate(rows):
+        wall = event.get("wall_ns")
+        if isinstance(wall, (int, float)) and not isinstance(wall, bool):
+            if previous_wall is not None and wall < previous_wall[1]:
+                time_order_violations.append({"previous_index": previous_wall[0], "index": index})
+            previous_wall = (index, wall)
+        step = event.get("step")
+        if isinstance(step, int) and not isinstance(step, bool):
+            if previous_step is not None and step < previous_step[1]:
+                step_order_violations.append({"previous_index": previous_step[0], "index": index})
+            previous_step = (index, step)
     decision_ids = [x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x]
     decisions = set(decision_ids)
     decision_id_counts = Counter(decision_ids)
@@ -117,6 +132,8 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "counts": dict(Counter(r["provenance"] for r in records)),
         "malformed_event_count": len(malformed_event_indices),
         "malformed_event_indices": malformed_event_indices,
+        "time_order_violations": time_order_violations,
+        "step_order_violations": step_order_violations,
         "unknown_execution_ids": [r["execution_id"] for r in records if r["unknown"]],
         "orphan_execution_ids": orphan_execution,
         "duplicate_execution_ids": sorted(k for k, n in execution_id_counts.items() if n > 1),

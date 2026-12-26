@@ -103,4 +103,16 @@ class ExecutionProvenance(unittest.TestCase):
         self.assertEqual(out["malformed_event_indices"], [0])
         self.assertEqual(out["counts"], {"bound": 1})
 
+    def test_wall_and_step_time_reversal_is_reported(self):
+        raw=events()
+        for i, event in enumerate(raw):
+            event["wall_ns"] = i + 10
+            event["step"] = i + 2
+        raw[-1]["wall_ns"] = 1
+        raw[-1]["step"] = 0
+        out=trace(raw)
+        self.assertEqual(len(out["time_order_violations"]), 1)
+        self.assertEqual(len(out["step_order_violations"]), 1)
+        self.assertEqual(out["counts"], {"bound": 1})
+
 if __name__ == "__main__": unittest.main()
