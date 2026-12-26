@@ -30,14 +30,21 @@ def audit_tail(events,ops):
                 reported=ack,not_for_supervision=True)
 
 
+def raw_sample(x):
+    """No target inference from a fixed body index; preserve all object keys."""
+    return dict(t=x['time'],error=x['error'],index=x['index'],fingers=x['fingers'],
+                objects={body:dict(clearance=obj['clearance'],links=obj['links'])
+                         for body,obj in x['objects'].items()})
+
+
 def review(root,shadow):
     events=lines(next(root.glob('?'*32+'.jsonl')))
     ops=lines(root/'control/audit.jsonl')
     result=audit_tail(events,ops)
     key=result['unknown']
     rows=[x for x in lines(root/'evaluation/a11.jsonl') if x['key'][0]==key]
-    result['raw_samples']=[dict(t=x['time'],error=x['error'],index=x['index'],fingers=x['fingers'],
-                              clearance=x['objects']['21']['clearance'],links=x['objects']['21']['links']) for x in rows]
+    result['raw_sample_schema']='objects-by-body-v2'
+    result['raw_samples']=[raw_sample(x) for x in rows]
     totals=[0]*4
     last=0
     for e in events:

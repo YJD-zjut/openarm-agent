@@ -50,3 +50,17 @@ class Attempts(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+class UnverifiedSamples(unittest.TestCase):
+    def test_every_body_is_named_without_guessing_the_target(self):
+        from rua_r06.quarantine import raw_sample
+        for keys in (('19','21'),('21','19'),('19',),('42',)):
+            objects={k:dict(links=[1] if k=='21' else [],clearance=int(k)/1000)
+                     for k in keys}
+            out=raw_sample(dict(time=1,index=[6,10],error='unverified',
+                                fingers=[],objects=objects))
+            self.assertEqual(out['objects'],objects)
+            self.assertNotIn('clearance',out)
+            self.assertNotIn('links',out)
+            self.assertEqual(out['error'],'unverified')

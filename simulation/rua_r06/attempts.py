@@ -12,7 +12,7 @@ def audit(root):
     goals=[e for e in ev if e['kind'] in ('current_user_task','research_followup')]
     signals=Path(__file__).with_name('signal_task.txt')
     protocol=signals.parent.parent/'rua_r05/protocol'
-    allowed=[[signals],[protocol/'R05S005.txt'],[protocol/'R05S005.txt',protocol/'R05S003.txt']]
+    allowed=[[signals],[signals.with_name('draft_task.txt')],[protocol/'R05S005.txt'],[protocol/'R05S005.txt',protocol/'R05S003.txt']]
     check([g['task'] for g in goals] in [[p.read_text().strip() for p in a] for a in allowed],'binding')
     split=len(ev) if len(goals)==1 else ev.index(goals[1])
     windows=partition(lines(root/'evaluation/a11.jsonl'),ev[:split],ev[split:])
