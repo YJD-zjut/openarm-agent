@@ -24,3 +24,6 @@ stream.py 复用 SensorClock、read_live 数据和单调时钟。参考 Amazon O
 experience_index.py复用R05 experience_source.delivered，把原生工具调用、下一轮实际输入、原wire/response/ledger摘要、当前目标、decision、execution及dispatch关联。对S001–006分别取得165/54/72/17/62/22条已送达工具交换，总392条，88条关联派发（包含未知，绝不表示88次成功）。0条缺后继输入只是本六例已检查调用的送达结论，不等于无丢失或行为正确。程序内子调用未被顶层模型tool_calls覆盖的，不能由该索引冒称全量认知或程序经验。自动旁路意见及无工具终答仍在原件与独立score/review中，未冒充工具回执。
 
 所有applicability、supervision为null，未导入Agent记忆、未训练。source=researcher copied original native exchange标明研究者提取，不改写自主来源。离线索引可供监工筛选或按原件重算，不是已审核训练集。命令 python -m rua_r06.experience_index runs/<原run>，不向原目录写入。现有Memory、assets、plans与工具已提供运行侧入口，此处补交接所缺关联，不新建平行经验运行系统。
+
+## S11真实上下文与缓存遥测
+cache_audit.py从原preflight/wire/delivery/charge及后端timings逐项重算六会话，不新增推理。313项主请求均校验实收wire、cached+fresh=prompt、generation与累计费用。各组复用/未复用请求的前填充与请求时间见results/R06S00*/cache.json。不同提示长度、动作与生成量未匹配，不宣称缓存造成净加速；旁路成本另在score中，不纳入此主请求分母。真实缓存键、驻留字节及请求峰值尚未核，不因后端报cache_n便将S11整体置完成。命令 python -m rua_r06.cache_audit runs/<原run>，保持未知尾段原成绩与隔离。
