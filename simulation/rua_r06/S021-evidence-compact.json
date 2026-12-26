@@ -1,0 +1,1375 @@
+{
+  "run": "dd7b934133cd4c708f29f16e6970fbaa",
+  "tag": "S021",
+  "source_files": {
+    "runs/dd7b934133cd4c708f29f16e6970fbaa/1fcd884731954bcf87b895a732360f22.jsonl": {
+      "sha256": "ed0d12f45cd6202482de4167ce63e60ed0d9a83a6d222721a6ae4c7ada02fb5b",
+      "bytes": 49212
+    },
+    "runs/dd7b934133cd4c708f29f16e6970fbaa/io.jsonl": {
+      "sha256": "59a4574eb0a77bf4e5cd52d93e8709757afa8478818b4d938f5acf8d3c228ea1",
+      "bytes": 661
+    },
+    "runs/dd7b934133cd4c708f29f16e6970fbaa/source.jsonl": {
+      "sha256": "48ddb9d063238ddae0a4c5d3423e53f39daccf889d6212d7f107c24f2a08bab5",
+      "bytes": 952
+    }
+  },
+  "scope": "compact read-only evidence; raw run remains local; no task-success or model-error inference",
+  "ledger_tail": [
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/46",
+      "kind": "decision_time",
+      "wall_ns": 26957973958599,
+      "decision": "1fcd884731954bcf87b895a732360f22/45"
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/47",
+      "kind": "authorized",
+      "wall_ns": 26957974179917,
+      "decision": "1fcd884731954bcf87b895a732360f22/45",
+      "before": {
+        "id": "1fcd884731954bcf87b895a732360f220",
+        "eef": [
+          -0.1566629582397618,
+          -0.017463310387169164,
+          0.26182739381818243
+        ],
+        "quat": [
+          0.9995726690055207,
+          -0.00013903593087150057,
+          -0.029229410865286846,
+          0.00031872661668187405
+        ],
+        "surface": 0.0,
+        "base_z": 0.0,
+        "gap_m": 0.07744550322259981,
+        "steps": 10,
+        "time": 0.5000000000000003,
+        "locked": false,
+        "status": "confirmed",
+        "workspace_upper_z": 1.415762332715346,
+        "remaining_actor_steps": null,
+        "contact_checks": {
+          "empty": true,
+          "supported": false,
+          "opposed_recent": false
+        },
+        "measured_joint_velocity_rad_s": [
+          0.029031856466495448,
+          -0.009774017444282471,
+          -0.029404495575251086,
+          -0.015599770961767193,
+          -5.548200141086083e-05,
+          0.021329413760953105,
+          -0.0011306634171260605
+        ],
+        "motion_capabilities": {
+          "default_convergence": {
+            "position_m": 0.003,
+            "rotation_rad": 0.045
+          },
+          "segment_steps": 54,
+          "requested_precision": "not guaranteed",
+          "pose_maintenance": true
+        },
+        "grip_site_velocity_world_m_s": [
+          -0.0010396263032972765,
+          0.0005201317570715203,
+          -0.0006352234102965538
+        ],
+        "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+      },
+      "target": {
+        "state_id": "1fcd884731954bcf87b895a732360f220",
+        "snapshot_id": null,
+        "frame": "world",
+        "xyz": [
+          -0.06,
+          0.135,
+          0.13
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/48",
+      "kind": "execution",
+      "decision": "1fcd884731954bcf87b895a732360f22/45",
+      "observation": "1fcd884731954bcf87b895a732360f22/2",
+      "expected_op": 0
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/49",
+      "kind": "dispatch",
+      "wall_ns": 26957974234713,
+      "execution": "1fcd884731954bcf87b895a732360f22/48",
+      "cmd": {
+        "xyz": [
+          -0.06,
+          0.135,
+          0.13
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/50",
+      "kind": "boundary",
+      "wall_ns": 26959104768325,
+      "execution": "1fcd884731954bcf87b895a732360f22/48",
+      "proof": {
+        "command_hash": "3e18d6ab46a0ea36388e5b3a3c1c91879c95443cd83587012f08129d0b8e34db",
+        "audit_hash": "f10c83cc130710b46daecba9c10f18640ffe78831607b31f0e05e0690ff1eee6",
+        "execution": "1fcd884731954bcf87b895a732360f22/48",
+        "revision": "panda-bound-2",
+        "steps": 23,
+        "status": "segment_finished",
+        "first": null,
+        "stop_confirmed": null
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/51",
+      "kind": "effect",
+      "wall_ns": 26959104849114,
+      "execution": "1fcd884731954bcf87b895a732360f22/48",
+      "sim_time": 1.6500000000000012,
+      "result": {
+        "execution": "1fcd884731954bcf87b895a732360f22/48",
+        "revision": "panda-bound-2",
+        "status": "motion_completed",
+        "reason": "",
+        "steps": 33,
+        "operation_number": 1,
+        "stage": "complete",
+        "target_minus_actual_world_m": [
+          0.0020556255297469322,
+          0.0011344176068886491,
+          0.00015776024785660314
+        ],
+        "rotation_error_rad": 0.0020144558392838742,
+        "resolved": {
+          "xyz": [
+            -0.06,
+            0.135,
+            0.13
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        },
+        "actual_steps": 23,
+        "permission": "ordinary",
+        "prior_snapshot": "historical",
+        "measured_time": 1.6500000000000012
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/52",
+      "kind": "experience",
+      "observation": "1fcd884731954bcf87b895a732360f22/2",
+      "decision": "1fcd884731954bcf87b895a732360f22/45",
+      "execution": "1fcd884731954bcf87b895a732360f22/48",
+      "status": "motion_completed",
+      "operation": 1,
+      "receipt_hash": "54827b5215ddf1182034fec014bd87879f4ae347237e03f9a98b308511100cb3",
+      "admission": "unreviewed"
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/53",
+      "kind": "observation",
+      "snapshot": "eb568c32c3c34a98bcb5d52d66f99703",
+      "operation": 1,
+      "cameras": [
+        "proprioception"
+      ],
+      "steps": 33
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/54",
+      "kind": "receipt",
+      "wall_ns": 26959105114727,
+      "call_id": "call_31ae6dd870e5438c83d776a7",
+      "result": {
+        "execution": "1fcd884731954bcf87b895a732360f22/48",
+        "revision": "panda-bound-2",
+        "status": "motion_completed",
+        "reason": "",
+        "steps": 33,
+        "operation_number": 1,
+        "stage": "complete",
+        "target_minus_actual_world_m": [
+          0.0020556255297469322,
+          0.0011344176068886491,
+          0.00015776024785660314
+        ],
+        "rotation_error_rad": 0.0020144558392838742,
+        "resolved": {
+          "xyz": [
+            -0.06,
+            0.135,
+            0.13
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        },
+        "actual_steps": 23,
+        "permission": "ordinary",
+        "prior_snapshot": "historical",
+        "measured_time": 1.6500000000000012,
+        "body": {
+          "id": "1fcd884731954bcf87b895a732360f221",
+          "eef": [
+            -0.06205562552974693,
+            0.13386558239311136,
+            0.1298422397521434
+          ],
+          "quat": [
+            0.9999994927460013,
+            -0.0004855507453160879,
+            0.0008241580604996533,
+            0.0003154547575599399
+          ],
+          "surface": 0.0,
+          "base_z": 0.0,
+          "gap_m": 0.0791457953264775,
+          "steps": 33,
+          "time": 1.6500000000000012,
+          "locked": false,
+          "status": "confirmed",
+          "workspace_upper_z": 1.415762332715346,
+          "remaining_actor_steps": null,
+          "contact_checks": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          },
+          "measured_joint_velocity_rad_s": [
+            0.08801494868078294,
+            0.32222804814324213,
+            0.04812117183162614,
+            0.387835126708367,
+            -0.17142093163627017,
+            -0.15362329553800388,
+            0.2736809625643927
+          ],
+          "motion_capabilities": {
+            "default_convergence": {
+              "position_m": 0.003,
+              "rotation_rad": 0.045
+            },
+            "segment_steps": 54,
+            "requested_precision": "not guaranteed",
+            "pose_maintenance": true
+          },
+          "grip_site_velocity_world_m_s": [
+            0.07006054394011797,
+            0.08800608241509975,
+            -0.043813886780438106
+          ],
+          "velocity_source": "J(q) qdot at body time. Reaching pose does not imply rest. Zero arm increment does not freeze motion."
+        },
+        "physical_feedback": {
+          "request": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.06,
+                0.135,
+                0.13
+              ],
+              "yaw_world_rad": 0
+            }
+          },
+          "accepted": {
+            "state_id": "1fcd884731954bcf87b895a732360f220",
+            "snapshot_id": null,
+            "frame": "world",
+            "xyz": [
+              -0.06,
+              0.135,
+              0.13
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ]
+          },
+          "start_step": 10,
+          "start_s": 0.5000000000000003,
+          "force_N": null,
+          "load_transfer": "unknown",
+          "settled": "unknown",
+          "end_step": 33,
+          "end_s": 1.6500000000000012,
+          "actual_steps": 23,
+          "actual_pose_source": "receipt.body.eef/quat",
+          "contact_source": "Panda guard contact_checks at boundary",
+          "stop": "motion_completed",
+          "target_minus_actual_world_m": [
+            0.0020556255297469322,
+            0.0011344176068886491,
+            0.00015776024785660314
+          ],
+          "rotation_error_rad": 0.0020144558392838742
+        },
+        "step_scope": {
+          "session_total": 33,
+          "this_dispatch": 23
+        }
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/55",
+      "kind": "memory_write",
+      "wall_ns": 26959105230437,
+      "record": {
+        "execution": "1fcd884731954bcf87b895a732360f22/48",
+        "status": "motion_completed",
+        "reason": "",
+        "actual_steps": 23,
+        "prior_snapshot": "historical",
+        "measured_time": 1.6500000000000012,
+        "resolved": {
+          "xyz": [
+            -0.06,
+            0.135,
+            0.13
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        },
+        "target_minus_actual_world_m": [
+          0.0020556255297469322,
+          0.0011344176068886491,
+          0.00015776024785660314
+        ],
+        "rotation_error_rad": 0.0020144558392838742,
+        "physical_feedback": {
+          "request": {
+            "name": "move",
+            "args": {
+              "frame": "world",
+              "xyz_m": [
+                -0.06,
+                0.135,
+                0.13
+              ],
+              "yaw_world_rad": 0
+            }
+          },
+          "accepted": {
+            "state_id": "1fcd884731954bcf87b895a732360f220",
+            "snapshot_id": null,
+            "frame": "world",
+            "xyz": [
+              -0.06,
+              0.135,
+              0.13
+            ],
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              6.123233995736766e-17
+            ]
+          },
+          "start_step": 10,
+          "start_s": 0.5000000000000003,
+          "force_N": null,
+          "load_transfer": "unknown",
+          "settled": "unknown",
+          "end_step": 33,
+          "end_s": 1.6500000000000012,
+          "actual_steps": 23,
+          "actual_pose_source": "receipt.body.eef/quat",
+          "contact_source": "Panda guard contact_checks at boundary",
+          "stop": "motion_completed",
+          "target_minus_actual_world_m": [
+            0.0020556255297469322,
+            0.0011344176068886491,
+            0.00015776024785660314
+          ],
+          "rotation_error_rad": 0.0020144558392838742
+        },
+        "index": 0,
+        "call": "call_31ae6dd870e5438c83d776a7",
+        "run": "dd7b934133cd4c708f29f16e6970fbaa",
+        "evidence": "execution receipt only; task outcome and current validity unknown",
+        "source": "self"
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/56",
+      "kind": "reader_restart",
+      "wall_ns": 26959121021364,
+      "result": {
+        "execution": "1fcd884731954bcf87b895a732360f22/48",
+        "step": 33,
+        "action": "retain actual effect; no replay"
+      }
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/57",
+      "kind": "g2_result",
+      "wall_ns": 26959121052770,
+      "cid": "call_31ae6dd870e5438c83d776a7",
+      "parent": null,
+      "status": "motion_completed",
+      "execution": "1fcd884731954bcf87b895a732360f22/48"
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/58",
+      "kind": "references",
+      "wall_ns": 26959122500222,
+      "spent": 26617,
+      "views": [
+        2
+      ],
+      "compressed": false
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/59",
+      "kind": "context_layout",
+      "wall_ns": 26959122552561,
+      "stable": false,
+      "report_only": false
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/60",
+      "kind": "capacity_choice",
+      "wall_ns": 26959330311018,
+      "full": 10856,
+      "selected": 10856,
+      "compressed": false,
+      "window": 32768,
+      "spent_prior": 26617
+    },
+    {
+      "id": "1fcd884731954bcf87b895a732360f22/61",
+      "kind": "preflight",
+      "wall_ns": 26959746760494,
+      "turn": 4,
+      "wire": "544c1f0367b05418512e5d48d404a5752f1e0bf989446f35d40e2f66423e210d",
+      "spent": 26617,
+      "server_tool_order": [
+        "move",
+        "gripper",
+        "observe",
+        "read_body_state",
+        "surface_point",
+        "maintain_pose",
+        "hand_geometry",
+        "hand_relation",
+        "detail",
+        "preview_move",
+        "inspect_plan",
+        "execute_plan",
+        "recall",
+        "past_view",
+        "closure_history",
+        "workspace",
+        "follow_plan",
+        "camera_state",
+        "route_options",
+        "lower_until_support",
+        "experience",
+        "remember_experience",
+        "query_memory",
+        "save_asset",
+        "read_asset",
+        "sensor_history",
+        "schedule_review",
+        "read_review",
+        "plan_image",
+        "compare_rolls",
+        "monitor_next_move"
+      ],
+      "flat": 10856,
+      "segments": [
+        [
+          0,
+          19,
+          true,
+          3
+        ],
+        [
+          19,
+          50,
+          false,
+          8
+        ],
+        [
+          50,
+          52,
+          true,
+          1
+        ],
+        [
+          52,
+          211,
+          true,
+          38
+        ],
+        [
+          211,
+          3312,
+          false,
+          781
+        ],
+        [
+          3312,
+          3313,
+          true,
+          1
+        ],
+        [
+          3313,
+          5511,
+          false,
+          427
+        ],
+        [
+          5511,
+          5512,
+          true,
+          1
+        ],
+        [
+          5512,
+          5727,
+          false,
+          51
+        ],
+        [
+          5727,
+          5728,
+          true,
+          1
+        ],
+        [
+          5728,
+          5945,
+          false,
+          51
+        ],
+        [
+          5945,
+          5946,
+          true,
+          1
+        ],
+        [
+          5946,
+          6582,
+          false,
+          187
+        ],
+        [
+          6582,
+          6583,
+          true,
+          1
+        ],
+        [
+          6583,
+          7397,
+          false,
+          180
+        ],
+        [
+          7397,
+          7398,
+          true,
+          1
+        ],
+        [
+          7398,
+          7651,
+          false,
+          59
+        ],
+        [
+          7651,
+          7652,
+          true,
+          1
+        ],
+        [
+          7652,
+          8172,
+          false,
+          150
+        ],
+        [
+          8172,
+          8173,
+          true,
+          1
+        ],
+        [
+          8173,
+          8658,
+          false,
+          144
+        ],
+        [
+          8658,
+          8659,
+          true,
+          1
+        ],
+        [
+          8659,
+          11155,
+          false,
+          663
+        ],
+        [
+          11155,
+          11156,
+          true,
+          1
+        ],
+        [
+          11156,
+          11483,
+          false,
+          80
+        ],
+        [
+          11483,
+          11484,
+          true,
+          1
+        ],
+        [
+          11484,
+          12023,
+          false,
+          116
+        ],
+        [
+          12023,
+          12024,
+          true,
+          1
+        ],
+        [
+          12024,
+          12463,
+          false,
+          93
+        ],
+        [
+          12463,
+          12464,
+          true,
+          1
+        ],
+        [
+          12464,
+          12772,
+          false,
+          71
+        ],
+        [
+          12772,
+          12773,
+          true,
+          1
+        ],
+        [
+          12773,
+          13049,
+          false,
+          60
+        ],
+        [
+          13049,
+          13050,
+          true,
+          1
+        ],
+        [
+          13050,
+          14709,
+          false,
+          379
+        ],
+        [
+          14709,
+          14710,
+          true,
+          1
+        ],
+        [
+          14710,
+          17056,
+          false,
+          496
+        ],
+        [
+          17056,
+          17057,
+          true,
+          1
+        ],
+        [
+          17057,
+          17329,
+          false,
+          61
+        ],
+        [
+          17329,
+          17330,
+          true,
+          1
+        ],
+        [
+          17330,
+          17779,
+          false,
+          101
+        ],
+        [
+          17779,
+          17780,
+          true,
+          1
+        ],
+        [
+          17780,
+          19356,
+          false,
+          425
+        ],
+        [
+          19356,
+          19357,
+          true,
+          1
+        ],
+        [
+          19357,
+          19673,
+          false,
+          75
+        ],
+        [
+          19673,
+          19674,
+          true,
+          1
+        ],
+        [
+          19674,
+          20080,
+          false,
+          89
+        ],
+        [
+          20080,
+          20081,
+          true,
+          1
+        ],
+        [
+          20081,
+          20469,
+          false,
+          85
+        ],
+        [
+          20469,
+          20470,
+          true,
+          1
+        ],
+        [
+          20470,
+          20857,
+          false,
+          99
+        ],
+        [
+          20857,
+          20858,
+          true,
+          1
+        ],
+        [
+          20858,
+          21292,
+          false,
+          98
+        ],
+        [
+          21292,
+          21293,
+          true,
+          1
+        ],
+        [
+          21293,
+          21789,
+          false,
+          108
+        ],
+        [
+          21789,
+          21790,
+          true,
+          1
+        ],
+        [
+          21790,
+          22231,
+          false,
+          102
+        ],
+        [
+          22231,
+          22232,
+          true,
+          1
+        ],
+        [
+          22232,
+          22683,
+          false,
+          93
+        ],
+        [
+          22683,
+          22684,
+          true,
+          1
+        ],
+        [
+          22684,
+          23298,
+          false,
+          140
+        ],
+        [
+          23298,
+          23299,
+          true,
+          1
+        ],
+        [
+          23299,
+          23983,
+          false,
+          189
+        ],
+        [
+          23983,
+          23984,
+          true,
+          1
+        ],
+        [
+          23984,
+          24747,
+          false,
+          171
+        ],
+        [
+          24747,
+          24748,
+          true,
+          1
+        ],
+        [
+          24748,
+          24817,
+          true,
+          18
+        ],
+        [
+          24817,
+          24829,
+          true,
+          2
+        ],
+        [
+          24829,
+          24928,
+          false,
+          27
+        ],
+        [
+          24928,
+          24940,
+          true,
+          1
+        ],
+        [
+          24940,
+          24951,
+          true,
+          2
+        ],
+        [
+          24951,
+          24970,
+          true,
+          3
+        ],
+        [
+          24970,
+          26775,
+          false,
+          347
+        ],
+        [
+          26775,
+          26786,
+          true,
+          2
+        ],
+        [
+          26786,
+          26803,
+          true,
+          3
+        ],
+        [
+          26803,
+          27140,
+          false,
+          103
+        ],
+        [
+          27140,
+          27151,
+          true,
+          2
+        ],
+        [
+          27151,
+          27168,
+          true,
+          3
+        ],
+        [
+          27168,
+          28620,
+          false,
+          902
+        ],
+        [
+          28620,
+          28629,
+          false,
+          2
+        ],
+        [
+          28629,
+          28672,
+          true,
+          3
+        ],
+        [
+          28672,
+          28690,
+          false,
+          5
+        ],
+        [
+          28690,
+          28733,
+          true,
+          3
+        ],
+        [
+          28733,
+          28744,
+          true,
+          2
+        ],
+        [
+          28744,
+          28766,
+          true,
+          3
+        ],
+        [
+          28766,
+          28773,
+          true,
+          1
+        ],
+        [
+          28773,
+          28781,
+          true,
+          1
+        ],
+        [
+          28781,
+          28793,
+          true,
+          2
+        ],
+        [
+          28793,
+          29004,
+          false,
+          90
+        ],
+        [
+          29004,
+          29016,
+          true,
+          1
+        ],
+        [
+          29016,
+          29028,
+          true,
+          2
+        ],
+        [
+          29028,
+          29247,
+          false,
+          92
+        ],
+        [
+          29247,
+          29259,
+          true,
+          1
+        ],
+        [
+          29259,
+          29269,
+          true,
+          1
+        ],
+        [
+          29269,
+          29270,
+          true,
+          1
+        ],
+        [
+          29270,
+          29287,
+          true,
+          3
+        ],
+        [
+          29287,
+          30249,
+          false,
+          460
+        ],
+        [
+          30249,
+          30261,
+          true,
+          3
+        ],
+        [
+          30261,
+          30278,
+          true,
+          3
+        ],
+        [
+          30278,
+          31246,
+          false,
+          460
+        ],
+        [
+          31246,
+          31258,
+          true,
+          3
+        ],
+        [
+          31258,
+          31280,
+          true,
+          3
+        ],
+        [
+          31280,
+          31287,
+          true,
+          1
+        ],
+        [
+          31287,
+          31295,
+          true,
+          1
+        ],
+        [
+          31295,
+          31307,
+          true,
+          2
+        ],
+        [
+          31307,
+          31473,
+          false,
+          68
+        ],
+        [
+          31473,
+          31485,
+          true,
+          1
+        ],
+        [
+          31485,
+          31495,
+          true,
+          1
+        ],
+        [
+          31495,
+          31496,
+          true,
+          1
+        ],
+        [
+          31496,
+          31513,
+          true,
+          3
+        ],
+        [
+          31513,
+          33596,
+          false,
+          732
+        ],
+        [
+          33596,
+          33608,
+          true,
+          3
+        ],
+        [
+          33608,
+          33630,
+          true,
+          3
+        ],
+        [
+          33630,
+          33637,
+          true,
+          1
+        ],
+        [
+          33637,
+          33645,
+          true,
+          1
+        ],
+        [
+          33645,
+          33657,
+          true,
+          2
+        ],
+        [
+          33657,
+          33725,
+          false,
+          24
+        ],
+        [
+          33725,
+          33737,
+          true,
+          1
+        ],
+        [
+          33737,
+          33747,
+          true,
+          1
+        ],
+        [
+          33747,
+          33748,
+          true,
+          1
+        ],
+        [
+          33748,
+          33765,
+          true,
+          3
+        ],
+        [
+          33765,
+          36204,
+          false,
+          1248
+        ],
+        [
+          36204,
+          36216,
+          true,
+          3
+        ],
+        [
+          36216,
+          36238,
+          true,
+          3
+        ],
+        [
+          36238,
+          36245,
+          true,
+          1
+        ]
+      ],
+      "images": 2,
+      "expected": 10856,
+      "template": "eb9c310eae7ef53493d54bc89f7c60fd80d82d0d5aab86aca429ca924485e846"
+    }
+  ],
+  "io_tail": [
+    {
+      "pid": 779589,
+      "index": 0,
+      "clock": 26940.298736409,
+      "command": null,
+      "deadline": 26970.298696886
+    },
+    {
+      "pid": 779589,
+      "index": 0,
+      "clock": 26942.655551048,
+      "ready": "READY 0"
+    },
+    {
+      "pid": 779589,
+      "index": 1,
+      "clock": 26942.665338131,
+      "command": null,
+      "deadline": 26972.665321187
+    },
+    {
+      "pid": 779589,
+      "index": 1,
+      "clock": 26942.712166726,
+      "ready": "READY 1"
+    },
+    {
+      "pid": 779589,
+      "index": 2,
+      "clock": 26957.974566069,
+      "command": [
+        [
+          "1fcd884731954bcf87b895a732360f22/48",
+          "panda-bound-2"
+        ],
+        null,
+        {
+          "xyz": [
+            -0.06,
+            0.135,
+            0.13
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        }
+      ],
+      "deadline": 26987.974539549
+    },
+    {
+      "pid": 779589,
+      "index": 2,
+      "clock": 26959.102342068,
+      "ready": "READY 2"
+    }
+  ],
+  "audit_tail": [
+    {
+      "action": "reset",
+      "cmd": null,
+      "start": 0,
+      "end": 10,
+      "error": "",
+      "receipt": {
+        "execution": "init",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 10,
+        "loaded": null,
+        "stop_confirmed": null
+      }
+    },
+    {
+      "action": "move",
+      "cmd": {
+        "xyz": [
+          -0.06,
+          0.135,
+          0.13
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "start": 10,
+      "end": 33,
+      "error": "",
+      "receipt": {
+        "execution": "1fcd884731954bcf87b895a732360f22/48",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 23,
+        "loaded": null,
+        "stop_confirmed": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from rua_r06.release_boundary_audit import summarize
+
+
+class ReleaseBoundaryAuditTest(unittest.TestCase):
+    def make_run(self, *, unknown=True):
+        root = Path(tempfile.mkdtemp())
+        (root / 'control').mkdir()
+        (root / 'evaluation').mkdir()
+        status = 'unknown' if unknown else 'segment_finished'
+        first = {'sample': [1, 2], 'reason': 'release support lost'} if unknown else None
+        audit = {'action': 'release', 'cmd': {'grip': -1}, 'start': 10, 'end': 12,
+                 'error': 'contact_latch' if unknown else '',
+                 'receipt': {'execution': 'run/1', 'status': status, 'steps': 2, 'first': first}}
+        (root / 'control/audit.jsonl').write_text(json.dumps(audit) + '\n')
+        frame = {'key': ['run/1', 'body'], 'index': [1, 2], 'fingers': [],
+                 'objects': {'19': {'links': [1]}}, 'terminal': True}
+        (root / 'evaluation/a11.jsonl').write_text(json.dumps(frame) + '\n')
+        return root
+
+    def test_unknown_terminal_observation_is_not_stability_proof(self):
+        out = summarize(self.make_run(unknown=True))
+        self.assertTrue(out['receipt']['unknown'])
+        self.assertFalse(out['terminal_observation']['stability_claim_allowed'])
+        self.assertTrue(out['terminal_observation']['preceded_by_guard_anomaly'])
+
+    def test_confirmed_release_has_no_prior_guard_anomaly(self):
+        out = summarize(self.make_run(unknown=False))
+        self.assertFalse(out['receipt']['unknown'])
+        self.assertTrue(out['terminal_observation']['stability_claim_allowed'])
+
+
+if __name__ == '__main__':
+    unittest.main()

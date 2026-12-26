@@ -1,0 +1,931 @@
+{
+  "run": "c45806a89bd1403b9e0641bcb981488d",
+  "tag": "S022",
+  "source_files": {
+    "runs/c45806a89bd1403b9e0641bcb981488d/6144090f3bc744f79885b505f903b183.jsonl": {
+      "sha256": "a9c62cf9ad69b7fa8039bb6e66cd01367cbfc7dec6851ee1f663eab34a740850",
+      "bytes": 437734
+    },
+    "runs/c45806a89bd1403b9e0641bcb981488d/io.jsonl": {
+      "sha256": "d8966c5ca5c4a4f8897d29a7bf5bd3bae6519edb1a8b4e6f5a5d400c8177d405",
+      "bytes": 5165
+    },
+    "runs/c45806a89bd1403b9e0641bcb981488d/source.jsonl": {
+      "sha256": "e2e23135e9fa8663f85ce8f0c2f4c6efde4ef7d414178a349fded1002eb01094",
+      "bytes": 4763
+    }
+  },
+  "scope": "compact read-only evidence; raw run remains local; no task-success or model-error inference",
+  "ledger_tail": [
+    {
+      "id": "6144090f3bc744f79885b505f903b183/632",
+      "kind": "sensor_result",
+      "wall_ns": 27551542855273,
+      "call_id": "call_4d3173db06bb454d906a2b6f",
+      "result": {
+        "status": "read",
+        "source": {
+          "run": "c45806a89bd1403b9e0641bcb981488d",
+          "body": "Panda",
+          "evidence": "sha256:b97aa078867958223cd372f3d8f9a087db122164d2f6766a0df710ed52953516",
+          "step": 130,
+          "sim_s": 6.499999999999506,
+          "capture_ns": 27437183489667,
+          "received_ns": 27551493726217,
+          "views": {
+            "agentview": {
+              "rgb": "agentview",
+              "depth": "agentview_z",
+              "K": "agentview_K",
+              "T": "agentview_T"
+            },
+            "robot0_eye_in_hand": {
+              "rgb": "robot0_eye_in_hand",
+              "depth": "robot0_eye_in_hand_z",
+              "K": "robot0_eye_in_hand_K",
+              "T": "robot0_eye_in_hand_T"
+            }
+          },
+          "state": {
+            "eef": [
+              -0.055121320033917946,
+              0.051410079980753434,
+              0.03163510353032874
+            ],
+            "quat": [
+              0.9999978196392019,
+              0.0007126739702463247,
+              0.0017520433155016986,
+              -0.0008849615101221679
+            ],
+            "jaw": [
+              0.02645024831502575,
+              -0.02652929315230046
+            ]
+          }
+        },
+        "action_snapshot": false
+      }
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/633",
+      "kind": "g2_intent",
+      "wall_ns": 27551542921391,
+      "cid": "call_a9b82058b9494d028d946593",
+      "parent": null,
+      "tool": "last_receipt",
+      "args": {},
+      "source": "self"
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/634",
+      "kind": "archive_request",
+      "wall_ns": 27551542945862,
+      "source": "self",
+      "intent": {
+        "name": "last_receipt",
+        "args": {},
+        "call_id": "call_a9b82058b9494d028d946593"
+      },
+      "execution": "6144090f3bc744f79885b505f903b183/513",
+      "components": []
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/635",
+      "kind": "receipt",
+      "wall_ns": 27551542972601,
+      "call_id": "call_a9b82058b9494d028d946593",
+      "result": {
+        "status": "read",
+        "historical": true,
+        "record": {
+          "receipt": {
+            "status": "unknown",
+            "reason": "ValueError",
+            "execution": "6144090f3bc744f79885b505f903b183/513",
+            "revision": "panda-bound-2",
+            "unverified_backend_report": {
+              "evidence": {
+                "execution": "6144090f3bc744f79885b505f903b183/513",
+                "received_digest": "4cc25c68578535d04d3b222789dce329a8028a594e4480499fb6eb72b015ab5d",
+                "verification_error": {
+                  "type": "ValueError",
+                  "message": "inconsistent evidence"
+                },
+                "reported_status": "unknown",
+                "reported_first": "release support lost"
+              },
+              "verification": "not confirmed",
+              "scope": "Backend report failed acknowledgement verification. It may describe actual motion or contact; do not infer zero motion or treat it as current verified state.",
+              "stop_confirmed": null,
+              "execution_permission": false
+            },
+            "physical_feedback": {
+              "request": {
+                "name": "gripper",
+                "args": {
+                  "command": "open",
+                  "drive_steps": 15,
+                  "release_continuity": "hand_or_table"
+                }
+              },
+              "accepted": {
+                "grip": -1,
+                "drive_steps": 15,
+                "release_continuity": "hand_or_table"
+              },
+              "start_step": 129,
+              "start_s": 6.449999999999512,
+              "force_N": null,
+              "load_transfer": "unknown",
+              "settled": "unknown",
+              "stop": "unknown"
+            }
+          },
+          "physical_stop": "not established",
+          "available": "Only read recorded feedback or earlier images, or finish. Never infer zero motion from unknown. No further commands."
+        }
+      }
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/636",
+      "kind": "g2_result",
+      "wall_ns": 27551542991598,
+      "cid": "call_a9b82058b9494d028d946593",
+      "parent": null,
+      "status": "read",
+      "execution": null
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/637",
+      "kind": "references",
+      "wall_ns": 27551543554180,
+      "spent": 554151,
+      "views": [
+        2,
+        16,
+        21,
+        29,
+        37,
+        42,
+        51,
+        58,
+        68
+      ],
+      "compressed": false
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/638",
+      "kind": "context_layout",
+      "wall_ns": 27551543748589,
+      "stable": false,
+      "report_only": false
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/639",
+      "kind": "references",
+      "wall_ns": 27552044943006,
+      "spent": 554151,
+      "views": [
+        2,
+        16,
+        21,
+        29,
+        37,
+        42,
+        51,
+        58,
+        68
+      ],
+      "compressed": true
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/640",
+      "kind": "context_layout",
+      "wall_ns": 27552045981318,
+      "stable": false,
+      "report_only": false
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/641",
+      "kind": "capacity_choice",
+      "wall_ns": 27552206769797,
+      "full": 49657,
+      "selected": 9557,
+      "compressed": true,
+      "window": 32768,
+      "spent_prior": 554151
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/642",
+      "kind": "task_boundary_projection",
+      "wall_ns": 27552527040726,
+      "selected": true,
+      "prompt": 9575,
+      "history_start": 82,
+      "goal": "6144090f3bc744f79885b505f903b183/546"
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/643",
+      "kind": "preflight",
+      "wall_ns": 27552691782071,
+      "turn": 40,
+      "wire": "98687351c2d1cd1c5314c1713592ec49dc9da9baafd3ea2f77cd837e553dfc9e",
+      "spent": 554151,
+      "server_tool_order": [
+        "past_view",
+        "query_memory",
+        "read_asset",
+        "sensor_history",
+        "read_review",
+        "last_receipt"
+      ],
+      "flat": 9575,
+      "segments": [
+        [
+          0,
+          19,
+          true,
+          3
+        ],
+        [
+          19,
+          50,
+          false,
+          8
+        ],
+        [
+          50,
+          52,
+          true,
+          1
+        ],
+        [
+          52,
+          211,
+          true,
+          38
+        ],
+        [
+          211,
+          519,
+          false,
+          71
+        ],
+        [
+          519,
+          520,
+          true,
+          1
+        ],
+        [
+          520,
+          893,
+          false,
+          82
+        ],
+        [
+          893,
+          894,
+          true,
+          1
+        ],
+        [
+          894,
+          1265,
+          false,
+          85
+        ],
+        [
+          1265,
+          1266,
+          true,
+          1
+        ],
+        [
+          1266,
+          1762,
+          false,
+          108
+        ],
+        [
+          1762,
+          1763,
+          true,
+          1
+        ],
+        [
+          1763,
+          2214,
+          false,
+          93
+        ],
+        [
+          2214,
+          2215,
+          true,
+          1
+        ],
+        [
+          2215,
+          2449,
+          false,
+          54
+        ],
+        [
+          2449,
+          2450,
+          true,
+          1
+        ],
+        [
+          2450,
+          2519,
+          true,
+          18
+        ],
+        [
+          2519,
+          2531,
+          true,
+          2
+        ],
+        [
+          2531,
+          2630,
+          false,
+          27
+        ],
+        [
+          2630,
+          2642,
+          true,
+          1
+        ],
+        [
+          2642,
+          2653,
+          true,
+          2
+        ],
+        [
+          2653,
+          2672,
+          true,
+          3
+        ],
+        [
+          2672,
+          4583,
+          false,
+          392
+        ],
+        [
+          4583,
+          4594,
+          true,
+          2
+        ],
+        [
+          4594,
+          4611,
+          true,
+          3
+        ],
+        [
+          4611,
+          5193,
+          false,
+          163
+        ],
+        [
+          5193,
+          5204,
+          true,
+          2
+        ],
+        [
+          5204,
+          5221,
+          true,
+          3
+        ],
+        [
+          5221,
+          18156,
+          false,
+          5707
+        ],
+        [
+          18156,
+          18167,
+          true,
+          2
+        ],
+        [
+          18167,
+          18184,
+          true,
+          3
+        ],
+        [
+          18184,
+          19618,
+          false,
+          896
+        ],
+        [
+          19618,
+          19627,
+          false,
+          2
+        ],
+        [
+          19627,
+          19670,
+          true,
+          3
+        ],
+        [
+          19670,
+          19688,
+          false,
+          5
+        ],
+        [
+          19688,
+          19731,
+          true,
+          3
+        ],
+        [
+          19731,
+          19742,
+          true,
+          2
+        ],
+        [
+          19742,
+          19764,
+          true,
+          3
+        ],
+        [
+          19764,
+          19771,
+          true,
+          1
+        ],
+        [
+          19771,
+          19779,
+          true,
+          1
+        ],
+        [
+          19779,
+          19791,
+          true,
+          2
+        ],
+        [
+          19791,
+          19863,
+          false,
+          25
+        ],
+        [
+          19863,
+          19875,
+          true,
+          1
+        ],
+        [
+          19875,
+          19887,
+          true,
+          2
+        ],
+        [
+          19887,
+          19923,
+          false,
+          11
+        ],
+        [
+          19923,
+          19935,
+          true,
+          1
+        ],
+        [
+          19935,
+          19945,
+          true,
+          1
+        ],
+        [
+          19945,
+          19946,
+          true,
+          1
+        ],
+        [
+          19946,
+          19963,
+          true,
+          3
+        ],
+        [
+          19963,
+          20710,
+          false,
+          448
+        ],
+        [
+          20710,
+          20722,
+          true,
+          3
+        ],
+        [
+          20722,
+          20739,
+          true,
+          3
+        ],
+        [
+          20739,
+          21986,
+          false,
+          380
+        ],
+        [
+          21986,
+          21998,
+          true,
+          3
+        ],
+        [
+          21998,
+          22015,
+          true,
+          3
+        ],
+        [
+          22015,
+          22404,
+          false,
+          309
+        ],
+        [
+          22404,
+          22447,
+          true,
+          3
+        ],
+        [
+          22447,
+          22490,
+          true,
+          3
+        ],
+        [
+          22490,
+          22501,
+          true,
+          2
+        ],
+        [
+          22501,
+          22523,
+          true,
+          3
+        ],
+        [
+          22523,
+          22530,
+          true,
+          1
+        ]
+      ],
+      "images": 4,
+      "expected": 9575,
+      "template": "3ec2b4f044e639779b38fb81eb125dc260f9a1e57c66e28b9ca220ba01730191"
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/644",
+      "kind": "delivery",
+      "wall_ns": 27601296826584,
+      "receipt_ids": [
+        "call_4d3173db06bb454d906a2b6f",
+        "call_a9b82058b9494d028d946593"
+      ],
+      "accepted_response": true,
+      "receive_time": null,
+      "wire": "98687351c2d1cd1c5314c1713592ec49dc9da9baafd3ea2f77cd837e553dfc9e"
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/645",
+      "kind": "charge",
+      "wall_ns": 27601296873018,
+      "turn": 40,
+      "spent": 567622,
+      "status": 200
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/646",
+      "kind": "answer",
+      "wall_ns": 27601296897662,
+      "turn": 40,
+      "text": "**Judgment: the active goal (blue cube) has not been accomplished, and it cannot be advanced from the current evidence. I am finishing with a report.**\n\n**Evidence**\n\n1. **The hand is still occupied by the yellow box from the previous goal.** The most recent dual capture (sensor_history step 130, sim 6.50 s) shows the yellow box still between the fingers in the eye‑in‑hand view, and the jaw positions (±0.0265 m, gap ≈ 0.053 m) are essentially unchanged from the pre‑open gap (0.0529 m at step 129). The blue cube remains on the table, untouched and well away from the gripper.\n2. **The release command is unconfirmed.** The last gripper `open` (execution …/513) has receipt status `unknown`: backend verification failed (\"inconsistent evidence\"), first report \"release support lost\", `physical_stop: not established`, `execution_permission: false`. There is no confirmed release, and the receipt explicitly states no further commands may be issued.\n3. **Prior motions belonged to the old goal.** The grasp/lift/‑Y translation/lower sequence (steps 83–129, ending `contact_candidate`, supported=true, eef z ≈ 0.032 m) served the yellow‑box goal. No motion toward the blue cube has been recorded since the active goal was received.\n4. **No live state or motion is available.** The current catalogue contains only historical reads (past_view, sensor_history, last_receipt, etc.); the step‑130 capture is historical, not a current snapshot.\n\n**Uncertainty**\n\n- Whether the yellow box has actually been set down or is still retained cannot be confirmed; imagery and the unchanged jaw gap suggest it is still held/in contact, but the unknown receipt forbids inferring either outcome.\n- The live hand state after step 130 is unknown; zero motion must not be inferred from the unknown receipt.\n- The blue cube's world coordinates were not measured in any current state, so no approach could be validated even if motion were permitted.\n\n**Outcome:** Blue cube not picked up, not lifted, not moved, not placed; hand not withdrawn for this goal. The task is blocked by an unconfirmed gripper release and the absence of any motion/live‑observation capability in this session."
+    },
+    {
+      "id": "6144090f3bc744f79885b505f903b183/647",
+      "kind": "end",
+      "wall_ns": 27601297013130,
+      "locked": true,
+      "unknown": true
+    }
+  ],
+  "io_tail": [
+    {
+      "pid": 781842,
+      "index": 13,
+      "clock": 27357.114384039,
+      "command": [
+        [
+          "6144090f3bc744f79885b505f903b183/285",
+          "panda-bound-2"
+        ],
+        null,
+        {
+          "xyz": [
+            -0.053614658353425416,
+            0.13141390459459645,
+            0.10324345703116318
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        }
+      ],
+      "deadline": 27387.114316874
+    },
+    {
+      "pid": 781842,
+      "index": 13,
+      "clock": 27357.651376017,
+      "ready": "READY 13"
+    },
+    {
+      "pid": 781842,
+      "index": 14,
+      "clock": 27364.687469741,
+      "command": null,
+      "deadline": 27394.687408851
+    },
+    {
+      "pid": 781842,
+      "index": 14,
+      "clock": 27364.73025312,
+      "ready": "READY 14"
+    },
+    {
+      "pid": 781842,
+      "index": 15,
+      "clock": 27377.171863341,
+      "command": [
+        [
+          "6144090f3bc744f79885b505f903b183/352",
+          "panda-bound-2"
+        ],
+        null,
+        {
+          "xyz": [
+            -0.05406712737630898,
+            0.05110498763565412,
+            0.10130598389912049
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            6.123233995736766e-17
+          ]
+        }
+      ],
+      "deadline": 27407.171809106
+    },
+    {
+      "pid": 781842,
+      "index": 15,
+      "clock": 27377.813062993,
+      "ready": "READY 15"
+    },
+    {
+      "pid": 781842,
+      "index": 16,
+      "clock": 27382.237196487,
+      "command": null,
+      "deadline": 27412.237145912
+    },
+    {
+      "pid": 781842,
+      "index": 16,
+      "clock": 27382.280745685,
+      "ready": "READY 16"
+    },
+    {
+      "pid": 781842,
+      "index": 17,
+      "clock": 27405.644458882,
+      "command": [
+        [
+          "6144090f3bc744f79885b505f903b183/421",
+          "panda-bound-2"
+        ],
+        null,
+        {
+          "xyz": [
+            -0.055,
+            0.0518,
+            0.05
+          ],
+          "quat": [
+            0.9999986911618252,
+            0.00045388707791643745,
+            0.001426556809111373,
+            -0.0006136748548882981
+          ],
+          "until_support": true
+        }
+      ],
+      "deadline": 27435.644402839
+    },
+    {
+      "pid": 781842,
+      "index": 17,
+      "clock": 27406.435081028,
+      "ready": "READY 17"
+    },
+    {
+      "pid": 781842,
+      "index": 18,
+      "clock": 27409.543760147,
+      "command": null,
+      "deadline": 27439.543722279
+    },
+    {
+      "pid": 781842,
+      "index": 18,
+      "clock": 27409.580770963,
+      "ready": "READY 18"
+    },
+    {
+      "pid": 781842,
+      "index": 19,
+      "clock": 27431.638386913,
+      "command": [
+        [
+          "6144090f3bc744f79885b505f903b183/491",
+          "panda-bound-2"
+        ],
+        null,
+        {
+          "xyz": [
+            -0.055,
+            0.0517,
+            0.02
+          ],
+          "quat": [
+            0.999998321872827,
+            0.0005805344926043681,
+            0.0015823596470231841,
+            -0.0007178921787522547
+          ],
+          "until_support": true
+        }
+      ],
+      "deadline": 27461.638339237
+    },
+    {
+      "pid": 781842,
+      "index": 19,
+      "clock": 27431.929496623,
+      "ready": "READY 19"
+    },
+    {
+      "pid": 781842,
+      "index": 20,
+      "clock": 27437.123614854,
+      "command": [
+        [
+          "6144090f3bc744f79885b505f903b183/513",
+          "panda-bound-2"
+        ],
+        null,
+        {
+          "grip": -1,
+          "drive_steps": 15,
+          "release_continuity": "hand_or_table"
+        }
+      ],
+      "deadline": 27467.123536308
+    },
+    {
+      "pid": 781842,
+      "index": 20,
+      "clock": 27437.430783838,
+      "ready": "READY 20"
+    }
+  ],
+  "audit_tail": [
+    {
+      "action": "carry",
+      "cmd": {
+        "xyz": [
+          -0.055,
+          0.0518,
+          0.05
+        ],
+        "quat": [
+          0.9999986911618252,
+          0.00045388707791643745,
+          0.001426556809111373,
+          -0.0006136748548882981
+        ],
+        "until_support": true
+      },
+      "start": 107,
+      "end": 123,
+      "error": "",
+      "receipt": {
+        "execution": "6144090f3bc744f79885b505f903b183/421",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 16,
+        "loaded": null,
+        "stop_confirmed": null
+      }
+    },
+    {
+      "action": "carry",
+      "cmd": {
+        "xyz": [
+          -0.055,
+          0.0517,
+          0.02
+        ],
+        "quat": [
+          0.999998321872827,
+          0.0005805344926043681,
+          0.0015823596470231841,
+          -0.0007178921787522547
+        ],
+        "until_support": true
+      },
+      "start": 123,
+      "end": 129,
+      "error": "",
+      "receipt": {
+        "execution": "6144090f3bc744f79885b505f903b183/491",
+        "status": "segment_finished",
+        "first": null,
+        "steps": 6,
+        "loaded": null,
+        "stop_confirmed": null
+      }
+    },
+    {
+      "action": "release",
+      "cmd": {
+        "grip": -1,
+        "drive_steps": 15,
+        "release_continuity": "hand_or_table"
+      },
+      "start": 129,
+      "end": 135,
+      "error": "contact_latch",
+      "receipt": {
+        "execution": "6144090f3bc744f79885b505f903b183/513",
+        "status": "unknown",
+        "first": {
+          "sample": [
+            6,
+            15
+          ],
+          "reason": "release support lost",
+          "part": null,
+          "binding": null
+        },
+        "steps": 6,
+        "loaded": null,
+        "stop_confirmed": null
+      }
+    }
+  ]
+}
