@@ -9,7 +9,7 @@ def git(*args):
     return subprocess.check_output(['git','-C',str(root),*args])
 head=git('rev-parse','HEAD').decode().strip()
 files={}
-for name in git('ls-tree','-r',base,'simulation','src','integrations/codex_openarm_mcp/src','config','docs/v25_calibration/TRANSFORMS.json').decode().splitlines():
+for name in git('ls-tree','-r',base,'simulation','src','integrations/codex_openarm_mcp','deploy/monitor','config','docs/v25_calibration/TRANSFORMS.json').decode().splitlines():
     info,path=name.split('\t',1)
     if path.endswith(('.py','.json')) and (root/path).is_file():
         files[path]=info.split()[2]
