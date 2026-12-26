@@ -20,6 +20,15 @@ for name,value in index['sources'].items():
 cal=read(root/'camera_model.json')
 ops=read(root/'operations.json')
 records=[op[key] for op in ops for key in ('actual_before','actual_after')]
+import mujoco as mj
+from model import make
+from plan import fk
+stages=read(root/'stages.json')
+m=make(read(root/'config.json'))
+d=mj.MjData(m)
+with np.load(root/'physics.npz',allow_pickle=False) as data:
+    times=data['time']
+    qpos=data['qpos']
 frames=[]
 mount={}
 for row in index['rows']:
@@ -45,9 +54,24 @@ for row in index['rows']:
     receipts=[np.asarray(v['tcp_pose']['T_base_tcp']) for v in records if v['run_id']==root.name and v['sim_time']==t]
     item=dict(sid=sid,cam=cam,t=t,receipts=len(receipts),regions=[])
     frames.append(item)
-    if not receipts:
-        continue
+    segments=[np.array(v[key]) for v in stages for at,key in
+              [('initial_time','initial_tcp'),('finished_time','actual_tcp')] if v.get(at)==t and key in v]
+    item['stage_records']=len(segments)
+    receipts+=segments
+    if not receipts: continue
     F=receipts[0]
+    joints=body['joints']
+    addr=[int(m.jnt_qposadr[m.joint(n).id]) for n in joints['name']]
+    d.qpos[addr]=joints['position']
+    mj.mj_kinematics(m,d)
+    item['body_fk_matrix_delta']=float(np.abs(fk(d)-F).max())
+    samples=np.flatnonzero(times==t)
+    item['exact_physics_samples']=len(samples)
+    if len(samples)==1:
+        item['joint_delta']=float(np.abs(qpos[samples[0],addr]-d.qpos[addr]).max())
+        d.qpos[:]=qpos[samples[0]]
+        mj.mj_kinematics(m,d)
+        item['physics_fk_matrix_delta']=float(np.abs(fk(d)-F).max())
     item['same_clock_matrix_spread']=max(float(np.abs(f-F).max()) for f in receipts)
     extrinsic=T if cam=='d415' else np.linalg.solve(F,T)
     ref=mount.setdefault(cam,extrinsic)
@@ -67,5 +91,5 @@ for row in index['rows']:
             base_delta_m=float(np.linalg.norm(center[:3]-F[:3,3]-p['offset_from_capture_tcp_base_m']))))
 assert len({(x['sid'],x['cam']) for x in frames})==14
 (out/'result.json').write_text(json.dumps(dict(operations_sha256=digest(root/'operations.json'),
-    index_sha256=digest(prior/'result.json'),frames=frames),allow_nan=False))
+    sources={n:digest(root/n) for n in ('config.json','physics.npz','stages.json')},index_sha256=digest(prior/'result.json'),frames=frames),allow_nan=False))
 print(len(frames),sum(len(f['regions']) for f in frames))
