@@ -80,7 +80,7 @@ def main():
     for x,y,p in zip(old['raw_samples'],new['raw_samples'],tail):
         assert x['index']==y['index']==p['index'] and x['t']==y['t']==p['time']
         assert x['clearance']==p['objects']['21']['clearance'] and x['links']==p['objects']['21']['links']
-        assert y['objects']==p['objects']
+        assert y['objects']=={key:{k:v[k] for k in ('clearance','links')} for key,v in p['objects'].items()}
     ids={p[1] for p in first['fingers']}
     assert ids=={19} and not first['objects']['19']['links'] and 1 in first['objects']['21']['links']
     assert first['objects']['19']['clearance']>0 and first['objects']['21']['clearance']<0

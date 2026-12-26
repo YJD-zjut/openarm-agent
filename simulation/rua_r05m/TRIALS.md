@@ -736,3 +736,5 @@ M03-R06CLIP1 Monitor laptop isolated_job -m rua_r06m.clip_service_probe sequenti
 
 M03-R06CLIP2 Monitor laptop isolated_job -m rua_r06m.clip_service_probe same frozen CLIP1 design; CLIP1 stopped before any model load on transitive MuJoCo dependency. Extract unchanged pure identity helper for inference-only environment, no dependency install. Preserve CLIP1 error and original plan.
 I01-R06SER14 Monitor laptop isolated_job -m rua_r06m.contrast14 readonly fixed 8bc341f3 original49/13 archived members, all hashes, S014/D006 2332 overlapping samples, per-object first release exception, authorization/control/unknown, wire/public response/cost and actual settled retreat. No Scientist evaluator import, new model or physics; retain unavailable full-qpos proof.
+
+I01-R06SER14B Monitor laptop isolated_job -m rua_r06m.contrast14 same originals and criteria; SER14 audit expected full object pose but v2 intentionally publishes clearance/links only. Compare exact published projection; preserve original audit failure. No inference or physics.
