@@ -57,6 +57,10 @@ def index(root, job):
         return json.loads((root/name).read_bytes())
 
     episode = read('events.json')
+    windows = None
+    if (root/'instructions.json').is_file() or 'research_followups' in episode:
+        from .goal_windows import trace
+        windows = trace(root)
     operations = unique(read('operations.json'), 'attempt_id')
     unique(episode['calls'], 'id')
     model_calls = []
@@ -79,6 +83,8 @@ def index(root, job):
             raise ValueError('task changed')
         row = dict(turn=t, call_id=cid, tool=c['tool'], decision=None, operation=None,
                    physical_effect=None, applicability=None, supervision=None)
+        if windows is not None:
+            row['request_goal'] = windows['turns'][t]
         feedback = c['result']
         attempt = feedback.get('attempt_id') if isinstance(feedback, dict) else None
         if attempt:
@@ -103,9 +109,12 @@ def index(root, job):
         rows.append(row)
     if seen != set(operations):
         raise ValueError('orphan operation')
-    return dict(run=root.name, body='OpenArm.native.sim', termination=episode['termination'],
+    record = dict(run=root.name, body='OpenArm.native.sim', termination=episode['termination'],
                 task_sha256=digest(task), operations_sha256=sha256((root/'operations.json').read_bytes()).hexdigest(),
                 counts=Counter(r['delivery'] for r in rows), rows=rows)
+    if windows is not None:
+        record['instruction_windows'] = windows
+    return record
 
 
 if __name__ == '__main__':

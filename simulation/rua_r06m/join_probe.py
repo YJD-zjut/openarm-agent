@@ -14,9 +14,21 @@ import sys
 
 import numpy as np
 from PIL import Image
+from backend import put
 from study import run
 from .continuation import Pair
 from .goal_windows import trace
+
+
+class FixtureBody(Pair):
+    def begin(self,sim,hist,events):
+        hist=super().begin(sim,hist,events)
+        path=sim.run/'registration.json'
+        meta=json.loads(path.read_bytes())
+        meta.update(model='none, synthetic protocol fixture', budget='no model tokens',
+                    scoring='no task score, protocol only')
+        put(path,meta)
+        return hist
 
 
 class Fixture:
@@ -46,7 +58,7 @@ class Fixture:
         if name:
             msg=dict(role='assistant',content='',tool_calls=[dict(type='function',id='probe-'+str(turn),
                 function=dict(name=name,arguments=json.dumps(args)))])
-        return dict(profile=self.profile, synthetic='JOIN2 offline protocol only',
+        return dict(profile=self.profile, synthetic='offline protocol only',
                     capacity=4096,usage=dict(prompt_tokens=5,completion_tokens=2,total_tokens=7),
                     choices=[dict(finish_reason='tool_calls' if name else 'stop',message=msg)])
 
@@ -54,7 +66,7 @@ class Fixture:
 def main():
     d=Path(os.environ['R04_OUTPUT'])
     first,later='fixture first user request','fixture followup request'
-    policy=Pair(task=first,semantic_port=19152)
+    policy=FixtureBody(task=first,semantic_port=19152)
     fixture=Fixture(policy.profile,first,later)
     root=run(d.name,model=fixture,experiment=policy,limit=None,followup_tasks=(later,))
     event=json.loads((root/'events.json').read_bytes())

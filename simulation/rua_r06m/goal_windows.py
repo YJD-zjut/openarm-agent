@@ -15,6 +15,8 @@ def trace(root):
     joins = events.get('research_followups', [])
     if expected['run_id'] != root.name or expected['config_sha256'] != fingerprint(read('config.json')):
         raise ValueError('configuration identity')
+    if not expected.get('user_sha256') or len(expected['user_sha256'])<2:
+        raise ValueError('incomplete instruction registration')
     if len(joins) >= len(expected['user_sha256']):
         raise ValueError('unregistered followup')
     after = {b['after_turn']:b for b in joins}
@@ -25,6 +27,16 @@ def trace(root):
             or {p.name for p in root.glob('*.request.json')} != {f'{t}.request.json' for t in range(requests)}):
         raise ValueError('boundary inventory')
     operations = read('operations.json')
+    attempt_turn = {}
+    for c in events['calls']:
+        key=c['result'].get('attempt_id')
+        if not key:
+            continue
+        if key in attempt_turn:
+            raise ValueError('duplicate operation reference')
+        attempt_turn[key]=c['i']
+    if len(attempt_turn)!=len(operations) or set(attempt_turn)!={a['attempt_id'] for a in operations}:
+        raise ValueError('operation references')
     active = 0
     turns = []
     op = 0
@@ -44,6 +56,8 @@ def trace(root):
                 or not previous_s<=b['sim_s']<=events['sim_s']):
             raise ValueError('boundary state')
         op, previous_s = b['operation_number'], b['sim_s']
+        if sum(turn<i for turn in attempt_turn.values())!=op or any(turn==i for turn in attempt_turn.values()):
+            raise ValueError('unexpected action at user boundary')
         if (op and operations[op-1]['actual_after']['sim_time']>previous_s or
                 op<len(operations) and operations[op]['actual_before']['sim_time']<previous_s):
             raise ValueError('operation outside boundary')
