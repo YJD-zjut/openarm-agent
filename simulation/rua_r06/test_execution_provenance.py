@@ -90,4 +90,10 @@ class ExecutionProvenance(unittest.TestCase):
         self.assertIn("receipt_missing_or_duplicate", out["records"][0]["problems"])
         self.assertEqual(out["records"][0]["provenance"], "unbound")
 
+    def test_malformed_event_is_reported_without_crash(self):
+        out=trace(["malformed"] + events())
+        self.assertEqual(out["malformed_event_count"], 1)
+        self.assertEqual(out["malformed_event_indices"], [0])
+        self.assertEqual(out["counts"], {"bound": 1})
+
 if __name__ == "__main__": unittest.main()

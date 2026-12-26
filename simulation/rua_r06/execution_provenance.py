@@ -17,7 +17,10 @@ def _id(event: dict[str, Any], key: str) -> str | None:
 
 
 def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
-    rows = list(events)
+    raw_rows = list(events)
+    malformed_event_indices = [i for i, event in enumerate(raw_rows)
+                               if not isinstance(event, dict)]
+    rows = [event for event in raw_rows if isinstance(event, dict)]
     positions = {id(event): index for index, event in enumerate(rows)}
     decision_ids = [x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x]
     decisions = set(decision_ids)
@@ -105,6 +108,8 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
     return {
         "records": records,
         "counts": dict(Counter(r["provenance"] for r in records)),
+        "malformed_event_count": len(malformed_event_indices),
+        "malformed_event_indices": malformed_event_indices,
         "unknown_execution_ids": [r["execution_id"] for r in records if r["unknown"]],
         "orphan_execution_ids": orphan_execution,
         "orphan_dispatch_execution_ids": orphan_dispatch,
