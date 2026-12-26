@@ -5,7 +5,8 @@ from pathlib import Path
 import json,hashlib,runpy,sys
 
 revision=sys.argv[1] if len(sys.argv)>1 else '9608a5e3'
-expected={'9608a5e3':'605f5b6a8ff1835d759c913618c0a58e4f847d87273ab8fe3e0107fe43c8f47e',
+expected={'204ff4de':'8760ca4035134b582937e865efb5165caec4f90b957c0da0b72fd3c08c5337b2',
+          '9608a5e3':'605f5b6a8ff1835d759c913618c0a58e4f847d87273ab8fe3e0107fe43c8f47e',
           'bdec74a9':'f4c80f195d973e2d499bea66164ea463872221995faaa0586a6acc108bea2b38',
           '785121ca':'193fb4b3cb97a4b6b2c3738fc6cbd83f67fdd127f855d0021c1579b929de6975'}
 new=revision!='9608a5e3'
@@ -57,7 +58,12 @@ def examine(tag):
             (p/'evaluation/a11.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in rows))
             value=test()
             controls[name]=value.get(field,value)
-    if revision=='785121ca':
+    if revision=='204ff4de':
+        assert controls['missing_fingers']['contact_pairs_empty_observation'] is None
+        assert original[field]['contact_pairs_empty_observation']==(terminal['fingers']==[])
+        assert controls['first_only']['contact_pairs_empty_observation']==(points[0]['fingers']==[])
+        assert original[field]['contact_pairs_empty_is_not_gripper_state']
+    if revision in ('785121ca','204ff4de'):
         for obs in [original[field],*controls.values()]:
             assert obs['stability_claim_allowed'] is False
             assert obs['stability_evidence_status']=='not_assessed_by_this_audit'
