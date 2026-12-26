@@ -49,7 +49,7 @@ def main():
     turns=inspect(20)
     def item(i,suffix):
         return json.loads(s['content'][s['run']+'/'+str(i)+'.'+suffix])
-    goals=[json.loads(item(i,'wire')['messages'][1]['content'].split(': ',1)[1]) for i in range(1,len(turns)+1)]
+    goals=[json.loads(item(i,'wire')['messages'][1]['content'].splitlines()[0].split(': ',1)[1]) for i in range(1,len(turns)+1)]
     follow,=[e for e in s['log'] if e['kind']=='research_followup']
     assert goals==[goals[0]]*20+[goals[-1]]*3
     assert 'blue cube' in goals[0]['task'] and 'yellow rectangular box' in goals[-1]['task']
