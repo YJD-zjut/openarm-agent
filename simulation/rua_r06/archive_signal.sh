@@ -14,6 +14,7 @@ root=$(head -1 "$log")
 [[ $root == "$PWD"/runs/* && ${root##*/} =~ ^[a-f0-9]{32}$ ]]
 root=runs/${root##*/}
 o=rua_r06/results/$id
+mkdir -p rua_r06/results
 mkdir "$o"
 "$p" -m rua_r06.pack "$root" "$o" "runs/$id-shadow.jsonl" "runs/g-attempt-$id" "$log" "runs/r06-memory/${id#R06}.jsonl"
 if [ -d "$root/r06-opinion" ];then
