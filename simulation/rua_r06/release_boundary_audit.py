@@ -25,7 +25,7 @@ def summarize(run_dir):
     terminal = {}
     try:
         frames = [json.loads(x) for x in (root / 'evaluation/a11.jsonl').read_text().splitlines()]
-        rows = [x for x in frames if x.get('key') == receipt.get('execution')]
+        rows = [x for x in frames if (x.get('key') == receipt.get('execution') or (isinstance(x.get('key'), list) and x['key'][0] == receipt.get('execution')))]
         if rows:
             last = rows[-1]
             terminal = {
