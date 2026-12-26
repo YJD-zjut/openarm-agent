@@ -71,7 +71,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
         json.dump(dict(start=time.time(), scene=a.scene, model=models,
-                       task=a.task, source='autonomous', stage=a.id[:3],motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
+                       task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),

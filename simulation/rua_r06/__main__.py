@@ -14,7 +14,9 @@ def main(argv):
     profile.add_argument('--signal',choices=('cue','other','late','transfer'))
     profile.add_argument('--review-mode',choices=('live','serial'))
     profile.add_argument('--motion-monitor',action='store_true')
+    profile.add_argument('--memory-index',action='store_true')
     options,rest=profile.parse_known_args(rest)
+    indexed=vars(options).pop('memory_index')
     monitored=options.motion_monitor
     del options.motion_monitor
     if bool(options.signal)!=bool(options.review_mode):
@@ -29,6 +31,12 @@ def main(argv):
             profile.error('motion monitor requires plan images and sensor stream')
         from rua_r06.monitoring import MonitoredMotion
         policy=type('MonitoredPlans',(MonitoredMotion,PlanReads),{})
+    if indexed:
+        if not args.memory_file or not args.plan_images:
+            profile.error('memory index requires a journal and plan image session')
+        from rua_r06.memory_catalogue import Catalogue
+        policy=type('IndexedPlans',(Catalogue,policy),{})
+        args.memory_index=True
     return run.run(args,plan_read_mixin=policy,**vars(options))
 
 
