@@ -135,6 +135,7 @@ class SemanticWatch(BodyView):
     def __init__(self,*,predictor,**kwargs):
         super().__init__(**kwargs)
         self.readers={}
+        self.contexts={}
         self.storage=Lock()
         self.device=Lock()
         self.predictor=predictor
@@ -145,6 +146,7 @@ class SemanticWatch(BodyView):
     def __exit__(self,*args):
         for reader in self.readers.values():reader.stop.set()
         for reader in self.readers.values():reader.thread.join()
+        for ctx in self.contexts.values():ctx.consumer.thread.join()
 
     def _store(self,*args,**kwargs):
         with self.storage:return super()._store(*args,**kwargs)
@@ -164,11 +166,11 @@ class SemanticWatch(BodyView):
         cfg,api,task,budget=super().setup()
         text=dict(type='string',minLength=1)
         api.extend([
-            spec('watch_regions','对已有活动相机订阅按描述异步分割，含最新已存帧。只读所选相机，繁忙时合并为最新一帧，全部原图仍可按原订阅回看。无需移动。',
-                 dict(reference=text,camera=dict(type='string',enum=['d415','d435']),description=text),
+            spec('watch_regions','对已有活动相机订阅按描述异步分割，含最新已存帧。只读所选相机，繁忙时合并为最新一帧，全部原图仍可按原订阅回看。可选 motion_context 并发比较静止与刚性随手两种假设，不确认持物。无需移动。',
+                 dict(reference=text,camera=dict(type='string',enum=['d415','d435']),description=text,motion_context=dict(type='boolean')),
                  ['reference','camera','description']),
-            spec('read_region_watch','非阻塞读取此分割订阅在游标后的结果。用 query_id 调用 read_semantic_regions 看区域，原订阅可按 revision 取图。空列表不代表物体不存在。',
-                 dict(watch_id=text,after=dict(type='integer',minimum=0)),['watch_id']),
+            spec('read_region_watch','非阻塞读取此分割订阅在游标后的结果。用 query_id 调用 read_semantic_regions 看区域，原订阅可按 revision 取图。空列表不代表物体不存在。若订阅时启用 motion_context，另传 motion_after 从独立游标读取假设，0 为从头。',
+                 dict(watch_id=text,after=dict(type='integer',minimum=0),motion_after=dict(type='integer',minimum=0)),['watch_id']),
             spec('end_region_watch','停止后台分割订阅的新增读取，已开始推理的工作可能稍后完成。保留结果，不停止相机或身体。',
                  dict(watch_id=text),['watch_id'])])
         return cfg,api,task,budget
@@ -186,13 +188,21 @@ class SemanticWatch(BodyView):
                 if getattr(sim.stream,'reference',None)!=ref or args['camera'] not in sim.watch_views:
                     raise ValueError('active camera subscription required')
                 if not args['description'].strip():raise ValueError('empty description')
+                if type(args.get('motion_context',False)) is not bool:raise ValueError('expected boolean')
                 reader=Reader(sim.run,ref,sim.watch_views,args['camera'],args['description'],
                               self._predict,self._store)
                 self.readers[reader.key]=reader
+                if args.get('motion_context'):
+                    from .motion_context import MotionContext
+                    self.contexts[reader.key]=MotionContext(reader)
             else:
                 reader=self.readers[args['watch_id']]
                 if reader.run!=sim.run:raise ValueError('foreign run')
                 if name=='end_region_watch':reader.stop.set()
-            return reader.read(args.get('after',0))
+            reply=reader.read(args.get('after',0))
+            if name=='read_region_watch' and 'motion_after' in args:
+                if reader.key not in self.contexts:raise ValueError('motion context not subscribed')
+                reply['motion_context']=self.contexts[reader.key].read(args['motion_after'])
+            return reply
         except (ValueError,KeyError,TypeError) as exc:
             return dict(error=str(exc),executed=False,action_authorization=None)
