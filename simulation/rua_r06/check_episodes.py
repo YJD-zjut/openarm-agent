@@ -18,7 +18,11 @@ def reconstruct(root):
         h=[dict(role='tool',content=json.dumps(r)) for r in t['moves']]
         t['checks']=[]
         for i,r in enumerate(t['moves'],1):
-            state=r['body']['id']
+            state=(r.get('body') or {}).get('id')
+            if not state:
+                assert episodes(h[:i],0,t['id'],'missing') is None
+                t['checks'].append([r.get('execution'),None])
+                continue
             summary=episodes(h[:i],0,t['id'],state)
             t['checks'].append([r['execution'],len(summary['samples']) if summary else None])
             assert episodes(h[:i],0,t['id'],'different') is None
