@@ -52,9 +52,14 @@ def arguments(argv=None):
     return a
 
 
-def run(a, *, plan_read_mixin=None):
+def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     # Validate configuration before reserving a unique attempt. No task labels,
     # evaluation geometry, action sequences or historical trajectories are read.
+    if signal is not None:
+        from rua_r06.signal import PROFILES
+        if (not a.id.startswith('R06S') or a.scene!='R05W' or not a.duplex or not a.directed_empty
+                or review_mode not in ('live','serial') or signal not in PROFILES.values()):
+            raise ValueError('R06 dynamic profile')
     cfg = config(a.scene, paced=True)
     pins()
     with urllib.request.urlopen('http://127.0.0.1:11439/v1/models', timeout=5) as r:
@@ -66,7 +71,7 @@ def run(a, *, plan_read_mixin=None):
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
         json.dump(dict(start=time.time(), scene=a.scene, model=models,
-                       task=a.task, source='autonomous', stage=a.id[:3],
+                       task=a.task, source='autonomous', stage=a.id[:3],signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
                        task_sha256=sha256(a.task.encode()).hexdigest(),
@@ -78,7 +83,7 @@ def run(a, *, plan_read_mixin=None):
     if a.sensor_stream:
         from r03re_window import SENSOR,DIRECTED
         class SensorBody(Continuous):
-            worker_flags=(DIRECTED if a.directed_empty else SENSOR,)
+            worker_flags=(("--r06-"+signal) if signal else DIRECTED if a.directed_empty else SENSOR,)
         body=SensorBody
     b = body(cfg)
     try:
@@ -110,6 +115,10 @@ def run(a, *, plan_read_mixin=None):
         if a.compare_rolls:
             from rua_r05.roll_options import RollOptions
             policy=type('RollSession',(RollOptions,policy),{})
+        if signal:
+            from rua_r06.watch import Watch
+            from rua_r06.locked import RetainLock
+            policy=type('MotionSession',(Watch,RetainLock,policy),dict(review_mode=review_mode))
         s = policy(b, 'conditional')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope

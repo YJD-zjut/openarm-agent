@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -63,7 +63,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         if not continuous or loaded_clock or clock is not None:
             raise ValueError('isolated sensor profile')
         from rua_r05.clock import SensorClock
-        clock=SensorClock(out)
+        if signal is not None:
+            from rua_r06.signal import SignalClock
+            if not directed or boxes!='R05W':raise ValueError('signal fixture binding')
+            clock=SignalClock(out,signal)
+        else:
+            clock=SensorClock(out)
     if loaded_clock:
         if not (d46 and boxes=='E02' and a11==375 and clock is None):
             raise ValueError('isolated clock binding')
@@ -83,7 +88,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'directed_empty':True} if directed else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -237,6 +242,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                 scope.begin(tuple(key),action,center,count,cmd)
                 if sensor:
                     clock.begin_command(count,float(env.sim.data.time),key[0])
+                    if signal is not None:clock.begin_action(count,action)
                 if load_audit=='precision' and cmd and cmd.get('until_support') is True:
                     from r03f_precision import probe_criteria
                     scope.motion_criteria=probe_criteria(cmd)
@@ -453,6 +459,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
 
 if __name__ == "__main__":
     from r03re_window import FLAG,CLOCK,CUES,SENSOR,DIRECTED
+    from rua_r06.signal import PROFILES
+    if tuple(sys.argv[4:]) in PROFILES:
+        worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
+               a11=375,d46=True,load_audit=True,continuous=True,sensor=True,directed=True,
+               signal=PROFILES[tuple(sys.argv[4:])])
+        sys.exit(0)
     if sys.argv[4:] in ([FLAG],[CLOCK],[SENSOR],[DIRECTED]) or tuple(sys.argv[4:]) in CUES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
                a11=375,d46=True,load_audit=True,continuous=True,loaded_clock=sys.argv[4:] not in ([FLAG],[SENSOR],[DIRECTED]),cue=CUES.get(tuple(sys.argv[4:])),sensor=sys.argv[4:] in ([SENSOR],[DIRECTED]),directed=sys.argv[4:]==[DIRECTED])

@@ -1,0 +1,77 @@
+"""After exit only. No cue or privileged states shared with runtime."""
+import json,sys
+from hashlib import sha256
+from pathlib import Path
+from rua_r05.placement_windows import verify_boxes,partition,placement
+from rua_r05.exchanges import audit
+from rua_r06.reconcile import lines,check
+from rua_r06.watch import render
+
+
+def score(root):
+    ledger=lines(next(root.glob('?'*32+'.jsonl')))
+    check(ledger[-1]['kind']=='end','incomplete')
+    chain=audit(root,'Panda')
+    goal,=[e for e in ledger if e['kind']=='current_user_task']
+    check(goal['task']==Path(__file__).with_name('signal_task.txt').read_text().strip(),'goal')
+    verify_boxes(root/'actual.xml','R05W')
+    physical=lines(root/'evaluation/a11.jsonl')
+    rows,_=partition(physical,ledger,[])
+    profile=json.loads((root/'re_window.json').read_bytes())['signal']
+    check(profile in ('cue','late','other'),'profile')
+    clock=lines(root/'clock.jsonl')
+    changes=[c for c in clock if c['kind']=='renderer_change_after_sample']
+    check(len(changes)<=1,'multiple events')
+    out=dict(profile=profile,change=changes,task=goal,terminal=ledger[-1],
+             physical=placement(rows,19),requests=chain['requests'],main_tokens=chain['root_tokens'],
+             unresolved=chain['not_bound_to_next_wire'],learning_eligibility=None)
+    sequence=[]
+    for e in ledger:
+        if e['kind']!='dispatch':continue
+        key=e['execution']
+        samples=[r for r in rows if r['key'][0]==key]
+        pacing,=[c for c in clock if c.get('execution')==key and c['kind']=='pacing_boundary']
+        ctrl=next(c for c in clock if c['kind']=='input' and c['step']==pacing['step']+1)
+        sequence.append(dict(key=key,dispatch_ns=e['wall_ns'],first_input_ns=ctrl['ns'],
+                             start_step=pacing['step'],command=e['cmd'],first_xyz=samples[0]['objects']['19']['xyz'],
+                             final_xyz=samples[-1]['objects']['19']['xyz'],terminal_s=samples[-1]['time']))
+    out['sequence']=sequence
+    results=[e for e in ledger if e['kind']=='watch_result']
+    if not results:return dict(out,opinion=None)
+    opinion,=results
+    start,=[e for e in ledger if e['kind']=='watch_start']
+    finish,=[e for e in ledger if e['kind']=='watch_return']
+    check(start['call_id']==finish['call_id']==opinion['call_id'] and start['task']==goal['id']==opinion['task'],'identity')
+    out.update(opinion=opinion,mode=start['mode'],return_ns=finish['returned_ns'])
+    if opinion['status']!='advice':return out
+    folder=root/'r06-opinion'
+    info=json.loads((folder/'candidate-1.json').read_bytes())
+    packet=info['source']
+    check(packet['run']==root.name and packet['evidence']==opinion['evidence'] and
+          packet['step']==opinion['step']==(start['start_step']//5+2)*5,'source')
+    wire=(folder/'1.wire').read_bytes()
+    raw=(folder/'1.response').read_bytes()
+    check(sha256(wire).hexdigest()==info['wire'] and sha256(raw).hexdigest()==info['response_sha'],'opinion hashes')
+    check(json.loads(wire)['messages'][-1]==render(root,packet),'actual observation')
+    check(json.loads(raw)['choices'][0]['message']['content']==opinion['text'],'opinion source')
+    check(start['started_ns']<=packet['capture_ns']<=info['send_ns']<=info['response_ns']<=info['ready_ns'],'clock')
+    out['review_tokens']=info['spent']
+    out['offsets_from_return_ms']={k:(info[k]-finish['returned_ns'])/1e6 for k in ('send_ns','response_ns','ready_ns')}
+    deliveries=[]
+    for e in ledger:
+        if e['kind']!='preflight' or e['wall_ns']<finish['returned_ns']:continue
+        w=(root/f"{e['turn']}.wire").read_bytes()
+        check(sha256(w).hexdigest()==e['wire'],'main hash')
+        for m in json.loads(w)['messages']:
+            s=m.get('content')
+            if not isinstance(s,str) or not s.startswith('Automatic read-only model opinion'):continue
+            body=json.loads(s.partition('Decide independently. ')[2])
+            check(body==dict(task=goal['id'],source_call=opinion['call_id'],sample=packet['step'],
+                       evidence=packet['evidence'],historical_opinion=opinion['text']),'opinion delivery')
+            deliveries.append(dict(turn=e['turn'],preflight_ns=e['wall_ns']))
+    out['opinion_in_wire']=deliveries
+    out['subsequent_controls']=[s['key'] for s in sequence if s['dispatch_ns']>finish['returned_ns']]
+    return out
+
+
+if __name__=='__main__':print(json.dumps(score(Path(sys.argv[1])),indent=2,allow_nan=False))

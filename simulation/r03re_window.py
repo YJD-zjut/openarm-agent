@@ -30,14 +30,17 @@ def receipt(env,continuous):
                 control_freq=inner.control_freq,segment_max=54,evaluation_steps=EXT)
 
 def check_worker(arm):
-    if arm.worker_flags not in ((FLAG,),(CLOCK,),(SENSOR,),(DIRECTED,),*CUES) or not arm.isolated_r01 or not arm.window46:
+    from rua_r06.signal import PROFILES
+    if arm.worker_flags not in ((FLAG,),(CLOCK,),(SENSOR,),(DIRECTED,),*CUES,*PROFILES) or not arm.isolated_r01 or not arm.window46:
         raise ValueError('continuous session binding')
     meta=json.loads((arm.run/'re_window.json').read_bytes())
-    if meta.get('clock_step')!=(75 if arm.worker_flags not in ((FLAG,),(SENSOR,),(DIRECTED,)) else None):
+    if meta.get('signal')!=PROFILES.get(arm.worker_flags):
+        raise ValueError('signal profile mismatch')
+    if meta.get('clock_step')!=(75 if arm.worker_flags not in ((FLAG,),(SENSOR,),(DIRECTED,),*PROFILES) else None):
         raise ValueError('unexpected clock binding')
-    if meta.get('directed_empty',False) is not (arm.worker_flags==(DIRECTED,)):
+    if meta.get('directed_empty',False) is not (arm.worker_flags in ((DIRECTED,),*PROFILES)):
         raise ValueError('translation profile mismatch')
-    if arm.worker_flags in ((SENSOR,),(DIRECTED,)) and meta.get('sensor_period_steps')!=5:
+    if arm.worker_flags in ((SENSOR,),(DIRECTED,),*PROFILES) and meta.get('sensor_period_steps')!=5:
         raise ValueError('unexpected sensor profile')
     if meta.get('open_steps') is not True or meta.get('ignore_done') is not True:
         raise ValueError('continuous worker receipt')
