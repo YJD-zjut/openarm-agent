@@ -727,3 +727,5 @@ I01-R06MID12B Monitor laptop isolated_job -m rua_r06m.intermediate12 original MI
 I01-R06PAGE12 Monitor laptop isolated_job -m rua_r06m.paged_identity_review pinned 32466a05 pure projection on original S012 75.wire and 22 actual receipts plus real unknown; zero model/physics. R05M-jobs/I01-R06PAGE12.
 M03-R06QUERY1 Monitor laptop isolated_job -m rua_r06m.persistent_read_check seven isolated local HTTP fixtures, original submit once, delayed GET, wrong identity, lost ack, malformed payload, dead worker, local stop. No server/model/physics. R05M-jobs/M03-R06QUERY1.
 M03-R06QUERY2 Monitor laptop isolated_job -m rua_r06m.persistent_read_check same seven + foreign POST ack, incomplete response GET, missing request. Checks single POST/unknown and only read reconnection. Original QUERY1 unchanged.
+I01-R06PACKS13 Monitor laptop isolated_job -m rua_r06m.suffix_unpack s13 fixed952ecc77 all130 submitted raw members plus original208 manifest, no simulation/model.
+I01-R06SERA13 Monitor laptop isolated_job -m rua_r06m.serial_audit 13 original58 exchanges, live task boundary, all14 actual dispatches, original costs and unknown. Independent read-only.

@@ -136,7 +136,7 @@ def controls(root,ledger,boundary,targets):
 
 
 def check(n):
-    pack='I01-R06PACKS12' if n==12 else 'I01-R06PACK'+str(n)
+    pack='I01-R06PACKS'+str(n) if n>=12 else 'I01-R06PACK'+str(n)
     root,=(OUT.parent/pack/f'R06S{n:03d}').glob('?'*32)
     ledger_path,=root.glob('?'*32+'.jsonl')
     ledger=list(rows(ledger_path))
@@ -148,7 +148,8 @@ def check(n):
     assert before['kind']=='answer' and before['turn']==join['after_turn']
     src=OUT.parents[1]/'R05M-sources/9b0ee8a0/simulation'
     files={11:['rua_r06/S011-task.txt','rua_r06/S011-followup.txt'],
-           12:['rua_r05/protocol/R05S005.txt','rua_r05/protocol/R05S003.txt']}[n]
+           12:['rua_r05/protocol/R05S005.txt','rua_r05/protocol/R05S003.txt'],
+           13:['rua_r05/protocol/R05S005.txt','rua_r05/protocol/R05S003.txt']}[n]
     assert [(src/f).read_text().strip() for f in files]==[first['task'],join['task']]
     goals=[first,join]
     requests=[r for r in ledger if r['kind']=='charge']
