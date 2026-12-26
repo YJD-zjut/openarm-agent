@@ -46,12 +46,12 @@ for e in frames[-2:]:
     with np.load(path,allow_pickle=False) as ar:body=json.loads(str(ar['body']))
     assert type(body['joints']) is list and len(body['joints'])==18
     terminal=exact(e,dict(body,joints={'position':body['joints']}),tail)
-    assert terminal is not None and terminal['sample']==len(time)
+    assert terminal is not None and terminal['sample']==int(np.searchsorted(time,terminal['t']))
     assert len(body['joints'])==addr
     (out/(e['camera']+'-body.json')).write_text(json.dumps(body))
 (out/'window.json').write_bytes((root/'window.json').read_bytes())
-time=np.append(time,terminal['t'])
-xyz=np.vstack([xyz,terminal['qpos'][addr:addr+3]])
+time=np.insert(time,terminal['sample'],terminal['t'])
+xyz=np.insert(xyz,terminal['sample'],terminal['qpos'][addr:addr+3],axis=0)
 assert np.all(np.diff(time)>0)
 def at(t):
     idx,=np.flatnonzero(time==t)
