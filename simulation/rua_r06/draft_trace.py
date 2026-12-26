@@ -15,7 +15,7 @@ def trace(root):
     index=unique(events,'id')
     config,=[x for x in events if x['kind']=='r05_config']
     tag=config['tag']
-    air=tag in ('R06S025','R06S026','R06S034','R06S035')
+    air=tag in ('R06S025','R06S026','R06S034','R06S035','R06S036','R06S037','R06S038','R06S039')
     check(air or tag in {f'R06S{i:03}' for i in (*range(14,20),27,28,29,30,32,33)},'draft run')
     goal,=[x for x in events if x['kind']=='current_user_task']
     check(config['task']==goal['task']==Path(__file__).with_name('air_task.txt' if air else 'draft_task.txt').read_text().strip(),'task')

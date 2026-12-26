@@ -33,9 +33,9 @@ class Signal(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             arm=SimpleNamespace(run=Path(folder),isolated_r01=True,window46=True)
             meta=dict(sensor_period_steps=5,open_steps=True,ignore_done=True,directed_empty=True)
-            for kind in ('cue','late','other','aircue','airother',None):
+            for kind in ('cue','late','other','aircue','airother','steady',None):
                 arm.worker_flags=(('--r06-'+kind) if kind else DIRECTED,)
-                for claim in ('cue','late','other','aircue','airother',None):
+                for claim in ('cue','late','other','aircue','airother','steady',None):
                     (arm.run/'re_window.json').write_text(json.dumps(dict(meta,signal=claim)))
                     if claim==kind:check_worker(arm)
                     else:

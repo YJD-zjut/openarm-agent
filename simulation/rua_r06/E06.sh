@@ -9,6 +9,10 @@ id=$3
 task=signal_task
 extra=()
 case "$id" in
+    S036) signal=steady mode=latest-live task=air_task extra=(--motion-monitor);;
+    S037) signal=steady mode=latest-serial task=air_task extra=(--motion-monitor);;
+    S038) signal=airother mode=latest-live task=air_task extra=(--motion-monitor);;
+    S039) signal=airother mode=latest-serial task=air_task extra=(--motion-monitor);;
     S034) signal=aircue mode=latest-live task=air_task extra=(--motion-monitor);;
     S035) signal=aircue mode=latest-serial task=air_task extra=(--motion-monitor);;
     S032) signal=cue mode=frame-live task=draft_task extra=(--motion-monitor);;

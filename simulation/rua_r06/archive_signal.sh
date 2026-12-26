@@ -3,7 +3,7 @@
 set -euo pipefail
 id=$1
 p=$2
-[[ $id =~ ^R06S0(0[3-8]|1[4-9]|2[5-9]|3[0-5])$ ]]
+[[ $id =~ ^R06S0(0[3-8]|1[4-9]|2[5-9]|3[0-9])$ ]]
 for suffix in '' -feed; do
   while systemctl --user is-active --quiet "evorua-$id$suffix"; do sleep 2; done
 done

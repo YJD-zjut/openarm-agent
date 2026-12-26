@@ -2,7 +2,7 @@
 from rua_r05.clock import SensorClock
 from r04_clock import CueClock
 
-PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer','aircue','airother')}
+PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer','aircue','airother','steady')}
 
 
 class SignalClock(SensorClock):
@@ -14,6 +14,7 @@ class SignalClock(SensorClock):
         self.changed=False
 
     def begin_action(self,count,action,*,cmd=None,facts=None):
+        if self.case=='steady':return
         if self.case in ('aircue','airother'):
             # Experimental timing only. Never require the agent to arm a watch.
             if (self.anchor is None and action=='carry' and isinstance(cmd,dict)
