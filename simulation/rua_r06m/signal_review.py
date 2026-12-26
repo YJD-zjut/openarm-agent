@@ -69,6 +69,7 @@ def span(points, body):
                 after_clear_y_mm=None if gap_over is None else dy(gap_over),
                 tail_s=last['t'] - tail[-1]['t'] if tail else None,
                 tail_drift_mm=max((1000*math.dist(s['xyz'],tail[-1]['xyz']) for s in tail),default=None),
+                tail_relative_to_end_mm=max((1000*math.dist(s['xyz'],last['xyz']) for s in tail),default=None),
                 max_drift_mm=max(1000*math.dist(s['xyz'],first['xyz']) for s in seq))
 
 
@@ -317,6 +318,24 @@ def audit(number):
             assert one(r['result'] for r in by('asset_result') if r['call_id']==cid)['saved']==v
             assets.append(dict(turn=n,**v))
     review=signal(c,by,wire,calls,rows) if by('watch_start') else None
+    attempts=[]
+    for cid,(n,fn) in calls.items():
+        if fn['name']!='save_asset':continue
+        intent=one(i for i in by('g2_intent') if i['cid']==cid) if any(i['cid']==cid for i in by('g2_intent')) else None
+        result=next((r['result'] for r in by('receipt') if r['call_id']==cid),None)
+        delivery=[(t,json.loads(m['content'])) for t,w in wire.items() for m in w['messages']
+                  if m.get('role')=='tool' and m.get('tool_call_id')==cid]
+        stored=[r for r in by('asset_result') if r['call_id']==cid and r['result'].get('saved')]
+        attempt=dict(turn=n,call=cid,requested=json.loads(fn['arguments']),tools=turns[n-1]['tools'],
+                     parsed=intent['tool'] if intent else None,stored=bool(stored),
+                     first_reply_wire=delivery[0][0] if delivery else None)
+        if intent and intent['tool']=='invalid_batch':
+            assert not stored and result['status']=='not_started' and result['components']==[]
+            assert not any(r['turn']==n for r in rows)
+            assert delivery and delivery[0][1]['status']==result['status']
+            assert delivery[0][1]['output']['error']==result['output']['error']
+            attempt.update(status=result['status'],reason=result['output']['error'],body_dispatches=0)
+        attempts.append(attempt)
     succession=None
     if number==31:
         import xml.etree.ElementTree as ET
@@ -342,14 +361,24 @@ def audit(number):
         assert not log[-1]['unknown'] and not log[-1]['locked']
         assert all(a['end']==b['start'] for a,b in zip(ops,ops[1:]))
         edge=chunks[left['last']][-1],chunks[right['first']][0]
-        assert all(x['time']==y['time'] for x,y in [edge])
+        assert edge[0]['time']==edge[1]['time']
         assert all(edge[0]['objects'][str(k)]['xyz']==edge[1]['objects'][str(k)]['xyz'] for k in (19,21))
+        assert [a['turn'] for a in attempts]==[4,15] and not assets and not by('asset_result')
+        for a in attempts:
+            n=a['turn']
+            assert a['status']=='not_started' and a['first_reply_wire']==n+1
+            q=one(f for i,f in calls.values() if i==n and f['name']=='execute_plan')
+            moved=one(r for r in rows if r['turn']==n+1)
+            assert moved['request']['name']=='execute_plan'
+            assert json.loads(q['arguments'])==json.loads(moved['request']['arguments'])
+            a.update(executed_separately=moved['id'],ref=json.loads(q['arguments'])['ref'])
+            a['snapshot']=one(k for k,v in review['main'].items() if v['first_wire']<n and k in a['requested']['value'])
         succession=dict(geometry=geometry,second_task_wires=present,split=split,step=ops[left['last']]['end'],
             time_s=edge[0]['time'],no_intervening_dispatch=True,continuous_body_positions=True,
             tcp_gap_mm=math.dist(edge[0]['tcp'],edge[1]['tcp'])*1000,
             generated=sum(json.loads(raw(f'{i}.response'))['usage']['completion_tokens'] for i in wire),
             task_tokens=[sum(t['cost'] for t in phase) for phase in (turns[:split],turns[split:])])
-    report=dict(succession=succession,run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
+    report=dict(note_attempts=attempts,succession=succession,run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
         main_cost=spent,turns=turns,control_steps=ops[-1]['end'],physics_samples=pos,rows=rows,
         end=log[-1],spans=spans,assets=assets,opinion=review,reads=len(by('review_read')),
         memory_calls=sum(r['tools'].count('query_memory') for r in turns))
