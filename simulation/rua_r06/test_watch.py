@@ -48,3 +48,40 @@ class Coverage(unittest.TestCase):
         with patch('rua_r06.watch.advise') as f:
             s.actor('q','gripper',dict(command='close'))
             f.assert_not_called()
+
+    def test_late_advice_does_not_cross_goal_or_lock_or_existing_evidence(self):
+        for mutation in ('goal','readonly','inflight','extra'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as d:
+                s=Session()
+                s.events=[]
+                s.arm=SimpleNamespace(run=Path(d))
+                s.log=SimpleNamespace(inflight=False)
+                def actor(self,cid,name,args):
+                    self.writes+=1
+                    if mutation=='goal':self.active_task_event='new-goal'
+                    elif mutation=='readonly':self.readonly=True
+                    elif mutation=='inflight':self.log.inflight=True
+                    elif mutation=='extra':self.extra={'role':'user','content':'existing physical evidence'}
+                    return dict(execution='x',status='motion_completed')
+                def advice(root,folder,start,task,cid,mode,window):
+                    self.assertTrue(window.wait(1))
+                    return dict(status='advice',step=20,text='old',evidence='hash',
+                                capture_ns=window.started_ns,ready_ns=window.returned_ns+1)
+                with patch.object(Actor,'actor',actor),patch('rua_r06.watch.advise',side_effect=advice):
+                    s.actor('q','gripper',dict(command='close'))
+                self.assertEqual(s.writes,1)
+                self.assertFalse(s.events[-1][1]['projected'])
+                if mutation=='extra':self.assertEqual(s.extra['content'],'existing physical evidence')
+                else:self.assertFalse(hasattr(s,'extra'))
+
+    def test_reader_failure_never_reexecutes_actor(self):
+        with tempfile.TemporaryDirectory() as d:
+            s=Session()
+            s.events=[]
+            s.arm=SimpleNamespace(run=Path(d))
+            with patch('rua_r06.watch.advise',side_effect=RuntimeError('reader lost')):
+                with self.assertRaisesRegex(RuntimeError,'reader lost'):
+                    s.actor('q','gripper',dict(command='close'))
+            self.assertEqual(s.writes,1)
+            self.assertEqual(s.events[-1][0],'watch_failed')
+            self.assertFalse(hasattr(s,'extra'))
