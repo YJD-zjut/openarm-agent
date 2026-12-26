@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r06/monitor_witness.py", line 81, in <module>
+    if __name__=='__main__':run(*sys.argv[1:])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r06/monitor_witness.py", line 32, in run
+    refs={k:h for h,k in (l.split('  ',1) for l in manifests.read_text().splitlines())}
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'rua_r06/results/R06S007/originals.sha256'
