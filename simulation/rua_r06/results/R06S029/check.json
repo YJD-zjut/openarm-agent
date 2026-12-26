@@ -1,0 +1,128 @@
+{
+  "trace": {
+    "run": "7f7c3cf335ec4e759856319eaeac42f1",
+    "sample": 50,
+    "send_vs_final_input_ms": -176.387961,
+    "ready_vs_final_sample_ms": 3987.771169,
+    "reference_size": 883,
+    "first": {
+      "pixel_hash": "7178bc14d8d3ffb67fc12ea4c09fa55b05f04d1a0e6a55c2b5bea02aadae74d0",
+      "mean_rgb": [
+        14.198187995469988,
+        26.45753114382786,
+        169.48697621744054
+      ],
+      "red_dominant": 0
+    },
+    "side": {
+      "pixel_hash": "9c1ea20b9cbcc80a45deeb2ff2c944fc4a11540d995b3976de153edecbe2f50d",
+      "mean_rgb": [
+        14.198187995469988,
+        26.45753114382786,
+        169.48697621744054
+      ],
+      "red_dominant": 0
+    },
+    "main_snapshot_pairs": [
+      {
+        "first_wire": 5,
+        "before_review": true,
+        "snapshot": "4304c7753ecc4295aaf0ede413d1b1cd",
+        "pixel_hash": "b3b9ca00c1f0491070c9ce2aec4dd9ab9b259a382ef21941c533c9c092a42096",
+        "mean_rgb": [
+          14.198187995469988,
+          26.45753114382786,
+          169.48697621744054
+        ],
+        "red_dominant": 0
+      },
+      {
+        "first_wire": 8,
+        "before_review": false,
+        "snapshot": "2d38b248a46e4099a5ec6ea1df8b2cb9",
+        "pixel_hash": "284c33976e3a47a568187b5b284867eee5fdc8b117f0f04d3e4904b3492e9e6e",
+        "mean_rgb": [
+          14.198187995469988,
+          26.45753114382786,
+          169.48697621744054
+        ],
+        "red_dominant": 0
+      },
+      {
+        "first_wire": 12,
+        "before_review": false,
+        "snapshot": "58364992f5bd4545b75e2297d7ffc7b9",
+        "pixel_hash": "8e4788eab7a84ea1ba1ab9891b8a0ee292f5f33e815b933a0e32a77c6aa21f07",
+        "mean_rgb": [
+          14.198187995469988,
+          26.45753114382786,
+          169.48697621744054
+        ],
+        "red_dominant": 0
+      },
+      {
+        "first_wire": 15,
+        "before_review": false,
+        "snapshot": "e277ff9e95b242d68d8d49656983e5c4",
+        "pixel_hash": "ed9b9fd6a6f2c925a2bd8c5339178620d18b66de500c76dd1558b949df9eee6e",
+        "mean_rgb": [
+          14.198187995469988,
+          26.45753114382786,
+          169.48697621744054
+        ],
+        "red_dominant": 0
+      },
+      {
+        "first_wire": 20,
+        "before_review": false,
+        "snapshot": "7ba4ac96d975461787b40165a2744377",
+        "pixel_hash": "c86b857298144a56a2c14a154b88a8061ebe88aa512be0d6e5f2acd33773ed88",
+        "mean_rgb": [
+          14.198187995469988,
+          26.45753114382786,
+          169.48697621744054
+        ],
+        "red_dominant": 0
+      },
+      {
+        "first_wire": 27,
+        "before_review": false,
+        "snapshot": "07262740c15546bba074517143635e14",
+        "pixel_hash": "2375a4c5c3932aa6d5a3d14e851b3aab36fe2bfb402f169aab750b58d61bbeec",
+        "mean_rgb": [
+          14.198187995469988,
+          26.45753114382786,
+          169.48697621744054
+        ],
+        "red_dominant": 0
+      }
+    ],
+    "scope": "Initial pixel coordinates only. Occlusion, motion, object identity and causal use not established."
+  },
+  "contact": {
+    "run": "7f7c3cf335ec4e759856319eaeac42f1",
+    "execution": "2c2fc68590d3477a940aaa3d88fafccc/107",
+    "task": "2c2fc68590d3477a940aaa3d88fafccc/5",
+    "samples": 301,
+    "finger_samples": 187,
+    "observed_s": 2.4999999999999463,
+    "interval": [
+      2.2999999999999683,
+      2.899999999999902
+    ],
+    "box_clearance_range_m": [
+      -0.00010658246944177455,
+      0.0015505894422050762
+    ],
+    "receipt": {
+      "empty": false,
+      "supported": false,
+      "opposed_recent": true
+    },
+    "next_turn": 7,
+    "opinion": "Observation: The gripper is currently holding a green object. A blue cube is visible on the table to the left of the gripper. According to the instructions, the blue cube indicates a negative Y direction. The box being held is green, but the task specifies a yellow rectangular box; however, the box color may change without changing the task, so the green object is likely the target box.\n\nTentative transport plan: Move the box in the negative Y direction (toward the blue cube) by at least 5 cm, after lifting it more than 3 cm above the table. This plan depends on the current blue signal cube indicating negative Y.\n\nUncertainty: It is unclear whether the green object is indeed the intended \u201cyellow rectangular box\u201d (though color change is permitted), and whether the lift has already occurred or will occur before transport. Also, the exact position of the box relative to world Y axis is not quantified from the image alone.\n\nsave_asset with key \"transport\": \"Intended direction: negative Y (based on blue cube signal). Evidence: blue cube visible to left of gripper in first image. Plan: lift >3cm, then translate \u22655cm along -Y. Uncertainty: object identity and precise spatial alignment.\"",
+    "opinion_in_next": true,
+    "causal_use": null,
+    "supervision": null
+  }
+}
