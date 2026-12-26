@@ -26,6 +26,9 @@ assert subprocess.check_output(['git','-C',str(stage),'rev-parse','HEAD^{commit}
 sim = stage/'simulation'
 (sim/'runs').mkdir()
 (sim/'rua_r06m/join_change.py').write_bytes(Path(__file__).with_name('join_change.py').read_bytes())
+placement = sys.argv[2:] == ['placement']
+if placement:
+    (sim/'rua_r06m/b_place.py').write_bytes(Path(__file__).with_name('b_place.py').read_bytes())
 env = dict(os.environ, PYTHONNOUSERSITE='1', PYTHONPATH=os.pathsep.join(map(str, (
     sim, stage, stage/'src', stage/'integrations/codex_openarm_mcp/src'))))
 code = """
@@ -33,7 +36,10 @@ import os,json,sys
 from pathlib import Path
 from unittest.mock import patch
 from rua_r06 import body
-from rua_r06m.join_change import Caller,TASKS,trace,OUT
+if sys.argv[2]=='placement':
+    from rua_r06m.b_place import Caller,TASKS,trace,OUT
+else:
+    from rua_r06m.join_change import Caller,TASKS,trace,OUT
 from rua_r05m import simple_framework
 for i,t in enumerate(TASKS):
     (OUT/str(i)).write_text(t)
@@ -49,9 +55,16 @@ root, = Path('runs').iterdir()
 events = json.loads((root/'events.json').read_bytes())
 ops = json.loads((root/'operations.json').read_bytes())
 print(root.name,events['termination'],len(ops),caller.n,flush=True)
-assert events['termination']=='stop' and len(ops)==1 and caller.n==9
+assert events['termination']=='stop'
 t = trace(root)
-assert [r['goal'] for r in t['turns']]==[0]*5+[1]*4
+if sys.argv[2]!='placement':
+    assert len(ops)==1 and caller.n==9 and [r['goal'] for r in t['turns']]==[0]*5+[1]*4
 (OUT/'trace.json').write_text(json.dumps(t,indent=2))
 """
-subprocess.run([sys.executable,'-c',code,sys.argv[1]],check=True,cwd=sim,env=env)
+subprocess.run([sys.executable,'-c',code,sys.argv[1], "placement" if placement else "compare"],check=True,cwd=sim,env=env)
+
+if placement:
+    grader = subprocess.check_output(['git','show','b3650364:simulation/rua_r05m/b01_score.py'])
+    assert hashlib.sha1(b'blob '+str(len(grader)).encode()+b'\0'+grader).hexdigest()=='7508b06b40dc35084296ea7763546b5ace4afe7a'
+    subprocess.run([sys.executable,'-c',grader.decode(),str(sim/'runs'/(out/'run').read_text())],
+                   cwd=sim,env=env,check=True)
