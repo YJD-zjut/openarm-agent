@@ -709,3 +709,4 @@ M05-R06TWO3 Monitor laptop isolated_job -m rua_r06m.two_layout. 9ff3dcda plan. S
 M05-R06TWO4 Monitor laptop isolated_job -m rua_r06m.two_witness --separated . 19124292 plan; same two-object witness with alternate registered red location, original control, single developer run, no model.
 M05-R06TWO5 Monitor laptop isolated_job -m rua_r06m.two_effect . Source TWO1 and TWO4, operation and stage identity, both objects on both windows, support and measured TCP. Read only.
 I01-R06JOIN1 Monitor laptop isolated_job -m unittest -v rua_g.test_open rua_r06m.test_continuation . Prior and candidate request loop, followups, isolation, unknown, controls. No physical integration or requests.
+I01-R06PACK10 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 10 . Original subset R06S010 661a23ec and D003 1cfb27ea, independently verify 75+13 hashes, offline only.

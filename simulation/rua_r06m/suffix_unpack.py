@@ -21,14 +21,15 @@ groups = {(): [('R06S001',276),('R06S002',115)],
           ('late7',): [('R06S007',95)],
           ('8',): [('R06S008',105),('R06D001',13)],
           ('d2',): [('R06D002',13)],
-          ('9',): [('R06S009',45)]}
+          ('9',): [('R06S009',45)],
+          ('10',): [('R06S010',75),('R06D003',13)]}
 for tag,count in groups[tuple(sys.argv[1:])]:
     root = src/tag
     cue=(root/'r06-opinion/candidate-1.json').exists()
     if cue:
         meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source']
         run = meta['run']
-    elif tag.startswith('R06D') or tag=='R06S009':
+    elif tag.startswith('R06D') or tag in ('R06S009','R06S010'):
         run = (root/'originals.sha256').read_text().splitlines()[0].split()[1].split('/')[0]
     else:
         run = json.loads((root/('exchanges.json' if tag=='R06S006' else 'windows.json')).read_bytes())['run']
