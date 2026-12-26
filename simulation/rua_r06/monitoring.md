@@ -15,3 +15,7 @@ R06启动器显式 --motion-monitor（要求已有plan-images与sensor-stream/du
 34项零积分回归通过，新增当前像素选择不写身体、过时监视拒绝后普通move合法、unknown/重复身份、实际move与preview分离测试。尚无模型自主选择本工具或真实动态停止证据，下一新实例检验；不改变S007/S008冻结组工具。参数/原图、调用来源、调度与真实执行反馈分别可追溯。
 
 真实解析链补验：原生monitor_next_move参数穿过PlanReads/DuplexSession解析保持原值；与move同批拒绝，避免尚未返回调度回执便执行依赖动作。实际启动器仅显式flag注入mixin，默认入口不呈现。包含上述检查共36项零积分通过，尚未提供物理证据。
+
+Monitor 3394d75指出两个真实候选缺陷，Scientist于首次新物理前修复：旧watch代码将observe字典写入worker参数signal，普通SensorClock下一命令会被误当SignalClock调用begin_action；改为独立watch_observation变量。monitor_next_move此前先sample后validate，越界会IndexError，现先校验像素类型/范围再索引。38项R06零积分回归通过，含负数/384/浮点/bool/空像素及worker配置不被局部写覆盖。真实后继运动仍需物理见证，不以AST检查替代。
+
+S008冻结试次未知结束，排队D001按条件失败退出，未建立g-attempt-R06D001、无新物理。S008-post另因冻结稀疏区缺results父目录归档失败，原日志保留，后续由开发区显式归档原件，不能重跑S008或把归档错误当物理失败。D001待S008事实调查后另启动新准备作业，不自动重试旧服务。

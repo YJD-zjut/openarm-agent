@@ -370,16 +370,16 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             servo.record(b, u, state()["eef"] - prior)
                             if 'watch_pixel' in cmd and brake is None:
                                 from r04b_watchdog import observe
-                                signal=observe(obs['agentview_image'][::-1],cmd['watch_pixel'])
-                                clock.record('watch_sample',count,float(state()['time']),execution=key[0],**signal)
-                                if signal['changed']:
+                                watch_observation=observe(obs['agentview_image'][::-1],cmd['watch_pixel'])
+                                clock.record('watch_sample',count,float(state()['time']),execution=key[0],**watch_observation)
+                                if watch_observation['changed']:
                                     # Stop tracking the old goal. Dampen toward the measured
                                     # pose under the original OSC, limits and contact guard.
                                     stop=state()
                                     target=stop['eef'].copy()
                                     check(target,base,surface,upper=workspace_upper)
                                     rot=R.from_quat(stop['quat'])
-                                    brake=dict(step=count,anchor=target.tolist(),quat=stop['quat'].tolist(),**signal)
+                                    brake=dict(step=count,anchor=target.tolist(),quat=stop['quat'].tolist(),**watch_observation)
                                     clock.record('revoke',count,float(stop['time']),execution=key[0],brake=brake)
                             if support_mode and scope.track.landed:
                                 break

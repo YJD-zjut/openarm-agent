@@ -112,3 +112,23 @@ class NativeContract(unittest.TestCase):
             main(['panda','--','--id','R06S009','--scene','R05W',
                   '--task-file','rua_r05/protocol/R05S003.txt'])
             self.assertFalse(run.call_args.args[0].motion_monitor)
+
+
+class FeedbackRegressions(unittest.TestCase):
+    def test_invalid_pixel_is_structured_refusal_before_indexing(self):
+        for pixel in ([384,0],[-1,0],[0,384],[0.5,2],[True,2],[]):
+            s=Session()
+            result=s.actor('q','monitor_next_move',dict(snapshot_id='s',pixel=pixel))
+            self.assertEqual(result['status'],'not_started')
+            self.assertEqual(s.writes,0)
+            self.assertFalse(hasattr(s,'pending_monitor'))
+
+    def test_worker_configuration_not_shadowed_by_observation(self):
+        import ast
+        from pathlib import Path
+        tree=ast.parse(Path('panda11.py').read_text())
+        worker=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='worker')
+        # Worker argument signal identifies the experiment profile; no later
+        # store is permitted to change its truthiness after a monitored move.
+        stores=[n for n in ast.walk(worker) if isinstance(n,ast.Name) and n.id=='signal' and isinstance(n.ctx,ast.Store)]
+        self.assertEqual(stores,[])

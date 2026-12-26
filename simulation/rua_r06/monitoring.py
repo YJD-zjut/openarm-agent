@@ -40,6 +40,7 @@ class MonitoredMotion:
                         snap['snapshot_id']==args['snapshot_id'] and snap['state_id']==state['id']):
                     raise ValueError('current observation required')
                 from r04b_watchdog import sample,validate
+                validate(dict(pixel=args['pixel'],rgb=[0,0,0]))
                 spec=dict(pixel=args['pixel'],rgb=sample(self.arm.data['agentview'],args['pixel']))
                 validate(spec)
                 self.pending_monitor=dict(state=state['id'],snapshot=args['snapshot_id'],spec=spec,call=cid)
