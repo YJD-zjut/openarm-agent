@@ -1,10 +1,11 @@
 """Registered developer-only diagnostic, never imported by an agent."""
+import argparse
 import json
 import os
 from pathlib import Path
 import numpy as np
 
-from .two_world import TwoWorld
+from .two_world import TwoWorld, SeparatedWorld
 
 
 class Stop(Exception):
@@ -56,7 +57,9 @@ def inspect(policy, sim, output):
 
 if __name__=='__main__':
     out=Path(os.environ['R04_OUTPUT'])
-    policy=TwoWorld(semantic_port=19152)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--separated', action='store_true')
+    policy = (SeparatedWorld if parser.parse_args().separated else TwoWorld)(semantic_port=19152)
     cfg,api,_,budget=policy.setup()
     assert budget is None
     sim=policy.sim_class(cfg)
