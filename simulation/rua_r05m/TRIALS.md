@@ -722,3 +722,4 @@ M04-R06PAIRCAUSE1 Monitor laptop isolated_job -m rua_r06m.pair_probe . 6cea0510.
 I01-R06PACKS12 Monitor laptop isolated_job -m rua_r06m.suffix_unpack s12 61011d72 archive & original members to new R05M-jobs/I01-R06PACKS12.
 I01-R06SERA12 Monitor laptop isolated_job -m rua_r06m.serial_audit 12 original exchanges, user boundary, terminal identity and measured goal windows in R05M-jobs/I01-R06SERA12. No model or integration.
 I01-R06SERA12B Monitor laptop isolated_job -m rua_r06m.serial_audit 12 SERA12 stopped at sensor_history; validate dedicated sensor_request/result receipts, keep original failure. No model or physics.
+I01-R06MID12 Monitor laptop isolated_job -m rua_r06m.intermediate12 per-close physical windows, actual release anchor, original 83 wire history and source hashes. No model, integration or changed scoring.
