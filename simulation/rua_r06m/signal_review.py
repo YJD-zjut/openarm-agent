@@ -2,7 +2,6 @@
 Only original files; no imports from Scientist's scoring or runtime.
 """
 import base64
-from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -40,7 +39,7 @@ def physical(p, body):
     obj = p['objects'][str(body)]
     table = any(set(pair[2:4]) == {body, 1} for pair in p['pairs'])
     assert table == (1 in obj['links'])
-    # Panda bodies 14,15 and 16,17 are opposing sides, not finger counts.
+    # Separate opposing Panda finger groups; not the number of contact points.
     contacts = [(g, ok) for g,b,ok in p['fingers'] if b == body]
     sides = {g >= 16 for g,ok in contacts if ok}
     return dict(xyz=obj['xyz'], gap=obj['clearance'], t=p['time'], tcp=p['tcp'],
@@ -234,7 +233,17 @@ def audit(number):
         intent=decision['intent']
         call=intent['call_id']
         n,fn=calls[call]
-        assert fn['name']==intent['name'] and json.loads(fn['arguments'])==intent['args']
+        asked=one(r for r in by('g2_intent') if r['cid']==call)
+        assert asked['source']=='self' and decision['source']=='self'
+        assert fn['name']==asked['tool'] and json.loads(fn['arguments'])==asked['args']
+        if fn['name']=='execute_plan':
+            saved=one(r for r in by('workspace_plan') if r['record']['ref']==asked['args']['ref'])
+            assert idx[saved['id']]<idx[asked['id']]<idx[decision['id']]
+            assert saved['record']['state']==intent['state_id']
+            assert saved['record']['args']==intent['args'] and intent['name']=='move'
+            assert saved['record']['prediction']['target']['xyz']==op['cmd']['xyz']
+        else:
+            assert fn['name']==intent['name'] and asked['args']==intent['args']
         result=one(r['result'] for r in by('receipt') if r['call_id']==call)
         first=next((p for p in chunk if p['error']),None)
         if first is not None:
