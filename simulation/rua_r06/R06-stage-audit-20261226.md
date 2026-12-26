@@ -39,3 +39,9 @@ PYTHONPATH="$R06_SIM_SITE:$PWD:$PWD/.." \
 - 项目 Panda benchmark Python 3.10.12、MuJoCo 3.2.7、NumPy 1.26.4、OpenCV 4.11.0 下，`PYTHONPATH="$PWD:$PWD/.." python -m rua_r06.run_regression --suite r06` 为 **60/60**，`--suite both` 中 R05 为 **186 项通过、6 项跳过**。
 - 60项包含动态试次只读审计及其归因边界测试。S007 的 renderer change 从独立 `clock.jsonl` 正确读出，S009 的 unknown 仍被隔离。
 - 无模型调用、物理积分、历史成绩改写或运行时权限变化。上述回归仍不关闭 Foundation V1.0 的开放门。
+
+## M07 状态时序修正
+
+顶部表格中的 M07 缺件结论来自补件前的历史审查，不能继续代表当前证据状态。后续 `ee1f11f9` 已提供 17.43MB 补件包，包含 24 个输出与 6 个 RGB-D 输入，12 次查询已逐项复开并通过独立复算。因此当前 M07 原始包的完整性缺口已解除。
+
+当前结论仍保持边界：M07 证明专业区域分割和几何输出可复现，不证明语义身份、Agent 自主选择或完整任务收益，也不关闭 S03/S04/S05/S10/I01/I07。
