@@ -20,7 +20,7 @@ with np.load(run/'physics.npz') as f:
     xyz=f['qpos'][:,addr:addr+3]
 assert len(pairs)==len(t) and np.all(np.diff(t)>0)
 def index(side):
-    i,=np.flatnonzero(abs(t-c[side]['source']['time_s'])<1e-9)
+    i=np.flatnonzero(t<=c[side]['source']['time_s'])[-1]
     return int(i)
 a,b=index('first'),index('second')
 def contacts(i):
@@ -30,8 +30,9 @@ k=b
 while k>a and contacts(k-1)==set(PADS):k-=1
 delta=xyz[b]-xyz[a]
 summary=dict(run=run.name,samples=[a,b],start=sorted(contacts(a)),end=sorted(contacts(b)),
-    final_bilateral_only_span_s=t[b]-t[k],actual_delta_mm=(1000*delta).tolist(),
-    visual_error_mm=float(np.linalg.norm(c['surface_delta_base_m']-delta)*1000),
+    final_bilateral_only_span_s=t[b]-t[k],capture_minus_sample_ms=[1000*(c[key]['source']['time_s']-t[i]) for key,i in [('first',a),('second',b)]],
+    observed_times_s=[t[a],t[b]],sampled_delta_mm=(1000*delta).tolist(),
+    visual_vs_prior_sample_mm=float(np.linalg.norm(c['surface_delta_base_m']-delta)*1000),
     whole_interval_rigid_attached_contradicted_at_start=True,
     end_sampled_contact_only=True,policy_model_calls=0)
 print(summary)
