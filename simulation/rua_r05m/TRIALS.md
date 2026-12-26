@@ -754,3 +754,4 @@ I01-R06BLUE20B Monitor laptop isolated_job -m rua_r06m.blue20. BLUE20 false prem
 I01-R06BLUE20C Monitor laptop isolated_job -m rua_r06m.blue20 f4eafa72 read-only. Parse active goal separately from appended initial history after BLUE20B parse failure
 I01-R06REL6 Monitor laptop isolated_job -m rua_r06m.release_scope pinned Scientist 6e5136e3, isolated copied unittest fixtures original and five single-field mutations. Compare release receipts and a11, no replay, model, control or original writes.
 I01-R06REL6B Monitor laptop isolated_job -m rua_r06m.release_scope . REL6 misread initialization null cmd, retain failure and select explicit release dictionaries only. Same five controls.
+I01-R06COUNT6 Monitor laptop isolated_job -m rua_r06m.count_scope . Static no-import inventory pinned 674303c3 R05/R06 suite classes, methods and hooks. No suite execution, model or physics.
