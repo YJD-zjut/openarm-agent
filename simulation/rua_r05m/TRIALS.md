@@ -755,3 +755,4 @@ I01-R06BLUE20C Monitor laptop isolated_job -m rua_r06m.blue20 f4eafa72 read-only
 I01-R06REL6 Monitor laptop isolated_job -m rua_r06m.release_scope pinned Scientist 6e5136e3, isolated copied unittest fixtures original and five single-field mutations. Compare release receipts and a11, no replay, model, control or original writes.
 I01-R06REL6B Monitor laptop isolated_job -m rua_r06m.release_scope . REL6 misread initialization null cmd, retain failure and select explicit release dictionaries only. Same five controls.
 I01-R06COUNT6 Monitor laptop isolated_job -m rua_r06m.count_scope . Static no-import inventory pinned 674303c3 R05/R06 suite classes, methods and hooks. No suite execution, model or physics.
+I01-R06LINE20 Monitor laptop isolated_job -m rua_r06m.lineage20 . Fixed 1ee21c73 tracer versus independent raw control evidence for S014–020. Eight S020 memory-only failure controls. No model, replay or file mutation.

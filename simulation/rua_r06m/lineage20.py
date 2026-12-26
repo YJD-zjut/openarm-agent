@@ -1,0 +1,88 @@
+"""Fixed Scientist trace on raw Panda records and independent in-memory negative controls."""
+from hashlib import sha256
+from collections import Counter
+from copy import deepcopy
+import json,runpy
+from .contrast14 import load,SRC,OUT
+
+p=SRC/'1ee21c73_trace.py'
+assert sha256(p.read_bytes()).hexdigest()=='cc20723bd587668193dd471f162f343af979330d749a585fd023de1eadb52ed0'
+trace=runpy.run_path(str(p))['trace']
+
+
+def independent(log,raw):
+    ids=Counter(r.get('id') for r in log)
+    problems=set()
+    if any(not k or n!=1 for k,n in ids.items()):problems.add('event_identity')
+    calls=Counter(e.get('intent',{}).get('call_id') for e in log if e['kind']=='decision')
+    if any(not k or n!=1 for k,n in calls.items()):problems.add('decision_call_identity')
+    def find(kind,key,value):
+        return [(i,r) for i,r in enumerate(log) if r['kind']==kind and r.get(key)==value]
+    unknown=set()
+    for op in raw[1:]:
+        terminal=op['receipt']
+        x=terminal['execution']
+        if terminal['status']=='unknown':unknown.add(x)
+        try:
+            (i,execution),=find('execution','id',x)
+            (d,decision),=find('decision','id',execution['decision'])
+            (j,dispatch),=find('dispatch','execution',x)
+            (k,reply),=find('receipt','call_id',decision['intent']['call_id'])
+        except (ValueError,KeyError):
+            problems.add('chain_cardinality')
+            continue
+        if not d<i<j<k or reply['wall_ns']<dispatch['wall_ns']:problems.add('order')
+        if dispatch['cmd']!=op['cmd']:problems.add('physical_request_mismatch')
+        result=reply.get('result')
+        if not isinstance(result,dict) or result.get('execution')!=x or not result.get('status'):
+            problems.add('invalid_receipt')
+        elif (result['status']=='unknown')!=(x in unknown):
+            problems.add('unknown_disagreement')
+    return dict(problems=sorted(problems),raw_unknown=sorted(unknown))
+
+
+def review(log,ops):
+    result=independent(log,ops)
+    try:
+        output=trace(log)
+        result.update(summary=output['counts'],reported_unknown=output['unknown_execution_ids'],
+                      orphan_dispatch=output['orphan_dispatch_execution_ids'],
+                      orphan_receipt=output['orphan_receipt_execution_ids'])
+    except Exception as ex:
+        result['trace_error']=type(ex).__name__
+    return result
+
+
+report={}
+for n in range(14,21):
+    tag=f'R06S{n:03}'
+    s=load(tag)
+    report[tag]=dict(run=s['run'],integrity=s['integrity'],**review(s['log'],s['ops']))
+    print(tag,report[tag].get('summary'),report[tag]['problems'],flush=True)
+
+changes={}
+for variant in ('duplicate_decision','receipt_before_dispatch','missing_status','wrong_command',
+                'duplicate_receipt','conflicting_receipt','wrong_execution','malformed_result'):
+    rows=deepcopy(s['log'])
+    x=s['ops'][-1]['receipt']['execution']
+    execution,=[e for e in rows if e['id']==x]
+    decision,=[e for e in rows if e['id']==execution['decision']]
+    dispatch,=[e for e in rows if e['kind']=='dispatch' and e['execution']==x]
+    receipt,=[e for e in rows if e['kind']=='receipt' and e['call_id']==decision['intent']['call_id']]
+    if variant=='duplicate_decision':rows.insert(rows.index(decision),deepcopy(decision))
+    if variant=='receipt_before_dispatch':
+        rows.remove(receipt)
+        rows.insert(rows.index(dispatch),receipt)
+    if variant=='missing_status':receipt['result'].pop('status')
+    if variant=='wrong_command':dispatch['cmd']['grip']=1
+    if variant in ('duplicate_receipt','conflicting_receipt'):
+        extra=deepcopy(receipt)
+        extra['id']='synthetic-extra'
+        if variant=='conflicting_receipt':extra['result']['execution']='foreign-execution'
+        rows.insert(rows.index(receipt)+1,extra)
+    if variant=='wrong_execution':receipt['result']['execution']='foreign-execution'
+    if variant=='malformed_result':receipt['result']='corrupt'
+    changes[variant]=review(rows,s['ops'])
+    assert changes[variant]['problems']
+    print(variant,changes[variant].get('summary'),changes[variant].get('trace_error'))
+(OUT/'result.json').write_text(json.dumps(dict(original=report,mutations=changes),indent=2))
