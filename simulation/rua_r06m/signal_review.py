@@ -126,19 +126,36 @@ def signal(c, by, wire, calls, rows):
     assert watch['evidence']==src['evidence']
     n = segment['turn']
     delivered = [t for t,w in wire.items() if any(supplied(m,text) for m in w['messages'])]
-    assert delivered and min(delivered)>n
+    first_delivery=min(delivered,default=None)
+    ref_turns=[]
+    available=[]
+    assert not delivered or first_delivery>n
     def tm(t):
         return one(r['wall_ns'] for r in by('preflight') if r['turn']==t)
     readback = None
     if by('watch_reference'):
         ref = one(by('watch_reference'))['reference']
-        rc = one(by('review_read'))
-        rn, fn = calls[rc['call_id']]
-        assert fn['name']=='read_review' and json.loads(fn['arguments'])==dict(reference=ref)
-        assert rc['result']['review']==watch and rc['result']['reference']==ref
-        assert any(supplied(m,ref) for m in wire[rn]['messages'])
-        assert rn<min(delivered) and record['ready_ns']<=rc['wall_ns']
-        readback = dict(turn=rn, reference=ref, read_ns=rc['wall_ns'])
+        ref_turns=[t for t,w in wire.items() if any(supplied(m,ref) for m in w['messages'])]
+        available=[t for t in ref_turns if any(x['function']['name']=='read_review' for x in wire[t]['tools'])]
+        assert ref_turns and min(ref_turns)>n and available
+        if by('review_read'):
+            rc = one(by('review_read'))
+            rn, fn = calls[rc['call_id']]
+            assert fn['name']=='read_review' and json.loads(fn['arguments'])==dict(reference=ref)
+            assert rc['result']['review']==watch and rc['result']['reference']==ref
+            assert any(supplied(m,ref) for m in wire[rn]['messages'])
+            assert rn<min(delivered) and record['ready_ns']<=rc['wall_ns']
+            readback = dict(turn=rn, reference=ref, read_ns=rc['wall_ns'])
+        else:
+            assert not delivered and not any(f['name']=='read_review' for _,f in calls.values())
+            def has_text(v):
+                if isinstance(v,str):return text in v or json.dumps(text,ensure_ascii=False)[1:-1] in v
+                if isinstance(v,list):return any(map(has_text,v))
+                if isinstance(v,dict):return any(map(has_text,v.values()))
+                return False
+            assert not any(map(has_text,wire.values()))
+    else:
+        assert delivered
     # Independently test red/blue transitions, including opposite direction.
     # A fixed initial patch is not an object tracker. Keep out-of-patch changes.
     first = next(im for m in wire[1]['messages'] for im in images(m))
@@ -176,7 +193,7 @@ def signal(c, by, wire, calls, rows):
                 first_box_contact_minus_exposure_sim_ms=deltas['any'],
                 first_opposed_no_table_minus_exposure_sim_ms=deltas['free'],
                 side_to_main_delivery=one(r['wall_ns'] for r in by('delivery')
-                    if r['wire']==by('preflight')[min(delivered)-1]['wire']),
+                    if r['wire']==by('preflight')[first_delivery-1]['wire']) if delivered else None,
                 next_delivery_minus_ready_ms=(by('delivery')[n]['wall_ns']-record['ready_ns'])/1e6,
                 rendering=[x for x in clock if x['kind']=='renderer_change_after_sample'],
                 input_ns=inp, last_sample_ns=end, returned_ns=ret['returned_ns'],
@@ -184,7 +201,8 @@ def signal(c, by, wire, calls, rows):
                 send_minus_last_input_ms=(record['send_ns']-inp)/1e6,
                 ready_minus_last_sample_ms=(record['ready_ns']-end)/1e6,
                 next_preflight_minus_ready_ms=(tm(n+1)-record['ready_ns'])/1e6,
-                readback=readback, first_wire_with_opinion=min(delivered),
+                readback=readback, first_wire_with_opinion=first_delivery,
+                reference_turns=ref_turns, read_offered_with_ref=available,
                 npz_matches_wire_both=True, original=describe(first), side=describe(side_frames[0]),
                 main=frames, sampled_box=physical(nearest,19), sampled_cube=physical(nearest,21),
                 opinion=text, cost=record['spent'], wire=record['wire'], response=record['response_sha'])
@@ -299,7 +317,39 @@ def audit(number):
             assert one(r['result'] for r in by('asset_result') if r['call_id']==cid)['saved']==v
             assets.append(dict(turn=n,**v))
     review=signal(c,by,wire,calls,rows) if by('watch_start') else None
-    report=dict(run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
+    succession=None
+    if number==31:
+        import xml.etree.ElementTree as ET
+        bodies=list(ET.fromstring(raw('actual.xml')).find('worldbody').iter('body'))
+        geometry={}
+        for body,size in [(19,[.039,.0245,.026]),(21,[.025,.025,.025])]:
+            item=bodies[body-1]
+            geom=item.find('geom')
+            assert geom.get('type')=='box' and list(map(float,geom.get('size').split()))==size
+            geometry[body]=dict(name=item.get('name'),size=size,rgba=geom.get('rgba'))
+        assert json.loads(raw('re_window.json'))['signal']=='cue'
+        inputs=[(SRC/'df91ab93'/f).read_text().strip() for f in ('draft_task.txt','next_cube.txt')]
+        assert [g['task'] for g in goals]==inputs and len(spans)==len(by('answer'))==2
+        one_a,two_a=by('answer')
+        split=goals[1]['after_turn']
+        assert split==one_a['turn'] and idx[one_a['id']]<idx[goals[1]['id']]<idx[by('preflight')[split]['id']]
+        assert two_a['turn']==len(turns)
+        present=[t for t,w in wire.items() if any(supplied(m,inputs[1]) for m in w['messages'])]
+        assert min(present)==split+1
+        assert not any('Now pick up the cube that served as the signal' in str(w) for t,w in wire.items() if t<=split)
+        left,right=spans
+        assert left['last']+1==right['first'] and right['last']==len(ops)-1
+        assert not log[-1]['unknown'] and not log[-1]['locked']
+        assert all(a['end']==b['start'] for a,b in zip(ops,ops[1:]))
+        edge=chunks[left['last']][-1],chunks[right['first']][0]
+        assert all(x['time']==y['time'] for x,y in [edge])
+        assert all(edge[0]['objects'][str(k)]['xyz']==edge[1]['objects'][str(k)]['xyz'] for k in (19,21))
+        succession=dict(geometry=geometry,second_task_wires=present,split=split,step=ops[left['last']]['end'],
+            time_s=edge[0]['time'],no_intervening_dispatch=True,continuous_body_positions=True,
+            tcp_gap_mm=math.dist(edge[0]['tcp'],edge[1]['tcp'])*1000,
+            generated=sum(json.loads(raw(f'{i}.response'))['usage']['completion_tokens'] for i in wire),
+            task_tokens=[sum(t['cost'] for t in phase) for phase in (turns[:split],turns[split:])])
+    report=dict(succession=succession,run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
         main_cost=spent,turns=turns,control_steps=ops[-1]['end'],physics_samples=pos,rows=rows,
         end=log[-1],spans=spans,assets=assets,opinion=review,reads=len(by('review_read')),
         memory_calls=sum(r['tools'].count('query_memory') for r in turns))
