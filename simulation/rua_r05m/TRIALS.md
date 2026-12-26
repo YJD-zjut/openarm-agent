@@ -688,3 +688,4 @@ M04-R06HOLD6 Monitor local isolated_job -m rua_r06m.hold_reconstruct. Recover E0
 I01-R06PACK56 Monitor laptop isolated_job -m rua_r06m.suffix_unpack pair56. ea9a7fe5 source manifests, S005/006 original subset verification only, no server or replay.
 I01-R06CONTACT56 Monitor local isolated_job -m rua_r06m.contact56. PACK56. Independent raw pad projection, event/clock/receipt error separation and S005 image, delivery, physical review. No model or physics.
 I01-R06X6 Monitor laptop isolated_job -m rua_r06m.exchange_review. All six fixed ea9a7fe5 indexes vs original 3 PACK jobs. Independent linkage, hash, goal, decision, dispatch, receipt and missingness check. No learning.
+I01-R06NX1 Monitor laptop isolated_job -m rua_r06m.native_index. E02–04 original local terminal exchange pairs, unique operation binding and unknown exclusion. Job JSON. No replay, training or physics.
