@@ -1,0 +1,109 @@
+"""Read-only audit for dynamic/monitor trials.
+
+This tool deliberately reports event provenance and uncertainty.  It does not
+infer task success, model error, or causal benefit from a movement or a watch
+event.  It is intended for S03/S04/S05 review of already archived runs.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from rua_r06.reconcile import lines
+
+
+def _responses(root: Path) -> list[dict[str, Any]]:
+    out = []
+    for p in sorted(root.glob("*.response"), key=lambda q: int(q.stem)):
+        try:
+            raw = json.loads(p.read_bytes())
+            msg = raw["choices"][0]["message"]
+            out.append({
+                "turn": int(p.stem),
+                "finish_reason": raw["choices"][0].get("finish_reason"),
+                "tool_names": [x.get("function", {}).get("name")
+                               for x in msg.get("tool_calls", [])],
+                "text": msg.get("content") or "",
+                "reasoning": msg.get("reasoning_content") or "",
+            })
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+            continue
+    return out
+
+
+def audit(root: Path) -> dict[str, Any]:
+    ledger_path = next(root.glob("?" * 32 + ".jsonl"))
+    events = lines(ledger_path)
+    manifest = json.loads((root.parent / f"g-attempt-{root.name}").read_bytes()) \
+        if (root.parent / f"g-attempt-{root.name}").exists() else {}
+
+    dispatches = []
+    for e in events:
+        if e.get("kind") != "dispatch":
+            continue
+        cmd = e.get("cmd") or {}
+        dispatches.append({
+            "execution": e.get("execution"),
+            "wall_ns": e.get("wall_ns"),
+            "name": cmd.get("name"),
+            "args": cmd.get("args"),
+        })
+
+    decisions = []
+    for e in events:
+        if e.get("kind") != "decision":
+            continue
+        intent = e.get("intent") or {}
+        decisions.append({"name": intent.get("name"), "call_id": intent.get("call_id"),
+                          "source": e.get("source"), "adopted": e.get("adopted")})
+
+    watch = [
+        {k: e.get(k) for k in ("kind", "call_id", "task", "mode", "start_step",
+                               "status", "step", "evidence", "projected", "error")
+         if k in e}
+        for e in events if e.get("kind", "").startswith("watch_")
+    ]
+    changes = [
+        {k: e.get(k) for k in ("kind", "execution", "step", "sim", "wall_ns") if k in e}
+        for e in events if e.get("kind") == "renderer_change_after_sample"
+    ]
+    unknown = []
+    for e in events:
+        if e.get("kind") in ("isolated", "unverified_ack") or e.get("unknown") is True:
+            unknown.append({k: e.get(k) for k in ("kind", "execution", "turn", "reason",
+                                                  "status", "unknown") if k in e})
+        result = e.get("result")
+        if isinstance(result, dict) and (result.get("status") == "unknown"
+                                         or result.get("unknown") is True):
+            unknown.append({"kind": e.get("kind"), "execution": e.get("execution"),
+                            "status": result.get("status"), "reason": result.get("reason")})
+
+    names = [x["name"] for x in decisions if x.get("name")]
+    return {
+        "run": root.name,
+        "manifest": {k: manifest.get(k) for k in ("scene", "source", "signal",
+                                                    "review_mode", "motion_monitor", "code")},
+        "dispatch_count": len(dispatches),
+        "decision_count": len(decisions),
+        "decision_names": names,
+        "dispatch_names": names,
+        "monitor_tool_calls": names.count("monitor_next_move"),
+        "watch_events": watch,
+        "renderer_changes": changes,
+        "unknown_events": unknown,
+        "model_responses": _responses(root),
+        "claims": {
+            "physical_execution_is_not_task_success": True,
+            "unknown_is_not_model_failure": True,
+            "watch_tool_not_used_is_not_tool_failure": True,
+            "causal_benefit_not_inferred": True,
+        },
+    }
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: audit_dynamic_trial.py RUN_DIR")
+    print(json.dumps(audit(Path(sys.argv[1])), indent=2, ensure_ascii=False))
