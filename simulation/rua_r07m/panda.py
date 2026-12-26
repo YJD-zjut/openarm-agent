@@ -310,7 +310,15 @@ def chain(ev,ops,clock,refs,turns,calls,receipts,measure):
         assert bound['status']==r['status'] and bound['stop_confirmed']==r['stop_confirmed']
         assert a['before']['steps']==paced[key]['step']==row['start']==win['start']
         fb = replies[key]
-        assert fb['body']['steps']==win['end']==row['end'] and fb['actual_steps']==r['steps']
+        effect = fb['physical_feedback']
+        assert fb['body']['steps']==fb['steps']==win['end']==row['end']==effect['end_step']
+        assert effect['start_step']==row['start'] and effect['actual_steps']==r['steps']
+        assert fb['step_scope']['session_total']==fb['steps']
+        assert fb['step_scope']['this_dispatch']==fb.get('actual_steps')
+        if fb.get('actual_steps') is None:
+            assert effect['request']['name'] in ('gripper','lower_until_support')
+        else:
+            assert fb['actual_steps']==r['steps']
         assert fb['revision']==row['revision']
         prior = turns[call['turn']]
         first = ins[row['start']+1]
@@ -335,7 +343,8 @@ def chain(ev,ops,clock,refs,turns,calls,receipts,measure):
         assert key in echo,(key,echo_turn,echo[:100])
         assert turns[echo_turn]['preflight_ns']>=win['returned_ns']
         m = measure['operations'][key]
-        m.update(call_id=cid,turn=call['turn'],tool=call['tool'],arguments=call['args'],
+        m.update(step_scope=fb['step_scope'],measured_steps=effect['actual_steps'],
+            call_id=cid,turn=call['turn'],tool=call['tool'],arguments=call['args'],
             decision=x['decision'],resolved_intent=intent['name'],authorized_start=a['before']['eef'],
             start_contact=a['before']['contact_checks'],cmd=row['cmd'],first_control=first['step'],
             first_input=first['u'],first_input_ns=first['ns'],last_input_ns=ins[row['end']]['ns'],
