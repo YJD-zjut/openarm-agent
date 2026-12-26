@@ -1,0 +1,140 @@
+"""Optional research subscription. The reader only sees published files, never the physics writer."""
+import json
+from pathlib import Path
+from threading import Event, Lock, Thread
+from time import monotonic_ns
+from types import SimpleNamespace
+from uuid import uuid4
+
+from agent import spec
+from .body_view import BodyView
+from .openarm_feed import OpenArmFeed
+from .probability_regions import segment_observation
+
+
+class Reader:
+    def __init__(self,run,reference,views,camera,description,predictor,store):
+        self.key=uuid4().hex
+        self.run=Path(run)
+        self.reference=reference
+        self.camera=camera
+        self.description=description
+        self.store=store
+        self.predictor=predictor
+        self.lock=Lock()
+        self.stop=Event()
+        self.rows=[]
+        self.error=None
+        self.feed=OpenArmFeed(self.run,reference,views,self.emit,live_after_ns=monotonic_ns())
+        self.thread=Thread(target=self.loop,name='region-'+self.key)
+        self.emit('attach',camera=camera,description=description,reference=reference)
+        self.thread.start()
+
+    def emit(self,kind,**fields):
+        with (self.run/(self.key+'.semantic.jsonl')).open('a') as f:
+            print(json.dumps(dict(kind=kind,ns=monotonic_ns(),**fields),allow_nan=False),file=f)
+
+    def loop(self):
+        try:
+            while not self.stop.is_set():
+                self.feed.poll()
+                item=self.feed.box.take()
+                if item is None:
+                    self.stop.wait(.01)
+                    continue
+                if self.stop.is_set():
+                    self.feed.box.finish(item['seq'],dict(cancelled_before_analysis=True))
+                    break
+                p=item['source']
+                obs=self.feed.observation(p,self.camera)
+                view=p['views'][self.camera]
+                archive=dict(source_kind='recorded_view',camera=self.camera,
+                             reference=self.reference,revision=view['revision'])
+                start=monotonic_ns()
+                regions=segment_observation(obs,self.description,predictor=self.predictor)
+                end=monotonic_ns()
+                meta=self.store(SimpleNamespace(run=self.run),regions,archive,start,end)
+                row=dict(query_id=meta['query_id'],archive=archive,components=regions.count,
+                         capture_sim_s=p['sim_s'],state_id=obs.identity.state_id,mode=p['mode'],
+                         capture_ns=view['captured_ns'],published_ns=view['published_ns'],
+                         inference_start_ns=start,inference_end_ns=end,available_ns=monotonic_ns(),
+                         stop_requested=self.stop.is_set())
+                self.feed.box.finish(item['seq'],row)
+                with self.lock:
+                    self.rows.append(row)
+        except Exception as exc:
+            with self.lock:
+                self.error=dict(kind=type(exc).__name__,detail=str(exc)[:240])
+            self.emit('reader_error',error=self.error)
+        finally:
+            self.emit('end',completed=len(self.rows),stop_requested=self.stop.is_set())
+
+    def read(self,after=0):
+        with self.lock:
+            if type(after)!=int or not 0<=after<=len(self.rows):
+                raise ValueError('invalid cursor')
+            return dict(watch_id=self.key,reference=self.reference,camera=self.camera,
+                        description=self.description,active=self.thread.is_alive(),error=self.error,
+                        stopping=self.stop.is_set(),cursor=len(self.rows),rows=self.rows[after:],
+                        action_authorization=None,executed=False,clock='local_monotonic',
+                        meaning='Historical estimates only. Availability is not delivery. '
+                                'Stopping does not cancel active inference or physical motion.')
+
+class SemanticWatch(BodyView):
+    """Use within a context, with a local resident predictor supplied by the caller."""
+    def __init__(self,*,predictor,**kwargs):
+        super().__init__(**kwargs)
+        self.readers={}
+        self.storage=Lock()
+        self.device=Lock()
+        self.predictor=predictor
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self,*args):
+        for reader in self.readers.values():reader.stop.set()
+        for reader in self.readers.values():reader.thread.join()
+
+    def _store(self,*args,**kwargs):
+        with self.storage:return super()._store(*args,**kwargs)
+
+    def _predict(self,*args):
+        with self.device:return self.predictor(*args)
+
+    def setup(self):
+        cfg,api,task,budget=super().setup()
+        text=dict(type='string',minLength=1)
+        api.extend([
+            spec('watch_regions','对已有活动相机订阅按描述异步分割，含最新已存帧。繁忙时合并为最新同刻组，全部原图仍可按原订阅回看。无需移动。',
+                 dict(reference=text,camera=dict(type='string',enum=['d415','d435']),description=text),
+                 ['reference','camera','description']),
+            spec('read_region_watch','非阻塞读取此分割订阅在游标后的结果。用 query_id 调用 read_semantic_regions 看区域，原订阅可按 revision 取图。空列表不代表物体不存在。',
+                 dict(watch_id=text,after=dict(type='integer',minimum=0)),['watch_id']),
+            spec('end_region_watch','停止后台分割订阅的新增读取，已选工作可能稍后完成。保留结果，不停止相机或身体。',
+                 dict(watch_id=text),['watch_id'])])
+        return cfg,api,task,budget
+
+    def call(self,sim,name,args,events):
+        if name not in ('watch_regions','read_region_watch','end_region_watch'):
+            try:return super().call(sim,name,args,events)
+            finally:
+                for reader in self.readers.values():
+                    if reader.run==sim.run and getattr(sim.stream,'reference',None)!=reader.reference:
+                        reader.stop.set()
+        try:
+            if name=='watch_regions':
+                ref=args['reference']
+                if getattr(sim.stream,'reference',None)!=ref or args['camera'] not in sim.watch_views:
+                    raise ValueError('active camera subscription required')
+                if not args['description'].strip():raise ValueError('empty description')
+                reader=Reader(sim.run,ref,sim.watch_views,args['camera'],args['description'],
+                              self._predict,self._store)
+                self.readers[reader.key]=reader
+            else:
+                reader=self.readers[args['watch_id']]
+                if reader.run!=sim.run:raise ValueError('foreign run')
+                if name=='end_region_watch':reader.stop.set()
+            return reader.read(args.get('after',0))
+        except (ValueError,KeyError,TypeError) as exc:
+            return dict(error=str(exc),executed=False,action_authorization=None)
