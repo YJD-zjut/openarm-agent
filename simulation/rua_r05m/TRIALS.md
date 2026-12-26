@@ -74,3 +74,7 @@ Local isolated unit evorua-R05M-M01-R07P3 on laptop with the existing isolated_j
 M01-R07P4 [Monitor][HC] R07-A P1 protocol regression after Scientist 3.10 portability feedback. No policy change. Local Python 3.12, no implication of execution on other interpreters.
 
 Local isolated unit evorua-R05M-M01-R07P4 on laptop with the existing isolated_job.py, fixed source at launch, command -m unittest -v rua_r07m.test_pull rua_r06m.test_continuation. Logs, source and outcome under R05M-jobs/M01-R07P4. No retries, school services, training, real robot or production.
+
+M05-R07W1 [Monitor][HC] R07-A A03/A04 on top of integrated dc1e526c, one isolated local MuJoCo OpenArm single-block BPLACE1 developer control, no model or live service. Keep BPLACE1 original actions, overlay opt-in dual observation digest on each write, explicit queries after subscription closure. Compare cross-task/cross-operation scope, original versus received RGB, response and physical arrays. No waiting on opinion, no retry or retarget if interrupted. No autonomy or independent success credit. Native output in simulation/runs/<run> preserved, approximately 120 MiB. Use existing b01_score after exit only.
+
+Local isolated unit evorua-R05M-M05-R07W1 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.witness ~/evorua-sim-runtime/R05M-jobs/M05-R06BPLACE1/stage/simulation/runs/52ab9500e858494c8a682275757911ec. Logs, source and outcome under R05M-jobs/M05-R07W1. No retries, school services, training, real robot or production.
