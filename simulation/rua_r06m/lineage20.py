@@ -94,3 +94,20 @@ for variant in ('duplicate_decision','receipt_before_dispatch','missing_status',
     assert changes[variant]['problems']
     print(variant,changes[variant].get('summary'),changes[variant].get('trace_error'))
 (OUT/'result.json').write_text(json.dumps(dict(original=report,mutations=changes),indent=2))
+
+samples=(SRC/'11de9fbb.json').read_bytes()
+assert sha256(samples).hexdigest()=='2c0d1e8e6b3ae76a062810cbf1158fe429452f683294fbb59a3a85d56b2d8b07'
+cases={r['run']:r for r in json.loads(samples)['runs']}
+verified=[]
+for tag in ['R06S020','R06D009']:
+    case=load(tag)
+    item=cases[case['run']]
+    result=review(case['log'],case['ops'])
+    assert not result['problems']
+    assert item['provenance_counts']==result['summary']
+    assert item['unknown_execution_ids']==result['raw_unknown']==result['reported_unknown']
+    assert item['dispatch_count']==len(case['ops'])-1
+    assert item['decision_count']==sum(result['summary'].values())
+    assert item['orphan_dispatch_execution_ids']==result['orphan_dispatch']
+    verified.append(case['run'])
+(out/'sample_check.json').write_text(json.dumps(dict(verified=verified,remaining=sorted(set(cases)-set(verified))),indent=2))

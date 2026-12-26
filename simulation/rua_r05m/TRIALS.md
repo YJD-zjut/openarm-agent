@@ -757,3 +757,4 @@ I01-R06REL6B Monitor laptop isolated_job -m rua_r06m.release_scope . REL6 misrea
 I01-R06COUNT6 Monitor laptop isolated_job -m rua_r06m.count_scope . Static no-import inventory pinned 674303c3 R05/R06 suite classes, methods and hooks. No suite execution, model or physics.
 I01-R06LINE20 Monitor laptop isolated_job -m rua_r06m.lineage20 . Fixed 1ee21c73 tracer versus independent raw control evidence for S014–020. Eight S020 memory-only failure controls. No model, replay or file mutation.
 I01-R06LINE20B Monitor laptop isolated_job -m rua_r06m.lineage20 . Add exact ID comparison and separate unbound status/name counts before attributing missing links. Same fixed archived input only.
+I01-R06LINE20C Monitor laptop isolated_job -m rua_r06m.lineage20 . Compare recently published 11de9fbb samples S020 and D009 against raw records. Third run missing locally, no substitution. No inference or dynamics.
