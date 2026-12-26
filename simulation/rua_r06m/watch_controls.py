@@ -17,6 +17,7 @@ def run(case):
     folder=root/'stream'
     folder.mkdir(parents=True)
     published=source[:2] if case!='missing_peer' else [source[0],source[2],source[3]]
+    if case=='late_peer':published=source[:1]
     ref=published[0]['reference']
     token=SimpleNamespace(log=published)
     s=SimpleNamespace(run=root,stream_dir=folder,watch_views=['d415','d435'],
@@ -44,6 +45,17 @@ def run(case):
             return k,driver.readers[k]
         try:
             key,reader=start('active')
+            if case=='late_peer':
+                # Signal after poll so this does not depend on the scheduling of an inference.
+                for _ in range(500):
+                    if reader.feed.offset:break
+                    reader.thread.join(.01)
+                assert reader.feed.offset
+                ready=reader.feed.log.last==1 and not reader.feed.pending
+                gate.set()
+                if ready:assert entered.wait(10)
+                reader.stop.set();reader.thread.join()
+                return dict(attempts=attempts,ready=ready)
             if case in ('broken_peer','broken_selected','missing_peer'):
                 gate.set()
                 # End once the first actual return or terminal error has been observed.
@@ -78,11 +90,12 @@ def run(case):
         finally:gate.set()
 
 results={}
-for name in ('broken_peer','broken_selected','missing_peer','stop'):
+for name in ('broken_peer','broken_selected','missing_peer','late_peer','stop'):
     results[name]=run(name)
     print(name,results[name]['attempts'],results[name].get('error'),flush=True)
     (out/'result.json').write_text(json.dumps(results,allow_nan=False))
 assert results['broken_selected']['error'] and not results['broken_selected']['attempts']
 assert bool(results['broken_peer']['error'])!=fixed
-assert bool(results['missing_peer']['error'])!=fixed
+assert not results['missing_peer']['error'] and results['missing_peer']['rows'][0]['archive']['revision']==3
+assert results['late_peer']['ready']==fixed
 assert results['stop']['attempts']==(['active'] if fixed else ['active','queued'])
