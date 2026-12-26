@@ -118,7 +118,11 @@ class OpenArmFeed:
             previous = self.log.last
             if previous:
                 old = self.log[previous-1]
-                if times[0] <= old['published_ns'] or e['time_s'] < old['time_s']:
+                # Exposure need not wait for earlier processing/publication.
+                # A single producer still orders its own capture/ingest/publish
+                # clocks; revisions and captured body identity remain separate.
+                if (times[0] < old['captured_ns'] or times[1] < old['received_ns'] or
+                        times[3] < old['published_ns'] or e['time_s'] < old['time_s']):
                     raise ValueError('late source')
             same = bool(self.pending) and self.log[previous-1]['state_id'] == sid
             if not same and any((sid,c) in self.known for c in self.views):
