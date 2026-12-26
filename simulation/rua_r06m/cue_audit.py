@@ -50,7 +50,7 @@ def check(tag):
         b=(p/f'{i}.wire').read_bytes()
         assert e['turn']==i and sha256(b).hexdigest()==e['wire']
         total+=json.loads((p/f'{i}.response').read_bytes())['usage']['total_tokens']
-        if any(opinion in m.get('content','') for m in json.loads(b)['messages'] if isinstance(m.get('content'),str)):
+        if any(('"historical_opinion": '+json.dumps(opinion,ensure_ascii=False)) in m.get('content','') for m in json.loads(b)['messages'] if isinstance(m.get('content'),str)):
             presented.append(i)
     assert presented and q['ready_ns']<=entries[presented[0]-1]['wall_ns']
     audits=list(items(p/'control/audit.jsonl'))
