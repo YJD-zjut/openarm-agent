@@ -16,9 +16,10 @@ def digest(p):
     return h.hexdigest()
 
 cue=sys.argv[1:]==['cue']
-for tag,count in ([('R06S003',133),('R06S004',47)] if cue else [('R06S001',276),('R06S002',115)]):
+for tag,count in ([('R06S005',103),('R06S006',49)] if sys.argv[1:]==['pair56'] else [('R06S003',133),('R06S004',47)] if cue else [('R06S001',276),('R06S002',115)]):
     root = src/tag
-    meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source'] if cue else json.loads((root/'windows.json').read_bytes())
+    cue=tag in ('R06S003','R06S004','R06S005')
+    meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source'] if cue else json.loads((root/('exchanges.json' if tag=='R06S006' else 'windows.json')).read_bytes())
     run = meta['run']
     manifest = {}
     for line in (root/'originals.sha256').read_text().splitlines():
