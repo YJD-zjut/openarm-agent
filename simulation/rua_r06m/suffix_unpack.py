@@ -18,12 +18,18 @@ def digest(p):
 groups = {(): [('R06S001',276),('R06S002',115)],
           ('cue',): [('R06S003',133),('R06S004',47)],
           ('pair56',): [('R06S005',103),('R06S006',49)],
-          ('late7',): [('R06S007',95)]}
+          ('late7',): [('R06S007',95)],
+          ('8',): [('R06S008',105),('R06D001',13)]}
 for tag,count in groups[tuple(sys.argv[1:])]:
     root = src/tag
-    cue=tag in ('R06S003','R06S004','R06S005','R06S007')
-    meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source'] if cue else json.loads((root/('exchanges.json' if tag=='R06S006' else 'windows.json')).read_bytes())
-    run = meta['run']
+    cue=(root/'r06-opinion/candidate-1.json').exists()
+    if cue:
+        meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source']
+        run = meta['run']
+    elif tag.startswith('R06D'):
+        run = (root/'originals.sha256').read_text().splitlines()[0].split()[1].split('/')[0]
+    else:
+        run = json.loads((root/('exchanges.json' if tag=='R06S006' else 'windows.json')).read_bytes())['run']
     manifest = {}
     for line in (root/'originals.sha256').read_text().splitlines():
         h,name = line.split(None,1)

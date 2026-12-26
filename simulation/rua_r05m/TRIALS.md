@@ -696,3 +696,4 @@ I01-R06WCH1 Monitor laptop isolated_job -m rua_r06m.watch_review 3da9f219b7ed2fe
 I01-R06X7 Monitor laptop isolated_job -m rua_r06m.exchange_delta. Recompute 6d058071 seven archives vs actual event/preflight/decision and unchanged original hashes. No service or physics.
 I01-R06WCH2 Monitor laptop isolated_job -m rua_r06m.watch_review 3799779b original WCH1 exact probes on Scientist correction; no model or physics.
 M05-R06TWO1 Monitor laptop isolated_job -m rua_r06m.two_witness. Management f92d9b6c I03-TWO. One fresh developer-only instance, original guard, no model or SAM. Preserve first refusal, no retry.
+I01-R06PACK8 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 8. Pin S008 and D001 at 83ab7413. Verify 105 and 13 archive members plus late serial side evidence. No generation/physics.
