@@ -112,7 +112,7 @@ def main():
     assert all(1 in p['objects']['19']['links'] and not p['fingers'] for p in settled)
     start=next(p for p in a if p['terminal'])
     def pos(p):return p['objects']['19']['xyz']
-    high=next(p for p in a if p['objects']['19']['clearance']>.03 and len({f[0] for f in p['fingers'] if f[1]==19})==2)
+    high=next(p for p in a if p['objects']['19']['clearance']>.03 and len({int(f[0]>=16) for f in p['fingers'] if f[1]==19 and f[2]})==2)
     prefix=[p for p in a if p['key'][0]!=unknown]
     report=dict(integrity=[s['integrity'],d['integrity']],shared_samples=len(a),shared_control_samples=len(a)-1,
        confirmed_prefix_steps=ops[-2]['end'],full_qpos_equality='Not independently verifiable: physics.npz not supplied in these portable archives.',

@@ -738,3 +738,5 @@ M03-R06CLIP2 Monitor laptop isolated_job -m rua_r06m.clip_service_probe same fro
 I01-R06SER14 Monitor laptop isolated_job -m rua_r06m.contrast14 readonly fixed 8bc341f3 original49/13 archived members, all hashes, S014/D006 2332 overlapping samples, per-object first release exception, authorization/control/unknown, wire/public response/cost and actual settled retreat. No Scientist evaluator import, new model or physics; retain unavailable full-qpos proof.
 
 I01-R06SER14B Monitor laptop isolated_job -m rua_r06m.contrast14 same originals and criteria; SER14 audit expected full object pose but v2 intentionally publishes clearance/links only. Compare exact published projection; preserve original audit failure. No inference or physics.
+
+I01-R06SER14C Monitor laptop isolated_job -m rua_r06m.contrast14 same criteria, correct two physical finger sides from original geometry IDs14/15 vs16/17, not count geometries as fingers. Preserve SER14B audit error. No physics/model.
