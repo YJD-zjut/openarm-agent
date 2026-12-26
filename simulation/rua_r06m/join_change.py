@@ -54,7 +54,7 @@ class Caller:
             before=result(1)
             self.key=before['query_id']
             self.region,=before['result']['regions']
-            name,args='prepare_grasp_preview',dict(snapshot_id=self.first,view='d415',index=1)
+            name,args='prepare_grasp_preview',dict(snapshot_id=self.first,view='d415',index=0)
         elif n==3:
             opt=result(2)['options'][0]
             name,args='execute_grasp_attempt',dict(preview_id=opt['preview_id'],after_operation=0)
