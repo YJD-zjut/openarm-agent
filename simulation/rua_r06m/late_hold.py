@@ -7,7 +7,7 @@ from .late_review import inspect, out
 from .cue_audit import items
 
 def review():
-    root,=[p for p in (out.parent/'I01-R06PACK8/R06S008').iterdir() if p.is_dir()]
+    root=out.parent/'I01-R06PACK8/R06S008/b6eefc639fd749039e82f492936a6d8f'
     logs=list(items(next(root.glob('?'*32+'.jsonl'))))
     ops=list(items(root/'control/audit.jsonl'))
     hold=ops[-1]

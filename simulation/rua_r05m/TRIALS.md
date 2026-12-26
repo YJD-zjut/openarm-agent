@@ -700,3 +700,4 @@ I01-R06PACK8 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 8. Pin S008 a
 M05-R06TWO2 Monitor laptop isolated_job -m rua_r06m.two_review. TWO1 terminal archive. Original 64 seeds, command-end joints and last object sample; separate approach path from endpoint blocking on scratch MuJoCo FK. No live physics or model.
 I01-R06PACKD2 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d2. 051519ca D002, original 13 members and source SHA only.
 I01-R06HLD8 Monitor laptop isolated_job -m rua_r06m.late_hold. PACK8 S008 f834e6c2, end locked, inspect 41–44 wires/hold samples, distinguish reserve argument refusal and partial physical recontact; no replay.
+I01-R06HLD8B Monitor laptop isolated_job -m rua_r06m.late_hold. Same inputs, select original run ID rather than all directories (first reader exit1). No physics/model.
