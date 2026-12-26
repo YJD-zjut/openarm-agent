@@ -34,7 +34,9 @@ def scenario(name):
             assert value['client_request_id']==RID
             counts['submit']+=1
             if name=='lost_ack':time.sleep(.12)
-            self.send(202,dict(accepted=True,identity=IDENTITY))
+            accepted=dict(IDENTITY)
+            if name=='foreign_ack':accepted['worker_pid']+=1
+            self.send(202,dict(accepted=True,identity=accepted))
         def do_GET(self):
             assert self.path=='/requests/'+RID
             counts['get']+=1
@@ -42,6 +44,10 @@ def scenario(name):
             if name in ('delayed_read','changed_identity','stop_reader') and i==1:
                 if name=='stop_reader':fixture['client'].request_stop()
                 time.sleep(.12)
+            if name=='incomplete_read' and i==1:
+                self.send_response(200);self.send_header('Content-Length','80');self.end_headers()
+                self.wfile.write(b'{');self.wfile.flush();self.close_connection=True;return
+            if name=='missing_request':self.send(404,dict(error='not found'));return
             if name=='bad_json':
                 self.send_response(200);self.end_headers();self.wfile.write(b'not json');return
             identity=dict(IDENTITY)
@@ -69,16 +75,16 @@ def scenario(name):
     transport=OUT/name/'query-transport.jsonl'
     saved=list(map(json.loads,transport.read_text().splitlines())) if transport.exists() else []
     assert counts['submit']==1
-    if name in ('normal','delayed_read'):
+    if name in ('normal','delayed_read','incomplete_read'):
         assert response['client_request_id']==RID and error is None
         assert [x['event'] for x in journal][-1]=='transport_response'
     else:
         assert response is None and journal[-1]['event']=='unresolved'
-    if name=='lost_ack':assert counts['get']==0
+    if name in ('lost_ack','foreign_ack'):assert counts['get']==0
     if name=='changed_identity':assert error=='ValueError'
     if name=='stop_reader':assert error=='ReadStopped' and counts['get']==1
     if name=='bad_json':assert error=='JSONDecodeError' and counts['get']==1
-    if name=='delayed_read':
+    if name in ('delayed_read','incomplete_read'):
         assert counts['get']==2
         assert [x['event'] for x in saved]==['query_transport_error','query_reconnected']
     assert client.read_identity is None
@@ -87,6 +93,6 @@ def scenario(name):
 
 
 if __name__=='__main__':
-    result=[scenario(name) for name in ('normal','delayed_read','lost_ack','changed_identity','stop_reader','bad_json','dead_worker')]
+    result=[scenario(name) for name in ('normal','delayed_read','lost_ack','changed_identity','stop_reader','bad_json','dead_worker','foreign_ack','incomplete_read','missing_request')]
     (OUT/'result.json').write_text(json.dumps(result,indent=2))
     print(result)
