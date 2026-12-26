@@ -25,7 +25,9 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
     decision_ids = [x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x]
     decisions = set(decision_ids)
     decision_id_counts = Counter(decision_ids)
-    executions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "execution") if x}
+    execution_ids = [x for x in (_id(e, "id") for e in rows if e.get("kind") == "execution") if x]
+    executions = set(execution_ids)
+    execution_id_counts = Counter(execution_ids)
     by_decision: dict[str, list[dict[str, Any]]] = {}
     for e in rows:
         if e.get("kind") != "execution":
@@ -61,8 +63,13 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
             problems.append("decision_duplicate_id")
         if len(candidates) != 1:
             problems.append("execution_missing_or_duplicate")
+        candidate_ids = [_id(candidate, "id") for candidate in candidates]
+        if any(candidate_ids.count(candidate_id) > 1 for candidate_id in candidate_ids if candidate_id):
+            problems.append("execution_duplicate_id")
         execution = candidates[0] if len(candidates) == 1 else None
         xid = _id(execution or {}, "id")
+        if xid and execution_id_counts.get(xid, 0) != 1:
+            problems.append("execution_duplicate_id")
         dispatches = by_execution.get(xid or "", [])
         if len(dispatches) != 1:
             problems.append("dispatch_missing_or_duplicate")
@@ -112,6 +119,7 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "malformed_event_indices": malformed_event_indices,
         "unknown_execution_ids": [r["execution_id"] for r in records if r["unknown"]],
         "orphan_execution_ids": orphan_execution,
+        "duplicate_execution_ids": sorted(k for k, n in execution_id_counts.items() if n > 1),
         "orphan_dispatch_execution_ids": orphan_dispatch,
         "orphan_receipt_execution_ids": orphan_receipt,
         "claims": {

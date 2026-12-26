@@ -78,6 +78,13 @@ class ExecutionProvenance(unittest.TestCase):
         out=trace(raw)
         self.assertEqual(out["orphan_execution_ids"], ["unclaimed"])
 
+    def test_duplicate_execution_id_is_unbound(self):
+        raw=events()+[{"kind":"execution", "id":"x", "decision":"d"}]
+        out=trace(raw)
+        self.assertIn("execution_duplicate_id", out["records"][0]["problems"])
+        self.assertEqual(out["duplicate_execution_ids"], ["x"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
     def test_duplicate_decision_id_is_unbound(self):
         raw=events()+[{"kind":"decision", "id":"d", "intent":{"name":"move", "call_id":"q2"}}]
         out=trace(raw)
