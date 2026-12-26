@@ -54,6 +54,11 @@ class CrossView(LocalRegions):
                  snapshot_id=key,reference=key,revision=dict(type='integer',minimum=1),
                  source_kind=dict(type='string',enum=['snapshot','recorded_view'])),
             ['query_id','region_id','camera','source_kind']))
+        api[-1]['function']['parameters']['oneOf']=[
+            dict(properties=dict(source_kind=dict(const='snapshot')),required=['snapshot_id'],
+                 **{'not':dict(anyOf=[dict(required=['reference']),dict(required=['revision'])])}),
+            dict(properties=dict(source_kind=dict(const='recorded_view')),required=['reference','revision'],
+                 **{'not':dict(required=['snapshot_id'])})]
         return cfg,api,prompt,budget
 
     def call(self,sim,name,args,events):
