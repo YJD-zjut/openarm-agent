@@ -11,9 +11,11 @@ def summarize(run_dir):
     root = Path(run_dir)
     audits = [json.loads(x) for x in (root / 'control/audit.jsonl').read_text().splitlines()]
     releases = [a for a in audits if a.get('action') == 'release']
-    if len(releases) != 1:
-        raise ValueError('expected one release audit')
-    a = releases[0]
+    if not releases:
+        raise ValueError('no release audit')
+    # A run may contain an earlier setup release and the target release.
+    # Summarize the final recorded release without inferring anything about the earlier one.
+    a = releases[-1]
     receipt = a.get('receipt', {})
     samples = a.get('samples', [])
     first = receipt.get('first')
