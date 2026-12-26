@@ -753,3 +753,4 @@ I01-R06BLUE20 Monitor laptop isolated_job -m rua_r06m.blue20 fixed 59df15ca S020
 I01-R06BLUE20B Monitor laptop isolated_job -m rua_r06m.blue20. BLUE20 false premise no followup disproved in original wire, separate goal delivery from body dispatch. Add f4eafa72 D011, compare samples and count open vs withdrawal. No new model or dynamics.
 I01-R06BLUE20C Monitor laptop isolated_job -m rua_r06m.blue20 f4eafa72 read-only. Parse active goal separately from appended initial history after BLUE20B parse failure
 I01-R06REL6 Monitor laptop isolated_job -m rua_r06m.release_scope pinned Scientist 6e5136e3, isolated copied unittest fixtures original and five single-field mutations. Compare release receipts and a11, no replay, model, control or original writes.
+I01-R06REL6B Monitor laptop isolated_job -m rua_r06m.release_scope . REL6 misread initialization null cmd, retain failure and select explicit release dictionaries only. Same five controls.

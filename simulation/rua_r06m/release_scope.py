@@ -15,7 +15,7 @@ def edge(tag,obj):
     return row
 
 def reconcile(tag,row,trial):
-    op,=[o for o in trial['ops'] if o['cmd'].get('grip')==-1 and o['cmd'].get('release_continuity')]
+    op,=[o for o in trial['ops'] if isinstance(o['cmd'],dict) and o['cmd'].get('grip')==-1 and o['cmd'].get('release_continuity')]
     r=op['receipt']
     assert row['execution']==r['execution'] and row['cmd']==op['cmd'] and row['status']==r['status']
     points=[p for p in trial['points'] if p['key'][0]==r['execution']]
