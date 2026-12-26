@@ -25,7 +25,8 @@ def binding(obs):
 def _derived(obs):
     # These are mutable cached values actually consumed by model/geometry APIs.
     # Keep the original raw-source binding stable for prior valid records.
-    h=sha256(json.dumps(obs.view.source,sort_keys=True,allow_nan=False,
+    fields=('source','frame','camera','snapshot_id','revision','T_base_camera','units','intrinsics')
+    h=sha256(json.dumps({k:obs.view.source.get(k) for k in fields},sort_keys=True,allow_nan=False,
                        default=lambda x:x.item()).encode())
     for value in (obs.view.image,obs.view.valid,obs.view.xyz):
         a=np.asarray(value)

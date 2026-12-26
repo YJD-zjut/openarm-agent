@@ -59,10 +59,25 @@ def main(module_path,expected):
             obj.page();obj.mask(key)
             records.append(dict(case=name,accepted=True))
         except ValueError as exc:records.append(dict(case=name,accepted=False,error=str(exc)))
+    for name,field in [('derived points changed during inference','xyz'),('image view changed during inference','image')]:
+        obs,p=fixture()
+        def changing_spy(view,queries):
+            if field=='xyz':view.xyz[:,:,0]+=1.
+            else:view.image[0,0,0]=255
+            return [(p,dict(fixture=True))]
+        module.predict=changing_spy
+        try:
+            module.segment_observation(obs,'fixture').page()
+            records.append(dict(case=name,accepted=True))
+        except ValueError as exc:records.append(dict(case=name,accepted=False,error=str(exc)))
+    # A note does not change calibrated sensor data or its physical identity.
+    obs,p=fixture();legitimate=module.ProbabilityRegions(obs,p,'fixture',dict(fixture=True))
+    original=legitimate.page();obs.view.source['comment']='non-measurement annotation'
+    assert legitimate.page()==original
     expect=expected=='old'
     assert all(r['accepted']==expect for r in records),records
     out=Path(os.environ['R04_OUTPUT'])
-    report=dict(source_file=str(module_path),sha256=sha256(Path(module_path).read_bytes()).hexdigest(),expect=expected,cases=records,
+    report=dict(source_file=str(module_path),sha256=sha256(Path(module_path).read_bytes()).hexdigest(),expect=expected,cases=records,unrelated_annotation_allowed=True,
                 scope='Synthetic response maps and copied in-memory observations. No original evidence changed, model forward, physical step or security boundary claim.')
     (out/'result.json').write_text(json.dumps(report,indent=2,allow_nan=False))
     print(expected,len(records),'matched expectations',flush=True)
