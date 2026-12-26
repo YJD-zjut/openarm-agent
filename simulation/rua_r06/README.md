@@ -19,3 +19,8 @@ stream.py 复用 SensorClock、read_live 数据和单调时钟。参考 Amazon O
 
 ## Monitor E01 / STREAM1 [HC] 独核
 管理 c73d4e8，Monitor 执行，Scientist 只读复算。运行 `python -m rua_r06.monitor /path/to/RUA-experiments/research/r06_monitor | cmp - rua_r06/monitor.json`。本机未复跑 OpenArm 或服务器。E01 的65个上传文件逐项核摘要，缺件见 JSON。15次实际请求与历史、回复、14项工具回执一致。相同快照下模型先查 (0.5,−0.2) 再查 (0.4,−0.1)，后者通过局部预检后由模型提交。提离83.80 mm，水平位移71.99 mm，末段只接触桌面4.10 s。分开看第一段垂直撤离40.76 mm和两段合计81.58 mm。支持本次抓搬放和改选，不证明知道失败原因、执行失败后恢复或批量查询贡献。STREAM1 按发布/接收身份与时序，3、4两包在 step 内采集并就绪。未获原NPZ，不声称重新核验像素或控制干预。M06建议按 reference + camera 分流，revision 不等于物理控制步，勿混两台机器时钟。
+
+## I06 可追溯经验交接（2026-12-26）
+experience_index.py复用R05 experience_source.delivered，把原生工具调用、下一轮实际输入、原wire/response/ledger摘要、当前目标、decision、execution及dispatch关联。对S001–006分别取得165/54/72/17/62/22条已送达工具交换，总392条，88条关联派发（包含未知，绝不表示88次成功）。0条缺后继输入只是本六例已检查调用的送达结论，不等于无丢失或行为正确。程序内子调用未被顶层模型tool_calls覆盖的，不能由该索引冒称全量认知或程序经验。自动旁路意见及无工具终答仍在原件与独立score/review中，未冒充工具回执。
+
+所有applicability、supervision为null，未导入Agent记忆、未训练。source=researcher copied original native exchange标明研究者提取，不改写自主来源。离线索引可供监工筛选或按原件重算，不是已审核训练集。命令 python -m rua_r06.experience_index runs/<原run>，不向原目录写入。现有Memory、assets、plans与工具已提供运行侧入口，此处补交接所缺关联，不新建平行经验运行系统。
