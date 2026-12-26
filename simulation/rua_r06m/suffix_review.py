@@ -97,5 +97,6 @@ def compare(tag,root):
         assert raw==(cwd/'rua_r06/results'/tag/expected).read_bytes()
         print(tag,expected,'same',flush=True)
 
-roots={tag:review(tag) for tag in ['R06S001','R06S002']}
-for tag,root in roots.items():compare(tag,root)
+if __name__=="__main__":
+    roots={tag:review(tag) for tag in ['R06S001','R06S002']}
+    for tag,root in roots.items():compare(tag,root)

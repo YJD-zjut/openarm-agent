@@ -669,3 +669,4 @@ I01-R06CAP3 Monitor laptop isolated_job -m rua_r06m.cap006 /home/yjd/evorua-sim-
 M01-R06AGE1 Monitor laptop isolated_job -m rua_r06m.age. Read only LIVE2 simulation and model receipt, bracket reply with actual captures and audit sampled contact and arm change. R05M-jobs/M01-R06AGE1. No inference or physics.
 I01-R06PACK12 Monitor local isolated_job -m rua_r06m.suffix_unpack. S001 909b8d5e and S002 04cd44bb read-only subset digest verification and extraction in private job dir. No remote or execution.
 I01-R06TAIL12 Monitor laptop isolated_job -m rua_r06m.suffix_review. PACK12 original S001/S002 evidence, independent source and clock audit then 04cd44bb reference comparisons. Job dir JSON/log. Offline only.
+I01-R06REF12 Monitor laptop isolated_job -m rua_r06m.suffix_compare. Same fixed 04cd44bb with matched offline calibration, scene, source and schema assets, no robot dispatch. Compare to published outputs after TAIL12 independent JSON.
