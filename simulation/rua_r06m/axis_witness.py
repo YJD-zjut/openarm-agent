@@ -39,7 +39,8 @@ try:
             assert original==current and state()==initial
             data['probes'].append(dict(detail=detail,original=original))
             group.extend([dict(frame='base_xy',x_m=x,y_m=y),dict(frame='base_offset',x_m=x-tcp[0],y_m=y-tcp[1])])
-        batch=call('placement_probes',snapshot_id=sid,points=group)
+        batch=call('placement_probes',snapshot_id=sid,points=json.loads(json.dumps(group)))
+        data['batch']=batch
         assert len(batch['rows'])==6 and state()==initial and not batch['executed'] and batch['dispatch_authorization'] is None
         for i,row in enumerate(batch['rows']):
             one=data['probes'][i//2]
