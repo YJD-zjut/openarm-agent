@@ -58,3 +58,19 @@ M04-D06 new explicit developer current-seed IK diagnostic, same R05N02 and origi
 M04-P06 read-only D06 original solved support/hand-force audit, phase boundaries and original table gaps, independently recompute signed world-Z balance from stored mass/velocities/timestep. No model/physics or threshold changes. Initial penetration and hand additional loading both remain; compatibility with payload support rule is not proof of exact original rejected pair.
 
 M05-A04 registered one new ordinary4B autonomous continuous two-object development task R05N03: yellow box to existing registered zone released/withdrawn, blue cube lifted/finally held. Natural goal, no tools/sequence/coordinates beyond user-defined zone from existing task. Same original controller/guards, no local/split/Cartesian candidates. Model may choose granular or mature tools, observe/recover/stop freely. No global token/round/time cap or retry. Entire original interaction retained, stage-aware per-object physical evaluation must not label earlier legitimate target as later wrong object. ServerM03-S08 existing GPU0 confirmed idle, current guard deployed plus old verified model worker. Separate run/model/guard/user systemd, post terminal idle-only release. No new training/robot hardware.
+
+M01-R07P1 [Monitor][HC] R07-A A03 read-only opinion and delayed delivery protocol. Original optional MotionReview envelope on Single/Pair. Exercise pending, later write and task change, refused attempt reusing ordinal, no-sample boundary, writer and archive faults, original capabilities. Unit fixtures only, no model or physics.
+
+Local isolated unit evorua-R05M-M01-R07P1 on laptop with the existing isolated_job.py, fixed source at launch, command -m unittest -v rua_r07m.test_pull rua_r06m.test_continuation. Logs, source and outcome under R05M-jobs/M01-R07P1. No retries, school services, training, real robot or production.
+
+M01-R07P2 [Monitor][HC] R07-A A03 offline counterfactual on S023, BPLACE1 and earlier semantic watch. Reorder callback completion only, compare same-state delivery before/after instruction changes. Verify camera packets, transient changes, repeated explicit requests after coalescence, separated per-consumer receipts and mixed basis. No physical execution, inference or new cost. Retain all three outputs.
+
+Local isolated unit evorua-R05M-M01-R07P2 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.replay ~/evorua-sim-runtime/R05M-sources/R06S023 ~/evorua-sim-runtime/R05M-jobs/M05-R06BPLACE1/stage/simulation/runs/52ab9500e858494c8a682275757911ec ~/evorua-r06-observation/simulation/runs/aa07a2fa5283444f83fe42083330c817. Logs, source and outcome under R05M-jobs/M01-R07P2. No retries, school services, training, real robot or production.
+
+M01-R07P3 [Monitor][HC] R07-A P2 missing the inherited R01/a0/views.json at import, no replay reached. Use original local R05M-sources/R01/a0 during import only. Exact same three P2 comparisons, no physics or model.
+
+Local isolated unit evorua-R05M-M01-R07P3 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.replay ~/evorua-sim-runtime/R05M-sources/R06S023 ~/evorua-sim-runtime/R05M-jobs/M05-R06BPLACE1/stage/simulation/runs/52ab9500e858494c8a682275757911ec ~/evorua-r06-observation/simulation/runs/aa07a2fa5283444f83fe42083330c817. Logs, source and outcome under R05M-jobs/M01-R07P3. No retries, school services, training, real robot or production.
+
+M01-R07P4 [Monitor][HC] R07-A P1 protocol regression after Scientist 3.10 portability feedback. No policy change. Local Python 3.12, no implication of execution on other interpreters.
+
+Local isolated unit evorua-R05M-M01-R07P4 on laptop with the existing isolated_job.py, fixed source at launch, command -m unittest -v rua_r07m.test_pull rua_r06m.test_continuation. Logs, source and outcome under R05M-jobs/M01-R07P4. No retries, school services, training, real robot or production.
