@@ -667,3 +667,4 @@ M05-R06LIVE2 Monitor laptop isolated_job -m rua_r06m.host_review. Fresh single d
 I01-R06CAP3 Monitor laptop isolated_job -m rua_r06m.cap006 /home/yjd/evorua-sim-runtime/R05M-sources/c9204c3d original c9204c3d turns 30/32/35/38 verified SHA, parser-only fixed CAP2 implementation, no model or physics. R05M-jobs/I01-R06CAP3.
 
 M01-R06AGE1 Monitor laptop isolated_job -m rua_r06m.age. Read only LIVE2 simulation and model receipt, bracket reply with actual captures and audit sampled contact and arm change. R05M-jobs/M01-R06AGE1. No inference or physics.
+I01-R06PACK12 Monitor local isolated_job -m rua_r06m.suffix_unpack. S001 909b8d5e and S002 04cd44bb read-only subset digest verification and extraction in private job dir. No remote or execution.
