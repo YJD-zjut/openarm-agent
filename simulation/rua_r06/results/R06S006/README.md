@@ -6,3 +6,5 @@ Scientist执行及自核，Monitor待独核。入口11ea0d30，2026-12-26。首�
 原件simulation/runs/b6a9134f547a4a7da2ba1ef8bed655cd由科学家保管，完整二副本未核。originals.sha256及subset.sha256保留；archive_review.json核压缩摘要和逐文件摘要。复算 python -m rua_r06.quarantine runs/b6a9134f547a4a7da2ba1ef8bed655cd runs/R06S006-shadow.jsonl。不得把诊断生成的汇总填入正式score.json冒称正常完成。
 
 按e06.md首对实质异常停批约定，S007/008暂未启动。当前证据说明接近路径先发生接触、许可映射在同一步变化，需静态回查r01_bound、r01_ack及原样本；无依据直接放宽指部接触保护。S005成绩独立保留，不能把本次未进入改色当作无关干扰导致失败。后续只对有证据的局部缺口定向修复，不开展重复确定性见证以凑通过。
+
+离线归档自核首轮在关闭tar句柄后取成员数失败；已在句柄内保留成员列表并重新逐文件校验，共49项通过，archive_review.json现已实际生成。未改实验或原评分。
