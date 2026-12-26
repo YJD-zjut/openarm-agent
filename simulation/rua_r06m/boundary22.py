@@ -2,11 +2,12 @@
 from .contrast14 import OUT,SRC,load
 from tempfile import TemporaryDirectory
 from pathlib import Path
-import json,hashlib,runpy
+import json,hashlib,runpy,sys
 
-module=SRC/'9608a5e3_release.py'
+new=len(sys.argv)>1 and sys.argv[1]=='bdec74a9'
+module=SRC/('bdec74a9_release.py' if new else '9608a5e3_release.py')
 digest=hashlib.sha256(module.read_bytes()).hexdigest()
-assert digest=='605f5b6a8ff1835d759c913618c0a58e4f847d87273ab8fe3e0107fe43c8f47e'
+assert digest==('f4c80f195d973e2d499bea66164ea463872221995faaa0586a6acc108bea2b38' if new else '605f5b6a8ff1835d759c913618c0a58e4f847d87273ab8fe3e0107fe43c8f47e')
 summarize=runpy.run_path(str(module))['summarize']
 
 def examine(tag):
@@ -41,16 +42,17 @@ def examine(tag):
         for n in ['control/audit.jsonl','evaluation/a11.jsonl']:
             (p/n).write_bytes(case['content'][root+'/'+n])
         original=test()
-        assert original['receipt_status']==receipt['status']
-        assert original['last_recorded_state']['sample']==terminal['index']
+        assert (original['receipt']['status'] if new else original['receipt_status'])==receipt['status']
+        field='terminal_observation' if new else 'last_recorded_state'
+        assert original[field]['sample']==terminal['index']
         controls={}
         for name,rows in [('missing_terminal',points[:-1]),
                          ('missing_fingers',points[:-1]+[{k:v for k,v in terminal.items() if k!='fingers'}]),
                          ('stale_appended',points+[points[0]]),
-                         ('empty_key',points+[dict(terminal,key=[])])]:
+                         ('first_only',points[:1]),('empty_key',points+[dict(terminal,key=[])])]:
             (p/'evaluation/a11.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in rows))
             value=test()
-            controls[name]=value.get('last_recorded_state',value)
+            controls[name]=value.get(field,value)
     return dict(run=root,integrity=case['integrity'],release_count=sum(x['action']=='release' for x in ops),
                 execution=key,observed=original,first=note(faults[0]) if faults else None,
                 last_hand=note(last_hand) if last_hand else None,terminal=note(terminal),
@@ -61,5 +63,5 @@ if __name__=='__main__':
     for tag in ('S020','D009','D010','D011'):
         r=examine(tag)
         rows[tag]=r
-        print(tag,r['observed']['receipt_status'],r['terminal'],flush=True)
+        print(tag,r['observed'].get('receipt_status',r['observed'].get('receipt')),r['terminal'],flush=True)
     (OUT/'result.json').write_text(json.dumps(dict(module_sha256=digest,cases=rows),allow_nan=False))
