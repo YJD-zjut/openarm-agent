@@ -12,7 +12,7 @@ import sys
 import time
 from uuid import uuid4
 
-from rua_r05m.bridge import serve
+from .local_bridge import serve
 from rua_r05m.binding_identity import check_identity
 from .clip_service_worker import WEIGHTS
 
