@@ -6,15 +6,23 @@ from rua_r05.order_witness import Body,DuplexSession,pins,config,check
 
 
 def run(tag):
-    check(tag in ('R06D003','R06D004','R06D005'),'tag')
+    check(tag in ('R06D003','R06D004','R06D005','R06D006'),'tag')
     mode='hand_or_table' if tag=='R06D003' else 'supported_open'
-    root=Path('runs/af1e4c6a39d44e448d1649384378ecd3')
-    refs={k:h for h,k in (x.split('  ',1) for x in Path('rua_r06/results/R06S010/originals.sha256').read_text().splitlines())}
+    current=tag=='R06D006'
+    source,run_id,steps=('R06S014','5403ea0f89474a8d9d4addac4fedf39e',87) if current else (
+        'R06S010','af1e4c6a39d44e448d1649384378ecd3',182)
+    root=Path('runs')/run_id
+    refs={k:h for h,k in (x.split('  ',1) for x in Path(f'rua_r06/results/{source}/originals.sha256').read_text().splitlines())}
     def read(name):
         raw=(root/name).read_bytes();check(sha256(raw).hexdigest()==refs[root.name+'/'+name],name);return raw
     ledger=next(root.glob('?'*32+'.jsonl'));events=list(map(json.loads,read(ledger.name).splitlines()))
     audits=list(map(json.loads,read('control/audit.jsonl').splitlines()))
-    check(audits[-1]['start']==182 and audits[-1]['receipt']['status']=='unknown','source')
+    check(audits[-1]['start']==steps and audits[-1]['receipt']['status']=='unknown','source')
+    alternative=dict(command='open',drive_steps=14,release_continuity=mode,release_control='zero_increment')
+    if current:
+        check(audits[-1]['cmd']==dict(grip=-1,release_continuity='hand_or_table',
+                                       release_control='zero_increment'),'unexpected source release')
+        del alternative['drive_steps']  # preserve native default, only continuity changes
     prefix=audits[1:-1]
     check(all(a['receipt']['status']=='segment_finished' and not a['errors'] and not a['error'] for a in prefix),'unconfirmed prefix')
     index={e['id']:e for e in events}
@@ -24,7 +32,9 @@ def run(tag):
         json.dump(dict(source=root.name,source_audit=sha256(read('control/audit.jsonl')).hexdigest(),
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        role='developer control intervention',model_requests=0),f)
-    b=Body(config('R05W',paced=True));print(b.run,flush=True)
+    class CueBody(Body):
+        worker_flags=('--r06-cue',)
+    b=(CueBody if current else Body)(config('R05W',paced=True));print(b.run,flush=True)
     try:
         s=DuplexSession(b,'conditional');s.source='deterministic'
         try:
@@ -37,12 +47,11 @@ def run(tag):
                 actual=json.loads((b.run/'control/audit.jsonl').read_bytes().splitlines()[-1])
                 check(actual['cmd']==a['cmd'] and actual['end']==a['end'],'prefix command')
                 check((b.run/'evaluation/trace.jsonl').read_bytes().splitlines()==trace[:a['end']],'physical prefix differs')
-            s.event('matched_release_prefix',source=root.name,steps=182)
-            r=s.actor('alternative-release','gripper',dict(command='open',drive_steps=14,
-                release_continuity=mode,release_control='zero_increment'))
+            s.event('matched_release_prefix',source=root.name,steps=steps)
+            r=s.actor('alternative-release','gripper',alternative)
             s.event('release_control_outcome',result=r,current=s.current())
             print(json.dumps(dict(status=r['status'],unknown=s.unknown,steps=s.current()['steps'])),flush=True)
-            if tag=='R06D005' and r['status']=='motion_completed' and not s.unknown:
+            if tag in ('R06D005','R06D006') and r['status']=='motion_completed' and not s.unknown:
                 x=s.current()
                 goal=list(x['eef']);goal[2]+=.10
                 result=s.actor('withdraw-once','move',dict(frame='world',xyz_m=goal,
