@@ -37,6 +37,17 @@ class ReleaseBoundaryAuditTest(unittest.TestCase):
         out = summarize(root)
         self.assertIsNone(out['terminal_observation']['contact_pairs_empty_observation'])
 
+    def test_ambiguous_or_incomplete_samples_are_not_terminal(self):
+        root = self.make_run()
+        path = root / 'evaluation/a11.jsonl'
+        frame = json.loads(path.read_text())
+        partial = dict(frame, terminal=False)
+        other = dict(partial, key=['run/1', 'other'])
+        for rows in ([partial], [frame, frame], [frame, partial], [other, frame]):
+            with self.subTest(rows=rows):
+                path.write_text(''.join(json.dumps(r)+'\n' for r in rows))
+                self.assertIsNone(summarize(root)['terminal_observation'])
+
     def test_confirmed_release_has_no_prior_guard_anomaly(self):
         out = summarize(self.make_run(unknown=False))
         self.assertFalse(out['receipt']['unknown'])

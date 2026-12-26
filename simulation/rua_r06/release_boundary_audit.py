@@ -9,7 +9,7 @@ from pathlib import Path
 
 def _frames(root, execution):
     path = root / 'evaluation/a11.jsonl'
-    if not path.exists():
+    if not execution or not path.exists():
         return []
     out = []
     for line in path.read_text().splitlines():
@@ -31,7 +31,9 @@ def summarize(run_dir):
     execution = receipt.get('execution')
     rows = _frames(root, execution)
     first = receipt.get('first')
-    terminal = rows[-1] if rows else None
+    terminals = [row for row in rows if row.get('terminal') is True]
+    terminal = (terminals[0] if len(terminals) == 1 and terminals[0] is rows[-1]
+                and all(r.get('key') == rows[-1].get('key') for r in rows) else None)
     withdraw = [a for a in audits if a.get('action') in ('move', 'withdraw') and
                 a.get('start', 0) >= release.get('end', 0)]
     return {
