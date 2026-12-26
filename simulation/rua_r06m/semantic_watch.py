@@ -1,5 +1,6 @@
 """Optional research subscription. The reader only sees published files, never the physics writer."""
 import json
+from copy import deepcopy
 from pathlib import Path
 from threading import Condition, Event, Lock, Thread
 from time import monotonic_ns
@@ -93,7 +94,9 @@ class Reader:
                     break
                 end=monotonic_ns()
                 meta=self.store(SimpleNamespace(run=self.run),regions,archive,start,end)
+                # A content ID may be shared by several calls, even across readers.
                 row=dict(query_id=meta['query_id'],archive=archive,components=regions.count,
+                         inference_request_id=regions.metadata.get('client_request_id'),
                          capture_sim_s=p['sim_s'],state_id=obs.identity.state_id,mode=p['mode'],
                          capture_ns=view['captured_ns'],published_ns=view['published_ns'],
                          inference_start_ns=start,inference_end_ns=end,available_ns=monotonic_ns(),
@@ -116,12 +119,16 @@ class Reader:
         with self.lock:
             if type(after)!=int or not 0<=after<=len(self.rows):
                 raise ValueError('invalid cursor')
-            return dict(watch_id=self.key,reference=self.reference,camera=self.camera,
+            result=dict(watch_id=self.key,reference=self.reference,camera=self.camera,
                         description=self.description,active=self.thread.is_alive(),error=self.error,
                         stopping=self.stop.is_set(),cursor=len(self.rows),rows=self.rows[after:],
                         action_authorization=None,executed=False,clock='local_monotonic',
                         meaning='Historical estimates only. Availability is not delivery. '
                                 'Stopping does not cancel active inference or physical motion.')
+
+        # Private rows are append-only. Copy after releasing the producer lock.
+        return deepcopy(result)
+
 
 class SemanticWatch(BodyView):
     """Use within a context, with a local resident predictor supplied by the caller."""
