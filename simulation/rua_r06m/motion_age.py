@@ -44,9 +44,10 @@ for e in frames[-2:]:
     path=root/'stream'/e['file']
     assert hashlib.sha256(path.read_bytes()).hexdigest()==manifest['stream/'+e['file']]
     with np.load(path,allow_pickle=False) as ar:body=json.loads(str(ar['body']))
-    terminal=exact(e,body,tail)
+    assert type(body['joints']) is list and len(body['joints'])==18
+    terminal=exact(e,dict(body,joints={'position':body['joints']}),tail)
     assert terminal is not None and terminal['sample']==len(time)
-    assert len(body['joints']['position'])==addr
+    assert len(body['joints'])==addr
     (out/(e['camera']+'-body.json')).write_text(json.dumps(body))
 (out/'window.json').write_bytes((root/'window.json').read_bytes())
 time=np.append(time,terminal['t'])
