@@ -17,15 +17,19 @@ from .handoff import Handoff, Capture
 
 def geometry(raw, ms):
     # r01_a11_guard.scan records d.geom_xpos for PAD(69,72).
-    bodies = list(ET.fromstring(raw['actual.xml']).find('worldbody').iter('body'))
-    geometry_ids = [g for node in ET.fromstring(raw['actual.xml']).find('worldbody').iter()
-                    if node.tag=='geom']
+    world = ET.fromstring(raw['actual.xml']).find('worldbody')
+    bodies = list(world.iter('body'))
+    geometry_ids = [g for node in [world,*bodies] for g in node.findall('geom')]
     pads = [geometry_ids[k] for k in (69,72)]
     assert [p.get('name') for p in pads]==['gripper0_finger1_pad_collision','gripper0_finger2_pad_collision']
     assert all(p.get('type')=='box' for p in pads)
     radii = [math.hypot(*map(float,p.get('size').split())) for p in pads]
     half = np.array(list(map(float,bodies[18].find('geom').get('size').split())))
     assert half.tolist()==[.039,.0245,.026]
+    for g in bodies[18].findall('geom'):
+        assert g.get('type')=='box' and np.array_equal(half,list(map(float,g.get('size').split())))
+        assert list(map(float,g.get('pos','0 0 0').split()))==[0.,0.,0.]
+        assert list(map(float,g.get('quat','1 0 0 0').split()))==[1.,0.,0.,0.]
     rows = defaultdict(list)
     for line in raw['evaluation/a11.jsonl'].splitlines():
         e = json.loads(line)
