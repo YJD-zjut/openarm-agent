@@ -18,6 +18,7 @@ reference=report['rows'][0]['source']['reference']
 log=list(map(json.loads,(original/'stream.jsonl').read_bytes().splitlines()))
 sim=SimpleNamespace(run=out/run,stream_dir=original/'stream',
     subscriptions={reference:SimpleNamespace(log=log)},ops=[],snap=None,d=SimpleNamespace(time=report['rows'][-1]['source']['sim_s']))
+sim.run.mkdir()
 driver=LocalRegions(semantic_port=19156)
 entries=[]
 for row in report['rows']:
