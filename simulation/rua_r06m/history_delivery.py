@@ -1,15 +1,33 @@
 """Verify actual historical image delivery and contrast with body at read time. Offline only."""
 from pathlib import Path
 from hashlib import sha256
-import json,os,io,base64
+import json,os,io,base64,sys,tarfile
 from copy import deepcopy
 from PIL import Image
 import numpy as np
 from .goal_windows import trace
 
 out=Path(os.environ['R04_OUTPUT'])
-job=out.parent/'M05-R06HIST1'
-root=Path('runs')/(job/'run').read_text()
+portable=len(sys.argv)==2
+base=Path(sys.argv[1]) if portable else out.parent
+job=base/'M05-R06HIST1'
+run=(job/'run').read_text()
+assert len(run)==32 and run.isalnum()
+root=(out if portable else Path('runs'))/run
+if portable:
+    package=base/'review.tar.xz'
+    assert sha256(package.read_bytes()).hexdigest()==(base/'review.sha256').read_text().split()[0]
+    original={k:v for v,k in (line.split(None,1) for line in (base/'I01-R06HISTCHECK/manifest.sha256').read_text().splitlines())}
+    root.mkdir()
+    with tarfile.open(package,'r|xz') as archive:
+        for entry in archive:
+            name=Path(entry.name)
+            assert entry.isfile() and not name.is_absolute() and '..' not in name.parts
+            raw=archive.extractfile(entry).read()
+            assert sha256(raw).hexdigest()==original[entry.name]
+            target=root/name
+            target.parent.mkdir(exist_ok=True,parents=True)
+            with target.open('xb') as f:f.write(raw)
 def get(name):return json.loads((root/name).read_bytes())
 events=get('events.json')
 assert trace(root)==json.loads((job/'trace.json').read_bytes())
@@ -20,7 +38,7 @@ stream=list(map(json.loads,(root/'stream.jsonl').read_bytes().splitlines()))
 assert len(stream)==calls[6]['cursor']==calls[11]['cursor'] and not calls[11]['events']
 assert len(stream)==len(calls[6]['events'])
 keep={1,2,len(stream)-1,len(stream)}|{e['revision'] for e in calls[7]['frames']}
-portable=os.environ.get('PORTABLE_HISTORY')=='1'
+
 images={}
 for n,(e,logged) in enumerate(zip(stream,calls[6]['events']),1):
     assert e['run']==root.name and e['reference']==calls[0]['reference']
@@ -97,6 +115,9 @@ report=dict(portable=portable,run=root.name,total=len(stream),kept=sorted(keep),
             end_minus_selected_mm=(1000*(end-selected)).tolist(),negative_controls=2,
             wall_capture_gap_ms=abs(stream[min(delivered)-1]['captured_ns']-stream[max(delivered)-1]['captured_ns'])/1e6,
             synthetic_requests=len(events['requests']),policy_calls=0)
+if portable:
+    expected=json.loads((base/'I01-R06HISTCHECK/result.json').read_bytes())
+    assert json.loads(json.dumps(report))==dict(expected,portable=True)
 (out/'result.json').write_text(json.dumps(report,indent=2))
 (out/'manifest.sha256').write_text(''.join(sha256(f.read_bytes()).hexdigest()+'  '+str(f.relative_to(root))+'\n'
     for f in sorted(root.rglob('*')) if f.is_file()))
