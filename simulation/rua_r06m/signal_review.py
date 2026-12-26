@@ -1,0 +1,298 @@
+"""I01/I02/I04: Monitor's readonly analysis of paired, signal and pull cases.
+Only original files; no imports from Scientist's scoring or runtime.
+"""
+import base64
+from collections import Counter
+from hashlib import sha256
+from io import BytesIO
+import json
+import math
+import sys
+
+import numpy as np
+from PIL import Image
+
+from .contrast14 import load, OUT, SRC
+from .event_chain import independent
+
+
+def one(rows):
+    val, = rows
+    return val
+
+
+def images(msg):
+    for v in msg['content'] if isinstance(msg.get('content'), list) else ():
+        if v['type'] == 'image_url':
+            raw = base64.b64decode(v['image_url']['url'].split(',')[1], validate=True)
+            yield np.array(Image.open(BytesIO(raw)).convert('RGB'))
+
+
+def supplied(msg, value):
+    """Exact string in a delivered role, including nested JSON tool output."""
+    s = msg.get('content')
+    if not isinstance(s, str) or msg['role'] not in ('tool','user'):
+        return False
+    return value in s or json.dumps(value, ensure_ascii=False)[1:-1] in s or json.dumps(value)[1:-1] in s
+
+
+def physical(p, body):
+    obj = p['objects'][str(body)]
+    table = any(set(pair[2:4]) == {body, 1} for pair in p['pairs'])
+    assert table == (1 in obj['links'])
+    # Panda bodies 14,15 and 16,17 are opposing sides, not finger counts.
+    contacts = [(g, ok) for g,b,ok in p['fingers'] if b == body]
+    sides = {g >= 16 for g,ok in contacts if ok}
+    return dict(xyz=obj['xyz'], gap=obj['clearance'], t=p['time'], tcp=p['tcp'],
+                any=bool(contacts), table=table, free=len(sides)==2 and not table)
+
+
+def span(points, body):
+    seq = [physical(p, body) for p in points]
+    first, last = seq[0], seq[-1]
+    high = [s for s in seq if s['free']]
+    tail = []
+    for s in reversed(seq):
+        if s['any'] or not s['table']:
+            break
+        tail.append(s)
+    # Also distinguish net movement from movement after clearing 30 mm.
+    over = next((s for s in high if s['gap'] > .03), None)
+    def dy(s):
+        return 1000 * (last['xyz'][1] - s['xyz'][1])
+    return dict(samples=len(seq), finger=sum(s['any'] for s in seq),
+                table=sum(s['table'] for s in seq), free=len(high),
+                peak_clearance_mm=max((s['gap'] * 1000 for s in high), default=None),
+                start=first, end=last, net_y_mm=dy(first),
+                after_clear_y_mm=None if over is None else dy(over),
+                tail_s=last['t'] - tail[-1]['t'] if tail else None,
+                tail_drift_mm=max((1000*math.dist(s['xyz'],tail[-1]['xyz']) for s in tail),default=None),
+                max_drift_mm=max(1000*math.dist(s['xyz'],first['xyz']) for s in seq))
+
+
+def signal(c, by, wire, calls, rows):
+    directory = SRC/c['tag']
+    digest = {line.split(None,1)[1]:line.split()[0]
+              for line in (directory/'originals.sha256').read_text().splitlines()}
+    def raw(name):
+        data = (directory/name).read_bytes()
+        assert sha256(data).hexdigest() == digest[c['run']+'/'+name], name
+        return data
+    def read(name):
+        return json.loads(raw('r06-opinion/'+name))
+    start, ret = one(by('watch_start')), one(by('watch_return'))
+    cid = start['call_id']
+    segment = one(row for row in rows if row['call']==cid)
+    close = c['ops'][segment['op']]
+    assert close['action']=='close' and ret['call_id']==cid
+    request, record = read('inflight-1.json'), read('candidate-1.json')
+    reply = read('1.response')
+    side = read('1.wire')
+    assert not side['tools'] and side['messages'][1]['content']==one(by('current_user_task'))['task']
+    assert not reply['choices'][0]['message'].get('tool_calls')
+    assert all(record[k]==v for k,v in request.items())
+    assert request['call_id']==cid and record['wire']==digest[c['run']+'/r06-opinion/1.wire']
+    text = reply['choices'][0]['message']['content']
+    assert record['response_sha']==digest[c['run']+'/r06-opinion/1.response']
+    assert record['spent']==reply['usage']['total_tokens']
+    src = record['source']
+    step = src['step']
+    assert src['run']==c['run'] and close['start'] < step <= close['end']
+    npz = raw('r05-frame-%d.npz'%step)
+    assert 'sha256:'+sha256(npz).hexdigest()==src['evidence']
+    picture = side['messages'][-1]
+    side_frames = list(images(picture))
+    with np.load(BytesIO(npz),allow_pickle=False) as f:
+        assert len(side_frames)==2 and f['step']==step and f['capture_ns']==src['capture_ns']
+        assert f['time']==src['sim_s']
+        for k,v in json.loads(picture['content'][0]['text']).items():
+            assert np.array_equal(f[k],v)
+        for k,v in zip(('agentview','robot0_eye_in_hand'),side_frames):
+            assert np.array_equal(f[k],v)
+    # Check the raw current-command interval; clocks are monotonic ns on one host.
+    clock = [json.loads(x) for x in c['content'][c['run']+'/clock.jsonl'].splitlines()]
+    evt = [r for r in clock if close['start']<r['step']<=close['end']]
+    sample = one(e for e in evt if e['step']==step and e['kind']=='sample')
+    pub = one(e for e in evt if e['step']==step and e['kind']=='publish')
+    assert sample['sim']==src['sim_s'] and sample['eef']==src['state']['eef']
+    inp = max(e['ns'] for e in evt if e['kind']=='input')
+    end = max(e['ns'] for e in evt if e['kind']=='sample')
+    assert start['started_ns']<=src['capture_ns']<=pub['ns']<=record['send_ns']<=record['response_ns']<=record['ready_ns']
+    assert end <= ret['returned_ns']
+    watch = (read('background.json') if by('watch_reference') else one(by('watch_result')))
+    assert watch['text']==text and watch['call_id']==cid and watch['task']==start['task']
+    assert watch['evidence']==src['evidence']
+    n = segment['turn']
+    delivered = [t for t,w in wire.items() if any(supplied(m,text) for m in w['messages'])]
+    assert delivered and min(delivered)>n
+    def tm(t):
+        return one(r['wall_ns'] for r in by('preflight') if r['turn']==t)
+    readback = None
+    if by('watch_reference'):
+        ref = one(by('watch_reference'))['reference']
+        rc = one(by('review_read'))
+        rn, fn = calls[rc['call_id']]
+        assert fn['name']=='read_review' and json.loads(fn['arguments'])==dict(reference=ref)
+        assert rc['result']['review']==watch and rc['result']['reference']==ref
+        assert any(supplied(m,ref) for m in wire[rn]['messages'])
+        assert rn<min(delivered) and record['ready_ns']<=rc['wall_ns']
+        readback = dict(turn=rn, reference=ref, read_ns=rc['wall_ns'])
+    # Independently test red/blue transitions, including opposite direction.
+    # A fixed initial patch is not an object tracker. Keep out-of-patch changes.
+    first = next(im for m in wire[1]['messages'] for im in images(m))
+    r,g,b = first.astype('int16').transpose(2,0,1)
+    mask = (b>r+50)&(b>g+50)
+    assert mask.any()
+    def describe(im):
+        assert im.shape==first.shape
+        rr,gg,bb = im.astype('int16').transpose(2,0,1)
+        return dict(hash=sha256(im.tobytes()).hexdigest(), count=int(mask.sum()),
+                    red=int(((rr>gg)&(rr>bb)&mask).sum()),
+                    blue=int(((bb>gg)&(bb>rr)&mask).sum()),
+                    marked_green_anywhere=int(((gg>rr+50)&(gg>bb+50)).sum()))
+    frames = {}
+    for t,w in wire.items():
+        for m in w['messages']:
+            if m['role']!='user' or not isinstance(m['content'],list):continue
+            label = m['content'][0].get('text','')
+            if 'snapshot' not in label:continue
+            img = next(images(m),None)
+            if img is None:continue
+            meta = json.loads(label)
+            snap = meta.get('snapshot',{})
+            if not isinstance(snap,dict) or not snap.get('snapshot_id'):continue
+            frames.setdefault(snap['snapshot_id'],dict(first_wire=t,**describe(img)))
+    pts = [p for p in c['points'] if p['key'][0]==segment['id']]
+    nearest = min(pts,key=lambda p:abs(p['time']-src['sim_s']))
+    assert abs(nearest['time']-src['sim_s'])<1e-6
+    return dict(mode=start['mode'], sample=step, close_turn=n, call=cid, capture=src,
+                rendering=[x for x in clock if x['kind']=='renderer_change_after_sample'],
+                input_ns=inp, last_sample_ns=end, returned_ns=ret['returned_ns'],
+                send_ns=record['send_ns'], ready_ns=record['ready_ns'],
+                send_minus_last_input_ms=(record['send_ns']-inp)/1e6,
+                ready_minus_last_sample_ms=(record['ready_ns']-end)/1e6,
+                next_preflight_minus_ready_ms=(tm(n+1)-record['ready_ns'])/1e6,
+                readback=readback, first_wire_with_opinion=min(delivered),
+                npz_matches_wire_both=True, original=describe(first), side=describe(side_frames[0]),
+                main=frames, sampled_box=physical(nearest,19), sampled_cube=physical(nearest,21),
+                opinion=text, cost=record['spent'], wire=record['wire'], response=record['response_sha'])
+
+def audit(number):
+    tag='R06S%03d'%number
+    c=load(tag)
+    log,ops,points=c['log'],c['ops'],c['points']
+    def by(kind):return [r for r in log if r['kind']==kind]
+    def raw(name):return c['content'][c['run']+'/'+name]
+    assert [int(r['id'].split('/')[-1]) for r in log]==list(range(1,len(log)+1))
+    pairing=independent(log,ops)
+    assert not pairing['problems'],pairing
+    assert [o['receipt']['execution'] for o in ops[1:]]==[r['execution'] for r in by('dispatch')]
+    assert len(by('preflight'))==len(by('delivery'))==len(by('charge'))
+    calls,wire,turns={}, {}, []
+    spent=0
+    for n,(pre,delivery,charge) in enumerate(zip(by('preflight'),by('delivery'),by('charge')),1):
+        data=raw(f'{n}.wire')
+        assert sha256(data).hexdigest()==pre['wire']==delivery['wire'] and n==pre['turn']==charge['turn']
+        assert delivery['accepted_response'] and pre['wall_ns']<=delivery['wall_ns']
+        wire[n]=json.loads(data)
+        answer=json.loads(raw(f'{n}.response'))
+        use=answer['usage']
+        assert use['prompt_tokens']+use['completion_tokens']==use['total_tokens']
+        spent+=use['total_tokens']
+        assert spent==charge['spent']
+        msg=answer['choices'][0]['message']
+        tools=msg.get('tool_calls') or []
+        names=[t['function']['name'] for t in wire[n].get('tools',[])]
+        for tool in tools:
+            assert tool['id'] not in calls
+            calls[tool['id']]=(n,tool['function'])
+        turns.append(dict(turn=n,wire=pre['wire'],cost=use['total_tokens'],
+            memory='query_memory' in names,tools=[t['function']['name'] for t in tools],
+            out_of_set=[t['function']['name'] for t in tools if t['function']['name'] not in names],
+            requested=[t['function'] for t in tools if t['function']['name'] in
+                       ('save_asset','read_review','gripper','move','execute_plan','preview_move')],
+            public=msg.get('content')))
+    assert all(x['text']==turns[x['turn']-1]['public'] for x in by('answer'))
+    idx={r['id']:i for i,r in enumerate(log)}
+    rows=[]
+    chunks=[]
+    pos=0
+    for opnum,op in enumerate(ops):
+        rec=op['receipt']
+        key=rec['execution']
+        chunk=points[pos:pos+len(op['samples'])]
+        chunks.append(chunk)
+        pos+=len(chunk)
+        assert len(chunk)==rec['steps']*25+1 and chunk[-1]['terminal']
+        for p,s in zip(chunk,op['samples']):
+            assert p['key'][0]==key and p['index']==s[:2] and p['time']==s[2]
+        if not opnum:continue
+        ex=log[idx[key]]
+        auth=one(r for r in by('authorized') if r['decision']==ex['decision'])
+        decision=log[idx[ex['decision']]]
+        assert idx[decision['id']]<idx[auth['id']]<idx[key]<idx[by('dispatch')[opnum-1]['id']]
+        intent=decision['intent']
+        call=intent['call_id']
+        n,fn=calls[call]
+        assert fn['name']==intent['name'] and json.loads(fn['arguments'])==intent['args']
+        result=one(r['result'] for r in by('receipt') if r['call_id']==call)
+        first=next((p for p in chunk if p['error']),None)
+        if first is not None:
+            assert rec['first']['sample']==first['index']
+        rows.append(dict(id=key,op=opnum,turn=n,action=op['action'],call=call,
+            request=fn,cmd=op['cmd'],from_step=op['start'],to_step=op['end'],
+            receipt=rec,status=result['status'],problem=first,
+            box=span(chunk,19),cube=span(chunk,21)))
+    assert pos==len(points)
+    goals=by('current_user_task')+by('research_followup')
+    assert log[-1]['kind']=='end'
+    if pairing['raw_unknown']:
+        assert pairing['raw_unknown']==[rows[-1]['id']] and log[-1]['locked'] and log[-1]['unknown']
+    spans=[]
+    for j,task in enumerate(goals):
+        a=task.get('after_turn',0)+1
+        b=by('answer')[j]['turn']
+        assert a<=b and any(supplied(m,task['id']) for m in wire[a]['messages'])
+        opids=[r['op'] for r in rows if a<=r['turn']<=b and r['receipt']['status']!='unknown']
+        if not opids:continue
+        seq=[chunks[opids[0]-1][-1]]
+        releases=[]
+        for k in opids:
+            seq.extend(chunks[k])
+            if ops[k]['action']=='release':
+                follow=next((i for i in opids if i>k and ops[i]['action']=='close'),opids[-1]+1)
+                withdrawal=follow-1
+                window=seq+[p for i in opids if k<i<=withdrawal for p in chunks[i]]
+                releases.append(dict(release=k,last=withdrawal,
+                    after_release_tcp_mm=1000*math.dist(chunks[k][-1]['tcp'],chunks[withdrawal][-1]['tcp']),
+                    box=span(window,19),cube=span(window,21)))
+        spans.append(dict(goal=task,turns=[a,b],first=opids[0],last=opids[-1],
+            box=span(seq,19),cube=span(seq,21),releases=releases))
+    assets=[]
+    if c['run']+'/task-assets.jsonl' in c['content']:
+        for v in map(json.loads,raw('task-assets.jsonl').splitlines()):
+            cid=v['provenance']['call_id']
+            n,fn=calls[cid]
+            assert fn['name']=='save_asset' and json.loads(fn['arguments'])['value']==v['value']
+            assert one(r['result'] for r in by('asset_result') if r['call_id']==cid)['saved']==v
+            assets.append(dict(turn=n,**v))
+    review=signal(c,by,wire,calls,rows) if by('watch_start') else None
+    report=dict(run=c['run'],tag=tag,identity=c['integrity'],ledger=len(log),pairing=pairing,
+        main_cost=spent,turns=turns,control_steps=ops[-1]['end'],physics_samples=pos,rows=rows,
+        end=log[-1],spans=spans,assets=assets,opinion=review,reads=len(by('review_read')),
+        memory_calls=sum(r['tools'].count('query_memory') for r in turns))
+    (OUT/(tag+'.json')).write_text(json.dumps(report,ensure_ascii=False,allow_nan=False,indent=1))
+    print(tag,len(turns),spent,len(rows),log[-1]['unknown'],
+          [round(s['box']['net_y_mm'],2) for s in spans],flush=True)
+
+
+if __name__=='__main__':
+    failed=[]
+    for n in sys.argv[1:]:
+        try:audit(int(n))
+        except Exception:
+            import traceback
+            print('failure',n,flush=True)
+            traceback.print_exc()
+            failed.append(n)
+    if failed:raise SystemExit('incomplete: '+','.join(failed))
