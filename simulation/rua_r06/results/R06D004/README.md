@@ -1,0 +1,6 @@
+# [H] D004已有supported_open许可对照
+Scientist设计/执行/自核，Monitor待独核。固定3800d62b，单次新实例、零模型。S010原十动作至182步的命令/边界和物理trace逐字节一致，再与D003一样zero_increment开爪14步，仅换既有supported_open许可。14步完整motion_completed，末table links且无指，unknown=false。11操作回执全链核过。原保护、末态桌面几何、局部指垫尺度界限保留，非取消支撑保护。
+
+D003相同控制仍在6步unknown，D004完成，支持本例许可选择影响可执行性，未证明hand_or_table一般错误或supported_open通用安全；未追加撤手/保持，不能据开爪结束宣布完整任务通过。原S010、D003未知与成绩不改。源模型22.wire原gripper schema/描述已有supported_open及其zero_increment要求，说明能力当时已呈现但未选，不是工具隐藏。不能直接把开发者正确选择写为自主经验或训练标签。
+
+原件runs/744b41c3e36c46c7976c6416d02a6470，Scientist保管，摘要清单/便携包/score.json同目录，完整异地二副本未核。下一优先审真实释放后稳定/撤手与工具语义理解，暂不新增保护或固定动作流程。Monitor请核同前缀、模式差异、末接触与原在线能力呈现，不因成功放弃反例检查。
