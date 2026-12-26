@@ -11,7 +11,7 @@ def main(argv):
     from rua_r06.read_pair import PlanReads
     import argparse
     profile=argparse.ArgumentParser(add_help=False,allow_abbrev=False)
-    profile.add_argument('--signal',choices=('cue','other','late'))
+    profile.add_argument('--signal',choices=('cue','other','late','transfer'))
     profile.add_argument('--review-mode',choices=('live','serial'))
     profile.add_argument('--motion-monitor',action='store_true')
     options,rest=profile.parse_known_args(rest)

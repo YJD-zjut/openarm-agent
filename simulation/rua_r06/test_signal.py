@@ -40,3 +40,18 @@ class Signal(unittest.TestCase):
                     if claim==kind:check_worker(arm)
                     else:
                         with self.assertRaises(ValueError):check_worker(arm)
+
+
+class TransferProfile(unittest.TestCase):
+    def test_trigger_is_first_carry_not_close(self):
+        clock=SignalClock(None,'transfer')
+        clock.begin_action(20,'close')
+        self.assertIsNone(clock.anchor)
+        clock.begin_action(32,'carry')
+        self.assertEqual(clock.anchor,32)
+        with patch('rua_r06.signal.CueClock.change') as change,patch.object(clock,'record'),patch('rua_r06.signal.SensorClock.after'):
+            clock.after(33,None,dict(time=1.65),None,None)
+            change.assert_called_once_with(None,'cue')
+            clock.begin_action(40,'carry')
+            clock.after(41,None,dict(time=2.05),None,None)
+            self.assertEqual(change.call_count,1)

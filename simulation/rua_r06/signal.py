@@ -2,7 +2,7 @@
 from rua_r05.clock import SensorClock
 from r04_clock import CueClock
 
-PROFILES={('--r06-'+key,):key for key in ('cue','other','late')}
+PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer')}
 
 
 class SignalClock(SensorClock):
@@ -14,7 +14,8 @@ class SignalClock(SensorClock):
         self.changed=False
 
     def begin_action(self,count,action):
-        if self.anchor is None and action=='close':
+        trigger='carry' if self.case=='transfer' else 'close'
+        if self.anchor is None and action==trigger:
             self.anchor=count
 
     def after(self,count,obs,state,cu,sim):
