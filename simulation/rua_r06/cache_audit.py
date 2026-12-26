@@ -26,7 +26,7 @@ def audit(root):
         rows.append(dict(turn=n,wire=h,cached=timing['cache_n'],fresh=timing['prompt_n'],
             completion=timing['predicted_n'],prefill_ms=timing['prompt_ms'],decode_ms=timing['predicted_ms'],
             request_interval_ms=(end-p['wall_ns'])/1e6,
-            context_layout=p.get('segments'),response_sha256=hashlib.sha256((root/f'{n}.response').read_bytes()).hexdigest()))
+            context_layout_sha256=hashlib.sha256(json.dumps(p.get('segments'),separators=(',',':')).encode()).hexdigest(),response_sha256=hashlib.sha256((root/f'{n}.response').read_bytes()).hexdigest()))
     groups={label:[r for r in rows if bool(r['cached'])==flag] for label,flag in [('reused',True),('uncached',False)]}
     return dict(run=root.name,requests=len(rows),tokens=spent,
         groups={k:dict(n=len(a),median_prefill_ms=median(r['prefill_ms'] for r in a) if a else None,
