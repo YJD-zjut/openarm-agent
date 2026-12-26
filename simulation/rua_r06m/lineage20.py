@@ -58,7 +58,15 @@ for n in range(14,21):
     tag=f'R06S{n:03}'
     s=load(tag)
     report[tag]=dict(run=s['run'],integrity=s['integrity'],**review(s['log'],s['ops']))
-    print(tag,report[tag].get('summary'),report[tag]['problems'],flush=True)
+    records=trace(s['log'])['records']
+    actual={o['receipt']['execution'] for o in s['ops'][1:]}
+    bound=[r['execution_id'] for r in records if r['provenance']=='bound']
+    assert len(actual)==len(bound) and actual==set(bound)
+    assert report[tag]['raw_unknown']==sorted(report[tag]['reported_unknown'])
+    unbound=Counter((r['decision_name'],r['status']) for r in records if r['provenance']=='unbound')
+    report[tag]['unbound_by_name_status']=[[k,v,count] for (k,v),count in unbound.items()]
+    report[tag]['physical_ids_matched']=len(bound)
+    print(tag,len(bound),sum(unbound.values()),flush=True)
 
 changes={}
 for variant in ('duplicate_decision','receipt_before_dispatch','missing_status','wrong_command',
