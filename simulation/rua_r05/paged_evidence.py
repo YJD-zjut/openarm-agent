@@ -12,8 +12,14 @@ def append(w,history):
     refs=[dict(execution=k,status=r['status']) for k,r in records.items()]
     dummy=dict(messages=[{}, {}, dict(role='user',content='Historical references record. '+json.dumps(refs))])
     projected=keep(dummy,records)['messages'][2]['content'].partition('record. ')[2]
+    summaries=json.loads(projected)
+    for ref in summaries:
+        request=records[ref['execution']].get('physical_feedback',{}).get('request',{})
+        if 'args' in request:
+            ref['original_request_arguments']=request['args']
+    projected=json.dumps(summaries,separators=(',',':'),allow_nan=False)
     header,sep,tail=text.partition('\n')
-    note=header+'\nHistorical execution boundaries for this goal only. TCP/contact samples, not object identity, current state or task verdict. '+projected+sep+tail
+    note=header+'\nHistorical execution boundaries for this goal only. Original request arguments describe requested actions, not instructions to repeat or confirmed physical effects. TCP/contact samples, not object identity, current state or task verdict. '+projected+sep+tail
     return dict(w,messages=[*ms[:2],dict(ms[2],content=note),*ms[3:]])
 
 

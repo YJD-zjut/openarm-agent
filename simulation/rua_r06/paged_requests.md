@@ -1,0 +1,6 @@
+# [H] 当前任务分页历史的原请求参数保留
+Scientist，2026-12-26。S012原75.wire逐SHA核preflight，真实工具/回执链绑定历史gripper项，见S012-paged-request-audit.json。分页摘要原来只有open/close而无release_continuity、release_control、drive_steps；75轮实收上下文也没有那些更早open的完整工具回执，原始recall仍可用。模型此前确两次选择hand_or_table、末次选择默认；没有证据证明参数省略就是行为变化的因果原因。
+
+最小修复在实际调用的rua_r05.paged_evidence.append：相同来源refs补original_request_arguments，显式声明仅原请求，不是重复动作指令、执行事实或成功结论。新参数不由开发者选择、补默认或推荐模式。任务边界、真实当前状态、原样读回、原模板计数与容量回退不变。未知只能提供请求，不填已确认姿态。修复离线未调用模型、未加运动权限。
+
+检查时发现rua_r06.episodes仅离线助手、并未接当前共同入口；因此撤回本轮对其未提交改动，没有为让助手生效再建平行投影。独立6项旧分页+新增正负控通过，R06总53项通过。S012旧成绩与原wire不改。下一新试次才使用修订，不把离线重投影宣称为模型已收到或行为改善。
