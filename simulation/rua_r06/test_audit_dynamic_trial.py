@@ -35,6 +35,8 @@ class DynamicTrialAudit(unittest.TestCase):
         self.assertEqual(len(out["unknown_events"]), 1)
         self.assertTrue(out["claims"]["unknown_is_not_model_failure"])
         self.assertEqual(out["monitor_tool_calls"], 0)
+        self.assertIn("execution_provenance", out)
+        self.assertTrue(out["execution_provenance"]["claims"]["unknown_is_not_model_failure"])
 
     def test_monitor_usage_is_observed_not_required(self):
         out = audit(self.make_run(monitor=True))

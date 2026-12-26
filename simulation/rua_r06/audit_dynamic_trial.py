@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from rua_r06.reconcile import lines
+from rua_r06.execution_provenance import trace
 
 
 def _responses(root: Path) -> list[dict[str, Any]]:
@@ -117,6 +118,7 @@ def audit(root: Path) -> dict[str, Any]:
         "watch_events": watch,
         "renderer_changes": changes,
         "unknown_events": unknown,
+        "execution_provenance": trace(events),
         "model_responses": _responses(root),
         "claims": {
             "physical_execution_is_not_task_success": True,
