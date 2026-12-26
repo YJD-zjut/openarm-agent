@@ -33,9 +33,15 @@ def measure(events, rows):
             if len(r['tcp'])!=3 or not all(math.isfinite(x) for x in r['tcp']):
                 raise ValueError('nonfinite or malformed TCP')
         delta=[b-a for a,b in zip(start['tcp'],final['tcp'])]
+        after=rows[rows.index(start):]
+        if any(len(r['tcp'])!=3 or not all(math.isfinite(x) for x in r['tcp']) for r in after):
+            raise ValueError('invalid intervening TCP')
+        peak=max(after,key=lambda r:math.dist(start['tcp'],r['tcp']))
         result.append(dict(execution=key,release_end_s=start['time'],final_s=final['time'],
             reference='actual release-control terminal sample',release_tcp_m=start['tcp'],
-            final_tcp_m=final['tcp'],delta_world_m=delta,distance_m=math.dist(start['tcp'],final['tcp'])))
+            final_tcp_m=final['tcp'],delta_world_m=delta,distance_m=math.dist(start['tcp'],final['tcp']),
+            maximum_sampled_displacement=dict(distance_m=math.dist(start['tcp'],peak['tcp']),
+                time_s=peak['time'],tcp_m=peak['tcp'],key=peak['key'])))
     return dict(releases=result,scope='Measured TCP endpoints only, within supplied sample window. Not first no-finger/table time; not path length, free-space clearance, object release success, target identity, withdrawal safety or a task/learning label.')
 
 

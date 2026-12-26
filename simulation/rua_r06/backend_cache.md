@@ -11,3 +11,10 @@ Scientist，2026-12-26，只读本机实际部署源码及原响应，无新推�
 - engine/process.py `9fae385f438ae8b36ed56bc44c85f24079eafdc54c68f796d74abb375d8274b7`
 
 路径在科学家台式机 `/home/yjd/openarm_agent/openarm-rua-local/runtime/basalt/serve`。这是本地已部署快照摘要，不声称上游固定commit或完整可重建发布版本。原模型服务/二进制/权重未加入本代码仓库。后续服务升级以摘要复核该计数契约，不能未经核实迁移到Transformers或4B后端。
+
+## 2026-12-26 被动事实补证（无新模型调用）
+`backend_state.py`只读当前/metrics并白名单保存，无提示词/请求历史/凭据。实际引擎自报commit fc721dec25、KV int8、slot_cache=1、media_cache=1；这是服务事实，未独核对应C++全源码。两次S012期间/结束后的快照在其原包中，完整服务回包不归档（仅摘要与SHA，不能据摘要重核未归档字段）。引擎CONV行通过conversation_facts→service.metrics保留parked/bytes/restored计数；首份读到1份park、547909240 bytes。它是最近引擎报告的RAM会话park量，不是GPU活跃KV驻留，也不把kv_room容量343932928bytes或kv_resident=0直接解释成实际KV占用。未清cache、重启或改服务。
+
+进一步实读engine/vision.py：Vision.normalize对普通PNG原字节直通，_encode_one用SHA256(data)前32十六进制字符作图像内容缓存名，raw_keys映射规范化内容；ENCM句柄/丢失回退与完整KV前缀仍是不同身份。对**相同像素**的两种PNG压缩，实际部署normalize保持852/82bytes各自原样，得到不同内容键88aef1d28f4d4cbebb1dad5fa0837702 / 071c5117a4989708daf032110a0d4ee5。是源码/纯预处理实验，不是实际编码命中、生成等价或加速证明。不能因为图像看起来一样就假定后端复用，也不为优化缓存改送入模型的真实视觉质量。
+
+尚缺：引擎多模态KV精确等价键/每会话活跃驻留字节、匹配冷暖输入生成对照及端到端净收益。保留未知，不用router亲和键或总体GPU显存补造。两个零请求负/正控验证白名单不泄露含假凭据/提示词的回包、缺字段保持null、读数失败不填0/不重试。未扩大生产权限。

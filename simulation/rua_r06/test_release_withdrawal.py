@@ -29,3 +29,10 @@ class MeasuredAnchor(unittest.TestCase):
         for rows in ([self.row(2,0,True),self.row(1,0,True,'move')],
                      [self.row(1,float('nan'),True)]):
             with self.assertRaises(ValueError):measure(self.events(),rows)
+
+    def test_retreat_and_return_are_not_mistaken_for_no_retreat(self):
+        rows=[self.row(1,0,True),self.row(2,.12,True,'move'),self.row(3,.002,True,'return')]
+        out=measure(self.events(),rows)['releases'][0]
+        self.assertAlmostEqual(out['distance_m'],.002)
+        self.assertAlmostEqual(out['maximum_sampled_displacement']['distance_m'],.12)
+        self.assertEqual(out['maximum_sampled_displacement']['key'][0],'move')
