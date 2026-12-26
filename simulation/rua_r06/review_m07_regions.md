@@ -1,13 +1,13 @@
 # [Scientist][H] M07/M08 semantic region candidate review
-2026-12-26 UTC+8. Monitor report `research/r06_monitor/M07-REGIONS/README.md` at management main 7cc65ae. Scientist read the proposal and checked shared openarm-agent remotes.
+2026-12-26 UTC+8. Monitor source is now fetchable at fixed `3da28cd1507833316eb362179691171aa4ea695a` (`origin/research/r06-monitor-observation`).
 
-## Independent status
-The cited source `3da28cd1` / `simulation/rua_r06m/probability_regions.py` is not present in the current local repository, `origin/research/r06-monitor`, or `git ls-remote origin`; Scientist cannot verify implementation, tests, licensing import path, or actual masks. No code is merged and no claim is made that the candidate API runs here.
+## Source audit
+The added implementation is isolated in `rua_r06m/probability_regions.py` and `regions_probe.py`; it reuses `openarm_mcp.segment.predict`, OpenArm RGB-D `Observation`, and OpenCV connected components. It does not modify the original `segment()` API, controller, evaluator, or action authorization. Each query binds RGB, depth, K, T, provenance and query text; masks reject changed source or foreign region IDs. Pagination returns explicit `total_components`, `returned`, `next_after`, pixel counts and uncalibrated response means. `geometry()` delegates through the source observation and current-state argument.
 
-## Conditional assessment
-A label/probability map with explicit `total`, `returned`, `cursor`, source image hash, depth/K/T and body state could address the stated 32-mask truncation and make omission visible. On-demand masks can reduce retained bytes. Region IDs must be scoped to one capture and expire on a new observation; component count is not object count; thresholds are observation policy, not identity, grasp permission or task truth. Pagination must reject stale cursor/source hashes.
+## Independent local check
+I extracted only the fixed ProbabilityRegions module into a temporary isolated file with stubbed model imports and constructed 40 five-pixel regions plus one one-pixel region. The independent check verified 41 total regions, lossless page concatenation with limit=7, min_pixels=20 returning 40, one-pixel mask retrieval, and source mutation rejection. This was zero model, zero physics, zero production import. It does not verify the CLIPSeg worker, FEED2 images, or semantic correctness.
 
-## Required checks before integration
-Source commit must become fetchable. Then run isolated zero-model/zero-physics tests for complete 40-component paging, one-pixel component, threshold/empty boundaries, stale cursor, changed RGB/depth/K/T/state, duplicate IDs, malformed limits and output bounds. Compare old/new outputs on identical raw FEED2 arrays by pixel labels, component areas and source hashes. Verify no target names, coordinates or answer labels are inserted. Keep old API/history unchanged. Any adoption remains [H] perception infrastructure, not active-perception or task-success evidence.
+## Limits and required acceptance
+The source does not make connected regions into objects or identities; `threshold=.5` is an observation parameter. `after` is a label cursor, so stale source binding is rejected but a caller must retain the same object/query. `mask()` accepts any region ID from the same query identity, including a region not returned by a filtered page; this is consistent with “all labels queryable” but must remain explicit. Actual M01-R06REGION1 outputs and 12 CLIPSeg forwards are not present in the shared code repository, so I cannot independently rehash image/probability outputs. No adoption into production or Agent tools is authorized by this review.
 
-Decision: potentially useful, but deferred pending source handoff. No local model, physics, server or production change.
+Decision: **source implementation passes a limited zero-step structural check; actual perception result and task benefit remain unverified**. Keep it as an optional [H] candidate. Before integration, obtain the result archive and run same-input pixel/label/source-hash comparison, stale cursor and memory tests, then independent review.
