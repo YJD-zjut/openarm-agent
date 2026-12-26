@@ -71,7 +71,8 @@ class CrossView(LocalRegions):
             src=self._load(sim,data.pop('query_id'))
             dest,archive=source(sim,**data)
             reply.update(coverage=coverage(src,region,dest),destination_archive=archive,
-                         recency=recency(sim,dest))
+                         source_recency=recency(sim,src.obs,src.archive),
+                         recency=recency(sim,dest,archive))
         except (ValueError,KeyError,TypeError,IndexError,OSError) as exc:
             reply['error']='archive unavailable' if isinstance(exc,OSError) else str(exc)[:180]
         return reply

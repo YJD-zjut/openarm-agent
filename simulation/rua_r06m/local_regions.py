@@ -42,14 +42,43 @@ def source(sim,*,source_kind,camera,snapshot_id=None,reference=None,revision=Non
     return obs,archive
 
 
-def recency(sim,obs):
+def recency(sim,obs,archive=None):
+    """Time coincidence, source currentness and action references are independent."""
     now=getattr(getattr(sim,'d',None),'time',None)
     active=getattr(sim,'snap',None)
-    return dict(captured_sim_s=obs.identity.time_s,index_as_of_sim_s=now,
-                historical=None if now is None else now!=obs.identity.time_s,
-                same_sim_time=None if now is None else now==obs.identity.time_s,
-                matches_active_action_snapshot=active==obs.identity.state_id,
+    i=obs.identity
+    same=None if now is None else now==i.time_s
+    result=dict(captured_sim_s=i.time_s,index_as_of_sim_s=now,
+                age_sim_s=None if now is None else now-i.time_s,
+                historical=None if same is None else not same,same_sim_time=same,
+                matches_active_action_snapshot=active==i.state_id,
                 action_authorization=None,new_capture=False,executed=False)
+    if archive is None:
+        return result
+    if archive['camera']!=i.camera:
+        raise ValueError('camera identity mismatch')
+    if archive['source_kind']=='snapshot':
+        if archive['snapshot_id']!=i.snapshot_id:
+            raise ValueError('snapshot identity mismatch')
+        if not result['matches_active_action_snapshot']:
+            result['historical']=True
+        return result
+    ref,rev=archive['reference'],archive['revision']
+    stream=sim.subscriptions[ref]
+    if archive['source_kind']!='recorded_view' or type(rev)!=int or not 1<=rev<=len(stream.log):
+        raise ValueError('invalid frame address')
+    e=stream.log[rev-1]
+    if (e['run'],e['reference'],e['revision'],e['camera'],e['state_id'],e['snapshot_id'],e['time_s'])!=(
+            sim.run.name,ref,rev,i.camera,i.state_id,i.snapshot_id,i.time_s):
+        raise ValueError('stream record does not match observation')
+    # Same test as Stream.read when the actual subscription head is available.
+    head=getattr(stream,'latest',{}).get(i.camera)
+    latest=None if head is None else head is e
+    stale=same is False or latest is False or e['invalidated_by'] is not None
+    result.update(reference=ref,revision=rev,latest_for_camera=latest,
+                  invalidated_by=e['invalidated_by'],
+                  historical=True if stale else False if latest and same else None)
+    return result
 
 
 class LocalRegions(PreviewRelocate):
@@ -121,11 +150,12 @@ class LocalRegions(PreviewRelocate):
         raw=directory/(query_id+'.npz')
         if sha256(raw.read_bytes()).hexdigest()!=meta['probability_sha256']:
             raise ValueError('probability archive changed')
-        obs,_=source(sim,**meta['archive'])
+        obs,archive=source(sim,**meta['archive'])
         with np.load(raw,allow_pickle=False) as data:
             result=ProbabilityRegions(obs,data['probability'],meta['description'],meta['backend'],threshold=meta['threshold'])
         if result.identity!=query_id or result.source_binding!=meta['binding']:
             raise ValueError('query source changed')
+        result.archive=archive
         return result
 
     def call(self,sim,name,args,events):
@@ -137,8 +167,8 @@ class LocalRegions(PreviewRelocate):
                 second=self._load(sim,args['second_query_id'])
                 comparison=compare(first,args['first_region_id'],second,args['second_region_id'],
                                    first_run=sim.run.name,second_run=sim.run.name)
-                return dict(comparison=comparison,first_recency=recency(sim,first.obs),
-                            second_recency=recency(sim,second.obs),executed=False,
+                return dict(comparison=comparison,first_recency=recency(sim,first.obs,first.archive),
+                            second_recency=recency(sim,second.obs,second.archive),executed=False,
                             dispatched=False,action_authorization=None)
             if name=='segment_evidence':
                 data=dict(args);description=data.pop('description')
@@ -148,17 +178,17 @@ class LocalRegions(PreviewRelocate):
                 end=monotonic_ns()
                 meta=self._store(sim,result,archive,start,end)
                 return dict(query_id=meta['query_id'],result=result.page(),
-                            recency=recency(sim,obs),professional_inference_s=(end-start)/1e9)
+                            recency=recency(sim,obs,archive),professional_inference_s=(end-start)/1e9)
             data=dict(args);key=data.pop('query_id')
             region=data.pop('region_id',None);include=data.pop('include_mask',False)
             if type(include) is not bool:raise ValueError('include_mask must be boolean')
             result=self._load(sim,key)
             if region is None:
                 if include:raise ValueError('include_mask requires region_id')
-                return dict(query_id=key,result=result.page(**data),recency=recency(sim,result.obs))
+                return dict(query_id=key,result=result.page(**data),recency=recency(sim,result.obs,result.archive))
             if data:raise ValueError('region geometry and pagination are separate queries')
             reply=dict(query_id=key,region_id=region,geometry=result.geometry(region),
-                       recency=recency(sim,result.obs),semantic_object_id=None)
+                       recency=recency(sim,result.obs,result.archive),semantic_object_id=None)
             # Match the existing captured-source recency, including motion after last snapshot.
             reply['geometry']['source']['historical']=reply['recency']['historical']
             if include:

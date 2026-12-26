@@ -69,7 +69,9 @@ for regions,address,row in entries:
         c=reply['coverage']
         assert c['inside']+c['outside']+c['behind']==c['valid_source']
         assert c['valid_destination']<=c['unique_destination_pixels']<=c['inside']
-        assert reply['recency']['historical']==(row['source']['sim_s']!=sim.d.time)
+        # No live subscription heads or invalidation receipts in the raw stream dump.
+        for key in ('source_recency','recency'):
+            assert reply[key]['historical'] is (True if row['source']['sim_s']!=sim.d.time else None)
         records.append(reply)
         if len(records)==1:
             other=next(e for e in log if e['camera']==camera and e['state_id']!=regions.obs.identity.state_id)
@@ -78,4 +80,4 @@ for regions,address,row in entries:
                 assert 'error' in bad and 'coverage' not in bad
 assert records and not sim.ops
 (out/'result.json').write_text(json.dumps(dict(run=run,records=records),allow_nan=False,indent=2))
-print(len(entries),len(records),sum(r['recency']['historical'] for r in records),'4 invalid rejected')
+print(len(entries),len(records),sum(r['recency']['historical'] is True for r in records),'4 invalid rejected')
