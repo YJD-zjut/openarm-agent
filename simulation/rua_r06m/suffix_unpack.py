@@ -23,7 +23,8 @@ groups = {(): [('R06S001',276),('R06S002',115)],
           ('d2',): [('R06D002',13)],
           ('9',): [('R06S009',45)],
           ('10',): [('R06S010',75),('R06D003',13)],
-          ('d4',): [('R06D004',13)]}
+          ('d4',): [('R06D004',13)],
+          ('d5',): [('R06D005',13)]}
 for tag,count in groups[tuple(sys.argv[1:])]:
     root = src/tag
     cue=(root/'r06-opinion/candidate-1.json').exists()

@@ -711,3 +711,4 @@ M05-R06TWO5 Monitor laptop isolated_job -m rua_r06m.two_effect . Source TWO1 and
 I01-R06JOIN1 Monitor laptop isolated_job -m unittest -v rua_g.test_open rua_r06m.test_continuation . Prior and candidate request loop, followups, isolation, unknown, controls. No physical integration or requests.
 I01-R06PACK10 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 10 . Original subset R06S010 661a23ec and D003 1cfb27ea, independently verify 75+13 hashes, offline only.
 I01-R06PACKD4 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d4 . D004 5dabd8ae match 13 portable SHA, no control or inference.
+I01-R06PACKD5 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d5 . D005 f08dfe82 match 13 portable hashes, no control or inference.
