@@ -716,3 +716,4 @@ I01-R06REL10 Monitor laptop isolated_job -m rua_r06m.release_sequence . S001,S00
 I01-R06REL11 Monitor laptop isolated_job -m rua_r06m.release_sequence . REL10 S010 printed earlier boundary in log only; fix print and separate settled versus initial neighbor and two origins of retreat. No model or physics.
 I01-R06JOIN2 Monitor laptop isolated_job -m rua_r06m.join_probe . TWO plan. Synthetic messages, isolated body init, two user goals and two same-time snapshots, real historical RGB reread, no action/model/server. Not autonomy or inference usage.
 I01-R06JOIN3 Monitor laptop isolated_job -m unittest -v rua_g.test_open rua_r06m.test_continuation . Check stricter call identity binding and unchanged optional driver prior to common-tree test; no simulation or inference.
+I01-R06PACK11 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 11 . R06S011 83ddaeca plus 5761fed1 measurement correction; 75/137 file hashes only, no control or inference.
