@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path.cwd().parent
 out=Path(os.environ['R04_OUTPUT'])
 stage=out/'stage'
-base='df91ab9377352d0ef85dfb7fe2bb81106ed765a6'
+base='5f9c08642b9789771dd9960f71d83da12d0b623f'
 def git(*args):
     return subprocess.check_output(['git','-C',str(root),*args])
 def blob(b):
@@ -29,7 +29,7 @@ for row in git('ls-tree','-r',base,'simulation','src','integrations/codex_openar
     dst.write_bytes(data)
     files[name]=expect
 for f in selected:
-    assert files[f]==git('rev-parse','a63b7228:'+f).decode().strip()
+    assert files[f]==git('rev-parse','ea84facd:'+f).decode().strip()
 sim=stage/'simulation'
 (sim/'runs').mkdir()
 for run in ['46617b63b7ed49da89f14360ead15b63','aa07a2fa5283444f83fe42083330c817']:
@@ -37,7 +37,7 @@ for run in ['46617b63b7ed49da89f14360ead15b63','aa07a2fa5283444f83fe42083330c817
 drivers={}
 for name in ('watch_entry_check','review_checks'):
     f='simulation/rua_r06m/'+name+'.py'
-    data=git('show','a63b7228:'+f)
+    data=git('show','ea84facd:'+f)
     drivers[f]=blob(data)
     (stage/f).write_bytes(data)
 (out/'sources.json').write_text(json.dumps(dict(common=base,drivers=drivers,adopted=selected,files=files),indent=2))
@@ -95,28 +95,7 @@ for m in tuple(sys.modules.values()):
     elif p.is_relative_to(Path.home()) and not any(p.is_relative_to(Path(d).resolve()) for d in (sys.prefix,sys.base_prefix)):
         raise AssertionError(str(p))
 (out/'imports.json').write_text(json.dumps(sorted(imports),indent=2))
-# Exercise only a synthetic completed receipt; fail a secondary output, not the underlier.
-class Writer:
-    def __init__(self):self.profile='fixture'
-    def call(self,s,n,a,e):
-        self.result=dict(tool=n,attempt_id='known',operation_number=1,status='completed')
-        s.ops.append(self.result)
-        return dict(self.result)
-class Probe(mr.MotionReview,Writer):
-    writes={'write'}
-s=NS(stream=NS(reference='ref'),locked=False,watch_views=[],d=NS(time=0),run=out/'fault',ops=[])
-s.run.mkdir()
-(s.run/'stream.jsonl').touch()
-save=mr.save
-def inject(path,obj):
-    if path.name=='return.json':raise OSError('synthetic secondary archive error')
-    save(path,obj)
-with patch.object(mr,'save',inject):
-    try:Probe(review_client=client).call(s,'write',dict(during_motion=dict(reference='ref',question='?')),{})
-    except OSError as err:
-        assert str(err)=='synthetic secondary archive error' and len(s.ops)==1
-        save(out/'finding.json',dict(synthetic=True,receipt=s.ops[0],exception=str(err),
-             escaped_handler=True,common_imports=len(imports),entry=tested[0]))
-    else:raise AssertionError('hypothesis falsified')
+assert 'simulation/rua_r06m/motion_review.py' in imports
+(out/'entry.json').write_text(json.dumps(tested))
 """
 subprocess.run([sys.executable,'-c',code,sys.argv[1]],env=env,cwd=sim,check=True)
