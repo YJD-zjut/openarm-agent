@@ -676,3 +676,4 @@ I01-R06LOCAL4 Monitor laptop isolated_job -m rua_r06m.local_receipts. Apply requ
 I01-R06REF12D Monitor laptop isolated_job -m rua_r06m.suffix_compare. Same inputs, restore R05S005/003 prompt texts from fixed 04cd44bb, hash matched. No simulator or server.
 I01-R06LOCAL4B Monitor laptop isolated_job -m rua_r06m.local_receipts. Same client records. Omit absent response key for progress-only samples as required by check_progress. No server.
 I01-R06PACK34 Monitor local isolated_job -m rua_r06m.suffix_unpack cue. Pinned 97b4f981 S003/4 SHA/archive and seven-source timing review inputs, independent offline job output.
+I01-R06CUE34 Monitor laptop isolated_job -m rua_r06m.cue_audit. Offline S003/4 from PACK34, compare 2 RGB PNGs per opinion, first delivery, control clocks, physical contacts and displacement. JSON in job directory.
