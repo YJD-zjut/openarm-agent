@@ -15,8 +15,8 @@ from .two_world import SeparatedWorld
 
 
 class UserInstruction:
-    def __init__(self, *, task, semantic_port):
-        super().__init__(semantic_port=semantic_port)
+    def __init__(self, *, task, semantic_port, **extensions):
+        super().__init__(semantic_port=semantic_port, **extensions)
         self.initial_user_task = task
 
     def setup(self):
