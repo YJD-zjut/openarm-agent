@@ -43,6 +43,11 @@ def exposure(run, start, done):
             closed=done.is_set()
             mark=f.tell()
             line=f.readline()
+            # An asynchronous explicit request may start reading *after* a
+            # subsequent write. Never consume that suffix for this request.
+            if done.is_set() and hasattr(done, 'stop_offset'):
+                if mark >= done.stop_offset:return
+                if f.tell() > done.stop_offset:raise ValueError('partial final publication')
             if not line.endswith(b'\n'):
                 if closed:
                     if line:raise ValueError('partial publication')
