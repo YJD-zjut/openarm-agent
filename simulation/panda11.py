@@ -209,11 +209,14 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             dynamic=cue is not None and clock.dynamic
             shift=False
             brake=None
+            watch_start=None
             if scope and cmd is not None:
                 key,center,cmd=cmd
                 shift=(dynamic and clock.start is None and count>=81 and 'xyz' in cmd and 'hold_steps' not in cmd and g==1)
-                if 'watch_pixel' in cmd and not (shift and continuous and scope.track.facts==dict(empty=False,supported=False,opposed_recent=True)):
-                    raise ValueError('watch restricted to first airborne transfer')
+                from rua_r06.monitoring import accept as accept_watch
+                if accept_watch(cmd,legacy_transfer=shift,sensor=sensor,
+                                continuous=continuous,closed=g==1,facts=scope.track.facts):
+                    watch_start=count
                 if shift:
                     clock.start=count
                     clock.record('transfer_begin',count,float(state()['time']),execution=key[0])
@@ -398,8 +401,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                     clock.record('renderer_change_after_sample',count,float(state()['time']))
                     clock.change(env.sim,'cue')
                 clock.record('transfer_end',count,float(state()['time']),execution=key[0],brake=brake,error=error)
-                if 'watch_pixel' in cmd:
-                    scope.watch_result=dict(execution=key[0],start=clock.start,end=count,brake=brake)
+            if watch_start is not None:
+                scope.watch_result=dict(execution=key[0],start=watch_start,end=count,brake=brake)
             if scope and cmd is not None:
                 if d46:scope.g=g
                 receipt=scope.finish(count,error)
