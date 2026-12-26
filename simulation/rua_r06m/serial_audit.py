@@ -179,7 +179,13 @@ def check(n):
         for call in calls:
             fn=call['function']
             tools[fn['name']]+=1
-            row,=[e for e in ledger if e['kind']=='receipt' and e['call_id']==call['id']]
+            sensor = fn['name']=='sensor_history'
+            row,=[e for e in ledger if e['kind'] in ('receipt','sensor_result') and e['call_id']==call['id']]
+            assert (row['kind']=='sensor_result') == sensor
+            if sensor:
+                request,=[e for e in ledger if e['kind']=='sensor_request' and e['call_id']==call['id']]
+                assert request['args']==json.loads(fn['arguments']) and ledger.index(request)<ledger.index(row)
+                assert not row['result'].get('execution')
             reply=row['result']
             item=dict(turn=i,tool=fn['name'],status=reply.get('status'),execution=reply.get('execution'),
                       reason=reply.get('reason'),call_id=call['id'])

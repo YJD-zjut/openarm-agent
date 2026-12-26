@@ -721,3 +721,4 @@ I01-R06SER11 Monitor laptop isolated_job -m rua_r06m.serial_audit 11 . S011 curr
 M04-R06PAIRCAUSE1 Monitor laptop isolated_job -m rua_r06m.pair_probe . 6cea0510. TWO1 replay static candidate seeds/scene copy with and without conditional evidence, negative controls, no integration or model.
 I01-R06PACKS12 Monitor laptop isolated_job -m rua_r06m.suffix_unpack s12 61011d72 archive & original members to new R05M-jobs/I01-R06PACKS12.
 I01-R06SERA12 Monitor laptop isolated_job -m rua_r06m.serial_audit 12 original exchanges, user boundary, terminal identity and measured goal windows in R05M-jobs/I01-R06SERA12. No model or integration.
+I01-R06SERA12B Monitor laptop isolated_job -m rua_r06m.serial_audit 12 SERA12 stopped at sensor_history; validate dedicated sensor_request/result receipts, keep original failure. No model or physics.
