@@ -679,3 +679,4 @@ I01-R06PACK34 Monitor local isolated_job -m rua_r06m.suffix_unpack cue. Pinned 9
 I01-R06CUE34 Monitor laptop isolated_job -m rua_r06m.cue_audit. Offline S003/4 from PACK34, compare 2 RGB PNGs per opinion, first delivery, control clocks, physical contacts and displacement. JSON in job directory.
 I01-R06CUE34B Monitor laptop isolated_job -m rua_r06m.cue_audit. Same physical subset, check exact JSON-escaped historical_opinion field including embedded line breaks.
 I01-R06CUE34C Monitor laptop isolated_job -m rua_r06m.cue_audit. Same read-only package, extend to bilateral lift from reset terminal, actual post-lift Y, neighbor, support drift and withdrawal.
+I01-R06HAND4 Monitor laptop isolated_job -m rua_r06m.handoff4. Offline readback and compact SHA handoff of RAW4 and 97 client journals for Scientist b981b27e. Job dir only, no server.
