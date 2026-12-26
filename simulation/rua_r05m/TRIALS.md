@@ -705,3 +705,4 @@ I01-R06HLD8C Monitor laptop isolated_job -m rua_r06m.late_hold. Preserve B exit1
 I01-R06WPH1 Monitor laptop isolated_job -m rua_r06m.watch_physics. PACK8 and PACKD2 with PACK7 prefix, body and clocks. Verify 13+13 actual source members incl hash binding, count, residual and full ordinary successor. Read-only.
 I01-R06PACK9 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 9. S009 e47a1cd5 45/71 original SHA only; no simulation.
 I01-R06GRIP9 Monitor laptop isolated_job -m rua_r06m.grip_transition. S003–009 original packets, XML and contact/timing, D046 side vs fingertip geometry, first carry vs closed command. No inference or simulation.
+M05-R06TWO3 Monitor laptop isolated_job -m rua_r06m.two_layout. 9ff3dcda plan. Seven static copies × 64 fixed attempts, only transform the second object with its surface. No dynamics, model or live dispatch.
