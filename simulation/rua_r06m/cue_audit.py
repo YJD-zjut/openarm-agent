@@ -22,7 +22,7 @@ def check(tag):
     side=src/'r06-opinion'
     q=json.loads((side/'candidate-1.json').read_bytes())
     snap=q['source']
-    p=out.parent/'I01-R06PACK34'/tag/snap['run']
+    p=out.parent/('I01-R06PACK56' if tag=='R06S005' else 'I01-R06PACK34')/tag/snap['run']
     req=(side/'1.wire').read_bytes()
     ans=(side/'1.response').read_bytes()
     assert sha256(req).hexdigest()==q['wire'] and sha256(ans).hexdigest()==q['response_sha']
@@ -111,4 +111,5 @@ def check(tag):
                 end=events[-1])
     print({k:v for k,v in result.items() if k not in ('advisory','end')},flush=True)
     (out/(tag+'.json')).write_text(json.dumps(result,indent=2))
-for tag in ('R06S003','R06S004'):check(tag)
+if __name__=='__main__':
+    for tag in ('R06S003','R06S004'):check(tag)
