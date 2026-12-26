@@ -49,6 +49,13 @@ def main():
         assert result['result']['source']['body']==sim.memory.body(sid)['measurement']
         assert result['result']['source']['body']['joints']
         assert result['result']['source']['body']['tcp_m']
+        meta=json.loads((sim.run/'local-semantic-regions'/(key+'.json')).read_bytes())
+        raw=sim.run/'local-semantic-regions'/meta['source_file']
+        assert sha256(raw.read_bytes()).hexdigest()==meta['source_sha256']
+        with np.load(raw,allow_pickle=False) as saved:
+            assert np.array_equal(saved['rgb'],obs.rgb)
+            assert np.array_equal(saved['z'],obs.view.depth,equal_nan=True)
+            assert json.loads(str(saved['body']))==sim.memory.body(sid)['measurement']
         all_regions=result['result']['regions']
         read,_=call('read_semantic_regions',dict(query_id=key,limit=1))
         assert read['result']['total_components']==len(all_regions)

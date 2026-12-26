@@ -74,7 +74,15 @@ class LocalRegions(PreviewRelocate):
         dest=directory/(query+'.npz')
         if not dest.exists():
             np.savez_compressed(dest,probability=regions.probability)
+        capture=directory/(query+'-source.npz')
+        if not capture.exists():
+            obs=regions.obs
+            np.savez_compressed(capture,rgb=obs.rgb,z=obs.view.depth,K=obs.K,
+                T=np.asarray(obs.view.source['T_base_camera']),
+                body=json.dumps(obs.body,sort_keys=True,allow_nan=False),
+                identity=json.dumps(obs.identity.__dict__,sort_keys=True,allow_nan=False))
         meta=dict(query_id=query,archive=archive,description=regions.description,
+                  source_file=capture.name,source_sha256=sha256(capture.read_bytes()).hexdigest(),
                   backend=regions.metadata,threshold=regions.threshold,binding=regions.source_binding,
                   probability_sha256=sha256(dest.read_bytes()).hexdigest(),run=sim.run.name)
         record=directory/(query+'.json')
@@ -93,6 +101,10 @@ class LocalRegions(PreviewRelocate):
         meta=json.loads((directory/(query_id+'.json')).read_bytes())
         if meta['run']!=sim.run.name or meta['query_id']!=query_id:
             raise ValueError('foreign query')
+        if meta['source_file']!=query_id+'-source.npz':
+            raise ValueError('foreign source filename')
+        if sha256((directory/meta['source_file']).read_bytes()).hexdigest()!=meta['source_sha256']:
+            raise ValueError('captured source archive changed')
         raw=directory/(query_id+'.npz')
         if sha256(raw.read_bytes()).hexdigest()!=meta['probability_sha256']:
             raise ValueError('probability archive changed')
