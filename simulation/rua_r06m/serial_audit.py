@@ -136,7 +136,7 @@ def controls(root,ledger,boundary,targets):
 
 
 def check(n):
-    pack='I01-R06PACK'+str(n)
+    pack='I01-R06PACKS12' if n==12 else 'I01-R06PACK'+str(n)
     root,=(OUT.parent/pack/f'R06S{n:03d}').glob('?'*32)
     ledger_path,=root.glob('?'*32+'.jsonl')
     ledger=list(rows(ledger_path))

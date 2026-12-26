@@ -719,3 +719,5 @@ I01-R06JOIN3 Monitor laptop isolated_job -m unittest -v rua_g.test_open rua_r06m
 I01-R06PACK11 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 11 . R06S011 83ddaeca plus 5761fed1 measurement correction; 75/137 file hashes only, no control or inference.
 I01-R06SER11 Monitor laptop isolated_job -m rua_r06m.serial_audit 11 . S011 current task identities, responses, delivered receipts, movement windows, handoff, decline and original S010 input comparison, no inference or physics.
 M04-R06PAIRCAUSE1 Monitor laptop isolated_job -m rua_r06m.pair_probe . 6cea0510. TWO1 replay static candidate seeds/scene copy with and without conditional evidence, negative controls, no integration or model.
+I01-R06PACKS12 Monitor laptop isolated_job -m rua_r06m.suffix_unpack s12 61011d72 archive & original members to new R05M-jobs/I01-R06PACKS12.
+I01-R06SERA12 Monitor laptop isolated_job -m rua_r06m.serial_audit 12 original exchanges, user boundary, terminal identity and measured goal windows in R05M-jobs/I01-R06SERA12. No model or integration.
