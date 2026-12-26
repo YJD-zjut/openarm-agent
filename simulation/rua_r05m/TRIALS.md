@@ -701,3 +701,4 @@ M05-R06TWO2 Monitor laptop isolated_job -m rua_r06m.two_review. TWO1 terminal ar
 I01-R06PACKD2 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d2. 051519ca D002, original 13 members and source SHA only.
 I01-R06HLD8 Monitor laptop isolated_job -m rua_r06m.late_hold. PACK8 S008 f834e6c2, end locked, inspect 41–44 wires/hold samples, distinguish reserve argument refusal and partial physical recontact; no replay.
 I01-R06HLD8B Monitor laptop isolated_job -m rua_r06m.late_hold. Same inputs, select original run ID rather than all directories (first reader exit1). No physics/model.
+I01-R06HLD8C Monitor laptop isolated_job -m rua_r06m.late_hold. Preserve B exit1, include original EXT assignment in pinned reserve namespace. No simulation or dispatch.

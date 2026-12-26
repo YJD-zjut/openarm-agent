@@ -32,7 +32,7 @@ def review():
     assert json.loads(echoed['content'])['reason']==refusal['reason']
     src=out.parents[1]/'R05M-sources/3da9f219/simulation/r01_a11_guard.py'
     # Same reserve function as the frozen worker. No dispatch or body methods here.
-    methods=[n for n in ast.parse(src.read_bytes()).body if isinstance(n,ast.FunctionDef) and n.name=='reserve']
+    methods=[n for n in ast.parse(src.read_bytes()).body if (isinstance(n,ast.FunctionDef) and n.name=='reserve') or (isinstance(n,ast.Assign) and ast.unparse(n.targets[0])=='EXT')]
     env={}
     exec(compile(ast.Module(methods,type_ignores=[]),'original-reserve','exec'),env)
     cmd=dict(grip=-1,release_continuity=args['release_continuity'])
