@@ -11,6 +11,16 @@ out=Path(os.environ['R04_OUTPUT'])
 root=out.parent/'M05-R06PROF3'
 data=json.loads((root/'result.json').read_bytes())
 run=data['run']
+from .openarm_feed import OpenArmFeed
+from .probability_regions import binding
+import platform, sys, scipy
+np.show_config()
+if hasattr(np,'show_runtime'):
+    np.show_runtime()
+print(platform.machine(), sys.version, scipy.__version__, flush=True)
+feed=OpenArmFeed(Path('runs')/run,data['rows'][0]['source']['reference'],['d415','d435'],lambda *args,**kwargs:None)
+feed.poll()
+feed.finish_publications()
 views={}
 for r in data['rows']:
     def read(key,digest):
@@ -19,6 +29,9 @@ for r in data['rows']:
         return np.load(io.BytesIO(raw),allow_pickle=False)
     with read('input_file','input_sha256') as z,read('file','output_sha256') as o:
         obs=Observation(Identity(**json.loads(str(z['identity']))),z['rgb'],z['z'],z['K'],z['T'],json.loads(str(z['body'])))
+        original=feed.observation(r['source'],r['camera'])
+        assert binding(original)==binding(obs)
+        assert r['source']['run']==run
         reg=ProbabilityRegions(obs,o['probability'],r['description'],r['result']['backend'])
         assert reg.page()==r['result'] and np.array_equal(reg.labels,o['labels'])
         views.setdefault(r['camera'],[]).append(reg)
