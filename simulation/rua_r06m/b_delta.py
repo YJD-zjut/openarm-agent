@@ -1,5 +1,6 @@
 """Offline B04. Compare delivered rows with two lossy counterfactual projections."""
 import hashlib
+from rua_r05m.session_binding import fingerprint
 import json
 import os
 from pathlib import Path
@@ -51,7 +52,7 @@ windows = []
 for g, turn in enumerate((6, 13)):
     request = json.loads(data(root/f'{turn}.request.json'))
     msgs = request['messages']
-    assert [hashlib.sha256(m['content'].encode()).hexdigest() for m in msgs
+    assert [fingerprint(m['content']) for m in msgs
             if m['role'] == 'user' and isinstance(m['content'], str)] == goals[:g+1]
     call, = json.loads(data(root/f'{turn-1}.response.json'))['choices'][0]['message']['tool_calls']
     arg = json.loads(call['function']['arguments'])
