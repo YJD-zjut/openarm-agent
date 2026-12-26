@@ -10,7 +10,12 @@ from rua_r06.quarantine import audit_tail
 from rua_r06.reconcile import check,lines
 
 
-def bind(goals):
+def bind(goals,tag=None):
+    if tag=='R06S031':
+        expected=[Path(__file__).with_name(name).read_text().strip()
+                  for name in ('draft_task.txt','next_cube.txt')]
+        check(1<=len(goals)<=2 and [g['task'] for g in goals]==expected[:len(goals)],'signal sequence')
+        return [19,21][:len(goals)]
     protocol=Path(__file__).parents[1]/'rua_r05/protocol'
     table={(protocol/f'R05S{i:03}.txt').read_text().strip():b for i,b in [(3,21),(5,19)]}
     labels=[table.get(e['task']) for e in goals]
@@ -36,7 +41,9 @@ def review(root):
     else:
         panda(events,ops)
     goals=[e for e in events if e['kind'] in ('current_user_task','research_followup')]
-    labels=bind(goals)
+    labels=bind(goals,cfg['tag'])
+    if cfg['tag']=='R06S031':
+        check(json.loads((root/'re_window.json').read_bytes())['signal']=='cue','condition')
     split=events.index(goals[1]) if len(goals)==2 else len(events)
     chunks=events[:split],events[split:]
     spans=partition(data,*chunks)

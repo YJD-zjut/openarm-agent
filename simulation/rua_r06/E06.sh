@@ -9,6 +9,7 @@ id=$3
 task=signal_task
 extra=()
 case "$id" in
+    S031) signal=cue mode=early-pull task=draft_task extra=(--motion-monitor --followup-task-file "$PWD/rua_r06/next_cube.txt");;
     S030) signal=cue mode=early-pull task=draft_task extra=(--motion-monitor);;
     S027) signal=cue mode=early-live task=draft_task extra=(--motion-monitor);;
     S028) signal=cue mode=early-serial task=draft_task extra=(--motion-monitor);;

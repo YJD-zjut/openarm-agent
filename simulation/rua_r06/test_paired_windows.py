@@ -13,3 +13,14 @@ class Bind(unittest.TestCase):
         for goals in ([],[b,b],[a,b,a],[dict(task=a['task']+'!')]):
             with self.assertRaises(ValueError):
                 bind(goals)
+
+    def test_signal_sequence_requires_exact_order_and_identity(self):
+        a,b=[dict(task=Path(__file__).with_name(n).read_text().strip())
+             for n in ('draft_task.txt','next_cube.txt')]
+        self.assertEqual(bind([a,b],'R06S031'),[19,21])
+        self.assertEqual(bind([a],'R06S031'),[19])
+        for goals in ([],[b],[b,a],[a,a],[a,b,a]):
+            with self.assertRaises(ValueError):
+                bind(goals,'R06S031')
+        with self.assertRaises(ValueError):
+            bind([a,b],'R06S030')

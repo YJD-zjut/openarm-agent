@@ -3,7 +3,7 @@
 set -euo pipefail
 id=$1
 p=$2
-[[ $id =~ ^R06S0(0[3-8]|1[4-9]|2[5-9]|30)$ ]]
+[[ $id =~ ^R06S0(0[3-8]|1[4-9]|2[5-9]|3[01])$ ]]
 for suffix in '' -feed; do
   while systemctl --user is-active --quiet "evorua-$id$suffix"; do sleep 2; done
 done
@@ -23,5 +23,9 @@ if [ -d "$root/r06-opinion" ];then
     step=$("$p" -c 'import json,sys;print(int(json.load(open(sys.argv[1]))["source"]["step"]))' "$root/r06-opinion/candidate-1.json")
     cp "$root/r05-frame-$step.npz" "$o/"
   fi
+fi
+if [[ "$id" == R06S031 ]]; then
+  "$p" -m rua_r06.paired_windows "$root" > "$o/paired.json"
+  exit 0
 fi
 "$p" -m rua_r06.score_signal "$root" > "$o/score.json"
