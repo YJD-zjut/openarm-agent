@@ -45,10 +45,26 @@ def call(args):
 records=[]
 for regions,address,row in entries:
     camera='d435' if row['camera']=='d415' else 'd415'
-    dest=dict(address,camera=camera,revision=row['source']['views'][camera]['revision'])
+    paired,=[e for e in log if e['camera']==camera and e['state_id']==regions.obs.identity.state_id]
+    present=camera in row['source']['views']
+    if present:
+        assert paired['revision']==row['source']['views'][camera]['revision']
+    dest=dict(address,camera=camera,revision=paired['revision'])
     for item in row['result']['regions']:
         args=dict(dest,query_id=regions.identity,region_id=item['region_id'])
+        if not present:
+            # Rebuild only the observed revision prefix, never substitute another frame.
+            high=max(v['revision'] for v in row['source']['views'].values())
+            assert high<paired['revision']
+            sim.subscriptions[reference].log=log[:high]
+            try:
+                early=call(args)
+                assert early['error']=='unknown_reference_or_revision' and 'coverage' not in early
+            finally:
+                sim.subscriptions[reference].log=log
         reply=call(args)
+        reply['destination_in_original_bundle']=present
+        reply['camera_capture_separation_ms']=abs(paired['captured_ns']-row['source']['views'][row['camera']]['captured_ns'])/1e6
         assert 'coverage' in reply,reply
         c=reply['coverage']
         assert c['inside']+c['outside']+c['behind']==c['valid_source']
