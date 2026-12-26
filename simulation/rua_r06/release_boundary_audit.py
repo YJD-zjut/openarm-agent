@@ -1,0 +1,42 @@
+"""Compact read-only release-boundary summary.
+
+This utility reports what the recorded samples establish at a release boundary. It
+never replays a run, changes a guard, or promotes an unknown receipt.
+"""
+import json
+from pathlib import Path
+
+
+def summarize(run_dir):
+    root = Path(run_dir)
+    audits = [json.loads(x) for x in (root / 'control/audit.jsonl').read_text().splitlines()]
+    releases = [a for a in audits if a.get('action') == 'release']
+    if len(releases) != 1:
+        raise ValueError('expected one release audit')
+    a = releases[0]
+    receipt = a.get('receipt', {})
+    samples = a.get('samples', [])
+    first = receipt.get('first')
+    return {
+        'run': root.name,
+        'command': a.get('cmd'),
+        'dispatch_support_is_not_inferred': True,
+        'receipt_status': receipt.get('status'),
+        'unknown': receipt.get('status') == 'unknown',
+        'first_fault': first,
+        'release_steps_recorded': receipt.get('steps'),
+        'sample_count': len(samples),
+        'audit_error': a.get('error') or None,
+        'scope': 'recorded release samples only; no task-success or model-error inference',
+    }
+
+
+def main():
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument('run')
+    print(json.dumps(summarize(p.parse_args().run), indent=2, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
