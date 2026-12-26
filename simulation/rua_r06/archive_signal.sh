@@ -1,0 +1,26 @@
+#!/bin/bash
+# Post-exit only. No controller or model calls.
+set -euo pipefail
+id=$1
+p=$2
+[[ $id =~ ^R06S00[3-8]$ ]]
+for suffix in '' -feed; do
+  while systemctl --user is-active --quiet "evorua-$id$suffix"; do sleep 2; done
+done
+export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
+export OPENARM_SIM_ROOT=$(realpath ../../..)
+log="runs/r06-jobs/$id/log"
+root=$(head -1 "$log")
+[[ $root == "$PWD"/runs/* && ${root##*/} =~ ^[a-f0-9]{32}$ ]]
+root=runs/${root##*/}
+o=rua_r06/results/$id
+mkdir "$o"
+"$p" -m rua_r06.pack "$root" "$o" "runs/$id-shadow.jsonl" "runs/g-attempt-$id" "$log" "runs/r06-memory/${id#R06}.jsonl"
+if [ -d "$root/r06-opinion" ];then
+  cp -r "$root/r06-opinion" "$o/"
+  if [ -s "$root/r06-opinion/candidate-1.json" ];then
+    step=$("$p" -c 'import json,sys;print(int(json.load(open(sys.argv[1]))["source"]["step"]))' "$root/r06-opinion/candidate-1.json")
+    cp "$root/r05-frame-$step.npz" "$o/"
+  fi
+fi
+"$p" -m rua_r06.score_signal "$root" > "$o/score.json"
