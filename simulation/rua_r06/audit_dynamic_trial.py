@@ -88,7 +88,10 @@ def audit(root: Path) -> dict[str, Any]:
         "dispatch_count": len(dispatches),
         "decision_count": len(decisions),
         "decision_names": names,
-        "dispatch_names": names,
+        # Dispatch records in the historical ledger intentionally retain the
+        # original command payload.  Some workers do not store a name there,
+        # so do not alias decision names to dispatched actions.
+        "dispatch_names": [x["name"] for x in dispatches if x.get("name")],
         "monitor_tool_calls": names.count("monitor_next_move"),
         "watch_events": watch,
         "renderer_changes": changes,
