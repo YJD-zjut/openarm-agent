@@ -20,7 +20,7 @@ lookup={}
 with tarfile.open(out/'raw.tar.xz','r|xz') as tf:
     for m in tf:
         row=expected.pop(m.name)
-        assert m.isfile() and Path(m.name).name==m.name and m.size==int(row['bytes'])
+        assert m.isfile() and not Path(m.name).is_absolute() and '..' not in Path(m.name).parts and str(Path(m.name))==m.name and m.size==int(row['bytes'])
         b=tf.extractfile(m).read()
         assert sha(b)==row['sha256']
         if m.name.endswith('.json'):safe(b)
