@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from rua_r05m.native_experience_source import delivered
+from rua_r05m.session_binding import check_identity, fingerprint
 
 RUNS = {'E02':'4b69ab9d76ba4cbb9b5672a0d606037c',
         'E03':'f92d944442eb458d8bfcbb26a58e641e',
@@ -26,6 +27,31 @@ def unique(rows, key):
     return result
 
 
+def unresolved(root, job, turn, cid, feedback):
+    """Prove local inclusion + server acceptance only. Never infer completion."""
+    name = str(turn+1)
+    packet = json.loads((root/(name+'.response.json')).read_bytes())
+    rid = packet['client_request_id']
+    if (packet.get('delivery'), packet.get('error')) != ('unknown', 'delivery_unknown') or not (
+            len(rid) == 32 and all(x in '0123456789abcdef' for x in rid)):
+        raise ValueError('not a terminal transport unknown')
+    wire = json.loads((root/(name+'.request.json')).read_bytes())
+    raw = (job/'requests'/(rid+'.jsonl')).read_bytes()
+    events = [json.loads(s) for s in raw.splitlines()]
+    post, = [e for e in events if e['event'] == 'post_intent']
+    accepted, = [e for e in events if e['event'] == 'accepted']
+    if (any(e['request_id'] != rid or e['event']=='transport_response' for e in events)
+            or post['run_id'] != 'R05M-'+job.name or events[-1]['event'] != 'unresolved'
+            or fingerprint(dict(wire,client_request_id=rid)) != post['payload_fingerprint']):
+        raise ValueError('ambiguous terminal request')
+    check_identity(accepted['identity'],rid,post['run_id'],post['endpoint'])
+    echo, = [m for m in wire['messages'] if m['role']=='tool' and m['tool_call_id']==cid]
+    if json.loads(echo['content']) != feedback:
+        raise ValueError('local echo mismatch')
+    return dict(client_request_id=rid, journal_sha256=sha256(raw).hexdigest(),
+                payload_fingerprint=post['payload_fingerprint'])
+
+
 def index(root, job):
     def read(name):
         return json.loads((root/name).read_bytes())
@@ -33,6 +59,14 @@ def index(root, job):
     episode = read('events.json')
     operations = unique(read('operations.json'), 'attempt_id')
     unique(episode['calls'], 'id')
+    model_calls = []
+    for path in sorted(root.glob('*.response.json'),key=lambda p:int(p.name.split('.')[0])):
+        packet = read(path.name)
+        if packet.get('delivery') == 'reply_received':
+            model_calls.extend((int(path.name.split('.')[0]),x['id'],x['function']['name'])
+                               for x in packet['choices'][0]['message'].get('tool_calls') or [])
+    if model_calls != [(c['i'],c['id'],c['tool']) for c in episode['calls']]:
+        raise ValueError('model versus episode inventory mismatch')
     seen = set()
     rows = []
     task = read('0.request.json')['messages'][1]
@@ -59,9 +93,9 @@ def index(root, job):
             if (episode['termination'] != 'delivery_unknown' or
                     str(error) != 'complete received native response required' or
                     read(f'{t}.response.json').get('delivery') != 'reply_received' or
-                    read(f'{t+1}.response.json').get('delivery') != 'delivery_unknown'):
+                    t != episode['calls'][-1]['i']):
                 raise
-            row.update(delivery='unverified_next_response', exchange_sha256=None)
+            row.update(unresolved=unresolved(root, job, t, cid, feedback), delivery='unverified_next_response', exchange_sha256=None)
         else:
             row.update(delivery='paired', exchange_sha256=digest(exchange),
                        offered=exchange['tool_was_offered'], files=evidence['source_hashes'],

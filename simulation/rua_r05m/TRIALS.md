@@ -689,3 +689,4 @@ I01-R06PACK56 Monitor laptop isolated_job -m rua_r06m.suffix_unpack pair56. ea9a
 I01-R06CONTACT56 Monitor local isolated_job -m rua_r06m.contact56. PACK56. Independent raw pad projection, event/clock/receipt error separation and S005 image, delivery, physical review. No model or physics.
 I01-R06X6 Monitor laptop isolated_job -m rua_r06m.exchange_review. All six fixed ea9a7fe5 indexes vs original 3 PACK jobs. Independent linkage, hash, goal, decision, dispatch, receipt and missingness check. No learning.
 I01-R06NX1 Monitor laptop isolated_job -m rua_r06m.native_index. E02–04 original local terminal exchange pairs, unique operation binding and unknown exclusion. Job JSON. No replay, training or physics.
+I01-R06NX2 Monitor laptop isolated_job -m rua_r06m.native_index. Keep NX1 exit1 (terminal field misread), verify exact unknown envelope and request receipt separately plus model inventory. No generation/integration.
