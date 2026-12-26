@@ -31,6 +31,10 @@ def review(repo):
     check({k:sha256(v).hexdigest() for k,v in files.items()}==expected,'originals')
     events=list(map(json.loads,read('events.jsonl').splitlines()))
     dispatch=json.loads(read('dispatch.json'))
+    return analyze(files,events,dispatch,json.loads(read('result.json')),raw,expected)
+
+
+def analyze(files,events,dispatch,report,raw,expected):
     start,end=dispatch['start_ns'],dispatch['end_ns']
     seqs={}
     active=None
@@ -48,7 +52,7 @@ def review(repo):
             check(n not in seqs,'duplicate')
             seqs[n]=e
             waiting.add(n)
-            for view in e['source']['views'].values():
+            for view in e['source']['views'].values() if raw is not None else ():
                 check(view['evidence']=='sha256:'+raw['stream/'+view['file']],'stream manifest')
         elif k=='replaced':
             check(n in waiting and not seqs[n]['request'] and e['by'] not in seqs,'replacement')
@@ -102,7 +106,6 @@ def review(repo):
         rows.append(dict(seq=rec['seq'],camera=cam,regions=count,
             dispatch_remaining_ms=(end-rec['end_ns'])/1e6,logged_remaining_ms=(end-logged)/1e6,
             later_after_worker=later(rec['end_ns']),later_after_log=later(logged)))
-    report=json.loads(read('result.json'))
     check(report['dispatch']==dispatch and all(v['run']==report['run'] for v in auto),'run')
     check(len(rows)==len(report['rows']) and all(
         (a['seq'],a['camera'],a['later_after_worker'])==(b['seq'],b['camera'],b['later_revision'])
