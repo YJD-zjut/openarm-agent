@@ -7,6 +7,8 @@ event.  It is intended for S03/S04/S05 review of already archived runs.
 from __future__ import annotations
 
 import json
+from hashlib import sha256
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -38,8 +40,25 @@ def audit(root: Path) -> dict[str, Any]:
     events = lines(ledger_path)
     clock_path = root / "clock.jsonl"
     clock = lines(clock_path) if clock_path.exists() else []
-    manifest = json.loads((root.parent / f"g-attempt-{root.name}").read_bytes()) \
-        if (root.parent / f"g-attempt-{root.name}").exists() else {}
+    manifest = {}
+    configs = [e for e in events if e.get('kind') == 'r05_config']
+    if configs:
+        cfg, = configs
+        tag = cfg.get('tag')
+        if not isinstance(tag, str) or not re.fullmatch(r'R0[56]S[0-9]+', tag):
+            raise ValueError('unrecognized trial tag')
+        path = root.parent / ('g-attempt-' + tag)
+        if path.is_file():
+            manifest = json.loads(path.read_bytes())
+            task = cfg['task']
+            if (manifest['scene'] != cfg['scene'] or manifest['task'] != task
+                    or manifest['task_sha256'] != sha256(task.encode()).hexdigest()):
+                raise ValueError('trial manifest mismatch')
+            meta = root / 're_window.json'
+            if meta.exists() and json.loads(meta.read_bytes()).get('signal') != manifest.get('signal'):
+                raise ValueError('renderer profile mismatch')
+            if any(e['mode'] != manifest.get('review_mode') for e in events if e.get('kind')=='watch_start'):
+                raise ValueError('review mode mismatch')
 
     dispatches = []
     for e in events:

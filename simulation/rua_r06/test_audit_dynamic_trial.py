@@ -50,3 +50,24 @@ class DynamicTrialAudit(unittest.TestCase):
         out = audit(self.make_run(changed=True))
         self.assertEqual(len(out["renderer_changes"]), 1)
         self.assertEqual(out["renderer_changes"][0]["step"], 10)
+
+    def test_manifest_key_is_trial_not_run_and_checks_condition(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)/('d'*32)
+            root.mkdir()
+            cfg=dict(kind='r05_config',tag='R06S014',scene='R05W',task='x')
+            ledger=root/('a'*32+'.jsonl')
+            ledger.write_text(json.dumps(cfg)+'\n')
+            (root.parent/('g-attempt-'+root.name)).write_text('{"signal":"wrong"}')
+            self.assertIsNone(audit(root)['manifest']['signal'])
+            path=root.parent/'g-attempt-R06S014'
+            path.write_text(json.dumps(dict(scene='R05W',signal='cue',task='x',
+                                           task_sha256=sha256(b'x').hexdigest())))
+            self.assertEqual(audit(root)['manifest']['signal'],'cue')
+            (root/'re_window.json').write_text('{"signal":"other"}')
+            with self.assertRaisesRegex(ValueError,'renderer'):
+                audit(root)
+            ledger.write_text(json.dumps(dict(cfg,tag='../outside'))+'\n')
+            with self.assertRaisesRegex(ValueError,'tag'):
+                audit(root)
