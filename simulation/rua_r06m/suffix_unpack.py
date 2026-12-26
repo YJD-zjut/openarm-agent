@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 import tarfile
 
@@ -14,9 +15,11 @@ def digest(p):
             h.update(b)
     return h.hexdigest()
 
-for tag,count in [('R06S001',276),('R06S002',115)]:
+cue=sys.argv[1:]==['cue']
+for tag,count in ([('R06S003',133),('R06S004',47)] if cue else [('R06S001',276),('R06S002',115)]):
     root = src/tag
-    run = json.loads((root/'windows.json').read_bytes())['run']
+    meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source'] if cue else json.loads((root/'windows.json').read_bytes())
+    run = meta['run']
     manifest = {}
     for line in (root/'originals.sha256').read_text().splitlines():
         h,name = line.split(None,1)
@@ -38,6 +41,9 @@ for tag,count in [('R06S001',276),('R06S002',115)]:
             assert digest(f)==manifest[m.name],m.name
             seen.add(m.name)
     assert len(seen)==count
+    if cue:
+        for extra in [root/('r05-frame-%s.npz'%meta['step']),*(root/'r06-opinion').iterdir()]:
+            assert digest(extra)==manifest[run+'/'+str(extra.relative_to(root))]
     if tag=='R06S001':
         extra='r05-frame-645.npz'
         assert digest(root/extra)==manifest[run+'/'+extra]
