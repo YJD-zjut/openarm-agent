@@ -90,3 +90,7 @@ Local isolated unit evorua-R05M-I01-R07V1 on laptop with the existing isolated_j
 I01-R07V2 [Monitor][HC] R07-A V1 exposed a false assumption by Monitor. Gripper and lower_until_support have no top-level actual_steps. Verify physical_feedback start/end/actual, original step_scope including nulls and audit, no imputation or skip. Same fixed offline evidence and checks.
 
 Local isolated unit evorua-R05M-I01-R07V2 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.panda ~/evorua-sim-runtime/R05M-sources/R07S001 ~/evorua-sim-runtime/R05M-sources/R07S002 ~/evorua-sim-runtime/R05M-sources/R07S003. Logs, source and outcome under R05M-jobs/I01-R07V2. No retries, school services, training, real robot or production.
+
+I01-R07V3 [Monitor][HC] R07-A Targeted offline follow-up to V2 only. All recorded close windows including failed attempts, projection and actual delivery, changed frame under old caption tamper control on copy, mixed batches, post-interruption authority and historical index. Derive orientation-free pad clearance bounds from original collision solids. No trajectory or new trial.
+
+Local isolated unit evorua-R05M-I01-R07V3 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.counterexamples ~/evorua-sim-runtime/R05M-jobs/I01-R07V2 ~/evorua-sim-runtime/R05M-sources/R07S001 ~/evorua-sim-runtime/R05M-sources/R07S002 ~/evorua-sim-runtime/R05M-sources/R07S003. Logs, source and outcome under R05M-jobs/I01-R07V3. No retries, school services, training, real robot or production.
