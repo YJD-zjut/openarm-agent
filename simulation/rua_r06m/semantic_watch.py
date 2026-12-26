@@ -12,6 +12,38 @@ from .openarm_feed import OpenArmFeed
 from .probability_regions import segment_observation
 
 
+class _CancelledBeforeSubmit(Exception):
+    pass
+
+
+class _CameraFeed(OpenArmFeed):
+    """Filter only the automatic unary query, never change native revision IDs."""
+    def __init__(self,run,reference,views,camera,emit):
+        if camera not in views or not set(views)<={'d415','d435'}:
+            raise ValueError('camera not subscribed')
+        self.subscribed=tuple(views)
+        self.cursor=0
+        self.notify=emit
+        # Native revision gaps are reported before filtering, not between
+        # consecutive selected frames where another camera can interleave.
+        def selected(kind,**fields):
+            if kind!='gap':emit(kind,**fields)
+        super().__init__(run,reference,(camera,),selected,live_after_ns=monotonic_ns())
+
+    def add(self,event):
+        n=event['revision']
+        if (type(n)!=int or n<=self.cursor or event['run']!=self.run.name or
+                event['reference']!=self.reference or event['camera'] not in self.subscribed):
+            raise ValueError('unexpected native publication')
+        if n>self.cursor+1:
+            self.notify('gap',reference=self.reference,first=self.cursor+1,last=n-1)
+        if event['camera'] in self.views:
+            super().add(event)
+        else:
+            self.notify('not_requested',reference=self.reference,revision=n,camera=event['camera'])
+        self.cursor=n
+
+
 class Reader:
     def __init__(self,run,reference,views,camera,description,predictor,store):
         self.key=uuid4().hex
@@ -25,7 +57,7 @@ class Reader:
         self.stop=Event()
         self.rows=[]
         self.error=None
-        self.feed=OpenArmFeed(self.run,reference,views,self.emit,live_after_ns=monotonic_ns())
+        self.feed=_CameraFeed(self.run,reference,views,camera,self.emit)
         self.thread=Thread(target=self.loop,name='region-'+self.key)
         self.emit('attach',camera=camera,description=description,reference=reference)
         self.thread.start()
@@ -51,7 +83,12 @@ class Reader:
                 archive=dict(source_kind='recorded_view',camera=self.camera,
                              reference=self.reference,revision=view['revision'])
                 start=monotonic_ns()
-                regions=segment_observation(obs,self.description,predictor=self.predictor)
+                try:
+                    regions=segment_observation(obs,self.description,
+                        predictor=lambda *args:self.predictor(self.stop,*args))
+                except _CancelledBeforeSubmit:
+                    self.feed.box.finish(item['seq'],dict(cancelled_before_analysis=True))
+                    break
                 end=monotonic_ns()
                 meta=self.store(SimpleNamespace(run=self.run),regions,archive,start,end)
                 row=dict(query_id=meta['query_id'],archive=archive,components=regions.count,
@@ -99,19 +136,22 @@ class SemanticWatch(BodyView):
     def _store(self,*args,**kwargs):
         with self.storage:return super()._store(*args,**kwargs)
 
-    def _predict(self,*args):
-        with self.device:return self.predictor(*args)
+    def _predict(self,stop,*args):
+        with self.device:
+            if stop.is_set():
+                raise _CancelledBeforeSubmit
+            return self.predictor(*args)
 
     def setup(self):
         cfg,api,task,budget=super().setup()
         text=dict(type='string',minLength=1)
         api.extend([
-            spec('watch_regions','对已有活动相机订阅按描述异步分割，含最新已存帧。繁忙时合并为最新同刻组，全部原图仍可按原订阅回看。无需移动。',
+            spec('watch_regions','对已有活动相机订阅按描述异步分割，含最新已存帧。只读所选相机，繁忙时合并为最新一帧，全部原图仍可按原订阅回看。无需移动。',
                  dict(reference=text,camera=dict(type='string',enum=['d415','d435']),description=text),
                  ['reference','camera','description']),
             spec('read_region_watch','非阻塞读取此分割订阅在游标后的结果。用 query_id 调用 read_semantic_regions 看区域，原订阅可按 revision 取图。空列表不代表物体不存在。',
                  dict(watch_id=text,after=dict(type='integer',minimum=0)),['watch_id']),
-            spec('end_region_watch','停止后台分割订阅的新增读取，已选工作可能稍后完成。保留结果，不停止相机或身体。',
+            spec('end_region_watch','停止后台分割订阅的新增读取，已开始推理的工作可能稍后完成。保留结果，不停止相机或身体。',
                  dict(watch_id=text),['watch_id'])])
         return cfg,api,task,budget
 
