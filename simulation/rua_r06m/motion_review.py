@@ -202,20 +202,33 @@ class MotionReview:
                 receipt=super().call(sim,name,command,events)
             finally:
                 returned=monotonic_ns()
-                done.confirmed=matches(start,sim.ops,receipt,sim.locked)
-                done.set()
-                end=dict(returned_ns=returned,returned_s=float(sim.d.time),confirmed=done.confirmed,
-                         attempt=(receipt or {}).get('attempt_id'))
-                save(folder/'return.json',end)
+                # Never mask the writer's exception, or strand a serial reader.
+                done.confirmed=False
+                archive_error=None
+                try:
+                    end=dict(returned_ns=returned,returned_s=float(sim.d.time),
+                             confirmed=matches(start,sim.ops,receipt,sim.locked),
+                             attempt=(receipt or {}).get('attempt_id'))
+                    save(folder/'return.json',end)
+                    done.confirmed=end['confirmed']
+                except Exception as error:
+                    archive_error=type(error).__name__
+                finally:
+                    done.set()
             try:
                 record=future.result()
-                summary=project(start,record,end)
+                if not archive_error:
+                    summary=project(start,record,end)
             except Exception as error:
-                # A read failure is not an unknown action.
+                # The primary receipt remains authoritative.
                 record=dict(status='review_error',detail=type(error).__name__)
                 summary=dict(status='review_error',review_id=key,authorization=None)
+            if archive_error:
+                summary=dict(status='review_archive_error',review_id=key,authorization=None,
+                             missing='return.json',error_type=archive_error)
         events.setdefault('motion_reviews',[]).append(dict(
             id=key,operation=start['operation'],status=record['status'],usage=record.get('usage'),
             client=record.get('client_request_id'),ready_ns=record.get('ready_ns'),
-            returned_ns=returned,joined_ns=monotonic_ns()))
+            returned_ns=returned,joined_ns=monotonic_ns(),
+            **(dict(archive_error=archive_error) if archive_error else {})))
         return dict(receipt,motion_review=summary)

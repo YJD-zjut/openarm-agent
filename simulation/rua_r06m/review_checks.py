@@ -104,5 +104,65 @@ check('reviewer cannot dispatch',r['status']=='invalid_response' and 'opinion' n
 done.confirmed=False
 r,m=test('stopped',bad)
 check('no serial send on unknown prefix',r['status']=='prefix_unconfirmed' and 'send_ns' not in r)
+
+
+# Inject secondary failures at the real wrapper, not at the projection helper.
+class Writer:
+    writes={'write'}
+    def __init__(self):
+        self.profile=new.profile
+        self.writes_seen=[]
+    def call(self,s,n,a,e):
+        self.writes_seen.append((n,dict(a)))
+        r=dict(tool=n,attempt_id='first',operation_number=1,status='completed')
+        if s.case=='unknown':r.update(status='unknown',execution_unknown=True)
+        s.ops.append(dict(r))
+        if s.case=='raised':raise RuntimeError('original write exception')
+        return r
+
+class Probe(MotionReview,Writer):
+    pass
+
+def fail_return(path,obj):
+    if path.name=='return.json':raise OSError('synthetic secondary archive error')
+    save(path,obj)
+
+for mode in ('serial','overlap'):
+    for case in ('completed','unknown','raised','normal'):
+        dest=out/(mode+'-'+case)
+        dest.mkdir()
+        (dest/'stream.jsonl').touch()
+        s=NS(run=dest,locked=False,d=NS(time=0),ops=[],case=case,
+             stream=NS(reference=ref),watch_views=['d415'])
+        calls=[]
+        def observe(*args):
+            return ({'state':dict(first,frame='base',state_id='sid',finger_contacts=[],
+                                   finger_slides_m=[],operation_count=1),
+                     'sim_s':0.,'reference':ref,'evidence':'fixture','capture_ns':args[1]['start_ns'],
+                     'views':{'d415':{'revision':1,'published_ns':args[1]['start_ns']}}},[{}, {}, {}, {}])
+        def consume(wire):
+            calls.append(1)
+            return ok(wire)
+        instance=Probe(review_client=consume,review_mode=mode)
+        events={}
+        with patch('rua_r06m.motion_review.exposure',observe), \
+             patch('rua_r06m.motion_review.save',save if case=='normal' else fail_return):
+            try:
+                got=instance.call(s,'write',dict(after_operation=0,during_motion=dict(
+                    reference=ref,question='test fixture')),events)
+            except RuntimeError as e:
+                assert case=='raised' and str(e)=='original write exception'
+            else:
+                assert case!='raised'
+                meta=got.pop('motion_review')
+                assert got==s.ops[0] and meta['authorization'] is None
+                if case=='normal':assert meta['opinion']=='text only'
+                else:
+                    assert 'opinion' not in meta and meta['status']=='review_archive_error'
+                    assert events['motion_reviews'][0]['archive_error']=='OSError'
+        assert instance.writes_seen==[('write',dict(after_operation=0))]
+        assert len(calls)<=1 and (mode!='serial' or len(calls)==int(case=='normal'))
+        check(mode+' '+case+' receipt/exception preserved, no retry',True)
+
 save(out/'result.json',dict(developer=True,controls=checks))
 print(len(checks),'controls; archived samples, not a live trial')
