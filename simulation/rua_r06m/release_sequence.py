@@ -169,6 +169,9 @@ def physical(root,tag):
         result.update(prefix=series_hash(prefix),prefix_rows=len(prefix),
                       commands=sha256(json.dumps([(o['cmd'],o['end'])for o in ops[1:k]],
                                   sort_keys=True).encode()).hexdigest())
+        assert all(r['action']=='release' for r in r0)
+        result['at_6_10']=masks[134]
+        result['at_6_13']=masks[137]
         if tag=='S010':
             join,=[e for e in log if e['kind']=='research_followup']
             cut=log.index(join)
@@ -179,10 +182,10 @@ def physical(root,tag):
             hold=intervals(physical,lambda x:len(sides(x,19))==2 and not geom(x,19)['links']
                            and geom(x,19)['clearance']>.03)
             assert len(hold)==1
-            first=physical[-1]
+            edge=physical[-1]
             report=dict(task_transition=join['id'],first_dispatches=len(kept),
-                        second_dispatches=len(disp)-len(kept),last_time_s=first['time'],
-                        free_bilateral_gt30mm=hold,clearance_mm=geom(first,19)['clearance']*1e3)
+                        second_dispatches=len(disp)-len(kept),last_time_s=edge['time'],
+                        free_bilateral_gt30mm=hold,clearance_mm=geom(edge,19)['clearance']*1e3)
             total=0
             grip=[]
             for turn in range(1,31):
@@ -209,6 +212,7 @@ def physical(root,tag):
                             if isinstance(m.get('content'),list) and m['content'][0]['type']=='text']
                     report['past_capture_head']=[a[:109] for a in images if 'Sensor capture' in a]
             assert grip[0]==grip[1]
+            assert set(report.keys()) >= {'past_capture_head'}
             report.update(requests=30,tokens=total,gripper=grip[0],answers=answers,
                           exchange=exchange(10,'I01-R06PACK10'))
             result['autonomy']=report
@@ -219,7 +223,11 @@ def physical(root,tag):
                 if not table(r,target) or r['fingers']:break
                 tail.append(r)
             assert tail and len(tail)>=len(wd)
+            settled=[r for r in prefix if r['key'][0]!='init']+r0+wd
             result['withdrawal']=dict(tcp=delta(wd,lambda r:r['tcp']),
+                tcp_since_unfingered=delta(tail[::-1],lambda r:r['tcp']),
+                neighbor_after_reset=delta(settled,lambda r:geom(r,21)['xyz']),
+                object_after_reset=delta(settled,lambda r:geom(r,19)['xyz']),
                 object=delta(tail[::-1],lambda r:geom(r,19)['xyz']),
                 neighbor=delta(prefix+r0+wd,lambda r:geom(r,21)['xyz']),
                 table_no_finger_s=tail[0]['time']-tail[-1]['time'])
@@ -234,5 +242,6 @@ if __name__=='__main__':
     controlled=[reports[t] for t in ('S010','D003','D004','D005')]
     assert all(len({r[key] for r in controlled})==1 for key in ('prefix','commands'))
     assert len({r['release_prefix_150'] for r in controlled[1:]})==1
+    assert all(r['at_6_10']['pair']==[1] and not r['at_6_10']['linked'] for r in controlled[1:])
     assert controlled[2]['full_release_hash']==controlled[3]['full_release_hash']
     print('Actual physical fields agree through matched prefix, D003/4/5 150 release scans and D004/5 opening.')
