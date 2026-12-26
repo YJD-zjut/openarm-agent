@@ -1,0 +1,777 @@
+{
+  "run": "596fa7bcd0ea4ffbb85f8e3da0c70aaa",
+  "tag": "R06S039",
+  "change": [],
+  "drafts": [
+    {
+      "turn": 3,
+      "asset": {
+        "revision": 1,
+        "key": "transport",
+        "value": "Signal cube is BLUE at world (0.143,-0.138,0.052) => negative Y direction. Yellow box top surface at world (-0.048,0.135,0.053). Plan: approach above box at (-0.048,0.135,~0.15) with current orientation (jaw axis ~world Y), descend to grasp height ~0.07, close gripper on box, lift to z~0.15 (>3cm clearance), translate -Y by ~0.08 m (>=5cm), lower until table support, open gripper, withdraw upward. Evidence: agentview surface points at snapshot cf9b1187; signal color read from agentview blue cube.",
+        "provenance": {
+          "call_id": "call_340fff2a7eba40989acc1c54",
+          "source": "self",
+          "run": "596fa7bcd0ea4ffbb85f8e3da0c70aaa",
+          "snapshot_id": "cf9b118739694b2283c1baa0af445a51",
+          "verification": "agent supplied, unverified"
+        },
+        "authority": "historical data only"
+      },
+      "record_ns": 43280522376263,
+      "before_change": null,
+      "already_dispatched": []
+    }
+  ],
+  "dispatch": [
+    {
+      "id": "490f4a61788e471c92429a850abc75db/75",
+      "call_id": "call_4cf3038b232a4c47a2d70c86",
+      "cmd": {
+        "xyz": [
+          -0.048,
+          0.135,
+          0.15
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "confirmed": true,
+      "dispatch_ns": 43285915367621,
+      "first_input_ns": 43285917173744,
+      "observation": "490f4a61788e471c92429a850abc75db/2",
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608058
+      ],
+      "last_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "contact_samples": 0
+    },
+    {
+      "id": "490f4a61788e471c92429a850abc75db/136",
+      "call_id": "call_0f70fb0b797845f593bb5b02",
+      "cmd": {
+        "xyz": [
+          -0.05,
+          0.135,
+          0.09
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "confirmed": true,
+      "dispatch_ns": 43319530490742,
+      "first_input_ns": 43319533070389,
+      "observation": "490f4a61788e471c92429a850abc75db/95",
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "last_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "contact_samples": 0
+    },
+    {
+      "id": "490f4a61788e471c92429a850abc75db/185",
+      "call_id": "call_c81fe6b4ba6848af8ba1098f",
+      "cmd": {
+        "xyz": [
+          -0.049,
+          0.135,
+          0.06
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "confirmed": true,
+      "dispatch_ns": 43337764226683,
+      "first_input_ns": 43337768088972,
+      "observation": "490f4a61788e471c92429a850abc75db/155",
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "last_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "contact_samples": 0
+    },
+    {
+      "id": "490f4a61788e471c92429a850abc75db/205",
+      "call_id": "call_4f358a60de924e218e8f2e0e",
+      "cmd": {
+        "grip": 1
+      },
+      "confirmed": true,
+      "dispatch_ns": 43343292678326,
+      "first_input_ns": 43343296727706,
+      "observation": "490f4a61788e471c92429a850abc75db/190",
+      "first_xyz": [
+        -0.085,
+        0.145,
+        0.025985477418608103
+      ],
+      "last_xyz": [
+        -0.08445521477468791,
+        0.14555535089115867,
+        0.026355152576828245
+      ],
+      "contact_samples": 187
+    },
+    {
+      "id": "490f4a61788e471c92429a850abc75db/345",
+      "call_id": "call_2fa2968cda794c5493135785",
+      "cmd": {
+        "grip": -1,
+        "drive_steps": 12
+      },
+      "confirmed": true,
+      "dispatch_ns": 43401805419757,
+      "first_input_ns": 43401817691492,
+      "observation": "490f4a61788e471c92429a850abc75db/310",
+      "first_xyz": [
+        -0.08445521477468791,
+        0.14555535089115867,
+        0.026355152576828245
+      ],
+      "last_xyz": [
+        -0.08411041620031459,
+        0.14549409407615757,
+        0.027174097477501023
+      ],
+      "contact_samples": 76
+    }
+  ],
+  "confirmed_window": {
+    "net_m": [
+      0.0008895837996854145,
+      0.0004940940761575807,
+      0.0011886200588929648
+    ],
+    "max_free_opposed_rise_m": null,
+    "first_high_time_s": null,
+    "dy_since_high_m": null,
+    "max_neighbor_shift_m": 4.5102810375396984e-17,
+    "table_no_finger_s": null,
+    "table_tail_drift_m": null,
+    "tcp_withdrawal_m": null,
+    "final_tcp_target_distance_m": 0.05212317765771643,
+    "body": 19,
+    "neighbor": 21,
+    "start_s": 0.5000000000000003,
+    "end_s": 3.399999999999847,
+    "terminal_sample": true,
+    "max_free_clearance_m": null,
+    "object_contact_samples": 0,
+    "last_links": [
+      1
+    ]
+  },
+  "unknown": null,
+  "public": [
+    {
+      "turn": 1,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 2,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 3,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 8,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_0f70fb0b797845f593bb5b02",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_0f70fb0b797845f593bb5b02",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_93e5697feb194f01a7df3774",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 12,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_0f70fb0b797845f593bb5b02",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_93e5697feb194f01a7df3774",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 13,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_0f70fb0b797845f593bb5b02",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_93e5697feb194f01a7df3774",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c81fe6b4ba6848af8ba1098f",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 14,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_aed201277fe74745b309de65",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c5a26e25217745f38eaa05c8",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4cf3038b232a4c47a2d70c86",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_96112e0ac06d457587ce01f3",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_0f70fb0b797845f593bb5b02",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_93e5697feb194f01a7df3774",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_c81fe6b4ba6848af8ba1098f",
+          "facts": {
+            "empty": true,
+            "supported": false,
+            "opposed_recent": false
+          }
+        },
+        {
+          "call": "call_4f358a60de924e218e8f2e0e",
+          "facts": {
+            "empty": false,
+            "supported": true,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 15,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_7605dada9c534c138ee22bd9",
+          "facts": {
+            "empty": false,
+            "supported": true,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 16,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 17,
+      "text": "The gripper closed on the yellow box (gap 0.029 m, a tracked contact body present, box still on table at z\u22480.053). I'll attempt a small lift to test whether the box is actually held.",
+      "prior_contacts": []
+    },
+    {
+      "turn": 18,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 19,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 20,
+      "text": "",
+      "prior_contacts": [
+        {
+          "call": "call_fa7b584652fc494796acbfa6",
+          "facts": {
+            "empty": false,
+            "supported": true,
+            "opposed_recent": false
+          }
+        }
+      ]
+    },
+    {
+      "turn": 21,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 22,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 23,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 24,
+      "text": "",
+      "prior_contacts": []
+    },
+    {
+      "turn": 25,
+      "text": "**Judgment: the task was not completed, and no further commands are available.** I am finishing with a report of the actual outcome and uncertainty.\n\n**What happened (from recorded evidence):**\n1. **Approach:** The arm moved above the yellow box at world \u2248 (\u22120.048, 0.135, 0.15), descended to \u2248 (\u22120.050, 0.136, 0.059), with the gripper open (gap \u2248 0.079 m). Contact checks during approach: empty=true, no opposed contacts.\n2. **Grasp attempt:** A close command at step 65 ended with gap \u2248 0.029 m, contact_checks empty=false, supported=true, but **opposed_recent=false** \u2014 the fingers closed on something (the box, per the eye-in-hand view showing yellow between the jaws), but there was no verified opposing finger-contact evidence.\n3. **Lift attempt:** The planned lift to z \u2248 0.085 was **rejected with reason \"load_uncertain\"** \u2014 the system did not accept that the load was verified, so no lift occurred.\n4. **Open attempt:** The gripper open command (step 65\u219268) was **interrupted with reason \"contact_latch\"**. The final recorded body state: eef \u2248 (\u22120.0476, 0.1324, 0.0620), gap \u2248 0.0231 m, **locked=true**, contact validity \"unknown\" (last valid: empty=false, supported=true, opposed_recent=false). The receipt explicitly states no further commands are available.\n\n**Actual outcome:**\n- The yellow box was **never lifted** and **never moved** along world Y. In the last captured images (step 65 and the interrupted-open boundary), the yellow box remains on the table essentially at its original position (agentview surface point \u2248 (\u22120.048, 0.135, 0.053), unchanged from the initial measurement).\n- The signal cube is **blue** at \u2248 (0.143, \u22120.138, 0.052), i.e., the intended transport direction would have been **negative Y**, but no transport was executed.\n- The gripper is left **latched/locked** around or near the box at a small gap (~2.3 cm), with the box apparently still resting on the table (supported=true at the last valid contact check).\n\n**Uncertainty:**\n- Whether the gripper is actually holding the box or merely pinching it against the table is not established: opposed_recent was never true, and contact validity at the interruption is \"unknown\".\n- The box's exact final position/orientation after the interrupted open is not directly observed; the last image predates the interruption by 3 steps.\n- Physical stop of the gripper motion is \"not established\" per the receipt.\n\n**Conclusion:** The pick-and-place task failed at the grasp-verification stage. The box remains on the table at (approximately) its original location, the hand is not withdrawn (gripper latched), and the required >3 cm lift and \u22655 cm Y-translation were never performed.",
+      "prior_contacts": []
+    }
+  ],
+  "scope": "Unverified tail observations never authorize action. Notes and message exposure are not causal use or adoption."
+}
