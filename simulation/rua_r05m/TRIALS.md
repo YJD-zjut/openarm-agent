@@ -112,3 +112,4 @@ M05-R06SWATCH1 Monitor laptop isolated_job -m rua_r06m.watch_witness . Explicit 
 M05-R06SWATCH2 Monitor laptop isolated_job -m rua_r06m.watch_witness . SWATCH1 constructor refused before any physics or model, retained. Forward explicit research adapter dependency through UserInstruction. Same SWATCH1 protocol and controls, new identity.
 M05-R06SWATCH3 Monitor laptop isolated_job -m rua_r06m.watch_witness 19319 . SWATCH2 bind refusal, no process or physics started. Use separate loopback port, same SWATCH1 protocol, retain failure.
 I01-R06SWAUD1 Monitor laptop isolated_job -m rua_r06m.watch_audit . Read-only SWATCH3 actual wires, PNG+Mask, service calls, progress, motion overlap, original SHA and review package. No integration or model.
+I01-R06SWPORT Monitor laptop isolated_job -m rua_r06m.watch_audit /home/yjd/evorua-management/research/r06_monitor/M06-SWATCH . Portable subset SWATCH3 check request delivery and selected pixels only, no model or physics.
