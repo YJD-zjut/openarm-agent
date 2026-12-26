@@ -15,8 +15,8 @@ from .two_world import SeparatedWorld
 
 
 class UserInstruction:
-    def __init__(self, *, task, semantic_port):
-        super().__init__(semantic_port=semantic_port)
+    def __init__(self, *, task, semantic_port, **extensions):
+        super().__init__(semantic_port=semantic_port, **extensions)
         self.initial_user_task = task
 
     def setup(self):
@@ -42,7 +42,7 @@ class Pair(UserInstruction, SeparatedWorld):
     pass
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('tag')
     p.add_argument('--vlm-port', type=int, required=True)
@@ -52,14 +52,33 @@ def main():
     p.add_argument('--layout', choices=('single', 'pair'), required=True)
     p.add_argument('--task-file', type=Path, required=True)
     p.add_argument('--followup-task-file', type=Path, action='append', required=True)
-    a = p.parse_args()
+    p.add_argument('--local-watch-port',type=int,help='Opt in to resident CPU semantic tools in this isolated job')
+    p.add_argument('--motion-review',choices=('overlap','serial'),
+                   help='Offer an explicit read-only visual opinion during a write; no automatic decision')
+    a = p.parse_args(argv)
+    if a.local_watch_port is not None and (not 1<=a.local_watch_port<=65535 or
+            a.local_watch_port in (a.vlm_port,a.semantic_port)):
+        p.error('a distinct loopback port is required for the local semantic service')
     tasks = [f.read_text(encoding='utf-8') for f in (a.task_file, *a.followup_task_file)]
     if not all(t.strip() for t in tasks):
         p.error('empty user instruction')
     client = build_client(a.tag, a.vlm_port, a.deployment_file, a.request_journal)
     policy = Pair if a.layout=='pair' else Single
-    return run(a.tag, model=client, effort='low', limit=None, followup_tasks=tasks[1:],
-               experiment=policy(task=tasks[0], semantic_port=a.semantic_port))
+    extras={}
+    if a.motion_review:
+        from .motion_review import MotionReview
+        class Reviewed(MotionReview,policy):
+            pass
+        policy=Reviewed
+        extras=dict(review_client=client,review_mode=a.motion_review)
+    def execute(instance):
+        return run(a.tag, model=client, effort='low', limit=None, followup_tasks=tasks[1:],
+                   experiment=instance)
+    if a.local_watch_port is None:
+        return execute(policy(task=tasks[0], semantic_port=a.semantic_port,**extras))
+    from .watch_entry import resident_policy
+    with resident_policy(a.layout,a.tag,tasks[0],a.semantic_port,a.local_watch_port,**extras) as instance:
+        return execute(instance)
 
 
 if __name__=='__main__':
