@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from jsonschema import Draft202012Validator
-import os, json
+import os, json, sys, io, tarfile
 import numpy as np
 from .local_regions import LocalRegions
 from .cross_view import CrossView
@@ -11,9 +11,18 @@ from .cross_view import CrossView
 out=Path(os.environ['R04_OUTPUT'])
 job=out.parent/'M05-R06PROF3'
 archive=out.parent/'M01-R06CROSS2'
+portable=len(sys.argv)==2
+if portable:
+    run=Path(sys.argv[1])
+    archive=run/archive.name
+    job=run.parent/'M06-PROF'/job.name
+    package=job/'originals.tar.xz'
+    assert sha256(package.read_bytes()).hexdigest()==(job/'originals.sha256').read_text().split()[0]
+    with tarfile.open(package,'r|xz') as tar:
+        packets={m.name:tar.extractfile(m).read() for m in tar if m.isfile() and m.name.endswith('.npz')}
 rows=json.loads((job/'result.json').read_bytes())['rows']
 payload=json.loads((archive/'result.json').read_bytes())
-run=Path('runs')/payload['run']
+if not portable:run=Path('runs')/payload['run']
 log=list(map(json.loads,(run/'stream.jsonl').read_bytes().splitlines()))
 old=LocalRegions(semantic_port=19156)
 new=CrossView(semantic_port=19156)
@@ -41,9 +50,15 @@ for n in (0,1,7):
         assert not valid({k:v for k,v in x.items() if k not in ('snapshot_id','revision')})
 
 def raw(e):
-    p=run/'stream'/e['file']
-    assert e['evidence']=='sha256:'+sha256(p.read_bytes()).hexdigest()
-    with np.load(p,allow_pickle=False) as f:
+    assert e['run']==payload['run']
+    if portable and e['revision']!=2:
+        row,=[r for r in rows if r['source']['state']['state_id']==e['state_id'] and r['camera']==e['camera']]
+        raw_bytes=packets[row['input_file']]
+        assert sha256(raw_bytes).hexdigest()==row['input_sha256']
+    else:
+        raw_bytes=((run if portable else run/'stream')/e['file']).read_bytes()
+        assert e['evidence']=='sha256:'+sha256(raw_bytes).hexdigest()
+    with np.load(io.BytesIO(raw_bytes),allow_pickle=False) as f:
         return tuple(f[k].astype(float) for k in ('K','T','z'))
 
 checked=[]
@@ -52,8 +67,9 @@ for result in payload['records']:
     s=c['source']
     row,=[r for r in rows if r['camera']==s['camera'] and r['source']['state']['state_id']==s['state_id']]
     f=job/row['file']
-    assert sha256(f.read_bytes()).hexdigest()==row['output_sha256']
-    with np.load(f,allow_pickle=False) as a:
+    content=packets[row['file']] if portable else f.read_bytes()
+    assert sha256(content).hexdigest()==row['output_sha256']
+    with np.load(io.BytesIO(content),allow_pickle=False) as a:
         mask=a['labels']==int(c['region_id'].split(':')[-1])
     e1,e2=[next(e for e in log if e['state_id']==s['state_id'] and e['camera']==c[k]['camera'])
            for k in ('source','destination')]
@@ -79,6 +95,6 @@ for result in payload['records']:
     else:assert q is None
     checked.append(c['region_id'])
 assert len(set(checked))==len(checked)==sum(len(r['result']['regions']) for r in rows)
-result=dict(verified=len(checked),tools=sizes,coverage_sha256=sha256((archive/'result.json').read_bytes()).hexdigest())
+result=dict(portable=portable,verified=len(checked),tools=sizes,coverage_sha256=sha256((archive/'result.json').read_bytes()).hexdigest())
 print(result)
 (out/'result.json').write_text(json.dumps(result,indent=2))
