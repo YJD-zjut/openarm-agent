@@ -19,7 +19,9 @@ def _id(event: dict[str, Any], key: str) -> str | None:
 def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
     rows = list(events)
     positions = {id(event): index for index, event in enumerate(rows)}
-    decisions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x}
+    decision_ids = [x for x in (_id(e, "id") for e in rows if e.get("kind") == "decision") if x]
+    decisions = set(decision_ids)
+    decision_id_counts = Counter(decision_ids)
     executions = {x for x in (_id(e, "id") for e in rows if e.get("kind") == "execution") if x}
     by_decision: dict[str, list[dict[str, Any]]] = {}
     for e in rows:
@@ -49,6 +51,8 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         problems: list[str] = []
         if not did:
             problems.append("decision_missing_id")
+        elif decision_id_counts.get(did, 0) != 1:
+            problems.append("decision_duplicate_id")
         if len(candidates) != 1:
             problems.append("execution_missing_or_duplicate")
         execution = candidates[0] if len(candidates) == 1 else None
@@ -89,6 +93,7 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         })
 
     referenced = {r["execution_id"] for r in records if r["execution_id"]}
+    orphan_execution = sorted(executions - referenced)
     orphan_dispatch = sorted(set(by_execution) - referenced)
     orphan_receipt = sorted({r for rows_ in by_call.values()
                              for row in rows_
@@ -98,6 +103,7 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "records": records,
         "counts": dict(Counter(r["provenance"] for r in records)),
         "unknown_execution_ids": [r["execution_id"] for r in records if r["unknown"]],
+        "orphan_execution_ids": orphan_execution,
         "orphan_dispatch_execution_ids": orphan_dispatch,
         "orphan_receipt_execution_ids": orphan_receipt,
         "claims": {

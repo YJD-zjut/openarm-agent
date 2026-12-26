@@ -73,4 +73,15 @@ class ExecutionProvenance(unittest.TestCase):
         self.assertIn("receipt_execution_mismatch", out["records"][0]["problems"])
         self.assertEqual(out["records"][0]["provenance"], "unbound")
 
+    def test_orphan_execution_is_visible(self):
+        raw=events()+[{"kind":"execution", "id":"unclaimed", "decision":"missing"}]
+        out=trace(raw)
+        self.assertEqual(out["orphan_execution_ids"], ["unclaimed"])
+
+    def test_duplicate_decision_id_is_unbound(self):
+        raw=events()+[{"kind":"decision", "id":"d", "intent":{"name":"move", "call_id":"q2"}}]
+        out=trace(raw)
+        self.assertIn("decision_duplicate_id", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
 if __name__ == "__main__": unittest.main()
