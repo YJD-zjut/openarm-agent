@@ -740,3 +740,4 @@ I01-R06SER14 Monitor laptop isolated_job -m rua_r06m.contrast14 readonly fixed 8
 I01-R06SER14B Monitor laptop isolated_job -m rua_r06m.contrast14 same originals and criteria; SER14 audit expected full object pose but v2 intentionally publishes clearance/links only. Compare exact published projection; preserve original audit failure. No inference or physics.
 
 I01-R06SER14C Monitor laptop isolated_job -m rua_r06m.contrast14 same criteria, correct two physical finger sides from original geometry IDs14/15 vs16/17, not count geometries as fingers. Preserve SER14B audit error. No physics/model.
+I01-R06SER16 Monitor laptop isolated_job -m rua_r06m.contrast16 fixed 22f0024a S015/16 original archives and public decision extracts, actual load trajectory vs hand and contact IDs, all request and dispatch identities. Offline only, no dynamics or inference.
