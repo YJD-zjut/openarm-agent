@@ -55,7 +55,9 @@ class Tests(TestCase):
         self.ev = {}
         self.opts = dict(during_motion=dict(reference='r', question='seen?'))
         self.p = Policy(review_client=Mock())
-        self.enterContext(self.p.review_session(Mock()))
+        context = self.p.review_session(Mock())
+        context.__enter__()
+        self.addCleanup(context.__exit__, None, None, None)
 
     def call(self, name='move', **args):
         return self.p.call(self.s, name, args, self.ev)

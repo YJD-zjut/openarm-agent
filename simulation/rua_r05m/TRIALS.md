@@ -70,3 +70,7 @@ Local isolated unit evorua-R05M-M01-R07P2 on laptop with the existing isolated_j
 M01-R07P3 [Monitor][HC] R07-A P2 missing the inherited R01/a0/views.json at import, no replay reached. Use original local R05M-sources/R01/a0 during import only. Exact same three P2 comparisons, no physics or model.
 
 Local isolated unit evorua-R05M-M01-R07P3 on laptop with the existing isolated_job.py, fixed source at launch, command -m rua_r07m.replay ~/evorua-sim-runtime/R05M-sources/R06S023 ~/evorua-sim-runtime/R05M-jobs/M05-R06BPLACE1/stage/simulation/runs/52ab9500e858494c8a682275757911ec ~/evorua-r06-observation/simulation/runs/aa07a2fa5283444f83fe42083330c817. Logs, source and outcome under R05M-jobs/M01-R07P3. No retries, school services, training, real robot or production.
+
+M01-R07P4 [Monitor][HC] R07-A P1 protocol regression after Scientist 3.10 portability feedback. No policy change. Local Python 3.12, no implication of execution on other interpreters.
+
+Local isolated unit evorua-R05M-M01-R07P4 on laptop with the existing isolated_job.py, fixed source at launch, command -m unittest -v rua_r07m.test_pull rua_r06m.test_continuation. Logs, source and outcome under R05M-jobs/M01-R07P4. No retries, school services, training, real robot or production.

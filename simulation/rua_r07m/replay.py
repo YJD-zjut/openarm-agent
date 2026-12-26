@@ -30,9 +30,12 @@ def rejects(fn, *args):
 
 def panda(root):
     # Its transitive legacy import reads ../../R01/a0/views.json at import time.
-    from contextlib import chdir
-    with chdir(root.parent/"R01"/"a0"):
+    cwd = Path.cwd()
+    try:
+        os.chdir(root.parent/'R01'/'a0')
         from rua_r06.state_replay import Window
+    finally:
+        os.chdir(cwd)
     data = root/'subset.tar.xz'
     archive = digest(data.read_bytes())
     assert archive == (root/'subset.sha256').read_text().split()[0]
