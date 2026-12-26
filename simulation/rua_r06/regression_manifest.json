@@ -1,0 +1,16 @@
+{
+  "generated": "2026-12-26T00:00:00+08:00",
+  "interpreter": "/home/yjd/openarm_agent/sim_ws/v10/benchmark/bin/python",
+  "python": "3.10.12",
+  "mujoco": "3.2.7",
+  "numpy": "1.26.4",
+  "opencv": "4.11.0",
+  "r06": {"run": 71, "skipped": 0, "failures": 0, "errors": 0},
+  "r05": {"run": 186, "passed": 180, "skipped": 6, "failures": 0, "errors": 0},
+  "commands": [
+    "python -m rua_r06.run_regression --suite r06",
+    "python -m rua_r06.run_regression --suite both",
+    "python -m unittest discover -s rua_r06 -p 'test_*.py' -q"
+  ],
+  "scope": "Local regression evidence only. Does not certify physical autonomy, Duplex benefit, or Foundation V1.0."
+}
