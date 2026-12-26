@@ -34,7 +34,7 @@ def main():
         begin=time.monotonic_ns()
         child=subprocess.Popen([str(Path.home()/'rua-perception/env/bin/python'),'-m',
              'rua_r06m.clip_local_service','--port',str(port),'--output',str(service),
-             '--service','M03-R06CLIP1-'+device,'--device',device],stdout=log,stderr=subprocess.STDOUT)
+             '--service',Path(os.environ['R04_OUTPUT']).name+'-'+device,'--device',device],stdout=log,stderr=subprocess.STDOUT)
         backend['bridge_birth']=birth(child.pid)
         client=None
         try:
@@ -47,7 +47,7 @@ def main():
                 time.sleep(.1)
             backend.update(cold_ready_s=(time.monotonic_ns()-begin)/1e9,
                            worker_birth=birth(health['worker']['worker_pid']),health=health)
-            client=ClipClient(port,health['deployment'],'R06CLIP1-'+device)
+            client=ClipClient(port,health['deployment'],Path(os.environ['R04_OUTPUT']).name+'-'+device)
             rows=original['source']+[original['source'][0]]
             for index,row in enumerate(rows):
                 image=corpus/(str(row['revision'])+'-'+row['camera']+'.png')
