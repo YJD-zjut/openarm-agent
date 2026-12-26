@@ -690,3 +690,4 @@ I01-R06CONTACT56 Monitor local isolated_job -m rua_r06m.contact56. PACK56. Indep
 I01-R06X6 Monitor laptop isolated_job -m rua_r06m.exchange_review. All six fixed ea9a7fe5 indexes vs original 3 PACK jobs. Independent linkage, hash, goal, decision, dispatch, receipt and missingness check. No learning.
 I01-R06NX1 Monitor laptop isolated_job -m rua_r06m.native_index. E02–04 original local terminal exchange pairs, unique operation binding and unknown exclusion. Job JSON. No replay, training or physics.
 I01-R06NX2 Monitor laptop isolated_job -m rua_r06m.native_index. Keep NX1 exit1 (terminal field misread), verify exact unknown envelope and request receipt separately plus model inventory. No generation/integration.
+I01-R06PACK7 Monitor laptop isolated_job -m rua_r06m.suffix_unpack late7. 787e6e22 original S007 95 members + independent source image and side files. No model, physics or replay.

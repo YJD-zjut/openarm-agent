@@ -1,4 +1,4 @@
-"""Read-only local verification of Scientist S001/2 original subset members."""
+"""Verify Scientist original archive members before independent offline reuse."""
 import hashlib
 import json
 import os
@@ -15,10 +15,13 @@ def digest(p):
             h.update(b)
     return h.hexdigest()
 
-cue=sys.argv[1:]==['cue']
-for tag,count in ([('R06S005',103),('R06S006',49)] if sys.argv[1:]==['pair56'] else [('R06S003',133),('R06S004',47)] if cue else [('R06S001',276),('R06S002',115)]):
+groups = {(): [('R06S001',276),('R06S002',115)],
+          ('cue',): [('R06S003',133),('R06S004',47)],
+          ('pair56',): [('R06S005',103),('R06S006',49)],
+          ('late7',): [('R06S007',95)]}
+for tag,count in groups[tuple(sys.argv[1:])]:
     root = src/tag
-    cue=tag in ('R06S003','R06S004','R06S005')
+    cue=tag in ('R06S003','R06S004','R06S005','R06S007')
     meta = json.loads((root/'r06-opinion/candidate-1.json').read_bytes())['source'] if cue else json.loads((root/('exchanges.json' if tag=='R06S006' else 'windows.json')).read_bytes())
     run = meta['run']
     manifest = {}
