@@ -6,7 +6,14 @@ exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
 flock -n 9
 p=$1
 id=$3
+task=signal_task
 case "$id" in
+    S014) signal=cue mode=live task=draft_task;;
+    S015) signal=other mode=live task=draft_task;;
+    S016) signal=late mode=live task=draft_task;;
+    S017) signal=late mode=serial task=draft_task;;
+    S018) signal=other mode=serial task=draft_task;;
+    S019) signal=cue mode=serial task=draft_task;;
     S003) signal=cue mode=live;;
     S004) signal=cue mode=serial;;
     S005) signal=other mode=serial;;
@@ -33,4 +40,4 @@ PY
 mkdir -p runs/r06-memory runs/r06-jobs
 mkdir runs/r06-jobs/R06${id}
 (set -C; : > runs/r06-memory/${id}.jsonl)
-exec "$p" -u -m rua_r06 panda -- --signal "$signal" --review-mode "$mode" --id "R06${id}" --scene R05W  --task-file "$PWD/rua_r06/signal_task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r06-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r06-jobs/R06${id}/log 2>&1
+exec "$p" -u -m rua_r06 panda -- --signal "$signal" --review-mode "$mode" --id "R06${id}" --scene R05W  --task-file "$PWD/rua_r06/$task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r06-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r06-jobs/R06${id}/log 2>&1

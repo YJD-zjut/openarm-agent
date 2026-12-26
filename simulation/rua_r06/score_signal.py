@@ -13,7 +13,12 @@ def score(root):
     check(ledger[-1]['kind']=='end','incomplete')
     chain=audit(root,'Panda')
     goal,=[e for e in ledger if e['kind']=='current_user_task']
-    check(goal['task']==Path(__file__).with_name('signal_task.txt').read_text().strip(),'goal')
+    tags=[e['tag'] for e in ledger if e['kind']=='r05_config']
+    drafts={f'R06S{i:03}' for i in range(14,20)}
+    draft=any(t in drafts for t in tags)
+    if draft:check(len(tags)==1,'ambiguous draft identity')
+    task='draft_task.txt' if draft else 'signal_task.txt'
+    check(goal['task']==Path(__file__).with_name(task).read_text().strip(),'goal')
     verify_boxes(root/'actual.xml','R05W')
     physical=lines(root/'evaluation/a11.jsonl')
     rows,_=partition(physical,ledger,[])
