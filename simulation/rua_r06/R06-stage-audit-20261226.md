@@ -4,7 +4,7 @@
 
 | 门 | 当前证据 | 结论 |
 |---|---|---|
-| 基础协议/生命周期回归 | `run_regression.py --suite r06`，53/53 | 通过 |
+| 基础协议/生命周期回归 | `run_regression.py --suite r06`，60/60 | 通过 |
 | 旧版兼容回归 | R05 186 项、6 项跳过，稀疏 fixture 临时恢复后通过 | 通过，依赖 fixture 恢复 |
 | 运动中读/后继普通运动 | D001/D002 原件及零积分回归 | 开发者接线和后继路径有证据，非自主 Duplex 收益 |
 | 单目标自主搬放 | E01/E02 | 有限正例，非动态纠错/跨布局结论 |
@@ -33,3 +33,9 @@ PYTHONPATH="$R06_SIM_SITE:$PWD:$PWD/.." \
 ## 阶段判断
 
 本轮已形成可靠的基础设施和多项局部物理正例，但尚未满足 Foundation V1.0 的完整阶段收束条件。应保留 S03/S04/S05/S10/I01/I07 开放状态，避免将本地回归通过夸大为完整科研验收。
+
+## 2026-12-26 增量核验
+
+- 项目 Panda benchmark Python 3.10.12、MuJoCo 3.2.7、NumPy 1.26.4、OpenCV 4.11.0 下，`PYTHONPATH="$PWD:$PWD/.." python -m rua_r06.run_regression --suite r06` 为 **60/60**，`--suite both` 中 R05 为 **186 项通过、6 项跳过**。
+- 60项包含动态试次只读审计及其归因边界测试。S007 的 renderer change 从独立 `clock.jsonl` 正确读出，S009 的 unknown 仍被隔离。
+- 无模型调用、物理积分、历史成绩改写或运行时权限变化。上述回归仍不关闭 Foundation V1.0 的开放门。
