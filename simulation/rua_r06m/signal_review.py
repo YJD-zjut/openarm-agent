@@ -168,7 +168,16 @@ def signal(c, by, wire, calls, rows):
     pts = [p for p in c['points'] if p['key'][0]==segment['id']]
     nearest = min(pts,key=lambda p:abs(p['time']-src['sim_s']))
     assert abs(nearest['time']-src['sim_s'])<1e-6
+    # Opinion truth at exposure is not truth inferred from the eventual end.
+    observed=[physical(p,19) for p in pts]
+    deltas={k:next((1000*(s['t']-src['sim_s']) for s in observed if s[k]),None)
+            for k in ('any','free')}
     return dict(mode=start['mode'], sample=step, close_turn=n, call=cid, capture=src,
+                first_box_contact_minus_exposure_sim_ms=deltas['any'],
+                first_opposed_no_table_minus_exposure_sim_ms=deltas['free'],
+                side_to_main_delivery=one(r['wall_ns'] for r in by('delivery')
+                    if r['wire']==by('preflight')[min(delivered)-1]['wire']),
+                next_delivery_minus_ready_ms=(by('delivery')[n]['wall_ns']-record['ready_ns'])/1e6,
                 rendering=[x for x in clock if x['kind']=='renderer_change_after_sample'],
                 input_ns=inp, last_sample_ns=end, returned_ns=ret['returned_ns'],
                 send_ns=record['send_ns'], ready_ns=record['ready_ns'],
