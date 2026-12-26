@@ -1,0 +1,15 @@
+66 42 1215544
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r06/score_signal.py", line 87, in <module>
+    if __name__=='__main__':print(json.dumps(score(Path(sys.argv[1])),indent=2,allow_nan=False))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r06/score_signal.py", line 14, in score
+    chain=audit(root,'Panda')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/exchanges.py", line 84, in audit
+    operations=panda(events,load('control/audit.jsonl',True))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05/exchanges.py", line 31, in panda
+    raise ValueError('incomplete execution chain')
+ValueError: incomplete execution chain
