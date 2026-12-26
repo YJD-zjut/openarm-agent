@@ -12,10 +12,10 @@ def unique(xs,key):
     assert len(result)==len(xs)
     return result
 
-def audit(n):
+def audit(n,pack=None):
     tag=f'R06S00{n}'
     idx=json.loads((src/tag/'exchanges.json').read_bytes())
-    root=out.parent/('I01-R06PACK'+('12','34','56')[(n-1)//2])/tag/idx['run']
+    root=out.parent/(pack or 'I01-R06PACK'+('12','34','56')[(n-1)//2])/tag/idx['run']
     ledger,=root.glob('?'*32+'.jsonl')
     log=[json.loads(x) for x in ledger.read_bytes().splitlines()]
     assert log[-1]==idx['terminal'] and log[-1]['kind']=='end'

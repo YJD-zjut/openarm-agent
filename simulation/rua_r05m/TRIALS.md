@@ -691,3 +691,4 @@ I01-R06X6 Monitor laptop isolated_job -m rua_r06m.exchange_review. All six fixed
 I01-R06NX1 Monitor laptop isolated_job -m rua_r06m.native_index. E02–04 original local terminal exchange pairs, unique operation binding and unknown exclusion. Job JSON. No replay, training or physics.
 I01-R06NX2 Monitor laptop isolated_job -m rua_r06m.native_index. Keep NX1 exit1 (terminal field misread), verify exact unknown envelope and request receipt separately plus model inventory. No generation/integration.
 I01-R06PACK7 Monitor laptop isolated_job -m rua_r06m.suffix_unpack late7. 787e6e22 original S007 95 members + independent source image and side files. No model, physics or replay.
+I01-R06LATE7 Monitor laptop isolated_job -m rua_r06m.late_review 7. S007 PACK7. Full-frame image hashes, direction, at-turn historical availability, paired exchanges, side and physical reconstruction. No physics/generation.

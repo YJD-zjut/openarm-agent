@@ -17,12 +17,12 @@ def images(wire):
                 if a['type']=='image_url':
                     raw=base64.b64decode(a['image_url']['url'].split(',')[1],validate=True)
                     yield np.asarray(Image.open(io.BytesIO(raw)).convert('RGB')).astype(int)
-def check(tag):
+def check(tag, pack=None):
     src=out.parents[1]/'R05M-sources'/tag
     side=src/'r06-opinion'
     q=json.loads((side/'candidate-1.json').read_bytes())
     snap=q['source']
-    p=out.parent/('I01-R06PACK56' if tag=='R06S005' else 'I01-R06PACK34')/tag/snap['run']
+    p=out.parent/(pack or ('I01-R06PACK56' if tag=='R06S005' else 'I01-R06PACK34'))/tag/snap['run']
     req=(side/'1.wire').read_bytes()
     ans=(side/'1.response').read_bytes()
     assert sha256(req).hexdigest()==q['wire'] and sha256(ans).hexdigest()==q['response_sha']
@@ -62,7 +62,10 @@ def check(tag):
     change,=[x for x in clock if x['kind']=='renderer_change_after_sample']
     end=first['end']
     last={x['kind']:x for x in clock if x['step']==end}
-    assert first['start']<change['step']<snap['step']<end
+    assert first['start']<change['step']<=snap['step']<end
+    if change['step']==snap['step']:
+        assert change['ns']<snap['capture_ns'] and snap['sim_s']==change['sim']
+
     assert change['ns']<snap['capture_ns']<=q['send_ns']<=q['response_ns']<=q['ready_ns']
     assert last['input']['ns']<last['sample']['ns']<=boundary['wall_ns']
     rows=[]
@@ -111,5 +114,6 @@ def check(tag):
                 end=events[-1])
     print({k:v for k,v in result.items() if k not in ('advisory','end')},flush=True)
     (out/(tag+'.json')).write_text(json.dumps(result,indent=2))
+    return p, blue, scene, snap, change
 if __name__=='__main__':
     for tag in ('R06S003','R06S004'):check(tag)
