@@ -13,3 +13,5 @@ Scientist，2026-12-26。复用r04b_watchdog/r01_session/panda11既有像素变�
 R06启动器显式 --motion-monitor（要求已有plan-images与sensor-stream/duplex）才呈现monitor_next_move。Agent从当前snapshot选择agentview像素，工具读合法RGB作为比较基准，不移动；下一个直接move才挂原watch_pixel。预览/专业计划不会暗中携带监视，其他动作仍走原路。若身体/快照已变，拒绝该次过时监视请求并清除挂起，下一次显式普通move仍合法；不会把“要求监视的动作”悄悄降级为无监视执行。闭爪/载荷/安全许可仍由原worker核验。
 
 34项零积分回归通过，新增当前像素选择不写身体、过时监视拒绝后普通move合法、unknown/重复身份、实际move与preview分离测试。尚无模型自主选择本工具或真实动态停止证据，下一新实例检验；不改变S007/S008冻结组工具。参数/原图、调用来源、调度与真实执行反馈分别可追溯。
+
+真实解析链补验：原生monitor_next_move参数穿过PlanReads/DuplexSession解析保持原值；与move同批拒绝，避免尚未返回调度回执便执行依赖动作。实际启动器仅显式flag注入mixin，默认入口不呈现。包含上述检查共36项零积分通过，尚未提供物理证据。

@@ -82,3 +82,33 @@ class Invocation(unittest.TestCase):
         s.active_monitor=s.pending_monitor
         self.assertIn('watch_pixel',s.prepare_motion('move',{},s.current())[1])
         self.assertNotIn('watch_pixel',s.prepare_motion('preview_move',{},s.current())[1])
+
+
+class NativeContract(unittest.TestCase):
+    def test_actual_parser_keeps_native_parameters_and_rejects_action_mix(self):
+        from rua_r06.read_pair import PlanReads
+        from rua_r05.duplex import DuplexSession
+        from rua_r05.test_pure_read_batches import choice
+        from types import SimpleNamespace
+        class Native(MonitoredMotion,PlanReads,DuplexSession):pass
+        s=object.__new__(Native)
+        s.diagnostic=s.unknown=s.readonly=False
+        s.log=SimpleNamespace(inflight=False)
+        args=dict(snapshot_id='real',pixel=[2,3])
+        got=s.parse_calls(choice(('monitor_next_move',args)),{'snapshot_id':'real'},spatial=True)
+        self.assertEqual(got,[('0','monitor_next_move',args)])
+        got=s.parse_calls(choice(('monitor_next_move',args),('move',{})),{'snapshot_id':'real'},spatial=True)
+        self.assertTrue(all(name=='invalid_batch' for _,name,_ in got))
+
+    def test_actual_launcher_requires_explicit_flag(self):
+        from rua_r06.__main__ import main
+        from unittest.mock import patch
+        with patch('rua_r05.run.run') as run:
+            main(['panda','--','--id','R06S009','--scene','R05W','--motion-monitor',
+                  '--plan-images','--duplex','--task-file','rua_r05/protocol/R05S003.txt'])
+            self.assertTrue(issubclass(run.call_args.kwargs['plan_read_mixin'],MonitoredMotion))
+            self.assertTrue(run.call_args.args[0].motion_monitor)
+        with patch('rua_r05.run.run') as run:
+            main(['panda','--','--id','R06S009','--scene','R05W',
+                  '--task-file','rua_r05/protocol/R05S003.txt'])
+            self.assertFalse(run.call_args.args[0].motion_monitor)
