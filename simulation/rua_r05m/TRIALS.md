@@ -714,3 +714,4 @@ I01-R06PACKD4 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d4 . D004 5d
 I01-R06PACKD5 Monitor laptop isolated_job -m rua_r06m.suffix_unpack d5 . D005 f08dfe82 match 13 portable hashes, no control or inference.
 I01-R06REL10 Monitor laptop isolated_job -m rua_r06m.release_sequence . S001,S002,S010,D003–5 raw packets, first off-table scan and permissions, matching physical fields, hold, release and withdrawal. No physics or inference.
 I01-R06REL11 Monitor laptop isolated_job -m rua_r06m.release_sequence . REL10 S010 printed earlier boundary in log only; fix print and separate settled versus initial neighbor and two origins of retreat. No model or physics.
+I01-R06JOIN2 Monitor laptop isolated_job -m rua_r06m.join_probe . TWO plan. Synthetic messages, isolated body init, two user goals and two same-time snapshots, real historical RGB reread, no action/model/server. Not autonomy or inference usage.
