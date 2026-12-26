@@ -17,6 +17,12 @@ for name, oid in manifest['files'].items():
     target = stage/name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
+# Local detached ref for the actual duplex run metadata. Inputs are a staged subset.
+objects = subprocess.check_output(['git','rev-parse','--path-format=absolute','--git-common-dir'],text=True).strip()
+subprocess.run(['git','init','-q',str(stage)],check=True)
+(stage/'.git/objects/info/alternates').write_text(objects+'/objects\n')
+(stage/'.git/HEAD').write_text(manifest['common']+'\n')
+assert subprocess.check_output(['git','-C',str(stage),'rev-parse','HEAD^{commit}'],text=True).strip()==manifest['common']
 sim = stage/'simulation'
 (sim/'runs').mkdir()
 (sim/'rua_r06m/join_change.py').write_bytes(Path(__file__).with_name('join_change.py').read_bytes())
