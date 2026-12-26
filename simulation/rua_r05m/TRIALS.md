@@ -671,3 +671,4 @@ I01-R06PACK12 Monitor local isolated_job -m rua_r06m.suffix_unpack. S001 909b8d5
 I01-R06TAIL12 Monitor laptop isolated_job -m rua_r06m.suffix_review. PACK12 original S001/S002 evidence, independent source and clock audit then 04cd44bb reference comparisons. Job dir JSON/log. Offline only.
 I01-R06REF12 Monitor laptop isolated_job -m rua_r06m.suffix_compare. Same fixed 04cd44bb with matched offline calibration, scene, source and schema assets, no robot dispatch. Compare to published outputs after TAIL12 independent JSON.
 I01-R06REF12B Monitor local isolated_job -m rua_r06m.suffix_compare. Restore R01/a0/views.json from research/mujoco/r01_a0 exact b558e854; same 04cd44bb inputs and output checks, no simulation.
+I01-R06REF12C Monitor laptop isolated_job -m rua_r06m.suffix_compare. All transitive Python imports matched to 04cd44bb including deferred session_type delegate. Same PACK12 and TAIL12, reference outputs only.
