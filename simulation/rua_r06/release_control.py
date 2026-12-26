@@ -6,12 +6,12 @@ from rua_r05.order_witness import Body,DuplexSession,pins,config,check
 
 
 def run(tag):
-    check(tag in ('R06D003','R06D004','R06D005','R06D006','R06D009','R06D010'),'tag')
+    check(tag in ('R06D003','R06D004','R06D005','R06D006','R06D009','R06D010','R06D011'),'tag')
     mode='hand_or_table' if tag=='R06D003' else 'supported_open'
     current=tag=='R06D006'
     source,run_id,steps=('R06S014','5403ea0f89474a8d9d4addac4fedf39e',87) if current else (
         'R06S010','af1e4c6a39d44e448d1649384378ecd3',182)
-    reverse=tag in ('R06D009','R06D010')
+    reverse=tag in ('R06D009','R06D010','R06D011')
     if reverse:
         source,run_id,steps='R06S020','111c6852c7f3443fa27324c417dc10c5',136
     root=Path('runs')/run_id
@@ -31,6 +31,7 @@ def run(tag):
         alternative=dict(command='open',drive_steps=12,release_continuity='hand_or_table')
         if tag=='R06D009':alternative['stabilize_release']=True
         else:alternative['release_control']='zero_increment'
+        if tag=='R06D011':alternative['release_continuity']='supported_open'
     prefix=audits[1:-1]
     check(all(a['receipt']['status']=='segment_finished' and not a['errors'] and not a['error'] for a in prefix),'unconfirmed prefix')
     index={e['id']:e for e in events}
@@ -63,8 +64,10 @@ def run(tag):
             r=s.actor('alternative-release','gripper',alternative)
             s.event('release_control_outcome',result=r,current=s.current())
             print(json.dumps(dict(status=r['status'],unknown=s.unknown,steps=s.current()['steps'])),flush=True)
-            if tag in ('R06D005','R06D006') and r['status']=='motion_completed' and not s.unknown:
+            if tag in ('R06D005','R06D006','R06D011') and r['status']=='motion_completed' and not s.unknown:
                 x=s.current()
+                if tag=='R06D011':
+                    check(x['locked'] is False and x['status']=='confirmed' and x['contact_checks']['empty'] is True,'withdrawal precondition')
                 goal=list(x['eef']);goal[2]+=.10
                 result=s.actor('withdraw-once','move',dict(frame='world',xyz_m=goal,
                                orientation=dict(quat_xyzw=x['quat'])))
