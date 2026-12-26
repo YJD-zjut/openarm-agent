@@ -36,6 +36,9 @@ def measure(root,old):
     reply=json.loads((job/(old['request']+'.response.json')).read_bytes())
     assert reply['client_request_id']==old['request']
     stream=list(map(json.loads,(root/'stream.jsonl').read_bytes().splitlines()))
+    folder,=(root/'motion-reviews').iterdir()
+    cutoff=json.loads((folder/'return.json').read_bytes())['returned_ns']
+    stream=[e for e in stream if e['published_ns']<=cutoff]
     feed=OpenArmFeed(root,stream[0]['reference'],['d415'],lambda *a,**kw:None)
     samples=[]
     for baseline,e in zip(old['samples'],stream,strict=True):
