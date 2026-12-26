@@ -29,13 +29,13 @@ def load(folder):
     return lines(ledger), lines(root+'/control/audit.jsonl'), lines(root+'/evaluation/a11.jsonl')
 
 
-def compare(original, alternative):
+def compare(original, alternative, *, body=19, prefix=5):
     e, ops, a = original
     f, other, b = alternative
     tail = audit_tail(e, ops)
     panda(f, other)
     check(not f[-1]['unknown'] and not f[-1]['locked'], 'alternative not confirmed')
-    check(tail['prefix_count']==5 and len(ops)==7 and len(other)==8, 'operation lineage')
+    check(tail['prefix_count']==prefix and len(ops)==prefix+2 and len(other)==prefix+3, 'operation lineage')
     check([o['cmd'] for o in ops[:-1]] == [o['cmd'] for o in other[:-2]], 'prefix')
     check(ops[-1]['cmd']['release_continuity']=='hand_or_table' and
           dict(ops[-1]['cmd'],release_continuity='supported_open')==other[-2]['cmd'], 'control contrast')
@@ -45,15 +45,16 @@ def compare(original, alternative):
     # Original endpoint is a terminal observation; the other arm continues.
     check(a[-1]['terminal'] and not b[len(a)-1]['terminal'], 'stop boundary')
     release = [x for x in b if x['key'][0]==other[-2]['receipt']['execution']]
+    check({b for x in release for _,b,_ in x['fingers']}=={body},'release body')
     check(release[-1]['terminal'], 'incomplete')
     settled = b[b.index(release[-1]):]
-    check(all(1 in x['objects']['19']['links'] and not x['fingers'] for x in settled), 'withdrawal window')
+    check(all(1 in x['objects'][str(body)]['links'] and not x['fingers'] for x in settled), 'withdrawal window')
     def pos(x):
-        return x['objects']['19']['xyz']
+        return x['objects'][str(body)]['xyz']
     start = next(i for i,x in enumerate(b) if x['terminal'])
     stop = next(i for i,x in enumerate(b) if x['action']=='release')
     return dict(shared_samples=len(a),equal_fields=fields,matched_control_samples=len(a)-1,
-                original_prefix=placement(a[start:stop],19),alternative=placement(b[start:],19),
+                original_prefix=placement(a[start:stop],body),alternative=placement(b[start:],body),
                 unsupported_worker_samples=[x['index'] for x in a if x['error']=='release support lost'],
                 table_no_fingers_after_open_s=settled[-1]['time']-settled[0]['time'],
                 max_object_drift_m=max(math.dist(pos(x),pos(settled[0])) for x in settled),
