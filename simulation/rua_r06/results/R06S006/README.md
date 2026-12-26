@@ -1,0 +1,8 @@
+# [HC] E06 S006 · other/live · 隔离终止
+Scientist执行及自核，Monitor待独核。入口11ea0d30，2026-12-26。首个实际运动向自主目标(-0.06,0.135,0.045)接近，尚无闭爪、改色或旁路意见。第29控制步第9子样本出现指部接触，但当时许可绑定为空；第14至26子样本已映射实际body19，仍有unexpected contact计数。原worker报告unknown、contact_latch，客户端严格校验因errors非空及状态不满足已核实段而拒绝，随后隔离且只读。不能称普通已确认partial，不能重放未知运动，不直接断言保护误拒或模型决策错误。
+
+原样保留score.json空文件及服务post单元失败，原因incomplete execution chain。这是评分程序正确拒绝不完整链，不是任务成功或无接触。quarantine.json沿原unknown专用核查，0个已证前缀动作、1个未知，17请求235422 token；生成7942、缓存184956、fresh42524，5帧流。所有17轮原wire哈希及费用核对，未知后无后续身体写入；模型终答如实报告未完成和未验证。原始模型前测与工具调用见decisions.json，无监督资格。
+
+原件simulation/runs/b6a9134f547a4a7da2ba1ef8bed655cd由科学家保管，完整二副本未核。originals.sha256及subset.sha256保留；archive_review.json核压缩摘要和逐文件摘要。复算 python -m rua_r06.quarantine runs/b6a9134f547a4a7da2ba1ef8bed655cd runs/R06S006-shadow.jsonl。不得把诊断生成的汇总填入正式score.json冒称正常完成。
+
+按e06.md首对实质异常停批约定，S007/008暂未启动。当前证据说明接近路径先发生接触、许可映射在同一步变化，需静态回查r01_bound、r01_ack及原样本；无依据直接放宽指部接触保护。S005成绩独立保留，不能把本次未进入改色当作无关干扰导致失败。后续只对有证据的局部缺口定向修复，不开展重复确定性见证以凑通过。
