@@ -3,7 +3,7 @@
 set -euo pipefail
 p=$1
 commit=$2
-case "$3" in S00[3-8]|S01[4-9]|S02[5-9]|S03[0-3]) id=R06$3;; *) exit 2;; esac
+case "$3" in S00[3-8]|S01[4-9]|S02[5-9]|S03[0-5]) id=R06$3;; *) exit 2;; esac
 unit=evorua-$id
 test "$(git rev-parse HEAD)" = "$commit"
 test ! -e "runs/g-attempt-$id"

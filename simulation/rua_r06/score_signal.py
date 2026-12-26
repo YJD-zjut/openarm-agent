@@ -18,7 +18,7 @@ def score(root):
     draft=any(t in drafts for t in tags)
     if draft:check(len(tags)==1,'ambiguous draft identity')
     task='draft_task.txt' if draft else 'signal_task.txt'
-    if tags in (['R06S025'],['R06S026']):
+    if tags in (['R06S025'],['R06S026'],['R06S034'],['R06S035']):
         task='air_task.txt'
     check(goal['task']==Path(__file__).with_name(task).read_text().strip(),'goal')
     verify_boxes(root/'actual.xml','R05W')
@@ -31,7 +31,7 @@ def score(root):
     if len(tags)==1 and tags[0] in early:
         check(profile==early[tags[0]][0],'early profile')
     elif task=='air_task.txt':
-        check(profile=={'R06S025':'aircue','R06S026':'airother'}[tags[0]],'airborne profile')
+        check(profile=={'R06S025':'aircue','R06S026':'airother','R06S034':'aircue','R06S035':'aircue'}[tags[0]],'airborne profile')
     else:
         check(profile in ('cue','late','other'),'profile')
     clock=lines(root/'clock.jsonl')

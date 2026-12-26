@@ -58,7 +58,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if signal is not None:
         from rua_r06.signal import PROFILES
         if (not a.id.startswith('R06S') or a.scene!='R05W' or not a.duplex or not a.directed_empty
-                or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial') or signal not in PROFILES.values()):
+                or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
     cfg = config(a.scene, paced=True)
     pins()
@@ -118,7 +118,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         if signal:
             from rua_r06.watch import Watch
             from rua_r06.locked import RetainLock
-            policy=type('MotionSession',(Watch,RetainLock,policy),dict(review_mode=review_mode))
+            from rua_r06.latest import Latest
+            observer=Latest if review_mode.startswith('latest-') else Watch
+            policy=type('MotionSession',(observer,RetainLock,policy),dict(review_mode=review_mode))
         s = policy(b, 'conditional')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
