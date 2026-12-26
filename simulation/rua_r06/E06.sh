@@ -9,6 +9,7 @@ id=$3
 task=signal_task
 extra=()
 case "$id" in
+    S030) signal=cue mode=early-pull task=draft_task extra=(--motion-monitor);;
     S027) signal=cue mode=early-live task=draft_task extra=(--motion-monitor);;
     S028) signal=cue mode=early-serial task=draft_task extra=(--motion-monitor);;
     S029) signal=other mode=early-live task=draft_task extra=(--motion-monitor);;

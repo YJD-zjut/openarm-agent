@@ -16,7 +16,7 @@ def trace(root):
     config,=[x for x in events if x['kind']=='r05_config']
     tag=config['tag']
     air=tag in ('R06S025','R06S026')
-    check(air or tag in {f'R06S{i:03}' for i in (*range(14,20),27,28,29)},'draft run')
+    check(air or tag in {f'R06S{i:03}' for i in (*range(14,20),27,28,29,30)},'draft run')
     goal,=[x for x in events if x['kind']=='current_user_task']
     check(config['task']==goal['task']==Path(__file__).with_name('air_task.txt' if air else 'draft_task.txt').read_text().strip(),'task')
     verify_boxes(root/'actual.xml','R05W')

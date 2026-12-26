@@ -14,7 +14,7 @@ def score(root):
     chain=audit(root,'Panda')
     goal,=[e for e in ledger if e['kind']=='current_user_task']
     tags=[e['tag'] for e in ledger if e['kind']=='r05_config']
-    drafts={f'R06S{i:03}' for i in (*range(14,20),27,28,29)}
+    drafts={f'R06S{i:03}' for i in (*range(14,20),27,28,29,30)}
     draft=any(t in drafts for t in tags)
     if draft:check(len(tags)==1,'ambiguous draft identity')
     task='draft_task.txt' if draft else 'signal_task.txt'
@@ -26,7 +26,7 @@ def score(root):
     rows,_=partition(physical,ledger,[])
     profile=json.loads((root/'re_window.json').read_bytes())['signal']
     early={'R06S027':('cue','early-live'),'R06S028':('cue','early-serial'),
-           'R06S029':('other','early-live')}
+           'R06S030':('cue','early-pull'),'R06S029':('other','early-live')}
     if len(tags)==1 and tags[0] in early:
         check(profile==early[tags[0]][0],'early profile')
     elif task=='air_task.txt':
@@ -51,6 +51,12 @@ def score(root):
                              final_xyz=samples[-1]['objects']['19']['xyz'],terminal_s=samples[-1]['time']))
     out['sequence']=sequence
     results=[e for e in ledger if e['kind']=='watch_result']
+    pull=tags==['R06S030']
+    if pull and any(e['kind']=='watch_start' for e in ledger):
+        ref,=[e for e in ledger if e['kind']=='watch_reference']
+        results.append(json.loads((root/'r06-opinion/background.json').read_bytes()))
+        check(ref['call_id']==results[0]['call_id'] and ref['task']==goal['id'],'background task')
+        out.update(reference=ref,reference_turns=[],readbacks=[])
     if not results:return dict(out,opinion=None)
     opinion,=results
     start,=[e for e in ledger if e['kind']=='watch_start']
@@ -83,6 +89,17 @@ def score(root):
         check(sha256(w).hexdigest()==e['wire'],'main hash')
         for m in json.loads(w)['messages']:
             s=m.get('content')
+            if pull and isinstance(s,str) and ref['reference'] in s:
+                if m['role']=='user' and s.startswith('Optional read_review reference'):
+                    out['reference_turns'].append(e['turn'])
+                if m['role']=='tool':
+                    view=json.loads(s)
+                    if view.get('reference')==ref['reference']:
+                        check(view['review']==opinion or view['review']=={'status':'pending'},'review result')
+                        out['readbacks'].append([e['turn'],view['review']['status']])
+                        if view['review']==opinion:
+                            check(e['wall_ns']>=info['ready_ns'],'review not ready')
+                            deliveries.append(dict(turn=e['turn'],preflight_ns=e['wall_ns']))
             if not isinstance(s,str) or not s.startswith('Automatic read-only model opinion'):continue
             body=json.loads(s.partition('Decide independently. ')[2])
             check(body==dict(task=goal['id'],source_call=opinion['call_id'],sample=packet['step'],

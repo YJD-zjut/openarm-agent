@@ -7,7 +7,11 @@ from rua_r06.reconcile import check,lines
 def audit(root):
     ev=lines(next(root.glob('?'*32+'.jsonl')))
     first,=[e for e in ev if e['kind']=='watch_start']
-    answer,=[e for e in ev if e['kind']=='watch_result']
+    if first['mode']=='early-pull':
+        reference,=[e for e in ev if e['kind']=='watch_reference']
+        answer=dict(json.loads((root/'r06-opinion/background.json').read_bytes()),wall_ns=reference['wall_ns'])
+    else:
+        answer,=[e for e in ev if e['kind']=='watch_result']
     calls=[e for e in ev if e['kind']=='receipt' and e['call_id']==first['call_id']]
     receipt,=calls
     key=receipt['result']['execution']

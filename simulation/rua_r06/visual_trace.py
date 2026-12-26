@@ -20,7 +20,12 @@ def trace(root):
     ledger=lines(next(root.glob('?'*32+'.jsonl')))
     clk=lines(root/'clock.jsonl')
     read=json.loads((root/'r06-opinion/candidate-1.json').read_bytes())
-    watch,=[e for e in ledger if e['kind']=='watch_result']
+    start,=[e for e in ledger if e['kind']=='watch_start']
+    if start['mode']=='early-pull':
+        review=json.loads((root/'r06-opinion/background.json').read_bytes())
+        watch=dict(review,wall_ns=review['ready_ns'])
+    else:
+        watch,=[e for e in ledger if e['kind']=='watch_result']
     state,=[e for e in ledger if e['kind']=='receipt' and e['call_id']==watch['call_id']]
     execution=state['result']['execution']
     pace,=[i for i,e in enumerate(clk) if e.get('execution')==execution and e['kind']=='pacing_boundary']

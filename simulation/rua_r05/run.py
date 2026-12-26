@@ -58,7 +58,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if signal is not None:
         from rua_r06.signal import PROFILES
         if (not a.id.startswith('R06S') or a.scene!='R05W' or not a.duplex or not a.directed_empty
-                or review_mode not in ('live','serial','early-live','early-serial') or signal not in PROFILES.values()):
+                or review_mode not in ('live','serial','early-live','early-serial','early-pull') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
     cfg = config(a.scene, paced=True)
     pins()

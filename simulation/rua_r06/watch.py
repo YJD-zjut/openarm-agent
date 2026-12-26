@@ -21,7 +21,7 @@ def render(run,entry):
 
 def review_step(initial,mode):
     # The post-step image at initial+1 precedes the renderer intervention.
-    if mode in ('early-live','early-serial'):
+    if mode in ('early-live','early-serial','early-pull'):
         return ((initial+1)//5+1)*5
     if mode in ('live','serial'):
         return (initial//5+2)*5
@@ -63,6 +63,19 @@ def advise(root,folder,initial,goal,call_id,mode,window):
                 ready_ns=info['ready_ns'],capture_ns=packet['capture_ns'],spent=info['spent'])
 
 
+def background(root,folder,start,goal,cid,window,gid):
+    # No session or writer handle. Retain even a result never read by the policy.
+    try:
+        outcome=advise(root,folder,start,goal,cid,'early-pull',window)
+    except Exception as exc:
+        outcome=dict(status='error',reason=type(exc).__name__)
+    result=dict(task=gid,call_id=cid,scope='Historical opinion only, not current evidence or permission.',
+                **outcome)
+    with (folder/'background.json').open('x') as f:
+        json.dump(result,f,allow_nan=False)
+    return result
+
+
 class Watch:
     def actor(self,cid,name,args):
         if (name!='gripper' or not isinstance(args,dict) or args.get('command')!='close'
@@ -79,6 +92,27 @@ class Watch:
         w=MotionWindow()
         self.event('watch_start',task=gid,call_id=cid,mode=self.review_mode,
                    started_ns=w.started_ns,start_step=start)
+        if self.review_mode=='early-pull':
+            if not hasattr(self,'review_pool'):
+                self.review_pool=ThreadPoolExecutor(max_workers=1)
+                self.review_jobs={}
+            ref='motion-'+sha256(cid.encode()).hexdigest()
+            self.review_jobs[ref]=self.review_pool.submit(background,root,folder,start,goal,cid,w,gid)
+            try:
+                result=super().actor(cid,name,args)
+            finally:
+                w.finish()
+                self.event('watch_return',call_id=cid,returned_ns=w.returned_ns)
+            offered=(not self.unknown and not self.readonly and not self.diagnostic
+                     and not self.log.inflight and self.active_task_event==gid
+                     and result.get('status')=='motion_completed' and bool(result.get('execution'))
+                     and not getattr(self,'extra',None))
+            self.event('watch_reference',task=gid,call_id=cid,reference=ref,offered=offered)
+            if offered:
+                self.extra=dict(role='user',content='Optional read_review reference for a background image review '
+                    'of this command. May be pending. Historical only, not permission or a current measurement. '
+                    +json.dumps(dict(reference=ref,task=gid,source_call=cid)))
+            return result
         with ThreadPoolExecutor(max_workers=1) as pool:
             job=pool.submit(advise,root,folder,start,goal,cid,self.review_mode,w)
             try:

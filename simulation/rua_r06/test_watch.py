@@ -98,3 +98,34 @@ class Timing(unittest.TestCase):
                 self.assertTrue(start+1 < first <= start+6)
         with self.assertRaises(ValueError):
             review_step(10,'invalid')
+
+
+class Detached(unittest.TestCase):
+    def test_receipt_precedes_advice_and_only_explicit_read_gets_it(self):
+        from rua_r05.duplex import DuplexSession
+        for failed in (False,True):
+            with tempfile.TemporaryDirectory() as d:
+                s=Session()
+                s.events=[];s.seen=set();s.source='test'
+                s.arm=SimpleNamespace(run=Path(d))
+                s.failed=failed
+                s.review_mode='early-pull'
+                gate=Event()
+                def delayed(*args):
+                    if not gate.wait(3):raise RuntimeError('joined reader')
+                    return dict(status='advice',text='delayed')
+                with patch('rua_r06.watch.advise',side_effect=delayed):
+                    try:
+                        s.actor('q','gripper',dict(command='close'))
+                        ref,=s.review_jobs
+                        self.assertEqual(hasattr(s,'extra'),not failed)
+                        self.assertEqual(s.writes,1)
+                        self.assertEqual(DuplexSession.actor(s,'a','read_review',dict(reference=ref))['review']['status'],'pending')
+                    finally:
+                        gate.set()
+                        s.review_pool.shutdown(wait=True)
+                    s.active_task_event='other'
+                    r=DuplexSession.actor(s,'b','read_review',dict(reference=ref))['review']
+                    self.assertEqual((r['task'],r['text']),('a','delayed'))
+                    self.assertEqual(s.writes,1)
+                    self.assertEqual(s.unknown,failed)
