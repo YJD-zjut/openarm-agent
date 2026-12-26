@@ -10,6 +10,8 @@ from typing import Any, Iterable
 
 
 def _id(event: dict[str, Any], key: str) -> str | None:
+    if not isinstance(event, dict):
+        return None
     value = event.get(key)
     return value if isinstance(value, str) and value else None
 
@@ -69,7 +71,12 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
                 problems.append("receipt_before_dispatch")
         result = (receipt or {}).get("result") or {}
         status = result.get("status") if isinstance(result, dict) else None
-        unknown = status == "unknown" or result.get("unknown") is True if isinstance(result, dict) else False
+        receipt_results = [r.get("result") for r in receipt_rows if isinstance(r, dict)]
+        unknown = any(
+            isinstance(item, dict) and
+            (item.get("status") == "unknown" or item.get("unknown") is True)
+            for item in receipt_results
+        )
         records.append({
             "decision_id": did, "call_id": call_id, "execution_id": xid,
             "decision_name": ((d.get("intent") or {}).get("name")),
@@ -81,9 +88,10 @@ def trace(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
 
     referenced = {r["execution_id"] for r in records if r["execution_id"]}
     orphan_dispatch = sorted(set(by_execution) - referenced)
-    orphan_receipt = sorted({r for key, rows_ in by_call.items()
-                             for r in [_id((rows_[0].get("result") or {}), "execution")]
-                             if r and r not in referenced})
+    orphan_receipt = sorted({r for rows_ in by_call.values()
+                             for row in rows_
+                             for r in [_id((row.get("result") or {}), "execution")]
+                             if isinstance(row, dict) and r and r not in referenced})
     return {
         "records": records,
         "counts": dict(Counter(r["provenance"] for r in records)),

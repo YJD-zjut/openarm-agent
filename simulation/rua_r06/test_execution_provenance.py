@@ -54,4 +54,16 @@ class ExecutionProvenance(unittest.TestCase):
         self.assertIn("dispatch_before_execution", out["records"][0]["problems"])
         self.assertEqual(out["records"][0]["provenance"], "unbound")
 
+    def test_duplicate_receipt_keeps_unknown_visible(self):
+        raw=events()+[{"kind":"receipt", "call_id":"q", "result":{"execution":"x", "status":"unknown"}}]
+        out=trace(raw)
+        self.assertTrue(out["records"][0]["unknown"])
+        self.assertEqual(out["unknown_execution_ids"], ["x"])
+
+    def test_non_dict_receipt_result_is_unbound_without_crash(self):
+        raw=events(); raw[-1]["result"] = "malformed"
+        out=trace(raw)
+        self.assertIn("receipt_execution_mismatch", out["records"][0]["problems"])
+        self.assertEqual(out["records"][0]["provenance"], "unbound")
+
 if __name__ == "__main__": unittest.main()
