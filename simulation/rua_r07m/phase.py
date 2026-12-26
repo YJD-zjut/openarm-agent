@@ -7,6 +7,7 @@ from collections import Counter
 import json
 import math
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -19,7 +20,8 @@ def inspect(root):
     def records(path):
         return list(map(json.loads, data[f'{run}/{path}'].splitlines()))
 
-    receipts = [e['result'] for e in records(f'{run}.jsonl')
+    ledger, = [k.split("/")[1] for k in data if re.fullmatch(r"[a-f0-9]{32}/[a-f0-9]{32}\.jsonl", k)]
+    receipts = [e['result'] for e in records(ledger)
                 if e['kind'] == 'receipt' and e['result'].get('execution')]
     ops = records('control/audit.jsonl')
     assert [r['execution'] for r in receipts] == [o['receipt']['execution'] for o in ops[1:]]
