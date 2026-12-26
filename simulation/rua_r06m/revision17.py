@@ -51,7 +51,23 @@ def audit():
         if not (1 in p['objects']['19']['links'] and not p['fingers']):break
         settled.append(p)
     def dy(p):return (pos(a[-1])[1]-pos(p)[1])*1000
-    return dict(run=data['run'],source=data['integrity'],main=len(turns),
+    import base64, io
+    import numpy as np
+    from PIL import Image
+    def frame(key):
+        wire=json.loads(raw[data['run']+'/'+key+'.wire'])
+        panels=[m['content'] for m in wire['messages'] if isinstance(m['content'],list)]
+        uri=next(q['image_url']['url'] for q in panels[-1] if q['type']=='image_url')
+        return np.array(Image.open(io.BytesIO(base64.b64decode(uri.split(',')[1]))).convert('RGB'),dtype=int)
+    initial,side,current=map(frame,['1','r06-opinion/1','12'])
+    def blue(x):return (x[:,:,2]>x[:,:,0]) & (x[:,:,2]>x[:,:,1])
+    mask=blue(initial)&blue(side)&blue(current[:,:,::-1])
+    y,x=np.nonzero(mask)
+    pixels=dict(count=len(x),bbox=[int(x.min()),int(y.min()),int(x.max()),int(y.max())],
+                rgb_medians=[np.median(img[mask],axis=0).tolist() for img in [initial,side,current]])
+    assert [r['receipt']['saved']['revision'] for r in notes]==[1,2]
+    assert all(r['receipt']['saved']['value']==r['value'] for r in notes)
+    return dict(pixel_change=pixels,drift_from_end_mm=1000*max(dist(pos(p),pos(a[-1])) for p in settled),run=data['run'],source=data['integrity'],main=len(turns),
         cost=sum(item(i,'response')['usage']['total_tokens'] for i in range(1,len(turns)+1)),
         side=json.loads(raw[data['run']+'/r06-opinion/1.response'])['usage']['total_tokens'],
         notes=notes,observation=fresh,commands=[o['cmd'] for o in ops[1:]],steps=ops[-1]['end'],
