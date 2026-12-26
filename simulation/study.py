@@ -143,7 +143,18 @@ def perform(sim, n, a, group, events):
     return result
 
 
-def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
+def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
+        *, followup_tasks=()):
+    # Match r01_a11.trial: user messages after autonomous answers only.
+    # No scoring, automatic release, new physical permission or implicit action.
+    if not isinstance(followup_tasks, (list, tuple)) or any(
+        not isinstance(t, str) or not t.strip() for t in followup_tasks
+    ):
+        raise ValueError("expected nonempty followup strings")
+    if followup_tasks and not getattr(experiment, "open_cognition", False):
+        raise ValueError("followups require the open simulation profile")
+    followup_tasks = tuple(followup_tasks)
+    followups = iter(followup_tasks)
     start = clock()
     scene, group = key[:-1], key[-1]
     if experiment:
@@ -183,6 +194,11 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
         opened = getattr(experiment, "open_cognition", False)
         if opened != (budget is None) or opened and limit is not None:
             raise ValueError("inconsistent open cognition configuration")
+        if followup_tasks:
+            from rua_r05m.session_binding import fingerprint
+            put(sim.run / "instructions.json", dict(run_id=sim.run.name,
+                config_sha256=fingerprint(cfg), user_sha256=[
+                    fingerprint(t) for t in (task, *followup_tasks)]))
         from itertools import count
         for i in (count() if opened else range(budget)):
             if hasattr(experiment, 'tools_for'):
@@ -226,6 +242,23 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None):
             msg = choice["message"]
             hist.append(msg)
             if not msg.get("tool_calls"):
+                if followup_tasks:
+                    if sim.locked:
+                        ev["termination"] = "safety_stop"
+                        break
+                    if (choice.get("finish_reason") != "stop" or msg.get("role") != "assistant"
+                            or not isinstance(msg.get("content"), str) or not msg["content"].strip()
+                            or msg.get("tool_calls") not in (None, []) or msg.get("function_call")):
+                        ev["termination"] = "invalid_final"
+                        break
+                    task = next(followups, None)
+                    if task is not None:
+                        boundary = dict(after_turn=i, task=task, sim_s=float(sim.d.time),
+                                        run_id=sim.run.name, operation_number=len(sim.ops))
+                        ev.setdefault("research_followups", []).append(boundary)
+                        put(sim.run / f"{i}.followup.json", boundary)
+                        hist.append(dict(role="user", content=task))
+                        continue
                 ev["termination"] = choice["finish_reason"]
                 break
             images = []
