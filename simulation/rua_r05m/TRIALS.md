@@ -707,3 +707,4 @@ I01-R06PACK9 Monitor laptop isolated_job -m rua_r06m.suffix_unpack 9. S009 e47a1
 I01-R06GRIP9 Monitor laptop isolated_job -m rua_r06m.grip_transition. S003–009 original packets, XML and contact/timing, D046 side vs fingertip geometry, first carry vs closed command. No inference or simulation.
 M05-R06TWO3 Monitor laptop isolated_job -m rua_r06m.two_layout. 9ff3dcda plan. Seven static copies × 64 fixed attempts, only transform the second object with its surface. No dynamics, model or live dispatch.
 M05-R06TWO4 Monitor laptop isolated_job -m rua_r06m.two_witness --separated . 19124292 plan; same two-object witness with alternate registered red location, original control, single developer run, no model.
+M05-R06TWO5 Monitor laptop isolated_job -m rua_r06m.two_effect . Source TWO1 and TWO4, operation and stage identity, both objects on both windows, support and measured TCP. Read only.
