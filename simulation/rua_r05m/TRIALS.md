@@ -708,3 +708,4 @@ I01-R06GRIP9 Monitor laptop isolated_job -m rua_r06m.grip_transition. S003–009
 M05-R06TWO3 Monitor laptop isolated_job -m rua_r06m.two_layout. 9ff3dcda plan. Seven static copies × 64 fixed attempts, only transform the second object with its surface. No dynamics, model or live dispatch.
 M05-R06TWO4 Monitor laptop isolated_job -m rua_r06m.two_witness --separated . 19124292 plan; same two-object witness with alternate registered red location, original control, single developer run, no model.
 M05-R06TWO5 Monitor laptop isolated_job -m rua_r06m.two_effect . Source TWO1 and TWO4, operation and stage identity, both objects on both windows, support and measured TCP. Read only.
+I01-R06JOIN1 Monitor laptop isolated_job -m unittest -v rua_g.test_open rua_r06m.test_continuation . Prior and candidate request loop, followups, isolation, unknown, controls. No physical integration or requests.
