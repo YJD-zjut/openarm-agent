@@ -27,3 +27,5 @@ experience_index.py复用R05 experience_source.delivered，把原生工具调用
 
 ## S11真实上下文与缓存遥测
 cache_audit.py从原preflight/wire/delivery/charge及后端timings逐项重算六会话，不新增推理。313项主请求均校验实收wire、cached+fresh=prompt、generation与累计费用。各组复用/未复用请求的前填充与请求时间见results/R06S00*/cache.json。不同提示长度、动作与生成量未匹配，不宣称缓存造成净加速；旁路成本另在score中，不纳入此主请求分母。真实缓存键、驻留字节及请求峰值尚未核，不因后端报cache_n便将S11整体置完成。命令 python -m rua_r06.cache_audit runs/<原run>，保持未知尾段原成绩与隔离。
+
+I06监工反馈后的来源修正：索引新增active_goal_at_request（原preflight时刻的真实活动目标），与原goal/decision绑定分列；decision_record区分unique/not_recorded/ambiguous，未记录不生成伪decision。重算S001–007共449条交换，25项没有独立decision事件，但全部可核请求时活动目标；其余424项唯一绑定。模型工具清单、原结果及监督null不变。多候选事件不会再被字典末项静默覆盖。程序子调用覆盖仍未补齐，不能据此宣称完整决策图。

@@ -9,11 +9,15 @@ def index(root):
     events=lines(next(root.glob('?'*32+'.jsonl')))
     check(events[-1]['kind']=='end','nonterminal')
     dispatches={e['execution']:e for e in events if e['kind']=='dispatch'}
-    intents={e['intent']['call_id']:e for e in events if e['kind']=='decision' and 'call_id' in e.get('intent',{})}
-    goal=None;goals={}
+    intents={}
+    for e in events:
+        if e['kind']=='decision' and 'call_id' in e.get('intent',{}):
+            intents.setdefault(e['intent']['call_id'],[]).append(e)
+    goal=None;goals={};request_goals={}
     for e in events:
         if e['kind'] in ('current_user_task','research_followup'):goal=e['id']
         if e['kind']=='decision':goals[e['id']]=goal
+        if e['kind']=='preflight':request_goals[e['turn']]=goal
     rows=[];not_delivered=[]
     for path in sorted(root.glob('*.response'),key=lambda p:int(p.stem)):
         turn=int(path.stem)
@@ -28,11 +32,14 @@ def index(root):
             except ValueError as error:
                 not_delivered.append(dict(turn=turn,call_id=cid,reason=str(error)))
                 continue
-            decision=intents.get(cid)
+            candidates=intents.get(cid,[])
+            decision=candidates[0] if len(candidates)==1 else None
             receipts=[e for e in events if e['kind']=='receipt' and e['call_id']==cid]
             ex=[r['result'].get('execution') for r in receipts if r['result'].get('execution')]
             rows.append(dict(turn=turn,call_id=cid,tool=call['function']['name'],
                 goal=goals.get(decision['id']) if decision else None,
+                active_goal_at_request=request_goals[turn],
+                decision_record='unique' if len(candidates)==1 else 'not_recorded' if not candidates else 'ambiguous',
                 decision=decision['id'] if decision else None,
                 execution_refs=ex,dispatches=[dispatches[k] for k in ex if k in dispatches],
                 source=source,conditions=conditions,
