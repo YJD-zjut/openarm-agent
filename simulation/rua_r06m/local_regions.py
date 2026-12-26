@@ -14,6 +14,7 @@ from agent import spec
 from openarm_mcp.segment import png_mask
 from rua_r04.history import frame
 from rua_r04b.review import info
+from rua_perception.observation import Observation
 from .autonomous import PreviewRelocate
 from .probability_regions import ProbabilityRegions,segment_observation
 
@@ -23,7 +24,12 @@ def source(sim,*,source_kind,camera,snapshot_id=None,reference=None,revision=Non
         if not snapshot_id or reference is not None or revision is not None:
             raise ValueError('snapshot_id required without recording reference/revision')
         info(sim,snapshot_id,camera)
-        obs=sim.cameras_by_id[snapshot_id,camera]
+        original=sim.cameras_by_id[snapshot_id,camera]
+        # The legacy snapshot Observation only embeds state_id/time. Obtain the
+        # richer measurement by that exact captured ID, never from current FK.
+        body=sim.memory.body(snapshot_id)['measurement']
+        obs=Observation(original.identity,original.rgb,original.view.depth,original.K,
+                        np.asarray(original.view.source['T_base_camera']),body)
         archive=dict(source_kind=source_kind,camera=camera,snapshot_id=snapshot_id)
     elif source_kind=='recorded_view':
         if snapshot_id is not None or not reference or type(revision) is not int:

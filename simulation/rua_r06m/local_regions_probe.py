@@ -46,6 +46,9 @@ def main():
         result,_=call('segment_evidence',dict(source_kind='snapshot',camera='d415',snapshot_id=sid,description='blue cube'))
         assert 'error' not in result
         key=result['query_id'];obs=sim.cameras_by_id[sid,'d415']
+        assert result['result']['source']['body']==sim.memory.body(sid)['measurement']
+        assert result['result']['source']['body']['joints']
+        assert result['result']['source']['body']['tcp_m']
         all_regions=result['result']['regions']
         read,_=call('read_semantic_regions',dict(query_id=key,limit=1))
         assert read['result']['total_components']==len(all_regions)
