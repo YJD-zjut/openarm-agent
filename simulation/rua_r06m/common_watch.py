@@ -14,7 +14,7 @@ for name in git('ls-tree','-r',base,'simulation','src','integrations/codex_opena
     if path.endswith(('.py','.json')) and (root/path).is_file():
         files[path]=info.split()[2]
 selected=['simulation/rua_r05m/binding_identity.py']+['simulation/rua_r06m/'+name+'.py' for name in
-    'axis_scope body_view clip_local_service clip_service_worker continuation cross_view local_bridge local_regions motion_read openarm_feed probability_regions reach_band relative_placement semantic_watch space visible_change watch_entry'.split()]
+    'axis_scope body_view clip_local_service clip_service_worker continuation cross_view local_bridge local_regions motion_context motion_read openarm_feed probability_regions reach_band relative_placement semantic_watch space visible_change watch_entry'.split()]
 def blob(data):
     return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
 for path in selected:
