@@ -345,3 +345,7 @@ Local isolated unit evorua-R05M-I01-R07CJ1 on laptop using isolated_job.py, sour
 I01-R07CJ2 [Monitor][HC] R07-C Supply pinned 81de53a1 flash module omitted from J1 overlay and retain the complete suite. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CJ2 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.joint. Logs, source and outcome under R05M-jobs/I01-R07CJ2. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CX8 [Monitor][HC] R07-C Independently reconstruct the new bound from XML pad radii and nineteen measured point versus visible component extrema. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CX8 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.topology. Logs, source and outcome under R05M-jobs/I01-R07CX8. No automatic retries, school, training, external models, hardware or production.
