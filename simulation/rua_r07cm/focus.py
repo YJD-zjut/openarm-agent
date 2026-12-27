@@ -21,6 +21,22 @@ def fixed(a, b):
             and np.array_equal(a.view.source['T_base_camera'], b.view.source['T_base_camera']))
 
 
+def _fixed_cell(first, now, sl):
+    # Same sensor rays and units as B contrast. Avoid materializing a dense
+    # change image on an explicit local read. Never use on a moving view.
+    if not fixed(first, now):
+        return None
+    valid = first.view.valid[sl] & now.view.valid[sl]
+    z = now.view.depth[sl]
+    scale = np.sqrt(first.K[0, 0] * first.K[1, 1])
+    err = np.zeros_like(z, dtype=np.float32)
+    np.divide((z - first.view.depth[sl]) * scale, z, out=err, where=valid)
+    weights = valid / (1. + err * err)
+    d = now.rgb[sl].astype(np.float32) - first.rgb[sl]
+    energy = np.ptp(d, axis=2) * weights
+    return tuple(reduce_grid(a)[0,0] for a in (energy,weights))
+
+
 def reduce_grid(data):
     """Use exact edge rectangles even when width/height are not divisible by CELL."""
     vertical = np.add.reduceat(data, np.arange(0, data.shape[0], CELL), axis=0,
@@ -81,12 +97,7 @@ def location(reader, focus):
             grids = idx.sketch[k]
             pair = (g[i, j] for g in grids) if grids is not None else None
         else:
-            obs = reader._obs(r)
-            pair = None
-            if fixed(first, obs):
-                _, energy, weight = contrast(first, obs)
-                # Same reduction order as the prepared path, on just this tile.
-                pair = (reduce_grid(a[sl])[0, 0] for a in (energy, weight))
+            pair = _fixed_cell(first, reader._obs(r), sl)
         if pair is None:
             scores.append(dict(revision=k, status='rays_changed'))
             continue
