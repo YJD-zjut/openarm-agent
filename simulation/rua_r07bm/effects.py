@@ -168,7 +168,8 @@ def audit(job):
     # intervention trace determines the physical condition, never a mode name.
     marks=lines(p/'fixture.jsonl')
     cmd=read(job/'request')['argv']
-    planned=cmd[cmd.index('rua_r07bm.transfer')+3]
+    entry = 'rua_r07cm.late' if 'rua_r07cm.late' in cmd else 'rua_r07bm.transfer'
+    planned=cmd[cmd.index(entry)+3]
     assert len(marks) in (1,2) and abs(marks[0]['t']-1.5)<1e-8
     if len(marks)==2:
         assert abs(marks[1]['t']-4)<1e-8 and marks[1]['after']==marks[0]['before']
