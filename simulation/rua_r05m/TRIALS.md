@@ -209,3 +209,7 @@ Local isolated unit evorua-R05M-M01-R07BW4 on laptop with existing isolated_job.
 I01-R07BE7 [Monitor][HC] R07-B Apply A phase check to all four B raw ledgers. On 19 measured points, test translation-only sign sensitivity to site vs packet. Isolate W4 and matched BL archived pixel, input tensor, decoded map, component, intent and effect differences when BL11 is not byte-identical to BL9. Reuse E6, W4 and X1. Zero calls or integrations.
 
 Local isolated unit evorua-R05M-I01-R07BE7 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.resolution. Logs, source and outcome under R05M-jobs/I01-R07BE7. No automatic retries, school, training, real robot or production.
+
+I01-R07BE8 [Monitor][HC] R07-B Independent reproduction of all 105 archived dual publication ranks vs 3a783e38 and actual preflight prefix plus received subset. Transfer the same consecutive ranking to recorded D415, all twelve raw trials bound at their read watermarks, and report whether either endpoint falls in each intervention. Include no-change, wrong-referent and registration mismatch. No new policy, model, integration or write.
+
+Local isolated unit evorua-R05M-I01-R07BE8 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.prefix. Logs, source and outcome under R05M-jobs/I01-R07BE8. No automatic retries, school, training, real robot or production.
