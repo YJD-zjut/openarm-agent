@@ -188,3 +188,7 @@ Local isolated unit evorua-R05M-I01-R07BX4 on laptop with existing isolated_job.
 M01-R07BW2 [Monitor][HC] R07-B On the frozen BL8 first operation replay its actual D415 publications to a new index attached by the following task. Expect unchanged selectable addresses and no authorization. Check whether the second consumer is wrongly named producer of the earlier exposure. No simulator or inference. Original frames read-only.
 
 Local isolated unit evorua-R05M-M01-R07BW2 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.backlog. Logs, source and outcome under R05M-jobs/M01-R07BW2. No automatic retries, school, training, real robot or production.
+
+M01-R07BW3 [Monitor][HC] R07-B Same BL8 prefix with unbound task, synthetic windows on copied gaps, identity, altered bytes and timing, plus speculative scheduling checks. Covers normal caller, data copy only, no new model or control. Real follow-up attribution to be independently checked with BL10/11.
+
+Local isolated unit evorua-R05M-M01-R07BW3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.test_read. Logs, source and outcome under R05M-jobs/M01-R07BW3. No automatic retries, school, training, real robot or production.

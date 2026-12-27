@@ -103,7 +103,9 @@ class Fixture:
         elif i == 1 and 'reference' in result(0):
             name, args = 'index_motion_history', dict(reference=result(0)['reference'],camera='d415',
                 selection='latest' if self.mode == 'latest' else 'change',
-                description='red block', prefetch=self.mode == 'prefetch')
+                description='red block', prefetch=self.mode in ('prefetch','deferred'))
+            if self.mode == 'deferred':
+                args['after_sample'] = True
         elif i == 2 and 'index_id' in result(1):
             name = 'get_robot_snapshot'
         elif i == 3 and 'snapshot_id' in result(2):
@@ -141,7 +143,7 @@ class Fixture:
 
 def main():
     p = ArgumentParser()
-    p.add_argument('mode', choices=('latest','change','prefetch'))
+    p.add_argument('mode', choices=('latest','change','prefetch','deferred'))
     p.add_argument('layout', choices=('west','east'))
     p.add_argument('condition', choices=('pulse','constant','other','stays'))
     p.add_argument('--port', type=int, default=19308)
