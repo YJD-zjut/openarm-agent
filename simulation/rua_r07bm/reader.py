@@ -245,9 +245,14 @@ class MotionHistory:
             result = super().call(sim, name, args, events)
             end = monotonic_ns()
             stream = getattr(sim, 'stream', None)
-            if stream is not None and stream.log and stream.log[-1].get('published_ns', -1) >= begin:
-                self._capture_windows.record((sim.run.name, stream.reference),
-                                             begin, end, task_ref(events))
+            # A partial stream during teardown must not turn a completed or
+            # unknown physical receipt into an observer-side exception.
+            log = getattr(stream, 'log', None)
+            last = log[-1] if isinstance(log, list) and log else None
+            published = last.get('published_ns') if isinstance(last, dict) else None
+            ref = getattr(stream, 'reference', None)
+            if type(published) is int and begin <= published < end and isinstance(ref, str):
+                self._capture_windows.record((sim.run.name, ref), begin, end, task_ref(events))
             return result
         try:
             if name == 'index_motion_history':

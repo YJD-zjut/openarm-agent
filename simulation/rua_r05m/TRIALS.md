@@ -213,3 +213,7 @@ Local isolated unit evorua-R05M-I01-R07BE7 on laptop with existing isolated_job.
 I01-R07BE8 [Monitor][HC] R07-B Independent reproduction of all 105 archived dual publication ranks vs 3a783e38 and actual preflight prefix plus received subset. Transfer the same consecutive ranking to recorded D415, all twelve raw trials bound at their read watermarks, and report whether either endpoint falls in each intervention. Include no-change, wrong-referent and registration mismatch. No new policy, model, integration or write.
 
 Local isolated unit evorua-R05M-I01-R07BE8 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.prefix. Logs, source and outcome under R05M-jobs/I01-R07BE8. No automatic retries, school, training, real robot or production.
+
+I01-R07BJ1 [Monitor][HC] R07-B Final B-I01 incremental interface check. Overlay pinned 3a783e38 modules read-only without changing an entry point. Check optional adapters preserve Single and Pair tools, writes, receipts during partial stream teardown, clocks, address module and joint regression suites. Zero inference, physics or dispatch. No new trial.
+
+Local isolated unit evorua-R05M-I01-R07BJ1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.joint. Logs, source and outcome under R05M-jobs/I01-R07BJ1. No automatic retries, school, training, real robot or production.
