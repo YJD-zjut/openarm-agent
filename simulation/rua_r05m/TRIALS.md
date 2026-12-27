@@ -321,3 +321,7 @@ Local isolated unit evorua-R05M-I01-R07CY4 on laptop using isolated_job.py, sour
 I01-R07CX7 [Monitor][HC] R07-C Check S210 actual motion prior to gallery exposure as well as the unknown contact stop and delivery. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CX7 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.dispatch_history R07S210:de06d4ae. Logs, source and outcome under R05M-jobs/I01-R07CX7. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CG6 [Monitor][HC] R07-C Verify optional labelled raster scale on original S210 packets and corner occlusion on synthetic cells. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CG6 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_labels. Logs, source and outcome under R05M-jobs/I01-R07CG6. No automatic retries, school, training, external models, hardware or production.
