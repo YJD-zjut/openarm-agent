@@ -21,7 +21,7 @@ from rua_r07bm.joint import stage,git,OUT,SRC,Joint
 
 
 PIN='81de53a117c0fbcd71e09912566aaf52ecb79821'
-FROZEN=['rua_r05/run','rua_r06/signal','rua_r06/draft_trace','rua_r07c/region',
+FROZEN=['rua_r05/run','rua_r06/signal','rua_r06/draft_trace','rua_r07c/region','rua_r07c/flash',
         'rua_r07c/test_region','rua_r07c/test_gallery_contract','rua_r07c/test_history',
         'rua_r07cm/gallery']
 
