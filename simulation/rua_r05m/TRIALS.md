@@ -277,3 +277,7 @@ Local isolated unit evorua-R05M-M05-R07CL9 on laptop using isolated_job.py, sour
 I01-R07CY1 [Monitor][HC] R07-C Trace late questions through nine actual OpenArm raw sensor and contact streams. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CY1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late_check L1R L2 L3 L4 L5 L6 L7 L8 L9. Logs, source and outcome under R05M-jobs/I01-R07CY1. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CY2 [Monitor][HC] R07-C Measure Y1 exact RGB-D mismatch across all matched sensor prefixes without changing acceptance. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CY2 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.sensitivity. Logs, source and outcome under R05M-jobs/I01-R07CY2. No automatic retries, school, training, external models, hardware or production.
