@@ -192,3 +192,8 @@ Local isolated unit evorua-R05M-M01-R07BW2 on laptop with existing isolated_job.
 M01-R07BW3 [Monitor][HC] R07-B Same BL8 prefix with unbound task, synthetic windows on copied gaps, identity, altered bytes and timing, plus speculative scheduling checks. Covers normal caller, data copy only, no new model or control. Real follow-up attribution to be independently checked with BL10/11.
 
 Local isolated unit evorua-R05M-M01-R07BW3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.test_read. Logs, source and outcome under R05M-jobs/M01-R07BW3. No automatic retries, school, training, real robot or production.
+
+[Monitor][HC] R07-B BL10/11. Fixed same source at registration. Laptop standalone user services via simulation/rua_r05m/isolated_job.py, logs + specialist receipts under ~/evorua-sim-runtime/R05M-jobs/<ID>/, raw run pointed to by run in that directory. Developer conditional OpenArm simulation, one original held load, two separate optical layouts. Compare to BL2R/4 on demand and BL8/9 immediate prefetch. See rua_r07bm/PROTOCOL.md. Only local CLIPSeg via verified resident, isolated single writer, serial trials, no model policy, outside service, school, training or hardware. Do not reissue unknowns or retry.
+
+M05-R07BL10 evorua-R05M-M05-R07BL10 -m rua_r07bm.transfer deferred west pulse --port 19320
+M05-R07BL11 evorua-R05M-M05-R07BL11 -m rua_r07bm.transfer deferred east pulse --port 19321
