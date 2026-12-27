@@ -265,3 +265,7 @@ Local isolated unit evorua-R05M-M05-R07CL7 on laptop using isolated_job.py, sour
 I01-R07CX3 [Monitor][HC] R07-C Separate original unknown dispatch evidence from clean-trajectory checker that rejected the nine contact flags. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CX3 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.panda_region stopped. Logs, source and outcome under R05M-jobs/I01-R07CX3. No automatic retries, school, training, external models, hardware or production.
+
+M05-R07CL8 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer latest read on east stays with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures. Explicit late query on most recent frame with continuing marker as positive control; compare L9 prepared.
+
+Local isolated unit evorua-R05M-M05-R07CL8 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late latest east stays --flash --port 19339. Logs, source and outcome under R05M-jobs/M05-R07CL8. No automatic retries, school, training, external models, hardware or production.
