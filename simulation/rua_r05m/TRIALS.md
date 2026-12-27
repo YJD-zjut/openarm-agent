@@ -337,3 +337,7 @@ Local isolated unit evorua-R05M-I01-R07CG8 on laptop using isolated_job.py, sour
 M02-R07CD1 [Monitor][HC] R07-C Original L2 fixed-input reader competition per PROTOCOL.md. Real local resident CLIPSeg on GPU0 via private loopback 19338, no VLM or simulation. Three new read scopes, no contact, replay of commands or change to old evidence.
 
 Local isolated unit evorua-R05M-M02-R07CD1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.competition 19338. Logs, source and outcome under R05M-jobs/M02-R07CD1. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CJ1 [Monitor][HC] R07-C Compose 81de53a1 region and history with Monitor provenance and optional OpenArm queries including original BL8 and adverse interior planes. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CJ1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.joint. Logs, source and outcome under R05M-jobs/I01-R07CJ1. No automatic retries, school, training, external models, hardware or production.
