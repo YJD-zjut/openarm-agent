@@ -13,6 +13,8 @@ for d in rua_r07b/results/R07S*;do
  "$P" -m rua_r07.timeline "$root" >"$out/timeline.json"
  "$P" -m rua_r07.receipts "$root" >"$out/receipts.json"
  "$P" -m rua_r07b.measure "$root" >"$out/measure.json"
+ "$P" -m rua_r07b.check_index "$root" >"$out/index.json"
  for f in "$out"/*.json;do cmp "$f" "$d/${f##*/}";done
  echo "$d OK"
 done
+"$P" -m rua_r07b.check_controls
