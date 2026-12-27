@@ -114,3 +114,7 @@ Local isolated unit evorua-R05M-I01-R07J1 on laptop with the existing isolated_j
 M02-R07BH1 [Monitor][HC] R07-B Project on the original R07S001..3 and read the archived C timestamps without clock conversion. Compare unchanged unrelated requests, invalid reads and valid namespaces. Synthetic counterchecks only. No policy or physics.
 
 Local isolated unit evorua-R05M-M02-R07BH1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.check_addresses. Logs, source and outcome under R05M-jobs/M02-R07BH1. No automatic retries, school, training, real robot or production.
+
+M01-R07BD1 [Monitor][HC] R07-B First historical comparison, no physical writes. Local resident CLIPSeg CUDA port 19308, no policy. R07S002 agentview published 70/75 red and blue. Same original D415 red block query on delayed last Inbox vs peak normalized co-visible chromatic change (all rows retained including D435 motion). Existing R04 E05 change/constant/other/same-color and W1. Compare visible region responses with original exposure times, no outcome-based threshold changes. All poses and prompts frozen.
+
+Local isolated unit evorua-R05M-M01-R07BD1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.archive. Logs, source and outcome under R05M-jobs/M01-R07BD1. No automatic retries, school, training, real robot or production.
