@@ -168,3 +168,7 @@ Local isolated unit evorua-R05M-I01-R07BE4 on laptop with existing isolated_job.
 I01-R07BE5 [Monitor][HC] R07-B E4 produced all ten run audits then failed paired raw metadata equality, preserve it. Independently report exact metadata, material, pixels, motion, state and outcome equality dimensions for every pair. No new inference or control.
 
 Local isolated unit evorua-R05M-I01-R07BE5 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.paired_effects. Logs, source and outcome under R05M-jobs/I01-R07BE5. No automatic retries, school, training, real robot or production.
+
+I01-R07BX1 [Monitor][HC] R07-B Independent archive audit, original ea44ca5c and A archive. All 4 natural trials, 2 history probes and 2 physical counterfactuals. Reconstruct from raw bytes without using published scores. No robot, model calls or integration steps.
+
+Local isolated unit evorua-R05M-I01-R07BX1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.cross. Logs, source and outcome under R05M-jobs/I01-R07BX1. No automatic retries, school, training, real robot or production.
