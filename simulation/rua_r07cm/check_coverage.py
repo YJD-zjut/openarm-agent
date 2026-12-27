@@ -47,6 +47,9 @@ class Callback:
         return 'same event'
 
     def actor(self, cid, name, args):
+        if self.window:
+            data = {k:v for k,v in self.window.items() if k not in ('kind','id','wall_ns')}
+            assert self.event('latest_window',**data)=='same event'
         self.extra=self.picture
         return self.receipt
 
@@ -82,8 +85,7 @@ def calls(run, ev):
                     dict(seen=[]),dict(seen=[w['end']+1]),dict(projected=False),dict(stages=[]),
                     dict(seen=w['seen']*2),dict(end=w['end']+1)):
             # Synthetic variations of the coverage metadata only.
-            obj.window=dict(w,**bad, **({} if 'stages' in bad else {'stages':[]}
-                if 'task' in bad else {}))
+            obj.window=dict(w,**bad)
             assert obj.actor(cid,'move',{})==receipt
         obj.window=w
         obj.unknown=True
