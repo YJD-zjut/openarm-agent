@@ -71,6 +71,7 @@ class Timeline:
         self.scope = scope
         self.camera = camera
         self.rows = []
+        self.gaps = []
         self.initial = self.peak = None
         self.index_ns = 0
 
@@ -79,6 +80,8 @@ class Timeline:
         if (src['run'], src['reference']) != self.scope:
             raise ValueError('foreign run or subscription')
         revisions = sorted(v['revision'] for v in src['views'].values())
+        if not revisions or len(revisions) != len(set(revisions)):
+            raise ValueError('missing or reused native revision')
         first, last = revisions[0], revisions[-1]
         if not all(type(r) is int and r > 0 for r in revisions) or last != src['step']:
             raise ValueError('invalid native revisions')
@@ -98,6 +101,13 @@ class Timeline:
         row = Sample(first, last, src['sim_s'], src['state']['state_id'], src['evidence'],
                      view and view['revision'], view and view['evidence'],
                      src['state'].get('finger_contacts'), stats)
+        # Two cameras can share a measured state but each has its own
+        # revision. Do not hide a lost publication inside such a pair.
+        prev = self.rows[-1].end if self.rows else 0
+        for revision in revisions:
+            if revision > prev + 1:
+                self.gaps.append((prev+1, revision-1))
+            prev = revision
         self.rows.append(row)
         if stats and stats['mean_change'] is not None and (
                 self.peak is None or stats['mean_change'] > self.peak.overlap['mean_change']):
@@ -110,6 +120,7 @@ class Timeline:
         return dict(run=self.scope[0], reference=self.scope[1], camera=self.camera,
                     samples=len(self.rows), through_revision=self.rows[-1].end if self.rows else None,
                     peak_revision=self.peak.camera_revision if self.peak else None,
-                    sampled_edges=edges, index_ns=self.index_ns,
+                    sampled_edges=edges, missing_revision_ranges=list(self.gaps),
+                    index_ns=self.index_ns,
                     meaning='Largest measured chromatic change on depth-compatible rays. '
                             'Contact edges bracket samples. Neither identifies a cause or permits action.')
