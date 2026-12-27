@@ -72,7 +72,8 @@ def sheet(keys, load, *, native=False, labels=False):
             draw.rectangle((0, 0, min(frame.width, 72), 18), fill=(245,245,245))
             draw.text((2, 2), f'step {k}', fill=(0,0,0))
         if (w, h) != frame.size:
-            frame = frame.resize((w, h), Image.Resampling.BOX)
+            resampling = getattr(Image, 'Resampling', Image)
+            frame = frame.resize((w, h), resampling.BOX)
         tile = frame.tobytes()
         canvas.paste(frame, ((i % cols)*w, (i // cols)*h))
         sources.append(dict(src, key=k, tile_sha256=sha256(tile).hexdigest()))
