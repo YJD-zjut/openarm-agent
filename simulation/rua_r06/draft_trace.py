@@ -15,11 +15,11 @@ def trace(root):
     index=unique(events,'id')
     config,=[x for x in events if x['kind']=='r05_config']
     tag=config['tag']
-    air=tag in ('R06S025','R06S026','R06S034','R06S035','R06S036','R06S037','R06S038','R06S039','R07S001','R07S002','R07S003')
+    air=tag in ('R06S025','R06S026','R06S034','R06S035','R06S036','R06S037','R06S038','R06S039','R07S001','R07S002','R07S003','R07S101','R07S102','R07S103','R07S104')
     check(air or tag in {f'R06S{i:03}' for i in (*range(14,20),27,28,29,30,32,33)},'draft run')
     goal,=[x for x in events if x['kind']=='current_user_task']
     check(config['task']==goal['task']==Path(__file__).with_name('air_task.txt' if air else 'draft_task.txt').read_text().strip(),'task')
-    verify_boxes(root/'actual.xml','R05W')
+    verify_boxes(root/'actual.xml','R07W' if tag in ('R07S103','R07S104') else 'R05W')
     ops=lines(root/'control/audit.jsonl')
     unknown=None
     if events[-1].get('unknown'):

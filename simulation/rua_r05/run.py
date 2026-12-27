@@ -37,6 +37,7 @@ def arguments(argv=None):
     p.add_argument('--point-sheet', action='store_true', help='Retain same-capture measurements when history is paged')
     p.add_argument('--task-boundaries', action='store_true', help='Keep current-goal historical execution boundaries when context is paged')
     p.add_argument('--release-scope',action='store_true',help='Describe existing release continuity semantics')
+    p.add_argument('--pad-relations',action='store_true')
     a = p.parse_args(argv)
     if not a.id.startswith(('R05S','R06S','R07S')) or not a.id.isalnum():
         p.error('id must be an alphanumeric R05S, R06S or R07S identity')
@@ -57,7 +58,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     # evaluation geometry, action sequences or historical trajectories are read.
     if signal is not None:
         from rua_r06.signal import PROFILES
-        if (not a.id.startswith(('R06S','R07S')) or a.scene!='R05W' or not a.duplex or not a.directed_empty
+        if (not a.id.startswith(('R06S','R07S')) or a.scene not in ('R05W','R07W') or not a.duplex or not a.directed_empty
                 or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial','latest-after','latest-during') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
     cfg = config(a.scene, paced=True)
@@ -70,7 +71,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -121,6 +122,10 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             from rua_r06.latest import Latest
             observer=Latest if review_mode.startswith('latest-') else Watch
             policy=type('MotionSession',(observer,RetainLock,policy),dict(review_mode=review_mode))
+        if getattr(a,'pad_relations',False):
+            if not a.world_delta:raise ValueError('requires world_delta')
+            from rua_r07b.spatial import SpatialRead
+            policy=type('SpatialSession',(SpatialRead,policy),{})
         s = policy(b, 'conditional')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
