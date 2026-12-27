@@ -59,11 +59,16 @@ def check_case(run,tag,turn,raw,ev,pre,seen):
     seen.update(c for c,_,_ in expected)
     if not any(n=="save_asset" for c,n,a in expected):
         return
-    snap=one(json.loads(m["content"][0]["text"])["snapshot"] for m in wire["messages"]
+    views=[json.loads(m["content"][0]["text"])["snapshot"] for m in wire["messages"]
              if m["role"]=="user" and isinstance(m["content"],list)
-             and m["content"][0].get("text","").startswith('{"snapshot":'))
-    snap_id=snap["snapshot_id"]
-    assert any(e["snapshot_id"]==snap_id for e in ev["sample"])
+             and m["content"][0].get("text","").startswith('{"snapshot":')]
+    # A standalone draft is legal with only historical images. Do not
+    # synthesize a task snapshot from the last published sensor step.
+    snap=one(views) if views else None
+    snap_id=snap["snapshot_id"] if snap else None
+    assert snap is None or any(e["snapshot_id"]==snap_id for e in ev["sample"])
+    if len(expected)>1:
+        assert snap is not None  # all five mixed packets in this archive
     cid,_,note=one(c for c in expected if c[1]=="save_asset")
     old=session_at(snap,before)
     prior=Full.parse_calls(old,packet,snap,spatial=True)
@@ -76,6 +81,7 @@ def check_case(run,tag,turn,raw,ev,pre,seen):
         assert prior==candidate==expected
         saved=one(e for e in ev["asset_result"] if e["call_id"]==cid)["result"]["saved"]
         assert saved["value"]==note["value"] and saved["key"]==note["key"]
+        assert saved["provenance"]["snapshot_id"]==snap_id
         return dict(facts, historical_written=saved["revision"], replay=None)
     assert all(k=="invalid_batch" for _,k,_ in prior)
     for ident,_,_ in expected:

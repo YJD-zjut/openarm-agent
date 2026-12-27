@@ -180,3 +180,7 @@ Local isolated unit evorua-R05M-I01-R07BX2 on laptop with existing isolated_job.
 I01-R07BX3 [Monitor][HC] R07-B X2 stopped on legacy relative views import before replay. Load same pinned a0-views as H1. Same four packets sets, custody and geometry checks. Nothing dispatched.
 
 Local isolated unit evorua-R05M-I01-R07BX3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.drafts. Logs, source and outcome under R05M-jobs/I01-R07BX3. No automatic retries, school, training, real robot or production.
+
+I01-R07BX4 [Monitor][HC] R07-B X3 assumed current snapshot for standalone draft too. S103.12 saved from history only. Keep snapshot null and reconcile with actual note provenance, preserve frozen-view requirement for mixed batch probe. Original X2 scope, no policies or writes to archives.
+
+Local isolated unit evorua-R05M-I01-R07BX4 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.drafts. Logs, source and outcome under R05M-jobs/I01-R07BX4. No automatic retries, school, training, real robot or production.
