@@ -205,3 +205,7 @@ Local isolated unit evorua-R05M-I01-R07BE6 on laptop with existing isolated_job.
 M01-R07BW4 [Monitor][HC] R07-B Real isolated two-camera same-time witness with two task changes and repeated text, later attach, subscription replacement and stop. Verify delivered original pixels, provenance triples and zero operations before passive tail. Native simulation initialisation only. No VLM, specialist, network or motion tool.
 
 Local isolated unit evorua-R05M-M01-R07BW4 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.boundary. Logs, source and outcome under R05M-jobs/M01-R07BW4. No automatic retries, school, training, real robot or production.
+
+I01-R07BE7 [Monitor][HC] R07-B Apply A phase check to all four B raw ledgers. On 19 measured points, test translation-only sign sensitivity to site vs packet. Isolate W4 and matched BL archived pixel, input tensor, decoded map, component, intent and effect differences when BL11 is not byte-identical to BL9. Reuse E6, W4 and X1. Zero calls or integrations.
+
+Local isolated unit evorua-R05M-I01-R07BE7 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.resolution. Logs, source and outcome under R05M-jobs/I01-R07BE7. No automatic retries, school, training, real robot or production.
