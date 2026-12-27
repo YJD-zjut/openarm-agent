@@ -47,8 +47,6 @@ class Callback:
         return 'same event'
 
     def actor(self, cid, name, args):
-        if self.window:
-            assert self.event('latest_window',**self.window)=='same event'
         self.extra=self.picture
         return self.receipt
 

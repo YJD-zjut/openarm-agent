@@ -289,3 +289,7 @@ Local isolated unit evorua-R05M-I01-R07CX4 on laptop using isolated_job.py, sour
 I01-R07CG2 [Monitor][HC] R07-C Carry Scientist 2e5d7dd1 native fit and test explicit projection coverage on S203 and S205R. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CG2 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_coverage. Logs, source and outcome under R05M-jobs/I01-R07CG2. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CG3 [Monitor][HC] R07-C Repeat native projection contract after callback fix; no model, simulator or policy execution. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CG3 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_coverage. Logs, source and outcome under R05M-jobs/I01-R07CG3. No automatic retries, school, training, external models, hardware or production.
