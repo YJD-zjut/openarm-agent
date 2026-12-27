@@ -1,0 +1,226 @@
+{
+  "change": {
+    "kind": "renderer_change_after_sample",
+    "step": 89,
+    "sim": 4.449999999999732,
+    "ns": 1325208106953
+  },
+  "pair": [
+    {
+      "step": 85,
+      "sim": 4.249999999999754,
+      "capture": 1317948371767,
+      "pixels": 843,
+      "bbox": [
+        110,
+        231,
+        136,
+        264
+      ]
+    },
+    {
+      "step": 90,
+      "sim": 4.499999999999726,
+      "capture": 1325255601153,
+      "pixels": 860,
+      "bbox": [
+        110,
+        87,
+        247,
+        264
+      ]
+    }
+  ],
+  "stages": [
+    [
+      90,
+      59.96
+    ],
+    [
+      95,
+      311.724
+    ]
+  ],
+  "return_ms": 460.813,
+  "turns": [
+    {
+      "turn": 16,
+      "preflight_ms": 1112.059,
+      "tools": [
+        "observe"
+      ],
+      "statement": "The box is held clear (opposed contact, gap 0.0515 m). The signal cube now appears RED \u2014 positive Y. Let me confirm with a fresh observation before transporting."
+    },
+    {
+      "turn": 17,
+      "preflight_ms": 4971.866,
+      "tools": [
+        "save_asset",
+        "move"
+      ],
+      "statement": "The box is held clear of the table (opposed contact confirmed, gap 0.0515 m). The signal cube is now RED \u2192 positive Y. Original box position was y \u2248 0.14, so I'll transport to y \u2248 0.195 (+5.5 cm)."
+    },
+    {
+      "turn": 18,
+      "preflight_ms": 13503.42,
+      "tools": [
+        "move"
+      ],
+      "statement": null
+    },
+    {
+      "turn": 19,
+      "preflight_ms": 17470.07,
+      "tools": [
+        "observe"
+      ],
+      "statement": null
+    },
+    {
+      "turn": 20,
+      "preflight_ms": 20531.045,
+      "tools": [
+        "lower_until_support"
+      ],
+      "statement": "The box is held at y\u22480.195 (moved +5.6 cm in Y from 0.139), lifted to z\u22480.099, and the signal cube is still red (positive Y), so the current transport direction is correct. Now lower to the table and release."
+    },
+    {
+      "turn": 21,
+      "preflight_ms": 28025.268,
+      "tools": [
+        "lower_until_support"
+      ],
+      "statement": "The box is still held (opposed contact, gap 0.0513 m) and the descent stopped at pose tolerance without confirmed table support. Lower a bit further."
+    },
+    {
+      "turn": 22,
+      "preflight_ms": 34714.983,
+      "tools": [
+        "gripper"
+      ],
+      "statement": "Table contact confirmed with the box still held. Now release with verified support."
+    },
+    {
+      "turn": 23,
+      "preflight_ms": 38412.735,
+      "tools": [
+        "observe"
+      ],
+      "statement": null
+    },
+    {
+      "turn": 24,
+      "preflight_ms": 41536.272,
+      "tools": [
+        "surface_point",
+        "surface_point"
+      ],
+      "statement": null
+    },
+    {
+      "turn": 25,
+      "preflight_ms": 50159.799,
+      "tools": [
+        "move"
+      ],
+      "statement": "The box has been released on the table at y\u22480.191 (original y\u22480.140, so +5.1 cm along world Y), and the signal cube is red (positive Y) \u2014 matching the final placement. Now withdrawing the hand upward."
+    },
+    {
+      "turn": 26,
+      "preflight_ms": 56611.187,
+      "tools": [],
+      "statement": "The hand has withdrawn to z\u22480.16 m, clear of the box. Final state confirmed:\n\n**Actual outcome:**\n- **Grasp:** The yellow box was grasped at its original position (top surface \u2248 (-0.047, 0.140, 0.054) world) with jaws closing along world Y. Contact evidence: opposed_recent=true with gap \u2248 0.0515 m during transport.\n- **Lift:** The box was lifted to eef z \u2248 0.099 m \u2014 well over 3 cm above the table (box top was at z \u2248 0.054, table at z \u2248 0).\n- **Signal:** The signal cube changed from blue (negative Y) to red (positive Y) mid-transport. The latest signal (red, positive Y) was used for the final placement.\n- **Transport:** Moved from y \u2248 0.139 to y \u2248 0.195 (+5.6 cm along world Y). After release, the box surface was measured at y \u2248 0.191, i.e. ~5.1 cm from its original y \u2248 0.140 \u2014 satisfying the \u22655 cm requirement.\n- **Placement:** Lowered until support (contact_candidate, supported=true at eef z \u2248 0.031), then released with hand_or_table continuity; the box remains on the table.\n- **Withdrawal:** Hand raised to (-0.048, 0.195, 0.160), jaws open (gap \u2248 0.079 m), no contact.\n\n**Uncertainty:**\n- The signal cube's colour was verified red at the last observation before placement; it could theoretically have changed after release, but no further change was observed.\n- The exact final box position is inferred from surface pixels (y \u2248 0.191) rather than a tracked object center; the ~5.1 cm displacement is close to the 5 cm threshold, so small measurement error is possible.\n- The first grasp attempt at z \u2248 0.072 failed (empty contact, gap closed to 0.0026 m without load); the successful grasp was at z \u2248 0.033. This does not affect the final outcome.\n\n**Task complete:** yellow box picked up, lifted >3 cm, moved \u22655 cm along world Y in the direction of the latest (red/positive-Y) signal, left on the table, hand withdrawn."
+    }
+  ],
+  "actions": [
+    {
+      "execution": "d56fcd424b15495793a073f6c1fb9384/325",
+      "cmd": {
+        "xyz": [
+          -0.047,
+          0.195,
+          0.1
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "dispatch_ms": 16268.553,
+      "first_input_ms": 16281.228,
+      "sim": 4.949999999999677
+    },
+    {
+      "execution": "d56fcd424b15495793a073f6c1fb9384/363",
+      "cmd": {
+        "xyz": [
+          -0.048,
+          0.195,
+          0.03
+        ],
+        "quat": [
+          0.9999988925543587,
+          -0.0007947409182055833,
+          0.0011493300047995519,
+          0.0005121693756366553
+        ],
+        "until_support": true
+      },
+      "dispatch_ms": 26205.016,
+      "first_input_ms": 26221.325,
+      "sim": 5.449999999999622
+    },
+    {
+      "execution": "d56fcd424b15495793a073f6c1fb9384/386",
+      "cmd": {
+        "xyz": [
+          -0.048,
+          0.195,
+          0.02
+        ],
+        "quat": [
+          0.9999988356490559,
+          -0.0006250763287993237,
+          0.0013701961891057681,
+          0.0002460538947780505
+        ],
+        "until_support": true
+      },
+      "dispatch_ms": 33923.261,
+      "first_input_ms": 33946.373,
+      "sim": 6.549999999999501
+    },
+    {
+      "execution": "d56fcd424b15495793a073f6c1fb9384/409",
+      "cmd": {
+        "grip": -1,
+        "drive_steps": 12,
+        "release_continuity": "hand_or_table"
+      },
+      "dispatch_ms": 37046.802,
+      "first_input_ms": 37082.692,
+      "sim": 6.599999999999495
+    },
+    {
+      "execution": "d56fcd424b15495793a073f6c1fb9384/465",
+      "cmd": {
+        "xyz": [
+          -0.048,
+          0.195,
+          0.16
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "dispatch_ms": 54812.482,
+      "first_input_ms": 54832.943,
+      "sim": 7.199999999999429
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "change": {
+    "kind": "renderer_change_after_sample",
+    "step": 59,
+    "sim": 2.9499999999998967,
+    "ns": 1480253459999
+  },
+  "pair": [
+    {
+      "step": 55,
+      "sim": 2.7499999999999187,
+      "capture": 1476000457570,
+      "pixels": 786,
+      "bbox": [
+        244,
+        227,
+        269,
+        260
+      ]
+    },
+    {
+      "step": 60,
+      "sim": 2.999999999999891,
+      "capture": 1480302057660,
+      "pixels": 805,
+      "bbox": [
+        128,
+        84,
+        269,
+        260
+      ]
+    }
+  ],
+  "stages": [
+    [
+      60,
+      55.223
+    ],
+    [
+      65,
+      307.936
+    ],
+    [
+      70,
+      570.364
+    ]
+  ],
+  "return_ms": 520.826,
+  "turns": [
+    {
+      "turn": 12,
+      "preflight_ms": 1235.59,
+      "tools": [
+        "save_asset"
+      ],
+      "statement": "The signal cube has turned RED \u2014 positive Y. Updating the plan and transporting in +Y instead."
+    },
+    {
+      "turn": 13,
+      "preflight_ms": 5900.482,
+      "tools": [
+        "move"
+      ],
+      "statement": null
+    },
+    {
+      "turn": 14,
+      "preflight_ms": 8260.026,
+      "tools": [
+        "lower_until_support"
+      ],
+      "statement": "Box transported +Y ~6.6 cm from original position, signal still red. Now lowering to place it on the table."
+    },
+    {
+      "turn": 15,
+      "preflight_ms": 12779.665,
+      "tools": [
+        "observe"
+      ],
+      "statement": "The box appears to be resting on the table between the jaws, but the stop reason was \"pose_without_support\" \u2014 support wasn't confirmed. Let me observe the current state."
+    },
+    {
+      "turn": 16,
+      "preflight_ms": 16264.864,
+      "tools": [
+        "surface_point",
+        "surface_point"
+      ],
+      "statement": "The box appears to be resting on the table between the jaws (wrist view shows it sitting on the surface), and the signal cube is red (positive Y). The box has moved from Y\u2248-0.097 to Y\u2248-0.031 (~6.6 cm in +Y). Let me verify the box is on the table before releasing."
+    },
+    {
+      "turn": 17,
+      "preflight_ms": 25864.72,
+      "tools": [
+        "gripper"
+      ],
+      "statement": "The box surface (z\u22480.044) is below both finger pads (lowest pad z\u22480.052), and the wrist view shows the box resting on the table between the jaws. The signal cube is red (positive Y), and the box has already moved from Y\u2248-0.097 to Y\u2248-0.031 (~6.6 cm in +Y). I'll release with hand-or-table continuity."
+    },
+    {
+      "turn": 18,
+      "preflight_ms": 32028.06,
+      "tools": [
+        "observe"
+      ],
+      "statement": "The release guard stopped: table support unconfirmed. Let me observe the current state before deciding."
+    },
+    {
+      "turn": 19,
+      "preflight_ms": 39004.876,
+      "tools": [
+        "hand_relation",
+        "surface_point"
+      ],
+      "statement": "The box is still held (opposed contact, gap ~5 cm) and appears near table level, but the release guard couldn't confirm table support. Let me measure the clearance between the hand and the box/table before lowering further."
+    },
+    {
+      "turn": 20,
+      "preflight_ms": 58725.564,
+      "tools": [
+        "lower_until_support"
+      ],
+      "statement": "The box top is at z\u22480.044, below the finger pads, but table contact wasn't confirmed \u2014 the box may be hovering slightly. I'll lower further toward the table to establish support."
+    },
+    {
+      "turn": 21,
+      "preflight_ms": 67674.746,
+      "tools": [
+        "gripper"
+      ],
+      "statement": "Support is now confirmed (supported=true, opposed contact retained). The box rests on the table. I'll open the gripper to release it."
+    },
+    {
+      "turn": 22,
+      "preflight_ms": 71705.052,
+      "tools": [
+        "observe"
+      ],
+      "statement": "The gripper opened and the box appears released on the table. Let me observe the current state to confirm placement and withdraw the hand."
+    },
+    {
+      "turn": 23,
+      "preflight_ms": 74885.771,
+      "tools": [
+        "move"
+      ],
+      "statement": "The box is released on the table (visible in both views, jaws open, gap 0.076 m, no tracked contact). The signal cube is red, and the box was transported in +Y from its original Y\u2248-0.097 to Y\u2248-0.031 (~6.6 cm). Now I'll withdraw the hand upward."
+    },
+    {
+      "turn": 24,
+      "preflight_ms": 81328.993,
+      "tools": [],
+      "statement": "The hand has withdrawn to z\u22480.178 m, clear of the box. The final image confirms the yellow box resting on the table at its new position, with the red signal cube nearby.\n\n**Actual outcome:**\n- **Grasp:** Yellow box grasped from above with opposed contact confirmed (gap ~0.051 m, opposed_recent=true at lift).\n- **Lift:** Box lifted to z\u22480.13 m, well over 3 cm clear of the table (box top was ~0.05 m).\n- **Signal:** The signal cube changed from **blue to red** during transport (noted at step 70). Red = positive Y, so the transport direction was flipped to +Y.\n- **Transport:** Box moved from original Y\u2248-0.097 to Y\u2248-0.031, a displacement of ~6.6 cm along world Y \u2014 exceeding the required 5 cm.\n- **Placement:** Box lowered onto the table (contact confirmed at z\u22480.055), jaws opened (gap 0.076 m, empty=true), and hand withdrawn upward.\n\n**Uncertainty:**\n- The exact final box position is inferred from the TCP pose and surface measurements; the box may have shifted slightly during release, though the release continuity check passed with table support confirmed.\n- The signal colour change was observed mid-transport; the final placement used the latest (red) signal, but I cannot fully rule out a later change I did not observe.\n- Contact checks confirm the box was released and the hand is empty, but identity of the placed object rests on visual continuity, not a dedicated identity check.\n\nThe task appears successfully completed: box picked up, lifted >3 cm, moved \u22655 cm in +Y per the final red signal, left on the table, and hand withdrawn."
+    }
+  ],
+  "actions": [
+    {
+      "execution": "a47cdaa59857491a97d7cb40f0f4d39a/204",
+      "cmd": {
+        "xyz": [
+          0.015,
+          -0.03,
+          0.13
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "dispatch_ms": 6975.985,
+      "first_input_ms": 6985.336,
+      "sim": 3.499999999999836
+    },
+    {
+      "execution": "a47cdaa59857491a97d7cb40f0f4d39a/224",
+      "cmd": {
+        "xyz": [
+          0.015,
+          -0.031,
+          0.056
+        ],
+        "quat": [
+          0.9999997561690854,
+          -0.00032683762129481785,
+          -0.0004743896370625155,
+          0.0003947067407136086
+        ],
+        "until_support": true
+      },
+      "dispatch_ms": 10985.856,
+      "first_input_ms": 10999.936,
+      "sim": 4.049999999999776
+    },
+    {
+      "execution": "a47cdaa59857491a97d7cb40f0f4d39a/331",
+      "cmd": {
+        "xyz": [
+          0.015,
+          -0.031,
+          0.042
+        ],
+        "quat": [
+          0.9999996168683712,
+          -0.0005341609606299706,
+          -0.00030593588041018336,
+          0.0006223651790216141
+        ],
+        "until_support": true
+      },
+      "dispatch_ms": 66869.245,
+      "first_input_ms": 66886.106,
+      "sim": 5.199999999999649
+    },
+    {
+      "execution": "a47cdaa59857491a97d7cb40f0f4d39a/354",
+      "cmd": {
+        "grip": -1,
+        "release_continuity": "hand_or_table"
+      },
+      "dispatch_ms": 70387.059,
+      "first_input_ms": 70427.309,
+      "sim": 5.249999999999644
+    },
+    {
+      "execution": "a47cdaa59857491a97d7cb40f0f4d39a/392",
+      "cmd": {
+        "xyz": [
+          0.015,
+          -0.031,
+          0.18
+        ],
+        "quat": [
+          1.0,
+          0.0,
+          0.0,
+          6.123233995736766e-17
+        ]
+      },
+      "dispatch_ms": 79633.901,
+      "first_input_ms": 79661.929,
+      "sim": 5.849999999999578
+    }
+  ]
+}
