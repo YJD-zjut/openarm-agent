@@ -17,7 +17,7 @@ id=$3
 mode=latest-live
 signal=airflash
 task=history_task
-if [[ $id == S206 ]]; then task=history_task2; fi
+if [[ $id == S206* ]]; then task=history_task2; fi
 extra=(--motion-monitor)
 extra+=(--pad-relations)
 extra+=(--visible-region)
