@@ -164,3 +164,7 @@ Local isolated unit evorua-R05M-I01-R07BE3 on laptop with existing isolated_job.
 I01-R07BE4 [Monitor][HC] R07-B All physical cases per PROTOCOL. Preserve BL5 as mismatch. Test paired prefix, selected image byte equality and outcomes under explicit request vs prefetch. A renderer discrepancy is an explicit negative. No models or writes.
 
 Local isolated unit evorua-R05M-I01-R07BE4 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4 BL5 BL5R BL6 BL7 BL8 BL9. Logs, source and outcome under R05M-jobs/I01-R07BE4. No automatic retries, school, training, real robot or production.
+
+I01-R07BE5 [Monitor][HC] R07-B E4 produced all ten run audits then failed paired raw metadata equality, preserve it. Independently report exact metadata, material, pixels, motion, state and outcome equality dimensions for every pair. No new inference or control.
+
+Local isolated unit evorua-R05M-I01-R07BE5 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.paired_effects. Logs, source and outcome under R05M-jobs/I01-R07BE5. No automatic retries, school, training, real robot or production.
