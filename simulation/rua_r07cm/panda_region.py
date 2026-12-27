@@ -118,6 +118,49 @@ def physical(raw, ops, clock):
     return p, center
 
 
+def quarantined(raw, ops, clock):
+    """Check scans of a contact stop. Never coerce it into an accepted dispatch."""
+    samples = rows(raw['evaluation/a11.jsonl'])
+    cursor = end = 0
+    anomalies = []
+    operations = {}
+    for op in ops:
+        first = cursor
+        rec=op['receipt']
+        assert op['start']==end and not op['late']
+        assert op['end']==op['start']+rec['steps']
+        assert op['width']==25 and op['scans']==rec['steps']*25
+        assert len(op['samples'])==op['scans']+1
+        for i, observed in enumerate(op['samples']):
+            sample = samples[cursor]
+            cursor+=1
+            terminal=i==op['scans']
+            assert sample['key']==[rec['execution'],op['revision']]
+            assert terminal == sample['terminal']
+            idx=[rec['steps'],26] if terminal else [i//25+1,i%25+1]
+            assert observed[:2]==sample['index']==idx
+            assert observed[2]==sample['time'] and observed[3]==sample['fingers']
+            assert abs(sample['time']-(op['start']*.05 + .002*i))<1.e-8
+        operations[rec['execution']]=dict(receipt=rec, action=op['action'],start=op['start'],
+            end=op['end'],errors=op['errors'], scans=op['scans'], error=op['error'])
+        if op['errors']:
+            assert rec['status']=='unknown' and rec['first']['sample']==op['errors'][0][0]
+            assert op is ops[-1] and not rec['stop_confirmed']
+            for sample in samples[first:cursor]:
+                if sample['terminal'] or sample['error'] or any(sample['index']==issue[0] for issue in op['errors']):
+                    anomalies.append(dict(index=sample['index'],terminal=sample['terminal'],tcp=sample['tcp'],
+                        fingers=sample['fingers'], error=sample['error'],pairs=[
+                            x for x in sample['pairs'] if set(x[2:4]) & {14,15,16,17}]))
+        end = op['end']
+    assert len(samples)==cursor and len(operations)==len(ops)
+    inputs = [v for v in clock if v['kind']=='input']
+    assert [v['step'] for v in inputs]==list(range(ops[0]['end']+1,end+1))
+    ref=samples[ops[0]['scans']]
+    return dict(steps=end,operations=operations,anomalies=anomalies,integrator_scans=cursor-len(ops),
+                segment_checks=len(ops),inputs=len(inputs),last=sample,
+                start=ref['objects']['19'],unknown=True),ref['objects']['21']['xyz']
+
+
 def originals(tag, version):
     run,raw,manifest,reg,ev,ledger_rows = subset(tag,version)
     assert reg['source']=='autonomous'
@@ -133,10 +176,10 @@ def originals(tag, version):
     task = one(ev['current_user_task'])
     assert task['task']==reg['task'] and sha(task['task'].encode())==reg['task_sha256']
     ops,clock=rows(raw['control/audit.jsonl']),rows(raw['clock.jsonl'])
-    p, center=physical(raw,ops,clock)
+    p, center=(quarantined if ledger_rows[-1]['unknown'] else physical)(raw,ops,clock)
     refs = frames(raw,clock,center)
-    print(tag, reg['code'], run, p['steps'], p['net_y_mm'], p['max_clearance_mm'],p['tail_s'],p['withdraw_mm'],
-          'grips',list(p['closures'].values()),flush=True)
+    print(tag, reg['code'], run, p['steps'], p.get('net_y_mm'), p.get('max_clearance_mm'),p.get('tail_s'),p.get('withdraw_mm'),
+          'grips',list(p.get('closures',{}).values()),flush=True)
     return dict(version=version,run=run,worktree_status=reg['worktree_status'],tag=tag,code=reg['code'],manifest=manifest,
                 task_hash=reg['task_sha256'], signal=reg['signal'], region=reg['visible_region'],
                 start_rgbd=sha(raw['1.npz']),xml=sha(raw['actual.xml']),end=ledger_rows[-1],
