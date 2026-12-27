@@ -217,3 +217,7 @@ Local isolated unit evorua-R05M-I01-R07BE8 on laptop with existing isolated_job.
 I01-R07BJ1 [Monitor][HC] R07-B Final B-I01 incremental interface check. Overlay pinned 3a783e38 modules read-only without changing an entry point. Check optional adapters preserve Single and Pair tools, writes, receipts during partial stream teardown, clocks, address module and joint regression suites. Zero inference, physics or dispatch. No new trial.
 
 Local isolated unit evorua-R05M-I01-R07BJ1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.joint. Logs, source and outcome under R05M-jobs/I01-R07BJ1. No automatic retries, school, training, real robot or production.
+
+M01-R07CG1 [Monitor][HC] R07-C Panda optional camera gallery on 3a783e38 overlay and pre-existing B originals, both cameras at the four original first relevant request boundaries, unknown + published/missing/mixed controls. Verify each tile source and exact legacy pixels. Read-only diagnostic, no new agent, service or physical steps.
+
+Local isolated unit evorua-R05M-M01-R07CG1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.replay_gallery. Logs, source and outcome under R05M-jobs/M01-R07CG1. No automatic retries, school, training, external models, hardware or production.
