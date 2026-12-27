@@ -333,3 +333,7 @@ Local isolated unit evorua-R05M-I01-R07CG7 on laptop using isolated_job.py, sour
 I01-R07CG8 [Monitor][HC] R07-C Check the revised Scientist labels at displayed resolution against the full image and central signal in S210. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CG8 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_labels 81de53a1. Logs, source and outcome under R05M-jobs/I01-R07CG8. No automatic retries, school, training, external models, hardware or production.
+
+M02-R07CD1 [Monitor][HC] R07-C Original L2 fixed-input reader competition per PROTOCOL.md. Real local resident CLIPSeg on GPU0 via private loopback 19338, no VLM or simulation. Three new read scopes, no contact, replay of commands or change to old evidence.
+
+Local isolated unit evorua-R05M-M02-R07CD1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.competition 19338. Logs, source and outcome under R05M-jobs/M02-R07CD1. No automatic retries, school, training, external models, hardware or production.

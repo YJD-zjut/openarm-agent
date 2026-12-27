@@ -61,7 +61,32 @@ class SpatialTimeline(Timeline):
         return stats
 
 
-class SpatialReader(Reader):
+class SeparatePreparation(Reader):
+    """An optional automatic read should not evict a different requested read.
+
+    Reader holds the lock through sampling and measurement. Keep one optional
+    worker-side result per reader, keyed by the exact immutable row and query.
+    The foreground still checks source bytes, current and first exposures on
+    consumption and has the same error quarantine as before.
+    """
+    _automatic = None
+
+    def _measure(self, row, reason, query=None):
+        if not self.overlap:
+            return super()._measure(row, reason, query)
+        word = self.query if query is None else query
+        passive = reason == 'opt_in_prefetch'
+        if self._automatic is not None and self._automatic[0] == row and self._automatic[1]['query'] == word:
+            if not passive:
+                self.cache = self._automatic
+            return
+        old = self.cache
+        super()._measure(row, reason, query)
+        if passive:
+            self._automatic, self.cache = self.cache, old
+
+
+class SpatialReader(SeparatePreparation):
     timeline = SpatialTimeline
 
 
@@ -88,6 +113,10 @@ def location(reader, focus):
     right, bottom = min(w, left + CELL), min(h, top + CELL)
     sl = np.s_[top:bottom, left:right]
     cached = isinstance(idx, SpatialTimeline)
+    if cached:
+        # A new question can be asked without any professional query; in
+        # that case the ordinary two-packet check omits the reference.
+        reader._obs(rows[0])
     scores = []
     winner = None
     best = None
@@ -147,7 +176,9 @@ class FocusHistory(MotionHistory):
         prepare = args.get('prepare_spatial', False)
         if type(prepare) is not bool:
             raise ValueError('boolean required')
-        return SpatialReader if prepare else Reader
+        if prepare:
+            return SpatialReader
+        return SeparatePreparation if args.get('prefetch') else Reader
 
     def _read_options(self, args):
         opts = {}
