@@ -144,3 +144,7 @@ M05-R07BL7 evorua-R05M-M05-R07BL7 -m rua_r07bm.transfer latest west stays --port
 M05-R07BL8 evorua-R05M-M05-R07BL8 -m rua_r07bm.transfer prefetch west pulse --port 19318
 M05-R07BL9 evorua-R05M-M05-R07BL9 -m rua_r07bm.transfer prefetch east pulse --port 19319
 M05-R07BL2R evorua-R05M-M05-R07BL2R -m rua_r07bm.transfer change west pulse --port 19312
+
+I01-R07BE1 [Monitor][HC] R07-B Read-only initial receipt and independent outcome verification on BL1/BL2R and BL3, before passive observation. Local evaluation only with original raw files. Check conservative response label separation and exact first prefix.
+
+Local isolated unit evorua-R05M-I01-R07BE1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3. Logs, source and outcome under R05M-jobs/I01-R07BE1. No automatic retries, school, training, real robot or production.
