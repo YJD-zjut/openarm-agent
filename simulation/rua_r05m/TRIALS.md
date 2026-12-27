@@ -118,3 +118,7 @@ Local isolated unit evorua-R05M-M02-R07BH1 on laptop with existing isolated_job.
 M01-R07BD1 [Monitor][HC] R07-B First historical comparison, no physical writes. Local resident CLIPSeg CUDA port 19308, no policy. R07S002 agentview published 70/75 red and blue. Same original D415 red block query on delayed last Inbox vs peak normalized co-visible chromatic change (all rows retained including D435 motion). Existing R04 E05 change/constant/other/same-color and W1. Compare visible region responses with original exposure times, no outcome-based threshold changes. All poses and prompts frozen.
 
 Local isolated unit evorua-R05M-M01-R07BD1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.archive. Logs, source and outcome under R05M-jobs/M01-R07BD1. No automatic retries, school, training, real robot or production.
+
+M05-R07BL1 [Monitor][HC] R07-B New OpenArm developer mediation control under rua_r07bm/PROTOCOL.md. West pulse, original late latest semantics, local resident CLIPSeg CUDA loopback 19308 only. Save native simulation/runs/<id>, decisions, service and score separately.
+
+Local isolated unit evorua-R05M-M05-R07BL1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.transfer latest west pulse. Logs, source and outcome under R05M-jobs/M05-R07BL1. No automatic retries, school, training, real robot or production.
