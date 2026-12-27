@@ -114,3 +114,49 @@ Local isolated unit evorua-R05M-I01-R07J1 on laptop with the existing isolated_j
 M02-R07BH1 [Monitor][HC] R07-B Project on the original R07S001..3 and read the archived C timestamps without clock conversion. Compare unchanged unrelated requests, invalid reads and valid namespaces. Synthetic counterchecks only. No policy or physics.
 
 Local isolated unit evorua-R05M-M02-R07BH1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.check_addresses. Logs, source and outcome under R05M-jobs/M02-R07BH1. No automatic retries, school, training, real robot or production.
+
+M01-R07BD1 [Monitor][HC] R07-B First historical comparison, no physical writes. Local resident CLIPSeg CUDA port 19308, no policy. R07S002 agentview published 70/75 red and blue. Same original D415 red block query on delayed last Inbox vs peak normalized co-visible chromatic change (all rows retained including D435 motion). Existing R04 E05 change/constant/other/same-color and W1. Compare visible region responses with original exposure times, no outcome-based threshold changes. All poses and prompts frozen.
+
+Local isolated unit evorua-R05M-M01-R07BD1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.archive. Logs, source and outcome under R05M-jobs/M01-R07BD1. No automatic retries, school, training, real robot or production.
+
+M05-R07BL1 [Monitor][HC] R07-B New OpenArm developer mediation control under rua_r07bm/PROTOCOL.md. West pulse, original late latest semantics, local resident CLIPSeg CUDA loopback 19308 only. Save native simulation/runs/<id>, decisions, service and score separately.
+
+Local isolated unit evorua-R05M-M05-R07BL1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.transfer latest west pulse. Logs, source and outcome under R05M-jobs/M05-R07BL1. No automatic retries, school, training, real robot or production.
+
+[Monitor][HC] R07-B transfer contrasts per rua_r07bm/PROTOCOL.md, identical c68511de bodies and model. Each is a separate local isolated developer job via isolated_job.py. No scheduling on unknown or cross-writer restart. Use existing CUDA 19308 loopback in that unit, release and inspect before next ID. Fixed code and command in each R05M-jobs/<tag>/request. Outputs there plus simulation/runs/<run>. Operator at development console. Do not score as language model policy. New IDs only, retain failures.
+
+M05-R07BL2 evorua-R05M-M05-R07BL2 -m rua_r07bm.transfer change west pulse
+M05-R07BL3 evorua-R05M-M05-R07BL3 -m rua_r07bm.transfer latest east pulse
+M05-R07BL4 evorua-R05M-M05-R07BL4 -m rua_r07bm.transfer change east pulse
+M05-R07BL5 evorua-R05M-M05-R07BL5 -m rua_r07bm.transfer change west constant
+M05-R07BL6 evorua-R05M-M05-R07BL6 -m rua_r07bm.transfer change west other
+M05-R07BL7 evorua-R05M-M05-R07BL7 -m rua_r07bm.transfer latest west stays
+M05-R07BL8 evorua-R05M-M05-R07BL8 -m rua_r07bm.transfer prefetch west pulse
+M05-R07BL9 evorua-R05M-M05-R07BL9 -m rua_r07bm.transfer prefetch east pulse
+
+M05-R07BL2 at 2c71d756 exited 1 while binding the loopback service before startup. No model, no simulator, no submission. Prior worker release verified, local sockets in TIME_WAIT. Preserve BL2. One new ID BL2R and isolated transport ports for the unstarted records above, otherwise identical. No action replay or shared service changes.
+
+M05-R07BL3 evorua-R05M-M05-R07BL3 -m rua_r07bm.transfer latest east pulse --port 19313
+M05-R07BL4 evorua-R05M-M05-R07BL4 -m rua_r07bm.transfer change east pulse --port 19314
+M05-R07BL5 evorua-R05M-M05-R07BL5 -m rua_r07bm.transfer change west constant --port 19315
+M05-R07BL6 evorua-R05M-M05-R07BL6 -m rua_r07bm.transfer change west other --port 19316
+M05-R07BL7 evorua-R05M-M05-R07BL7 -m rua_r07bm.transfer latest west stays --port 19317
+M05-R07BL8 evorua-R05M-M05-R07BL8 -m rua_r07bm.transfer prefetch west pulse --port 19318
+M05-R07BL9 evorua-R05M-M05-R07BL9 -m rua_r07bm.transfer prefetch east pulse --port 19319
+M05-R07BL2R evorua-R05M-M05-R07BL2R -m rua_r07bm.transfer change west pulse --port 19312
+
+I01-R07BE1 [Monitor][HC] R07-B Read-only initial receipt and independent outcome verification on BL1/BL2R and BL3, before passive observation. Local evaluation only with original raw files. Check conservative response label separation and exact first prefix.
+
+Local isolated unit evorua-R05M-I01-R07BE1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3. Logs, source and outcome under R05M-jobs/I01-R07BE1. No automatic retries, school, training, real robot or production.
+
+I01-R07BE2 [Monitor][HC] R07-B First two pairs, read-only physical score and native request reconstruction. E1 int64 serialization failed. Cast slice indexes to Python integers, no score condition changed.
+
+Local isolated unit evorua-R05M-I01-R07BE2 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4. Logs, source and outcome under R05M-jobs/I01-R07BE2. No automatic retries, school, training, real robot or production.
+
+M05-R07BL5 was registered constant. The inherited ordinary profile overwrote the test-only condition and the recorded material actually pulsed. Keep the entire mismatched case, excluded from condition contrasts. BL1, BL2R, BL3, BL4 were correctly delivered pulses despite that metadata error. Old generic native model labels in registration are not proof of policy inference. Check all raw material traces and actual service requests. BL6–9 as registered above with the isolated attribute. No scoring or controller change.
+
+M05-R07BL5R evorua-R05M-M05-R07BL5R -m rua_r07bm.transfer change west constant --port 19320 . New negative control in a new scene, fresh loopback worker. Same original role, logs, evidence and exclusions.
+
+I01-R07BE3 [Monitor][HC] R07-B E2 exit0, output lacks XY error because of inherited test fixture profile. Verify physical stimulus from raw material records, score XY as originally declared, retain mismatch and mislabel. No new model/physical writes.
+
+Local isolated unit evorua-R05M-I01-R07BE3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4 BL5. Logs, source and outcome under R05M-jobs/I01-R07BE3. No automatic retries, school, training, real robot or production.

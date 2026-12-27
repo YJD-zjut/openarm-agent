@@ -1,0 +1,204 @@
+"""OpenArm sensor-side index + optional professional review. No simulator handle.
+
+One explicit subscription owner. Index only original verified publications.
+Scheduling does not wait on the motor loop. A *requested* read joins the index
+at an already published writer watermark. It never waits for a future motion.
+"""
+from dataclasses import asdict
+import json
+from pathlib import Path
+from threading import Event, Lock, Thread
+from time import monotonic_ns
+from uuid import uuid4
+
+from agent import spec
+from rua_r06m.openarm_feed import OpenArmFeed
+from rua_r07m.pull import task_ref
+from .changes import Timeline
+from .specialist import measure, check_rays
+
+
+class Reader:
+    def __init__(self, run, ref, cameras, camera, task, selection, query, predict, overlap):
+        self.key = uuid4().hex
+        self.path = Path(run)/(self.key+'.changes.jsonl')
+        if selection not in ('latest', 'change') or camera not in cameras:
+            raise ValueError('unknown selection or camera')
+        if query is not None and (not isinstance(query, str) or not query.strip()):
+            raise ValueError('empty query')
+        if overlap and not query:
+            raise ValueError('no professional query')
+        self.task, self.selection, self.query = task, selection, query
+        self.predict, self.overlap = predict, overlap
+        self.stop = Event()
+        self.lock = Lock()
+        self.index = Timeline((Path(run).name, ref), camera)
+        self.feed = OpenArmFeed(run, ref, cameras, self._event, live_after_ns=monotonic_ns())
+        self.sources = {}
+        self.last = self.cache = self.failure = None
+        self._write('attach', key=self.key, reference=ref, cameras=cameras, camera=camera, task=task,
+                    selection=selection, query=query, overlap=overlap)
+        self.thread = Thread(target=self._loop, name='change-'+self.key[:8])
+        self.thread.start()
+
+    def _write(self, event, **fields):
+        with self.path.open('a') as f:
+            print(json.dumps(dict(event=event, ns=monotonic_ns(), **fields), allow_nan=False), file=f)
+
+    def _event(self, kind, **data):
+        if kind == 'queued':
+            src = data['source']
+            cam = self.index.camera
+            obs = self.feed.observation(src, cam) if cam in src['views'] else None
+            row = self.index.add(src, obs)
+            if obs is not None:
+                self.last = row
+                self.sources[row.camera_revision] = src
+            self._write('indexed', sample=asdict(row), src=src)
+        elif kind == 'gap':
+            self._write(kind, **data)
+
+    def _poll(self):
+        self.feed.poll()
+        # Observe which exposure the original latest-only path would select.
+        item = self.feed.box.take()
+        if item:
+            assert item['source']['step'] == self.index.rows[-1].end
+            self.feed.box.finish(item['seq'], 'indexed')
+        return self.index.peak if self.selection == 'change' else self.last
+
+    def _obs(self, row):
+        return self.feed.observation(self.sources[row.camera_revision], self.index.camera)
+
+    def _measure(self, row, reason):
+        if self.cache is not None and self.cache[0] == row:
+            return
+        self._write('selected', sample=asdict(row), reason=reason,
+                    latest_revision=self.last.camera_revision)
+        result, regions = measure(self._obs(row), self.query, self.predict)
+        self.cache = row, result, regions
+        self._write('prepared', sample=asdict(row), result=result, reason=reason)
+
+    def _loop(self):
+        while not self.stop.is_set():
+            with self.lock:
+                if self.failure or self.stop.is_set():
+                    return
+                try:
+                    row = self._poll()
+                    if (self.overlap and row and not self.stop.is_set()
+                            and (self.selection == 'latest' or row.overlap['mean_change'] > 0)):
+                        self._measure(row, 'opt_in_prefetch')
+                except Exception as exc:
+                    self.failure = type(exc).__name__
+                    self._write('failed', error=self.failure)
+                    return
+            self.stop.wait(.01)  # idle polling only, no maximum age or attempts
+
+    def close(self):
+        self.stop.set()
+        self.thread.join()
+
+    def read(self, published, consumer_task, include_directory=False):
+        requested = monotonic_ns()
+        with self.lock:
+            if self.failure:
+                return dict(error=self.failure, executed=False, authorization=None)
+            try:
+                return self._read(requested, published, consumer_task, include_directory)
+            except Exception as exc:
+                # A failed or ambiguous inference must not be silently reissued.
+                self.failure = type(exc).__name__
+                self._write('failed', error=self.failure)
+                raise
+
+    def _read(self, requested, published, consumer_task, directory):
+        row = self._poll()
+        summary = self.index.summary()
+        if not row or published != summary['through_revision']:
+            self._write('incomplete', published=published, summary=summary)
+            return dict(status='incomplete', through=summary['through_revision'],
+                        requested=published, authorization=None, executed=False)
+        reply = dict(summary, index_id=self.key, producer_task=self.task, consumer_task=consumer_task,
+                     selected_revision=row.camera_revision, latest_revision=self.last.camera_revision,
+                     selected_s=row.time_s, latest_s=self.last.time_s,
+                     selected_state=row.state_id, latest_state=self.last.state_id,
+                     evidence=row.camera_evidence, latest_evidence=self.last.camera_evidence,
+                     historical=True, authorization=None, executed=False, status='read')
+        if directory:
+            reply['directory'] = [asdict(x) for x in self.index.rows]
+        if self.query:
+            self._measure(row, 'explicit_read')
+            _, result, regions = self.cache
+            # Recheck original bytes, reference and newest state at retrieval.
+            if row.camera_evidence != self.sources[row.camera_revision]['views'][self.index.camera]['evidence']:
+                raise ValueError('unbound evidence')
+            self._obs(row)
+            initial = next(r for r in self.index.rows if r.camera_revision is not None)
+            reply['comparison'] = check_rays(regions, self._obs(initial), self._obs(self.last))
+            reply['review'] = {k:v for k,v in result.items() if k != 'backend'}
+            reply['review'].update(request_id=result['backend']['client_request_id'],
+                                    image_sha256=result['backend']['image_sha256'],
+                                    meaning='Uncalibrated CLIPSeg regions, visible surfaces only.')
+        self._write('tool_return', requested_ns=requested, published=published,
+                    task=consumer_task, selected=row.camera_revision,
+                    request=(reply.get('review') or {}).get('request_id'))
+        return reply
+
+
+class MotionHistory:
+    """Opt in before the existing OpenArm policy. Model chooses queries and reads."""
+    def __init__(self, *, professional, **kwargs):
+        super().__init__(**kwargs)
+        self.indices = {}
+        self._device = Lock()
+        def serialized(*args):
+            with self._device:
+                return professional(*args)
+        self._professional = serialized
+
+    def close_indices(self):
+        for reader in self.indices.values():
+            reader.close()
+
+    def setup(self):
+        cfg, api, task, budget = super().setup()
+        ref = dict(type='string', minLength=1)
+        api.extend([
+            spec('index_motion_history',
+                 '可选只读。按已有相机订阅建立历史索引，选最新或相对首帧同深度视线色差最大的帧。'
+                 '可附 CLIPSeg 描述，在请求读取时测量或选择提前计算。不会替换原订阅。'
+                 '运动视角、阴影与遮挡也能产生色差，不能确认物体身份。',
+                 dict(reference=ref, camera=dict(type='string', enum=['d415','d435']),
+                      selection=dict(type='string', enum=['latest','change']),
+                      description=ref, prefetch=dict(type='boolean')),
+                 ['reference','camera','selection']),
+            spec('read_motion_index',
+                 '显式读到已发布的记录，可附全部索引，查询可能需等待专业模型。'
+                 '引用可用 read_watch_images 查原图。历史记录不是动作快照或许可。',
+                 dict(index_id=ref, directory=dict(type='boolean')), ['index_id'])])
+        return cfg, api, task, budget
+
+    def call(self, sim, name, args, events):
+        if name not in ('index_motion_history','read_motion_index'):
+            return super().call(sim, name, args, events)
+        try:
+            if name == 'index_motion_history':
+                ref = args['reference']
+                if getattr(sim.stream, 'reference', None) != ref:
+                    raise ValueError('subscribe first or read existing camera history directly')
+                reader = Reader(sim.run, ref, tuple(sim.watch_views), args['camera'], task_ref(events),
+                                args['selection'], args.get('description'), self._professional,
+                                args.get('prefetch', False))
+                self.indices[reader.key] = reader
+                return dict(status='attached', index_id=reader.key, reference=ref,
+                            authorization=None, executed=False)
+            reader = self.indices[args['index_id']]
+            run, ref = reader.index.scope
+            if run != sim.run.name:
+                raise ValueError('different run')
+            return reader.read(len(sim.subscriptions[ref].log), task_ref(events),
+                               args.get('directory', False))
+        except (KeyError, ValueError, TypeError, OSError, RuntimeError) as exc:
+            return dict(status='unavailable', error=type(exc).__name__,
+                        executed=False, authorization=None)
