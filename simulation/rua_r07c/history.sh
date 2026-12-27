@@ -3,7 +3,7 @@ set -euo pipefail
 p=$1
 rev=$2
 case "$3" in
-  S205R|S205|S204) scene=R07W;;
+  S206|S205R|S205|S204) scene=R07W;;
   *) exit 2;;
 esac
 id=R07$3
@@ -17,10 +17,11 @@ id=$3
 mode=latest-live
 signal=airflash
 task=history_task
+if [[ $id == S206 ]]; then task=history_task2; fi
 extra=(--motion-monitor)
 extra+=(--pad-relations)
 extra+=(--visible-region)
-if [[ $id == S205* ]];then extra+=(--history-gallery);fi
+if [[ $id == S206 || $id == S205R ]];then extra+=(--history-gallery);fi
 export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
 export OPENARM_SIM_ROOT=$(realpath ../../..)
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
