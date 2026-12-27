@@ -9,7 +9,16 @@ from rua_r06.watch import caption, render
 def prepare(root, start, window, serial, observer=None):
     if serial:
         window.wait()
-    feed = MotionFeed(root, start, lambda *a, **kw: None)
+    # Optional provenance only. Inbox has already decoded and validated
+    # every queued packet, including those superseded before rendering.
+    queued = getattr(window, 'capture_records', None)
+
+    def note(kind, **item):
+        if queued is not None and kind == 'queued':
+            s = item['source']
+            queued.append({k:s[k] for k in ('run','step','capture_ns','received_ns','evidence')})
+
+    feed = MotionFeed(root, start, note)
     stages = []
     image = None
     while True:
@@ -48,6 +57,9 @@ class Latest:
             observer = offer(self,state,cid)
         task = self.active_task_event
         w = MotionWindow()
+        record = getattr(self, 'record_motion_sources', False) is True
+        if record:
+            w.capture_records = []
         with ThreadPoolExecutor(max_workers=1) as pool:
             job = pool.submit(prepare,self.arm.run,start,w,self.review_mode=='latest-serial',
                               *((observer,) if observer else ()))
@@ -70,7 +82,8 @@ class Latest:
                     and stages[-1]['capture_ns']<=w.returned_ns)
         self.event('latest_window',task=task,call_id=cid,mode=self.review_mode,
                    execution=result.get('execution'),start=start,end=end,seen=seen,stages=stages,
-                   started_ns=w.started_ns,returned_ns=w.returned_ns,projected=show)
+                   started_ns=w.started_ns,returned_ns=w.returned_ns,projected=show,
+                   **({'capture_records':w.capture_records} if record else {}))
         if observer is not None:
             observer.returned(self,w,show,image)
         if show:

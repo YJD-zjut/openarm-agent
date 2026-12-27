@@ -325,3 +325,7 @@ Local isolated unit evorua-R05M-I01-R07CX7 on laptop using isolated_job.py, sour
 I01-R07CG6 [Monitor][HC] R07-C Verify optional labelled raster scale on original S210 packets and corner occlusion on synthetic cells. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CG6 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_labels. Logs, source and outcome under R05M-jobs/I01-R07CG6. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CG7 [Monitor][HC] R07-C Recover coalesced task attribution using actual sensor ingress without altering held permissions or prepared pictures. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CG7 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_sources. Logs, source and outcome under R05M-jobs/I01-R07CG7. No automatic retries, school, training, external models, hardware or production.
