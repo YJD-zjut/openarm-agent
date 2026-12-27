@@ -39,7 +39,7 @@ def photos(message):
     return snapshot,pics
 
 
-def readback(ev,raw):
+def readback(ev,raw,reg):
     group={}
     totals=Counter()
     sources={s['snapshot_id']:s for s in ev['sample']}
@@ -58,7 +58,7 @@ def readback(ev,raw):
         tools={x['function']['name']:x['function'] for x in request['tools']}
         calls=one(response['choices'])['message'].get('tool_calls') or []
         assert {'past_view','sensor_history'}<=set(tools)
-        assert 'overview' in tools['sensor_history']['parameters']['properties']
+        assert ('overview' in tools['sensor_history']['parameters']['properties']) == reg['history_gallery']
         ms=request['messages']
         group[turn]=dict(wire=sha(wb),response=sha(rb),preflight=pre['wall_ns'],receipt=d['wall_ns'],
                 images=pre['images'], tools=[c['function']['name'] for c in calls], offered_both=True)
@@ -101,10 +101,13 @@ def readback(ev,raw):
 
 def main(version,tag):
     run,raw,manifest,reg,ev,events=subset(tag,version)
-    assert reg['source']=='autonomous' and reg['history_gallery'] and reg['sensor_stream']
+    print(tag,reg['code'],reg['source'],reg['sensor_stream'],reg['history_gallery'],flush=True)
+    assert reg['source']=='autonomous' and reg['sensor_stream']
+    assert reg['task']==one(ev['current_user_task'])['task']
+    assert reg['history_gallery'] is False and tag=='R07S207'
     report=dict(source=reg['code'],tree=reg['worktree_status'],run=run,archive=manifest,
                 task=reg['task'],end=events[-1], registration_version=version)
-    report.update(readback(ev,raw))
+    report.update(readback(ev,raw,reg),gallery_enabled=reg['history_gallery'])
     save(tag+'_visual.json',report)
     clock=rows(raw['clock.jsonl'])
     ops=rows(raw['control/audit.jsonl'])
