@@ -134,8 +134,9 @@ def main():
     p.add_argument('mode', choices=('latest','change','prefetch'))
     p.add_argument('layout', choices=('west','east'))
     p.add_argument('condition', choices=('pulse','constant','other','stays'))
+    p.add_argument('--port', type=int, default=19308)
     a = p.parse_args()
-    with Resident(OUT/'service', OUT.name, 'cuda') as client:
+    with Resident(OUT/'service', OUT.name, 'cuda', port=a.port) as client:
         scene = Scene(task=TASKS[0], semantic_port=19152, professional=client.predict,
                       condition=a.condition, layout=a.layout)
         try:

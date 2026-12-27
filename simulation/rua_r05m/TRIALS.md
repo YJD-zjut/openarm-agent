@@ -133,3 +133,14 @@ M05-R07BL6 evorua-R05M-M05-R07BL6 -m rua_r07bm.transfer change west other
 M05-R07BL7 evorua-R05M-M05-R07BL7 -m rua_r07bm.transfer latest west stays
 M05-R07BL8 evorua-R05M-M05-R07BL8 -m rua_r07bm.transfer prefetch west pulse
 M05-R07BL9 evorua-R05M-M05-R07BL9 -m rua_r07bm.transfer prefetch east pulse
+
+M05-R07BL2 at 2c71d756 exited 1 while binding the loopback service before startup. No model, no simulator, no submission. Prior worker release verified, local sockets in TIME_WAIT. Preserve BL2. One new ID BL2R and isolated transport ports for the unstarted records above, otherwise identical. No action replay or shared service changes.
+
+M05-R07BL3 evorua-R05M-M05-R07BL3 -m rua_r07bm.transfer latest east pulse --port 19313
+M05-R07BL4 evorua-R05M-M05-R07BL4 -m rua_r07bm.transfer change east pulse --port 19314
+M05-R07BL5 evorua-R05M-M05-R07BL5 -m rua_r07bm.transfer change west constant --port 19315
+M05-R07BL6 evorua-R05M-M05-R07BL6 -m rua_r07bm.transfer change west other --port 19316
+M05-R07BL7 evorua-R05M-M05-R07BL7 -m rua_r07bm.transfer latest west stays --port 19317
+M05-R07BL8 evorua-R05M-M05-R07BL8 -m rua_r07bm.transfer prefetch west pulse --port 19318
+M05-R07BL9 evorua-R05M-M05-R07BL9 -m rua_r07bm.transfer prefetch east pulse --port 19319
+M05-R07BL2R evorua-R05M-M05-R07BL2R -m rua_r07bm.transfer change west pulse --port 19312
