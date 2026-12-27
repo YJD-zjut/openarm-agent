@@ -35,3 +35,13 @@ class TestGalleryContract(unittest.TestCase):
                      time=.25, agentview=a, robot0_eye_in_hand=a)
             with self.assertRaises(ValueError):
                 frames(root, dict(overview='agentview'), native=True)
+
+    def test_range_without_camera_uses_documented_default(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            a = np.zeros((384, 384, 3), dtype=np.uint8)
+            np.savez(root / 'r05-frame-5.npz', step=5, capture_ns=10_005,
+                     time=.25, agentview=a, robot0_eye_in_hand=a)
+            grid, sources, png = frames(root, dict(overview='agentview',
+                                                   from_step=5, through_step=5), native=True)
+            self.assertEqual(grid['steps'], [5])
