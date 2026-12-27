@@ -2,6 +2,7 @@
 from contextlib import chdir
 from io import BytesIO
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
@@ -14,7 +15,9 @@ from rua_r07bm.joint import git, stage
 
 
 def main():
-    version=git('rev-parse','d56d74b4').decode().strip()
+    pin=sys.argv[1] if len(sys.argv)>1 else 'd56d74b4'
+    assert pin in {'d56d74b4','81de53a1'}
+    version=git('rev-parse',pin).decode().strip()
     body=git('show',version+':simulation/rua_r07cm/gallery.py')
     api=ModuleType('scientist_labels')
     exec(compile(body,'pinned gallery','exec'),api.__dict__)
@@ -81,12 +84,23 @@ def main():
         first=render(True,False,keys[:13])
         rect=np.where((first[:96,:96]!=245).any(2))
         ys4=sorted(set(map(int,rect[0])))
+        # Region occupied by the new step label, including background.
+        # The archived projection centre is only used for this post-exit audit.
+        import json
+        seen=json.loads((OUT.parent/'I01-R07CX7/R07S210.json').read_bytes())
+        centers=seen['reads'][-1]['gallery']['pixels']
+        changed_centers=[]
+        for sample in centers:
+            x,y=sample['pixel_xy']
+            if np.any(a[y-1:y+2,x-1:x+2]!=b[y-1:y+2,x-1:x+2]):
+                changed_centers.append(sample['step'])
+        print('center changes in steady case',changed_centers,'of',len(centers),flush=True)
         print('source pin',version,'native tiles',len(keys),w,'changed',changes[keys[0]],
               'glyph rows on flat 5,4 cols',ys,ys4,'top corner loss',flush=True)
         print('step_labels alone',solo,'string false switched overlay',positive==mistyped,flush=True)
         save('labels.json',dict(scientist=version,source=sha(body),archive=manifest,
              omitted=before[0],explicit_false_same=negative==before,explicit_true=positive[0],
-             same_order_and_native_evidence=True,changed_cells=changes,
+             same_order_and_native_evidence=True,changed_cells=changes,central_differences=changed_centers,
              flat_probe_non_background_rows=dict(five=ys,four=ys4),
              examples_identical_only_with_overlay=True,alone=solo,mistyped=string,
              actor_string_false_enabled=string.get('image_sha256')==positive[0]['image_sha256'],

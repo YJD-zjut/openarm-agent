@@ -329,3 +329,7 @@ Local isolated unit evorua-R05M-I01-R07CG6 on laptop using isolated_job.py, sour
 I01-R07CG7 [Monitor][HC] R07-C Recover coalesced task attribution using actual sensor ingress without altering held permissions or prepared pictures. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CG7 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_sources. Logs, source and outcome under R05M-jobs/I01-R07CG7. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CG8 [Monitor][HC] R07-C Check the revised Scientist labels at displayed resolution against the full image and central signal in S210. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CG8 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_labels 81de53a1. Logs, source and outcome under R05M-jobs/I01-R07CG8. No automatic retries, school, training, external models, hardware or production.
