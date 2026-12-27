@@ -2,7 +2,7 @@
 from rua_r05.clock import SensorClock
 from r04_clock import CueClock
 
-PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer','aircue','airother','steady')}
+PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer','aircue','airother','steady','airflash')}
 
 
 class SignalClock(SensorClock):
@@ -15,7 +15,7 @@ class SignalClock(SensorClock):
 
     def begin_action(self,count,action,*,cmd=None,facts=None):
         if self.case=='steady':return
-        if self.case in ('aircue','airother'):
+        if self.case in ('aircue','airother','airflash'):
             # Experimental timing only. Never require the agent to arm a watch.
             if (self.anchor is None and action=='carry' and isinstance(cmd,dict)
                     and set(cmd)-{'watch_pixel'}=={'xyz','quat'}
@@ -27,6 +27,10 @@ class SignalClock(SensorClock):
             self.anchor=count
 
     def after(self,count,obs,state,cu,sim):
+        if self.case=='airflash' and self.anchor is not None:
+            from rua_r07c.flash import update
+            update(self,count,state,sim)
+            return super().after(count,obs,state,cu,sim)
         if self.anchor is not None and not self.changed:
             # At least one earlier control sample. Late changes only after the
             # first regularly scheduled image that could show the early change.
