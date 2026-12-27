@@ -64,16 +64,19 @@ def sheet(keys, load, *, native=False, labels=False):
         if rgb.shape != shape:
             raise ValueError('Mixed resolutions. Select a subrange.')
         frame = Image.fromarray(rgb)
-        if labels:
-            # Step labels are metadata for temporal disambiguation only. They do
-            # not alter source pixels, hashes, or available frame selection.
-            from PIL import ImageDraw
-            draw = ImageDraw.Draw(frame)
-            draw.rectangle((0, 0, min(frame.width, 72), 18), fill=(245,245,245))
-            draw.text((2, 2), f'step {k}', fill=(0,0,0))
         if (w, h) != frame.size:
             resampling = getattr(Image, 'Resampling', Image)
             frame = frame.resize((w, h), resampling.BOX)
+        if labels:
+            # Step labels are metadata for temporal disambiguation only. Draw
+            # after tiling so the label remains legible at the delivered size.
+            # They do not alter source pixels, hashes, or available frame selection.
+            from PIL import ImageDraw
+            draw = ImageDraw.Draw(frame)
+            label_w = min(frame.width, max(28, int(frame.width * .45)))
+            label_h = min(frame.height, max(12, int(frame.height * .16)))
+            draw.rectangle((0, 0, label_w, label_h), fill=(245,245,245))
+            draw.text((2, 1), f'{k}', fill=(0,0,0))
         tile = frame.tobytes()
         canvas.paste(frame, ((i % cols)*w, (i // cols)*h))
         sources.append(dict(src, key=k, tile_sha256=sha256(tile).hexdigest()))
