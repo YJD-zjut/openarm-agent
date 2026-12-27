@@ -45,3 +45,15 @@ class TestGalleryContract(unittest.TestCase):
             grid, sources, png = frames(root, dict(overview='agentview',
                                                    from_step=5, through_step=5), native=True)
             self.assertEqual(grid['steps'], [5])
+
+    def test_step_labels_are_opt_in_and_do_not_change_step_order(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            a = np.zeros((384, 384, 3), dtype=np.uint8)
+            np.savez(root / 'r05-frame-5.npz', step=5, capture_ns=10_005,
+                     time=.25, agentview=a, robot0_eye_in_hand=a)
+            plain, _, p0 = frames(root, dict(overview='agentview'), native=True)
+            labelled, _, p1 = frames(root, dict(overview='agentview', step_labels=True), native=True)
+            self.assertEqual(plain['steps'], labelled['steps'])
+            self.assertNotEqual(plain['image_sha256'], labelled['image_sha256'])
+            self.assertNotEqual(p0, p1)

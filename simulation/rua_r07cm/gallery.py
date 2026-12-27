@@ -22,7 +22,7 @@ CAMERAS = ('agentview', 'robot0_eye_in_hand')
 
 
 def step_range(args, keys, valid=CAMERAS):
-    if (set(args) - {'overview', 'from_step', 'through_step'}
+    if (set(args) - {'overview', 'from_step', 'through_step', 'step_labels'}
             or args.get('overview') not in valid):
         raise ValueError('Use overview with a camera and optional range, or step alone.')
     for name in ('from_step', 'through_step'):
@@ -35,7 +35,7 @@ def step_range(args, keys, valid=CAMERAS):
     return sorted(k for k in keys if lo <= k and (hi is None or k <= hi))
 
 
-def sheet(keys, load, *, native=False):
+def sheet(keys, load, *, native=False, labels=False):
     """One full-frame tile per requested record. Never discard a step for ranking.
 
     The raster is bounded by twice the input side in each dimension. Return
@@ -64,6 +64,13 @@ def sheet(keys, load, *, native=False):
         if rgb.shape != shape:
             raise ValueError('Mixed resolutions. Select a subrange.')
         frame = Image.fromarray(rgb)
+        if labels:
+            # Step labels are metadata for temporal disambiguation only. They do
+            # not alter source pixels, hashes, or available frame selection.
+            from PIL import ImageDraw
+            draw = ImageDraw.Draw(frame)
+            draw.rectangle((0, 0, min(frame.width, 72), 18), fill=(245,245,245))
+            draw.text((2, 2), f'step {k}', fill=(0,0,0))
         if (w, h) != frame.size:
             frame = frame.resize((w, h), Image.Resampling.BOX)
         tile = frame.tobytes()
@@ -81,6 +88,7 @@ def frames(root, args, owners=None, *, native=False):
     """Use one immutable byte string per tile for both projection and attribution."""
     root = Path(root)
     camera = args['overview']
+    labels = bool(args.get('step_labels', False))
     keys = step_range(args, (int(m[1]) for p in root.glob('r05-frame-*.npz')
                              if (m := re.fullmatch(r'r05-frame-([1-9][0-9]*)\.npz',p.name))))
     last = None
@@ -102,7 +110,7 @@ def frames(root, args, owners=None, *, native=False):
             last = (stamp, t)
         return rgb, dict(capture_ns=stamp, sim_s=t, evidence=digest,
                          producer=(owners or {}).get((root.name, k, digest, stamp)))
-    return sheet(keys, load, native=native)
+    return sheet(keys, load, native=native, labels=labels)
 
 
 class HistoryGallery:
@@ -118,11 +126,12 @@ class HistoryGallery:
                     ' Optional overview: browse a chronological grid of recorded images from one '
                     'camera, including earlier appearances no longer visible. Optional inclusive '
                     'from_step and through_step. Separate from a single step request. '
-                    'Samples can miss events. No current action snapshot.')
+                    'Optional step_labels adds only step-number overlays. Samples can miss events. No current action snapshot.')
                 f['parameters']['properties'].update(
                     overview=dict(type='string', enum=list(CAMERAS)),
                     from_step=dict(type='integer', minimum=1),
-                    through_step=dict(type='integer', minimum=1))
+                    through_step=dict(type='integer', minimum=1),
+                    step_labels=dict(type='boolean'))
         return tools
 
     def event(self, kind, **data):
