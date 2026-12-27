@@ -122,3 +122,14 @@ Local isolated unit evorua-R05M-M01-R07BD1 on laptop with existing isolated_job.
 M05-R07BL1 [Monitor][HC] R07-B New OpenArm developer mediation control under rua_r07bm/PROTOCOL.md. West pulse, original late latest semantics, local resident CLIPSeg CUDA loopback 19308 only. Save native simulation/runs/<id>, decisions, service and score separately.
 
 Local isolated unit evorua-R05M-M05-R07BL1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.transfer latest west pulse. Logs, source and outcome under R05M-jobs/M05-R07BL1. No automatic retries, school, training, real robot or production.
+
+[Monitor][HC] R07-B transfer contrasts per rua_r07bm/PROTOCOL.md, identical c68511de bodies and model. Each is a separate local isolated developer job via isolated_job.py. No scheduling on unknown or cross-writer restart. Use existing CUDA 19308 loopback in that unit, release and inspect before next ID. Fixed code and command in each R05M-jobs/<tag>/request. Outputs there plus simulation/runs/<run>. Operator at development console. Do not score as language model policy. New IDs only, retain failures.
+
+M05-R07BL2 evorua-R05M-M05-R07BL2 -m rua_r07bm.transfer change west pulse
+M05-R07BL3 evorua-R05M-M05-R07BL3 -m rua_r07bm.transfer latest east pulse
+M05-R07BL4 evorua-R05M-M05-R07BL4 -m rua_r07bm.transfer change east pulse
+M05-R07BL5 evorua-R05M-M05-R07BL5 -m rua_r07bm.transfer change west constant
+M05-R07BL6 evorua-R05M-M05-R07BL6 -m rua_r07bm.transfer change west other
+M05-R07BL7 evorua-R05M-M05-R07BL7 -m rua_r07bm.transfer latest west stays
+M05-R07BL8 evorua-R05M-M05-R07BL8 -m rua_r07bm.transfer prefetch west pulse
+M05-R07BL9 evorua-R05M-M05-R07BL9 -m rua_r07bm.transfer prefetch east pulse
