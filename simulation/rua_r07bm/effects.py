@@ -118,9 +118,9 @@ def audit(job):
     assert first['operation_number']==1
     with np.load(p/'physics.npz',allow_pickle=False) as f:
         times=f['time']
-        end=np.searchsorted(times,events['sim_s']+1e-9,side='right')
-        upto=np.searchsorted(times,first['sim_s']+1e-9,side='right')
-        initial=np.searchsorted(times,stages[0]['initial_time']-1e-9)
+        end=int(np.searchsorted(times,events['sim_s']+1e-9,side='right'))
+        upto=int(np.searchsorted(times,first['sim_s']+1e-9,side='right'))
+        initial=int(np.searchsorted(times,stages[0]['initial_time']-1e-9))
         start=initial if times[initial]<=stages[0]['initial_time']+1e-9 else initial-1
         h=sha256()
         for k in ('time','qpos','qvel','ctrl'):

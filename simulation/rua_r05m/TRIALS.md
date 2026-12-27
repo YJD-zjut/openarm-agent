@@ -148,3 +148,7 @@ M05-R07BL2R evorua-R05M-M05-R07BL2R -m rua_r07bm.transfer change west pulse --po
 I01-R07BE1 [Monitor][HC] R07-B Read-only initial receipt and independent outcome verification on BL1/BL2R and BL3, before passive observation. Local evaluation only with original raw files. Check conservative response label separation and exact first prefix.
 
 Local isolated unit evorua-R05M-I01-R07BE1 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3. Logs, source and outcome under R05M-jobs/I01-R07BE1. No automatic retries, school, training, real robot or production.
+
+I01-R07BE2 [Monitor][HC] R07-B First two pairs, read-only physical score and native request reconstruction. E1 int64 serialization failed. Cast slice indexes to Python integers, no score condition changed.
+
+Local isolated unit evorua-R05M-I01-R07BE2 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4. Logs, source and outcome under R05M-jobs/I01-R07BE2. No automatic retries, school, training, real robot or production.
