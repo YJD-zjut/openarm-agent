@@ -176,3 +176,7 @@ Local isolated unit evorua-R05M-I01-R07BX1 on laptop with existing isolated_job.
 I01-R07BX2 [Monitor][HC] R07-B For all four archived S calls compare original note attempts to accepted saves. Replay R06 NoteBatch on each frozen packet and isolate only note persistence for safe parse positives. Assert no sibling execution or task migration, busy/duplicate/unknown controls. Recheck two-finger clearance against original pad dimensions. Zero inference, simulator, control or shared writes. Inputs ea44ca5c plus X1.
 
 Local isolated unit evorua-R05M-I01-R07BX2 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.drafts. Logs, source and outcome under R05M-jobs/I01-R07BX2. No automatic retries, school, training, real robot or production.
+
+I01-R07BX3 [Monitor][HC] R07-B X2 stopped on legacy relative views import before replay. Load same pinned a0-views as H1. Same four packets sets, custody and geometry checks. Nothing dispatched.
+
+Local isolated unit evorua-R05M-I01-R07BX3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.drafts. Logs, source and outcome under R05M-jobs/I01-R07BX3. No automatic retries, school, training, real robot or production.

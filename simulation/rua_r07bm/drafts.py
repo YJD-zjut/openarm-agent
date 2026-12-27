@@ -3,6 +3,7 @@
 Never create an arm, apply the sibling request, or extend a historical run.
 The R06 parser is unchanged. This cannot tell what the next model call would be.
 """
+from contextlib import chdir
 from copy import deepcopy
 import json
 import math
@@ -10,9 +11,7 @@ from types import SimpleNamespace
 from xml.etree import ElementTree as XML
 
 from rua_r05.assets import Assets
-from rua_r05.workspace import Session
-from rua_r06.test_note_batch import session, Full
-from .cross import B, OUT, S, ledger, one, rows, sha, save, object_frame
+from .cross import B, OUT, ROOT, S, ledger, one, rows, sha, save, object_frame
 
 
 def pad_margin(raw, record):
@@ -40,6 +39,7 @@ def pad_margin(raw, record):
 
 def session_at(snap, seen):
     # No robot, no writer. Inherit the existing isolated parser / journal.
+    from rua_r06.test_note_batch import session
     s=session()
     s.snapshot=deepcopy(snap)
     s.seen=set(seen)
@@ -47,6 +47,8 @@ def session_at(snap, seen):
 
 
 def check_case(run,tag,turn,raw,ev,pre,seen):
+    from rua_r05.workspace import Session
+    from rua_r06.test_pair import Full
     packet=one(json.loads(raw[f"{turn}.response"])["choices"])
     wire=json.loads(raw[f"{turn}.wire"])
     assert sha(raw[f"{turn}.wire"])==pre["wire"]
@@ -125,6 +127,12 @@ def check_case(run,tag,turn,raw,ev,pre,seen):
 
 
 def main():
+    # Same single-process import convention as the original A and H1 replays.
+    # Use the frozen r04b_checks/a0-views.json, not a synthetic scene.
+    views=ROOT/"R01/a0/views.json"
+    assert sha(views.read_bytes())=="b558e8543980686b375878c8df44de4ba07cf452bcdc0eed33ffb644dc474770"
+    with chdir(views.parent):
+        import rua_r06.test_note_batch  # noqa: F401
     report={}
     for i in range(101,105):
         tag=f"R07S{i}"
