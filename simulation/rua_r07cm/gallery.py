@@ -35,7 +35,7 @@ def step_range(args, keys, valid=CAMERAS):
     return sorted(k for k in keys if lo <= k and (hi is None or k <= hi))
 
 
-def sheet(keys, load):
+def sheet(keys, load, *, native=False):
     """One full-frame tile per requested record. Never discard a step for ranking.
 
     The raster is bounded by twice the input side in each dimension. Return
@@ -55,9 +55,12 @@ def sheet(keys, load):
         if canvas is None:
             shape = rgb.shape
             w, h = (min(x, (2*x)//cols) for x in (shape[1], shape[0]))
+            if native:
+                if shape[:2] != (384,384):raise ValueError("Non-native Panda raster")
+                w=h=384//cols
             if not w or not h:
                 raise ValueError('Interval too large for a raster. Select a subrange.')
-            canvas = Image.new('RGB', (cols*w, rows*h), color=(64, 64, 64))
+            canvas = Image.new('RGB', (384,384) if native else (cols*w, rows*h), color=(64, 64, 64))
         if rgb.shape != shape:
             raise ValueError('Mixed resolutions. Select a subrange.')
         frame = Image.fromarray(rgb)
@@ -74,7 +77,7 @@ def sheet(keys, load):
     return grid, sources, png
 
 
-def frames(root, args, owners=None):
+def frames(root, args, owners=None, *, native=False):
     """Use one immutable byte string per tile for both projection and attribution."""
     root = Path(root)
     camera = args['overview']
@@ -99,7 +102,7 @@ def frames(root, args, owners=None):
             last = (stamp, t)
         return rgb, dict(capture_ns=stamp, sim_s=t, evidence=digest,
                          producer=(owners or {}).get((root.name, k, digest, stamp)))
-    return sheet(keys, load)
+    return sheet(keys, load, native=native)
 
 
 class HistoryGallery:
@@ -160,7 +163,7 @@ class HistoryGallery:
         consumer = getattr(self, 'active_task_event', None)
         started = monotonic_ns()
         try:
-            grid, sources, png = frames(run, args, getattr(self, '_gallery_origins', None))
+            grid, sources, png = frames(run, args, getattr(self, '_gallery_origins', None), native=True)
         except (KeyError, ValueError, OSError, TypeError, EOFError, BadZipFile, OverflowError) as exc:
             reason = str(exc) if type(exc) is ValueError else type(exc).__name__
             reply = dict(status='not_started', reason=reason, dispatched=False)
