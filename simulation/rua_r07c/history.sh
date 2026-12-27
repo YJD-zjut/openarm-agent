@@ -3,7 +3,7 @@ set -euo pipefail
 p=$1
 rev=$2
 case "$3" in
-  S209|S208|S207|S206|S205R|S205|S204) scene=R07W;;
+  S210|S211|S209|S208|S207|S206|S205R|S205|S204) scene=R07W;;
   *) exit 2;;
 esac
 id=R07$3
@@ -19,11 +19,13 @@ signal=airflash
 task=history_task
 if [[ $id == S206* ]]; then task=history_task2; fi
 if [[ $id == S208 ]]; then task=history_task3; fi
-if [[ $id == S209 ]]; then task=history_task3; fi
+case "$id" in S209|S210|S211) task=history_task3;; esac
+case "$id" in S210|S211) mode=latest-serial;; esac
+if [[ $id == S210 ]]; then signal=steady; fi
 extra=(--motion-monitor)
 extra+=(--pad-relations)
 extra+=(--visible-region)
-if [[ $id == S209 || $id == S208 || $id == S206 || $id == S205R ]];then extra+=(--history-gallery);fi
+if [[ $id == S210 || $id == S211 || $id == S209 || $id == S208 || $id == S206 || $id == S205R ]];then extra+=(--history-gallery);fi
 export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
 export OPENARM_SIM_ROOT=$(realpath ../../..)
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
