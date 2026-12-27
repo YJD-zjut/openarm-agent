@@ -127,3 +127,6 @@ R04 监工设备专属启动参数与交接见 [监工原分支 AGENTS](https://
 
 ## R07-B [Scientist][HC] 北京 2026-12-27
 按 4bcd272d §8、认领 d0494f2e 接续 B-S01、B-S02、B-I01。dc1e526c → research/r07b-scientist，独管共同隔离 research/r07b-integration。按触发交核监工旧及新增证据，原单写保护和权限不变，交评不自动采纳或启动 C。
+
+## R07-C [Scientist][HC] 北京 2026-12-27
+工单 management/stages/R07.md §9（20b4e94d，认领 6de0503d）。3a783e38 起，research/r07c-scientist 主 C-S01、C-I01，独管 research/r07c-integration，交核监工 711c73f2 后续 C-M01/02 并负责本端主模型接线。见到的区域不等于物体真值，读过不等于采用，重叠不等于收益。原保护、未知隔离、训练与外部服务等边界不变。B 停派不限制 C 隔离验证。首有效闭环/实质阻塞中报。
