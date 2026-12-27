@@ -237,3 +237,7 @@ Local isolated unit evorua-R05M-M05-R07CL2 on laptop using isolated_job.py, sour
 M05-R07CL3 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer prepared read on west pulse with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures.
 
 Local isolated unit evorua-R05M-M05-R07CL3 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late prepared west pulse --flash --port 19334. Logs, source and outcome under R05M-jobs/M05-R07CL3. No automatic retries, school, training, external models, hardware or production.
+
+M05-R07CL4 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer prepared read on east pulse with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures.
+
+Local isolated unit evorua-R05M-M05-R07CL4 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late prepared east pulse --flash --port 19335. Logs, source and outcome under R05M-jobs/M05-R07CL4. No automatic retries, school, training, external models, hardware or production.
