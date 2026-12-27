@@ -43,6 +43,8 @@ class CaptureWindows:
 
 
 class Reader:
+    timeline = Timeline
+
     def __init__(self, run, ref, cameras, camera, task, selection, query, predict, overlap,
                  *, windows=None, after_sample=False):
         self.key = uuid4().hex
@@ -61,7 +63,7 @@ class Reader:
         self.after_sample = after_sample
         self.stop = Event()
         self.lock = Lock()
-        self.index = Timeline((Path(run).name, ref), camera)
+        self.index = self.timeline((Path(run).name, ref), camera)
         self.feed = OpenArmFeed(run, ref, cameras, self._event, live_after_ns=monotonic_ns())
         self.sources = {}
         self.last = self.cache = self.failure = None
@@ -117,12 +119,13 @@ class Reader:
             self.last.camera_revision > row.camera_revision
             and self.last.overlap['mean_change'] is not None))
 
-    def _measure(self, row, reason):
-        if self.cache is not None and self.cache[0] == row:
+    def _measure(self, row, reason, query=None):
+        query = self.query if query is None else query
+        if self.cache is not None and self.cache[0] == row and self.cache[1]['query'] == query:
             return
         self._write('selected', sample=asdict(row), reason=reason,
                     latest_revision=self.last.camera_revision)
-        result, regions = measure(self._obs(row), self.query, self.predict)
+        result, regions = measure(self._obs(row), query, self.predict)
         self.cache = row, result, regions
         self._write('prepared', sample=asdict(row), result=result, reason=reason)
 
@@ -145,26 +148,33 @@ class Reader:
         self.stop.set()
         self.thread.join()
 
-    def read(self, published, consumer_task, include_directory=False):
+    def read(self, published, consumer_task, include_directory=False, *, project=None, query=None):
         requested = monotonic_ns()
         with self.lock:
             if self.failure:
                 return dict(error=self.failure, executed=False, authorization=None)
             try:
-                return self._read(requested, published, consumer_task, include_directory)
+                return self._read(requested, published, consumer_task, include_directory, project, query)
             except Exception as exc:
                 # A failed or ambiguous inference must not be silently reissued.
                 self.failure = type(exc).__name__
                 self._write('failed', error=self.failure)
                 raise
 
-    def _read(self, requested, published, consumer_task, directory):
+    def _read(self, requested, published, consumer_task, directory, project=None, query=None):
         row = self._poll()
         summary = self.index.summary()
         if not row or published != summary['through_revision']:
             self._write('incomplete', published=published, summary=summary)
             return dict(status='incomplete', through=summary['through_revision'],
                         requested=published, authorization=None, executed=False)
+        if project is not None:
+            # Optional read-side query, at this locked publication boundary.
+            # Missing evidence does not poison the index or issue an inference.
+            row, info = project(self)
+            if row is None:
+                return dict(status='unavailable', projection=info, authorization=None, executed=False)
+            summary['projection'] = info
         initial = next(r for r in self.index.rows if r.camera_revision is not None)
         reply = dict(summary, index_id=self.key, producer_task=self._origin(row),
                      index_task=self.task, consumer_task=consumer_task,
@@ -176,8 +186,8 @@ class Reader:
                      historical=True, authorization=None, executed=False, status='read')
         if directory:
             reply['directory'] = [dict(asdict(x), camera_task=self._origin(x)) for x in self.index.rows]
-        if self.query:
-            self._measure(row, 'explicit_read')
+        if query is not None or self.query:
+            self._measure(row, 'explicit_read', query)
             _, result, regions = self.cache
             # Recheck original bytes, reference and newest state at retrieval.
             if row.camera_evidence != self.sources[row.camera_revision]['views'][self.index.camera]['evidence']:
@@ -236,6 +246,12 @@ class MotionHistory:
                  dict(index_id=ref, directory=dict(type='boolean')), ['index_id'])])
         return cfg, api, task, budget
 
+    def _reader_type(self, args):
+        return Reader
+
+    def _read_options(self, args):
+        return {}
+
     def call(self, sim, name, args, events):
         if name not in ('index_motion_history','read_motion_index'):
             # All native publications here are synchronous within the original
@@ -259,7 +275,8 @@ class MotionHistory:
                 ref = args['reference']
                 if getattr(sim.stream, 'reference', None) != ref:
                     raise ValueError('subscribe first or read existing camera history directly')
-                reader = Reader(sim.run, ref, tuple(sim.watch_views), args['camera'], task_ref(events),
+                factory = self._reader_type(args)
+                reader = factory(sim.run, ref, tuple(sim.watch_views), args['camera'], task_ref(events),
                                 args['selection'], args.get('description'), self._professional,
                                 args.get('prefetch', False), windows=self._capture_windows,
                                 after_sample=args.get('after_sample', False))
@@ -271,7 +288,7 @@ class MotionHistory:
             if run != sim.run.name:
                 raise ValueError('different run')
             return reader.read(len(sim.subscriptions[ref].log), task_ref(events),
-                               args.get('directory', False))
+                               args.get('directory', False), **self._read_options(args))
         except (KeyError, ValueError, TypeError, OSError, RuntimeError) as exc:
             return dict(status='unavailable', error=type(exc).__name__,
                         executed=False, authorization=None)

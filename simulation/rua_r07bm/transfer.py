@@ -88,6 +88,9 @@ class Fixture:
         self.n = 0
         self.mode = mode
 
+    def configure(self, name, args, result):
+        return name, args
+
     def __call__(self, data):
         i = self.n
         self.n += 1
@@ -129,6 +132,7 @@ class Fixture:
             name = 'get_robot_snapshot'
         elif i == 10:
             name, args = 'stop_watch', dict(reference=result(0)['reference'])
+        name, args = self.configure(name, args, result)
         with (OUT/'decisions.jsonl').open('a') as f:
             print(json.dumps(dict(turn=i,ns=monotonic_ns(),mode=self.mode,tool=name,
                                    args=args,observed_point=selected)), file=f)

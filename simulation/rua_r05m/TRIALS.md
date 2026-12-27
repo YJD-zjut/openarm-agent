@@ -221,3 +221,7 @@ Local isolated unit evorua-R05M-I01-R07BJ1 on laptop with existing isolated_job.
 M01-R07CG1 [Monitor][HC] R07-C Panda optional camera gallery on 3a783e38 overlay and pre-existing B originals, both cameras at the four original first relevant request boundaries, unknown + published/missing/mixed controls. Verify each tile source and exact legacy pixels. Read-only diagnostic, no new agent, service or physical steps.
 
 Local isolated unit evorua-R05M-M01-R07CG1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.replay_gallery. Logs, source and outcome under R05M-jobs/M01-R07CG1. No automatic retries, school, training, external models, hardware or production.
+
+M05-R07CL1 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer global read on west pulse with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures.
+
+Local isolated unit evorua-R05M-M05-R07CL1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late global west pulse --flash --port 19331. Logs, source and outcome under R05M-jobs/M05-R07CL1. No automatic retries, school, training, external models, hardware or production.
