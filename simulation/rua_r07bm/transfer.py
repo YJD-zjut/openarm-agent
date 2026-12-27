@@ -35,7 +35,7 @@ class Scene(MotionHistory, Pair):
     sim_class = Body
 
     def __init__(self, *, condition, layout, **kwargs):
-        self.condition, self.layout = condition, layout
+        self.optical_case, self.layout = condition, layout
         super().__init__(**kwargs)
 
     def setup(self):
@@ -47,13 +47,23 @@ class Scene(MotionHistory, Pair):
         self.digest = fingerprint(cfg)
         return cfg, api, goal, budget
 
+    def begin(self, sim, hist, events):
+        messages = super().begin(sim, hist, events)
+        # The inherited registration is a generic native profile. Disambiguate
+        # this fixture before the first request, including its actual backend.
+        path = sim.run/'registration.json'
+        record = json.loads(path.read_bytes())
+        record.update(model='developer fixture + local CLIPSeg, no VLM',budget='no generative tokens')
+        path.write_text(json.dumps(record, indent=2))
+        return messages
+
     def started(self, sim):
-        sim.optical_geom = 'block0' if self.condition == 'other' else 'block1'
-        sim.optical_change = self.condition != 'constant'
-        sim.stays = self.condition == 'stays'
+        sim.optical_geom = 'block0' if self.optical_case == 'other' else 'block1'
+        sim.optical_change = self.optical_case != 'constant'
+        sim.stays = self.optical_case == 'stays'
         (OUT/'run').write_text(sim.run.name)
         (OUT/'intervention.json').write_text(json.dumps(dict(
-            case=self.condition, layout=self.layout, geom=sim.optical_geom, config=self.digest,
+            case=self.optical_case, layout=self.layout, geom=sim.optical_geom, config=self.digest,
             interval_s=[1.5, None if sim.stays else 4.], material_only=True)))
 
 

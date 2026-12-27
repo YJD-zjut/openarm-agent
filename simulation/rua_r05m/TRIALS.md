@@ -152,3 +152,11 @@ Local isolated unit evorua-R05M-I01-R07BE1 on laptop with existing isolated_job.
 I01-R07BE2 [Monitor][HC] R07-B First two pairs, read-only physical score and native request reconstruction. E1 int64 serialization failed. Cast slice indexes to Python integers, no score condition changed.
 
 Local isolated unit evorua-R05M-I01-R07BE2 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4. Logs, source and outcome under R05M-jobs/I01-R07BE2. No automatic retries, school, training, real robot or production.
+
+M05-R07BL5 was registered constant. The inherited ordinary profile overwrote the test-only condition and the recorded material actually pulsed. Keep the entire mismatched case, excluded from condition contrasts. BL1, BL2R, BL3, BL4 were correctly delivered pulses despite that metadata error. Old generic native model labels in registration are not proof of policy inference. Check all raw material traces and actual service requests. BL6–9 as registered above with the isolated attribute. No scoring or controller change.
+
+M05-R07BL5R evorua-R05M-M05-R07BL5R -m rua_r07bm.transfer change west constant --port 19320 . New negative control in a new scene, fresh loopback worker. Same original role, logs, evidence and exclusions.
+
+I01-R07BE3 [Monitor][HC] R07-B E2 exit0, output lacks XY error because of inherited test fixture profile. Verify physical stimulus from raw material records, score XY as originally declared, retain mismatch and mislabel. No new model/physical writes.
+
+Local isolated unit evorua-R05M-I01-R07BE3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4 BL5. Logs, source and outcome under R05M-jobs/I01-R07BE3. No automatic retries, school, training, real robot or production.

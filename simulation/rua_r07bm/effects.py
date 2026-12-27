@@ -164,7 +164,23 @@ def audit(job):
         supported_s=float(times[end-1]-times[support[-1]]) if support else 0.,
         support_span_m=np.ptp(xyz[support],axis=0).tolist() if support else None)
     # Independent of the detected point. Marker truth is never passed to the caller.
-    if spec['case'] in ('pulse','stays'):
+    # Some old fixtures inherited 'ordinary'. The controller-independent
+    # intervention trace determines the physical condition, never a mode name.
+    marks=lines(p/'fixture.jsonl')
+    cmd=read(job/'request')['argv']
+    planned=cmd[cmd.index('rua_r07bm.transfer')+3]
+    assert len(marks) in (1,2) and abs(marks[0]['t']-1.5)<1e-8
+    if len(marks)==2:
+        assert abs(marks[1]['t']-4)<1e-8 and marks[1]['after']==marks[0]['before']
+    if marks[0]['before']==marks[0]['after']:
+        actual='constant'
+    else:
+        assert np.argmax(marks[0]['after'][:3])==0
+        assert np.argmax(marks[0]['before'][:3])==dict(block1=1,block0=2)[spec['geom']]
+        actual='other' if spec['geom']=='block0' else 'stays' if len(marks)==1 else 'pulse'
+    out.update(planned=planned, actual_material=actual, intervention_matched=planned==actual,
+               material_records=marks)
+    if actual in ('pulse','stays'):
         centre=marker[start,:3]-np.array([0,.12,0])
         q=marker[start,3:]
         local=Rotation.from_quat(np.roll(q,-1)).inv().apply(xyz[-1]-centre)
