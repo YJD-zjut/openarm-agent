@@ -153,8 +153,17 @@ class HistoryGallery:
                 origins[key] = item if origins.get(key, item) == item else None
 
     def actor(self, cid, name, args):
-        if name != 'sensor_history' or not isinstance(args, dict) or 'overview' not in args:
+        # A range request is a historical visual read too.  If the model omits
+        # `overview` while supplying range bounds, use the documented default
+        # camera without choosing a frame or injecting evidence.  Single-step
+        # requests remain owned by SensorSession.
+        if name != 'sensor_history' or not isinstance(args, dict):
             return super().actor(cid, name, args)
+        is_gallery = 'overview' in args or any(k in args for k in ('from_step', 'through_step'))
+        if not is_gallery:
+            return super().actor(cid, name, args)
+        args = dict(args)
+        args.setdefault('overview', 'agentview')
         if not cid or cid in self.seen:
             raise ValueError('duplicate call')
         self.seen.add(cid)
