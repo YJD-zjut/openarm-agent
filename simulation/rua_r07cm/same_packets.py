@@ -24,6 +24,7 @@ from .focus import SpatialTimeline, location, _fixed_cell
 class Playback:
     """One immutable reader on a prefix, no live clock check or action."""
     def __init__(self, root, ref, timeline):
+        self.selection='change'
         self.index=timeline((root.name,ref),'d415')
         self.feed=OpenArmFeed(root,ref,('d415',),self._event)
         self.source={}

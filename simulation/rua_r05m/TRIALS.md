@@ -313,3 +313,7 @@ Local isolated unit evorua-R05M-I01-R07CX6 on laptop using isolated_job.py, sour
 I01-R07CY3 [Monitor][HC] R07-C Verify latest and prepared change ranking on fixed inputs with explicit moving-view and damaged-file controls. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CY3 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.same_packets. Logs, source and outcome under R05M-jobs/I01-R07CY3. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CY4 [Monitor][HC] R07-C Supply the actual change reader selection in the offline Y3 playback fixture and keep the same strict comparisons. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CY4 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.same_packets. Logs, source and outcome under R05M-jobs/I01-R07CY4. No automatic retries, school, training, external models, hardware or production.
