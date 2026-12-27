@@ -160,3 +160,7 @@ M05-R07BL5R evorua-R05M-M05-R07BL5R -m rua_r07bm.transfer change west constant -
 I01-R07BE3 [Monitor][HC] R07-B E2 exit0, output lacks XY error because of inherited test fixture profile. Verify physical stimulus from raw material records, score XY as originally declared, retain mismatch and mislabel. No new model/physical writes.
 
 Local isolated unit evorua-R05M-I01-R07BE3 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4 BL5. Logs, source and outcome under R05M-jobs/I01-R07BE3. No automatic retries, school, training, real robot or production.
+
+I01-R07BE4 [Monitor][HC] R07-B All physical cases per PROTOCOL. Preserve BL5 as mismatch. Test paired prefix, selected image byte equality and outcomes under explicit request vs prefetch. A renderer discrepancy is an explicit negative. No models or writes.
+
+Local isolated unit evorua-R05M-I01-R07BE4 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.effects BL1 BL2R BL3 BL4 BL5 BL5R BL6 BL7 BL8 BL9. Logs, source and outcome under R05M-jobs/I01-R07BE4. No automatic retries, school, training, real robot or production.
