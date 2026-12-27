@@ -301,3 +301,7 @@ Local isolated unit evorua-R05M-I01-R07CG4 on laptop using isolated_job.py, sour
 I01-R07CG5 [Monitor][HC] R07-C Check 631e2b58 at actual range parsing and actor boundary with original S205R exposures. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CG5 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.check_actor. Logs, source and outcome under R05M-jobs/I01-R07CG5. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CX5 [Monitor][HC] R07-C Reconcile past_view images separately from motion-time records across all S207 requests. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CX5 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.past_views a6bbca4f R07S207. Logs, source and outcome under R05M-jobs/I01-R07CX5. No automatic retries, school, training, external models, hardware or production.
