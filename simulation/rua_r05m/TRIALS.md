@@ -257,3 +257,7 @@ Local isolated unit evorua-R05M-I01-R07CX1 on laptop using isolated_job.py, sour
 I01-R07CX2 [Monitor][HC] R07-C Preserve exact S202 untracked analysis paths that broke X1 clean-tree assumption. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CX2 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.panda_region pair stopped. Logs, source and outcome under R05M-jobs/I01-R07CX2. No automatic retries, school, training, external models, hardware or production.
+
+M05-R07CL7 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer prepared read on west constant with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures. No change to green marker, table flash only.
+
+Local isolated unit evorua-R05M-M05-R07CL7 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late prepared west constant --flash --port 19338. Logs, source and outcome under R05M-jobs/M05-R07CL7. No automatic retries, school, training, external models, hardware or production.
