@@ -120,7 +120,15 @@ def physical(raw, ops, clock):
 
 def originals(tag, version):
     run,raw,manifest,reg,ev,ledger_rows = subset(tag,version)
-    assert reg['source']=='autonomous' and not reg['worktree_status']
+    assert reg['source']=='autonomous'
+    if tag=='R07S202':
+        # Capture this exception in the result. Listed postprocessors are
+        # absent from the pinned runtime imports. Their bytes at run time
+        # are not reconstructed from the later commit.
+        assert reg['worktree_status'].splitlines()==[
+            '?? simulation/rua_r07c/'+k for k in ('cross_b.py','cross_b.txt','physical.py')]
+    else:
+        assert not reg['worktree_status']
     assert reg['scene']=='R07W' and reg['pad_relations'] and reg['sensor_stream']
     task = one(ev['current_user_task'])
     assert task['task']==reg['task'] and sha(task['task'].encode())==reg['task_sha256']
@@ -129,7 +137,7 @@ def originals(tag, version):
     refs = frames(raw,clock,center)
     print(tag, reg['code'], run, p['steps'], p['net_y_mm'], p['max_clearance_mm'],p['tail_s'],p['withdraw_mm'],
           'grips',list(p['closures'].values()),flush=True)
-    return dict(version=version,run=run,tag=tag,code=reg['code'],manifest=manifest,
+    return dict(version=version,run=run,worktree_status=reg['worktree_status'],tag=tag,code=reg['code'],manifest=manifest,
                 task_hash=reg['task_sha256'], signal=reg['signal'], region=reg['visible_region'],
                 start_rgbd=sha(raw['1.npz']),xml=sha(raw['actual.xml']),end=ledger_rows[-1],
                 physical=p,frames=refs, renderer=[c for c in clock if c['kind'].startswith('renderer')],

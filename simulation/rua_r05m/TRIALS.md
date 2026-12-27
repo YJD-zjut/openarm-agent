@@ -253,3 +253,7 @@ Local isolated unit evorua-R05M-M05-R07CL6 on laptop using isolated_job.py, sour
 I01-R07CX1 [Monitor][HC] R07-C Independent original packet checks for S201 S202 and S203 before score interpretation. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CX1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.panda_region pair stopped. Logs, source and outcome under R05M-jobs/I01-R07CX1. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CX2 [Monitor][HC] R07-C Preserve exact S202 untracked analysis paths that broke X1 clean-tree assumption. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CX2 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.panda_region pair stopped. Logs, source and outcome under R05M-jobs/I01-R07CX2. No automatic retries, school, training, external models, hardware or production.
