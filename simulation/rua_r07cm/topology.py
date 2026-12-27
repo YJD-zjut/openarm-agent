@@ -3,7 +3,6 @@
 No call to visible_region, original scorer or controller. Body IDs and
 dimensions are available only to this post-exit comparison.
 """
-from io import BytesIO
 import json
 from xml.etree import ElementTree as ET
 
@@ -54,7 +53,11 @@ def pad_gap():
     run,raw,manifest,reg,ev,events=subset('R07S202','2e5d7dd1')
     world=ET.fromstring(raw['actual.xml']).find('worldbody')
     bodies=list(world.iter('body'))
-    targets=one(bodies[18].findall('geom'))
+    geoms=bodies[18].findall('geom')
+    targets=one(g for g in geoms if int(g.get('contype','1')) or int(g.get('conaffinity','1')))
+    for g in geoms:
+        assert all(g.get(k)==targets.get(k) for k in ('type','size','pos','quat'))
+    assert targets.get('quat')=='1 0 0 0'
     assert targets.get('type')=='box' and targets.get('pos','0 0 0')=='0 0 0'
     size=np.fromstring(targets.get('size'),sep=' ')
     radii=[]

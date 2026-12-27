@@ -349,3 +349,7 @@ Local isolated unit evorua-R05M-I01-R07CJ2 on laptop using isolated_job.py, sour
 I01-R07CX8 [Monitor][HC] R07-C Independently reconstruct the new bound from XML pad radii and nineteen measured point versus visible component extrema. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CX8 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.topology. Logs, source and outcome under R05M-jobs/I01-R07CX8. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CX9 [Monitor][HC] R07-C Identify the actual collidable XML geometry among 13 coincident visual and placeholder copies and recheck original pad bounds. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CX9 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.topology. Logs, source and outcome under R05M-jobs/I01-R07CX9. No automatic retries, school, training, external models, hardware or production.
