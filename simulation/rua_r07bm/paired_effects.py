@@ -8,10 +8,11 @@ import numpy as np
 from .effects import audit
 
 
-def main():
+def main(extra_pairs=()):
     out = Path(os.environ['R04_OUTPUT'])
     jobs = out.parent
     labels = ['BL1','BL2R','BL3','BL4','BL5','BL5R','BL6','BL7','BL8','BL9']
+    labels += list(dict.fromkeys(tag for pair in extra_pairs for tag in pair if tag not in labels))
     rows = {}
     for name in labels:
         r = audit(jobs/('M05-R07'+name))
@@ -25,7 +26,7 @@ def main():
         with np.load(base/'stream'/e['file'], allow_pickle=False) as z:
             return z['rgb'], z['z'], z['T'], z['K']
     report = {}
-    for x,y in [('BL1','BL2R'),('BL3','BL4'),('BL2R','BL8'),('BL4','BL9'),('BL2R','BL5')]:
+    for x,y in [('BL1','BL2R'),('BL3','BL4'),('BL2R','BL8'),('BL4','BL9'),('BL2R','BL5'), *extra_pairs]:
         a,b = rows[x],rows[y]
         check = dict(identical_spec=a['spec']==b['spec'],
                      identical_registration_case=a['spec']['case']==b['spec']['case'],
@@ -37,7 +38,7 @@ def main():
                      exact_selected_png=a['receipt']['selected_image_sha']==b['receipt']['selected_image_sha'],
                      read_ms=[row['receipt']['delivery_ms'] for row in (a,b)],
                      wall_s=[row['wall_s'] for row in (a,b)])
-        if y in ('BL8','BL9','BL5'):
+        if y in ('BL8','BL9','BL5') or (x,y) in extra_pairs:
             l,r = image(a),image(b)
             diff = np.abs(l[0].astype(np.int16)-r[0])
             check.update(max_channel_change=int(diff.max()), different_rgb_pixels=int(np.any(diff,axis=2).sum()),
@@ -50,6 +51,7 @@ def main():
               'pixel changes', check.get('different_rgb_pixels'), 'same label',check['identical_spec'])
     (out/'pairs.json').write_text(json.dumps(report, indent=2, allow_nan=False))
     (out/'samples.json').write_text(json.dumps(rows, indent=2, allow_nan=False))
+    return rows
 
 
 if __name__=='__main__':

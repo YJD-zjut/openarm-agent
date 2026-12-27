@@ -197,3 +197,7 @@ Local isolated unit evorua-R05M-M01-R07BW3 on laptop with existing isolated_job.
 
 M05-R07BL10 evorua-R05M-M05-R07BL10 -m rua_r07bm.transfer deferred west pulse --port 19320
 M05-R07BL11 evorua-R05M-M05-R07BL11 -m rua_r07bm.transfer deferred east pulse --port 19321
+
+I01-R07BE6 [Monitor][HC] R07-B Reconcile deferred BL10 and BL11 vs the archived immediate and explicit conditions. Use every physical run with the same sample definitions, match each forward to the measured publication prefix, including unused work. Report both unit and interaction clocks, expert cost, images and physical effects. Read-only.
+
+Local isolated unit evorua-R05M-I01-R07BE6 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.schedule. Logs, source and outcome under R05M-jobs/I01-R07BE6. No automatic retries, school, training, real robot or production.
