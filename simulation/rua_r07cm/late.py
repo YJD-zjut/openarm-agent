@@ -16,7 +16,7 @@ from .focus import FocusHistory
 class Background(Body):
     """Optical nuisance on the existing support only. No geometry/force edits."""
     def _integrate(self):
-        active = self.background and .75 - 1e-9 <= self.d.time < 1.45 - 1e-9
+        active = getattr(self, 'background', False) and .75 - 1e-9 <= self.d.time < 1.45 - 1e-9
         if active != getattr(self, 'wash', False):
             self.wash = active
             rgba = self.m.geom('front_table').rgba
