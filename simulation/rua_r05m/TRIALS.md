@@ -269,3 +269,7 @@ Local isolated unit evorua-R05M-I01-R07CX3 on laptop using isolated_job.py, sour
 M05-R07CL8 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer latest read on east stays with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures. Explicit late query on most recent frame with continuing marker as positive control; compare L9 prepared.
 
 Local isolated unit evorua-R05M-M05-R07CL8 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late latest east stays --flash --port 19339. Logs, source and outcome under R05M-jobs/M05-R07CL8. No automatic retries, school, training, external models, hardware or production.
+
+M05-R07CL9 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer prepared read on east stays with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures. Persistent control. Matched to L8. No benefit assumed.
+
+Local isolated unit evorua-R05M-M05-R07CL9 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late prepared east stays --flash --port 19340. Logs, source and outcome under R05M-jobs/M05-R07CL9. No automatic retries, school, training, external models, hardware or production.
