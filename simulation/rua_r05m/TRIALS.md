@@ -184,3 +184,7 @@ Local isolated unit evorua-R05M-I01-R07BX3 on laptop with existing isolated_job.
 I01-R07BX4 [Monitor][HC] R07-B X3 assumed current snapshot for standalone draft too. S103.12 saved from history only. Keep snapshot null and reconcile with actual note provenance, preserve frozen-view requirement for mixed batch probe. Original X2 scope, no policies or writes to archives.
 
 Local isolated unit evorua-R05M-I01-R07BX4 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.drafts. Logs, source and outcome under R05M-jobs/I01-R07BX4. No automatic retries, school, training, real robot or production.
+
+M01-R07BW2 [Monitor][HC] R07-B On the frozen BL8 first operation replay its actual D415 publications to a new index attached by the following task. Expect unchanged selectable addresses and no authorization. Check whether the second consumer is wrongly named producer of the earlier exposure. No simulator or inference. Original frames read-only.
+
+Local isolated unit evorua-R05M-M01-R07BW2 on laptop with existing isolated_job.py, fixed source at launch, command -m rua_r07bm.backlog. Logs, source and outcome under R05M-jobs/M01-R07BW2. No automatic retries, school, training, real robot or production.
