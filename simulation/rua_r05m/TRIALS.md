@@ -249,3 +249,7 @@ Local isolated unit evorua-R05M-M05-R07CL5 on laptop using isolated_job.py, sour
 M05-R07CL6 [Monitor][HC] R07-C Two user windows in OpenArm simulator. Developer global read on east pulse with unrelated table colour pulse. See C PROTOCOL. Resident CLIPSeg on one owned local port only. Check late selection, overlap, actual first write, support, cost, retained failures.
 
 Local isolated unit evorua-R05M-M05-R07CL6 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.late global east pulse --flash --port 19337. Logs, source and outcome under R05M-jobs/M05-R07CL6. No automatic retries, school, training, external models, hardware or production.
+
+I01-R07CX1 [Monitor][HC] R07-C Independent original packet checks for S201 S202 and S203 before score interpretation. Read-only evidence or isolated tests, no model, simulator or policy execution.
+
+Local isolated unit evorua-R05M-I01-R07CX1 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.panda_region pair stopped. Logs, source and outcome under R05M-jobs/I01-R07CX1. No automatic retries, school, training, external models, hardware or production.
