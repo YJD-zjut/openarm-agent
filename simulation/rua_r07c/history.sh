@@ -3,7 +3,7 @@ set -euo pipefail
 p=$1
 rev=$2
 case "$3" in
-  S206|S205R|S205|S204) scene=R07W;;
+  S207|S206|S205R|S205|S204) scene=R07W;;
   *) exit 2;;
 esac
 id=R07$3
