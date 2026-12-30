@@ -32,6 +32,8 @@ def prepare(root, start, window, serial, observer=None):
                 raise ValueError('out of window')
             image = render(root, src)
             image['content'][0]['text'] = caption(src) + image['content'][0]['text']
+            if not stages and getattr(window, "retain_first", False):
+                window.first_image = image
             stages.append(dict(step=src['step'], capture_ns=src['capture_ns'],
                                received_ns=src['received_ns'], ready_ns=monotonic_ns(),
                                evidence=src['evidence']))
@@ -57,6 +59,7 @@ class Latest:
             observer = offer(self,state,cid)
         task = self.active_task_event
         w = MotionWindow()
+        w.retain_first = getattr(self, "window_pair", False) is True
         record = getattr(self, 'record_motion_sources', False) is True
         if record:
             w.capture_records = []
@@ -80,12 +83,19 @@ class Latest:
                     and result.get('status')=='motion_completed' and result.get('execution')
                     and stages[-1]['step']==seen[-1] and start<seen[-1]<=end
                     and stages[-1]['capture_ns']<=w.returned_ns)
+        pair = bool(show and w.retain_first and len(stages)>1
+                    and getattr(w,'first_image',None) and stages[0]['step']==seen[0]
+                    and start<seen[0]<seen[-1] and stages[0]['capture_ns']<stages[-1]['capture_ns']
+                    and getattr(self,'program_frames',None)==[])
         self.event('latest_window',task=task,call_id=cid,mode=self.review_mode,
                    execution=result.get('execution'),start=start,end=end,seen=seen,stages=stages,
                    started_ns=w.started_ns,returned_ns=w.returned_ns,projected=show,
+                   **({'first_projected':pair} if w.retain_first else {}),
                    **({'capture_records':w.capture_records} if record else {}))
         if observer is not None:
             observer.returned(self,w,show,image)
         if show:
+            if pair:
+                self.program_frames.append(w.first_image)
             self.extra=image
         return result

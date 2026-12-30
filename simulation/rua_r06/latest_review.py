@@ -27,6 +27,19 @@ def review(root):
             span=clock[i:j]
             pubs=[x for x in span if x['kind']=='publish']
             check([x['step'] for x in pubs]==e['seen'],'capture set')
+            if e.get('first_projected'):
+                f=e['stages'][0]
+                check(len(pubs)>1 and e['start']<f['step']==pubs[0]['step']<pubs[-1]['step'],'first')
+                src=tap(root/f"r05-frame-{f['step']}.npz",root.name,received_ns=f['received_ns'])
+                check(src['step']==f['step'] and src['capture_ns']==f['capture_ns']
+                      and src['evidence']==f['evidence'] and src['sim_s']==pubs[0]['sim'],'first identity')
+                check(e['started_ns']<=f['capture_ns']<=pubs[0]['ns']<=e['returned_ns']
+                      and f['received_ns']<=f['ready_ns']<=e['wall_ns'],'first clock')
+                msg=render(root,src)
+                msg['content'][0]['text']=caption(src)+msg['content'][0]['text']
+                row['first_exposure']=dict(step=f['step'],first_wire=None,
+                    ready_vs_return_ms=(f['ready_ns']-e['returned_ns'])/1e6)
+                frames[caption(src)]=(msg,row['first_exposure'],e['wall_ns'])
             s=e['stages'][-1]
             check(s['step']==pubs[-1]['step'] and e['start']<s['step']<=e['end'],'latest')
             src=tap(root/f"r05-frame-{s['step']}.npz",root.name,received_ns=s['received_ns'])

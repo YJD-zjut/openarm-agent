@@ -39,6 +39,7 @@ def arguments(argv=None):
     p.add_argument('--release-scope',action='store_true',help='Describe existing release continuity semantics')
     p.add_argument('--pad-relations',action='store_true')
     p.add_argument("--visible-region",action="store_true")
+    p.add_argument("--window-pair",action="store_true",help="Also retain the first prepared exposure if distinct and complete")
     p.add_argument("--history-gallery",action="store_true")
     p.add_argument("--history-provenance",action="store_true",help="Audit coalesced gallery sources without changing the model input")
     a = p.parse_args(argv)
@@ -66,6 +67,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         if (not a.id.startswith(('R06S','R07S')) or a.scene not in ('R05W','R07W') or not a.duplex or not a.directed_empty
                 or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial','latest-after','latest-during') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
+    pair=getattr(a,'window_pair',False)
+    if pair and (not signal or review_mode!='latest-live'):
+        raise ValueError('window-pair requires latest-live')
     cfg = config(a.scene, paced=True)
     pins()
     with urllib.request.urlopen('http://127.0.0.1:11439/v1/models', timeout=5) as r:
@@ -76,7 +80,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, window_pair=pair, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -126,7 +130,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             from rua_r06.locked import RetainLock
             from rua_r06.latest import Latest
             observer=Latest if review_mode.startswith('latest-') else Watch
-            policy=type('MotionSession',(observer,RetainLock,policy),dict(review_mode=review_mode))
+            policy=type('MotionSession',(observer,RetainLock,policy),dict(review_mode=review_mode,window_pair=pair))
         if getattr(a,'pad_relations',False):
             if not a.world_delta:raise ValueError('requires world_delta')
             from rua_r07b.spatial import SpatialRead
