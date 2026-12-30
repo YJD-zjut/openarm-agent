@@ -24,7 +24,7 @@ def prepare():
     return {e['id']:e for e in ev},ops
 
 def run(tag):
-    check(tag=='R08T009','tag')
+    check(tag=='R08T009A','tag')
     by,ops=prepare()
     trace=(P/TRACE).read_bytes().splitlines()
     pins()
@@ -33,7 +33,9 @@ def run(tag):
     b=Body(config('R08Z',paced=True))
     try:
         check((b.run/'actual.xml').read_bytes()==(P/'actual.xml').read_bytes(),'xml')
-        s=Session(b,'conditional')
+        from rua_r05.world_delta import WorldDeltaMixin
+        class Delta(WorldDeltaMixin,Session):pass
+        s=Delta(b,'conditional')
         try:
             s.source='replay'
             for i,o in enumerate(ops[1:-1]):

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 p=$1;tag=$2
-case "$tag" in R08T009);;*) exit 2;;esac
+case "$tag" in R08T009A);;*) exit 2;;esac
 git diff --quiet HEAD -- '*.py' rua_r08
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
 flock -n 9
