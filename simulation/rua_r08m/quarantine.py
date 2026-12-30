@@ -151,7 +151,22 @@ def review(root):
     assert follow['wall_ns']>one(ev['isolated'])['wall_ns']
     assert all(not e['result'].get('execution_authorization') and not e['result'].get('executed')
                for e in ev['sensor_result'] if e['wall_ns']>follow['wall_ns'])
-    out=dict(run=run,manifest=manifest,code=reg['code'],original_task=ev['current_user_task'][0]['task'],
+    lead=[]
+    for i in range(turn-4,turn):
+        a=one(replies[i]['tool_calls'])
+        rr=one([m for m in wires[i+1]['messages'] if m.get('tool_call_id')==a['id']])
+        value=json.loads(rr['content'])
+        lead.append(dict(turn=i,tool=a['function']['name'],arguments=json.loads(a['function']['arguments']),
+                         receipt=value if a['function']['name']!='observe' else 'see wire 14'))
+    assert [v['tool'] for v in lead]==['lower_until_support','gripper','observe','gripper']
+    lower=lead[0]['receipt']
+    assert lower['execution']==audit[-2]['receipt']['execution'] and audit[-2]['cmd']['until_support']
+    assert lower['status']=='motion_completed' and 'pose_without_support' in str(lower)
+    assert trace[-27]['objects'][str(payload)]['links']==[]
+    assert all(lead[k]['receipt']['reason']=='release_support_unconfirmed' and
+               lead[k]['receipt']['status']=='not_started' for k in (1,3))
+    assert 'until_support' not in op['cmd']
+    out=dict(lead=lead,run=run,manifest=manifest,code=reg['code'],original_task=ev['current_user_task'][0]['task'],
              cost=totals,actions=actions,samples=len(trace),verified_boundaries=len(boundaries),
              first=signal[start],after_first_integrations_including_flagged=op['scans']-start,
              commanded=op['cmd'],selected=act,rule=tools['lower_until_support'],
