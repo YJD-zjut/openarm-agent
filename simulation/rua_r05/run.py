@@ -46,8 +46,8 @@ def arguments(argv=None):
     a = p.parse_args(argv)
     if a.history_provenance and not a.history_gallery:
         p.error("--history-provenance requires --history-gallery")
-    if not a.id.startswith(('R05S','R06S','R07S')) or not a.id.isalnum():
-        p.error('id must be an alphanumeric R05S, R06S or R07S identity')
+    if not a.id.startswith(('R05S','R06S','R07S','R08S')) or not a.id.isalnum():
+        p.error('id must be an alphanumeric R05S, R06S, R07S or R08S identity')
     a.sensor_stream = a.sensor_stream or a.duplex
     if a.directed_empty and not a.sensor_stream:
         p.error('--directed-empty requires --sensor-stream or --duplex')
@@ -65,7 +65,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     # evaluation geometry, action sequences or historical trajectories are read.
     if signal is not None:
         from rua_r06.signal import PROFILES
-        if (not a.id.startswith(('R06S','R07S')) or a.scene not in ('R05W','R07W') or not a.duplex or not a.directed_empty
+        if (not a.id.startswith(('R06S','R07S','R08S')) or a.scene not in ('R05W','R07W') or not a.duplex or not a.directed_empty
                 or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial','latest-after','latest-during') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
     join=getattr(a,'history_read_join',False)

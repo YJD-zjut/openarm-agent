@@ -23,8 +23,8 @@ def main(argv):
     if bool(options.signal)!=bool(options.review_mode):
         profile.error('signal and review mode must be specified together')
     args=run.arguments(rest)
-    if not args.id.startswith(('R06S','R07S')):
-        raise ValueError('R06 or R07 trial identity required')
+    if not args.id.startswith(('R06S','R07S','R08S')):
+        raise ValueError('R06, R07 or R08 trial identity required')
     args.motion_monitor=monitored
     policy=PlanReads
     if monitored:

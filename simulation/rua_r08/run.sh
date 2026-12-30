@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+p=$1
+rev=$2
+case "$3" in S001) scene=R07W;; *) exit 2;; esac
+id=R08$3
+test "$(git rev-parse HEAD)" = "$rev"
+if [ "${4-}" != worker ]; then
+  for name in "g-attempt-$id" "r08-jobs/$id" "$id-launch.log";do test ! -e runs/"$name";done
+  systemd-run --user --unit="evorua-$id" --working-directory="$PWD" -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit /bin/bash -x rua_r08/run.sh "$p" "$rev" "$3" worker
+  exit
+fi
+id=$3
+mode=latest-live
+signal=steady
+task=relocate
+extra=(--motion-monitor --pad-relations --visible-region --history-gallery --history-provenance --history-read-join)
+export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
+export OPENARM_SIM_ROOT=$(realpath ../../..)
+exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
+flock -n 9
+test "$(git rev-parse HEAD)" = "$2"
+git diff --quiet HEAD -- '*.py' rua_r05/protocol rua_r06 rua_r07 rua_r07b rua_r07c rua_r08
+test ! -e runs/g-attempt-R08${id}
+test ! -e r03c_data/R08${id}
+test -s r01_first_xml.sha256
+"$p" - <<'PY'
+from r03f_open import pins,config
+from r03b_keep import effects
+from hashlib import sha256
+import r03e_boxes
+pins();config('R07W',paced=True)
+print('Optional fixture closure records:',len(effects()))
+for f,h in r03e_boxes.PINS.items():
+    if sha256((r03e_boxes.ROOT/f).read_bytes()).hexdigest()!=h:raise ValueError(f)
+PY
+mkdir -p runs/r08-memory runs/r08-jobs
+mkdir runs/r08-jobs/R08${id}
+(set -C; : > runs/r08-memory/${id}.jsonl)
+nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu --format=csv -l 1 > runs/r08-jobs/R08${id}/gpu.csv &
+gpu=$!
+trap 'kill "$gpu" 2>/dev/null || true' EXIT
+"$p" -u -m rua_r06 panda -- "${extra[@]}" --signal "$signal" --review-mode "$mode" --id "R08${id}" --scene "$scene"  --task-file "$PWD/rua_r08/$task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r08-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r08-jobs/R08${id}/log 2>&1
