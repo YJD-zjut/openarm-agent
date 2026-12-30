@@ -1,0 +1,31 @@
+Started /usr/bin/python3.10 -m rua_r08.cite send runs/r08-jobs/R08Q001.
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r08/cite.py", line 7, in <module>
+    from r01_v2_agent import send_http
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_v2_agent.py", line 10, in <module>
+    from r01_short import view
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/r01_short.py", line 5, in <module>
+    from bridge11 import Arm
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/bridge11.py", line 2, in <module>
+    from transfer10 import (
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/transfer10.py", line 1, in <module>
+    from unified10 import (
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/unified10.py", line 2, in <module>
+    from general09 import (
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/general09.py", line 2, in <module>
+    from study import run, tools, deepcopy, spec, Sim, np, axes, half, table, K, put, HERE
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/study.py", line 2, in <module>
+    from agent import *
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/agent.py", line 3, in <module>
+    from backend import *
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/backend.py", line 2, in <module>
+    from plan import PADS, contact_name
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/plan.py", line 2, in <module>
+    import mujoco as mj
+ModuleNotFoundError: No module named 'mujoco'
+evorua-R08Q001.service: Main process exited, code=exited, status=1/FAILURE
+evorua-R08Q001.service: Failed with result 'exit-code'.

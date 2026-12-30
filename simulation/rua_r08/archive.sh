@@ -17,7 +17,7 @@ PY
 )
 mkdir -p "$o"
 checks=(rua_r06.session_cost rua_r07c.history_audit)
-case "$caseid" in S006|S007|S008|S009) checks+=(rua_r08.verify_projection);; esac
+case "$caseid" in S006|S007|S008|S009|S010) checks+=(rua_r08.verify_projection);; esac
 if [[ $unknown == 0 ]];then
   checks+=(rua_r06.latest_review)
   case "$caseid" in
@@ -25,6 +25,7 @@ if [[ $unknown == 0 ]];then
     *) checks+=(rua_r08.check rua_r07c.physical rua_r07b.measure);;
   esac
 fi
+if [[ $caseid == S010 ]];then checks+=(rua_r08.coverage_review);fi
 for k in "${checks[@]}";do "$P" -m "$k" "$root" >"$o/${k#*.}.json";done
 "$P" -m rua_r08.replay "$root" >"$o/replay.json"
 "$P" rua_r07b/pack.py "$root" "$o" "runs/g-attempt-$id" "$job/log" "$job/gpu.csv" "runs/r08-memory/${caseid}.jsonl"

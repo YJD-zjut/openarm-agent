@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003|S006|S007|S008|S009) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; *) exit 2;; esac
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; *) exit 2;; esac
 id=R08$3
 test "$(git rev-parse HEAD)" = "$rev"
 if [ "${4-}" != worker ]; then
@@ -16,12 +16,13 @@ signal=steady
 task=relocate
 extra=(--motion-monitor --pad-relations --visible-region --history-gallery --history-provenance --history-read-join)
 case "$id" in
- S006|S007|S008|S009)
+ S006|S007|S008|S009|S010)
     task=../rua_r07c/history_task3
     extra=(--motion-monitor --pad-relations --visible-region --history-gallery --history-provenance)
     if [[ $id != S009 ]];then extra+=(--retain-grid);fi
     if [[ $id != S007 ]];then signal=airflash;fi
-    if [[ $id == S008 ]];then mode=latest-serial;fi;;
+    if [[ $id == S010 ]];then extra+=(--grid-coverage);fi
+    if [[ $id == S008 || $id == S010 ]];then mode=latest-serial;fi;;
 esac
 if [[ $id == S002 ]]; then extra+=(--describe-continuation);fi
 if [[ $id == S003 ]]; then extra+=(--plan-relations);fi
