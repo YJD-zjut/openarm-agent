@@ -15,10 +15,10 @@ from rua_r07m.panda import frames, one, sha, main_wires, chain, opposed
 def handoff(raw, calls, turns, operations):
     by_turn = {}
     final = max(turns)
+    actual = {rec['call_id'] for rec in operations.values() if 'turn' in rec}
     for ident, call in calls.items():
         n = call['turn']
-        if call['tool'] not in ('gripper', 'move', 'lower_until_support', 'execute_pose') and not any(
-                rec['call_id'] == ident for rec in operations.values()):
+        if call['tool'] not in ('gripper', 'move', 'lower_until_support', 'execute_pose') and ident not in actual:
             continue
         receipts = []
         for j in range(n + 1, final + 1):
