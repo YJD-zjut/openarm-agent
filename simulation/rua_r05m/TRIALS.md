@@ -362,3 +362,5 @@ Deployment under experiments-lite/<ID> as tmux -L rua05m <ID> (bash run.sh), <ID
 I01-R08E0 [Monitor][HC] Local systemd isolated_job.py -m rua_r08m.episode I01-R08E0 --check, registered layout, import and unchanged API check versus R06 Pair. No model or physics.
 
 [Monitor][HC] M05-R08E1 isolated school-backed current OpenArm pair. Local evorua-R05M-M05-R08E1 runs -m rua_r08m.episode R05M-M05-R08E1 --vlm-port 19161 --semantic-port 19162 --deployment-file <M05-R08SITE1>/deployment.json --request-journal <M05-R08E1>/requests, fresh original simulation/runs/<id>. Preflight M05-R08SITE1, SSH35/36, POST1. Detached school R05M-M03-S45 GPU0 (S40 delta512 plus D1 gate, not production) and R05M-M01-SAM21 GPU2 (unchanged SAM20 worker) tmux rua05m, exact birth, read-only monitoring, guard, terminal and release audit. No in-flight retries. First task is 238940aa S001, secondary only on clean model handoff. See R08 §8 for assessment prior to launch.
+
+I01-R08X1 [Monitor][HC] Local isolated_job.py -m rua_r08m.panda_review /dev/shm/evorua-r08-eval/R08S001. Independent evidence check on 0dc3be1b, no inference, no simulation.
