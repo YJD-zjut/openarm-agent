@@ -43,7 +43,13 @@ def arguments(argv=None):
     p.add_argument("--history-gallery",action="store_true")
     p.add_argument("--history-read-join",action="store_true",help="Compose historical and text reads in the same serial response")
     p.add_argument("--history-provenance",action="store_true",help="Audit coalesced gallery sources without changing the model input")
+    p.add_argument('--describe-continuation',action='store_true')
+    p.add_argument('--plan-relations',action='store_true')
     a = p.parse_args(argv)
+    if (a.describe_continuation or a.plan_relations) and not a.id.startswith('R08S'):
+        p.error('R08 isolated options')
+    if a.plan_relations and not a.visible_region:
+        p.error('plan-relations requires visible-region')
     if a.history_provenance and not a.history_gallery:
         p.error("--history-provenance requires --history-gallery")
     if not a.id.startswith(('R05S','R06S','R07S','R08S')) or not a.id.isalnum():
@@ -84,7 +90,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, **(dict(describe_continuation=a.describe_continuation,plan_relations=a.plan_relations) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -153,6 +159,12 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             if join:
                 from rua_r07c.read_join import ReadJoin
                 policy=type("JoinedReads",(ReadJoin,policy),{})
+        if getattr(a,'describe_continuation',False):
+            from rua_r08.option import Option
+            policy=type('ExplicitOption',(Option,policy),{})
+        if getattr(a,'plan_relations',False):
+            from rua_r08.relations import PlanRelations
+            policy=type('PlanRelationsSession',(PlanRelations,policy),{})
         s = policy(b, 'conditional')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
