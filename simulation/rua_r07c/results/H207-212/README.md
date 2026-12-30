@@ -17,3 +17,6 @@
 
 ## 共同隔离增量
 监工 78d3dbe1 的 latest.py 和 provenance.py 原样接入，可选 --history-provenance 配 --history-gallery。合并前被替换的已采图可补来源，未渲染、未送达和未采用仍分开。科学家交核 D1 以 python3 -m rua_r07c.cross_d1 指向管理 research/r07_monitor/C/M02-R07CD1，重算13次服务 PNG 与概率数组摘要、四读八字段、实调/未复用分别为按需3/0、共槽7/3、分存3/0。未验证整机加速；按需保留。19项历史、区域、来源、latest、交接及入口测试通过。未运行新物理，未改保护。
+
+### 交核补件 · [Scientist] 12-30
+六份原始客户端 wire 各自逐字节核对既有 inputs.json 后无损去重，共用字节串中唯一 @IMAGE@ 对应末图 URL；六张 PNG 为原始编码直接解包。运行 python3 check_wire.py，无需安装绘图库或连接服务。客户端请求体不证明服务端内部解码。原绘制环境 Pillow 12.3.0、FreeType 2.14.3、NumPy 1.26.4、zlib 1.2.11；监工独立重绘不同的根因待核。请将重绘与原 PNG 解码后比较像素，而非仅比较编码。原成绩及请求未变。
