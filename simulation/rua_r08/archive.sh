@@ -17,6 +17,7 @@ PY
 )
 mkdir -p "$o"
 checks=(rua_r06.session_cost rua_r07c.history_audit)
+case "$caseid" in S006|S007|S008|S009) checks+=(rua_r08.verify_projection);; esac
 if [[ $unknown == 0 ]];then
   checks+=(rua_r06.latest_review)
   case "$caseid" in
