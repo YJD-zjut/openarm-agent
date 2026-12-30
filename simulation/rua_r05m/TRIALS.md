@@ -461,3 +461,5 @@ M01-R08E5W M01-R08E6W M01-R08E5F M01-R08E6F I01-R08E5V I01-R08E6V M03-R08BILL2 [
 M01-R08PREFIX1 [Monitor][HC] Laptop isolated -m rua_r08m.incident JOBS E3_RUN E4_RUN after storage interruption. Actual recorded successful request pairs only, solver/sweep complete lines through ENOSPC, mark missing trailers/missing poses. Compare observed contact hulls in support plane separately from full footprint, ages, direction and unknowns. Preserve zero-byte response files and exact selected raw slices for cross-review. No recovery by replay, no new inference.
 
 M01-R08PREFIX2 [Monitor][HC] Read-only PREFIX1 successor. First reader assumed all nested metadata had command times, KeyError retained. Absent nested time is null, no inference of clock from other actions. Same original inputs, no motion/model.
+
+I01-R08X11 I01-R08X12 [Monitor][HC] Local detached read-only -m rua_r08m.matrix_inventory TMP/R08S011 TMP/R08T005 TMP/R08T006 and separately S006 to S010. Fixed 655b1135, check source members, exact three supplemental trace hashes and event/control ledger metadata. No physical control, model or resumption.
