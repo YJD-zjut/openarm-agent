@@ -41,6 +41,7 @@ def arguments(argv=None):
     p.add_argument("--visible-region",action="store_true")
     p.add_argument("--window-pair",action="store_true",help="Also retain the first prepared exposure if distinct and complete")
     p.add_argument("--history-gallery",action="store_true")
+    p.add_argument("--history-read-join",action="store_true",help="Compose historical and text reads in the same serial response")
     p.add_argument("--history-provenance",action="store_true",help="Audit coalesced gallery sources without changing the model input")
     a = p.parse_args(argv)
     if a.history_provenance and not a.history_gallery:
@@ -67,6 +68,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         if (not a.id.startswith(('R06S','R07S')) or a.scene not in ('R05W','R07W') or not a.duplex or not a.directed_empty
                 or review_mode not in ('live','serial','early-live','early-serial','early-pull','frame-live','frame-serial','latest-live','latest-serial','latest-after','latest-during') or signal not in PROFILES.values()):
             raise ValueError('R06 dynamic profile')
+    join=getattr(a,'history_read_join',False)
+    if join and not getattr(a,'history_gallery',False):
+        raise ValueError('history-read-join requires history-gallery')
     pair=getattr(a,'window_pair',False)
     if pair and (not signal or review_mode!='latest-live'):
         raise ValueError('window-pair requires latest-live')
@@ -80,7 +84,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, window_pair=pair, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -146,6 +150,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             if getattr(a,"history_provenance",False):
                 from rua_r07cm.provenance import SensorProvenance
                 policy=type("GalleryAudit",(SensorProvenance,policy),{})
+            if join:
+                from rua_r07c.read_join import ReadJoin
+                policy=type("JoinedReads",(ReadJoin,policy),{})
         s = policy(b, 'conditional')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope

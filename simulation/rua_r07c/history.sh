@@ -3,7 +3,7 @@ set -euo pipefail
 p=$1
 rev=$2
 case "$3" in
-  S221|S222|S223|S224|S210|S211|S209|S208|S207|S206|S205R|S205|S204) scene=R07W;;
+  S225|S221|S222|S223|S224|S210|S211|S209|S208|S207|S206|S205R|S205|S204) scene=R07W;;
   *) exit 2;;
 esac
 id=R07$3
@@ -27,8 +27,9 @@ extra+=(--pad-relations)
 extra+=(--visible-region)
 if [[ $id == S210 || $id == S211 || $id == S209 || $id == S208 || $id == S206 || $id == S205R ]];then extra+=(--history-gallery);fi
 case "$id" in
- S221|S222|S223|S224) task=history_task3;extra+=(--history-gallery --history-provenance);;
+ S225|S221|S222|S223|S224) task=history_task3;extra+=(--history-gallery --history-provenance);;
 esac
+if [[ $id == S225 ]]; then extra+=(--history-read-join);fi
 case "$id" in S222|S223) extra+=(--window-pair);; esac
 case "$id" in S223|S224) signal=steady;; esac
 export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
