@@ -386,3 +386,7 @@ I01-R08E2C [Monitor][HC] Laptop -m rua_r08m.e2 I01-R08E2C --check. Verify option
 I01-R08X4 [Monitor][HC] -m rua_r08m.quarantine /dev/shm/evorua-r08-eval/R08S004. Read-only independent review of Scientist a0d4d5c1 with original task, service inputs, 25-substep contact record and terminal isolation. No model, no resumption, no physics.
 
 I01-R08X4L [Monitor][HC] S004 read-only X4 additional causal window, turns 11–14. Match both release precondition receipts and pose_without_support actually delivered before ordinary carry. No physical replay.
+
+I01-R08E2V [Monitor][HC] -m rua_r08m.subset 511869cb8c7c4262bc4fc5269d4ae53a POST2 E2. Read-only original E2 and service reconciliation on laptop. No model or physical replay.
+
+M01-R08E2F [Monitor][HC] Read original E2 solver samples using rua_r08m.effects, no new motion.
