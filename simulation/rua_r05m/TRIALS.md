@@ -463,3 +463,5 @@ M01-R08PREFIX1 [Monitor][HC] Laptop isolated -m rua_r08m.incident JOBS E3_RUN E4
 M01-R08PREFIX2 [Monitor][HC] Read-only PREFIX1 successor. First reader assumed all nested metadata had command times, KeyError retained. Absent nested time is null, no inference of clock from other actions. Same original inputs, no motion/model.
 
 I01-R08X11 I01-R08X12 [Monitor][HC] Local detached read-only -m rua_r08m.matrix_inventory TMP/R08S011 TMP/R08T005 TMP/R08T006 and separately S006 to S010. Fixed 655b1135, check source members, exact three supplemental trace hashes and event/control ledger metadata. No physical control, model or resumption.
+
+I01-R08X13 [Monitor][HC] Isolated local -m rua_r08m.west_review /dev/shm/evorua-r08-eval, frozen 655b1135. Check S011/T005/T006 three original input/state hashes up to first different command; complete solver and contact continuity through first error, handoff, unknown isolation, support and release/withdrawal. Separate proposals, authorizations, costs and opportunities. No replication or new inference.
