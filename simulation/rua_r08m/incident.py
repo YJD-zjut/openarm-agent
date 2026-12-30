@@ -102,7 +102,7 @@ def inspect(run, account):
                 o.update({k:result[k]for k in ('attempt_id','status','reason','operation_number','partial','halted',
                     'stages','error','snapshot_id','dispatched','actual_base') if k in result})
                 if 'body_measurement' in result:
-                    o['sim_s']=result['body_measurement']['sim_time']
+                    o['sim_s']=(result.get('body_measurement') or {}).get('sim_time')
                 o['historical_reference']='measured_reference' in result
             row['tools'].append(o)
         if not row['tools']:
