@@ -53,23 +53,35 @@ def run(s,p,mode):
     s.source='replay'
     path='evaluation/trace.jsonl'
     ref=(p/path).read_bytes().splitlines()
-    for i,(a,r,op) in enumerate(src[:-1]):
+    count=10 if mode=='recover' else 9
+    for i,(a,r,op) in enumerate(src[:count]):
         observed=s.actor('prefix-'+str(i),a['name'],a['args'])
         print(i,observed['status'],observed.get('reason'),s.current()['steps'],flush=True)
         assert not s.unknown and not s.current()['locked']
         assert (observed['status'],observed.get('reason'))==(r['status'],r.get('reason'))
         assert s.current()['steps']==op['end']
         assert (s.arm.run/path).read_bytes().splitlines()==ref[:op['end']]
-    s.event('matched_prefix',parent=p.name,steps=263)
+    s.event('matched_prefix',parent=p.name,steps=src[count-1][2]["end"])
     s.source='deterministic'
     a,_,op=src[-1]
-    for i,args in enumerate([*waypoints(s,op['cmd'],seed,mode),a['args']]):
+    if mode in ('return','recover'):
+        # Measured hand pose after the previous lift. No object pose used.
+        k=Static(s.arm.run/'actual.xml')
+        n=src[4][2]['end']
+        assert n==161
+        q=json.loads(ref[n-1])['state'][1:k.m.nq+1]
+        k.reset(q)
+        xyz,rot=k.fk(q[:7])
+        via=[dict(frame='world',xyz_m=xyz.tolist(),orientation=dict(quat_xyzw=rot.as_quat().tolist()))]
+    else:
+        via=list(waypoints(s,op['cmd'],seed,mode))
+    for i,args in enumerate([*via,a['args']]):
         r=s.actor('probe-'+str(i),'move',args)
         print(i,args,r['status'],r.get('reason'),s.current()['steps'],flush=True)
         if s.unknown or s.current()['locked'] or r['status']!='motion_completed':break
 
 def main(tag):
-    mode={'R08T001A':'tcp','R08T002':'joint'}[tag]
+    mode={'R08T001A':'tcp','R08T002':'joint','R08T003':'return','R08T004':'recover'}[tag]
     p=Path('runs/44406922289843c38a2b31e32a5bca22')
     list(source(p))
     pins()
