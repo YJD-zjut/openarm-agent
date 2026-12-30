@@ -370,3 +370,5 @@ I01-R08X2 [Monitor][HC] Same offline archive as X1. Keep device reset in scan co
 I01-R08X3 [Monitor][HC] Inspect terminal projected references by execution from X2 and S001 same subset. Local read-only, no new execution.
 
 M01-R08A1 [Monitor][HC] Offline read-only solver accounting on E1 original db7d1215b9f244dbb187dbd0acfcb5c2, -m rua_r08m.effects, no model, no integration.
+
+[Monitor][HC] M01-R08A2 and M01-R08A3 · -m rua_r08m.bench rectangle / short respectively, laptop new isolated developer fixtures, native versus LimitOnContact, one independent instance per side per layout. No model, no resumption of E1. Same visible surface choice, first preview, intended place XY per pair. All release, load, collision, duration and final tracking checks retained. Evaluate equal pre-contact state, actual command change, force, retention, support, release, withdrawal, other object, strict guard and incomplete outcomes. No implied autonomous capability.
