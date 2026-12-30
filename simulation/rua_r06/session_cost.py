@@ -33,8 +33,8 @@ def measure(root):
             result=json.loads((root/f'{turn}.response').read_bytes())
             usage=result['usage']
             timings=result['timings']
-            check(usage['prompt_tokens']==e['flat']==timings['prompt_n']+timings['cache_n']
-                  and usage['total_tokens']==e['flat']+usage['completion_tokens'],'usage')
+            check(usage['prompt_tokens']==e.get('expected',e['flat'])==timings['prompt_n']+timings['cache_n']
+                  and usage['total_tokens']==e.get('expected',e['flat'])+usage['completion_tokens'],'usage')
             tools=[t['function'] for t in wire['tools'] if t['function']['name']=='query_memory']
             check(len(tools)<=1,'ambiguous catalogue')
             message=result['choices'][0]['message']

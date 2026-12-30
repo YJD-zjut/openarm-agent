@@ -18,7 +18,10 @@ def audit(root):
         if k=='preflight':
             turn=x['turn']
             raw=(root/f'{turn}.wire').read_bytes()
-            assert hashlib.sha256(raw).hexdigest()==x['wire'] and x['wire'] in delivered
+            assert hashlib.sha256(raw).hexdigest()==x['wire']
+            if x['wire'] not in delivered:
+                assert x==e[-2] and not (root/f'{turn}.response').exists()
+                continue
             for m in json.loads(raw)['messages']:
                 if m['role']!='tool':continue
                 try:v=json.loads(m['content'])

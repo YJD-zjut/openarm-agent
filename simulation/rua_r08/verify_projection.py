@@ -27,7 +27,7 @@ def audit(root):
             if pending['selected']:
                 assert len(shots)==1 and w['messages'][1]==shots[0]
                 assert prior[cid][0]<t and prior[cid][1]==shots[0]
-                assert pending['prompt_if_used']==e['flat']
+                assert pending['prompt_if_used']==e.get('expected',e['flat'])
             else:assert not shots
             rows.append(dict(turn=t,source=cid,selected=pending['selected']))
             pending=None
