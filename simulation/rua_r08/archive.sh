@@ -21,7 +21,7 @@ case "$caseid" in S006|S007|S008|S009|S010) checks+=(rua_r08.verify_projection);
 if [[ $unknown == 0 ]];then
   checks+=(rua_r06.latest_review)
   case "$caseid" in
-    S004|S005|S011) checks+=(rua_r08.goals);;
+    S004|S005|S011|S012) checks+=(rua_r08.goals);;
     *) checks+=(rua_r08.check rua_r07c.physical rua_r07b.measure);;
   esac
 fi

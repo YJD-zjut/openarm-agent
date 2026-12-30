@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003|S006|S007|S008|S009|S010) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011) scene=R08Z;; *) exit 2;; esac
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012) scene=R08Z;; *) exit 2;; esac
 id=R08$3
 test "$(git rev-parse HEAD)" = "$rev"
 if [ "${4-}" != worker ]; then
@@ -27,7 +27,7 @@ esac
 if [[ $id == S002 ]]; then extra+=(--describe-continuation);fi
 if [[ $id == S003 ]]; then extra+=(--plan-relations);fi
 if [[ $id == S004 ]];then task=cube;extra+=(--followup-task-file "$PWD/rua_r08/relative.txt");fi
-if [[ $id == S005 || $id == S011 ]];then extra+=(--followup-task-file "$PWD/rua_r08m/next.txt");fi
+if [[ $id == S005 || $id == S011 || $id == S012 ]];then extra+=(--followup-task-file "$PWD/rua_r08m/next.txt");fi
 export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
 export OPENARM_SIM_ROOT=$(realpath ../../..)
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
@@ -50,7 +50,12 @@ for f,h in r03e_boxes.PINS.items():
 PY
 mkdir -p runs/r08-memory runs/r08-jobs
 mkdir runs/r08-jobs/R08${id}
-(set -C; : > runs/r08-memory/${id}.jsonl)
+if [[ $id == S012 ]]; then
+  "$p" -m rua_r06.release_memory "runs/r08-memory/${id}.jsonl"
+  extra+=(--memory-index)
+else
+  (set -C; : > runs/r08-memory/${id}.jsonl)
+fi
 nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu --format=csv -l 1 > runs/r08-jobs/R08${id}/gpu.csv &
 gpu=$!
 trap 'kill "$gpu" 2>/dev/null || true' EXIT
