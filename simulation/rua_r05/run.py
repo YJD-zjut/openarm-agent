@@ -40,7 +40,10 @@ def arguments(argv=None):
     p.add_argument('--pad-relations',action='store_true')
     p.add_argument("--visible-region",action="store_true")
     p.add_argument("--history-gallery",action="store_true")
+    p.add_argument("--history-provenance",action="store_true",help="Audit coalesced gallery sources without changing the model input")
     a = p.parse_args(argv)
+    if a.history_provenance and not a.history_gallery:
+        p.error("--history-provenance requires --history-gallery")
     if not a.id.startswith(('R05S','R06S','R07S')) or not a.id.isalnum():
         p.error('id must be an alphanumeric R05S, R06S or R07S identity')
     a.sensor_stream = a.sensor_stream or a.duplex
@@ -73,7 +76,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, history_gallery=getattr(a,"history_gallery",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -136,6 +139,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             if not a.sensor_stream:raise ValueError("gallery needs sensor stream")
             from rua_r07cm.gallery import HistoryGallery
             policy=type("GallerySession",(HistoryGallery,policy),{})
+            if getattr(a,"history_provenance",False):
+                from rua_r07cm.provenance import SensorProvenance
+                policy=type("GalleryAudit",(SensorProvenance,policy),{})
         s = policy(b, 'conditional')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
