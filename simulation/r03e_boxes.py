@@ -21,13 +21,14 @@ FRESH = {'R04A': ((.029,.086,.28),(.101,-.076,-.35)),
          'R04G': ((.036,-.034,-.22),(.054,.128,.07)),
          'R08X': ((.055,.153,.32),(-.065,-.124,-.22)),
          'R08Y': ((-.009,-.127,-.16),(.069,.044,.1)),
+         'R08Z': ((-.009,-.127,-.16),(-.115,-.036,-.09)),
          'R07W': ((-.025,-.104,.16),(.105,.14,-.16)),
          'R05W': ((-.085,.145,-.21),(.120,-.145,.04))}
 
 def layout(key):
     if key not in FRESH:
         return task(key,'hold')[0]
-    cfg=task({'R04A':'E02','R04B':'E05','R04C':'E02','R04D':'E05','R04E':'E02','R04F':'E05','R04G':'E02','R08X':'E05','R08Y':'E05','R07W':'E05','R05W':'E05'}[key],'hold')[0]
+    cfg=task({'R04A':'E02','R04B':'E05','R04C':'E02','R04D':'E05','R04E':'E02','R04F':'E05','R04G':'E02','R08X':'E05','R08Z':'E05','R08Y':'E05','R07W':'E05','R05W':'E05'}[key],'hold')[0]
     if key=='R08X':cfg['objects'][0][3],cfg['objects'][1][3]='green','red'
     if key=='R04G':cfg['objects'][0][3]='red'
     for obj,pose in zip(cfg['objects'],FRESH[key]):
@@ -87,7 +88,7 @@ def adapt(xml,key):
                 g.attrib.update(group='5',contype='0',conaffinity='0')
             g.set('rgba',COLORS[cfg['objects'][j][3]] if not i else '0 0 0 0')
             body.insert(i,g)
-    if key in ('R05W','R07W','R08X','R08Y'):
+    if key in ('R05W','R07W','R08X','R08Y','R08Z'):
         # Scene intervention only: keep body/geom IDs and masses for legacy
         # reset/binding, remove non-task distractors from both vision/contact.
         for name in ('basket_1_main','salad_dressing_1_main','alphabet_soup_1_main',

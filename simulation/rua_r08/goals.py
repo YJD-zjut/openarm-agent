@@ -25,7 +25,7 @@ def audit(root):
     assert ev[-1]['kind']=='end' and not ev[-1]['unknown']
     cfg,=[e for e in ev if e['kind']=='r05_config']
     key=cfg['scene']
-    assert key in ('R08X','R08Y')
+    assert key in ('R08X','R08Y','R08Z')
     verify_boxes(root/'actual.xml',key)
     actual=layout(key)
     assert [v[3] for v in actual['objects']]==(['green','red'] if key=='R08X' else ['yellow','blue'])
@@ -33,7 +33,7 @@ def audit(root):
     panda(ev,lines(root/'control/audit.jsonl'))
     goals=[e for e in ev if e['kind'] in ('current_user_task','research_followup')]
     paths=[Path(__file__).with_name(f+'.txt') for f in ('cube','relative')]
-    if key=='R08Y':paths=[Path(__file__).parents[1]/'rua_r08m'/n for n in ('relocate.txt','next.txt')]
+    if key in ('R08Y','R08Z'):paths=[Path(__file__).parents[1]/'rua_r08m'/n for n in ('relocate.txt','next.txt')]
     assert 1<=len(goals)<=2 and [g['task'] for g in goals]==[p.read_text().strip() for p in paths[:len(goals)]]
     split=ev.index(goals[1]) if len(goals)>1 else len(ev)
     parts=ev[:split],ev[split:]
