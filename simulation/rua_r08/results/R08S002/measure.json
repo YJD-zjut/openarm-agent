@@ -1,0 +1,276 @@
+{
+  "tools": {
+    "surface_point": 2,
+    "hand_geometry": 1,
+    "hand_relation": 1,
+    "preview_move": 2,
+    "execute_plan": 1,
+    "observe": 3,
+    "gripper": 2,
+    "move": 4,
+    "lower_until_support": 1
+  },
+  "generated": [
+    424,
+    110,
+    75,
+    1954,
+    29,
+    15,
+    127,
+    173,
+    15,
+    222,
+    1090,
+    402,
+    118,
+    130,
+    52,
+    602
+  ],
+  "reads": [
+    {
+      "turn": 1,
+      "query": {
+        "snapshot_id": "5490836a56694613a1b40adc394320cf",
+        "camera": "agentview",
+        "x": 150,
+        "y": 210
+      },
+      "world": [
+        0.01213396870845862,
+        -0.09675991676136309,
+        0.05014625284851282
+      ],
+      "relation": {
+        "tcp_world_m": [
+          -0.15666505573742434,
+          -0.01746229064598098,
+          0.2618261125600488
+        ],
+        "jaw_axis_world": [
+          0.00025638229049383335,
+          0.9999997653973819,
+          -0.0006351954836277071
+        ],
+        "pad_world_z_m": [
+          0.25693704509304327,
+          0.27390288681468333
+        ],
+        "pad_z_minus_tcp_m": [
+          -0.0048890674670055145,
+          0.012076774254634548
+        ],
+        "surface_z_minus_lowest_pad_m": -0.20679079224453045,
+        "scope": "Current two pad outer bounds. Negative means surface below both pads. For unchanged orientation and opening, add pad offsets to any proposed absolute TCP Z. One surface, not object extent, grasp advice or permission."
+      },
+      "full_return_in": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "offline_only": {
+        "top_z_m": 0.05198547741860807,
+        "local_m": [
+          0.037813144126324645,
+          0.0012314904079917751,
+          0.02416077542990476
+        ],
+        "abs_minus_half_m": [
+          -0.0011868558736753548,
+          -0.023268509592008227,
+          -0.0018392245700952388
+        ],
+        "table_link": true
+      }
+    },
+    {
+      "turn": 1,
+      "query": {
+        "snapshot_id": "5490836a56694613a1b40adc394320cf",
+        "camera": "robot0_eye_in_hand",
+        "x": 265,
+        "y": 115
+      },
+      "world": [
+        -0.026714115971659305,
+        -0.10486240129995147,
+        0.051925780526589915
+      ],
+      "relation": {
+        "tcp_world_m": [
+          -0.15666505573742434,
+          -0.01746229064598098,
+          0.2618261125600488
+        ],
+        "jaw_axis_world": [
+          0.00025638229049383335,
+          0.9999997653973819,
+          -0.0006351954836277071
+        ],
+        "pad_world_z_m": [
+          0.25693704509304327,
+          0.27390288681468333
+        ],
+        "pad_z_minus_tcp_m": [
+          -0.0048890674670055145,
+          0.012076774254634548
+        ],
+        "surface_z_minus_lowest_pad_m": -0.20501126456645336,
+        "scope": "Current two pad outer bounds. Negative means surface below both pads. For unchanged orientation and opening, add pad offsets to any proposed absolute TCP Z. One surface, not object extent, grasp advice or permission."
+      },
+      "full_return_in": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "offline_only": {
+        "top_z_m": 0.05198547741860807,
+        "local_m": [
+          -0.001829618282582052,
+          -0.0005782962099971108,
+          0.025940303107981857
+        ],
+        "abs_minus_half_m": [
+          -0.03717038171741795,
+          -0.02392170379000289,
+          -5.969689201814135e-05
+        ],
+        "table_link": true
+      }
+    }
+  ],
+  "executions": [
+    {
+      "turn": 5,
+      "tool": "execute_plan",
+      "arguments": "{\"ref\": \"p2\"}",
+      "status": "motion_completed",
+      "step": 41,
+      "action": "move",
+      "tcp_m": [
+        -0.026052506415379994,
+        -0.10323636995161994,
+        0.043917626114001476
+      ],
+      "opposed": 0,
+      "rows": 776
+    },
+    {
+      "turn": 7,
+      "tool": "gripper",
+      "arguments": "{\"command\": \"close\"}",
+      "status": "motion_completed",
+      "step": 53,
+      "action": "close",
+      "tcp_m": [
+        -0.023622077839629618,
+        -0.10352077816492236,
+        0.046886290502319725
+      ],
+      "opposed": 179,
+      "rows": 301,
+      "pad_bound_min_above_box_mm": -17.405857289318433
+    },
+    {
+      "turn": 10,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.026, -0.103, 0.18], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 74,
+      "action": "carry",
+      "tcp_m": [
+        -0.02647259002420292,
+        -0.10289814537394315,
+        0.1803331237576506
+      ],
+      "opposed": 526,
+      "rows": 526
+    },
+    {
+      "turn": 11,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.02, -0.04, 0.18], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 84,
+      "action": "carry",
+      "tcp_m": [
+        0.02166944511890682,
+        -0.04052895830822461,
+        0.18044315791437826
+      ],
+      "opposed": 251,
+      "rows": 251
+    },
+    {
+      "turn": 12,
+      "tool": "lower_until_support",
+      "arguments": "{\"xyz_m\": [0.021, -0.041, 0.045], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 128,
+      "action": "carry",
+      "tcp_m": [
+        0.020509112313007605,
+        -0.04073764128166013,
+        0.04691340820611886
+      ],
+      "opposed": 1101,
+      "rows": 1101
+    },
+    {
+      "turn": 13,
+      "tool": "gripper",
+      "arguments": "{\"command\": \"open\", \"release_control\": \"zero_increment\", \"release_continuity\": \"hand_or_table\"}",
+      "status": "motion_completed",
+      "step": 140,
+      "action": "release",
+      "tcp_m": [
+        0.02112433526822895,
+        -0.040730972462183414,
+        0.04663437168028846
+      ],
+      "opposed": 135,
+      "rows": 301
+    },
+    {
+      "turn": 14,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [0.021, -0.041, 0.2], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 163,
+      "action": "move",
+      "tcp_m": [
+        0.01990295210440354,
+        -0.0410414331241277,
+        0.19845295516963174
+      ],
+      "opposed": 0,
+      "rows": 576
+    }
+  ],
+  "rejected": [
+    [
+      8,
+      "move",
+      "confirmed airborne opposed load required"
+    ]
+  ]
+}
