@@ -423,3 +423,5 @@ M05-R08E4 [Monitor][HC] Matched E3 paired OpenArm layout, exact user goals, impl
 M01-R08A8 [Monitor][HC] Local original E3 first-goal completed prefix read only. -m rua_r08m.request_geometry E3-run 22. Two actor TCP submissions, exact FK chain limit vs local IK and all distinct earlier measured start poses. No planning permission, no dynamics or new inference, no influence on the same actor.
 
 M01-R08A9 [Monitor][HC] Same E3 first-goal read-only test as A8. Use the delivered nested execution_guard_state.body_measurement.joint_state rather than outer axes-only measurement. A8 KeyError before solve retained. No new inference, dispatch or physical steps.
+
+M01-R08A10 [Monitor][HC] -m rua_r08m.ik_contrast A9/geometry.json laptop. Fixed two recorded pose requests and same cartesian.py 24-seed family. Native dogbox, SciPy trust-region reflective and position-only contrast, same control acceptance residual. Position-only changes intent, never substitute. No actor, no integration or score/limits changed, finite diagnostic search cannot prove global infeasibility.
