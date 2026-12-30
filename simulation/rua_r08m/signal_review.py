@@ -50,7 +50,7 @@ def run(root,out):
     center=data[ops[0]['scans']]['objects']['21']['xyz']
     ref=frames(raw,clock,center)
     costs,turns,calls,echoes=main_wires(raw,ev,task,ref)
-    owner,controls=trace(ev,ops,raw,clock,turns,calls,ref,False)
+    owner,controls=trace(ev,ops,raw,clock,turns,calls,ref,False,inspect_zero=True)
     assert len(owner)==len(ref)
     print(tag,'calls,frames,clock',costs['requests'],len(ref),len(controls),flush=True)
     photos=inputs(raw,turns)
@@ -108,7 +108,7 @@ def run(root,out):
         c['prepared_ns']=[g['ready_ns']for g in record['stages']]
     order=dict(images=sum(e['images']for e in turns.values()),
           preflight_overlap=sum(any(e['preflight_ns']<c['call_return_ns']and e['accepted_ns']>c['first_control_ns']
-                                    for e in turns.values()) for c in controls),
+                                    for e in turns.values()) for c in controls if c['ctrl_steps']),
           ready_before_return=sum(any(x<c['call_return_ns'] for x in c['prepared_ns'])for c in controls))
     return dict(tag=tag,run=name,code=reg['code'],index=index,task=task['task'],usage=costs,commands=commands,
                 physical=phys,controls=controls,window=order,frame_delivery=delivered,reads=reads,

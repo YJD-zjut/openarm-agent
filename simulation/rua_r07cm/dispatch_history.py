@@ -92,7 +92,7 @@ def gallery(g, args, records, raw, src, observed, answers, turns, run):
     return report
 
 
-def trace(ev, ops, raw, clock, turns, calls, frames, unknown):
+def trace(ev, ops, raw, clock, turns, calls, frames, unknown, *, inspect_zero=False):
     """Audit all physical segments, including a quarantined last one."""
     phys=rows(raw['evaluation/a11.jsonl'])
     src={e['step']:e for e in clock if e['kind']=='input'}
@@ -111,13 +111,21 @@ def trace(ev, ops, raw, clock, turns, calls, frames, unknown):
         call=intent['intent']['call_id']
         t=calls[call]['turn']
         assert o['cmd']==d['cmd'] and call==win['call_id'] and intent['source']=='self'
-        first=src[o['start']+1]['ns']
-        last=src[o['end']]['ns']
-        assert turns[t]['accepted_ns']<=win['started_ns']<=a['wall_ns']<=d['wall_ns']<=first<=last<=win['returned_ns']
+        assert turns[t]['accepted_ns']<=win['started_ns']<=a['wall_ns']<=d['wall_ns']<=win['returned_ns']
+        if inspect_zero and o['end']==o['start']:
+            # At a zero-step boundary no interpolator input belongs to this call.
+            # The adjacent input rows belong to two *other* actions.
+            assert o['receipt']['steps']==o['scans']==0 and o['receipt']['status']=='segment_finished'
+            assert not win['seen'] and not win['stages'] and not win['projected']
+            first=last=None
+        else:
+            first=src[o['start']+1]['ns']
+            last=src[o['end']]['ns']
+            assert d['wall_ns']<=first<=last<=win['returned_ns']
         if o['receipt']['status']!='unknown':
             bound=one(b for b in ev['boundary'] if b['execution']==ek)
             assert bound['proof']['command_hash']==canonical(d['cmd']) and bound['proof']['audit_hash']==canonical(o)
-            assert last<=bound['wall_ns']<=win['returned_ns']
+            assert (d['wall_ns'] if last is None else last)<=bound['wall_ns']<=win['returned_ns']
         else:
             assert unknown and o is ops[-1] and not o['receipt']['stop_confirmed']
         stamps=phys[offset:offset+o['scans']+1]
