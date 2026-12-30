@@ -6,7 +6,7 @@ from PIL import Image
 import numpy as np
 from rua_r06.reconcile import lines
 from rua_r07m.panda import signal,sha
-from rua_r07cm.gallery import frames
+from rua_r07cm.gallery import sheet
 
 
 def audit(root):
@@ -36,10 +36,19 @@ def audit(root):
         for s in e['sources']:
             assert sources[s['key']]['evidence']==s['evidence']
             assert sources[s['key']]['published']<=e['ready_ns']
-        if g['tile_wh'][0]*g['columns']<=384 and not events[-1]['unknown']:
-            args=dict(overview=e['camera'],from_step=min(g['steps']),through_step=max(g['steps']))
-            grid,src,png=frames(root,args,native=True)
-            assert grid==g and [p['tile_sha256'] for p in src]==[p['tile_sha256'] for p in e['sources']]
+        # Archived monotonic values belong to the source boot. Replay only
+        # exact verified packets, including unknown sessions, without actuation.
+        req,=[r for r in events if r['kind']=='sensor_request' and r['call_id']==e['call_id']]
+        labels=req['args'].get('step_labels',False)
+        assert type(labels) is bool
+        def load(k):
+            raw=(root/f'r05-frame-{k}.npz').read_bytes()
+            assert 'sha256:'+sha(raw)==sources[k]['evidence']
+            with np.load(io.BytesIO(raw),allow_pickle=False) as z:
+                assert int(z['step'])==k and 0<int(z['capture_ns'])<=sources[k]['published']<=e['ready_ns']
+                return z[e['camera']],{}
+        grid,src,png=sheet(g['steps'],load,native=True,labels=labels)
+        assert grid==g and [p['tile_sha256'] for p in src]==[p['tile_sha256'] for p in e['sources']]
         grids[g['image_sha256']]=g['steps']
     turns=[]
     for e in events:
