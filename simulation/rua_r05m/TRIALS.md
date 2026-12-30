@@ -353,3 +353,8 @@ Local isolated unit evorua-R05M-I01-R07CX8 on laptop using isolated_job.py, sour
 I01-R07CX9 [Monitor][HC] R07-C Identify the actual collidable XML geometry among 13 coincident visual and placeholder copies and recheck original pad bounds. Read-only evidence or isolated tests, no model, simulator or policy execution.
 
 Local isolated unit evorua-R05M-I01-R07CX9 on laptop using isolated_job.py, source pinned in request. Command -m rua_r07cm.topology. Logs, source and outcome under R05M-jobs/I01-R07CX9. No automatic retries, school, training, external models, hardware or production.
+
+[Monitor][H] M03-R08D1 (R08 §5; school; no action dispatcher).
+R05M-M03-S43 on GPU3: old S40 delta512 plus gate_rows. A separate process in the same detached unit compares the actual Torch RMS gate on four FP16 shapes before loading the worker.
+R05M-M03-S44 on GPU1: old delta512 plus PyTorch expandable_segments; gate unchanged. No model input or allocator change in the gate arm. Both use R08 input logging. Compare S42 and historical 95 without redispatching either. Each arm has one fresh inference-only request derived from already received S40 turn 95. No 96, E05, automatic retry or third arm.
+Deployment under experiments-lite/<ID> as tmux -L rua05m <ID> (bash run.sh), <ID>-watch (bash watch.sh), request.json, files.sha256, logs/exit, service receipts, progress, allocator and release evidence. Recheck old ready, template, token accounting and token sequence only where available; no capacity, physical, throughput or default change from a single sample. Runtime uses the S40 manifest and its guard, not the local older worker. Source of record for the two new files is the fixed revision named in R08 §8. Terminal failure and release are separate.
