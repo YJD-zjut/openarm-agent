@@ -22,6 +22,8 @@ CAMERAS = ('agentview', 'robot0_eye_in_hand')
 
 
 def step_range(args, keys, valid=CAMERAS):
+    if 'step_labels' in args and type(args['step_labels']) is not bool:
+        raise ValueError('step_labels must be a JSON boolean.')
     if (set(args) - {'overview', 'from_step', 'through_step', 'step_labels'}
             or args.get('overview') not in valid):
         raise ValueError('Use overview with a camera and optional range, or step alone.')
@@ -92,7 +94,7 @@ def frames(root, args, owners=None, *, native=False):
     """Use one immutable byte string per tile for both projection and attribution."""
     root = Path(root)
     camera = args['overview']
-    labels = bool(args.get('step_labels', False))
+    labels = args.get('step_labels', False)
     keys = step_range(args, (int(m[1]) for p in root.glob('r05-frame-*.npz')
                              if (m := re.fullmatch(r'r05-frame-([1-9][0-9]*)\.npz',p.name))))
     last = None

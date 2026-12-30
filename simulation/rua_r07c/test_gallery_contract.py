@@ -57,3 +57,7 @@ class TestGalleryContract(unittest.TestCase):
             self.assertEqual(plain['steps'], labelled['steps'])
             self.assertNotEqual(plain['image_sha256'], labelled['image_sha256'])
             self.assertNotEqual(p0, p1)
+            self.assertEqual(p0, frames(root, dict(overview='agentview', step_labels=False), native=True)[2])
+            for value in (0, 1, None, 'false', '0', 'true', [], {}):
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'boolean'):
+                    frames(root, dict(overview='agentview', step_labels=value), native=True)
