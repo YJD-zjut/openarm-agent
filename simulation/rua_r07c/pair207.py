@@ -58,8 +58,8 @@ def prepare():
     out.mkdir()
     for i,r in enumerate(jobs,207):(out/f'{i}.wire').write_bytes(r)
     (out/'inputs.json').write_text(json.dumps([sha256(r).hexdigest() for r in jobs]))
-def run():
-    for i,digest in enumerate(json.loads((out/'inputs.json').read_text()),207):
+def run(first=207):
+    for i,digest in enumerate(json.loads((out/'inputs.json').read_text()),first):
         r=(out/f'{i}.wire').read_bytes()
         assert sha256(r).hexdigest()==digest
         n=count(json.loads(r),{})
