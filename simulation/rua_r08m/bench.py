@@ -17,11 +17,14 @@ def condition(case, body):
     cfg, api, _, _ = policy.setup()
     params = {
         'rectangle': ([-.008, -.121, -.10, 'yellow'], [.078,.049,.052], [.225, -.105]),
+        'shift': ([-.009, -.127, -.16, 'yellow'], [.078,.049,.052], [.221, -.108]),
         'short': ([-.023, -.132, .06, 'yellow'], [.05]*3, [.292, -.050]),
     }
     obj, size, xy = params[case]
     cfg['objects'][0] = obj
     cfg['shapes09'][0][1] = size
+    if case == 'shift':
+        cfg['objects'][1] = [.053, .078, -.09, 'blue']
     cfg['case'] = 'R08-contact-control-' + case
     policy.digest = fingerprint(cfg)
     sim=body(cfg)
@@ -38,7 +41,12 @@ def condition(case, body):
         schema,=[t['function']['parameters'] for t in tools if t['function']['name']==name]
         validate(args,schema)
         when=time.monotonic_ns()
-        value=policy.call(sim,name,args,ev)
+        try:
+            value=policy.call(sim,name,args,ev)
+        except ValueError as err:
+            if name!='prepare_grasp_preview' or str(err)!='candidate_search_exhausted':
+                raise
+            value=dict(error=str(err))
         ev['calls'].append(dict(tool=name,args=args,reply=value,start_ns=when,
                                 end_ns=time.monotonic_ns(),sim_s=float(sim.d.time)))
         return value
@@ -48,6 +56,10 @@ def condition(case, body):
         if len(targets)!=1:
             return 'no_unambiguous_surface'
         cue=call('prepare_grasp_preview',snapshot_id=snap['snapshot_id'],view='d415',index=targets[0])
+        if case=='shift' and cue.get('error')=='candidate_search_exhausted':
+            # New seeds at the same measured surface; no segmentation or re-dispatch.
+            assert not sim.ops and not sim.locked
+            cue=call('prepare_grasp_preview',snapshot_id=snap['snapshot_id'],view='d415',index=targets[0])
         if not cue.get('options'):
             return 'no_preview'
         held=call('execute_grasp_attempt',preview_id=cue['options'][0]['preview_id'],after_operation=0)
