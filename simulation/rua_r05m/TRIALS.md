@@ -390,3 +390,6 @@ I01-R08X4L [Monitor][HC] S004 read-only X4 additional causal window, turns 11–
 I01-R08E2V [Monitor][HC] -m rua_r08m.subset 511869cb8c7c4262bc4fc5269d4ae53a POST2 E2. Read-only original E2 and service reconciliation on laptop. No model or physical replay.
 
 M01-R08E2F [Monitor][HC] Read original E2 solver samples using rua_r08m.effects, no new motion.
+
+M01-R08A6 [Monitor][HC] -m rua_r08m.preflight_review original E2. Archived measured gap vs planned samples, actual reference and recorded joints, scratch geometry only. No step, request or new authorization.
+I01-R08X5 [Monitor][HC] -m rua_r08m.prefix 95ba06c5:simulation/rua_r08/prefix2691.json. Recount published same-pose paired predictions, no claim to have original S005 observations yet.
