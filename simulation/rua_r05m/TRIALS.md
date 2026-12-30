@@ -399,3 +399,5 @@ M02-R08B1 [Monitor][HC] Local isolated -m rua_r08m.predict_test E2-run. New read
 M02-R08B2 [Monitor][HC] Same reference as B1, correct joint-state named measurement decoding before forecast (B1 exit1 before simulation), check velocities too. Use native binding cutoff for body silhouette.
 
 M02-R08B3 [Monitor][HC] Same simulation-only open-loop diagnostic and priors as B2. Replace ray-vs-raster mismatch with self-only native silhouette at each calibrated exposure and exact branch-and-bound ordering. Test adverse self return, compare coverage, cost and sampled response. No live action.
+
+M02-R08B4 [Monitor][HC] Compare time-block valid support bounds to B3 archive and analytic brute-force controls (7 transformations, including empty). Same E2 original start. All path samples, no physical dispatch, no model or change to safety.

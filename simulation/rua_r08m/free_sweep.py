@@ -127,7 +127,7 @@ def foreign_points(obs,q,path_xyz):
                                     silhouette_excluded=int((roi&robot).sum()))
 
 
-def closest(path, t, pts, pixels):
+def reference_search(path, t, pts, pixels):
     """Worst half-space margin among points within a palm bounding sphere.
 
     Positive margin is a lower bound on distance, NOT clearance. A negative
@@ -177,6 +177,78 @@ def closest(path, t, pts, pixels):
             if not keep.any():
                 break
             rows,ids,local,prior=rows[keep],ids[keep],local[keep],trial[keep]
+    return answer
+
+
+def closest(path, t, pts, pixels):
+    """Same exact objective as reference_search, share bounds over time blocks.
+
+    At times j where a point p is within radius r of c_j, the distance to
+    face (n,b) is bounded below by p.u - max_j c_j.u + b -
+    r max_j ||R_j n - u|| for any unit vector u. Thus a point pruned by
+    even one plane cannot improve the incumbent anywhere in that block.
+    """
+    if not len(pts):
+        return None
+    xyz,rot,_=path
+    gid,planes,_=palm()
+    radius=float(default_body().geom_rbound[gid])
+    best=np.inf
+    answer=None
+    # Local exact refinement on retained samples; blocks are a batching
+    # choice only, never a sampling stride, maximum duration or risk cutoff.
+    def visit(begin,end,ids):
+        nonlocal best,answer
+        if np.isfinite(best):
+            face=planes[:6]
+            mid=(begin+end)//2
+            u=face[:,:3]@rot[mid].T
+            c=xyz[begin:end]
+            motion=np.einsum('ijk,pk->ipj',rot[begin:end],face[:,:3])
+            cost=(c@u.T+radius*np.linalg.norm(motion-u[None,:,:],axis=-1)).max(axis=0)
+            score=pts[ids]@u.T + face[:,3]-cost
+            ids=ids[(score<=np.nextafter(best,np.inf)+1e-13).all(axis=1)]
+        if len(ids)==0:
+            return
+        if end-begin>8 and (end-begin)*len(ids)>4096:
+            m=(begin+end)//2
+            visit(begin,m,ids)
+            visit(m,end,ids)
+            return
+        for i in range(begin,end):
+            delta=pts[ids]-xyz[i]
+            mask=np.einsum('ij,ij->i',delta,delta)<=radius**2
+            local=delta[mask]@rot[i]
+            remain=ids[mask]
+            if len(remain)==0:
+                continue
+            val=np.full(len(remain),-np.inf)
+            for j,k in ((0,6),(6,32),(32,len(planes))):
+                face=planes[j:k]
+                trial=np.empty(len(local))
+                for first in range(0,len(local),1024):
+                    m=np.einsum('ij,kj->ik',local[first:first+1024],face[:,:3])+face[:,3]
+                    trial[first:first+1024]=m.max(axis=1)
+                val=np.maximum(val,trial)
+                idx=int(np.argmin(val))
+                if val[idx]>=best:
+                    break
+                margin=float((planes[:,:3]@local[idx]+planes[:,3]).max())
+                if margin<best:
+                    best=margin
+                    which=remain[idx]
+                    answer=dict(at_offset_s=float(t[i]),plane_margin_m=margin,
+                                pixel=pixels[which].tolist(),base_m=pts[which].tolist())
+                keep=val<best
+                if not keep.any():
+                    break
+                val,local,remain=val[keep],local[keep],remain[keep]
+    # End is often closest on approach and start on retreat. Establish a
+    # good feasible bound, then certify against *every* trajectory sample.
+    ids=np.arange(len(pts))
+    for a in (0,len(t)-1,len(t)//2):
+        visit(a,a+1,ids)
+    visit(0,len(t),ids)
     return answer
 
 
