@@ -69,6 +69,11 @@ def probe(root):
                           event=int(event['id'].split('/')[1]),goal=p['target'],samples=len(seq),expected=n+1,
                           stop=stop,current=endpoint(state[:7]),initial=endpoint(poses[0][:7])))
     assert len(calls)==399
+    return calls,summary(calls,run.name)
+
+
+def summary(calls,run):
+    assert len(calls)==399
     p11=calls[10]
     assert p11['ref']=='p11' and p11['turn']==37
     results={}
@@ -78,14 +83,19 @@ def probe(root):
         results[key]=summarize(group)
         results[key]['first_omitted']=dict(Counter(('+'.join(x['stop']['violations']) or 'different_solver_outcome')
                                           if x['stop'] else 'complete' for x in group))
-    results.update(source=run.name,unique_solves=len(cached),p11=p11)
-    return calls,results
+    results.update(source=run,p11=p11)
+    return results
 
 
 if __name__=='__main__':
-    rows,report=probe(Path(sys.argv[1]))
+    p=Path(sys.argv[1])
+    if p.is_file():
+        rows=json.loads(p.read_bytes())
+        report=summary(rows,sys.argv[2])
+    else:
+        rows,report=probe(p)
     for name,record in [('s005-branches',rows),('s005-summary',report)]:
-        (OUT/(name+'.json')).write_text(json.dumps(record,allow_nan=False,indent=1))
+        (OUT/(name+'.json')).write_text(json.dumps(record,allow_nan=False,indent=1,default=np.generic.item))
     for k in ('first','prefix','second'):
         x=report[k]
         print(k,x['n'],x['distinct_targets'],x['row_pass'],x['any_pass_per_target'],x['first_omitted'])
