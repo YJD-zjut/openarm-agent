@@ -415,3 +415,5 @@ M03-R08C2 [Monitor][HC] Laptop isolated -m rua_r08m.change_bench fresh native/de
 I01-R08C3 [Monitor][HC] Laptop -m rua_r08m.change_review M03-R08C2 original worlds. Reconstruct measurements and compare on-wire opportunity, all calls, exposure IDs, timing, ctrl, physics and contacts. No policy/physics or replay. M03-R08CCOPY independent second copy to existing school experiments-lite/R05M-M03-R08CCOPY and full SHA checks.
 
 I01-R08E3V M01-R08E3F [Monitor][HC] Local receipt verification and original solver readback after terminal only. -m rua_r08m.subset run POST3 E3 and -m rua_r08m.effects run. No action, no inference, no resumption, independent physical intent assessment.
+
+M02-R08B6 [Monitor][HC] Local -m rua_r08m.reference_check M03-R08C2. Same observed source linked through the original call/response and new requested views after lift and withdrawal, also point evidence, wrong source/run/order/binding/unknown. Check tool parity and original action surface. Saved observations only, no decisions, no motion, no inference.
