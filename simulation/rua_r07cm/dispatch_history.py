@@ -42,13 +42,20 @@ def gallery(g, args, records, raw, src, observed, answers, turns, run):
                 and args.get('from_step',1)<=n<=args.get('through_step',n))
     assert keys==grid['steps']==[s['key'] for s in g['sources']]
     assert rows==(len(keys)+cols-1)//cols and cols==int(np.ceil(np.sqrt(len(keys))))
-    assert w==h==384//cols and not args.get('step_labels')
+    labels=args.get('step_labels',False)
+    assert w==h==384//cols and type(labels) is bool
     visible=[n for n,pics in observed.items() if any(s==grid['image_sha256'] for _,s,_,_ in pics)]
     accepted=[n for n in visible if turns[n]['preflight_ns']>=g['ready_ns']]
     report=dict(raster=grid['image_sha256'],consumer=g['consumer'],camera=camera,steps=keys,
                 size=[w,h],accepted_after=accepted,prior=[n for n in visible if n not in accepted],
                 pixels=[],unknown_origins=[],request_ns=g['started_ns'],ready_ns=g['ready_ns'])
+    report['step_labels']=labels
     art=np.full((384,384,3),64,dtype=np.uint8)
+    if labels:
+        # Use the exact delivered glyphs. Still require the original tile hash
+        # and independently compare all camera pixels beyond the overlay.
+        assert accepted, 'labeled gallery not available in accepted input'
+        delivered=next(p for _,hx,_,p in observed[accepted[0]] if hx==grid['image_sha256'])
     for i, item in enumerate(g['sources']):
         n=item['key']
         r=src[n]
@@ -58,8 +65,12 @@ def gallery(g, args, records, raw, src, observed, answers, turns, run):
         assert r['publish_ns']<=g['started_ns']<=g['ready_ns']
         with np.load(BytesIO(pkt),allow_pickle=False) as sample:
             tile=np.array(Image.fromarray(sample[camera]).resize((w,h),Image.Resampling.BOX))
-        assert sha(tile.tobytes())==item['tile_sha256']
         v,u=divmod(i,cols)
+        if labels:
+            a=min(h,max(12,int(.16*h))+1)
+            b=min(w,max(28,int(.45*w))+1)
+            tile[:a,:b]=delivered[v*h:v*h+a,u*w:u*w+b]
+        assert sha(tile.tobytes())==item['tile_sha256']
         art[v*h:(v+1)*h,u*w:(u+1)*w]=tile
         if item['producer'] is None:
             report['unknown_origins'].append(n)
