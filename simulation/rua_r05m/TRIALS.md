@@ -433,3 +433,5 @@ I01-R08SIDE [Monitor][HC] laptop to existing school experiments-lite/R05M-I01-R0
 I01-R08X6 [Monitor][HC] local offline -m rua_r08m.motion_inventory /dev/shm/evorua-r08-eval. S005 T001A T002 actual 719a5322 motion tarballs and original lists. Independently verify archived byte coverage and extract new read-only raw material to temporary RAM analysis area. No model, physical action or replay.
 
 I01-R08X7 [Monitor][HC] Local detached -m rua_r08m.panda_motion /dev/shm/evorua-r08-eval, fixed 719a5322 X6 originals. Check every selected control, receipt, solver scan, physical outcome and cost ledger. Reconstruct joint/TCP branches from exact numeric MJCF arm subtree, no external mesh imports, no physical execution, model or replay. Distinguish engineering censor and unknown cost.
+
+I01-R08X8 [Monitor][HC] Local isolated -m rua_r08m.panda_branches /dev/shm/evorua-r08-eval on X6 verified S005. Check actual post-step joints vs plans, accepted samples and solve every first omitted point and paired endpoints. Distinct goals, states and compatibility must remain separate. No physical integration, collision audit or model. Bounds inherited verbatim.
