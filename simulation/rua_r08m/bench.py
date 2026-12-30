@@ -12,12 +12,13 @@ from .support import SupportBody, ContactClock
 from rua_r05m.session_binding import fingerprint
 
 
-def condition(case, body):
-    policy = Layout(task='isolated developer control', semantic_port=0)
+def condition(case, body, factory=Layout):
+    policy = factory(task='isolated developer control', semantic_port=0)
     cfg, api, _, _ = policy.setup()
     params = {
         'rectangle': ([-.008, -.121, -.10, 'yellow'], [.078,.049,.052], [.225, -.105]),
         'shift': ([-.009, -.127, -.16, 'yellow'], [.078,.049,.052], [.221, -.108]),
+        'paired': ([-.009, -.127, -.16, 'yellow'], [.078,.049,.052], [.225, -.106]),
         'short': ([-.023, -.132, .06, 'yellow'], [.05]*3, [.292, -.050]),
     }
     obj, size, xy = params[case]
@@ -25,10 +26,12 @@ def condition(case, body):
     cfg['shapes09'][0][1] = size
     if case == 'shift':
         cfg['objects'][1] = [.053, .078, -.09, 'blue']
+    if case == 'paired':
+        cfg['objects'][1] = [.034, .084, .32, 'blue']
     cfg['case'] = 'R08-contact-control-' + case
     policy.digest = fingerprint(cfg)
     sim=body(cfg)
-    path=Path(os.environ['R04_OUTPUT'])/(case+'-'+body.__name__)
+    path=Path(os.environ['R04_OUTPUT'])/(case+'-'+(body.__name__ if factory is Layout else factory.__name__))
     path.mkdir()
     print(case, body.__name__, sim.run.name, flush=True)
     ev=dict(calls=[], observations=[], search=[])
@@ -56,7 +59,7 @@ def condition(case, body):
         if len(targets)!=1:
             return 'no_unambiguous_surface'
         cue=call('prepare_grasp_preview',snapshot_id=snap['snapshot_id'],view='d415',index=targets[0])
-        if case=='shift' and cue.get('error')=='candidate_search_exhausted':
+        if case in ('shift','paired') and cue.get('error')=='candidate_search_exhausted':
             # New seeds at the same measured surface; no segmentation or re-dispatch.
             assert not sim.ops and not sim.locked
             cue=call('prepare_grasp_preview',snapshot_id=snap['snapshot_id'],view='d415',index=targets[0])
@@ -67,6 +70,8 @@ def condition(case, body):
             return 'no_carriage'
         snap=call('get_robot_snapshot')
         end=call('place_on_support',snapshot_id=snap['snapshot_id'],x_m=xy[0],y_m=xy[1],after_operation=1)
+        if case=='paired' and not sim.locked and end.get('status')=='completed':
+            call('get_robot_snapshot')  # developer comparison of release, identical in all three
         return end.get('status')
     finally:
         put(path/'calls.json',ev)
