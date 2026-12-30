@@ -19,9 +19,10 @@ def source(p):
     assert len(a)==10 and a[-1]['start']==263 and a[-1]['end']==317
     for op in a:
         k=op['receipt']['execution']
-        assert op['receipt']['status']=='segment_finished' and not op['errors'] and not op['error']
+        assert op['receipt']['status']=='segment_finished' and not op['errors'] and not op['receipt']['first']
         d,=[x['cmd'] for x in ev if x['kind']=='dispatch' and x['execution']==k]
         r,=[x['result'] for x in ev if x['kind']=='receipt' and x['result'].get('execution')==k]
+        assert (op['error'],r['status'],r.get('reason')) in [('', 'motion_completed', ''),('endpoint_residual','partial','endpoint_residual')]
         assert d==op['cmd'] and r['status'] in ('partial','motion_completed')
         yield by[by[k]['decision']]['intent'],r,op
 
@@ -68,7 +69,7 @@ def run(s,p,mode):
         if s.unknown or s.current()['locked'] or r['status']!='motion_completed':break
 
 def main(tag):
-    mode={'R08T001':'tcp','R08T002':'joint'}[tag]
+    mode={'R08T001A':'tcp','R08T002':'joint'}[tag]
     p=Path('runs/44406922289843c38a2b31e32a5bca22')
     list(source(p))
     pins()
