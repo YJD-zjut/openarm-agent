@@ -8,7 +8,7 @@ from jsonschema import validate
 from backend import put
 from .episode import Layout
 from .effects import effects
-from .support import SupportBody
+from .support import SupportBody, ContactClock
 from rua_r05m.session_binding import fingerprint
 
 
@@ -76,5 +76,6 @@ def condition(case, body):
 
 if __name__=='__main__':
     case=sys.argv[1]
-    for body in [Layout.sim_class,SupportBody]:
+    bodies = {'pair':[Layout.sim_class,SupportBody], 'phase':[ContactClock]}
+    for body in bodies[sys.argv[2] if len(sys.argv)>2 else 'pair']:
         print('terminal',condition(case, body),flush=True)
