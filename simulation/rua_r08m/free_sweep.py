@@ -81,8 +81,6 @@ def poses(joints):
     points=[]; rotations=[]; tcp=[]
     for q in joints:
         d.qpos[:]=q
-        mj.mj_kinematics(m,d)
-        mj.mj_camlight(m,d)
         mj.mj_fwdPosition(m,d)
         points.append(d.geom_xpos[gid].copy())
         rotations.append(d.geom_xmat[gid].reshape(3,3).copy())
@@ -91,7 +89,7 @@ def poses(joints):
 
 
 def foreign_points(obs,q,path_xyz):
-    """Discard rays intercepted by the known movable robot in either model.
+    """Discard rays intercepted by the known robot in the body-only model.
 
     Conservative silhouette exclusion can also hide an object in front of
     the arm. No use of per-instance labels, collision ownership or truth.
@@ -113,7 +111,7 @@ def foreign_points(obs,q,path_xyz):
     dist=np.empty(len(pts))
     if len(pts):
         rays/=np.linalg.norm(rays,axis=1)[:,None]
-        mj.mj_multiRay(m,d,centre,rays.ravel(),None,0,-1,g,dist,None,len(pts),np.inf)
+        mj.mj_multiRay(m,d,centre,rays.ravel(),None,0,-1,g,dist,None,len(pts),mj.mjMAXVAL)
     keep=g<0
     return pts[keep],np.c_[x,y][keep],dict(finite=int(valid.sum()),in_bounds=len(pts),
                                             silhouette_excluded=int((~keep).sum()))
@@ -141,8 +139,8 @@ def closest(path, t, pts, pixels):
         if not ids:
             continue
         local=(pts[ids]-p)@mat[i]
-        # Cull by local bounding box only when it proves the point cannot
-        # lower the best half-space value. Always keep interior candidates.
+        # Partial plane maxima prove when a point cannot
+        # reduce the smallest maximum already seen.
         values=np.full(len(ids),-np.inf)
         for j in range(0,len(planes),16):
             subset=np.flatnonzero(values<best)

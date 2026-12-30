@@ -31,7 +31,7 @@ def check(root):
         t,q,v,u=[z[k] for k in ('time','qpos','qvel','ctrl')]
     start=stage['initial_time']
     i,=np.flatnonzero(np.abs(t-start)<1e-9)
-    assert all(x.identity.time_s==start and np.allclose(x.body['joints'],q[i,:18]) for x in views)
+    assert all(x.identity.time_s==start and np.allclose(x.body['joints']['position'],q[i,:18]) and np.allclose(x.body['joint_velocity'],v[i,:18]) for x in views)
     t0=time.monotonic()
     pred=simulate(q[i,:18],v[i,:18],u[i],np.array(stage['q_goal']))
     t1=time.monotonic()
