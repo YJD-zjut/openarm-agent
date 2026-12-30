@@ -1,11 +1,15 @@
 """Same-capture depth components vs planned pad envelopes. No semantic assignment."""
 import numpy as np
 
-def compare(hand, samples):
+def signed_span(a,b):
+    """Intersection length per world axis, negative for separation. Same units."""
+    return np.minimum(a[1],b[1])-np.maximum(a[0],b[0])
+
+def compare(hand, samples, *, spans=False):
     from rua_r07b.spatial import pad_bounds
     p=pad_bounds(hand)
     if p.shape!=(2,3) or not np.all(p[0]<=p[1]):raise ValueError('invalid pad bounds')
-    rows=[]
+    rows=[]; lengths=[]
     for ix,receipt in samples:
         bounds=receipt.get('visible_region',{}).get('inner_world_min_max_m')
         if bounds is None:continue
@@ -14,12 +18,18 @@ def compare(hand, samples):
         # Positive: projected pads entirely beyond visible samples on this world axis.
         # Negative: entirely before them. Zero: projected intervals intersect.
         sep=np.maximum(p[0]-b[1],0)-np.maximum(b[0]-p[1],0)
+        if spans:lengths.append([ix,*(1000*signed_span(p,b)).round(2).tolist()])
         q=receipt['query']
         rows.append([ix,q['camera'],q['x'],q['y'],*(sep*1000).round(2).tolist()])
     if not rows:return None
-    return dict(pad_outer_world_mm=(p*1000).round(2).tolist(),
+    result=dict(pad_outer_world_mm=(p*1000).round(2).tolist(),
         columns=['source_call_id','camera','u','v','dx_mm','dy_mm','dz_mm'],rows=rows,
         scope='Last planned IK pose, jaw unchanged vs same-capture visible colour interiors. Signed interval gaps per world axis: positive pads above/beyond, negative below/before, zero overlapping projections only. Hidden surfaces unknown. Not identity, contact or execution.')
+
+    if spans:
+        result['axis_overlap_mm'] = dict(rows=lengths,columns=['source_call_id','x','y','z'],
+            scope='Intersection length of projected intervals, negative if separated. Estimated before closing. Depth and tracking errors can change overlap. Not contact or clearance.')
+    return result
 
 def endpoint(xml,packet,path,pred):
     from r01_shadow import Static
@@ -72,7 +82,7 @@ class PlanRelations:
                 if reads and rec['prediction']['end'] is not None:
                     try:
                         hand=endpoint(self.arm.run/'actual.xml',self.arm.data,self.paths[ref],rec['prediction'])
-                        info=compare(hand,reads)
+                        info=compare(hand,reads,spans=getattr(self,"report_spans",False))
                     except (ValueError,TypeError,KeyError,IndexError) as exc:
                         self.event('plan_relation_missing',ref=ref,reason=type(exc).__name__)
                     else:

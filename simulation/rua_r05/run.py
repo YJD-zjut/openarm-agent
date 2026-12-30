@@ -44,10 +44,12 @@ def arguments(argv=None):
     p.add_argument("--history-read-join",action="store_true",help="Compose historical and text reads in the same serial response")
     p.add_argument("--history-provenance",action="store_true",help="Audit coalesced gallery sources without changing the model input")
     p.add_argument('--describe-continuation',action='store_true')
+    p.add_argument('--report-spans',action='store_true')
     p.add_argument('--plan-relations',action='store_true')
     p.add_argument('--retain-grid',action='store_true')
     p.add_argument('--grid-coverage',action='store_true')
     a = p.parse_args(argv)
+    if a.report_spans and not a.plan_relations:p.error('spans require R08 plan relations')
     if a.grid_coverage and not a.retain_grid:
         p.error('grid coverage requires R08 historical projection')
     if a.retain_grid and not (a.id.startswith('R08S') and a.history_gallery and a.history_provenance):
@@ -96,7 +98,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,plan_relations=a.plan_relations) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -170,7 +172,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             policy=type('ExplicitOption',(Option,policy),{})
         if getattr(a,'plan_relations',False):
             from rua_r08.relations import PlanRelations
-            policy=type('PlanRelationsSession',(PlanRelations,policy),{})
+            policy=type('PlanRelationsSession',(PlanRelations,policy),dict(report_spans=getattr(a,'report_spans',False)))
         if getattr(a,'retain_grid',False):
             from rua_r08.retain import RetainGrid
             policy=type('ActiveGrid',(RetainGrid,policy),{})

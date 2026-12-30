@@ -68,3 +68,15 @@ class Contract(unittest.TestCase):
             self.assertIn('supported=false',r['function']['parameters']['properties']['continuation'].pop('description'))
         self.assertEqual(result,before)
         self.assertEqual(Prior.model_tools,before)
+
+class TestSpan(unittest.TestCase):
+    def test_projection_is_not_a_decision(self):
+        from rua_r08.relations import signed_span
+        import numpy as np
+        a=np.array([[0,0,0],[4,4,4]])
+        b=np.array([[1,4,5],[2,6,6]])
+        np.testing.assert_equal(signed_span(a,b),[1,0,-1])
+        np.testing.assert_equal(signed_span(b,a),signed_span(a,b))
+        self.assertNotIn('axis_overlap_mm',compare(hand(),[('x',read())]))
+        self.assertIsNone(compare(hand(),[],spans=True))
+        self.assertEqual(compare(hand(),[('x',read())],spans=True)['axis_overlap_mm']['rows'][0][0],'x')
