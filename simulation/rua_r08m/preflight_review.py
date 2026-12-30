@@ -70,7 +70,7 @@ def review(root):
        started=t0,pair=pair,checks=plan,nominal_full_cubic=command,measured_10ms=actual,
        physical_guards=dict(first_negative_s=bad[0,0],last_s=sweep[-1,0],collision_log_time_s=time,
                             min_mm=min(sweep[:,ix])*1000,contacts=contacts),
-       aligned_count=len(t)-i,command_gap_at_collision_mm=1000*gprev[round(1000*(bad[0,0]-t0))],
+       aligned_count=int(len(t)-i),command_gap_at_collision_mm=1000*gprev[round(1000*(bad[0,0]-t0))],
        last_aligned=dict(t=t[-1],command_mm=1000*gprev[aligned[-1]],measured_mm=1000*measured[-1],
                          joints_rad=(q[-1,9:16]-c[-1,8:15]).tolist()),
        peak_tracking_rad=st['peak_joint_tracking_rad'],
