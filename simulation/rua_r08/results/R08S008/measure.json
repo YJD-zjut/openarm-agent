@@ -1,0 +1,533 @@
+{
+  "tools": {
+    "experience": 3,
+    "query_memory": 11,
+    "sensor_history": 105,
+    "observe": 5,
+    "surface_point": 2,
+    "hand_geometry": 1,
+    "preview_move": 2,
+    "execute_plan": 2,
+    "gripper": 4,
+    "move": 4,
+    "recall": 3,
+    "lower_until_support": 1
+  },
+  "generated": [
+    267,
+    59,
+    71,
+    34,
+    171,
+    201,
+    414,
+    1699,
+    601,
+    29,
+    41,
+    821,
+    15,
+    5002,
+    29,
+    659,
+    282,
+    87,
+    222,
+    103,
+    255,
+    144,
+    156,
+    158,
+    144,
+    379,
+    119,
+    516,
+    77,
+    301,
+    110,
+    335,
+    224,
+    407,
+    358,
+    135,
+    179,
+    215,
+    32,
+    199,
+    29,
+    29,
+    989,
+    90,
+    228,
+    1147,
+    352,
+    1725,
+    271,
+    168,
+    190,
+    144,
+    457,
+    167,
+    174,
+    690,
+    140,
+    540,
+    90,
+    307,
+    135,
+    161,
+    29,
+    130,
+    75,
+    189,
+    196,
+    158,
+    126,
+    176,
+    145,
+    177,
+    524,
+    194,
+    1336,
+    88,
+    161,
+    80,
+    210,
+    77,
+    560,
+    69,
+    3134,
+    112,
+    974,
+    80,
+    280,
+    16,
+    575,
+    42,
+    363,
+    227,
+    168,
+    117,
+    1174,
+    44,
+    506,
+    683,
+    12857,
+    431,
+    49,
+    820,
+    307,
+    121,
+    959,
+    3851,
+    116,
+    1764
+  ],
+  "reads": [
+    {
+      "turn": 7,
+      "query": {
+        "snapshot_id": "d92754797d124c218c9342b6eedfd12e",
+        "camera": "agentview",
+        "x": 150,
+        "y": 205
+      },
+      "world": [
+        -0.0033235598527469046,
+        -0.09777765645314701,
+        0.05371664698582157
+      ],
+      "relation": {
+        "tcp_world_m": [
+          -0.15666505573742434,
+          -0.01746229064598098,
+          0.2618261125600488
+        ],
+        "jaw_axis_world": [
+          0.00025638229049383335,
+          0.9999997653973819,
+          -0.0006351954836277071
+        ],
+        "pad_world_z_m": [
+          0.25693704509304327,
+          0.27390288681468333
+        ],
+        "pad_z_minus_tcp_m": [
+          -0.0048890674670055145,
+          0.012076774254634548
+        ],
+        "surface_z_minus_lowest_pad_m": -0.2032203981072217,
+        "scope": "Current two pad outer bounds. Negative means surface below both pads. For unchanged orientation and opening, add pad offsets to any proposed absolute TCP Z. One surface, not object extent, grasp advice or permission."
+      },
+      "full_return_in": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "offline_only": {
+        "top_z_m": 0.05198547741860807,
+        "local_m": [
+          0.022390905734649396,
+          0.0026894157459481324,
+          0.027731169567213512
+        ],
+        "abs_minus_half_m": [
+          -0.016609094265350604,
+          -0.021810584254051867,
+          0.0017311695672135134
+        ],
+        "table_link": true
+      }
+    },
+    {
+      "turn": 7,
+      "query": {
+        "snapshot_id": "d92754797d124c218c9342b6eedfd12e",
+        "camera": "agentview",
+        "x": 258,
+        "y": 240
+      },
+      "world": [
+        0.12600411255812072,
+        0.13818227840227357,
+        0.05153943241822467
+      ],
+      "relation": {
+        "tcp_world_m": [
+          -0.15666505573742434,
+          -0.01746229064598098,
+          0.2618261125600488
+        ],
+        "jaw_axis_world": [
+          0.00025638229049383335,
+          0.9999997653973819,
+          -0.0006351954836277071
+        ],
+        "pad_world_z_m": [
+          0.25693704509304327,
+          0.27390288681468333
+        ],
+        "pad_z_minus_tcp_m": [
+          -0.0048890674670055145,
+          0.012076774254634548
+        ],
+        "surface_z_minus_lowest_pad_m": -0.2053976126748186,
+        "scope": "Current two pad outer bounds. Negative means surface below both pads. For unchanged orientation and opening, add pad offsets to any proposed absolute TCP Z. One surface, not object extent, grasp advice or permission."
+      },
+      "full_return_in": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "offline_only": {
+        "top_z_m": 0.05198547741860807,
+        "local_m": [
+          0.1876594260881032,
+          0.2150312483846608,
+          0.025553954999616605
+        ],
+        "abs_minus_half_m": [
+          0.1486594260881032,
+          0.19053124838466082,
+          -0.0004460450003833938
+        ],
+        "table_link": true
+      }
+    }
+  ],
+  "executions": [
+    {
+      "turn": 10,
+      "tool": "execute_plan",
+      "arguments": "{\"ref\": \"p1\"}",
+      "status": "motion_completed",
+      "step": 35,
+      "action": "move",
+      "tcp_m": [
+        -0.003065381060993831,
+        -0.09828950213550038,
+        0.11956184687675232
+      ],
+      "opposed": 0,
+      "rows": 626
+    },
+    {
+      "turn": 11,
+      "tool": "gripper",
+      "arguments": "{\"command\": \"close\", \"drive_steps\": 18}",
+      "status": "motion_completed",
+      "step": 53,
+      "action": "close",
+      "tcp_m": [
+        -0.00426676494963193,
+        -0.09805814130830674,
+        0.11900725087056976
+      ],
+      "opposed": 0,
+      "rows": 451,
+      "pad_bound_min_above_box_mm": 57.827445588939064
+    },
+    {
+      "turn": 12,
+      "tool": "gripper",
+      "arguments": "{\"command\": \"open\", \"drive_steps\": 14}",
+      "status": "motion_completed",
+      "step": 67,
+      "action": "release",
+      "tcp_m": [
+        -0.003512686427399706,
+        -0.09859202221970235,
+        0.11962727107336911
+      ],
+      "opposed": 0,
+      "rows": 351
+    },
+    {
+      "turn": 15,
+      "tool": "execute_plan",
+      "arguments": "{\"ref\": \"p2\"}",
+      "status": "motion_completed",
+      "step": 82,
+      "action": "move",
+      "tcp_m": [
+        -0.0255920190382536,
+        -0.1050871536930482,
+        0.053578974113824035
+      ],
+      "opposed": 0,
+      "rows": 376
+    },
+    {
+      "turn": 16,
+      "tool": "gripper",
+      "arguments": "{\"command\": \"close\", \"drive_steps\": 20}",
+      "status": "motion_completed",
+      "step": 102,
+      "action": "close",
+      "tcp_m": [
+        -0.024099171937485897,
+        -0.10524881536378605,
+        0.05493451604599811
+      ],
+      "opposed": 379,
+      "rows": 501,
+      "pad_bound_min_above_box_mm": -6.827571336699749
+    },
+    {
+      "turn": 17,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.024, -0.105, 0.13], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 114,
+      "action": "carry",
+      "tcp_m": [
+        -0.024166104528986453,
+        -0.10486824906094913,
+        0.12938819685364406
+      ],
+      "opposed": 301,
+      "rows": 301
+    },
+    {
+      "turn": 97,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.024, -0.165, 0.13], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 124,
+      "action": "carry",
+      "tcp_m": [
+        -0.025089792905710413,
+        -0.163576192511871,
+        0.1292648454753437
+      ],
+      "opposed": 251,
+      "rows": 251
+    },
+    {
+      "turn": 98,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.024, -0.03, 0.13], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 146,
+      "action": "carry",
+      "tcp_m": [
+        -0.02424699473151536,
+        -0.029725995483546822,
+        0.1297544197248695
+      ],
+      "opposed": 551,
+      "rows": 551
+    },
+    {
+      "turn": 99,
+      "tool": "lower_until_support",
+      "arguments": "{\"xyz_m\": [-0.024, -0.03, 0.02], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 170,
+      "action": "carry",
+      "tcp_m": [
+        -0.023622342181388204,
+        -0.029829866857912914,
+        0.05459287506152276
+      ],
+      "opposed": 601,
+      "rows": 601
+    },
+    {
+      "turn": 103,
+      "tool": "gripper",
+      "arguments": "{\"command\": \"open\", \"release_control\": \"zero_increment\", \"release_continuity\": \"supported_open\"}",
+      "status": "motion_completed",
+      "step": 182,
+      "action": "release",
+      "tcp_m": [
+        -0.023040871051261822,
+        -0.029818622683086052,
+        0.0549851716273113
+      ],
+      "opposed": 134,
+      "rows": 301
+    },
+    {
+      "turn": 104,
+      "tool": "move",
+      "arguments": "{\"frame\": \"world\", \"xyz_m\": [-0.023, -0.03, 0.16], \"yaw_world_rad\": 0}",
+      "status": "motion_completed",
+      "step": 198,
+      "action": "move",
+      "tcp_m": [
+        -0.02391499898274368,
+        -0.030069483245156934,
+        0.15858805645970098
+      ],
+      "opposed": 0,
+      "rows": 401
+    }
+  ],
+  "rejected": [
+    [
+      1,
+      "experience",
+      "unsafe concurrent actions"
+    ],
+    [
+      1,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      1,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      30,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      30,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      30,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      38,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      38,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      40,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      40,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      79,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      79,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      79,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      87,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      87,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      87,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      89,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      89,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      95,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      95,
+      "query_memory",
+      "unsafe concurrent actions"
+    ],
+    [
+      100,
+      "sensor_history",
+      "unsafe concurrent actions"
+    ],
+    [
+      100,
+      "query_memory",
+      "unsafe concurrent actions"
+    ]
+  ]
+}
