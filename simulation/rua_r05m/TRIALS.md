@@ -401,3 +401,5 @@ M02-R08B2 [Monitor][HC] Same reference as B1, correct joint-state named measurem
 M02-R08B3 [Monitor][HC] Same simulation-only open-loop diagnostic and priors as B2. Replace ray-vs-raster mismatch with self-only native silhouette at each calibrated exposure and exact branch-and-bound ordering. Test adverse self return, compare coverage, cost and sampled response. No live action.
 
 M02-R08B4 [Monitor][HC] Compare time-block valid support bounds to B3 archive and analytic brute-force controls (7 transformations, including empty). Same E2 original start. All path samples, no physical dispatch, no model or change to safety.
+
+M02-R08B5 [Monitor][HC] Fresh isolated measurement control, -m rua_r08m.wire_control E2-run. Check shipped same start depth, schema, tool/dispatch freedom, lookahead query vs original, joint target and motion away, stale and bad references. No write, no inference, no resumption.
