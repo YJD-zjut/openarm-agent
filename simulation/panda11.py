@@ -65,7 +65,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         from rua_r05.clock import SensorClock
         if signal is not None:
             from rua_r06.signal import SignalClock
-            if not directed or boxes not in ('R05W','R07W'):raise ValueError('signal fixture binding')
+            if not directed or boxes not in ('R05W','R07W','R08X','R08Y'):raise ValueError('signal fixture binding')
             clock=SignalClock(out,signal)
         else:
             clock=SensorClock(out)
@@ -82,7 +82,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     if damped_hold and not (d46 and boxes in ('E02','E05') and a11==375):
         raise ValueError('isolated hold binding')
     loads=None
-    if load_audit and not (d46 and boxes in ('E02','E05','R04A','R04B','R04C','R04D','R04E','R04F','R04G','R05W','R07W') and a11==375):
+    if load_audit and not (d46 and boxes in ('E02','E05','R04A','R04B','R04C','R04D','R04E','R04F','R04G','R05W','R07W','R08X','R08Y') and a11==375):
         raise ValueError('isolated boxes required')
     count = 0
     try:

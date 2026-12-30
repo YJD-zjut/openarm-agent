@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003) scene=R07W;; *) exit 2;; esac
+case "$3" in S001|S002|S003) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; *) exit 2;; esac
 id=R08$3
 test "$(git rev-parse HEAD)" = "$rev"
 if [ "${4-}" != worker ]; then
@@ -17,6 +17,8 @@ task=relocate
 extra=(--motion-monitor --pad-relations --visible-region --history-gallery --history-provenance --history-read-join)
 if [[ $id == S002 ]]; then extra+=(--describe-continuation);fi
 if [[ $id == S003 ]]; then extra+=(--plan-relations);fi
+if [[ $id == S004 ]];then task=cube;extra+=(--followup-task-file "$PWD/rua_r08/relative.txt");fi
+if [[ $id == S005 ]];then extra+=(--followup-task-file "$PWD/rua_r08m/next.txt");fi
 export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
 export OPENARM_SIM_ROOT=$(realpath ../../..)
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
@@ -26,12 +28,13 @@ git diff --quiet HEAD -- '*.py' rua_r05/protocol rua_r06 rua_r07 rua_r07b rua_r0
 test ! -e runs/g-attempt-R08${id}
 test ! -e r03c_data/R08${id}
 test -s r01_first_xml.sha256
-"$p" - <<'PY'
+"$p" - "$scene" <<'PY'
 from r03f_open import pins,config
 from r03b_keep import effects
 from hashlib import sha256
 import r03e_boxes
-pins();config('R07W',paced=True)
+import sys
+pins();config(sys.argv[1],paced=True)
 print('Optional fixture closure records:',len(effects()))
 for f,h in r03e_boxes.PINS.items():
     if sha256((r03e_boxes.ROOT/f).read_bytes()).hexdigest()!=h:raise ValueError(f)

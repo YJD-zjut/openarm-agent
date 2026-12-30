@@ -9,6 +9,7 @@ import runpy
 import sys
 
 BACKENDS={
+    'openarm-r08': 'rua_r08m.episode',
     'panda': 'rua_r05.run',
     'panda-signal': 'rua_r05.signal_trial',
     'panda-watch': 'rua_r05.matched_watch',
@@ -37,7 +38,7 @@ def main(argv=None):
     old=sys.argv
     try:
         sys.argv=[module,*args]
-        runpy.run_module(module,run_name='__main__')
+        runpy.run_module(module,run_name='__main__',alter_sys=(module=='rua_r08m.episode'))
     finally:
         sys.argv=old
 

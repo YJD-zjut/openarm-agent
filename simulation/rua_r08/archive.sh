@@ -17,7 +17,13 @@ PY
 )
 mkdir -p "$o"
 checks=(rua_r06.session_cost rua_r07c.history_audit)
-if [[ $unknown == 0 ]];then checks+=(rua_r08.check rua_r06.latest_review rua_r07c.physical rua_r07b.measure);fi
+if [[ $unknown == 0 ]];then
+  checks+=(rua_r06.latest_review)
+  case "$caseid" in
+    S004|S005) checks+=(rua_r08.goals);;
+    *) checks+=(rua_r08.check rua_r07c.physical rua_r07b.measure);;
+  esac
+fi
 for k in "${checks[@]}";do "$P" -m "$k" "$root" >"$o/${k#*.}.json";done
 "$P" -m rua_r08.replay "$root" >"$o/replay.json"
 "$P" rua_r07b/pack.py "$root" "$o" "runs/g-attempt-$id" "$job/log" "$job/gpu.csv" "runs/r08-memory/${caseid}.jsonl"
