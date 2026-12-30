@@ -394,3 +394,5 @@ M01-R08E2F [Monitor][HC] Read original E2 solver samples using rua_r08m.effects,
 M01-R08A6 [Monitor][HC] -m rua_r08m.preflight_review original E2. Archived measured gap vs planned samples, actual reference and recorded joints, scratch geometry only. No step, request or new authorization.
 I01-R08X5 [Monitor][HC] -m rua_r08m.prefix 95ba06c5:simulation/rua_r08/prefix2691.json. Recount published same-pose paired predictions, no claim to have original S005 observations yet.
 M01-R08A6B [Monitor][HC] Same offline A6 inputs after JSON would not encode numpy.int64 length. Keep initial exit, change count serialization only.
+
+M02-R08B1 [Monitor][HC] Local isolated -m rua_r08m.predict_test E2-run. New read-side default OpenArm body-only dynamics using measured joints at t0, motor reference and registered target with NO movable objects. Compare planned and predicted palm against original RGB-D excluding projected self. Validate against aligned samples, report exclusions/limits. No dispatch, no live model, no repeat of E2 world, no contact authority or historic score change.
