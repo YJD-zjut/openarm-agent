@@ -40,7 +40,7 @@ def study(root,boundary):
             continue
         frame,view=measurements[sid]
         assert not reply['stages'] and reply['observation_before']==sid
-        assert frame['joint_state']==reply['body_measurement']['joint_state']
+        assert frame['joint_state']==reply['execution_guard_state']['body_measurement']['joint_state']
         assert frame['sim_time']==reply['body_measurement']['sim_time']
         m=default_body()
         d=mj.MjData(m)
