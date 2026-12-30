@@ -368,3 +368,5 @@ I01-R08X1 [Monitor][HC] Local isolated_job.py -m rua_r08m.panda_review /dev/shm/
 I01-R08X2 [Monitor][HC] Same offline archive as X1. Keep device reset in scan coverage but do not give it a model call ID. No new execution.
 
 I01-R08X3 [Monitor][HC] Inspect terminal projected references by execution from X2 and S001 same subset. Local read-only, no new execution.
+
+M01-R08A1 [Monitor][HC] Offline read-only solver accounting on E1 original db7d1215b9f244dbb187dbd0acfcb5c2, -m rua_r08m.effects, no model, no integration.
