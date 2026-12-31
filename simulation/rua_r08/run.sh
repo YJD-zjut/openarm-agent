@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024|SF034|SF061) scene=R08Z;; *) exit 2;; esac
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024|SF034|SF061|SF063) scene=R08Z;; *) exit 2;; esac
 id=R08$3
 if [[ $3 == SF* ]];then export EVORUA_R08F_LOADS=by-slot;fi
 test "$(git rev-parse HEAD)" = "$rev"
@@ -64,7 +64,7 @@ if [[ $id == SF014 || $id == SF002 ]];then
   extra+=(--palm-sources --plan-relations --describe-descent)
 fi
 module=rua_r06
-if [[ $id == SF061 || $id == SF024 || $id == SF034 ]];then
+if [[ $id == SF063 || $id == SF061 || $id == SF024 || $id == SF034 ]];then
   module=rua_r08f
   extra+=(--plan-relations --describe-descent --stream-workspace)
 fi
@@ -73,9 +73,13 @@ if [[ $id == SF014 ]];then
   extra+=(--concise-contract --stream-workspace --project-opinion)
 fi
 if [[ $id == S013 ]];then extra+=(--report-spans);fi
+if [[ $id == SF063 ]];then
+  task=../rua_r08f/code_relocate
+  extra+=(--followup-task-file "$PWD/rua_r08f/code_next.txt" --reuse-spans)
+fi
 if [[ $id == SF061 ]];then extra+=(--program-mode --reuse-spans);fi
 if [[ $id == SF034 ]];then extra+=(--workspace-offer --reuse-spans);fi
-if [[ $id == SF061 || $id == SF024 || $id == SF034 || $id == SF014 || $id == SF002 || $id == S012 || $id == S013 || $id == S014 || $id == S015 || $id == S017 ]]; then
+if [[ $id == SF063 || $id == SF061 || $id == SF024 || $id == SF034 || $id == SF014 || $id == SF002 || $id == S012 || $id == S013 || $id == S014 || $id == S015 || $id == S017 ]]; then
   "$p" -m rua_r06.release_memory "runs/r08-memory/${id}.jsonl"
   extra+=(--memory-index)
 else

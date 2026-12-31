@@ -34,6 +34,12 @@ def audit(root):
     goals=[e for e in ev if e['kind'] in ('current_user_task','research_followup')]
     paths=[Path(__file__).with_name(f+'.txt') for f in ('cube','relative')]
     if key in ('R08Y','R08Z'):paths=[Path(__file__).parents[1]/'rua_r08m'/n for n in ('relocate.txt','next.txt')]
+    if cfg['tag']=='R08SF063':
+        assert key=='R08Z'
+        originals=paths
+        paths=[Path(__file__).parents[1]/'rua_r08f'/('code_'+p.name) for p in originals]
+        for expected,actual_path in zip(originals,paths):
+            assert actual_path.read_text().endswith(expected.read_text())
     assert 1<=len(goals)<=2 and [g['task'] for g in goals]==[p.read_text().strip() for p in paths[:len(goals)]]
     split=ev.index(goals[1]) if len(goals)>1 else len(ev)
     parts=ev[:split],ev[split:]
