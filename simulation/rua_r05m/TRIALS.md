@@ -481,3 +481,5 @@ M03-R08F01 [Monitor][HC] R08-F F03 developer comparison, isolated laptop -m rua_
 M03-R08F02 M03-R08F03 [Monitor][HC] F03 fresh developer simulation witnesses only, laptop -m rua_r08m.foundation.witness E5_RUN 9 then independently 11. Same named scene, original validated E5 measured operations 1–8 only in new bodies with new IDs, compare every archived trace row and end joints, no model or unresolved requests. Verify legacy relative target still rejected then offer explicit non-straight endpoint planning with installed OMPL + PathSimplifier, same Planner.check, motion10 loaded constraints in planner, same independent motor tracking, contact, collision, payload checks. Only actual execute_pose advances. New run IDs stored in origin.json. No implicit new action or human success label. Stop on mismatch or unknown.
 
 M03-R08F04 监工本机隔离只读，foundation.transfer E5 M03-R08F02 M03-R08F03 对照两条名义拒绝与新试次全段物效及逐件哈希，原评分保护不变，无新物理或模型。
+
+M03-R08F05 监工笔记本既有授权学校二副本，R08F-verified-copy.sh 91187c29c4a6dee2f31faecf2fb46a49febb34e989ce00e46ce4ddd21937d3bc 全成员 SHA，原 F02、03，不含其它数据或凭据。
