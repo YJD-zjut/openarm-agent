@@ -384,6 +384,10 @@ class Sim:
 
     def solve(self, a):
         validate(a, SCHEMA)
+        return self._relative_kinematics(a)
+
+    def _relative_kinematics(self, a):
+        # FK, IK and the original swept collision test. No dispatch or approval.
         if a["action"] != "move_relative":
             raise ValueError("relative only")
         T = target(fk(self.d), a)

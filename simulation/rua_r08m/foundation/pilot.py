@@ -1,5 +1,8 @@
 """Foundation native entry, isolated OpenArm. The parked baseline is unchanged."""
 from copy import deepcopy
+from jsonschema import validate
+from r04a_arguments import validate_call
+from backend import SCHEMA
 from agent import spec
 from rua_r05m.placement_preview import geometry
 from rua_r08m.west import Historical
@@ -10,8 +13,21 @@ from .path import RouteAPI, Routed
 from .upstream import library
 
 
+# assessment belongs to a decision to act. IK has no use for a guessed answer.
+# Keep the same body fields and validation if the caller supplies it.
+QUERY=deepcopy(SCHEMA)
+QUERY['required']=['action','frame','translation_m','rotation_vector_rad']
+QUERY['properties']['action']['enum']=['move_relative']
+QUERY['properties'].pop('gripper_command')
+
+
 class Body(Routed,Historical.sim_class):
     on_progress=None
+
+    def check_motion(self,**args):
+        validate(args,QUERY)
+        T,_=self._relative_kinematics(args)
+        return dict(feasible=True,goal_tcp=T.tolist(),executed=False)
 
     def step(self,n):
         super().step(n)
@@ -37,6 +53,10 @@ class Pilot(RouteAPI,Historical):
         tools=deepcopy(tools)
         for v in tools:
             f=v['function']
+            if f['name']=='check_motion':
+                f['parameters']['required']=list(QUERY['required'])
+                f['parameters']['properties'].pop('gripper_command',None)
+                f['description']+=' 纯试算无需提交 assessment，不产生授权或后续指令。'
             if f['name']=='body_geometry':
                 f['description']='只读当前夹爪单滑块、TCP轴、重力方向和原开闭指令的模型几何，不报告物体适配或夹持结论。'
             if f['name']=='execution_state':
@@ -54,6 +74,11 @@ class Pilot(RouteAPI,Historical):
             spec('full_receipt','按 full_receipt 或调用编号回看本会话原始工具结果，无动作权限。',
                 dict(call_id=string),['call_id'])])
         return cfg,tools,task,limit
+
+    def validate_arguments(self,sim,name,args,tools):
+        if name=='check_motion':
+            return validate_call(name,args,tools,QUERY)
+        return super().validate_arguments(sim,name,args,tools)
 
     def open_native(self,s,model,events):
         self.runtime=Native(s,self,model,events)
