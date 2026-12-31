@@ -36,7 +36,7 @@ def concise(r, cid):
     return v
 
 
-def archive(hist, receipts):
+def archive(hist, receipts, *, keep_series=False):
     msgs=scan(hist,receipts)
     calls={}
     batches={}
@@ -75,7 +75,14 @@ def archive(hist, receipts):
                 or v.get('status') in ('unknown','execution_unknown','in_flight')
                 or v.get('execution_guard_state',{}).get('locked')):
             continue
-        view=compact(concise(v,cid))
+        shortened=concise(v,cid)
+        if keep_series and v.get('motion_readback') and v.get('sequence'):
+            # Use exactly the public projection that the original turn received.
+            # No draft, hidden contact, truth, event classifier or preferred frame.
+            prior=json.loads(m['content'])
+            if prior.get('attempt_id')==v.get('attempt_id') and 'sequence' in prior:
+                shortened['sequence']=prior['sequence']
+        view=compact(shortened)
         if len(view)<len(m['content']):
             msgs[j]=dict(m,content=view)
     return msgs

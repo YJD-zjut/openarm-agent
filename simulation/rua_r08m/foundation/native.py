@@ -94,9 +94,9 @@ class Native:
         elif self.window=='compact':
             from .context import scan
             data=dict(data,messages=scan(hist,self.receipts))
-        elif self.window=='archive':
+        elif self.window in ('archive','series'):
             from rua_r08f.prior import archive
-            data=dict(data,messages=archive(hist,self.receipts))
+            data=dict(data,messages=archive(hist,self.receipts,keep_series=self.window=='series'))
         elif self.window=='full':
             data=dict(data,messages=hist)
         self.primary={k:v for k,v in data.items() if k!='messages'}

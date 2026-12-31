@@ -17,7 +17,7 @@ if [[ $clock == defer ]]; then
     extra+=(--defer-visual)
 fi
 [[ $geometry =~ ^(raw|bound)$ ]]
-[[ $history_mode =~ ^(compact|archive)$ ]]
+[[ $history_mode =~ ^(compact|archive|series)$ ]]
 [[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(samples|visual|serial|live|off)$ ]]
 case "$4" in
   submit)
