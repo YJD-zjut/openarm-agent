@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$1
 tag=$2
-case "$tag" in F010|F011|F012) module=rua_r08f.transfer;; *) exit 2;;esac
+case "$tag" in F010|F011|F012|F013) module=rua_r08f.transfer;; *) exit 2;;esac
 test "$(git rev-parse HEAD)" = "$3"
 git diff --quiet HEAD -- '*.py' rua_r08f
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock

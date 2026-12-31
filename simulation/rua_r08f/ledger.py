@@ -162,7 +162,7 @@ def export(root,other,out,pivots):
     check(back=={name(p):manifest[name(p)] for p in selected},'portable evidence')
     return dict(locally_preserved=len(files),original_bytes=sum(p.stat().st_size for p in files),
                 exported=len(selected),archive_bytes=archive.stat().st_size,sha256=digest(archive),
-                pivotal_wires=sorted(p.name for p in pivots),raw_path=str(root.resolve()))
+                pivotal_wires=sorted(p.name for p in pivots if p.suffix=='.wire'),raw_path=str(root.resolve()))
 
 
 def audit(tag,write=False):

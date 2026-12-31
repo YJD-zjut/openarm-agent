@@ -10,7 +10,7 @@ from rua_r08f.release import (ReplaySession, Body, TRACE, LOAD, config, verify_b
                               pins, read, placement, lines, audit_tail, panda)
 from rua_r08f.ledger import export, digest
 
-MODES={'F010':('F008',False),'F011':('F009',False),'F012':('F009',True)}
+MODES={'F010':('F008',False),'F011':('F009',False),'F012':('F009',True),'F013':('F008',True)}
 
 
 def source(tag):
