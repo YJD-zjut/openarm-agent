@@ -507,3 +507,9 @@ M01-R08F14 [Monitor] 原始 E8 完整 EOS 格式拒绝、回执身份与 16 种�
 M01-R08F15 [Monitor] 隔离、合成协议、无推理。以 E5 首动作固定初/中/后，原始三场景 steady/pulse/unrelated，0.60–1.075 仿真秒材料变色，用同刻 RGB 差分、双层送达、物理前缀与写入权检查。非自主成绩。
 
 M01-R08F16 [Monitor] 只读 F15 三条已落盘结果。保留 PNG 严格相等反例，逐通道最大差、超过一个编码级的像素数及物理同一性另列，不改成绩，不重跑。
+
+M05-R08SITE9 M03-S53 M01-SAM29 SSH51 SSH52 M05-R08E9 M05-R08POST9 [Monitor] R08F-launch.sh 9 foundation.indicator <本提交> --case pulse --feedback visual，独立持久、同一 4B 无思考/V100S 0、原 SAM3 V100S 2 可选。以 indicator.TASK 同一空手目标、E5 布局，材料变化按仿真时钟独立于选择，实际观察/回复/修订/真实 ΔY 与 ΔZ/原物保持分别核算。首动作和动作数均不限；无运动、漏看、动作未知、未改向、迟到均保留，不替模型修正、不重放。三个实例顺序独立对账，后继须先核无在途及资源。
+
+M05-R08SITE10 M03-S54 M01-SAM30 SSH53 SSH54 M05-R08E10 M05-R08POST10 [Monitor] R08F-launch.sh 10 foundation.indicator <本提交> --case steady --feedback visual，独立持久、同一 4B 无思考/V100S 0、原 SAM3 V100S 2 可选。以 indicator.TASK 同一空手目标、E5 布局，材料变化按仿真时钟独立于选择，实际观察/回复/修订/真实 ΔY 与 ΔZ/原物保持分别核算。首动作和动作数均不限；无运动、漏看、动作未知、未改向、迟到均保留，不替模型修正、不重放。三个实例顺序独立对账，后继须先核无在途及资源。
+
+M05-R08SITE11 M03-S55 M01-SAM31 SSH55 SSH56 M05-R08E11 M05-R08POST11 [Monitor] R08F-launch.sh 11 foundation.indicator <本提交> --case unrelated --feedback visual，独立持久、同一 4B 无思考/V100S 0、原 SAM3 V100S 2 可选。以 indicator.TASK 同一空手目标、E5 布局，材料变化按仿真时钟独立于选择，实际观察/回复/修订/真实 ΔY 与 ΔZ/原物保持分别核算。首动作和动作数均不限；无运动、漏看、动作未知、未改向、迟到均保留，不替模型修正、不重放。三个实例顺序独立对账，后继须先核无在途及资源。
