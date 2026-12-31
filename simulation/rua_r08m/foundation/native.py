@@ -12,6 +12,32 @@ from .context import draft_wire, index, visual_wire
 from .refusal import confirmed, notice
 
 
+def query_state(s):
+    # Non-public audit only. The solver may use scratch data or register
+    # candidates. Neither is a dispatched operation or a simulation tick.
+    return (s.snap, len(s.ops), s.locked, s.d.time, s.d.ctrl.tobytes(),
+            s.d.qpos.tobytes(), s.d.qvel.tobytes())
+
+
+def call_or_refusal(actor, s, tool, args, events):
+    """Preserve the owner when a checked read-only query has no solution.
+
+    No class of exception by itself establishes that an execution did not
+    happen. In particular this function never translates writer failures.
+    """
+    if tool in actor.writes or tool not in ('prepare_grasp_preview', 'check_motion', 'plan_center'):
+        return actor.call(s, tool, args, events)
+    before=query_state(s)
+    try:
+        return actor.call(s, tool, args, events)
+    except ValueError as exc:
+        if s.locked or before!=query_state(s):
+            raise
+        # Public diagnostics only, as in study.run. No candidate is retried.
+        return dict(error=str(exc)[:220], status='rejected', executed=False,
+                    dispatched=False, validation_stage='read_only_query')
+
+
 def possible_calls(message):
     return [dict(call_id=v['id'],tool=v['function']['name'],
                  raw_arguments=v['function']['arguments']) for v in message.get('tool_calls') or []]
@@ -217,7 +243,7 @@ class Native:
             self.samples=[]
             self.early_images=None
         def dispatch(key,name,a):
-            value=self.actor.call(s,name,a,self.ev)
+            value=call_or_refusal(self.actor,s,name,a,self.ev)
             status=value.get('status')
             unknown=self.actor.unknown(value)
             if unknown:
