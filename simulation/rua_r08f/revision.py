@@ -23,7 +23,10 @@ from rua_r08f.runtime import Owner
 from rua_r08f.stream import send
 from rua_r08f.transfer import source,ReplaySession,Body,config,check,lines,pins,TRACE,digest
 
-CASES={'F017':'airflash','F018':'steady','F019':'airother'}
+CASES={'F017':'airflash','F018':'steady','F019':'airother',
+       'F020':'airflash','F021':'steady','F022':'airflash','F023':'steady'}
+AFTER_FIRST={'F020','F021'}
+AFTER_LAST={'F022','F023'}
 GOAL=Path('rua_r07c/history_task3.txt').read_text().strip()
 SYSTEM="""Panda simulation. For this short part of the task you can propose one next tool call,
 or give a plain text judgment or abstention. A proposed call is conditional on the stated ongoing
@@ -129,7 +132,7 @@ def confirmed(s,got,scene):
             dict(empty=False,supported=False,opposed_recent=True))
 
 
-def suffix(s,op,request,session_id):
+def suffix(s,op,request,session_id,tag):
     run=s.arm.run
     owner=Owner(run.name,s.event)
     folder=run/'conditional'
@@ -146,12 +149,31 @@ def suffix(s,op,request,session_id):
     with ThreadPoolExecutor(2) as pool:
         w=MotionWindow()
         observer=Reconsider(folder,messages,one,pool)
-        sampling=pool.submit(prepare,run,state['steps'],w,False,observer)
+        serial=tag in AFTER_FIRST|AFTER_LAST
+        if not serial:
+            sampling=pool.submit(prepare,run,state['steps'],w,False,observer)
         try:
             got=owner.invoke(cid,request['name'],request['args'],s.actor,origin='replay',snapshot=s.snapshot['snapshot_id'])
         finally:
             w.finish()
-        _,stages,seen=sampling.result()
+        if serial:
+            # Read only after receipt. Never seek to an event or infer a signal.
+            from rua_r06.watch import render,caption
+            from r04_event import read_live
+            seen=sorted(int(p.stem[10:]) for p in run.glob('r05-frame-*.npz')
+                        if state['steps']<int(p.stem[10:])<=s.current()['steps'])
+            stages=[]
+            if seen:
+                step=seen[0] if tag in AFTER_FIRST else seen[-1]
+                src=read_live(run/f'r05-frame-{step}.npz',run.name)
+                check(w.started_ns<=src['capture_ns']<=w.returned_ns<=src['received_ns'],'post timing')
+                image=render(run,src)
+                image['content'][0]['text']=caption(src)+image['content'][0]['text']
+                stages.append(dict(step=step,capture_ns=src['capture_ns'],received_ns=src['received_ns'],
+                    ready_ns=monotonic_ns(),evidence=src['evidence']))
+                observer.sample_once(src,image)
+        else:
+            _,stages,seen=sampling.result()
         s.event('conditional_motion',returned_ns=w.returned_ns,stages=stages,seen=seen,
                 execution=got.get('execution'),start=state['steps'],end=s.current()['steps'])
         after=s.current()
@@ -203,7 +225,7 @@ def run(tag):
                 intent=by[by[k]['decision']]['intent']
                 check(op['receipt']['status']=='segment_finished' and not op['error'] and not op['errors'],'prefix')
                 if i==3:
-                    suffix(s,op,intent,body.run.name)
+                    suffix(s,op,intent,body.run.name,tag)
                     return
                 actual=s.actor('prefix-'+str(i),intent['name'],intent['args'])
                 check(actual['status']=='motion_completed' and not s.unknown and not s.current()['locked'] and
