@@ -50,13 +50,13 @@ def spans():
     m,t,k=openai_to_messages(json.load(sys.stdin))
     print(json.dumps(Qwen4Template().render_spans(m,t,**k)))
 
-def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=False, engine_window=False, allow_none=False):
+def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=False, engine_window=False, allow_none=False, native_openarm=False):
     from harness01.context import post, count as flat
     ceiling = 32768-8 if engine_window else 4096
     if type(allow_none)is not bool:raise ValueError('explicit boolean profile gate required')
     if type(output_limit) is not int or w.get('reasoning_effort') not in (('low','none')if allow_none else ('low',)) or w.get('tool_choice') or (not 1<=output_limit<=ceiling if adaptive else output_limit not in (1024,4096)) or w.get('max_tokens')!=output_limit:
         raise ValueError('outside V2 contract')
-    old=flat(w)  # validates model, PNG dimensions and number of placeholders
+    old=flat(w,native_openarm=True) if native_openarm else flat(w)  # validates model, PNG dimensions and number of placeholders
     p,plain,cuts=json.loads(subprocess.check_output(['/usr/bin/python3',__file__],
         input=json.dumps(w).encode(),timeout=10))
     actual=post('/apply-template',w)['prompt']
@@ -83,7 +83,7 @@ def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=F
     images=p.count('<|image_pad|>')
     if start!=len(p) or (images != 0 if text_diagnostic else not images) or ids.count(248056)!=images:
         raise ValueError('invalid segments or pads')
-    n=len(ids)+(144-1)*images
+    n=len(ids)+((300 if native_openarm else 144)-1)*images
     if engine_window and n+output_limit>ceiling:
         raise ValueError('engine reserve exceeded')
     if audit is not None:

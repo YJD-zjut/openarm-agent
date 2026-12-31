@@ -29,14 +29,16 @@ def library():
     p = Path(os.environ["R04_OUTPUT"])
     src = Path(__file__).with_name("upstream.cpp")
     target = p / "kinematics.so"
-    path = "/opt/ros/humble/lib/x86_64-linux-gnu"
+    from .deps import prefix, version
+    root=prefix()
+    path=str(root/'lib/x86_64-linux-gnu')
+    versions=subprocess.check_output(["dpkg-query","-W","liborocos-kdl-dev"],text=True)+version("ros-humble-ompl")+"\n"
     cmd = ["/usr/bin/g++", "-std=c++17", "-O2", "-fPIC", "-shared", str(src),
-           "-I/usr/include/eigen3", "-I/opt/ros/humble/include/ompl-1.7", "-L"+path,
+           "-I/usr/include/eigen3", "-I"+str(root/"include/ompl-1.7"), "-L"+path,
            "-Wl,-rpath,"+path, "-lompl", "-lorocos-kdl", "-o", str(target)]
     if target.exists():
         raise FileExistsError(target)
     subprocess.run(cmd, check=True)
-    versions = subprocess.check_output(["dpkg-query","-W","liborocos-kdl-dev","ros-humble-ompl"], text=True)
     with (p/"components.json").open("x") as f:
         json.dump(dict(command=cmd, source=sha(src), binary=sha(target), packages=versions), f)
     lib = C.CDLL(str(target))

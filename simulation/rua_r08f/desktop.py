@@ -1,0 +1,191 @@
+"""Local Qwen4 adapter to the *existing* Pilot + Native + study loop.
+
+No server bridge, answers from files, retries or action privileges. Use
+physical body and actor history unmodified. One client for actor and draft.
+"""
+from hashlib import sha256
+import io, base64, json, os
+from pathlib import Path
+from time import monotonic_ns
+import threading
+from uuid import uuid4
+from PIL import Image
+
+from harness01.context import compact
+from r01_v2_agent import send_http
+from r01_v2_count import token_batch, count, usage
+from r04b_window import room
+from rua_r08m.episode import HERE
+from rua_r08m.foundation.pilot import Pilot
+from rua_r08m.foundation.profile import configure
+from rua_r08m.foundation.controls import checks
+from rua_r08m.foundation.retime import load
+from rua_r08m.foundation.upstream import library
+from .local_clip import predict
+
+
+def enc(v):
+    return json.dumps(v,allow_nan=False).encode()
+
+
+def hashes(ms):
+    return [sha256(base64.b64decode(v['image_url']['url'].split(',',1)[1],validate=True)).hexdigest()
+            for m in ms if isinstance(m.get('content'),list) for v in m['content'] if v['type']=='image_url']
+
+
+def adapt(q):
+    if (q['profile']!='openarm-g-native' or q['model']!='qwen4' or
+            'max_tokens' in q or q['temperature']!=0 or q['reasoning_effort']!='low'):
+        raise ValueError('not the local open cognition contract')
+    wire=compact({k:v for k,v in q.items() if k!='profile'})
+    audit=dict(image_sha=hashes(q['messages']))
+    def measure(n):
+        return count(dict(wire,max_tokens=n),audit,output_limit=n,adaptive=True,
+                     text_diagnostic=not audit['image_sha'],native_openarm=True)
+    with token_batch() as cache:
+        length=measure(1)
+        if length>=32760:
+            return None,audit
+        cap=room(length)
+        if measure(cap)!=length:
+            raise ValueError('unstable rendering')
+    audit['tokenizer']=cache
+    return dict(wire,max_tokens=cap),audit
+
+
+class Desktop:
+    def __init__(self,path):
+        self.path=path
+        path.mkdir(mode=0o700)
+        self.lock=threading.Lock()
+        self.healthy=True
+        self.seen=set()
+        self.n=0
+
+    def __call__(self,q):
+        # Native.join owns coordination. Reject any accidental concurrent write
+        # to the same local inference slot or use after unknown delivery.
+        if not self.lock.acquire(blocking=False):
+            raise RuntimeError('overlap on inference slot')
+        try:
+            if not self.healthy:
+                raise RuntimeError('quarantined')
+            self.healthy=False
+            turn=self.n
+            self.n+=1
+            rec=dict(received_ns=monotonic_ns(),turn=turn,input_sha=sha256(enc(q)).hexdigest(),
+                     client_request_id=uuid4().hex)
+            def save(ext,b):
+                with (self.path/f'{turn}.{ext}').open('xb') as f:
+                    f.write(b)
+            site=dict(profile=q['profile'],capacity=32768,client_request_id=rec['client_request_id'])
+            try:
+                wire,details=adapt(q)
+                rec.update(details)
+                if wire is None:
+                    rec.update(terminal='context_limit',submitted=False)
+                    return dict(site,error='context_limit')
+                raw=enc(wire)
+                save('wire',raw)
+                rec.update(submitted=True,sha256=sha256(raw).hexdigest(),submit_ns=monotonic_ns())
+                save('submit',enc(rec))
+                status,body=send_http(raw,float('inf'),timeout=None)
+                rec.update(reply_ns=monotonic_ns(),status=status,reply_sha=sha256(body).hexdigest())
+                save('raw',body)
+                if status!=200:
+                    rec['terminal']='http_error'
+                    return dict(site,error='service_exception')
+                out=json.loads(body)
+                if (out.get('model')!='qwen4' or not out.get('id') or out['id'] in self.seen
+                        or set(site).intersection(out)):
+                    raise ValueError('reply identity')
+                self.seen.add(out['id'])
+                rec['usage']=out.get('usage')
+                try:
+                    usage(rec['expected'],out,output_limit=wire['max_tokens'])
+                except (ValueError,KeyError,TypeError):
+                    rec['terminal']='accounting_error'
+                    return dict(site,error='accounting_error',usage=out.get('usage'))
+                rec['terminal']='received'
+                self.healthy=True
+                return dict(out,**site)
+            except Exception as exc:
+                rec.update(error=type(exc).__name__,detail=str(exc)[:300],terminal='unknown' if
+                           rec.get('submitted') else 'configuration_error')
+                if not rec.get('submitted'):
+                    return dict(site,error='configuration_error')
+                raise
+            finally:
+                save('log',enc(rec))
+        finally:
+            self.lock.release()
+
+
+class LocalPilot(Pilot):
+    # The laptop used a separate remote SAM3 endpoint and a remote CLIPSeg.
+    # Never dispatch to either. Only the already installed CPU CLIPSeg is available.
+    local_clip=staticmethod(predict)
+
+    def setup(self):
+        cfg,api,task,budget=super().setup()
+        keep=[t for t in api if t['function']['name']!='segment_view']
+        if len(keep)!=len(api)-1 or 'segment' not in [t['function']['name'] for t in keep]:
+            raise ValueError('review changed perception surface')
+        return cfg,keep,task,budget
+
+    def call(self,s,name,args,events):
+        if name=='segment_view':
+            return dict(error='unavailable_local_sam3',executed=False)
+        return super().call(s,name,args,events)
+
+    def begin(self,sim,hist,events):
+        from backend import put
+        hist=super().begin(sim,hist,events)
+        path=sim.run/'registration.json'
+        data=json.loads(path.read_bytes())
+        put(path,dict(data,model='Qwen4-35B-A3B-NVFP4 Basalt local; low, temperature 0',
+                      budget='32768 context with 8 engine slack; no session cap',
+                      clip='local CPU CLIPSeg',sam3='absent; no network dispatch'))
+        return hist
+
+
+def local_actor(feedback='visual'):
+    build=configure(LocalPilot,observations='stream',lowering='encoder-ruckig',
+                    history='compact',feedback=feedback)
+    return build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
+
+
+def ready():
+    import http.client
+    c=http.client.HTTPConnection('127.0.0.1',11439,timeout=5)
+    try:
+        c.request('GET','/v1/models')
+        entry,=json.load(c.getresponse())['data']
+    finally:
+        c.close()
+    if (entry['id'],entry['status']['value'],entry['meta']['n_ctx'])!=('qwen4','loaded',32768):
+        raise ValueError('local Basalt site')
+    checks()
+    return dict(id=entry['id'],status=entry['status']['value'],context=32768)
+
+
+def start(tag,feedback='visual'):
+    from study import run
+    import mujoco, numpy, scipy, cv2
+    from backend import put
+    folder=Path(os.environ['R04_OUTPUT'])
+    deployment=ready()
+    library()
+    load()
+    policy=local_actor(feedback)
+    cfg,tools,task,budget=policy.setup()
+    if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
+        raise ValueError('wrong controller profile')
+    put(folder/'binding.json',dict(tag=tag,deployment=deployment,
+         packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
+         case=cfg['case'],config=cfg,feedback=feedback,history='compact',tools=[t['function']['name'] for t in tools],
+         task_sha=[sha256((HERE/p).read_bytes()).hexdigest() for p in ('relocate.txt','next.txt')]))
+    model=Desktop(folder/'requests')
+    path=run(tag, model=model, effort='low',limit=None,experiment=policy,
+             followup_tasks=[(HERE/'next.txt').read_text().strip()])
+    print('run',path.name,flush=True)

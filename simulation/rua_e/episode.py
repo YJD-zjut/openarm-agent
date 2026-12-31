@@ -83,6 +83,7 @@ class Trial(Feedback):
             cam=a['camera']
             obs=s.cameras_by_id[s.snap,cam]
             out,_=delegate(obs,a['queries'],s.run/f'segment-{len(ev["calls"])}',
+                           local=getattr(self,'local_clip',None),
                            link=lambda mask:region(s.memory,obs,mask,s.snap,s.views[cam]))
             return out
         if n=='get_robot_snapshot':

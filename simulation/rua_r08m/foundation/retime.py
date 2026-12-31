@@ -18,11 +18,12 @@ def load():
     so=folder/'profile.so'
     if so.exists():
         raise FileExistsError(so)
-    root=Path('/opt/ros/humble')
+    from .deps import prefix, version
+    root=prefix()
+    package=version('ros-humble-ruckig')
     lib=root/'lib/x86_64-linux-gnu'
     subprocess.run(['/usr/bin/g++','-std=c++17','-O2','-shared','-fPIC',str(src),
         '-I'+str(root/'include'),'-L'+str(lib),'-Wl,-rpath,'+str(lib),'-lruckig','-o',str(so)],check=True)
-    package=subprocess.check_output(['dpkg-query','-W','ros-humble-ruckig'],text=True).strip()
     put(folder/'profile.json',dict(component=package,license='MIT',
             binding=sha(src),binary=sha(so),library=sha(lib/'libruckig.so')))
     obj=C.CDLL(str(so))

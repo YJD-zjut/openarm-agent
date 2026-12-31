@@ -16,9 +16,10 @@ def post(path,data):
         return json.load(r)
     finally:c.close()
 
-def count(payload):
+def count(payload, *, native_openarm=False):
     if payload['model']!='qwen4':raise ValueError('unsupported model')
     images=0
+    size,rows=((640,480),300) if native_openarm else ((384,384),144)
     for m in payload['messages']:
         if not isinstance(m.get('content'),list):continue
         for part in m['content']:
@@ -26,11 +27,11 @@ def count(payload):
             u=part['image_url']['url']
             if not u.startswith('data:image/png;base64,'):raise ValueError('non-local image')
             with Image.open(io.BytesIO(base64.b64decode(u.split(',')[1],validate=True))) as img:
-                if img.size!=(384,384):raise ValueError('unsupported image size')
+                if img.size!=size or (native_openarm and img.format!='PNG'):raise ValueError('unsupported image size')
             images+=1
     p=post('/apply-template',payload)['prompt']
     if p.count('<|image_pad|>')!=images:raise ValueError('visual template drift')
-    return len(post('/tokenize',{'content':p})['tokens'])+143*images
+    return len(post('/tokenize',{'content':p})['tokens'])+(rows-1)*images
 
 def invoke(payload,folder,send):
     start=time.monotonic()

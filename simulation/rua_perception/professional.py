@@ -26,7 +26,7 @@ def decode(raw, shape):
     return meta, p
 
 
-def delegate(o, queries, archive, *, link=None):
+def delegate(o, queries, archive, *, link=None, local=None):
     if not isinstance(queries, list) or not 1 <= len(queries) <= 4 or any(
             not isinstance(q, str) or not 0 < len(q.strip()) <= 160 for q in queries):
         raise ValueError('invalid_queries')
@@ -37,14 +37,18 @@ def delegate(o, queries, archive, *, link=None):
     wire = json.dumps(queries).encode() + b'\n' + png.tobytes()
     (archive/'input.bin').write_bytes(wire)
     start = time.monotonic()
-    result = subprocess.run(['ssh', '-oBatchMode=yes', '-oRemoteCommand=none', '-T',
-                             'evorua', COMMAND], input=wire, capture_output=True, timeout=90)
+    if local is None:
+        result = subprocess.run(['ssh', '-oBatchMode=yes', '-oRemoteCommand=none', '-T',
+                                 'evorua', COMMAND], input=wire, capture_output=True, timeout=90)
+        worker=WORKER
+    else:
+        result,worker=local(wire)
     (archive/'stderr').write_bytes(result.stderr)
     (archive/'output.bin').write_bytes(result.stdout)
     result.check_returncode()
     meta, probs = decode(result.stdout, (len(queries), *o.view.depth.shape))
     meta.update(worker_total_s=time.monotonic()-start,
-                input_sha256=hashlib.sha256(wire).hexdigest(), worker_sha256=WORKER)
+                input_sha256=hashlib.sha256(wire).hexdigest(), worker_sha256=worker)
     results = []
     overlay = o.rgb.copy()
     index = 0
