@@ -9,6 +9,7 @@ from rua_r08f.runtime import Owner
 from ._open_rua.scheduler import JobRegistry, ResourceScheduler
 from .signals import exposure, observable, feedback
 from .context import draft_wire, index
+from .refusal import confirmed, notice
 
 
 def possible_calls(message):
@@ -70,6 +71,23 @@ class Native:
         r=self.model(wire)
         self.emit('actor_reply',turn=i,rid=r.get('client_request_id'))
         return r
+
+    def decline(self,i,r,kind):
+        if (self.terminal or self.owner.isolated or self.sim.locked or
+                self.active is not None or not confirmed(self.model,r)):
+            return False
+        self.emit('parser_refusal',turn=i,rid=r['client_request_id'],kind=kind,
+                  dispatched=False,substituted=False,automatic_resubmission=False)
+        # BoundService kept a block for every error. Only this known, complete
+        # parse refusal closes one request without ending the whole session.
+        self.model.blocked=False
+        return True
+
+    def rejected_output(self,i,r,hist):
+        if not self.decline(i,r,'actor'):
+            return False
+        hist.append(dict(role='user',content=[dict(type='text',text=notice(r))]))
+        return True
 
     def accept(self,i,msg):
         self.retire(turn=i,calls=possible_calls(msg),reason='new_decision')
@@ -152,6 +170,8 @@ class Native:
                   submit_ns=result['submit_ns'],reply_ns=result['reply_ns'],join_ns=monotonic_ns(),
                   before_return=result['reply_ns']<=end,before_last_step=result['reply_ns']<=x['last_ns'])
         if reason:
+            if reason=='format_error' and self.decline(i,r,'proposal'):
+                return dict(draft_turn=i,source=x['capture'],status='parser_refusal_not_dispatched')
             self.terminal=reason
             return None
         msg=r['choices'][0]['message']
