@@ -103,7 +103,9 @@ def observed_gap(depth, K, T_base_camera, T_base_tcp, slide_m, rgb=None):
     if not inside.any():
         return result
     quant=lambda a:np.round(np.quantile(a,[.1,.5,.9],axis=0)*1000,2).tolist()
+    margin=np.minimum(grip[inside,1]-lo[1],hi[1]-grip[inside,1])
     result.update(tcp_xyz_mm_p10_50_90=quant(grip[inside]),
+                  inner_plane_margin_mm_p10_50_90=quant(margin),
                   plane_height_mm_p10_50_90=quant((pts[inside]-table)@axes[:,2]-half[2]))
     if rgb is not None:
         if rgb.shape!=(h,w,3):

@@ -15,6 +15,7 @@ from PIL import Image
 from plan import fk, mj
 from vision import capture, K
 from backend import put
+from .grip import observed_gap, summarize
 
 
 # Exclude contact-derived classification as well as the direct channels. Keep
@@ -79,7 +80,14 @@ def feedback(sim,op):
                  slider_mm=round(1000*g['slide_m'],4),
                  tcp_base_m=np.round(np.asarray(g['actual_tcp'])[:3,3],6).tolist())
             for g in sim.stages if g['initial_time']>=before['sim_time'] and 'finished_time' in g]
+    samples=[]
+    for row in reversed(sim.trace):
+        if row[0]<before['sim_time']:
+            break
+        if row[0]<=after['sim_time']:
+            samples.append((row[0],row[1][16]))
     return dict(source='Sim encoder FK and one right slider. World up is Base +Z.',
+                slider_window=summarize(samples[::-1]) if samples else None,
                 start_s=before['sim_time'],end_s=after['sim_time'],
                 start_slider_mm=round(1000*before['slide_m'],4),
                 delta_base_mm=np.round(d*1000,3).tolist(),
@@ -124,10 +132,23 @@ def exposure(sim, cid, attempt, when):
         cal=K[name]
         intr=np.array([[cal['fx'],0,cal['ppx']-.5],[0,cal['fy'],cal['ppy']-.5],[0,0,1.]])
         np.savez_compressed(folder/f'{name}.npz',z=z,T_base_camera=T,K=intr)
+        packet=(folder/f'{name}.npz').read_bytes()
         meta['views'][name]=dict(acquired_ns=t,ready_ns=monotonic_ns(),
+                                packet_sha256=hashlib.sha256(packet).hexdigest(),
                                 png_sha256=hashlib.sha256(pixels).hexdigest(),
                                 rgb_sha256=hashlib.sha256(rgb.tobytes()).hexdigest(),
                                 valid_depth=int(np.count_nonzero((z>0)&np.isfinite(z))))
+        # Keep both calibrated views. Do not add together counts from different sensors.
+        # Optional metrology cannot replace a visual observation or fail a motion.
+        try:
+            gap=observed_gap(z,intr,T,tcp,d.qpos[16],rgb)
+        except (ValueError, np.linalg.LinAlgError, FloatingPointError) as exc:
+            meta['views'][name]['gap_unavailable']=type(exc).__name__
+        else:
+            meta['views'][name]['gap']=gap
+            if name=='d435':
+                public['wrist_gap']={k:v for k,v in gap.items() if k not in (
+                    'slider_mm','tcp_xyz_mm_p10_50_90')}
         images += [dict(type='text',text=name),dict(type='image_url',
             image_url=dict(url='data:image/png;base64,'+base64.b64encode(pixels).decode('ascii')))]
     assert sim.d.time==d.time and np.array_equal(sim.d.qpos,d.qpos)
@@ -156,7 +177,10 @@ def recall(run,evidence_id,camera,pixels=()):
     if hashlib.sha256(raw).hexdigest()!=meta['views'][camera]['png_sha256']:
         raise ValueError('feedback image changed')
     points=[]
-    with np.load(path/f'{camera}.npz',allow_pickle=False) as g:
+    packet=(path/f'{camera}.npz').read_bytes()
+    if hashlib.sha256(packet).hexdigest()!=meta['views'][camera].get('packet_sha256'):
+        raise ValueError('unverified feedback RGB-D packet')
+    with np.load(BytesIO(packet),allow_pickle=False) as g:
         z,T,k=g['z'],g['T_base_camera'],g['K']
         for x,y in pixels:
             if not (0<=x<z.shape[1] and 0<=y<z.shape[0]):

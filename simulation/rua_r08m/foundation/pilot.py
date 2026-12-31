@@ -9,6 +9,7 @@ from rua_r08m.west import Historical
 from rua_r08m.episode import main
 from .native import Native
 from .signals import recall
+from .grip import finger_limits
 from .path import RouteAPI, Routed
 from .upstream import library
 
@@ -46,7 +47,9 @@ class Pilot(RouteAPI,Historical):
         +' 当前使用模拟编码器、单侧夹爪位置与视觉。单滑块越大越开，仿真闭合指令12 mm，张开44 mm。'
          'Base +Z 朝上，TCP +Z 随手姿态改变。没有力和指尖触觉读数。'
          '运动期间可产生独立的未派发草案 uncommitted。按返回后的证据自由决定下一步或结束。'
-         'feedback_end 和草案图均不产生动作 snapshot_id。旧图和工具结果可按索引回看。')
+         'feedback_end 和草案图均不产生动作 snapshot_id。旧图和工具结果可按索引回看。'
+         ' wrist_gap 是腕部深度在两指之间名义包围盒的可见点数、离指内平面的间距与桌面高度估计。'
+         '假设双指对称；边缘自体、杂物、桌面可计入，遮挡可无点。滑块变化包含指令响应，均非抓持或滑脱判定。')
 
     def setup(self):
         cfg,tools,task,limit=super().setup()
@@ -81,6 +84,7 @@ class Pilot(RouteAPI,Historical):
         return super().validate_arguments(sim,name,args,tools)
 
     def open_native(self,s,model,events):
+        finger_limits()  # Load the nominal robot mesh before controller ownership.
         self.runtime=Native(s,self,model,events)
         return self.runtime
 
