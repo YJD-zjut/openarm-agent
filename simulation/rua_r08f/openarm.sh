@@ -30,7 +30,7 @@ date -Ins >"$R04_OUTPUT/start"
 export EVORUA_HUMBLE_ROOT="$(realpath runs/r08f-deps/root/opt/ros/humble)"
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 NO_PROXY=127.0.0.1,localhost
-export PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor:"$OPENARM_SIM_ROOT/env/lib/python3.10/site-packages:$OPENARM_SIM_ROOT/v10/benchmark/lib/python3.10/site-packages"
+export PYTHONPATH="$PWD/runs/r08f-deps/mj360":.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor:"$OPENARM_SIM_ROOT/env/lib/python3.10/site-packages:$OPENARM_SIM_ROOT/v10/benchmark/lib/python3.10/site-packages"
 nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu --format=csv -l 1 9>&- > "$R04_OUTPUT/gpu.csv" &
 gpu=$!
 finish() {

@@ -174,6 +174,11 @@ def start(tag,feedback='visual'):
     import mujoco, numpy, scipy, cv2
     from backend import put
     folder=Path(os.environ['R04_OUTPUT'])
+    # The inherited solve recorder associates pre-integration contacts to
+    # the post-step sample for one specific simulator build. Fail before
+    # scene creation on package or shared-library version mismatch.
+    if (mujoco.__version__,mujoco.mj_versionString())!=('3.6.0','3.6.0'):
+        raise RuntimeError('rua_f.sensor requires isolated MuJoCo 3.6.0')
     deployment=ready()
     library()
     load()

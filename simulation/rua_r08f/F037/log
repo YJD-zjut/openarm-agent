@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r08f/__main__.py", line 56, in <module>
+    main()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r08f/__main__.py", line 42, in main
+    return start(**vars(parser.parse_args(argv[3:])))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r08f/desktop.py", line 189, in start
+    path=run(tag, model=model, effort='low',limit=None,experiment=policy,
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/study.py", line 173, in run
+    sim = getattr(experiment, "sim_class", Sim)(cfg)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_g2/body.py", line 27, in __init__
+    super().__init__(cfg)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_perception/physical.py", line 19, in __init__
+    super().__init__(cfg)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/backend.py", line 107, in __init__
+    self.step(450)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r08m/foundation/pilot.py", line 42, in step
+    super().step(n)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/backend.py", line 114, in step
+    self._integrate()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r08m/foundation/pilot.py", line 39, in _integrate
+    super()._integrate()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r05m/simple_framework.py", line 12, in _integrate
+    return Live._integrate(self)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_r04/live.py", line 101, in _integrate
+    super()._integrate()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_g2/sweep.py", line 18, in _integrate
+    super()._integrate()  # implicitfast retained pre-step geom_xpos, like Observer
+  File "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/rua_f/sensor.py", line 15, in _integrate
+    raise ValueError("unverified solve phase")
+ValueError: unverified solve phase
