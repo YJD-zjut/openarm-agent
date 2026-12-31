@@ -1,0 +1,176 @@
+{
+  "cost": {
+    "run": "95147bfb005944f8bebef6d1a3c4e6ed",
+    "main": {
+      "requests": 41,
+      "generated": 20090,
+      "total": 451718,
+      "cached": 152497,
+      "fresh": 279131,
+      "offered": 41,
+      "catalogue": 0
+    },
+    "by_phase": [
+      {
+        "goal": "ce9f3414060b401eb294cf6dbeddc377/5",
+        "isolated": false,
+        "requests": 17,
+        "generated": 3969,
+        "total": 245175,
+        "cached": 152497,
+        "fresh": 88709,
+        "offered": 17,
+        "catalogue": 0
+      },
+      {
+        "goal": "ce9f3414060b401eb294cf6dbeddc377/5",
+        "isolated": true,
+        "requests": 24,
+        "generated": 16121,
+        "total": 206543,
+        "cached": 0,
+        "fresh": 190422,
+        "offered": 24,
+        "catalogue": 0
+      }
+    ],
+    "memory_calls": [
+      {
+        "turn": 2,
+        "call": "call_c968eb041aaf414ba5158e3b",
+        "operation": "query_memory"
+      },
+      {
+        "turn": 22,
+        "call": "call_c73580a26fe5456693775a3c",
+        "operation": "query_memory"
+      },
+      {
+        "turn": 24,
+        "call": "call_3035c339a00e41479025f871",
+        "operation": "query_memory"
+      },
+      {
+        "turn": 40,
+        "call": "call_1438496a6aa9481baea498db",
+        "operation": "query_memory"
+      }
+    ],
+    "control_steps_including_reset": 110,
+    "unknown": true,
+    "first_timed_event_to_end_s": 310.139153731,
+    "scope": "Main model only. Tool exposure and call selection are not evidence of adoption."
+  },
+  "combined": {
+    "requests": 42,
+    "total": 452674,
+    "generated": 20175,
+    "stream_s": 261.199944456,
+    "collector_s": 4.072419490000001,
+    "gpu_peak_board_MiB": 15042
+  },
+  "owner": {
+    "invocations": 80,
+    "origins": {
+      "native": 80
+    },
+    "returned": {
+      "not_started": 7,
+      "read": 65,
+      "motion_completed": 7,
+      "unknown": 1
+    },
+    "invalid_batch_turns": [
+      14,
+      40
+    ],
+    "statements": []
+  },
+  "opinion": [
+    {
+      "request": "1",
+      "source_step": 65,
+      "opinion": "Based on the provided images, the task-relevant objects are a yellow rectangular box and a separate cube. The yellow box is visible being grasped by the robot's gripper. The separate cube is clearly visible on the floor and is blue. There is no visual evidence in the current observation to confirm that the cube was ever red.\n\nTherefore, the conditional next intention is to place the yellow box towards negative Y.",
+      "send_ns": 7814233512613,
+      "ready_ns": 7816251911752,
+      "capture_ns": 7814033651753,
+      "publish_ns": 7814036174535,
+      "dispatch_ns": 7813791622551,
+      "first_control_ns": 7813803191974,
+      "last_control_sample_ns": 7814342548714,
+      "motion_return_ns": 7814351972662,
+      "step_range": [
+        60,
+        71
+      ],
+      "inputs_while_pending": 2,
+      "ready_minus_last_sample_ms": 1909.363038,
+      "delivered_to_turn": [
+        11
+      ],
+      "usage": {
+        "prompt_tokens": 871,
+        "completion_tokens": 85,
+        "total_tokens": 956,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "loads": {
+    "loads": 2750,
+    "loads-21": 2750
+  },
+  "quarantine": {
+    "prefix_count": 7,
+    "unknown": "ce9f3414060b401eb294cf6dbeddc377/369",
+    "worker_only": {
+      "execution": "ce9f3414060b401eb294cf6dbeddc377/369",
+      "status": "unknown",
+      "first": {
+        "sample": [
+          6,
+          13
+        ],
+        "reason": "release support lost",
+        "part": null,
+        "binding": null
+      },
+      "steps": 6,
+      "loaded": null,
+      "stop_confirmed": null
+    },
+    "reported": {
+      "id": "ce9f3414060b401eb294cf6dbeddc377/371",
+      "kind": "unverified_ack",
+      "wall_ns": 7848175292513,
+      "execution": "ce9f3414060b401eb294cf6dbeddc377/369",
+      "received_digest": "f4d14efc52086d25135311bcce89fe226383cc691b74072585cdf1edbb2236b9",
+      "verification_error": {
+        "type": "ValueError",
+        "message": "inconsistent evidence"
+      },
+      "reported_status": "unknown",
+      "reported_first": "release support lost"
+    },
+    "not_for_supervision": true
+  },
+  "archive": {
+    "locally_preserved": 179,
+    "original_bytes": 92100412,
+    "exported": 107,
+    "archive_bytes": 4095720,
+    "sha256": "1c5bfdc4de0b22fd5af4aa449c64a95f3e948a0c2fa4b7b824e358fbf17069f0",
+    "pivotal_wires": [
+      "1.wire",
+      "10.wire",
+      "11.wire",
+      "41.wire"
+    ],
+    "raw_path": "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/runs/95147bfb005944f8bebef6d1a3c4e6ed"
+  }
+}

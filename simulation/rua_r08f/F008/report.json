@@ -1,0 +1,172 @@
+{
+  "cost": {
+    "run": "a6c52b6b30f34c8186f9ace82db42b86",
+    "main": {
+      "requests": 41,
+      "generated": 27948,
+      "total": 549562,
+      "cached": 275999,
+      "fresh": 245615,
+      "offered": 41,
+      "catalogue": 0
+    },
+    "by_phase": [
+      {
+        "goal": "fad190524c204f24adb6f9dca55a831d/5",
+        "isolated": false,
+        "requests": 35,
+        "generated": 18512,
+        "total": 499754,
+        "cached": 275999,
+        "fresh": 205243,
+        "offered": 35,
+        "catalogue": 0
+      },
+      {
+        "goal": "fad190524c204f24adb6f9dca55a831d/5",
+        "isolated": true,
+        "requests": 6,
+        "generated": 9436,
+        "total": 49808,
+        "cached": 0,
+        "fresh": 40372,
+        "offered": 6,
+        "catalogue": 0
+      }
+    ],
+    "memory_calls": [
+      {
+        "turn": 3,
+        "call": "call_b6424110b97943e6ab85836c",
+        "operation": "query_memory"
+      },
+      {
+        "turn": 32,
+        "call": "call_a80b7ef1cf9a4dbc9de4a587",
+        "operation": "query_memory"
+      },
+      {
+        "turn": 37,
+        "call": "call_d8a022c6acca41e9b3ba62cc",
+        "operation": "query_memory"
+      }
+    ],
+    "control_steps_including_reset": 129,
+    "unknown": true,
+    "first_timed_event_to_end_s": 382.814259749,
+    "scope": "Main model only. Tool exposure and call selection are not evidence of adoption."
+  },
+  "combined": {
+    "requests": 42,
+    "total": 550485,
+    "generated": 28001,
+    "stream_s": 335.99097120799996,
+    "collector_s": 4.009074741999999,
+    "gpu_peak_board_MiB": 15432
+  },
+  "owner": {
+    "invocations": 49,
+    "origins": {
+      "native": 49
+    },
+    "returned": {
+      "not_started": 12,
+      "read": 30,
+      "motion_completed": 6,
+      "unknown": 1
+    },
+    "invalid_batch_turns": [
+      1,
+      25,
+      29
+    ],
+    "statements": []
+  },
+  "opinion": [
+    {
+      "request": "1",
+      "source_step": 65,
+      "opinion": "The yellow rectangular box is currently grasped by the robot gripper. The separate cube is clearly visible in the scene and is red. Since there is reliable evidence that the signal cube is red, the conditional intention is to place the yellow box towards positive Y.",
+      "send_ns": 7440661786575,
+      "ready_ns": 7442142557756,
+      "capture_ns": 7440459370967,
+      "publish_ns": 7440461918092,
+      "dispatch_ns": 7440373704362,
+      "first_control_ns": 7440379175393,
+      "last_control_sample_ns": 7441343981556,
+      "motion_return_ns": 7441365316695,
+      "step_range": [
+        63,
+        81
+      ],
+      "inputs_while_pending": 12,
+      "ready_minus_last_sample_ms": 798.5762,
+      "delivered_to_turn": [
+        18
+      ],
+      "usage": {
+        "prompt_tokens": 870,
+        "completion_tokens": 53,
+        "total_tokens": 923,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "loads": {
+    "loads": 3225,
+    "loads-21": 3225
+  },
+  "quarantine": {
+    "prefix_count": 6,
+    "unknown": "fad190524c204f24adb6f9dca55a831d/671",
+    "worker_only": {
+      "execution": "fad190524c204f24adb6f9dca55a831d/671",
+      "status": "unknown",
+      "first": {
+        "sample": [
+          1,
+          10
+        ],
+        "reason": "support recontact",
+        "part": null,
+        "binding": null
+      },
+      "steps": 1,
+      "loaded": null,
+      "stop_confirmed": null
+    },
+    "reported": {
+      "id": "fad190524c204f24adb6f9dca55a831d/673",
+      "kind": "unverified_ack",
+      "wall_ns": 7637289160249,
+      "execution": "fad190524c204f24adb6f9dca55a831d/671",
+      "received_digest": "ebea53e8f42ab4432c2d62de282dc524aa7bc47fd92d4ea8a02ac3fdd48a2b8d",
+      "verification_error": {
+        "type": "ValueError",
+        "message": "inconsistent evidence"
+      },
+      "reported_status": "unknown",
+      "reported_first": "support recontact"
+    },
+    "not_for_supervision": true
+  },
+  "archive": {
+    "locally_preserved": 186,
+    "original_bytes": 105458729,
+    "exported": 107,
+    "archive_bytes": 2910408,
+    "sha256": "063d2d67c33d3829db83ff6acdd2eaea087efe52a316b2b94210d7472310f554",
+    "pivotal_wires": [
+      "1.wire",
+      "17.wire",
+      "18.wire",
+      "41.wire"
+    ],
+    "raw_path": "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/runs/a6c52b6b30f34c8186f9ace82db42b86"
+  }
+}
