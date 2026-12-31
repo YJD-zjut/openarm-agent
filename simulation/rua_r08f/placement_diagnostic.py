@@ -12,7 +12,7 @@ from transport08 import routes
 from rua_r08m.foundation.probe import scene, read
 
 
-def analyze(path):
+def analyze(path, treatment='recorded'):
     events=read(path/'events.json')
     ops=read(path/'operations.json')
     actual=[v['result'] for v in events['calls'] if v['tool']=='place_on_support'
@@ -34,6 +34,19 @@ def analyze(path):
     def z_at(xy):
         return center[2]-axes[:2,2]@(xy-center[:2])/axes[2,2]
     low=g['high_low_tcp_z'][1]-z_at(xy0)
+    if treatment!='recorded':
+        t=op['actual_before']['sim_time']
+        closing=[s for s in read(path/'stages.json') if s['label']=='close' and s['finished_time']<t][-1]
+        ref=closing['plane_reference']
+        assert ref['source']=='encoder FK, calibrated table'
+        measured=ref['estimated_offset_m']
+        # Separate the carry-height envelope from the lowering reference.
+        # Keep the legacy solver's lower<=height condition on every query.
+        if treatment=='close':
+            low=measured
+        elif treatment!='carry':
+            raise ValueError(treatment)
+        height=max(measured,height)
     uv=(qmc.Sobol(2,seed=31).random_base2(5)*2-1)*half[:2]
     bank=[xy0]+[(center+axes[:,:2]@v)[:2] for v in uv]
     result=[]
@@ -51,15 +64,17 @@ def analyze(path):
             pair=routes(m,d,rot,xy,z_at(xy),q[9:16].copy(),p,log,height,
                         lower_tcp_above_table=low)
             report.append(dict(xy=xy.tolist(),found=pair is not None,
-                               checks=dict(Counter(v['result'] for v in log)),s=perf_counter()-begin))
+                               checks=dict(Counter(v['result'] for v in log)),
+                               blockers=[v['first_predicted_pair'][:2] for v in log if 'first_predicted_pair' in v],
+                               s=perf_counter()-begin))
         result.append(dict(edge=edge,approximation=approx,log=report))
     both=[bool(l['found'] and r['found']) for l,r in zip(*[a['log'] for a in result],strict=True)]
-    return dict(run=path.name,operation=op['operation_number'],attempt=op['attempt_id'],
+    return dict(treatment=treatment,run=path.name,operation=op['operation_number'],attempt=op['attempt_id'],
                 first_actual_nominal_both=both[0],sampled_nominal_both=sum(both[1:]),n=len(uv),
                 height=height,offset=low,source='Developer. Two bracketing latch samples. Original yaw and checks.',
                 tests=result)
 
 
 if __name__=='__main__':
-    v=analyze(Path(sys.argv[1]))
+    v=analyze(Path(sys.argv[1]),*sys.argv[2:])
     print(json.dumps(v,allow_nan=False,indent=1))
