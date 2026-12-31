@@ -18,7 +18,7 @@ WINDOW=(.60,1.075)
 CASES=('steady','pulse','unrelated')
 
 
-class Scene(Body):
+class SignalMaterial:
     def _integrate(self):
         # Integrate the inherited guarded body unchanged. The older R04
         # ordinary case does not change the appearance. Independent clock.
@@ -40,8 +40,7 @@ class Scene(Body):
         return super()._integrate()
 
 
-class Fixture(Pilot):
-    sim_class=Scene
+class SignalSetup:
 
     def started(self,s):
         super().started(s)
@@ -52,6 +51,14 @@ class Fixture(Pilot):
         put(s.run/'fixture_config.json',dict(case=self.case,geom=s.indicator,interval_s=WINDOW,
             at_start_s=s.d.time,default_feedback=self.initial_feedback,
             source='RGB material only. No indicator metadata in model input.'))
+
+
+class Scene(SignalMaterial, Body):
+    pass
+
+
+class Fixture(SignalSetup, Pilot):
+    sim_class=Scene
 
 
 if __name__=='__main__':

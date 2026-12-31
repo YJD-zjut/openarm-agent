@@ -149,7 +149,7 @@ class LocalPilot(Pilot):
         return hist
 
 
-def local_actor(feedback='visual',history='compact',geometry='raw'):
+def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False):
     base=LocalPilot
     if geometry=='bound':
         from .reach import Reach
@@ -160,7 +160,24 @@ def local_actor(feedback='visual',history='compact',geometry='raw'):
         raise ValueError(geometry)
     build=configure(base,observations='stream',lowering='encoder-ruckig',
                     history=history,feedback=feedback)
-    return build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
+    if defer_visual and feedback!='visual':
+        raise ValueError('delay is a control for visual requests')
+    if fixture=='ordinary':
+        actor=build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
+    else:
+        from rua_r08m.foundation.indicator import SignalMaterial, SignalSetup, CASES, TASK
+        if fixture not in CASES:
+            raise ValueError(fixture)
+        class Lamp(SignalMaterial, build.sim_class):
+            pass
+        class Trial(SignalSetup, build):
+            sim_class=Lamp
+        task=TASK.replace('The cube is a signal lamp.',
+                          'The initially blue cube is the signal lamp, not the longer yellow box.')
+        actor=Trial(task=task,semantic_port=0)
+        actor.case=fixture
+    actor.defer_visual=defer_visual
+    return actor
 
 
 def ready():
@@ -177,7 +194,7 @@ def ready():
     return dict(id=entry['id'],status=entry['status']['value'],context=32768)
 
 
-def start(tag,feedback='visual',history='compact',geometry='raw'):
+def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False):
     from study import run
     import mujoco, numpy, scipy, cv2
     from backend import put
@@ -190,15 +207,17 @@ def start(tag,feedback='visual',history='compact',geometry='raw'):
     deployment=ready()
     library()
     load()
-    policy=local_actor(feedback,history,geometry)
+    policy=local_actor(feedback,history,geometry,fixture,defer_visual)
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
+    follow=[(HERE/'next.txt').read_text().strip()] if fixture=='ordinary' else []
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
          case=cfg['case'],config=cfg,feedback=feedback,history=history,geometry=geometry,tools=[t['function']['name'] for t in tools],
-         task_sha=[sha256((HERE/p).read_bytes()).hexdigest() for p in ('relocate.txt','next.txt')]))
+         fixture=fixture,defer_visual=defer_visual,
+         instruction_sha=[sha256(t.encode()).hexdigest() for t in [task,*follow]]))
     model=Desktop(folder/'requests')
     path=run(tag, model=model, effort='low',limit=None,experiment=policy,
-             followup_tasks=[(HERE/'next.txt').read_text().strip()])
+             followup_tasks=follow)
     print('run',path.name,flush=True)

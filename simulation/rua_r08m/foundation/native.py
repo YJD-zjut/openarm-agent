@@ -138,6 +138,11 @@ class Native:
                       proposals=p['calls'],decision=calls,causal_effect=None)
         self.pending.clear()
 
+    def deferred(self):
+        # Delayed reference: identical request and sampling; only launch time changes.
+        return self.mode=='serial' or (self.mode=='visual' and
+                                       getattr(self.actor,'defer_visual',False))
+
     def progress(self):
         x=self.active
         if x is None:
@@ -182,7 +187,7 @@ class Native:
                 return
             make=visual_wire if self.mode=='visual' else draft_wire
             self.future=make(self.primary,self.instructions,x['tool'],x['args'],x['capture'],pics)
-            if self.mode in ('live','visual'):
+            if not self.deferred():
                 self.enqueue()
         except Exception as exc:
             # Failure of an optional sensor is not a controller failure.
@@ -264,8 +269,9 @@ class Native:
             if write:
                 x.update(returned_ns=end,returned_s=s.d.time)
                 self.emit('motion_interval',**x)
-                self.future=None if self.mode!='serial' else self.future
-                if self.mode=='serial' and self.future is not None and receipt is not None and not (
+                if not self.deferred():
+                    self.future=None
+                if self.future is not None and receipt is not None and not (
                         s.locked or self.owner.isolated):
                     self.active=x
                     try:

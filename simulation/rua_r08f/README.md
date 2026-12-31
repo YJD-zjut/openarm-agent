@@ -91,3 +91,7 @@ OF040 预登记 · 同 OF039 新会话，bash rua_r08f/openarm.sh R08OF040 固�
 [OF040](OF040/report.json) · 0c6564be，47 主+4 副请求 1108592 Token，生成 8051，155.12 s，持黄最高升130.71 mm，净水平171.07 mm，双垫无支撑9.832 s，停后仍持物，蓝未动。24 次 plan_tcp_route，4 次 place_on_support 规划拒绝，最后输入32921 终止，未重放。既有时段回执缩短并未消除同一时段增长。按当前工具的姿态族和目标高度，[离线复算](OF040/bounds.json) 在四次请求的名义下放端，最近腕点距相对链长差 −8.33、−14.05、−14.19、−14.30 mm；OF039 两次名义下放均在界内仍预检未过。不能因此断言所有姿态不可达或把必要条件当充分条件。复算 python -m rua_r08f.test_reach runs/{c0e1662bf83f444ca6ca5e53276443e5,6b73f76c92734299a3d568e93c82c3b9}。
 
 OF041、042 预登记 · 同 OF040，两次独立新会话，命令 bash rua_r08f/openarm.sh R08OF041 固定代码 visual submit archive bound 与 R08OF042 同版 samples submit archive bound。用现成 relative_placement/chain_scope 将 Agent 申请位置对应的名义腕点裕量返回，只附已有几何的局部必要条件。无选点、过滤或写入变动。看几何是否实际交付、后续选点与真实持放，并比较同机会采样+副推理和仅采样，路径不同不作单因素因果判断。未知执行锁定原实例，未触及的任务不补算。
+
+OF043–047 预登记 · 复用监工 indicator 原材料窗 [0.60,1.075) 仿真秒、原西侧场景。替换歧义句，明确初始蓝方块为信号、黄色长盒非信号；不指示动作顺序、触发时刻或实验组。任务要求从起点向 Base +Z、−Y 停放空手，指定方块曾变红则改为 +Y，物体保持。实际由 Agent 决定是否动作、是否复看及是否修正。openarm.sh R08OF编号 固定提交 模式 submit archive raw 条件 时机，依次 043 visual steady concurrent，044 visual pulse concurrent，045 visual unrelated concurrent，046 visual pulse defer，047 samples pulse concurrent。defer 与 concurrent 共用曝光、构成 visual_wire 的函数及只读权限，仅入队发生在返回后；samples 原图仍给主模型。默认运动控制、写权限不变，Agent 可选切换反馈，按实记。核原始图像、实收、首末姿、事件可见时机、物体扰动和完整成本。未动、自然分叉或未暴露时不补跑，不把时空并行当在途干预。
+
+OF048 预登记 · OF041 与 042 首个真实下放申请处，离线原 q、闭合左右两侧最近记录重建，复用 foundation.probe.scene 和 transport08.routes。对比实提 XY 和现有 SciPy Sobol 扰乱序列（seed31，2^5，标定桌面），核有无可供进一步试算的名义路径。无模型，无新积分，无在线选点，刚体近似不表明真实释放成功。未获得两侧记录或无请求时保留缺测。
