@@ -1,6 +1,5 @@
 """Foundation native entry, isolated OpenArm. The parked baseline is unchanged."""
 from copy import deepcopy
-import numpy as np
 from agent import spec
 from rua_r05m.placement_preview import geometry
 from rua_r08m.west import Historical

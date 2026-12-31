@@ -26,6 +26,8 @@ PRIVATE = frozenset("""
     rigid_payload_registered payload_support_contact_permitted load_checked
     rigid_registered_payload_included support_contact_mode
     inference hypotheses load current_fingers joint_velocity
+    contact_sample fingers anchor_fingers sampled_contacts prediction_m innovation_m
+    tcp_rigid_prediction_m tcp_rigid_error_m tcp_change_rad stationary_error_m translating_error_m
 """.split())
 
 
@@ -145,7 +147,8 @@ def check_source(run, sid):
     return path,meta
 
 
-def recall(run,sid,camera,pixels=()):
+def recall(run,evidence_id,camera,pixels=()):
+    sid=evidence_id
     path,meta=check_source(run,sid)
     if camera not in ('d415','d435'):
         raise ValueError('unknown camera')

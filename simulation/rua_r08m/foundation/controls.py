@@ -62,7 +62,13 @@ def main(baseline,second,mode):
             check_sensor(observable(q['result']))
     command=load(baseline/'operations.json')[0]['intent']
     assert command['action']=='move_relative'
-    policy=Pilot(task='Synthetic protocol and single move fixture, not a model trial.',semantic_port=0)
+    class Synthetic(Pilot):
+        def begin(self,sim,hist,ev):
+            result=super().begin(sim,hist,ev)
+            path=sim.run/'registration.json'
+            put(path,dict(load(path),model='SYNTHETIC control, no deployment',budget='no inference'))
+            return result
+    policy=Synthetic(task='Synthetic protocol and single move fixture, not a model trial.',semantic_port=0)
     policy.initial_feedback=mode
     cfg,api,_,_=policy.setup()
     old=load(baseline/'0.request.json')
@@ -119,9 +125,12 @@ def main(baseline,second,mode):
     ops=load(path/'operations.json')
     assert len(ops)==1 and ops[0]['status']=='completed'
     with np.load(path/'physics.npz') as now,np.load(baseline/'physics.npz') as ref:
-        n=len(now['time'])
+        # Terminal 1.2 s hold in timing04.follow belongs to this one-move
+        # fixture only. E5 continued with another command at this boundary.
+        n=int((now['time']<=ops[0]['actual_after']['sim_time']+1.e-8).sum())
+        assert n==155
         for field in now:
-            assert np.array_equal(now[field],ref[field][:n]),field
+            assert np.array_equal(now[field][:n],ref[field][:n]),field
     trace=[json.loads(line) for line in (path/'runtime.jsonl').read_text().splitlines()]
     assert trace[-1]['event']=='scheduler_closed' and not trace[-1]['unfinished']
     assert all(not (r.get('stage')=='committed' and r.get('cid')=='fake2') for r in trace)
