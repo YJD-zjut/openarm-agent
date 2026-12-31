@@ -351,6 +351,16 @@ class Sim:
         if bad:
             raise ValueError("planned collision")
         n = int(max(0.65, 1.9 * np.max(abs(a[:7] - b[:7]))) * 1000)
+        # Optional scalar retiming on the isolated body only. The original
+        # swept segment, controller, dwell, checks and default timing remain.
+        retime = getattr(self, "segment_progress", None)
+        profile = retime(label, n) if retime else None
+        if profile is not None:
+            progress, metadata = profile
+            if (len(progress) < n or np.ndim(progress) != 1 or not np.isfinite(progress).all()
+                    or progress[0] <= 0 or progress[-1] != 1 or not np.all(np.diff(progress) > 0)):
+                raise ValueError("invalid_segment_progress")
+            n = len(progress)
         stage = dict(
             label=label,
             initial_time=d.time,
@@ -359,6 +369,8 @@ class Sim:
             slide_goal=f,
             duration_ms=n,
         )
+        if profile is not None:
+            stage["retiming"] = metadata
         self.goal_R(q)
         stage["nominal_tcp"] = fk(self.planner.test).tolist()
         stage["peak_joint_tracking_rad"] = 0.0
@@ -366,7 +378,10 @@ class Sim:
         self.step(self.cfg.get("latency_steps", 0))
         for i in range(1, n + 1):
             t = i / n
-            d.ctrl[8:] = a + (b - a) * t * t * (3 - 2 * t)
+            if profile is None:
+                d.ctrl[8:] = a + (b - a) * t * t * (3 - 2 * t)
+            else:
+                d.ctrl[8:] = a + (b - a) * progress[i-1]
             self.step(1)
             stage["peak_joint_tracking_rad"] = max(
                 stage["peak_joint_tracking_rad"],
