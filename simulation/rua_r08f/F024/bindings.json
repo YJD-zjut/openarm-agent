@@ -1,0 +1,2506 @@
+{
+ "run": "713d8129547244bf8c34dfe1732396e1",
+ "scene": "R08Z",
+ "original": {
+  "scene_model": "R08Z",
+  "xml": "40aa797398422aeeb817c617012d909369605fc3bebd30b05326868ecf0c45ad",
+  "images": [
+   "1e0dd0ea829d6dc3894f4fc16637eeb858d37ae395b373de7d2168ca9a269549",
+   "5b26daf116ae709d17b1b1c320afb498320504869ec7af308f75a2d9a81e890e"
+  ],
+  "raw_wire": "7dda74e39bdef0cef2204e1254e29e15da8c182e79265c2d22e418f12efc5a39",
+  "event": "5",
+  "normalized_messages": "dc4e1041c82f59d5861512b6fd7d107a779a1f0f3e5480a96b0cc3556808d9bc",
+  "tools": "f148a8f968ca88cd64c7732665064cad46c32517e823ff54e74c94932d178162",
+  "max_tokens": 24789,
+  "settings": {
+   "model": "qwen4",
+   "temperature": 0,
+   "reasoning_effort": "low"
+  },
+  "memory_without_random_keys": "9a3d7485f3d243dfe1dcb4219b6ade3e71f0d562d3f631b8fe09154603352c2f"
+ },
+ "candidate": {
+  "scene_model": "R08Z",
+  "xml": "40aa797398422aeeb817c617012d909369605fc3bebd30b05326868ecf0c45ad",
+  "images": [
+   "1e0dd0ea829d6dc3894f4fc16637eeb858d37ae395b373de7d2168ca9a269549",
+   "5b26daf116ae709d17b1b1c320afb498320504869ec7af308f75a2d9a81e890e"
+  ],
+  "raw_wire": "c6eef0212d86b725e800a3ea95e73a50d38a6c1b51088934b37bbafb1ffc4d28",
+  "event": "5",
+  "normalized_messages": "dc4e1041c82f59d5861512b6fd7d107a779a1f0f3e5480a96b0cc3556808d9bc",
+  "tools": "f148a8f968ca88cd64c7732665064cad46c32517e823ff54e74c94932d178162",
+  "max_tokens": 24787,
+  "settings": {
+   "model": "qwen4",
+   "temperature": 0,
+   "reasoning_effort": "low",
+   "stream": true
+  },
+  "memory_without_random_keys": "9a3d7485f3d243dfe1dcb4219b6ade3e71f0d562d3f631b8fe09154603352c2f"
+ },
+ "opening_differences": [
+  "raw_wire",
+  "max_tokens",
+  "settings"
+ ],
+ "linked": [
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/79",
+   "turn": 4,
+   "action": "move",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_4320a616b18a4172b6a515b9"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.008,
+     -0.126,
+     0.07
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 10,
+   "end": 38,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.009,
+    -0.127,
+    0.02598547741860811
+   ],
+   "terminal_tcp": [
+    -0.00809783310616511,
+    -0.1270127413383137,
+    0.06912748090926443
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    4.5102810375396984e-17
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 700
+   },
+   "first_later_direct_tool_turn": 5,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07930626890922277,
+    "steps": 38
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/122",
+   "turn": 6,
+   "action": "close",
+   "via": [
+    "gripper"
+   ],
+   "call_ids": [
+    "call_b1a8c6687e174a1faa59bec6"
+   ],
+   "cmd": {
+    "grip": 1,
+    "drive_steps": 18
+   },
+   "start": 38,
+   "end": 56,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.009,
+    -0.127,
+    0.02598547741860811
+   ],
+   "terminal_tcp": [
+    -0.009191959090262419,
+    -0.12678927456919306,
+    0.06869222281523221
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 450
+   },
+   "first_later_direct_tool_turn": 7,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.002007499532090066,
+    "steps": 56
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/164",
+   "turn": 8,
+   "action": "release",
+   "via": [
+    "gripper"
+   ],
+   "call_ids": [
+    "call_6440b39a86f844ada26a2358"
+   ],
+   "cmd": {
+    "grip": -1,
+    "drive_steps": 14
+   },
+   "start": 56,
+   "end": 70,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.009,
+    -0.127,
+    0.02598547741860811
+   ],
+   "terminal_tcp": [
+    -0.008506431864746427,
+    -0.12767145688387926,
+    0.06930501624054286
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 350
+   },
+   "first_later_direct_tool_turn": 9,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07737538450648351,
+    "steps": 70
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/206",
+   "turn": 10,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_c2430b3400c143d0beafc3c3"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.008,
+     -0.128,
+     0.035
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 70,
+   "end": 76,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.009,
+    -0.127,
+    0.02598547741860811
+   ],
+   "terminal_tcp": [
+    -0.008117132007866814,
+    -0.12747252649166138,
+    0.03524970981829638
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 150
+   },
+   "first_later_direct_tool_turn": 11,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07816159285045128,
+    "steps": 76
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/230",
+   "turn": 11,
+   "action": "close",
+   "via": [
+    "gripper"
+   ],
+   "call_ids": [
+    "call_4c2df2c9f66744a4ad3d6c4d"
+   ],
+   "cmd": {
+    "grip": 1,
+    "drive_steps": 18
+   },
+   "start": 76,
+   "end": 94,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.008731105778140083,
+    -0.1272474989196974,
+    0.026076290596888485
+   ],
+   "terminal_tcp": [
+    -0.008396475176031233,
+    -0.12748158245109947,
+    0.03525753084487325
+   ],
+   "object_delta_m": [
+    0.0002688942218599163,
+    -0.00024749891969738647,
+    9.081317828037519e-05
+   ],
+   "clearance_end_m": 1.4022692428141553e-05,
+   "terminal_links": [],
+   "solve_roles": {
+    "table": 113,
+    "hand+table": 3,
+    "hand": 334
+   },
+   "first_later_direct_tool_turn": 12,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05223330065330857,
+    "steps": 94
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/254",
+   "turn": 12,
+   "action": "carry",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_0f881d673b44493b9d07548f"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.008396418963431221,
+     -0.12748145660083662,
+     0.18525761313600958
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 94,
+   "end": 117,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.009293871741509294,
+    -0.12714886913794696,
+    0.1752277236093092
+   ],
+   "terminal_tcp": [
+    -0.00903371115660736,
+    -0.12736445744251737,
+    0.18442372378771188
+   ],
+   "object_delta_m": [
+    -0.0005627659633692106,
+    9.862978175043113e-05,
+    0.1491514330124207
+   ],
+   "clearance_end_m": 0.1491901298278403,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 575
+   },
+   "first_later_direct_tool_turn": 13,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05167363886885122,
+    "steps": 117
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/347",
+   "turn": 16,
+   "action": "carry",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_ba564a3156d4419698c788d2"
+   ],
+   "cmd": {
+    "xyz": [
+     0.1,
+     -0.1,
+     0.184
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 117,
+   "end": 136,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    0.0993994813151084,
+    -0.09984207934080884,
+    0.17461452357570653
+   ],
+   "terminal_tcp": [
+    0.09962597797708889,
+    -0.1000413081390727,
+    0.18379978088486643
+   ],
+   "object_delta_m": [
+    0.10869335305661769,
+    0.027306789797138117,
+    -0.0006132000336026566
+   ],
+   "clearance_end_m": 0.14839289664838062,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 475
+   },
+   "first_later_direct_tool_turn": 17,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05124331241248507,
+    "steps": 136
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/465",
+   "turn": 21,
+   "action": "carry",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_ce2fa9b3111046b6bafa7850"
+   ],
+   "cmd": {
+    "xyz": [
+     0.15,
+     -0.15,
+     0.184
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 136,
+   "end": 146,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    0.14983743164033597,
+    -0.1518510638214465,
+    0.1740156897711618
+   ],
+   "terminal_tcp": [
+    0.14994734701691884,
+    -0.15209504678979877,
+    0.1831924111801279
+   ],
+   "object_delta_m": [
+    0.050437950325227576,
+    -0.05200898448063766,
+    -0.0005988338045447295
+   ],
+   "clearance_end_m": 0.1478045718026375,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 250
+   },
+   "first_later_direct_tool_turn": 22,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05102968720428955,
+    "steps": 146
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/528",
+   "turn": 24,
+   "action": "carry",
+   "via": [
+    "lower_until_support"
+   ],
+   "call_ids": [
+    "call_caba01773052493b8f79b725"
+   ],
+   "cmd": {
+    "xyz": [
+     0.15,
+     -0.152,
+     0.06
+    ],
+    "quat": [
+     0.9999978009130475,
+     0.0010526611191339914,
+     0.00023198682091276192,
+     -0.0017989596305301669
+    ],
+    "until_support": true
+   },
+   "start": 146,
+   "end": 195,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    0.15032833259150136,
+    -0.15184932089318254,
+    0.051783835590297
+   ],
+   "terminal_tcp": [
+    0.15036052617967455,
+    -0.15206434970550523,
+    0.061002510604477644
+   ],
+   "object_delta_m": [
+    0.000490900951165385,
+    1.742928263964716e-06,
+    -0.1222318541808648
+   ],
+   "clearance_end_m": 0.0254962471218376,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 1225
+   },
+   "first_later_direct_tool_turn": 25,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05008017294546359,
+    "steps": 195
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/599",
+   "turn": 27,
+   "action": "carry",
+   "via": [
+    "lower_until_support"
+   ],
+   "call_ids": [
+    "call_ede96bad7d614925a776e07b"
+   ],
+   "cmd": {
+    "xyz": [
+     0.15,
+     -0.152,
+     0.033
+    ],
+    "quat": [
+     0.9999967453445217,
+     0.0011602188579453174,
+     -0.0011175709852024758,
+     -0.001978440713952318
+    ],
+    "until_support": true
+   },
+   "start": 195,
+   "end": 204,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    0.15099872625669128,
+    -0.1521614100921005,
+    0.026139828275982522
+   ],
+   "terminal_tcp": [
+    0.1510619651966081,
+    -0.15238206235069907,
+    0.035363283575846796
+   ],
+   "object_delta_m": [
+    0.0006703936651899223,
+    -0.00031208919891795306,
+    -0.025644007314314477
+   ],
+   "clearance_end_m": -0.0003229247654722815,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "hand": 222,
+    "hand+table": 3
+   },
+   "first_later_direct_tool_turn": 28,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": true,
+     "opposed_recent": true
+    },
+    "gap_m": 0.04992653172720871,
+    "steps": 204
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/626",
+   "turn": 28,
+   "action": "release",
+   "via": [
+    "gripper"
+   ],
+   "call_ids": [
+    "call_afca83ecf8cb410bb1832b08"
+   ],
+   "cmd": {
+    "grip": -1,
+    "drive_steps": 14,
+    "release_control": "zero_increment",
+    "release_continuity": "supported_open"
+   },
+   "start": 204,
+   "end": 218,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    0.15189469708058448,
+    -0.15267864570629583,
+    0.025985477418605775
+   ],
+   "terminal_tcp": [
+    0.15271597843220402,
+    -0.1533076181756152,
+    0.0366390151276373
+   ],
+   "object_delta_m": [
+    0.0008959708238931996,
+    -0.0005172356141953383,
+    -0.000154350857376747
+   ],
+   "clearance_end_m": -1.4522581394501438e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "hand+table": 49,
+    "hand": 87,
+    "no_contact": 5,
+    "table": 209
+   },
+   "first_later_direct_tool_turn": 29,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07749782128607763,
+    "steps": 218
+   }
+  },
+  {
+   "task": 1,
+   "body": 19,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/652",
+   "turn": 29,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_3d252b4ef6ce4e23b53a45df"
+   ],
+   "cmd": {
+    "xyz": [
+     0.15271359860870495,
+     -0.153305463185439,
+     0.1866367965595549
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 218,
+   "end": 241,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    0.15189469708058448,
+    -0.15267864570629577,
+    0.02598547741860809
+   ],
+   "terminal_tcp": [
+    0.15037975356348707,
+    -0.15288105286654985,
+    0.18582062859460174
+   ],
+   "object_delta_m": [
+    0.0,
+    5.551115123125783e-17,
+    2.3141211169530607e-15
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 575
+   },
+   "first_later_direct_tool_turn": 30,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07914173310967768,
+    "steps": 241
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/808",
+   "turn": 36,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_3756ff5dd55840f8b22c94f6"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.113,
+     -0.038,
+     0.12
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 241,
+   "end": 283,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.115,
+    -0.036,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.11412276881523481,
+    -0.03787762290362984,
+    0.11948284777513908
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 1050
+   },
+   "first_later_direct_tool_turn": 37,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07986375538593854,
+    "steps": 283
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/975",
+   "turn": 43,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_f088c5bef0d846e0ba1cbdc6"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.09,
+     -0.04,
+     0.025
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 283,
+   "end": 297,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.115,
+    -0.036,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.08812582054249236,
+    -0.0400511686123474,
+    0.02544181966380206
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391899353e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 350
+   },
+   "first_later_direct_tool_turn": 44,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07992624620707145,
+    "steps": 297
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1048",
+   "turn": 46,
+   "action": "close",
+   "via": [
+    "gripper"
+   ],
+   "call_ids": [
+    "call_5663f2464d8e48099fed91f5"
+   ],
+   "cmd": {
+    "grip": 1,
+    "drive_steps": 18
+   },
+   "start": 297,
+   "end": 315,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.11279392752235595,
+    -0.03786491556099122,
+    0.026617939802259908
+   ],
+   "terminal_tcp": [
+    -0.08790666941258737,
+    -0.04016266567400291,
+    0.02562910188909663
+   ],
+   "object_delta_m": [
+    0.0022060724776440527,
+    -0.0018649155609912205,
+    0.0016324623836518025
+   ],
+   "clearance_end_m": 0.001370428006918726,
+   "terminal_links": [],
+   "solve_roles": {
+    "table": 109,
+    "hand+table": 10,
+    "hand": 331
+   },
+   "first_later_direct_tool_turn": 47,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05136362134116232,
+    "steps": 315
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1075",
+   "turn": 47,
+   "action": "carry",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_7aedefc07a1048208b38aa7c"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.0878983273112889,
+     -0.04016390530486628,
+     0.1756342605493631
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 315,
+   "end": 338,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.11353171965727375,
+    -0.038000183765298325,
+    0.1755345942552218
+   ],
+   "terminal_tcp": [
+    -0.08863590519464142,
+    -0.04012369768291595,
+    0.17478204044738066
+   ],
+   "object_delta_m": [
+    -0.0007377921349178002,
+    -0.00013526820430710684,
+    0.1489166544529619
+   ],
+   "clearance_end_m": 0.1504804007095427,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 575
+   },
+   "first_later_direct_tool_turn": 48,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05129243526441138,
+    "steps": 338
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1123",
+   "turn": 49,
+   "action": "carry",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_592e4d538a2341f893b9b56d"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.175
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 338,
+   "end": 360,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17384528745771677,
+    0.10212130816866466,
+    0.17668049266621022
+   ],
+   "terminal_tcp": [
+    -0.14896457511660932,
+    0.10018879872093048,
+    0.17580503215909704
+   ],
+   "object_delta_m": [
+    -0.060313567800443016,
+    0.14012149193396298,
+    0.0011458984109884163
+   ],
+   "clearance_end_m": 0.1515468996983209,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 550
+   },
+   "first_later_direct_tool_turn": 50,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05122308849673178,
+    "steps": 360
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1150",
+   "turn": 50,
+   "action": "carry",
+   "via": [
+    "lower_until_support"
+   ],
+   "call_ids": [
+    "call_a290301cbfa047aaa92a1796"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.149,
+     0.1,
+     0.03
+    ],
+    "quat": [
+     0.999997876206119,
+     -0.0006748991462178224,
+     -0.0018089679494460464,
+     0.0007209225699822568
+    ],
+    "until_support": true
+   },
+   "start": 360,
+   "end": 407,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17417993727676007,
+    0.10136666032800125,
+    0.03145794077959572
+   ],
+   "terminal_tcp": [
+    -0.1492077236787233,
+    0.09978741334579093,
+    0.030640907152529553
+   ],
+   "object_delta_m": [
+    -0.0003346498190432978,
+    -0.0007546478406634111,
+    -0.1452225518866145
+   ],
+   "clearance_end_m": 0.006350257682308465,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 1175
+   },
+   "first_later_direct_tool_turn": 51,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05106660980385459,
+    "steps": 407
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1199",
+   "turn": 52,
+   "action": "carry",
+   "via": [
+    "lower_until_support"
+   ],
+   "call_ids": [
+    "call_6c5cb3a656d44e45b5ff655b"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.149,
+     0.1,
+     0.025
+    ],
+    "quat": [
+     0.9999982375858942,
+     -0.0004269453531322023,
+     -0.0017145793239838382,
+     0.0006346341567225386
+    ],
+    "until_support": true
+   },
+   "start": 407,
+   "end": 409,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17430732375427732,
+    0.1015446764596056,
+    0.0265859551852583
+   ],
+   "terminal_tcp": [
+    -0.1493308768669564,
+    0.09997802309668394,
+    0.025780753394915534
+   ],
+   "object_delta_m": [
+    -0.00012738647751725507,
+    0.00017801613160435548,
+    -0.004871985594337418
+   ],
+   "clearance_end_m": 0.0014886821623847878,
+   "terminal_links": [],
+   "solve_roles": {
+    "hand": 50
+   },
+   "first_later_direct_tool_turn": 53,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": false,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05105991235364805,
+    "steps": 409
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1294",
+   "turn": 56,
+   "action": "carry",
+   "via": [
+    "lower_until_support"
+   ],
+   "call_ids": [
+    "call_965a9fb8571141ea8487510b"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.149,
+     0.1,
+     0.02
+    ],
+    "quat": [
+     0.9999985271809005,
+     -0.00047715302889378457,
+     -0.0015131306779722017,
+     0.0006545201053429932
+    ],
+    "until_support": true
+   },
+   "start": 409,
+   "end": 410,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17422840714165375,
+    0.10159759666638724,
+    0.02437398299827944
+   ],
+   "terminal_tcp": [
+    -0.14922508232662238,
+    0.10007542167482517,
+    0.023448033556951187
+   ],
+   "object_delta_m": [
+    7.891661262357519e-05,
+    5.292020678163145e-05,
+    -0.002211972186978859
+   ],
+   "clearance_end_m": -0.0008462401215466979,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "hand": 16,
+    "hand+table": 9
+   },
+   "first_later_direct_tool_turn": 57,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": false,
+     "supported": true,
+     "opposed_recent": true
+    },
+    "gap_m": 0.05108223876255366,
+    "steps": 410
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1322",
+   "turn": 57,
+   "action": "release",
+   "via": [
+    "gripper"
+   ],
+   "call_ids": [
+    "call_106ec12368674c4c90e49188"
+   ],
+   "cmd": {
+    "grip": -1,
+    "drive_steps": 14,
+    "release_control": "zero_increment",
+    "release_continuity": "supported_open"
+   },
+   "start": 410,
+   "end": 424,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.1743810667794999,
+    0.10160371981559435,
+    0.024985477418606166
+   ],
+   "terminal_tcp": [
+    -0.14936846494638875,
+    0.10093665237120306,
+    0.023914347534973443
+   ],
+   "object_delta_m": [
+    -0.0001526596378461642,
+    6.123149207115652e-06,
+    0.0006114944203267254
+   ],
+   "clearance_end_m": -1.45225813947443e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "hand+table": 138,
+    "table": 212
+   },
+   "first_later_direct_tool_turn": 58,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07750597379783722,
+    "steps": 424
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1349",
+   "turn": 58,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_9faabb3b3f124a798e1cdd09"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.14936680945710337,
+     0.100932789246415,
+     0.1739149081482925
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 424,
+   "end": 447,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15009869260461867,
+    0.10068493590972719,
+    0.17301413723373282
+   ],
+   "object_delta_m": [
+    7.494005416219807e-16,
+    -9.71445146547012e-17,
+    1.9394208461420703e-15
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 575
+   },
+   "first_later_direct_tool_turn": 59,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07914269782806505,
+    "steps": 447
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1422",
+   "turn": 61,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_9d0394e895954560849f7fd8"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.09
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 447,
+   "end": 460,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.1509944727141033,
+    0.09960456045717114,
+    0.09193837112917584
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 325
+   },
+   "first_later_direct_tool_turn": 62,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07951511412079146,
+    "steps": 460
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1470",
+   "turn": 63,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_2ec65041d2bf4b45bc8db7b6"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.03
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 460,
+   "end": 469,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.1501409662737752,
+    0.09985651995961804,
+    0.031049408014319574
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 225
+   },
+   "first_later_direct_tool_turn": 64,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.0796731905639951,
+    "steps": 469
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1518",
+   "turn": 65,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_0c45df0e894a4556bdbdbbc0"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15011450191789366,
+     0.0998383129392471,
+     0.1813918167017261
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 469,
+   "end": 493,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15106204269190293,
+    0.09950631166970791,
+    0.18014686231927654
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 600
+   },
+   "first_later_direct_tool_turn": 66,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07988587401648639,
+    "steps": 493
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1566",
+   "turn": 67,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_ecd1e28751ac4136a475a0d9"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.03
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 493,
+   "end": 516,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15052068948029118,
+    0.10001055014201243,
+    0.029918287930234475
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 575
+   },
+   "first_later_direct_tool_turn": 68,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07995836075335383,
+    "steps": 516
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1639",
+   "turn": 70,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_c016ccb3283442a5a26adb6c"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.09
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 516,
+   "end": 527,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.149735436536202,
+    0.09885570863114679,
+    0.08920840413296435
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 275
+   },
+   "first_later_direct_tool_turn": 71,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07997429284823196,
+    "steps": 527
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1687",
+   "turn": 72,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_b5542dbe7ec6462ba3155c4e"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.025
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 527,
+   "end": 538,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15142018085774903,
+    0.09981680253219767,
+    0.026804539598461116
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 275
+   },
+   "first_later_direct_tool_turn": 73,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07998412866482063,
+    "steps": 538
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1735",
+   "turn": 74,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_91e5074d761141a3a09d3c65"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.1,
+     0.2
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 538,
+   "end": 566,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15056751619172132,
+    0.09981418235931266,
+    0.19970582890476793
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 700
+   },
+   "first_later_direct_tool_turn": 75,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999535026632215,
+    "steps": 566
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/1873",
+   "turn": 79,
+   "action": "move",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_fc10c8b4b35b49d6b3316bab"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.17,
+     0.1,
+     0.035
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 566,
+   "end": 591,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.1704289961258476,
+    0.09964845864677123,
+    0.03540002814600349
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 625
+   },
+   "first_later_direct_tool_turn": 80,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999829818738197,
+    "steps": 591
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2037",
+   "turn": 85,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_91704896862344f0a5a03c0c"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.17037842802968783,
+     0.09963318785621206,
+     0.1557047531246275
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 591,
+   "end": 611,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.17083133025833136,
+    0.09961523675360438,
+    0.1551313335475014
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 500
+   },
+   "first_later_direct_tool_turn": 86,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999824572295727,
+    "steps": 611
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2113",
+   "turn": 88,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_dc515c17374046849101b908"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.171,
+     0.0996,
+     0.032
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 611,
+   "end": 630,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.17156026768201277,
+    0.09942448277106646,
+    0.03220049502735686
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 475
+   },
+   "first_later_direct_tool_turn": 89,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999851585413967,
+    "steps": 630
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2163",
+   "turn": 90,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_e0c781d462b9499eb2bc3d9d"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.17152476402295744,
+     0.09939648472679614,
+     0.1824981211309063
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 630,
+   "end": 654,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.17266471223303956,
+    0.0990226134764679,
+    0.1803248310022001
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 600
+   },
+   "first_later_direct_tool_turn": 91,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999846623531437,
+    "steps": 654
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2398",
+   "turn": 99,
+   "action": "move",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_71039e3822af4742a7b89cf8"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15,
+     0.099,
+     0.026
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 654,
+   "end": 677,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15058397770539414,
+    0.09892609870538258,
+    0.028146187598797154
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 575
+   },
+   "first_later_direct_tool_turn": 100,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.0799986718804428,
+    "steps": 677
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2501",
+   "turn": 103,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_b80c3898e6304beeb7697863"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15057950510519152,
+     0.09890453117125847,
+     0.17854301644435333
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 677,
+   "end": 701,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.1515564243304705,
+    0.09857962584480606,
+    0.17699635809765035
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 600
+   },
+   "first_later_direct_tool_turn": 104,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.079998632645739,
+    "steps": 701
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2577",
+   "turn": 106,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_b34dff8e89f64676adef0b98"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.172,
+     0.1,
+     0.03
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 701,
+   "end": 724,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.1724011510856244,
+    0.0999939759676841,
+    0.029267903012654736
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 575
+   },
+   "first_later_direct_tool_turn": 107,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999868273286818,
+    "steps": 724
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2605",
+   "turn": 107,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_427e5a42eeef44d796d0d2fa"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.17233240346019063,
+     0.09997450175876162,
+     0.1794831028009757
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 724,
+   "end": 748,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.17346651303391888,
+    0.0995931858449568,
+    0.17789074613901304
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 600
+   },
+   "first_later_direct_tool_turn": 108,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999858961501706,
+    "steps": 748
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2655",
+   "turn": 109,
+   "action": "move",
+   "via": [
+    "move"
+   ],
+   "call_ids": [
+    "call_cf920f59257644e4a49fb751"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.1,
+     0.05,
+     0.2
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 748,
+   "end": 761,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.09963210425030736,
+    0.04950728796529969,
+    0.20002355869440303
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 325
+   },
+   "first_later_direct_tool_turn": 110,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.079980766780271,
+    "steps": 761
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/2810",
+   "turn": 115,
+   "action": "move",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_7b431aa7dd1e47d1acdfd153"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.165,
+     0.1,
+     0.12
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "start": 761,
+   "end": 782,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.16709097842202647,
+    0.09974593383143995,
+    0.11873021884928091
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 525
+   },
+   "first_later_direct_tool_turn": 116,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07998383897957176,
+    "steps": 782
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/3104",
+   "turn": 128,
+   "action": "move",
+   "via": [
+    "execute_plan"
+   ],
+   "call_ids": [
+    "call_bac9ce26fb7a4cc5b038d1bb"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.1506,
+     0.0995,
+     0.022
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ],
+    "motion_criteria": {
+     "position_m": 0.003,
+     "rotation_rad": 0.045
+    }
+   },
+   "start": 782,
+   "end": 798,
+   "status": "motion_completed",
+   "terminal_xyz": [
+    -0.17438106677949916,
+    0.10160371981559425,
+    0.024985477418608106
+   ],
+   "terminal_tcp": [
+    -0.15265592972132117,
+    0.09882343197493743,
+    0.020517498286180366
+   ],
+   "object_delta_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "clearance_end_m": -1.4522581391895883e-05,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 400
+   },
+   "first_later_direct_tool_turn": 129,
+   "exposed_receipt_fields": {
+    "contact_checks": {
+     "empty": true,
+     "supported": false,
+     "opposed_recent": false
+    },
+    "gap_m": 0.07999198802003385,
+    "steps": 798
+   }
+  },
+  {
+   "task": 2,
+   "body": 21,
+   "execution": "5db7a677565849daaa51b0adbc5c7cda/3132",
+   "turn": 129,
+   "action": "move",
+   "via": [
+    "maintain_pose"
+   ],
+   "call_ids": [
+    "call_29e26ff571cf41f6a02fe81f"
+   ],
+   "cmd": {
+    "xyz": [
+     -0.15260768565145186,
+     0.09879038778844376,
+     0.02074399412651841
+    ],
+    "quat": [
+     0.9999937461201589,
+     0.0006306271369975747,
+     0.003370005107578862,
+     -0.0008678107849454137
+    ],
+    "hold_steps": 4
+   },
+   "start": 798,
+   "end": 799,
+   "status": "interrupted",
+   "terminal_xyz": [
+    -0.1744284704937495,
+    0.1016106590046495,
+    0.02493678194469322
+   ],
+   "terminal_tcp": [
+    -0.15364303104801091,
+    0.09918077832988524,
+    0.01870940221294165
+   ],
+   "object_delta_m": [
+    -4.740371425032697e-05,
+    6.939189055241157e-06,
+    -4.869547391488441e-05
+   ],
+   "clearance_end_m": -0.00010717478624118482,
+   "terminal_links": [
+    1
+   ],
+   "solve_roles": {
+    "table": 20,
+    "hand+table": 5
+   },
+   "first_later_direct_tool_turn": 130,
+   "exposed_receipt_fields": null
+  }
+ ],
+ "preservation": {
+  "first_pose": [
+   0.15189469708058448,
+   -0.15267864570629577,
+   0.02598547741860809
+  ],
+  "peak_displacement_m": 0.0,
+  "n_samples": 13980,
+  "finger_contacts": 0,
+  "off_table_samples": 0
+ },
+ "scope": "Measured task-window effects, solve roles and direct tool availability only. No model attribution or success from a contact alone."
+}
