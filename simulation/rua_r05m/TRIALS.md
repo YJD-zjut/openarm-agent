@@ -513,3 +513,21 @@ M05-R08SITE9 M03-S53 M01-SAM29 SSH51 SSH52 M05-R08E9 M05-R08POST9 [Monitor] R08F
 M05-R08SITE10 M03-S54 M01-SAM30 SSH53 SSH54 M05-R08E10 M05-R08POST10 [Monitor] R08F-launch.sh 10 foundation.indicator <本提交> --case steady --feedback visual，独立持久、同一 4B 无思考/V100S 0、原 SAM3 V100S 2 可选。以 indicator.TASK 同一空手目标、E5 布局，材料变化按仿真时钟独立于选择，实际观察/回复/修订/真实 ΔY 与 ΔZ/原物保持分别核算。首动作和动作数均不限；无运动、漏看、动作未知、未改向、迟到均保留，不替模型修正、不重放。三个实例顺序独立对账，后继须先核无在途及资源。
 
 M05-R08SITE11 M03-S55 M01-SAM31 SSH55 SSH56 M05-R08E11 M05-R08POST11 [Monitor] R08F-launch.sh 11 foundation.indicator <本提交> --case unrelated --feedback visual，独立持久、同一 4B 无思考/V100S 0、原 SAM3 V100S 2 可选。以 indicator.TASK 同一空手目标、E5 布局，材料变化按仿真时钟独立于选择，实际观察/回复/修订/真实 ΔY 与 ΔZ/原物保持分别核算。首动作和动作数均不限；无运动、漏看、动作未知、未改向、迟到均保留，不替模型修正、不重放。三个实例顺序独立对账，后继须先核无在途及资源。
+
+M05-R08F17 M05-R08COPYF [Monitor] F17 原样对接科学家 d76881f7 的 rua_r08f.__main__ 运行 inspect，本机导入与协议、无推理。COPYF 只读 F13 与 F15 三份合成对照全原件新建原授权学校私库二副本逐 SHA 核验。
+
+M05-R08F18 M05-R08COPYF2 [Monitor] F17 在 Panda 入口按 cwd 读历史视角，文件不在此相对路径。F18 按 R07 已核原 R05M-sources/R01/a0/views.json b558e854 作为 cwd，原样 inspect，不替换内容。COPYF 原调用把 bash 当 Python 文件，退出 1 未传输；新 ID 经核 SHA 后 execv bash，原四份摄像检查文件。
+
+M02-R08F19 [Monitor] 原 A4 两版、A5、A12、E5 全下放时段，纯事后对账。闭爪末的 FK 到已标桌面法向距离作为无力传感器候选几何参照，对比求解器独立真值。无需新动作，不用历史真值给控制器。
+
+M05-R08REC9 M05-R08END9 [Monitor] E9 运动2已完成后反复同一时刻读取，双机深度逐像素不变，RGB最大差1档，末4条完整文本完全相同。监工人工停止单项在途 23c6c9fb6c564533a10bccfad6cdfabe，保留未自主终答和未知，不重发。对账所有完整请求与末条取消，核对自有身份及空闲后释放 S53/SAM29、SSH51/52。
+
+M05-R08F20 [Monitor] 只读 E9 原图、主请求、侧读、两端事件、实测手臂和场景逐步对账。只比较同一主机单调时钟，取消部分不推测成本或选择。
+
+M05-R08LINK10 [Monitor] 原 SITE10 在断连前已退出 0；E10 客户端未创建，SSH53/54 失联。18:04 北京先对旧原件哈希、S54/SAM30 双端出生身份与零请求，全部相同时只恢复原两条转发，严格沿用 8c255036 E10 登记与原资源，不恢复未知。
+
+M02-R08F21 M02-R08F22 [Monitor] 新实例本机独立隔离几何候选，按既有开发者 A4 shift、A12 west 连续目标，plane_control shift/west。闭合末已测 FK 相同支撑高度，原关节控制和保护，去除接触调钟，检查承载、下放、释放、后撤及物效。保留首次拒绝或触发，不按终态改写保护或成绩。零模型，不是真机。
+
+M02-R08F23 M02-R08F24 [Monitor] 同 F21/22 两个既有隔离开发者布局只增加 Ruckig 0.9.2 单标量时间律于 lower，沿原已扫掠线段与公共控制，速度/加速度不高于原参考解析上界，比较体间侵入、支撑转换、撤离、成本与副作用。无模型或真机。
+
+M02-R08F25 M05-R08COPYG [Monitor] 只读同布局八个实例首下放前逐样本对齐、下放/释放/撤离和保持定量对账，原 F21–24 四份原始实例同目录私有异机逐文件 SHA 核验。
