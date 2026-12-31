@@ -150,10 +150,91 @@ def decide(tag):
     print(tag,out['next_only'],result['usage']['total_tokens'],round(dt,3))
 
 
+def outcomes():
+    """No inference. Validate each new answer and test choices on the same
+    two offline load reconstructions. Compare with eight observed route probes.
+    """
+    from .desktop import enc
+    from .openarm_audit import assert_binding,digest
+    from model import make,table,half,axes
+    from plan import Planner,fk,mj
+    from transport08 import routes
+    from rua_r08m.foundation.probe import scene
+
+    idx={k:v for v,k in (line.split('  ',1) for line in (ROOT/'OF062/originals.sha256').read_text().splitlines())}
+    session=Path('runs')/json.loads((ROOT/'OF062/report.json').read_bytes())['run']
+    for name in ('config.json','operations.json','stages.json','physics.npz','layout.json'):
+        assert digest(session/name)==idx[str(session/name)]
+    def read(s):return json.loads((session/(s+'.json')).read_bytes())
+    m=make(read('config'))
+    op=read('operations')[7]
+    before=op['actual_before']
+    q=np.array(before['joint_state']['position'])
+    stages=read('stages')
+    ref=[s for s in stages if s['label']=='close' and s['finished_time']<before['sim_time']][-1]['plane_reference']
+    assert ref['applied'] and ref['source']=='encoder FK, calibrated table'
+    request=fact('062','29.request.json')
+    records=[]
+    for tag,keep in TREATMENTS.items():
+        out=Path(f'runs/r08-jobs/R08OF{tag}')
+        result=json.loads((out/'out.json').read_bytes())
+        paths=out/'requests'
+        assert {f.name:digest(f) for f in paths.iterdir()}==result['hashes']
+        u,coords,snap=variant(request,keep)
+        assert snap==op['observation_before']
+        meta=json.loads((paths/'0.log').read_bytes())
+        assert meta['terminal']=='received' and result['usage']==meta['usage']
+        raw=(paths/'0.raw').read_bytes()
+        sent=(paths/'0.wire').read_bytes()
+        reply=json.loads(raw)
+        bound=dict(reply,profile=u['profile'],client_request_id=meta['client_request_id'],capacity=32768)
+        assert_binding(u,meta,sent,bound,raw)
+        assert meta['input_sha']==sha256(enc(u)).hexdigest()
+        assert result['next_only']==proposal(reply,coords,snap)
+        if all(keep):
+            assert sent==(Path('runs/r08-jobs/R08OF062/requests/29.wire')).read_bytes()
+        assert len(result['next_only'])==1 and result['next_only'][0]['same_view']
+        assert result['next_only'][0]['name']=='placement_probes'
+        records.append(result)
+    known={}
+    for n in (29,30):
+        v=json.loads(fact('062',f'{n}.wire')['messages'][-1]['content'])
+        assert v['snapshot_id']==snap and v['sim_s']==before['sim_time']
+        known.update((tuple(row['base_xy_m']),row['nominal_clear']) for row in v['rows'])
+    site=table+axes[:,2]*half[2]
+    pts=sorted(set(known)|{tuple(u) for r in records for u in r['next_only'][0]['xy']})
+    reconstruction=[]
+    for side in ('left','right'):
+        data=mj.MjData(m)
+        p=Planner(m)
+        latch=scene(session,op,q,data,p,side)
+        assert np.max(abs(fk(data)-np.array(before['tcp_pose']['T_base_tcp'])))<1e-9
+        rows=[]
+        for pt in pts:
+            z=site[2]-axes[:2,2]@(np.array(pt)-site[:2])/axes[2,2]
+            log=[]
+            t=monotonic()
+            found=routes(m,data,fk(data)[:3,:3],np.array(pt),z,q[9:16].copy(),p,
+                         log,ref['observed_height_m'],lower_tcp_above_table=ref['estimated_offset_m'])
+            rows.append(dict(xy_m=pt,found=found is not None,online=known.get(pt),
+                             search=[e['result'] for e in log],s=monotonic()-t))
+        reconstruction.append(dict(edge=side,latch=latch,rows=rows,
+                matched_original=sum(known[r['xy_m']]==r['found'] for r in rows if r['xy_m'] in known)))
+    both=[set(r['xy_m'] for r in edge['rows'] if r['found']) for edge in reconstruction]
+    for r in records:
+        proposed=r['next_only'][0]['xy']
+        r['solved_on_both']=[p for p in proposed if all(tuple(p) in s for s in both)]
+    return dict(code=Path('runs/R08OF064-067-launch.log').read_text().splitlines()[0],
+            source=op['attempt_id'],runs=records,reconstruction=reconstruction,
+            scope='Read-only prompts. No new physical motion, no online access to evaluation data. Static plans do not predict success.')
+
+
 if __name__=='__main__':
     assert __debug__
     if sys.argv[1:] == ['audit']:
         print(json.dumps(audit(),indent=1,allow_nan=False))
+    elif sys.argv[1:]==['outcomes']:
+        print(json.dumps(outcomes(),indent=1,allow_nan=False))
     elif len(sys.argv)==2 and sys.argv[1] in TREATMENTS:
         decide(sys.argv[1])
     else:raise SystemExit('audit or new one-shot treatment ID')
