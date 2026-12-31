@@ -33,13 +33,24 @@ def episode(jobs,n,path):
     client=jobs/f'M05-R08E{n}'
     post=jobs/f'M05-R08POST{n}'
     assert (client/'exit').read_text().split()[-1]=='0'
-    assert (post/'exit').read_text().split()[-1]=='0'
+    post_status=(post/'exit').read_text().split()[-1]
     original={name[2:]:digest for digest,name in (
         row.split('  ',1) for row in (post/'original.sha256').read_text().splitlines())}
     assert {str(f.relative_to(path)):sha256(f.read_bytes()).hexdigest() for f in path.rglob('*')
             if f.is_file()}==original
-    bill=audit(client,post,path,refusals=True)
-    assert bill==read(post/'verified.json')
+    if post_status=='0':
+        bill=audit(client,post,path,refusals=True)
+        assert bill==read(post/'verified.json')
+    else:
+        # No fabricated worker reply for an operator-cancelled turn.
+        from .cancel_audit import cancelled
+        assert post_status=='1'
+        cancelled(path,client,post)
+        proof=read(Path(os.environ['R04_OUTPUT'])/'reconciliation.json')
+        assert proof==read(jobs/f'M05-R08REC{n}/reconciliation.json')
+        assert not list((post/'sam-server/service').glob('*.wire.json'))
+        bill=dict(summary=dict(proof['summary'],sam_calls=0),rows=[
+            dict(request_id=r['rid'],usage=r['usage']) for r in proof['rows']])
     trace=lines(path/'runtime.jsonl')[0]
     assert trace[-1]['event']=='scheduler_closed' and not trace[-1]['unfinished']
     assert all(o['run']==path.name for o in trace)
@@ -58,6 +69,12 @@ def episode(jobs,n,path):
         r=read(path/f'{i}.response.json')
         log=lines(client/'requests'/(rid+'.jsonl'))[0]
         assert log[0]['payload_fingerprint']==fingerprint(dict(q,client_request_id=rid))
+        if row['usage'] is None:
+            assert i==len(rows)-1 and r['client_request_id']==rid and r['delivery']=='unknown'
+            assert req['usage'] is None and log[-1]['event']=='unresolved'
+            history.append(dict(turn=i,rid=rid,role='unknown_delivery',s=req['s'],usage=None))
+            by_role[i]='unknown_delivery'
+            continue
         assert log[-1]['response_fingerprint']==fingerprint({k:v for k,v in r.items() if k!='delivery'})
         assert r['client_request_id']==rid and r['usage']==req['usage']==row['usage']
         role=req.get('source','actor')
@@ -65,10 +82,9 @@ def episode(jobs,n,path):
         turns[i]=log
         times=images(q)
         shown[i]=times
-        role_bill=tokens
         for key,val in req['usage'].items():
-            role_bill[role+'.'+key]+=val
-        role_bill[role+'.response_s']+=req['s']
+            tokens[role+'.'+key]+=val
+        tokens[role+'.response_s']+=req['s']
         msg=(r.get('choices') or [dict(message={})])[0]['message']
         calls=msg.get('tool_calls') or []
         history.append(dict(turn=i,rid=rid,role=role,image_png_sha256=times,
@@ -152,7 +168,7 @@ def episode(jobs,n,path):
         observed={k:diff_ms(local.get(k),b) for k in (
             'post_intent','accepted','prefill_started','first_token','decode','transport_response')}
         window['side']=dict(turn=i,observed_vs_last_ms=observed,reply_vs_last_ms=diff_ms(reply['reply_ns'],b),
-            in_motion_before_submitted=reply['submit_ns']<b,
+            submitted_in_motion=a<=reply['submit_ns']<b,
             overlap_ms=diff_ms(max(reply['submit_ns'],min(b,reply['reply_ns'])),reply['submit_ns']),
             wait_after_return_ms=max(0.,diff_ms(reply['reply_ns'],w['returned_ns'])),
             before_return=reply['before_return'],before_last_step=reply['before_last_step'])
