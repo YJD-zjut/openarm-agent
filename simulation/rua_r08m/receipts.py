@@ -25,7 +25,7 @@ def one(rows):
     return value
 
 
-def audit(client, post, run, broken=False):
+def audit(client, post, run, broken=False, *, refusals=False, semantic=None):
     service = post/'vlm-server/service'
     key = read(client/'request')['id']
     registry = {}
@@ -83,15 +83,20 @@ def audit(client, post, run, broken=False):
         worker_path=service/(rid+'.response.json')
         if worker_path.is_file():
             reply=read(worker_path)
-            assert end['phase']=='completed' and reply['client_request_id']==rid
+            malformed=False
+            if refusals and reply.get('error')=='format_error':
+                from .foundation.refusal import parser_refusal
+                assert parser_refusal(reply)
+                malformed=True
+            assert end['phase']==('failed' if malformed else 'completed') and reply['client_request_id']==rid
             assert ident['bridge_id']==reply['bridge_request_id']
             assert reply['token_ids']==tokens and len(tokens)==reply['usage']['completion_tokens']
             assert reply['usage']['prompt_tokens']==prep['prompt_tokens']
             if not missing:
                 assert reply=={k:v for k,v in r.items() if k!='delivery'}
-            phase='completed'
+            phase='format_error' if malformed else 'completed'
             usage=reply['usage']
-            tool_names=[v['function']['name']for v in reply['choices'][0]['message'].get('tool_calls') or []]
+            tool_names=[] if malformed else [v['function']['name']for v in reply['choices'][0]['message'].get('tool_calls') or []]
         else:
             cancelled=read(service/(rid+'.cancelled.json'))
             assert missing and cancelled['identity']==ident and cancelled['worker_reaped']
@@ -118,7 +123,7 @@ def audit(client, post, run, broken=False):
             oom_counter=max(x['num_ooms'] for x in alloc)))
     assert used==set(registry)
     assert {p.name[:-14] for p in service.glob('*.response.json')}=={r['request_id']for r in rows if r['usage']}
-    sam=read(post/'semantic-audit.json')
+    sam=read(semantic if semantic is not None else post/'semantic-audit.json')
     assert sam['run']==run.name and all(x['disposition']=='completed_client_reply' for x in sam['requests'])
     def total(items):
         items=list(items)

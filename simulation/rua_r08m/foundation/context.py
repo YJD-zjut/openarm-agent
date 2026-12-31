@@ -41,18 +41,28 @@ def index(messages):
             v=im['content']
             if im['role']!='user' or not isinstance(v,list):
                 continue
-            if len(v)!=4 or [z.get('text') for z in v[::2]]!=['d415','d435'] or any(
-                    z.get('type')!='image_url' for z in v[1::2]):
+            labels=[z.get('text') for z in v[::2]]
+            keys=[sources[i]]
+            early=obj.get('feedback_during')
+            if early and len(v)==8 and sources[i][0]=='feedback':
+                keys.insert(0,('feedback',early['evidence_id'],early['sim_s']))
+                expected=['in motion d415','in motion d435','d415','d435']
+            else:
+                expected=['d415','d435']
+            if (labels!=expected or len(v)!=2*len(expected) or
+                    any(z.get('type')!='image_url' for z in v[1::2])):
                 continue
-            images[i+1]=sources[i]
+            images[i+1]=keys
             latest[sources[i][0]]=i
     out=[]
     for i,m in enumerate(messages):
-        if i in images and i-1<latest[images[i][0]]:
-            kind,sid,seconds=images[i]
-            tool='review_snapshot' if kind=='snapshot' else 'review_feedback'
-            key='snapshot_id' if kind=='snapshot' else 'evidence_id'
-            m=dict(m,content=f'Archived D415/D435 RGB at {seconds} sim s. {tool}({key}={sid}, camera) for original pixels.')
+        if i in images and i-1<latest[images[i][0][0]]:
+            labels=[]
+            for kind,sid,seconds in images[i]:
+                tool='review_snapshot' if kind=='snapshot' else 'review_feedback'
+                key='snapshot_id' if kind=='snapshot' else 'evidence_id'
+                labels.append(f'Archived D415/D435 RGB at {seconds} sim s. {tool}({key}={sid}, camera) for original pixels.')
+            m=dict(m,content=' '.join(labels))
         if i in rows:
             key,name,r=rows[i]
             # Successful old snapshots can be read back in full, including geometry.
@@ -76,3 +86,17 @@ def draft_wire(primary, instruction, tool, args, sample, images):
         'A position is not proof of load. Images do not create action snapshots.')),
         dict(role='user',content=[dict(type='text',text=compact(dict(user_tasks=instruction,
             active=dict(tool=tool,arguments=args),observation=sample))),*images])])
+
+
+def visual_wire(primary, instruction, tool, args, sample, images):
+    """Small perception request, like the R06 MotionReview. It has no action authority.
+
+    Native actor still receives both original images and its full legal tool list.
+    Do not supply experiment conditions, desired answer or reference labels.
+    """
+    return dict(primary,tools=[],messages=[
+        dict(role='system',content='OpenArm right arm. Read only. Briefly describe what is visible '
+             'in this in-motion sample that matters to the requested task. Note uncertainty. '
+             'No result is known yet. Do not issue commands.'),
+        dict(role='user',content=[dict(type='text',text=compact(dict(
+            tasks=instruction,active=dict(tool=tool,arguments=args),sample=sample))),*images])])

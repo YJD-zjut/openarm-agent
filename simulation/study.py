@@ -239,6 +239,9 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
             if opened:
                 failure = experiment.failure(out)
                 if failure:
+                    if (failure == "format_error" and native is not None
+                            and native.rejected_output(i, out, hist)):
+                        continue  # New actor decision. No parsed call or action was attempted.
                     ev["termination"] = failure
                     break
             if "error" in out:

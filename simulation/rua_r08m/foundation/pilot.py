@@ -9,6 +9,7 @@ from rua_r08m.west import Historical
 from rua_r08m.episode import main
 from .native import Native
 from .signals import recall
+from .grip import finger_limits
 from .path import RouteAPI, Routed
 from .upstream import library
 
@@ -46,7 +47,9 @@ class Pilot(RouteAPI,Historical):
         +' 当前使用模拟编码器、单侧夹爪位置与视觉。单滑块越大越开，仿真闭合指令12 mm，张开44 mm。'
          'Base +Z 朝上，TCP +Z 随手姿态改变。没有力和指尖触觉读数。'
          '运动期间可产生独立的未派发草案 uncommitted。按返回后的证据自由决定下一步或结束。'
-         'feedback_end 和草案图均不产生动作 snapshot_id。旧图和工具结果可按索引回看。')
+         'feedback_during 是运动中图像，feedback_end 是返回后图像。两者均非动作 snapshot_id。旧图和工具结果可按索引回看。'
+         ' wrist_gap 是腕部深度在两指之间名义包围盒的可见点数、离指内平面的间距与桌面高度估计。'
+         '假设双指对称；边缘自体、杂物、桌面可计入，遮挡可无点。滑块变化包含指令响应，均非抓持或滑脱判定。')
 
     def setup(self):
         cfg,tools,task,limit=super().setup()
@@ -63,8 +66,8 @@ class Pilot(RouteAPI,Historical):
                 f['description']='只读执行锁、快照时效与身体状态。没有触觉或持物真值。'
         string=dict(type='string')
         tools.extend([
-            spec('feedback_settings','可选。运动中同步构思后继 live、运动后仅看结果 end、关闭额外反馈 off。旧资料按索引 index 或全量 full。',dict(
-                motion=dict(type='string',enum=['live','end','off']),
+            spec('feedback_settings','可选。动中看图 visual、构思工具 live、只留原图 samples、只看结果 end、关闭额外反馈 off。旧资料按索引 index 或全量 full。',dict(
+                motion=dict(type='string',enum=['visual','live','samples','end','off']),
                 history=dict(type='string',enum=['index','full']))),
             spec('review_feedback','只读运动反馈原图。可选像素 [x,y] 列表反投影至 Base 米，不产生动作快照。',
                  dict(evidence_id=string,camera=dict(type='string',enum=['d415','d435']),
@@ -81,6 +84,7 @@ class Pilot(RouteAPI,Historical):
         return super().validate_arguments(sim,name,args,tools)
 
     def open_native(self,s,model,events):
+        finger_limits()  # Load the nominal robot mesh before controller ownership.
         self.runtime=Native(s,self,model,events)
         return self.runtime
 
