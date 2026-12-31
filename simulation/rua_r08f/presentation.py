@@ -51,3 +51,17 @@ class Presentation:
                     args.get('snapshot_id')!=snapshot['snapshot_id']):
                 return prior
         return parsed  # r01_a11.point revalidates pixels and live state at dispatch
+
+
+class WorkspaceOffer:
+    """Opt-in interface treatment. Only name and freedom to choose organization."""
+    @property
+    def model_tools(self):
+        tools=deepcopy(super().model_tools)
+        for tool in tools:
+            f=tool['function']
+            if f['name']=='workspace':
+                f['description']=('For this comparison, try organizing your own operations in a multi-line '
+                                  'workspace program when useful. You may still choose individual tools '
+                                  'or finish instead. '+f['description'])
+        return tools

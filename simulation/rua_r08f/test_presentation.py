@@ -64,3 +64,20 @@ class TestPresentation(unittest.TestCase):
             p.assert_called_once_with(['panda','--','--help'])
         with self.assertRaises(SystemExit):
             main(['panda'])
+
+
+class OfferControl(unittest.TestCase):
+    def test_only_workspace_description(self):
+        from .presentation import WorkspaceOffer
+        baseline=[dict(function=dict(name=n,description='old',parameters={'p':1}))
+                  for n in ('gripper','workspace','observe')]
+        class Parent:
+            model_tools=baseline
+        class Offered(WorkspaceOffer,Parent):
+            pass
+        shown=Offered().model_tools
+        self.assertEqual(baseline[1]['function']['description'],'old')
+        self.assertIn('individual tools',shown[1]['function']['description'])
+        self.assertTrue(shown[1]['function']['description'].endswith('old'))
+        shown[1]['function']['description']='old'
+        self.assertEqual(baseline,shown)
