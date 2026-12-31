@@ -8,6 +8,7 @@
 #include <kdl/chainiksolverpos_lma.hpp>
 #include <ompl/base/spaces/RealVectorStateSpace.h>
 #include <ompl/geometric/SimpleSetup.h>
+#include <ompl/geometric/PathSimplifier.h>
 #include <ompl/geometric/planners/rrt/RRTConnect.h>
 #include <ompl/util/RandomNumbers.h>
 
@@ -79,6 +80,7 @@ extern "C" int connect7(const double* limits,const double* a,const double* b,
         ss.setPlanner(algo);
         ss.solve(seconds);
         if(!ss.haveExactSolutionPath()) return 0;
+        og::PathSimplifier(si).reduceVertices(ss.getSolutionPath());
         for (const auto* st:ss.getSolutionPath().getStates()) emit(ptr(st));
         return 1;
     } catch (...) {return -1;}
