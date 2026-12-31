@@ -151,7 +151,7 @@ class LocalPilot(Pilot):
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False):
     base=LocalPilot
-    if geometry=='bound':
+    if geometry in ('bound','desk'):
         from .reach import Reach
         class Measured(Reach, LocalPilot):
             pass
@@ -160,6 +160,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         raise ValueError(geometry)
     build=configure(base,observations='stream',lowering='encoder-ruckig',
                     history=history,feedback=feedback)
+    if geometry=='desk':
+        from .table_reference import IndependentPlane
+        class Desk(IndependentPlane,build.sim_class):
+            pass
+        build.sim_class=Desk
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
     if fixture=='ordinary':

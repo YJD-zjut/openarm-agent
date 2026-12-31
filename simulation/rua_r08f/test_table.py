@@ -61,3 +61,16 @@ class Desk(TestCase):
         s.dispatch('execute_robot_action',action='gripper',gripper_command='close')
         self.assertIsNone(s.lower_tcp_above_table)
         self.assertIsNone(s._desk_reference)
+
+
+class TableBinding(TestCase):
+    def test_bound_equivalence_at_public_entry(self):
+        from .desktop import local_actor
+        before=local_actor('samples','archive','bound')
+        after=local_actor('samples','archive','desk')
+        self.assertEqual(after.setup(),before.setup())
+        self.assertEqual(after.system,before.system)
+        self.assertEqual(after.writes,before.writes)
+        self.assertEqual(after.sim_class.__bases__,(IndependentPlane,before.sim_class))
+        self.assertNotIn('ContactClock',[c.__name__ for c in after.sim_class.__mro__])
+        self.assertFalse(issubclass(before.sim_class,IndependentPlane))
