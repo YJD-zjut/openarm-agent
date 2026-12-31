@@ -40,7 +40,7 @@ def adapt(q):
     wire=compact({k:v for k,v in q.items() if k!='profile'})
     audit=dict(image_sha=hashes(q['messages']))
     def measure(n):
-        return count(dict(wire,max_tokens=n),audit,output_limit=n,adaptive=True,
+        return count(dict(wire,max_tokens=n),audit,output_limit=n,adaptive=True,engine_window=(n!=1),
                      text_diagnostic=not audit['image_sha'],native_openarm=True)
     with token_batch() as cache:
         length=measure(1)
