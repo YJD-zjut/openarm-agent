@@ -33,6 +33,13 @@ def main(argv=None):
     if argv[:2]==['panda','--']:
         from rua_r06.__main__ import main as panda
         return panda(argv)
+    if argv[:3]==['openarm','--','--local-basalt']:
+        from argparse import ArgumentParser
+        from .desktop import start
+        parser=ArgumentParser(allow_abbrev=False)
+        parser.add_argument('tag')
+        parser.add_argument('--feedback',choices=['visual','samples','live','serial','off'],default='visual')
+        return start(**vars(parser.parse_args(argv[3:])))
     if argv[:2]==['openarm','--'] and len(argv)>2:
         from rua_r08m.foundation import pilot
         old=sys.argv

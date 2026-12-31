@@ -1,0 +1,44 @@
+#!/bin/bash
+# From simulation. Single isolated, one-shot attempt. No network worker, hardware or replay.
+set -eu -o pipefail
+umask 077
+id=$1
+revision=$2
+feedback=$3
+[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(samples|visual|serial|live|off)$ ]]
+case "$4" in
+  submit)
+    test ! -e "runs/r08-jobs/$id"
+    test ! -e "runs/$id-launch.log"
+    test "$(git rev-parse HEAD)" = "$revision"
+    exec systemd-run --user --unit="evorua-$id" --working-directory="$PWD" \
+         -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit \
+         --property=IPAddressDeny=any --property=IPAddressAllow=localhost \
+         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker ;;
+  worker) ;;
+  *) exit 2 ;;
+esac
+exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
+flock -n 9
+test "$(git rev-parse HEAD)" = "$revision"
+git diff --quiet HEAD -- . ../src ../integrations ../deploy/monitor
+export R04_OUTPUT="$PWD/runs/r08-jobs/$id" OPENARM_SIM_ROOT="$(realpath ../../..)"
+mkdir "$R04_OUTPUT"
+cd "$PWD"
+echo "$revision" >"$R04_OUTPUT/code"
+date -Ins >"$R04_OUTPUT/start"
+export EVORUA_HUMBLE_ROOT="$(realpath runs/r08f-deps/root/opt/ros/humble)"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 NO_PROXY=127.0.0.1,localhost
+export PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor:"$OPENARM_SIM_ROOT/env/lib/python3.10/site-packages:$OPENARM_SIM_ROOT/v10/benchmark/lib/python3.10/site-packages"
+nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu --format=csv -l 1 9>&- > "$R04_OUTPUT/gpu.csv" &
+gpu=$!
+finish() {
+    local rc=$?
+    kill "$gpu" 2>/dev/null || :
+    wait "$gpu" 2>/dev/null || :
+    echo "$rc" >"$R04_OUTPUT/exit"
+    date -Ins >"$R04_OUTPUT/end"
+}
+trap finish EXIT
+"$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f openarm -- --local-basalt "$id" --feedback "$feedback" >"$R04_OUTPUT/log" 2>&1
