@@ -188,6 +188,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             from rua_r08.coverage import Coverage
             policy=type('GridCoverage',(Coverage,policy),{})
         s = policy(b, 'conditional')
+        s.foundation_enabled=a.id.startswith('R08SF')
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
         s.goal_header=a.goal_header

@@ -300,7 +300,11 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
         for cid, name, a in parsed:
             if name in ("move", "gripper", "observe") and s.arm.wait_seconds >= remaining(deadline):
                 raise TimeoutError("worker reservation")
-            r = s.actor(cid, name, a)
+            if getattr(s,'foundation_enabled',False):
+                from rua_r08f.runtime import invoke
+                r=invoke(s,cid,name,a)
+            else:
+                r = s.actor(cid, name, a)
             if s.window46 and r["status"] == "partial":
                 r.update(requests_left=None if slots is None else slots-turn,
                          tokens_left=None if limit is None else limit-spent,

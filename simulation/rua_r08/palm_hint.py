@@ -55,14 +55,19 @@ def sources(s,packet):
             views[c]=(cKDTree(points[mask.ravel()]),abs(z[mask]-depth[mask])<=.003)
     return views
 
-def explain(xml,packet,path,pred):
+def explain(xml,packet,path,pred,*,cache=None):
     q=np.asarray(path)
     if (pred['end'] is None or pred['samples']!=pred['expected'] or
         q.shape!=(pred['samples'],7) or not len(q) or not np.isfinite(q).all()
         or not np.array_equal(q[0],packet['arm_q'])):
         raise ValueError('path mismatch')
-    s=Static(xml)
-    views=sources(s,packet)
+    if cache is not None and 'geometry' in cache:
+        s,views=cache['geometry']
+    else:
+        s=Static(xml)
+        views=sources(s,packet)
+        if cache is not None:
+            cache['geometry']=s,views
     m,d=s.m,s.d
     g=m.geom('gripper0_hand_collision').id
     n,b=hand(m)[g]
@@ -96,7 +101,15 @@ class PalmHint:
                     and rec['prediction']==pred and self.check_binding(rec,self.current(),True)):
                 start=time.monotonic()
                 try:
-                    hint=explain(self.arm.run/'actual.xml',self.arm.data,self.paths[ref],pred)
+                    cache=None
+                    if getattr(self,'foundation_enabled',False):
+                        key=(rec['snapshot'],self.current()['id'])
+                        if getattr(self,'_geometry_key',None)!=key:
+                            self._geometry_key=key
+                            self._geometry={}
+                        cache=self._geometry
+                        self.event('palm_cache',ref=ref,snapshot=key[0],hit='geometry' in cache)
+                    hint=explain(self.arm.run/'actual.xml',self.arm.data,self.paths[ref],pred,cache=cache)
                 except (ValueError,KeyError,RuntimeError,IndexError,mj.FatalError) as exc:
                     self.event('palm_hint_missing',ref=ref,error=str(exc))
                 else:
