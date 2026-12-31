@@ -38,6 +38,7 @@ def main(argv=None):
         from .desktop import start
         parser=ArgumentParser(allow_abbrev=False)
         parser.add_argument('tag')
+        parser.add_argument('--geometry',choices=['raw','bound'],default='raw')
         parser.add_argument('--history',choices=['compact','archive'],default='compact')
         parser.add_argument('--feedback',choices=['visual','samples','live','serial','off'],default='visual')
         return start(**vars(parser.parse_args(argv[3:])))

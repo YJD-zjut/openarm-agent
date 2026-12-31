@@ -87,3 +87,7 @@ OF038 · 4abb4973，546b6e036192480abf88d250d8a9d9ac，7 次、85932 Token（737
 核算命令在 openarm.sh 的同一运行环境执行 python -m rua_r08f.openarm_audit R08OF039。复用监工 balance、stream_audit、effects，另核本地请求/回包字节、设备时钟、Actor/副请求费用、操作/候选绑定、合法证据过滤与后续请求图像。frames.json.xz 包含曝光索引。各目录 originals.sha256 从 simulation 运行 sha256sum -c，原档在科学家台式机，未异地完整备份。科学家独立执行与自审，监工交接至 ac9f56ca、未参与本机复核。
 
 OF040 预登记 · 同 OF039 新会话，bash rua_r08f/openarm.sh R08OF040 固定代码 visual submit archive。沿用原 38 工具、两指令、原始视野、控制器及读写身份。以既有 full_receipt 对较早操作前的长回执建立可回读索引，保留任务、批次配对、图像、时钟、最新状态、动作结果及异常，用户仍可要求 full。若可用信息不足或仍超容量，计实测，禁止自动续发。与 OF039 在同一原始请求上的容量对照 python -m rua_r08f.test_prior runs/c0e1662bf83f444ca6ca5e53276443e5 仅调用原模板和分词器，6帧逐一同散列，33918→21661，恢复 11099 输出容量，未调用生成。行为与可用容量分别核算。
+
+[OF040](OF040/report.json) · 0c6564be，47 主+4 副请求 1108592 Token，生成 8051，155.12 s，持黄最高升130.71 mm，净水平171.07 mm，双垫无支撑9.832 s，停后仍持物，蓝未动。24 次 plan_tcp_route，4 次 place_on_support 规划拒绝，最后输入32921 终止，未重放。既有时段回执缩短并未消除同一时段增长。按当前工具的姿态族和目标高度，[离线复算](OF040/bounds.json) 在四次请求的名义下放端，最近腕点距相对链长差 −8.33、−14.05、−14.19、−14.30 mm；OF039 两次名义下放均在界内仍预检未过。不能因此断言所有姿态不可达或把必要条件当充分条件。复算 python -m rua_r08f.test_reach runs/{c0e1662bf83f444ca6ca5e53276443e5,6b73f76c92734299a3d568e93c82c3b9}。
+
+OF041、042 预登记 · 同 OF040，两次独立新会话，命令 bash rua_r08f/openarm.sh R08OF041 固定代码 visual submit archive bound 与 R08OF042 同版 samples submit archive bound。用现成 relative_placement/chain_scope 将 Agent 申请位置对应的名义腕点裕量返回，只附已有几何的局部必要条件。无选点、过滤或写入变动。看几何是否实际交付、后续选点与真实持放，并比较同机会采样+副推理和仅采样，路径不同不作单因素因果判断。未知执行锁定原实例，未触及的任务不补算。
