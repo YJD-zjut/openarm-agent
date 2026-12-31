@@ -515,3 +515,5 @@ M05-R08SITE10 M03-S54 M01-SAM30 SSH53 SSH54 M05-R08E10 M05-R08POST10 [Monitor] R
 M05-R08SITE11 M03-S55 M01-SAM31 SSH55 SSH56 M05-R08E11 M05-R08POST11 [Monitor] R08F-launch.sh 11 foundation.indicator <本提交> --case unrelated --feedback visual，独立持久、同一 4B 无思考/V100S 0、原 SAM3 V100S 2 可选。以 indicator.TASK 同一空手目标、E5 布局，材料变化按仿真时钟独立于选择，实际观察/回复/修订/真实 ΔY 与 ΔZ/原物保持分别核算。首动作和动作数均不限；无运动、漏看、动作未知、未改向、迟到均保留，不替模型修正、不重放。三个实例顺序独立对账，后继须先核无在途及资源。
 
 M05-R08F17 M05-R08COPYF [Monitor] F17 原样对接科学家 d76881f7 的 rua_r08f.__main__ 运行 inspect，本机导入与协议、无推理。COPYF 只读 F13 与 F15 三份合成对照全原件新建原授权学校私库二副本逐 SHA 核验。
+
+M05-R08F18 M05-R08COPYF2 [Monitor] F17 在 Panda 入口按 cwd 读历史视角，文件不在此相对路径。F18 按 R07 已核原 R05M-sources/R01/a0/views.json b558e854 作为 cwd，原样 inspect，不替换内容。COPYF 原调用把 bash 当 Python 文件，退出 1 未传输；新 ID 经核 SHA 后 execv bash，原四份摄像检查文件。
