@@ -138,6 +138,9 @@ def main(factory=Pilot):
     parser.add_argument('--feedback',choices=('off','samples','visual','live','end','serial'))
     parser.add_argument('--history',choices=('index','full','compact'))
     opts,rest=parser.parse_known_args()
+    if (opts.lowering=='original' and opts.observations=='midpoint'
+            and opts.feedback is None and opts.history is None):
+        return run_tasks(factory,argv=rest)
     from .profile import configure
     cls=configure(factory,**vars(opts))
     if opts.lowering=='encoder-ruckig':
