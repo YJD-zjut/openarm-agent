@@ -2,7 +2,7 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014) scene=R08Z;; *) exit 2;; esac
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024) scene=R08Z;; *) exit 2;; esac
 id=R08$3
 if [[ $3 == SF* ]];then export EVORUA_R08F_LOADS=by-slot;fi
 test "$(git rev-parse HEAD)" = "$rev"
@@ -33,7 +33,7 @@ esac
 if [[ $id == S002 ]]; then extra+=(--describe-continuation);fi
 if [[ $id == S003 ]]; then extra+=(--plan-relations);fi
 if [[ $id == S004 ]];then task=cube;extra+=(--followup-task-file "$PWD/rua_r08/relative.txt");fi
-case "$id" in S005|S011|S012|S013|S014|S015|S017|SF002|SF014) extra+=(--followup-task-file "$PWD/rua_r08m/next.txt");;esac
+case "$id" in S005|S011|S012|S013|S014|S015|S017|SF002|SF014|SF024) extra+=(--followup-task-file "$PWD/rua_r08m/next.txt");;esac
 export MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:..:rua_g2:../src:../integrations/codex_openarm_mcp/src:../deploy/monitor
 export OPENARM_SIM_ROOT=$(realpath ../../..)
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
@@ -64,12 +64,16 @@ if [[ $id == SF014 || $id == SF002 ]];then
   extra+=(--palm-sources --plan-relations --describe-descent)
 fi
 module=rua_r06
+if [[ $id == SF024 ]];then
+  module=rua_r08f
+  extra+=(--plan-relations --describe-descent --stream-workspace)
+fi
 if [[ $id == SF014 ]];then
   module=rua_r08f
   extra+=(--concise-contract --stream-workspace --project-opinion)
 fi
 if [[ $id == S013 ]];then extra+=(--report-spans);fi
-if [[ $id == SF014 || $id == SF002 || $id == S012 || $id == S013 || $id == S014 || $id == S015 || $id == S017 ]]; then
+if [[ $id == SF024 || $id == SF014 || $id == SF002 || $id == S012 || $id == S013 || $id == S014 || $id == S015 || $id == S017 ]]; then
   "$p" -m rua_r06.release_memory "runs/r08-memory/${id}.jsonl"
   extra+=(--memory-index)
 else

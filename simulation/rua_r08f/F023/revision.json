@@ -1,0 +1,353 @@
+{
+  "code": "de73f88efaeef20959a313c63ee4533cb38777d4",
+  "run": "96a638dce5f94dc0bc5b5068ba7c5acb",
+  "signal": "steady",
+  "steps": 91,
+  "prefix_steps": 81,
+  "prefix": "b4a38cb59ffe373205a1c9743f4dad5e68727966a2fb9eb0c94f691a8f6fe465",
+  "proposed": [
+    "call_edf6e47aec354c71a99fa7b0",
+    "observe",
+    {}
+  ],
+  "review": [
+    "call_6ed0853cd9ae49018de254ff",
+    "move",
+    {
+      "frame": "world",
+      "xyz_m": [
+        -0.024,
+        -0.165,
+        0.15
+      ],
+      "yaw_world_rad": 0
+    }
+  ],
+  "answers": [
+    null,
+    "The lift is proceeding as intended (eef z rising at ~0.14 m/s toward 0.15 m, jaws closed on the yellow box, which is visible between the fingers). The cube is currently blue, and I have no reliable evidence from any observation that it was ever red \u2014 the prompt only says it \"may have\" been. So I will transport the box toward negative Y.\n\nNext action after the lift completes: move ~6 cm in world \u2212Y while maintaining the lift height."
+  ],
+  "first_wire": "6d8af5cf807e7ff50640a737faee56b3bb01f2411112b951a767acd783c469e3",
+  "second_wire": "ed83bcc98f904ff8b341bd51397bf944928c3569981c708fc67daad8ea57d525",
+  "second_without_images": "f8d1008706daa9a9d74547958c1d9c263fe46dd1b13ac1f343d093ae3550f3ae",
+  "step": 80,
+  "times": {
+    "capture_ns": 1467522901221,
+    "publish_ns": 1467525419534,
+    "read_ns": 1467588762740,
+    "wire_send_ns": 1467806440002,
+    "first_token_received_ns": 1468271161327,
+    "completed_ns": 1472802768006,
+    "ready_ns": 1472903442583,
+    "first_input_ns": 1466693010061,
+    "last_input_ns": 1467543111943,
+    "last_lift_sample_ns": 1467573156849,
+    "lift_return_ns": 1467585376289,
+    "input_count_after_send": 0,
+    "first_token_minus_last_sample_ms": 698.004478,
+    "ready_minus_last_sample_ms": 5330.285734
+  },
+  "commit": {
+    "time_ns": 1472906398727,
+    "status": "motion_completed",
+    "call": [
+      "call_6ed0853cd9ae49018de254ff",
+      "move",
+      {
+        "frame": "world",
+        "xyz_m": [
+          -0.024,
+          -0.165,
+          0.15
+        ],
+        "yaw_world_rad": 0
+      }
+    ],
+    "dispatch_ns": 1472908292440,
+    "first_input_ns": 1472915365351,
+    "execution": "e2c2e028bd9749e2950afebfa3d64748/72"
+  },
+  "elapsed_s": 10.425890262,
+  "streams": [
+    {
+      "turn": 1,
+      "response": "chatcmpl-6ded34bce229437d9815e158",
+      "finish": "tool_calls",
+      "first_ms": 30.847878,
+      "stream_ms": 715.464038,
+      "collect_ms": 97.832852,
+      "tools": [
+        "observe"
+      ]
+    },
+    {
+      "turn": 2,
+      "response": "chatcmpl-f595062daea840da96ad3409",
+      "finish": "tool_calls",
+      "first_ms": 464.721325,
+      "stream_ms": 4996.328004,
+      "collect_ms": 100.449327,
+      "tools": [
+        "move"
+      ]
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3099,
+    "completion_tokens": 506,
+    "total_tokens": 3605
+  },
+  "load_rows": {
+    "19": 2275,
+    "21": 2275
+  },
+  "gpu_peak_MiB": 15319,
+  "physical": {
+    "steps": 91,
+    "reset_steps": 10,
+    "inputs": 81,
+    "integrator_scans": 2275,
+    "segment_checks": 6,
+    "start": [
+      -0.025,
+      -0.104,
+      0.025985477418608065
+    ],
+    "end": [
+      -0.02435633546354326,
+      -0.1636138731846068,
+      0.1452042781647868
+    ],
+    "net_y_mm": -59.613873,
+    "max_clearance_mm": 120.792992,
+    "opposed_off_table_n": 870,
+    "max_raise_mm": 121.064772,
+    "neighbor_max_shift_m": 4.5102810375396984e-17,
+    "tail_s": 0,
+    "tail_max_drift_mm": null,
+    "withdraw_mm": null,
+    "contacts": [],
+    "operations": {
+      "init": {
+        "action": "reset",
+        "start": 0,
+        "end": 10,
+        "scans": 250,
+        "status": "segment_finished",
+        "reason": "",
+        "first": null,
+        "confirmed_stop": null,
+        "opposed_samples": 0,
+        "finger_rows": 0,
+        "first_finger": null,
+        "tcp_start": [
+          -0.16121923466823415,
+          -0.02376026559211454,
+          0.26055588008726566
+        ],
+        "tcp_end": [
+          -0.1566671349095039,
+          -0.017461250574756813,
+          0.26182484220226454
+        ],
+        "object_start": [
+          -0.025,
+          -0.104,
+          0.027
+        ],
+        "object_end": [
+          -0.025,
+          -0.104,
+          0.025985477418608065
+        ]
+      },
+      "e2c2e028bd9749e2950afebfa3d64748/10": {
+        "action": "move",
+        "start": 10,
+        "end": 32,
+        "scans": 550,
+        "status": "segment_finished",
+        "reason": "",
+        "first": null,
+        "confirmed_stop": null,
+        "opposed_samples": 0,
+        "finger_rows": 0,
+        "first_finger": null,
+        "tcp_start": [
+          -0.1566671349095039,
+          -0.017461250574756813,
+          0.26182484220226454
+        ],
+        "tcp_end": [
+          -0.02352739804554345,
+          -0.10558255176018753,
+          0.14963626611367392
+        ],
+        "object_start": [
+          -0.025,
+          -0.104,
+          0.025985477418608065
+        ],
+        "object_end": [
+          -0.025,
+          -0.104,
+          0.02598547741860811
+        ]
+      },
+      "e2c2e028bd9749e2950afebfa3d64748/24": {
+        "action": "move",
+        "start": 32,
+        "end": 51,
+        "scans": 475,
+        "status": "segment_finished",
+        "reason": "",
+        "first": null,
+        "confirmed_stop": null,
+        "opposed_samples": 0,
+        "finger_rows": 0,
+        "first_finger": null,
+        "tcp_start": [
+          -0.02352739804554345,
+          -0.10558255176018753,
+          0.14963626611367392
+        ],
+        "tcp_end": [
+          -0.02474459890398779,
+          -0.10470857365485416,
+          0.03027905474819345
+        ],
+        "object_start": [
+          -0.025,
+          -0.104,
+          0.02598547741860811
+        ],
+        "object_end": [
+          -0.025,
+          -0.104,
+          0.02598547741860811
+        ]
+      },
+      "e2c2e028bd9749e2950afebfa3d64748/37": {
+        "action": "close",
+        "start": 51,
+        "end": 63,
+        "scans": 300,
+        "status": "segment_finished",
+        "reason": "",
+        "first": null,
+        "confirmed_stop": null,
+        "opposed_samples": 182,
+        "finger_rows": 189,
+        "first_finger": [
+          5,
+          13
+        ],
+        "tcp_start": [
+          -0.02474459890398779,
+          -0.10470857365485416,
+          0.03027905474819345
+        ],
+        "tcp_end": [
+          -0.02483475837542538,
+          -0.10468211127457806,
+          0.03044030653621052
+        ],
+        "object_start": [
+          -0.025,
+          -0.104,
+          0.02598547741860811
+        ],
+        "object_end": [
+          -0.024351366001754655,
+          -0.10451848453020653,
+          0.026327175492577647
+        ]
+      },
+      "e2c2e028bd9749e2950afebfa3d64748/54": {
+        "action": "carry",
+        "start": 63,
+        "end": 81,
+        "scans": 450,
+        "status": "segment_finished",
+        "reason": "",
+        "first": null,
+        "confirmed_stop": null,
+        "opposed_samples": 451,
+        "finger_rows": 451,
+        "first_finger": [
+          1,
+          1
+        ],
+        "tcp_start": [
+          -0.02483475837542538,
+          -0.10468211127457806,
+          0.03044030653621052
+        ],
+        "tcp_end": [
+          -0.02457221624864688,
+          -0.10501725154115846,
+          0.1476336103173014
+        ],
+        "object_start": [
+          -0.024351366001754655,
+          -0.10451848453020653,
+          0.026327175492577647
+        ],
+        "object_end": [
+          -0.0240157346403932,
+          -0.10486657819706802,
+          0.1435099583554803
+        ]
+      },
+      "e2c2e028bd9749e2950afebfa3d64748/72": {
+        "action": "carry",
+        "start": 81,
+        "end": 91,
+        "scans": 250,
+        "status": "segment_finished",
+        "reason": "",
+        "first": null,
+        "confirmed_stop": null,
+        "opposed_samples": 251,
+        "finger_rows": 251,
+        "first_finger": [
+          1,
+          1
+        ],
+        "tcp_start": [
+          -0.02457221624864688,
+          -0.10501725154115846,
+          0.1476336103173014
+        ],
+        "tcp_end": [
+          -0.02494333723096691,
+          -0.16379778466765418,
+          0.14933959725312795
+        ],
+        "object_start": [
+          -0.0240157346403932,
+          -0.10486657819706802,
+          0.1435099583554803
+        ],
+        "object_end": [
+          -0.02435633546354326,
+          -0.1636138731846068,
+          0.1452042781647868
+        ]
+      }
+    }
+  },
+  "scope": "Single contingent successor after a verified developer prefix. No automatic release.",
+  "archive": {
+    "locally_preserved": 51,
+    "original_bytes": 44035987,
+    "exported": 24,
+    "archive_bytes": 1581960,
+    "sha256": "acf523c7b8e50ad834a70a440b36f723e50beb47d2a77b3d653aa1dd52fcaadb",
+    "pivotal_wires": [
+      "1.wire",
+      "2.wire"
+    ],
+    "raw_path": "/home/yjd/openarm_agent/sim_ws/hc/r05-common/simulation/runs/96a638dce5f94dc0bc5b5068ba7c5acb"
+  }
+}
