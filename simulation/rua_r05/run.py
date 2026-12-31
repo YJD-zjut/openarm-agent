@@ -17,6 +17,7 @@ def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--id', required=True)
     p.add_argument('--stream-workspace', action='store_true')
+    p.add_argument('--project-opinion', action='store_true')
     p.add_argument('--scene', required=True)
     p.add_argument('--task-file', type=Path, required=True)
     p.add_argument('--followup-task-file', type=Path, action='append', default=[], help='Further user goals after each terminal answer')
@@ -89,7 +90,10 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if join and not getattr(a,'history_gallery',False):
         raise ValueError('history-read-join requires history-gallery')
     pair=getattr(a,'window_pair',False)
-    if pair and (not signal or review_mode!='latest-live'):
+    draft=getattr(a,'project_opinion',False)
+    if draft and (not a.id.startswith('R08SF') or review_mode not in ('latest-during','latest-after')):
+        raise ValueError('historical reviewer required')
+    if pair and (not signal or (review_mode!='latest-live' and not draft)):
         raise ValueError('window-pair requires latest-live')
     cfg = config(a.scene, paced=True)
     pins()
@@ -188,6 +192,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         if getattr(a,'grid_coverage',False):
             from rua_r08.coverage import Coverage
             policy=type('GridCoverage',(Coverage,policy),{})
+        if draft:
+            from rua_r08f.opinion import MotionOpinion
+            policy=type('DraftSession',(MotionOpinion,policy),{})
         s = policy(b, 'conditional')
         s.foundation_enabled=a.id.startswith('R08SF')
         s.stream_enabled=s.foundation_enabled and getattr(a,'stream_workspace',False)

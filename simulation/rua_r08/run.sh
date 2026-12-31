@@ -2,9 +2,9 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003|S006|S007|S008|S009|S010) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002) scene=R08Z;; *) exit 2;; esac
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002) scene=R08Z;; *) exit 2;; esac
 id=R08$3
-if [[ $3 == SF002 ]];then export EVORUA_R08F_LOADS=by-slot;fi
+if [[ $3 == SF* ]];then export EVORUA_R08F_LOADS=by-slot;fi
 test "$(git rev-parse HEAD)" = "$rev"
 if [ "${4-}" != worker ]; then
   for name in "g-attempt-$id" "r08-jobs/$id" "$id-launch.log";do test ! -e runs/"$name";done
@@ -17,6 +17,11 @@ signal=steady
 task=relocate
 extra=(--motion-monitor --pad-relations --visible-region --history-gallery --history-provenance --history-read-join)
 case "$id" in
+ SF008|SF009)
+    mode=latest-during
+    task=../rua_r07c/history_task3
+    extra+=(--project-opinion --window-pair --stream-workspace)
+    if [[ $id == SF008 ]];then signal=airflash;fi;;
  S006|S007|S008|S009|S010)
     task=../rua_r07c/history_task3
     extra=(--motion-monitor --pad-relations --visible-region --history-gallery --history-provenance)
@@ -34,7 +39,7 @@ export OPENARM_SIM_ROOT=$(realpath ../../..)
 exec 9>>../../r02-int/simulation/runs/g2-jobs/writer.lock
 flock -n 9
 test "$(git rev-parse HEAD)" = "$2"
-git diff --quiet HEAD -- '*.py' rua_r05/protocol rua_r06 rua_r07 rua_r07b rua_r07c rua_r08
+git diff --quiet HEAD -- '*.py' rua_r05/protocol rua_r06 rua_r07 rua_r07b rua_r07c rua_r08 rua_r08f
 test ! -e runs/g-attempt-R08${id}
 test ! -e r03c_data/R08${id}
 test -s r01_first_xml.sha256
