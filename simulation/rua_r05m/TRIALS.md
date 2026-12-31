@@ -535,3 +535,9 @@ M02-R08F25 M05-R08COPYG [Monitor] 只读同布局八个实例首下放前逐样�
 M05-R08F26 M05-R08F27 [Monitor] E10 steady 与 E11 unrelated 各只读原档，按 F20 原调度与物效核算。原有口径、已确认前缀与未知隔离，不以方向误差的符号认定到达。
 
 M01-R08F28 M01-R08F29 M01-R08F30 M01-R08F31 M01-R08F32 [Monitor] 本机隔离 stream_check 对照，E5 首个已确认指令，合成协议，不连接任何模型。顺次 encoder visual、encoder unknown、steady visual、pulse visual、unrelated visual。只换读侧按 Live 原 0.25 仿真秒时钟，核峰值历史索引、全量回看、实际原件、信息机会和物理同前缀，encoder 同用 F23–24 候选身体，原版保留。
+
+M05-R08COPYH [Monitor] 按 F28–32 五个新实例原件用现有私有脚本二副本逐 SHA，保留原 E5、E6。
+M05-R08SITE12 M03-S56 M01-SAM32 SSH57 SSH58 M05-R08E12 M05-R08POST12 [Monitor] 原部署 4B/SAM3 GPU0/2，隔离 OpenArm 本机 foundation.indicator --case pulse --feedback visual --stream，沿 E9–11 原英文任务与光学窗、布局、保护和自主选择，不催动作，不改变视觉可达性。同任务新实例，关注真正取证机会、独立决策、真实轨迹、终答、交付时序及所有成本。连续相机、历史投影、位移、上下文共同候选，不归因单因素。无模型步数硬限，异常按原身份核查、隔离、未知不重发，终态逐 SHA 备份和自有回收。
+M05-R08SITE13 M03-S57 M01-SAM33 SSH59 SSH60 M05-R08E13 M05-R08POST13 [Monitor] 原部署 4B/SAM3 GPU0/2，隔离 OpenArm 本机 foundation.indicator --case steady --feedback visual --stream，沿 E9–11 原英文任务与光学窗、布局、保护和自主选择，不催动作，不改变视觉可达性。同任务新实例，关注真正取证机会、独立决策、真实轨迹、终答、交付时序及所有成本。连续相机、历史投影、位移、上下文共同候选，不归因单因素。无模型步数硬限，异常按原身份核查、隔离、未知不重发，终态逐 SHA 备份和自有回收。
+M05-R08SITE14 M03-S58 M01-SAM34 SSH61 SSH62 M05-R08E14 M05-R08POST14 [Monitor] 原部署 4B/SAM3 GPU0/2，隔离 OpenArm 本机 foundation.indicator --case unrelated --feedback visual --stream，沿 E9–11 原英文任务与光学窗、布局、保护和自主选择，不催动作，不改变视觉可达性。同任务新实例，关注真正取证机会、独立决策、真实轨迹、终答、交付时序及所有成本。连续相机、历史投影、位移、上下文共同候选，不归因单因素。无模型步数硬限，异常按原身份核查、隔离、未知不重发，终态逐 SHA 备份和自有回收。
+M05-R08F33 M05-R08F34 M05-R08F35 [Monitor] 顺次只读 E12 E13 E14 原档，按 F20 基准核算及补充 D415 连续曝光检查。
