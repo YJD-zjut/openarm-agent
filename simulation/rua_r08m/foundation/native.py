@@ -1,0 +1,231 @@
+"""Opt-in Foundation native-tool transport. One Owner, no speculative controller calls."""
+from time import monotonic_ns
+import json
+from pathlib import Path
+import threading
+
+from backend import put
+from rua_r08f.runtime import Owner
+from ._open_rua.scheduler import JobRegistry, ResourceScheduler
+from .signals import exposure, observable, feedback
+from .context import draft_wire, index
+
+
+def possible_calls(message):
+    return [dict(call_id=v['id'],tool=v['function']['name'],
+                 raw_arguments=v['function']['arguments']) for v in message.get('tool_calls') or []]
+
+
+def speculate(model, folder, turn, wire):
+    # This worker receives immutable actor inputs. It cannot access the simulator,
+    # the owner, the dispatch handler or offline evidence. No submission retry.
+    put(folder/f'{turn}.request.json',wire)
+    sent=monotonic_ns()
+    try:
+        result=model(wire)
+        arrived=monotonic_ns()
+        put(folder/f'{turn}.response.json',result)
+        return dict(submit_ns=sent, reply_ns=arrived, response=result)
+    except Exception as exc:
+        return dict(submit_ns=sent,reply_ns=monotonic_ns(),uncertain=type(exc).__name__)
+
+
+class Native:
+    def __init__(self,sim,actor,model,ev):
+        self.sim,self.actor,self.model,self.ev=sim,actor,model,ev
+        self.owner=Owner(sim.run.name,self.emit)
+        self.registry=JobRegistry()
+        self.queue=ResourceScheduler(self.registry,max_parallel=1)
+        self.active=None
+        self.future=None
+        self.terminal=None
+        self.pending=[]
+        self.job=None
+        self.receipts={}
+        self.events=(sim.run/'runtime.jsonl').open('x')
+        self.mode=actor.initial_feedback
+        self.window=actor.initial_context
+        self.emit('native_started',mode=self.mode,context=self.window)
+        sim.on_progress=self.progress
+
+    def emit(self,event,**data):
+        row=dict(event=event,run=self.sim.run.name)
+        row.update(data)
+        row.setdefault('host_ns',monotonic_ns())
+        self.events.write(json.dumps(row,allow_nan=False)+'\n')
+        self.events.flush()
+
+    def prepare(self,i,data,hist):
+        self.instructions=[m['content'] for m in hist if m['role']=='user' and isinstance(m['content'],str)]
+        if self.window=='index':
+            data=dict(data,messages=index(hist))
+        elif self.window=='full':
+            data=dict(data,messages=hist)
+        self.primary={k:v for k,v in data.items() if k!='messages'}
+        self.emit('prepared',turn=i,context=self.window,pending=[p['draft_turn'] for p in self.pending])
+        return data
+
+    def infer(self,i,wire):
+        self.emit('actor_submit',turn=i)
+        r=self.model(wire)
+        self.emit('actor_reply',turn=i,rid=r.get('client_request_id'))
+        return r
+
+    def accept(self,i,msg):
+        self.retire(turn=i,calls=possible_calls(msg),reason='new_decision')
+
+    def retire(self,*,turn,calls,reason):
+        for p in self.pending:
+            for candidate in p['calls']:
+                if not self.owner.withdraw(candidate['call_id']):
+                    raise RuntimeError('unexpected draft ownership')
+            self.emit('draft_closed',turn=turn,draft_turn=p['draft_turn'],reason=reason,
+                      proposals=p['calls'],decision=calls,causal_effect=None)
+        self.pending.clear()
+
+    def progress(self):
+        x=self.active
+        if x is None:
+            return
+        s=self.sim
+        if not s.ops or s.ops[-1]['operation_number']!=x['operation']:
+            return
+        # Called only after the original controller and all checks returned for
+        # this physical step. No sleeping, handshakes or additional integration.
+        x['last_ns']=monotonic_ns()
+        if 'first_ns' not in x:
+            x.update(first_ns=x['last_ns'],attempt=s.ops[-1]['attempt_id'])
+        if (self.mode not in ('live','serial') or 'capture' in x or not s.stages):
+            return
+        st=s.stages[-1]
+        if ('duration_ms' not in st or st['initial_time']<x['start_s'] or
+                (s.d.time-st['initial_time'])*2000<st['duration_ms']):
+            return
+        x['capture']='attempted'
+        try:
+            meta,pics=exposure(s,x['cid'],x['attempt'],st['label'])
+            x['capture']=meta['public']
+            self.emit('early_exposure',**meta)
+            wire=draft_wire(self.primary,self.instructions,x['tool'],x['args'],x['capture'],pics)
+            self.future=wire
+            if self.mode=='live':
+                self.enqueue()
+        except Exception as exc:
+            # Failure of an optional sensor is not a controller failure.
+            x['reader_error']=type(exc).__name__
+            self.emit('early_unavailable',cid=x['cid'],error=type(exc).__name__)
+
+    def enqueue(self):
+        if self.job is not None or self.future is None:
+            raise RuntimeError('invalid speculative ownership')
+        i=len(self.ev['requests'])
+        job=self.registry.create('propose_native',dict(turn=i,cid=self.active['cid']),'vlm')
+        self.job=job
+        self.emit('draft_submitted',turn=i,cid=self.active['cid'],scheduler=job.job_id)
+        # No lambda closing over the owner or mutable control state.
+        from functools import partial
+        self.queue.submit(job,partial(speculate,self.model,self.sim.run,i,self.future),
+                          concurrency='exclusive')
+        self.future=None
+
+    def join(self,x,end):
+        job=self.job
+        if job is None:
+            return None
+        self.registry.wait(job.job_id)
+        self.job=None
+        i=job.arguments['turn']
+        if i!=len(self.ev['requests']):
+            raise RuntimeError('wire sequence mismatch')
+        result=job.result or {}
+        if job.status!='succeeded' or 'response' not in result:
+            self.terminal='delivery_unknown'
+            self.ev['requests'].append(dict(source='proposal',response_received=False,
+                error=job.error or result.get('uncertain'),s=(monotonic_ns()-job.created_mono_ns)*1e-9))
+            self.emit('draft_unknown',turn=i,cid=x['cid'],error=self.terminal)
+            return None
+        r=result['response']
+        self.ev['requests'].append(dict(source='proposal',s=(result['reply_ns']-result['submit_ns'])*1e-9,
+                                         usage=r.get('usage')))
+        reason=self.actor.failure(r)
+        self.emit('draft_reply',turn=i,cid=x['cid'],failure=reason,rid=r.get('client_request_id'),
+                  submit_ns=result['submit_ns'],reply_ns=result['reply_ns'],join_ns=monotonic_ns(),
+                  before_return=result['reply_ns']<=end,before_last_step=result['reply_ns']<=x['last_ns'])
+        if reason:
+            self.terminal=reason
+            return None
+        msg=r['choices'][0]['message']
+        item=dict(draft_turn=i,calls=possible_calls(msg),text=msg.get('content'),
+                  source=x['capture'],ready_before_last_step=result['reply_ns']<=x['last_ns'],
+                  status='Provisional only, never dispatched. Historical sample. Your next decision supersedes it.')
+        self.pending.append(item)
+        return item
+
+    def invoke(self,i,cid,tool,args):
+        s=self.sim
+        write=tool in self.actor.writes
+        x=dict(turn=i,cid=cid,tool=tool,args=args,start_s=s.d.time,operation=len(s.ops)+1)
+        if write:
+            self.active=x
+        def dispatch(key,name,a):
+            value=self.actor.call(s,name,a,self.ev)
+            status=value.get('status')
+            unknown=self.actor.unknown(value)
+            if unknown:
+                status='unknown'
+            elif not status:
+                status='rejected' if value.get('error') or value.get('dispatched') is False else 'returned'
+            return dict(status=status,execution=value.get('attempt_id'),value=value)
+        receipt=None
+        try:
+            entry=self.owner.invoke(cid,tool,args,dispatch,origin='native',snapshot=s.snap,read_only=not write)
+            receipt=entry['value']
+        finally:
+            end=monotonic_ns()
+            self.active=None
+            if write:
+                x.update(returned_ns=end,returned_s=s.d.time)
+                self.emit('motion_interval',**x)
+                self.future=None if self.mode!='serial' else self.future
+                if self.mode=='serial' and self.future is not None and receipt is not None and not (
+                        s.locked or self.owner.isolated):
+                    self.active=x
+                    try:
+                        self.enqueue()
+                    finally:
+                        self.active=None
+                self.future=None
+        value=observable(receipt)
+        if write:
+            bound=bool(not self.owner.isolated and x.get('attempt') and s.ops and
+                        s.ops[-1]['attempt_id']==x['attempt']==receipt.get('attempt_id') and
+                        len(s.ops)==x['operation']==receipt.get('operation_number') and
+                        s.ops[-1]['status']==receipt.get('status'))
+            if bound:
+                value['motion_readback']=feedback(s,s.ops[-1])
+                if self.mode!='off' and not s.locked:
+                    try:
+                        meta,images=exposure(s,cid,x['attempt'],'after_return')
+                        self.emit('end_exposure',**meta)
+                        value['feedback_end']=meta['public']
+                        value['_feedback_images']=images
+                    except Exception as error:
+                        self.emit('end_unavailable',cid=cid,error=type(error).__name__)
+            draft=self.join(x,end)
+            if draft and bound and not s.locked:
+                value['uncommitted']=draft
+            if not bound and x.get('attempt'):
+                self.owner.isolated=True
+                value['execution_unknown']=True
+                self.emit('unbound_execution',cid=cid)
+        self.receipts[cid]={k:v for k,v in value.items() if not k.startswith('_')}
+        return value
+
+    def close(self):
+        if self.job is not None:
+            self.join(self.job.arguments | dict(last_ns=0),0)
+        self.retire(turn=None,calls=[],reason='episode_closed')
+        unfinished=self.queue.close()
+        self.emit('scheduler_closed',unfinished=unfinished,isolated=self.owner.isolated,terminal=self.terminal)
+        self.events.close()
+        self.sim.on_progress=None

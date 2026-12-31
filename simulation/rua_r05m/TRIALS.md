@@ -483,3 +483,5 @@ M03-R08F02 M03-R08F03 [Monitor][HC] F03 fresh developer simulation witnesses onl
 M03-R08F04 监工本机隔离只读，foundation.transfer E5 M03-R08F02 M03-R08F03 对照两条名义拒绝与新试次全段物效及逐件哈希，原评分保护不变，无新物理或模型。
 
 M03-R08F05 监工笔记本既有授权学校二副本，R08F-verified-copy.sh 91187c29c4a6dee2f31faecf2fb46a49febb34e989ce00e46ce4ddd21937d3bc 全成员 SHA，原 F02、03，不含其它数据或凭据。
+
+M01-R08F06 监工新隔离仿真实例，foundation.controls E5 E6 live。原 E5 第一条已知空载运动，新身份，合成协议及真实注册、微分、读图与取消负控，不连模型、不重发 E6。
