@@ -16,6 +16,7 @@ from rua_r05.workspace import Session
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--id', required=True)
+    p.add_argument('--concise-contract',action='store_true')
     p.add_argument('--stream-workspace', action='store_true')
     p.add_argument('--project-opinion', action='store_true')
     p.add_argument('--scene', required=True)
@@ -91,6 +92,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         raise ValueError('history-read-join requires history-gallery')
     pair=getattr(a,'window_pair',False)
     draft=getattr(a,'project_opinion',False)
+    concise=getattr(a,'concise_contract',False)
+    if concise and not (join and a.id.startswith('R08SF')):
+        raise ValueError('concise-contract requires Foundation and history-read-join')
     if draft and (not a.id.startswith('R08SF') or review_mode not in ('latest-during','latest-after')):
         raise ValueError('historical reviewer required')
     if pair and (not signal or (review_mode!='latest-live' and not draft)):
@@ -105,7 +109,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,describe_descent=getattr(a,'describe_descent',False),palm_sources=getattr(a,'palm_sources',False),plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, **(dict(concise_contract=concise,project_opinion=draft,stream_workspace=getattr(a,'stream_workspace',False)) if a.id.startswith('R08SF') else {}), **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,describe_descent=getattr(a,'describe_descent',False),palm_sources=getattr(a,'palm_sources',False),plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -195,6 +199,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
         if draft:
             from rua_r08f.opinion import MotionOpinion
             policy=type('DraftSession',(MotionOpinion,policy),{})
+        if concise:
+            from rua_r08f.presentation import Presentation
+            policy=type('ExplicitSession',(Presentation,policy),{})
         s = policy(b, 'conditional')
         s.foundation_enabled=a.id.startswith('R08SF')
         s.stream_enabled=s.foundation_enabled and getattr(a,'stream_workspace',False)

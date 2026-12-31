@@ -1,0 +1,66 @@
+"""Real rejected histories, off-line. No response is submitted to a session."""
+import json
+from pathlib import Path
+import tarfile
+import unittest
+from unittest.mock import patch
+from rua_r07c.test_read_join import Candidate,session,choice
+from rua_r08f.presentation import Presentation,GRIP
+from rua_r08f.__main__ import main
+
+
+class Joined(Presentation,Candidate):
+    pass
+
+
+def instance():
+    s=session()
+    s.__class__=Joined
+    return s
+
+
+class TestPresentation(unittest.TestCase):
+    def test_history(self):
+        for trial,turns in [('F008',(1,25,29)), ('F009',(14,))]:
+            folder=Path(__file__).parent/trial
+            path=folder/'evidence.tar.xz'
+            root=json.loads((folder/'report.json').read_text())['cost']['run']
+            with tarfile.open(path) as a:
+                for t in turns:
+                    c=json.load(a.extractfile(root+'/'+str(t)+'.response'))['choices'][0]
+                    rows=[(x['id'],x['function']['name'],json.loads(x['function']['arguments']))
+                          for x in c['message']['tool_calls']]
+                    sn=next((dict(snapshot_id=v['snapshot_id']) for _,n,v in rows if n=='surface_point'),None)
+                    s=instance()
+                    old=super(Presentation,s).parse_calls(c,sn,spatial=True)
+                    self.assertTrue(all(n=='invalid_batch' for _,n,_ in old))
+                    self.assertEqual(s.parse_calls(c,sn,spatial=True),rows)
+                    if sn:
+                        self.assertEqual(s.parse_calls(c,dict(snapshot_id='stale'),spatial=True),old)
+                tools=json.load(a.extractfile(root+'/1.wire'))['tools']
+                class Base: model_tools=tools
+                new=type('Probe',(Presentation,Base),{})().model_tools
+                self.assertEqual([k['function']['parameters'] for k in tools],
+                                 [k['function']['parameters'] for k in new])
+                grip=lambda x: next(k['function']['description'] for k in x if k['function']['name']=='gripper')
+                self.assertEqual(grip(new),GRIP)
+                self.assertLess(len(grip(new)),len(grip(tools)))
+
+    def test_no_write_or_lock_extension(self):
+        def refused(s,tool,args):
+            c=choice(('sensor_history',dict(step=1)),(tool,args))
+            self.assertTrue(all(n=='invalid_batch' for _,n,_ in s.parse_calls(c,None,spatial=True)))
+        for k in ('observe','move','maintain_pose','gripper','workspace','save_asset','surface_point'):
+            refused(instance(),k,{})
+        refused(instance(),'camera_state',{'bad':1})
+        for k in ('unknown','diagnostic','readonly','inflight','seen'):
+            s=instance()
+            setattr(s.log if k=='inflight' else s,k,{'1'} if k=='seen' else True)
+            refused(s,'camera_state',{})
+
+    def test_launch(self):
+        with patch('rua_r06.__main__.main') as p:
+            main(['panda','--','--help'])
+            p.assert_called_once_with(['panda','--','--help'])
+        with self.assertRaises(SystemExit):
+            main(['panda'])
