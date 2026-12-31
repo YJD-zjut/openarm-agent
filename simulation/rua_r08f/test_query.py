@@ -60,3 +60,57 @@ class Query(unittest.TestCase):
                 with self.assertRaises((ValueError,RuntimeError)):
                     self.attempt()
                 self.assertTrue(self.owner.isolated)
+
+
+class Selection(unittest.TestCase):
+    """OF058 trigger types using real Bound.select, never touching a writer."""
+    def setUp(self):
+        from rua_g2.body import Bound
+        from .desktop import local_actor
+        self.actor=local_actor('samples','archive','area')
+        self.sim=s=Bound.__new__(Bound)
+        s.snap=s.stamp='current'
+        s.ops=[1,2]
+        s.locked=False
+        s.d=SimpleNamespace(qpos=np.zeros(18),qvel=np.zeros(18),ctrl=np.zeros(16),time=1.)
+        s.scene_state=(s.d.time,s.d.qpos.tobytes(),len(s.ops))
+        identity=SimpleNamespace(snapshot_id=s.snap,state_id=s.snap,camera='d435',time_s=1.,frame='base')
+        s.cameras_by_id={(s.snap,'d435'):SimpleNamespace(identity=identity)}
+        s.views={'d435':[]}
+        s.targets={}
+        self.trace=[]
+        self.owner=Owner('selection',lambda *a,**kw:self.trace.append(kw))
+
+    def run_query(self,key,snapshot):
+        def dispatch(_,n,a):
+            return call_or_refusal(self.actor,self.sim,n,a,dict(search=[],observations=[],calls=[]))
+        return self.owner.invoke(key,'select_contact',dict(snapshot_id=snapshot,camera='d435',index=0),
+                                 dispatch,origin='native',snapshot=self.sim.snap,read_only=True)
+
+    def test_two_independent_preselection_misses(self):
+        for sid,error in [('old','stale_snapshot'),('current','inconsistent_patch')]:
+            r=self.run_query(sid,sid)
+            self.assertEqual(r['error'],error)
+            self.assertEqual(r['status'],'rejected')
+            self.assertFalse(r['dispatched'] or r['executed'] or self.owner.isolated)
+            self.assertFalse(self.sim.targets)
+        # A synthetic return, not a real operation and not a retry.
+        result=self.owner.invoke('new','execute_pose',{},lambda *a:{'status':'completed'},
+                                 origin='native',snapshot='current')
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(len(self.sim.ops),2)
+
+    def test_calibration_or_side_effect_still_quarantines(self):
+        for fault in ('identity','calibration','encoder','target','lock'):
+            with self.subTest(fault):
+                self.setUp()
+                def changed(*a):
+                    if fault=='encoder': self.sim.d.qvel[0]=1
+                    if fault=='target': self.sim.targets['new']={}
+                    if fault=='lock': self.sim.locked=True
+                    raise ValueError(dict(identity='identity_mismatch',
+                        calibration='calibration_changed').get(fault,'inconsistent_patch'))
+                self.actor.call=changed
+                with self.assertRaises(ValueError):
+                    self.run_query(fault,'current')
+                self.assertTrue(self.owner.isolated)

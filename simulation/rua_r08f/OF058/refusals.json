@@ -1,0 +1,159 @@
+{
+ "termination": "execution_unknown",
+ "operations": 5,
+ "trace": [
+  {
+   "turn": 23,
+   "cid": "call_de4bbcc18a534995b0153f81",
+   "tool": "get_robot_snapshot",
+   "args": {},
+   "stages": [
+    "committed",
+    "returned"
+   ],
+   "feedback": {
+    "snapshot_id": "8a2bc3d48c144c94b38b84dcb8877857",
+    "operation_number": 4,
+    "n_surfaces": {
+     "d415": 1,
+     "d435": 2
+    }
+   }
+  },
+  {
+   "turn": 27,
+   "cid": "call_21edafcb75024ba882c55edd",
+   "tool": "execute_pose",
+   "args": {
+    "snapshot_id": "8a2bc3d48c144c94b38b84dcb8877857",
+    "plan_id": "b04a64654e6f40deaaafdf1f2ce2bfa6",
+    "after_operation": 4,
+    "holding_state": "empty"
+   },
+   "stages": [
+    "committed",
+    "returned"
+   ],
+   "feedback": {
+    "status": "completed",
+    "error": {
+     "distance_m": 0.0003861815023084269,
+     "angle_rad": 0.0017896587387842909
+    },
+    "operation_number": 5
+   }
+  },
+  {
+   "turn": 28,
+   "cid": "call_573d7c299a314158ab4f6687",
+   "tool": "select_contact",
+   "args": {
+    "snapshot_id": "8a2bc3d48c144c94b38b84dcb8877857",
+    "camera": "d435",
+    "index": 0
+   },
+   "stages": [
+    "committed",
+    "unknown"
+   ],
+   "feedback": {
+    "error": "stale_snapshot"
+   }
+  },
+  {
+   "turn": 29,
+   "cid": "call_38da5cff777244b0a23d8564",
+   "tool": "get_robot_snapshot",
+   "args": {},
+   "stages": [
+    "committed",
+    "returned"
+   ],
+   "feedback": {
+    "snapshot_id": "812d8ec4b3874174a69024cf7911dfc6",
+    "operation_number": 5,
+    "n_surfaces": {
+     "d415": 2,
+     "d435": 0
+    }
+   }
+  },
+  {
+   "turn": 30,
+   "cid": "call_29f6c5f1a895408ba6ba58cf",
+   "tool": "select_contact",
+   "args": {
+    "snapshot_id": "812d8ec4b3874174a69024cf7911dfc6",
+    "camera": "d435",
+    "index": 0
+   },
+   "stages": [
+    "committed",
+    "unknown"
+   ],
+   "feedback": {
+    "error": "inconsistent_patch"
+   }
+  },
+  {
+   "turn": 31,
+   "cid": "call_f3d698dd435e4c2b92c41ba8",
+   "tool": "select_contact",
+   "args": {
+    "snapshot_id": "812d8ec4b3874174a69024cf7911dfc6",
+    "camera": "d415",
+    "index": 0
+   },
+   "stages": [
+    "committed",
+    "returned"
+   ],
+   "feedback": {}
+  },
+  {
+   "turn": 33,
+   "cid": "call_955d610c42b04c3f88382afe",
+   "tool": "plan_tcp_route",
+   "args": {
+    "snapshot_id": "812d8ec4b3874174a69024cf7911dfc6",
+    "frame": "base",
+    "translation_m": [
+     0.007,
+     0.055,
+     0.1
+    ],
+    "rotation_vector_rad": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stages": [
+    "committed",
+    "returned"
+   ],
+   "feedback": {
+    "snapshot_id": "812d8ec4b3874174a69024cf7911dfc6",
+    "operation_number": 5,
+    "route_found": true,
+    "plan_id": "752fa7b228aa4e84ba7066193ad2edc4"
+   }
+  },
+  {
+   "turn": 34,
+   "cid": "call_43f8796f0f1e4a03b55af3c4",
+   "tool": "execute_pose",
+   "args": {
+    "snapshot_id": "812d8ec4b3874174a69024cf7911dfc6",
+    "plan_id": "752fa7b228aa4e84ba7066193ad2edc4",
+    "after_operation": 5,
+    "holding_state": "empty"
+   },
+   "stages": [],
+   "feedback": {
+    "error": "unavailable call ownership",
+    "execution_unknown": true
+   }
+  }
+ ]
+}

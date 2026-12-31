@@ -19,19 +19,33 @@ def query_state(s):
             s.d.qpos.tobytes(), s.d.qvel.tobytes())
 
 
+# Bound.select -> measure: these refusals precede contact_ref issuance.
+# Calibration and identity faults, registration or state mutations and writes
+# retain their original isolation behaviour. See OF058.
+_SELECTION_MISSES=frozenset({
+    'stale_snapshot','inconsistent_patch','incomplete_patch','select_pixel_or_index',
+    'invalid_or_occluded_pixel','pixel_box','expected finite 3-vector',
+})
+
+
 def call_or_refusal(actor, s, tool, args, events):
     """Preserve the owner when a checked read-only query has no solution.
 
     No class of exception by itself establishes that an execution did not
     happen. In particular this function never translates writer failures.
     """
-    if tool in actor.writes or tool not in ('prepare_grasp_preview', 'check_motion', 'plan_center'):
+    select=tool=='select_contact'
+    if tool in actor.writes or not (select or tool in ('prepare_grasp_preview','check_motion','plan_center')):
         return actor.call(s, tool, args, events)
     before=query_state(s)
+    if select:
+        targets=tuple(s.targets)
     try:
         return actor.call(s, tool, args, events)
     except ValueError as exc:
         if s.locked or before!=query_state(s):
+            raise
+        if select and (str(exc) not in _SELECTION_MISSES or tuple(s.targets)!=targets):
             raise
         # Public diagnostics only, as in study.run. No candidate is retried.
         return dict(error=str(exc)[:220], status='rejected', executed=False,
