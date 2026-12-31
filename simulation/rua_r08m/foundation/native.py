@@ -83,6 +83,7 @@ class Native:
         self.pending=[]
         self.job=None
         self.receipts={}
+        self.issued={}
         self.events=(sim.run/'runtime.jsonl').open('x')
         self.mode=actor.initial_feedback
         self.window=actor.initial_context
@@ -111,6 +112,9 @@ class Native:
         elif self.window in ('archive','series'):
             from rua_r08f.prior import archive
             data=dict(data,messages=archive(hist,self.receipts,keep_series=self.window=='series'))
+        elif self.window=='journal':
+            from rua_r08f.journal import project as journal
+            data=dict(data,messages=journal(hist,self.receipts))
         elif self.window=='full':
             data=dict(data,messages=hist)
         self.primary={k:v for k,v in data.items() if k!='messages'}
@@ -335,6 +339,8 @@ class Native:
                 self.owner.isolated=True
                 value['execution_unknown']=True
                 self.emit('unbound_execution',cid=cid)
+        if self.window=='journal':
+            self.issued[cid]=dict(tool=tool,arguments=json.loads(json.dumps(args,allow_nan=False)))
         self.receipts[cid]={k:v for k,v in value.items() if not k.startswith('_')}
         return value
 

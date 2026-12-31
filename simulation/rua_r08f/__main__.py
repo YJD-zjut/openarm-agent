@@ -41,7 +41,7 @@ def main(argv=None):
         parser.add_argument('--fixture',choices=['ordinary','pulse','unrelated','steady'],default='ordinary')
         parser.add_argument('--defer-visual',action='store_true')
         parser.add_argument('--geometry',choices=['raw','bound','desk','area'],default='raw')
-        parser.add_argument('--history',choices=['compact','archive','series'],default='compact')
+        parser.add_argument('--history',choices=['compact','archive','series','journal'],default='compact')
         parser.add_argument('--feedback',choices=['visual','samples','live','serial','off'],default='visual')
         return start(**vars(parser.parse_args(argv[3:])))
     if argv[:2]==['openarm','--'] and len(argv)>2:

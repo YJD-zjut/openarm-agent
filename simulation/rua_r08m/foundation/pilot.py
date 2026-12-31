@@ -114,7 +114,11 @@ class Pilot(RouteAPI,Historical):
             old=self.runtime.receipts.get(args['call_id'])
             if old is None:
                 return dict(error='no_prior_receipt',executed=False)
-            return dict(historical=True,receipt=old,executed=False,action_snapshot=False)
+            record=dict(historical=True,receipt=old,executed=False,action_snapshot=False)
+            request=getattr(self.runtime,'issued',{}).get(args['call_id'])
+            if request is not None:
+                record['issued']=request
+            return record
         value=super().call(s,name,args,events)
         # The same known table and robot geometry for every normal photograph.
         # Availability of this description must not encode a private binding.
