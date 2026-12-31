@@ -44,7 +44,7 @@ def inspect_policy(policy, body=Pair.sim_class):
     print(json.dumps(report, ensure_ascii=False))
 
 
-def main(factory=Layout):
+def main(factory=Layout, *, argv=None):
     p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('tag')
     p.add_argument('--check', action='store_true')
@@ -52,7 +52,7 @@ def main(factory=Layout):
     p.add_argument('--semantic-port', type=int)
     p.add_argument('--deployment-file')
     p.add_argument('--request-journal')
-    a = p.parse_args()
+    a = p.parse_args(argv)
     policy = factory(task=(HERE / 'relocate.txt').read_text().strip(), semantic_port=a.semantic_port or 0)
     if a.check:
         return inspect_policy(policy, factory.sim_class)

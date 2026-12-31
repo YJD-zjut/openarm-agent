@@ -100,3 +100,56 @@ def visual_wire(primary, instruction, tool, args, sample, images):
              'No result is known yet. Do not issue commands.'),
         dict(role='user',content=[dict(type='text',text=compact(dict(
             tasks=instruction,active=dict(tool=tool,arguments=args),sample=sample))),*images])])
+
+def highlights(seq):
+    """Rank appearance contrast per source patch. No object class or pass/fail.
+
+    Reuse R07-B's chromatic contrast (range across RGB changes). Here rank
+    summaries of projected patches, not full pixels and not object identity.
+    Retain first, last and one maximum per source. All frames remain available.
+    """
+    rows=seq['samples']
+    keep={0,len(rows)-1}
+    peaks={}
+    for i,(_,_,measurements) in enumerate(rows):
+        for j,p in enumerate(measurements or []):
+            if len(p)!=5:
+                continue
+            d=[x-y for x,y in zip(p[3],p[4],strict=True)]
+            contrast=max(d)-min(d)
+            if j not in peaks or contrast>peaks[j][0]:
+                peaks[j]=(contrast,i)
+    keep.update(i for _,i in peaks.values())
+    if len(keep)==len(rows):
+        return seq
+    return dict(seq,samples=[rows[i] for i in sorted(keep)],total=len(rows),
+        selection='first, last, peak RGB chroma change per projected surface. See full_receipt for all samples.')
+
+
+def scan(hist,receipts):
+    """Optional, reversible transport view, only for receipts present in this session."""
+    from rua_r05.snapshot_context import project
+    out=index(project(hist))
+    for j,m in enumerate(out):
+        if m['role']!='tool' or m['tool_call_id'] not in receipts:
+            continue
+        cid=m['tool_call_id']
+        v=json.loads(m['content'])
+        # Leave refused, halted and partial results verbatim. Unknown always
+        # stops before scheduling the next actor. Never squash explicit reads.
+        if (v.get('status')!='completed' or v.get('partial') or v.get('halted')
+                or v.get('execution_unknown') or not v.get('motion_readback')):
+            continue
+        o=dict(v,full_receipt=cid)
+        # Raw joint state and duplicate pose remain recoverable. Keep the
+        # actual delta in Base and TCP, end FK, slider progression and lock.
+        o.pop('body',None)
+        if isinstance(o.get('execution_guard_state'),dict):
+            o['execution_guard_state']={k:w for k,w in o['execution_guard_state'].items()
+                                         if k!='body_measurement'}
+        if 'sequence' in o:
+            o['sequence']=highlights(o['sequence'])
+        if o.get('uncommitted') and o.get('feedback_during')==o['uncommitted'].get('source'):
+            o['uncommitted']=dict(o['uncommitted'],source=o['feedback_during']['evidence_id'])
+        out[j]=dict(m,content=compact(o))
+    return out
