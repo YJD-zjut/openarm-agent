@@ -6,7 +6,7 @@ from backend import SCHEMA
 from agent import spec
 from rua_r05m.placement_preview import geometry
 from rua_r08m.west import Historical
-from rua_r08m.episode import main
+from rua_r08m.episode import main as run_tasks
 from .native import Native
 from .signals import recall
 from .grip import finger_limits
@@ -22,7 +22,7 @@ QUERY['properties']['action']['enum']=['move_relative']
 QUERY['properties'].pop('gripper_command')
 
 
-class Body(Routed,Historical.sim_class):
+class NativeMotion:
     on_progress=None
 
     def check_motion(self,**args):
@@ -30,10 +30,22 @@ class Body(Routed,Historical.sim_class):
         T,_=self._relative_kinematics(args)
         return dict(feasible=True,goal_tcp=T.tolist(),executed=False)
 
+    def _integrate(self):
+        # Like Live._integrate, observe the previous, already guarded state.
+        # Some controllers consume a multi-step dwell in one call to step(n).
+        # Do not split that call: it may also drain a controller queue.
+        if self.on_progress is not None and getattr(self,'sample_settling',False):
+            self.on_progress()
+        super()._integrate()
+
     def step(self,n):
         super().step(n)
         if n and self.on_progress is not None:
             self.on_progress()
+
+
+class Body(NativeMotion,Routed,Historical.sim_class):
+    """Original research body kept for matched comparisons."""
 
 
 class Pilot(RouteAPI,Historical):
@@ -115,6 +127,23 @@ class Pilot(RouteAPI,Historical):
         if n=='review_feedback':
             return result.pop('_images',[])
         return super().images_for(s,n,a,result)+images
+
+
+def main(factory=Pilot):
+    # Shared rua_r08f forwards the native backend arguments, unchanged.
+    import argparse
+    parser=argparse.ArgumentParser(add_help=False,allow_abbrev=False)
+    parser.add_argument('--lowering',choices=('original','encoder-ruckig'),default='original')
+    parser.add_argument('--observations',choices=('midpoint','stream'),default='midpoint')
+    parser.add_argument('--feedback',choices=('off','samples','visual','live','end','serial'))
+    parser.add_argument('--history',choices=('index','full','compact'))
+    opts,rest=parser.parse_known_args()
+    from .profile import configure
+    cls=configure(factory,**vars(opts))
+    if opts.lowering=='encoder-ruckig':
+        from .retime import load
+        load()
+    return run_tasks(cls,argv=rest)
 
 
 if __name__=='__main__':

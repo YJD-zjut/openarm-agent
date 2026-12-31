@@ -97,7 +97,7 @@ def feedback(sim,op):
                         'Position near a command alone cannot show grip, slip, release or object identity.')
 
 
-def exposure(sim, cid, attempt, when):
+def exposure(sim, cid, attempt, when, *, cameras=('d415','d435'), observer=None):
     """Render on owning thread from a synchronous scratch FK. Never call get_robot_snapshot.
 
     A packet is historical evidence, not a refreshed snapshot or an execution
@@ -122,7 +122,7 @@ def exposure(sim, cid, attempt, when):
     meta=dict(public=public,call_id=cid,run=sim.run.name,sampled_ns=start,
               q_rad=d.qpos[9:16].tolist(),T_base_tcp=tcp.tolist(),views={})
     images=[]
-    for name in ('d415','d435'):
+    for name in cameras:
         t=monotonic_ns()
         rgb,z,T=capture(sim.m,d,sim.renderer,name)
         buf=BytesIO()
@@ -149,6 +149,11 @@ def exposure(sim, cid, attempt, when):
             if name=='d435':
                 public['wrist_gap']={k:v for k,v in gap.items() if k not in (
                     'slider_mm','tcp_xyz_mm_p10_50_90')}
+        if observer is not None and name=='d415':
+            try:
+                public['reprojected']=observer(rgb,z,intr,T,sid,public['sim_s'])
+            except (ValueError,IndexError,TypeError,ArithmeticError) as exc:
+                public['reprojection_unavailable']=type(exc).__name__
         images += [dict(type='text',text=name),dict(type='image_url',
             image_url=dict(url='data:image/png;base64,'+base64.b64encode(pixels).decode('ascii')))]
     assert sim.d.time==d.time and np.array_equal(sim.d.qpos,d.qpos)
@@ -171,7 +176,7 @@ def check_source(run, sid):
 def recall(run,evidence_id,camera,pixels=()):
     sid=evidence_id
     path,meta=check_source(run,sid)
-    if camera not in ('d415','d435'):
+    if camera not in ('d415','d435') or camera not in meta['views']:
         raise ValueError('unknown camera')
     raw=(path/f'{camera}.png').read_bytes()
     if hashlib.sha256(raw).hexdigest()!=meta['views'][camera]['png_sha256']:

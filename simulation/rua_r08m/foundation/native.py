@@ -46,7 +46,12 @@ class Native:
         self.events=(sim.run/'runtime.jsonl').open('x')
         self.mode=actor.initial_feedback
         self.window=actor.initial_context
-        self.emit('native_started',mode=self.mode,context=self.window)
+        self.timeline=None
+        if getattr(actor,'streamed',False):
+            from .timeline import Timeline
+            self.timeline=Timeline(sim)
+            sim.sample_settling=True
+        self.emit('native_started',mode=self.mode,context=self.window,stream=self.timeline is not None)
         sim.on_progress=self.progress
 
     def emit(self,event,**data):
@@ -60,6 +65,9 @@ class Native:
         self.instructions=[m['content'] for m in hist if m['role']=='user' and isinstance(m['content'],str)]
         if self.window=='index':
             data=dict(data,messages=index(hist))
+        elif self.window=='compact':
+            from .context import scan
+            data=dict(data,messages=scan(hist,self.receipts))
         elif self.window=='full':
             data=dict(data,messages=hist)
         self.primary={k:v for k,v in data.items() if k!='messages'}
@@ -108,20 +116,36 @@ class Native:
         s=self.sim
         if not s.ops or s.ops[-1]['operation_number']!=x['operation']:
             return
+        if self.timeline and s.d.time<=x.get('last_s',x['start_s']):
+            return
+        x['last_s']=float(s.d.time)
         # Called only after the original controller and all checks returned for
         # this physical step. No sleeping, handshakes or additional integration.
         x['last_ns']=monotonic_ns()
         if 'first_ns' not in x:
             x.update(first_ns=x['last_ns'],attempt=s.ops[-1]['attempt_id'])
-        if (self.mode not in ('live','serial','visual','samples') or 'capture' in x or not s.stages):
+        if self.mode not in ('live','serial','visual','samples'):
             return
-        st=s.stages[-1]
-        if ('duration_ms' not in st or st['initial_time']<x['start_s'] or
+        st=s.stages[-1] if s.stages else {}
+        stream=self.timeline
+        extra='capture' in x
+        if stream is not None:
+            if s.d.time+1e-10 < x.get('next_s',x['start_s']+stream.period):
+                return
+            x['next_s']=float(s.d.time)+stream.period
+        elif (extra or 'duration_ms' not in st or st['initial_time']<x['start_s'] or
                 (s.d.time-st['initial_time'])*2000<st['duration_ms']):
             return
-        x['capture']='attempted'
         try:
-            meta,pics=exposure(s,x['cid'],x['attempt'],st['label'])
+            label=st.get('label','motion') if st.get('initial_time',-1)>=x['start_s'] else 'motion'
+            meta,pics=exposure(s,x['cid'],x['attempt'],label,
+                cameras=('d415',) if extra else ('d415','d435'),
+                observer=stream.measure if stream else None)
+            if stream:
+                self.samples.append(meta['public'])
+            if extra:
+                self.emit('stream_exposure',**meta)
+                return
             x['capture']=meta['public']
             self.emit('early_exposure',**meta)
             self.early_images=pics
@@ -190,6 +214,7 @@ class Native:
         x=dict(turn=i,cid=cid,tool=tool,args=args,start_s=s.d.time,operation=len(s.ops)+1)
         if write:
             self.active=x
+            self.samples=[]
             self.early_images=None
         def dispatch(key,name,a):
             value=self.actor.call(s,name,a,self.ev)
@@ -220,6 +245,14 @@ class Native:
                         self.active=None
                 self.future=None
         value=observable(receipt)
+        stream=self.timeline
+        if stream and tool in ('get_robot_state','get_robot_snapshot') and 'tcp_position_base_m' in value:
+            value['from_origin']=stream.from_origin(value['tcp_position_base_m'])
+            if tool=='get_robot_snapshot' and value.get('snapshot_id'):
+                try:
+                    stream.observe(s,value)
+                except (KeyError,IndexError,TypeError,AttributeError,ValueError) as exc:
+                    self.emit('anchor_unavailable',cid=cid,error=type(exc).__name__)
         if write:
             bound=bool(not self.owner.isolated and x.get('attempt') and s.ops and
                         s.ops[-1]['attempt_id']==x['attempt']==receipt.get('attempt_id') and
@@ -227,9 +260,14 @@ class Native:
                         s.ops[-1]['status']==receipt.get('status'))
             if bound:
                 value['motion_readback']=feedback(s,s.ops[-1])
+                if stream:
+                    value['from_origin']=stream.from_origin(value['motion_readback']['observed_end']['tcp_base_m'])
+                    if self.samples and not s.locked:
+                        value['sequence']=stream.sequence(self.samples,stream.period)
                 if self.mode!='off' and not s.locked:
                     try:
-                        meta,images=exposure(s,cid,x['attempt'],'after_return')
+                        meta,images=exposure(s,cid,x['attempt'],'after_return',
+                                             observer=stream.measure if stream else None)
                         self.emit('end_exposure',**meta)
                         value['feedback_end']=meta['public']
                         value['_feedback_images']=images

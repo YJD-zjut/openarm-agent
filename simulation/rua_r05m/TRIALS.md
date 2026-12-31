@@ -533,3 +533,5 @@ M02-R08F23 M02-R08F24 [Monitor] 同 F21/22 两个既有隔离开发者布局只�
 M02-R08F25 M05-R08COPYG [Monitor] 只读同布局八个实例首下放前逐样本对齐、下放/释放/撤离和保持定量对账，原 F21–24 四份原始实例同目录私有异机逐文件 SHA 核验。
 
 M05-R08F26 M05-R08F27 [Monitor] E10 steady 与 E11 unrelated 各只读原档，按 F20 原调度与物效核算。原有口径、已确认前缀与未知隔离，不以方向误差的符号认定到达。
+
+M01-R08F28 M01-R08F29 M01-R08F30 M01-R08F31 M01-R08F32 [Monitor] 本机隔离 stream_check 对照，E5 首个已确认指令，合成协议，不连接任何模型。顺次 encoder visual、encoder unknown、steady visual、pulse visual、unrelated visual。只换读侧按 Live 原 0.25 仿真秒时钟，核峰值历史索引、全量回看、实际原件、信息机会和物理同前缀，encoder 同用 F23–24 候选身体，原版保留。

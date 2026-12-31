@@ -63,9 +63,12 @@ if __name__=='__main__':
     parser.add_argument('--semantic-port',type=int,required=True)
     parser.add_argument('--deployment-file',required=True)
     parser.add_argument('--request-journal',required=True)
+    parser.add_argument('--stream',action='store_true')
     a=parser.parse_args()
     library()
-    actor=Fixture(task=TASK,semantic_port=a.semantic_port)
+    from .profile import configure
+    cls=configure(Fixture,observations='stream',history='compact') if a.stream else Fixture
+    actor=cls(task=TASK,semantic_port=a.semantic_port)
     actor.case=a.case
     actor.initial_feedback=a.feedback
     client=build_client(a.tag,a.vlm_port,a.deployment_file,a.request_journal)
