@@ -10,6 +10,12 @@ from rua_r06.reconcile import check,lines
 def measure(root):
     ledger=lines(next(root.glob('?'*32+'.jsonl')))
     check(ledger[-1]['kind']=='end','not closed')
+    return dict(received(root,ledger),unknown=ledger[-1]['unknown'],
+                first_timed_event_to_end_s=(ledger[-1]['wall_ns']-next(e['wall_ns'] for e in ledger if 'wall_ns' in e))/1e9)
+
+
+def received(root,ledger):
+    """Complete, charged requests only. Caller must separately account for any open tail."""
     totals=Counter()
     costs={}
     reads=[]
@@ -62,8 +68,7 @@ def measure(root):
     check(audit[0]['action']=='reset' and all(a['end']==b['start'] for a,b in zip(audit,audit[1:])),'steps')
     return dict(run=root.name,main=totals,by_phase=[dict(goal=g,isolated=i,**s)
                 for (g,i),s in costs.items()],memory_calls=reads,
-                control_steps_including_reset=audit[-1]['end'],unknown=ledger[-1]['unknown'],
-                first_timed_event_to_end_s=(ledger[-1]['wall_ns']-next(e['wall_ns'] for e in ledger if 'wall_ns' in e))/1e9,
+                control_steps_including_reset=audit[-1]['end'],
                 scope='Main model only. Tool exposure and call selection are not evidence of adoption.')
 
 

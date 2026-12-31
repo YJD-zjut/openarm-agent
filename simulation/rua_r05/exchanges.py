@@ -22,6 +22,11 @@ def unique(rows, key):
 def panda(events, audits):
     if events[-1]['kind']!='end':
         raise ValueError('unfinished ledger')
+    return panda_links(events,audits)
+
+
+def panda_links(events,audits):
+    """Validate a closed set of executions only. No claim about session termination."""
     index=unique(events,'id')
     def by(kind):
         return unique((e for e in events if e['kind']==kind),'execution')

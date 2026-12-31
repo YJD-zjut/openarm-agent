@@ -32,11 +32,16 @@ def digest(p):
 
 def stream(root,ev):
     """Validate the actual SSE, not just the locally reconstructed reply."""
+    check(len([e for e in ev if e['kind']=='stream_send'])==len(list(root.glob('*.sse'))),'stream coverage')
+    return completed_streams(root,ev)
+
+
+def completed_streams(root,ev):
     runs=[]
     first={x['turn']:x for x in ev if x['kind']=='stream_send'}
     pre={x['turn']:x for x in ev if x['kind']=='preflight'}
     done=[x for x in ev if x['kind']=='stream_end']
-    check(len(done)==len(first)==len(pre)==len(list(root.glob('*.sse'))),'streams')
+    check(len(done)==len(first)==len(pre),'streams')
     for i,row in enumerate(done,1):
         check(row['turn']==i and pre[i]['wall_ns']<=first[i]['send_ns']<=row['first_token_ns']<=
               row['completed_ns']<=row['collected_ns'],'timing')
