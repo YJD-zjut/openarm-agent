@@ -151,16 +151,21 @@ class LocalPilot(Pilot):
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False):
     base=LocalPilot
-    if geometry in ('bound','desk'):
+    if geometry in ('bound','desk','area'):
         from .reach import Reach
         class Measured(Reach, LocalPilot):
             pass
         base=Measured
     elif geometry!='raw':
         raise ValueError(geometry)
+    if geometry=='area':
+        from .area import BodyHints
+        class Guide(BodyHints,base):
+            pass
+        base=Guide
     build=configure(base,observations='stream',lowering='encoder-ruckig',
                     history=history,feedback=feedback)
-    if geometry=='desk':
+    if geometry in ('desk','area'):
         from .table_reference import IndependentPlane
         class Desk(IndependentPlane,build.sim_class):
             pass
