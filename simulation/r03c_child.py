@@ -26,12 +26,8 @@ def scalar_text(value):
         raise ValueError('str expects a JSON scalar')
     return str(value)
 
-def run():
-    resource.setrlimit(resource.RLIMIT_CPU,(CPU,CPU))
-    resource.setrlimit(resource.RLIMIT_AS,(MIB<<20,MIB<<20))
-    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-    data=json.loads(input())
-    tree=ast.parse(data['code'])
+def validate(code):
+    tree=ast.parse(code)
     if any(isinstance(n,ast.Name) and n.id.startswith('_') for n in ast.walk(tree)):raise ValueError('private')
     tree=ast.fix_missing_locations(DataMethods().visit(tree))
     allowed=(ast.Module,ast.Assign,ast.Expr,ast.Name,ast.Load,ast.Store,ast.Constant,ast.List,
@@ -47,13 +43,40 @@ def run():
             raise ValueError('unsupported function: '+getattr(node.func,'id','indirect call')[:60])
         if isinstance(node,ast.Name) and isinstance(node.ctx,ast.Store) and node.id in funcs:
             raise ValueError('reserved')
+    return tree,funcs
+
+
+def run():
+    resource.setrlimit(resource.RLIMIT_CPU,(CPU,CPU))
+    resource.setrlimit(resource.RLIMIT_AS,(MIB<<20,MIB<<20))
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    data=json.loads(input())
+    if 'validate_cell' in data:
+        # This process has no access to an actuator. Validate the whole cell,
+        # including its yet-to-run suffix, *before* the caller grants any RPC.
+        tree,_=validate(data['validate_cell'])
+        compile(tree,'workspace','exec')
+        bodies=[]
+        for src in data['chunks']:
+            part,_=validate(src)
+            compile(part,'workspace','exec')
+            bodies.extend(part.body)
+        send(equivalent=ast.dump(tree)==ast.dump(ast.Module(body=bodies,type_ignores=[])))
+        return
+    _,funcs=validate('')
     env={'__builtins__':{},**funcs,'saved':data['saved'],'result':None}
-    exec(compile(tree,'workspace','exec'),env)
-    key='result'
-    if data.get('output_alias') and 'out' in env and not any(
-            isinstance(n,ast.Name) and n.id=='result' and isinstance(n.ctx,ast.Store)
-            for n in ast.walk(tree)):
-        key='out'
+    assigned=False
+    stream=data.get('stream') is True
+    while True:
+        part=json.loads(input()) if stream else data
+        if stream and 'seal' in part:break
+        tree,_=validate(part['code'])
+        assigned |= any(isinstance(n,ast.Name) and n.id=='result' and isinstance(n.ctx,ast.Store)
+                        for n in ast.walk(tree))
+        exec(compile(tree,'workspace','exec'),env)
+        if not stream:break
+        send(ready=True)
+    key='out' if data.get('output_alias') and 'out' in env and not assigned else 'result'
     send(result=env[key])
 if __name__=='__main__':
     try:run()

@@ -16,6 +16,7 @@ from rua_r05.workspace import Session
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--id', required=True)
+    p.add_argument('--stream-workspace', action='store_true')
     p.add_argument('--scene', required=True)
     p.add_argument('--task-file', type=Path, required=True)
     p.add_argument('--followup-task-file', type=Path, action='append', default=[], help='Further user goals after each terminal answer')
@@ -189,6 +190,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             policy=type('GridCoverage',(Coverage,policy),{})
         s = policy(b, 'conditional')
         s.foundation_enabled=a.id.startswith('R08SF')
+        s.stream_enabled=s.foundation_enabled and getattr(a,'stream_workspace',False)
         s.release_scope=a.release_scope
         s.dispatch_scope=a.dispatch_scope
         s.goal_header=a.goal_header

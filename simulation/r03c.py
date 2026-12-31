@@ -147,7 +147,11 @@ class Workspace(Batch):
                 result=dict(last=self.follow(a,invoke))
             else:
                 if set(a)!={'key','code'} or type(a['key'])!=str or type(a['code'])!=str:raise ValueError('key/code')
-                result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False),limits=getattr(self,'sandbox_limits',None))
+                cell=getattr(self,'pending_cell',None)
+                if cell is not None:
+                    result=cell.finish(cid,a,invoke)
+                else:
+                    result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False),limits=getattr(self,'sandbox_limits',None))
                 if 'result' in result:self.saved[a['key']]=result['result']
         except ValueError as e:
             if self.log.inflight or self.unknown:raise

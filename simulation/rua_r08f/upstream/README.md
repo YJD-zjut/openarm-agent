@@ -1,0 +1,3 @@
+# Unmodified upstream file
+
+[PyRUA-Lean skydive/stream_parser.py](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/a99f7520256e656236c40364b8a224339b2d0cae/src/pyrualean/skydive/stream_parser.py) © 2026 PyRUA-Lean Contributors. Apache 2.0, original LICENSE and NOTICE included. Git blob 589a60f5eecbb8db7c19ab8612f8ffd8dbbc4924. Only this standard-library parser is vendored. No weights, vendored robot stacks, XR-RUA or perception models included. EvoRUA imports the JSON decoder and Python statement splitter, keeps Basalt's own native tool collector and its original guarded simulator dispatcher. No upstream code modified.

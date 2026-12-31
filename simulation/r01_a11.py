@@ -208,8 +208,13 @@ def trial(s, task, deadline, *, core_request=None, followup_tasks=()):
     if any(not isinstance(task, str) or not task.strip() for task in followup_tasks):
         raise ValueError("invalid follow-up task")
     followups = iter(followup_tasks)
-    return _trial_loop(s, opening(s, task), deadline, core_request, followups,
-                       slots=getattr(s,"decision_slots",20))
+    try:
+        return _trial_loop(s, opening(s, task), deadline, core_request, followups,
+                           slots=getattr(s,"decision_slots",20))
+    finally:
+        if getattr(s,'stream_enabled',False):
+            from rua_r08f.stream import discard
+            discard(s)
 
 
 def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
@@ -240,6 +245,10 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             payload, offer = prepare_request(payload, **core_request)
         if hasattr(s,"prepare_context"):payload=s.prepare_context(payload,spent)
         wire = compact(payload)
+        if getattr(s,'stream_enabled',False):
+            if not getattr(s,'foundation_enabled',False):
+                raise ValueError('unbound stream')
+            wire['stream']=True
         raw = json.dumps(wire).encode()
         (s.arm.run / f"{turn}.wire").write_bytes(raw)
         if offer is not None:
@@ -254,7 +263,11 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
         if not 0 < n <= 32768 - wire["max_tokens"] or (limit is not None and spent + n + 4096 > limit):
             raise RuntimeError("token reservation")
         try:
-            status, b = send_http(raw, remaining(deadline),**getattr(s,'request_limits',{}))
+            if getattr(s,'stream_enabled',False):
+                from rua_r08f.stream import send
+                status,b=send(s,turn,raw,remaining(deadline),**getattr(s,'request_limits',{}))
+            else:
+                status, b = send_http(raw, remaining(deadline),**getattr(s,'request_limits',{}))
         except OSError as exc:
             s.event("delivery_unknown",turn=turn,wire=sha(raw),error=type(exc).__name__)
             raise
@@ -325,6 +338,9 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             if getattr(s,"extra",None):
                 images.append(s.extra)
                 s.extra=None
+        if getattr(s,'stream_enabled',False):
+            from rua_r08f.stream import discard
+            discard(s)
         messages.extend(images)
     if getattr(s,"terminal_report",False) and not s.unknown and not s.log.inflight and not core_request:
         return s.closeout(messages,spent,deadline)
