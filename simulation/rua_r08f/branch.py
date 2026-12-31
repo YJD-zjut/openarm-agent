@@ -1,6 +1,5 @@
-"""Matched S005 empty-hand control experiment. No model or controller fallback."""
+"""Matched S005 / F014 empty-hand control experiment. No model or controller fallback."""
 from pathlib import Path
-from hashlib import sha256
 import gzip
 import json
 import os
@@ -11,12 +10,50 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from rua_r08.route_probe import Body,Session,source,Static,pins,config
 from rua_r08f.release import TRACE,LOAD,verify_boxes,read,lines,panda
-from rua_r08f.tracking import PROFILE,require,matches,command
+from rua_r08f.tracking import SOURCES,require,matches,command
 from rua_r08f.ledger import export,digest
 
 ORIGINAL=Path('runs/44406922289843c38a2b31e32a5bca22')
 PROJECTED=Path('runs/11b1082ea6a24c74b26ee5a2386e4683')
-PARTS={'F015':5}
+CASES={'F015':('R08Y',5),'F016':('R08Z',14)}
+
+
+def inputs(tag):
+    scene,n=CASES[tag]
+    profile,run,first,cut=SOURCES[scene]
+    ref=Path('runs')/run
+    if scene=='R08Y':
+        seq=parent()
+        return scene,n,profile,ref,first,cut,seq[:-1],seq[-1][0]['args'],seq[-1][2]['cmd']
+    # Only consult a fully accounted, issued early command, never the missing suffix.
+    hashes={k:v for v,k in (line.split('  ',1) for line in
+                 Path('rua_r08f/F014/originals.sha256').read_text().splitlines())}
+    events=next(ref.glob('?'*32+'.jsonl'))
+    for file in (events,ref/'control/audit.jsonl',ref/'actual.xml',ref/TRACE,ref/LOAD):
+        require(hashes[file.relative_to('runs').as_posix()]==digest(file),'F014 source')
+    verify_boxes(ref/'actual.xml',scene)
+    ev=lines(events)
+    op=lines(ref/'control/audit.jsonl')[first]
+    key=op['receipt']['execution']
+    idx={x['id']:x for x in ev}
+    intent=idx[idx[key]['decision']]['intent']
+    d,=[e for e in ev if e['kind']=='dispatch' and e['execution']==key]
+    require(intent['name']=='move' and op['start']==cut and op['cmd']==d['cmd'] and
+            op['error']=='endpoint_residual' and op['receipt']['status']=='segment_finished','original command')
+    return scene,n,profile,ref,first,cut,[],intent['args'],op['cmd']
+
+
+def candidates(k,q0,target):
+    # Probe both signs within the wrist range, including every rejected solution.
+    results=[]
+    for angle in (q0[-1],.7*k.lo[-1],.7*k.hi[-1]):
+        seed=q0.copy()
+        seed[-1]=angle
+        q,mm,rad=k.ik(seed,target)
+        hits=k.inspect([q0,q])
+        results.append(dict(seed=seed.tolist(),q=q.tolist(),mm=mm,rad=rad,static=hits,
+                            valid=bool(mm<=1 and rad<=.01 and hits['hit_samples']==0)))
+    return results
 
 
 def parent():
@@ -29,16 +66,25 @@ def parent():
     return list(source(ORIGINAL))
 
 
-def plan(n,root,cmd):
+def plan(tag,root,cmd):
+    scene,n=CASES[tag]
+    profile,parent_id,first,cut=SOURCES[scene]
+    ref=Path("runs")/parent_id
     start=monotonic()
-    frames=(ORIGINAL/TRACE).read_bytes().splitlines()
-    k=Static(ORIGINAL/'actual.xml')
-    state=np.array(json.loads(frames[262])['state'][1:k.m.nq+1])
-    # Use exactly T002's FK reference for IK, and the true post-263 scene for collision.
+    frames=(ref/TRACE).read_bytes().splitlines()
+    k=Static(ref/'actual.xml')
+    state=np.array(json.loads(frames[cut-1])['state'][1:k.m.nq+1])
+    # Retain T002 FK for the old control, inspect at each real frozen state.
     k.reset(k.d.qpos.copy())
     q0=state[:7]
     seed=np.array(json.loads(frames[9])['state'][1:8])
     target=(np.array(cmd['xyz']),Rotation.from_quat(cmd['quat']))
+    tries=[]
+    if scene=='R08Z':
+        k.reset(state)
+        tries=candidates(k,q0,target)
+        chosen=min((r for r in tries if r['valid']),key=lambda r:r['static']['length_rad'])
+        seed=np.array(chosen['seed'])
     q,mm,rad=k.ik(seed,target)
     require(mm<=1 and rad<=.01,'IK')
     k.reset(state)
@@ -51,48 +97,47 @@ def plan(n,root,cmd):
         x,r=k.fk(v)
         pose=cmd if i==n else dict(xyz=x.tolist(),quat=r.as_quat().tolist())
         nodes.append(dict(q=v.tolist(),**pose))
-    if n==5:
+    if scene=='R08Y' and n==5:
         # Same three declared targets as the T002 projection up to its first miss.
         rows=lines(PROJECTED/'control/audit.jsonl')[10:]
         require(len(rows)==3 and all(matches(r['cmd'],w) for r,w in zip(rows,nodes)),'T002 controls')
-    return dict(profile=PROFILE,parent=ORIGINAL.name,run=root.name,method='robosuite JOINT_POSITION',
+    return dict(profile=profile,parent=parent_id,candidates=tries,run=root.name,method='robosuite JOINT_POSITION',
                 static=check,q0=q0.tolist(),seed=seed.tolist(),nodes=nodes,ik_mm=mm,ik_rad=rad,
                 planning_s=monotonic()-start,diagnostic_only=True)
-
-
-class Joint(Body):
-    worker_flags=PROFILE
 
 
 def run(tag):
     require(os.environ['EVORUA_R08F_LOADS']=='by-slot' and __debug__,'audit flags')
     pins()
-    src=parent()
-    plan0=plan(PARTS[tag],Path('preflight'),src[-1][2]['cmd'])
+    scene,n,profile,reference,first,cut,src,final,cmd=inputs(tag)
+    plan0=plan(tag,Path('preflight'),cmd)
+    class Joint(Body):
+        worker_flags=profile
     with Path('runs/g-attempt-R08'+tag).open('x') as f:
-        json.dump(dict(tag=tag,parent=ORIGINAL.name,parts=PARTS[tag],role='deterministic',
+        json.dump(dict(tag=tag,parent=reference.name,parts=n,role='deterministic',
             requests=0,code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()),f)
-    b=Joint(config('R08Y',paced=True))
+    b=Joint(config(scene,paced=True))
     try:
-        require((b.run/'actual.xml').read_bytes()==(ORIGINAL/'actual.xml').read_bytes(),'XML')
+        require((b.run/'actual.xml').read_bytes()==(reference/'actual.xml').read_bytes(),'XML')
         s=Session(b,'conditional')
         try:
-            ref=(ORIGINAL/TRACE).read_bytes().splitlines()
+            ref=(reference/TRACE).read_bytes().splitlines()
             s.source='replay'
-            for i,(intent,prior,op) in enumerate(src[:9]):
+            for i,(intent,prior,op) in enumerate(src):
                 actual=s.actor('prefix-'+str(i),intent['name'],intent['args'])
                 require(not s.unknown and not s.current()['locked'] and
                     (actual['status'],actual.get('reason'))==(prior['status'],prior.get('reason')) and
                     s.current()['steps']==op['end'] and lines(b.run/'control/audit.jsonl')[-1]['cmd']==op['cmd']
                     and (b.run/TRACE).read_bytes().splitlines()==ref[:op['end']],'prefix')
-            require(s.current()['steps']==263 and s.current()['contact_checks']['empty'] and
+            require((b.run/TRACE).read_bytes().splitlines()==ref[:cut] and
+                    s.current()['steps']==cut and s.current()['contact_checks']['empty'] and
                     np.array_equal(b.data['arm_q'],plan0['q0']),'cut')
             with (b.run/'joint-comparison.json').open('x') as h:
                 json.dump(dict(plan0,run=b.run.name),h,allow_nan=False)
-            s.event('matched_prefix',parent=ORIGINAL.name,steps=263,controller=plan0['method'])
+            s.event('matched_prefix',parent=reference.name,steps=cut,controller=plan0['method'])
             s.source='deterministic'
             for i,node in enumerate(plan0['nodes']):
-                args=src[-1][0]['args'] if i==PARTS[tag]-1 else dict(
+                args=final if i==n-1 else dict(
                     frame='world',xyz_m=node['xyz'],orientation=dict(quat_xyzw=node['quat']))
                 got=s.actor('probe-'+str(i),'move',args)
                 print(i,got['status'],got.get('reason'),s.current()['steps'],flush=True)
@@ -102,17 +147,17 @@ def run(tag):
     finally:b.close()
 
 
-def properties(p,goal,stop):
+def properties(p,goal,stop,first=10):
     trace=lines(p/TRACE)
     audits=lines(p/'control/audit.jsonl')
     metrics=[]
-    for row in audits[10:stop]:
+    for row in audits[first:stop]:
         end=row['end46']
         q=np.array(trace[row['end']-1]['state'][1:8])
         def error(cmd):
             return dict(mm=np.linalg.norm(np.subtract(end['eef'],cmd['xyz']))*1000,
                         rad=(Rotation.from_quat(cmd['quat'])*Rotation.from_quat(end['quat']).inv()).magnitude())
-        metrics.append(dict(step=row['end'],q4=q[3],err=error(row['cmd']),final_err=error(goal),
+        metrics.append(dict(step=row['end'],q4=q[3],q7=q[6],err=error(row['cmd']),final_err=error(goal),
                             reason=row['error'],status=row['receipt']['status']))
     return metrics
 
@@ -123,23 +168,23 @@ def report(tag):
     ev,ops=read(root)
     require(not ev[-1]['unknown'] and not ev[-1]['locked'],'quarantined or unverified')
     linked=panda(ev,ops)
-    src=parent()
-    goal=src[-1][2]['cmd']
+    scene,n,profile,reference,first,cut,src,final,goal=inputs(tag)
     trace=lines(root/TRACE)
     path=json.loads((root/'joint-comparison.json').read_text())
-    new=ops[10:]
+    new=ops[first:]
     require(0<len(new)<=len(path['nodes']) and len(linked)==len(ops)-1,'path')
-    require((root/TRACE).read_bytes().splitlines()[:263]==(ORIGINAL/TRACE).read_bytes().splitlines()[:263]
-        ==(PROJECTED/TRACE).read_bytes().splitlines()[:263],'baseline')
+    require((root/TRACE).read_bytes().splitlines()[:cut]==(reference/TRACE).read_bytes().splitlines()[:cut],'baseline')
+    if scene=='R08Y':
+        require((root/TRACE).read_bytes().splitlines()[:cut]==(PROJECTED/TRACE).read_bytes().splitlines()[:cut],'projection')
     require(all(r['receipt']['status']=='segment_finished' and not r['errors'] and
             not r['receipt']['first'] and r['end46']['empty'] and matches(r['cmd'],node) and
             (not r['error'] or (r is new[-1] and r['error']=='endpoint_residual'))
             for r,node in zip(new,path['nodes'])),'audit')
     ctrl=lines(root/'evaluation/joint-control.jsonl')
-    clock=[x for x in lines(root/'clock.jsonl') if x['kind']=='input' and x['step']>263]
-    require(len(ctrl)==len(trace)-263==len(clock)==new[-1]['end']-263,'coverage')
+    clock=[x for x in lines(root/'clock.jsonl') if x['kind']=='input' and x['step']>cut]
+    require(len(ctrl)==len(trace)-cut==len(clock)==new[-1]['end']-cut,'coverage')
     err=[]
-    for index,(c,t,cc) in enumerate(zip(ctrl,trace[263:],clock),264):
+    for index,(c,t,cc) in enumerate(zip(ctrl,trace[cut:],clock),cut+1):
         o=new[c['index']]
         q=path['nodes'][c['index']]['q']
         require(c['execution']==o['receipt']['execution'] and o['start']<index<=o['end'] and
@@ -154,22 +199,22 @@ def report(tag):
             loads=list(map(json.loads,f))
         require(len(loads)==len(trace)*25 and all(abs(z['post_s']-(i+1)*.002)<1e-8
                 for i,z in enumerate(loads)),'load coverage')
-    with gzip.open(ORIGINAL/LOAD) as h, gzip.open(root/LOAD) as f:
-        require([next(f) for _ in range(263*25)]==[next(h) for _ in range(263*25)],'force prefix')
+    with gzip.open(reference/LOAD) as h, gzip.open(root/LOAD) as f:
+        require([next(f) for _ in range(cut*25)]==[next(h) for _ in range(cut*25)],'force prefix')
     k=Static(root/'actual.xml')
-    base=np.array(trace[262]['state'][1:k.m.nq+1])
+    base=np.array(trace[cut-1]['state'][1:k.m.nq+1])
     k.reset(base)
-    q=np.array([x['state'][1:8] for x in trace[262:]])
+    q=np.array([x['state'][1:8] for x in trace[cut-1:]])
     d=np.array(path['nodes'][-1]['q'])-q[0]
     projected=np.outer(np.clip((q-q[0])@d/(d@d),0,1),d)+q[0]
-    result=dict(run=root.name,total_steps=len(trace),prefix=263,requested=goal,segments=len(new),
+    result=dict(run=root.name,total_steps=len(trace),prefix=cut,candidates=path.get("candidates",[]),requested=goal,segments=len(new),
         tracking_steps=len(ctrl),model_calls=0,static=path['static'],planning_s=path['planning_s'],
         controller=path['method'],peak_setpoint_err_rad=max(err),
         max_distance_joint_line_rad=np.max(np.linalg.norm(projected-q,axis=1)),
         min_joint_margin_rad=float(min((q-k.lo).min(),(k.hi-q).min())),
         last_goal_requested=new[-1]['cmd']==goal,last_goal_confirmed=(new[-1]['cmd']==goal and not new[-1]['error']),
-        actual=properties(root,goal,None),direct=properties(ORIGINAL,goal,11),
-        projected_osc=properties(PROJECTED,goal,13),elapsed_s=(ev[-1]['wall_ns']-next(x['wall_ns'] for x in ev if 'wall_ns' in x))/1e9)
+        actual=properties(root,goal,None,first),direct=properties(reference,goal,first+1,first),
+        projected_osc=properties(PROJECTED,goal,13) if scene=="R08Y" else None,elapsed_s=(ev[-1]['wall_ns']-next(x['wall_ns'] for x in ev if 'wall_ns' in x))/1e9)
     print(json.dumps(result['actual'],indent=1),flush=True)
     dest=Path('rua_r08f')/tag
     dest.mkdir()

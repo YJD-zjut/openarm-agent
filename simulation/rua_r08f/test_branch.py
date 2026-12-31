@@ -47,3 +47,15 @@ class JointChecks(unittest.TestCase):
         self.assertEqual((r.controller,r.recent_actions,s.env.env._action_dim),('OSC','old',7))
         self.assertEqual(step.call_count,1)
         np.testing.assert_equal(step.call_args.args[0],np.r_[np.zeros(7),-1.])
+
+    def test_pinned_first_empty_pose_is_not_default(self):
+        from .tracking import WRIST,SOURCES
+        from rua_r06.signal import PROFILES
+        self.assertEqual(PROFILES[WRIST],'steady')
+        self.assertNotIn(('--r08f-f014-joint',),PROFILES)
+        self.assertNotEqual(WRIST,PROFILE)
+        self.assertEqual(SOURCES['R08Z'][2:],(1,10))
+        s=SimpleNamespace(op=1,key=None)
+        self.assertIsNone(prepare(None,None,s,10,{},'move',-1,False))
+        with self.assertRaises(RuntimeError):
+            prepare(None,None,s,10,{},'move',-1,False,'R08Z')

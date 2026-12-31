@@ -1,4 +1,4 @@
-"""F03 diagnostic only. Compare the SAME S005 goals with robosuite JOINT_POSITION.
+"""F03 diagnostic only. Compare the SAME empty-hand goals with robosuite JOINT_POSITION.
 
 The joint controller runs inside the existing, instrumented worker. The replay
 driver is the sole source of references, and the controller sees joint angles,
@@ -10,6 +10,11 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 PROFILE=('--r06-steady','--r08f-s005-joint')
+WRIST=('--r06-steady','--r08f-f014-joint')
+SOURCES={
+    'R08Y':(PROFILE,'44406922289843c38a2b31e32a5bca22',10,263),
+    'R08Z':(WRIST,'f94c84772d4a49978b024b23766cd550',1,10),
+}
 
 
 def require(ok,why):
@@ -30,19 +35,20 @@ def matches(cmd,wp):
             (Rotation.from_quat(cmd['quat'])*Rotation.from_quat(wp['quat']).inv()).magnitude()<1e-12)
 
 
-def prepare(out,env,scope,count,cmd,action,g,pulse):
+def prepare(out,env,scope,count,cmd,action,g,pulse,scene='R08Y'):
     """After begin(), only from an ordinary confirmed empty predecessor."""
-    if scope.op<10:
+    profile,parent,first,prefix=SOURCES[scene]
+    if scope.op<first:
         return None
     require(scope.key and action=='move' and g==-1 and not pulse and
             not scope.link and not scope.previous and not scope.block and not scope.done and
             scope.track.body is None and scope.track.facts['empty'] is True and
             not scope.track.until_support and not scope.loaded and scope.width==25,'phase')
     plan=json.loads((out/'joint-comparison.json').read_bytes())
-    i=scope.op-10
-    require(plan['run']==out.name and plan['profile']==list(PROFILE) and
-            plan['parent']=='44406922289843c38a2b31e32a5bca22' and
-            (i!=0 or (count==263 and np.array_equal(scope.d.qpos[:7],plan['q0']))) and
+    i=scope.op-first
+    require(plan['run']==out.name and plan['profile']==list(profile) and
+            plan['parent']==parent and
+            (i!=0 or (count==prefix and np.array_equal(scope.d.qpos[:7],plan['q0']))) and
             0<=i<len(plan['nodes']),'identity')
     goal=plan['nodes'][i]
     require(matches(cmd,goal) and (i or plan['static']['hit_samples']==0),'pose')

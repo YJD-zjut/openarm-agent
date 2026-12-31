@@ -40,8 +40,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         if not isolated or not first:raise ValueError('isolated only')
         bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
     if joint_diagnostic:
-        if not (continuous and directed and d46 and boxes=='R08Y' and signal=='steady' and load_audit):
-            raise ValueError('isolated S005 diagnostic only')
+        if not (continuous and directed and d46 and boxes==joint_diagnostic and signal=='steady' and load_audit):
+            raise ValueError('mismatched isolated joint diagnostic')
         from rua_r08f.tracking import prepare as prepare_comparison
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
@@ -248,7 +248,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         scope.track.release_span=float(min(scope.m.geom_size[g,2] for g in PAD))
                 scope.begin(tuple(key),action,center,count,cmd)
                 if joint_diagnostic:
-                    scope.joint_comparison=prepare_comparison(out,env,scope,count,cmd,action,g,pulse)
+                    scope.joint_comparison=prepare_comparison(out,env,scope,count,cmd,action,g,pulse,joint_diagnostic)
                 if sensor:
                     clock.begin_command(count,float(env.sim.data.time),key[0])
                     if signal is not None:clock.begin_action(count,action,cmd=cmd,facts=scope.track.facts)
@@ -476,7 +476,8 @@ if __name__ == "__main__":
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
                a11=375,d46=True,load_audit=True,continuous=True,sensor=True,directed=True,
                signal=PROFILES[tuple(sys.argv[4:])],
-               joint_diagnostic=sys.argv[4:]==['--r06-steady','--r08f-s005-joint'])
+               joint_diagnostic={('--r06-steady','--r08f-s005-joint'):'R08Y',
+                                 ('--r06-steady','--r08f-f014-joint'):'R08Z'}.get(tuple(sys.argv[4:])))
         sys.exit(0)
     if sys.argv[4:] in ([FLAG],[CLOCK],[SENSOR],[DIRECTED]) or tuple(sys.argv[4:]) in CUES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
