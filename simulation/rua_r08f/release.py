@@ -16,6 +16,13 @@ SOURCE = Path("runs/a72e60fe95e44ab38bdad827691b062a")
 ORIGINAL = dict(grip=-1,drive_steps=14,release_continuity="hand_or_table")
 
 
+OPTIONS = {
+    'R08F004': dict(release_control='zero_increment',release_continuity='hand_or_table'),
+    'R08F005': dict(stabilize_release=True,release_continuity='hand_or_table'),
+    'R08F006': dict(release_control='zero_increment',release_continuity='supported_open'),
+}
+
+
 def parent():
     hashes = {k:h for h,k in (l.split('  ',1) for l in Path(
         'rua_r08f/F002/originals.sha256').read_text().splitlines())}
@@ -32,6 +39,7 @@ def parent():
 
 def run(tag):
     check(os.environ.get('EVORUA_R08F_LOADS')=='by-slot','load mode')
+    mode=OPTIONS[tag]
     by, a = parent()
     trace=(SOURCE/TRACE).read_bytes().splitlines()
     pins()
@@ -55,8 +63,7 @@ def run(tag):
                 check((b.run/TRACE).read_bytes().splitlines()==trace[:o['end']],'physics')
             s.source='deterministic'
             s.event('matched_release_prefix',source=SOURCE.name,steps=a[-1]['start'],tag=tag)
-            r=s.actor('alternative','gripper',dict(command='open',drive_steps=14,
-                     release_control='zero_increment',release_continuity='hand_or_table'))
+            r=s.actor('alternative','gripper',dict(command='open',drive_steps=14,**mode))
             print('alternate',r['status'],s.unknown,flush=True)
             if r['status']=='motion_completed' and not s.unknown:
                 x=s.current()
@@ -78,7 +85,8 @@ def score(p):
     if p!=SOURCE:
         check((p/TRACE).read_bytes().splitlines()[:151]==(SOURCE/TRACE).read_bytes().splitlines()[:151],'trace')
         check([o['cmd'] for o in a[:7]]==[o['cmd'] for o in reference[:7]],'prefix commands')
-        check(a[7]['cmd']==dict(ORIGINAL,release_control='zero_increment'),'intervention')
+        tag,=[x['tag'] for x in e if x['kind']=='matched_release_prefix']
+        check(a[7]['cmd']==dict(grip=-1,drive_steps=14,**OPTIONS[tag]),'intervention')
     q=audit_tail(e,a) if e[-1]['unknown'] else None
     if not q:panda(e,a)
     rows=lines(p/'evaluation/a11.jsonl')
