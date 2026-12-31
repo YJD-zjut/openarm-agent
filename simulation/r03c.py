@@ -6,13 +6,13 @@ from r03b import pins,Body,tool,trial,TASK,evaluate,CAMS
 from r01_short import view
 from r01_a11 import point
 
-def program(code,saved,dispatch,deadline,*,output_alias=False,limits=None):
+def program(code,saved,dispatch,deadline,*,output_alias=False,limits=None,echo_value=False):
     cpu,mib,seconds,chars=limits or (2,96,5,65536)
     if any(type(k)!=int or k<=0 for k in (cpu,mib,seconds,chars)):raise ValueError('sandbox resources')
     with subprocess.Popen([sys.executable,'-I','-S',str(Path('r03c_child.py').resolve()),str(cpu),str(mib),str(chars)],
                           cwd='/',env={},text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as p:
         try:
-            msg=dict(code=code,saved=saved,output_alias=output_alias)
+            msg=dict(code=code,saved=saved,output_alias=output_alias,echo_value=echo_value)
             while True:
                 try:
                     p.stdin.write(json.dumps(msg,allow_nan=False)+'\n')
@@ -151,7 +151,7 @@ class Workspace(Batch):
                 if cell is not None:
                     result=cell.finish(cid,a,invoke)
                 else:
-                    result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False),limits=getattr(self,'sandbox_limits',None))
+                    result=program(a['code'],self.saved,invoke,self.deadline,output_alias=getattr(self,'output_alias',False),limits=getattr(self,'sandbox_limits',None),echo_value=getattr(self,'echo_value',False))
                 if 'result' in result:self.saved[a['key']]=result['result']
         except ValueError as e:
             if self.log.inflight or self.unknown:raise

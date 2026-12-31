@@ -57,7 +57,8 @@ def receive(session,turn,source,save):
             if session.unknown or session.readonly or session.log.inflight:continue
             if getattr(session,'pending_cell',None) is None:
                 session.pending_cell=Cell(ids[idx],session.saved,session.deadline,session.event,
-                       output_alias=getattr(session,'output_alias',False),limits=getattr(session,'sandbox_limits',None))
+                       output_alias=getattr(session,'output_alias',False),limits=getattr(session,'sandbox_limits',None),
+                       echo_value=getattr(session,'echo_value',False))
             session.pending_cell.feed(fn.get('arguments') or '')
     end=monotonic_ns()
     if not (done and finish and frames and frames[-1].get('usage')):

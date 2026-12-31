@@ -19,7 +19,7 @@ def _line(msg):
 
 
 class Cell:
-    def __init__(self, cid, saved, deadline, note, *, output_alias=False, limits=None):
+    def __init__(self, cid, saved, deadline, note, *, output_alias=False, limits=None, echo_value=False):
         cpu,mib,seconds,chars=limits or (2,96,5,65536)
         if any(type(k)!=int or k<=0 for k in (cpu,mib,seconds,chars)):
             raise ValueError('sandbox resources')
@@ -30,7 +30,7 @@ class Cell:
         self.decoder=IncrementalJsonCodeExtractor(0)
         self.arguments=''
         self.p=None
-        self.init=dict(stream=True,saved=saved,output_alias=output_alias)
+        self.init=dict(stream=True,saved=saved,output_alias=output_alias,echo_value=echo_value)
         self.pending=None
         self.chunks=[]
         self.started=0

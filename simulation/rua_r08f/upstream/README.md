@@ -1,3 +1,7 @@
 # Unmodified upstream file
 
 [PyRUA-Lean skydive/stream_parser.py](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/a99f7520256e656236c40364b8a224339b2d0cae/src/pyrualean/skydive/stream_parser.py) © 2026 PyRUA-Lean Contributors. Apache 2.0, original LICENSE and NOTICE included. Git blob 589a60f5eecbb8db7c19ab8612f8ffd8dbbc4924. Only this standard-library parser is vendored. No weights, vendored robot stacks, XR-RUA or perception models included. EvoRUA imports the JSON decoder and Python statement splitter, keeps Basalt's own native tool collector and its original guarded simulator dispatcher. No upstream code modified.
+
+## Notebook return semantics, isolated option
+
+[PyRUA-Lean arms.py, lines 418–435](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/264862317e9957ae2f44c859acb7802142692b89/src/pyrualean/arms.py#L418-L435) (Apache-2.0, reviewed local blob 9c7950a8f60015f9ab1d2093475a8dd22f605cba) and the Coder branch fbabc0e341b0aad39cde12dd5c49e34a112846b3 return the value of a trailing expression. Adapted behavior only in the restricted child for the opt-in cell-value comparison. No unrestricted interpreter, file I/O or eval added. Compile an assignment in place of a validated final expression, run once, use only the last nonempty top-level statement, keep existing explicit result/out precedence, JSON data limits, admission and interruption. This value is untrusted and non-authorizing.

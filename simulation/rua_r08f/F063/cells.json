@@ -1,0 +1,292 @@
+{
+ "run": "69788e5026df46b7b17b73dcd9c808d6",
+ "cells": [
+  {
+   "turn": 32,
+   "outer": "call_2ade8bfe9bea48cea302f79d",
+   "key": "approach_blue",
+   "source": "r = call(\"move\", frame=\"world\", xyz_m=[-0.09, -0.03, 0.12], yaw_world_rad=0)\nr",
+   "seal_ns": 22482479902100,
+   "yield_lead_ms": 135.613898,
+   "admit_after_ms": 118.841182,
+   "children": [
+    {
+     "call_id": "3a28e92dfc4b4d0db849ec74eb2677c4",
+     "tool": "move",
+     "status": "motion_completed",
+     "execution": "1a21438e7f414e91ad634f448978a970/784",
+     "reason": ""
+    }
+   ],
+   "executions": [
+    "1a21438e7f414e91ad634f448978a970/784"
+   ],
+   "first_return_turn": 33,
+   "observed_parent_status": "read",
+   "body_on_wire": true,
+   "original_output_keys": [
+    "result"
+   ],
+   "was_null": true,
+   "new_result_keys": [
+    "execution",
+    "revision",
+    "status",
+    "reason",
+    "steps",
+    "operation_number",
+    "stage",
+    "target_minus_actual_world_m",
+    "rotation_error_rad",
+    "resolved",
+    "actual_steps",
+    "permission",
+    "prior_snapshot",
+    "measured_time",
+    "body",
+    "physical_feedback",
+    "step_scope",
+    "original_move",
+    "resolved_frame"
+   ],
+   "echo_value_hash": "4e24b3c073ec54b4f75b53860cb2d4c015e6d5538c60dfc849f44182581d0e36"
+  },
+  {
+   "turn": 33,
+   "outer": "call_52ec81a9d82a48238b9c5ad7",
+   "key": "descend_blue",
+   "source": "r = call(\"move\", frame=\"world\", xyz_m=[-0.09, -0.03, 0.075], yaw_world_rad=0)\nr",
+   "seal_ns": 22488347469339,
+   "yield_lead_ms": 114.545924,
+   "admit_after_ms": 110.409137,
+   "children": [
+    {
+     "call_id": "61e8a6860bc74097bc73aff311ee245c",
+     "tool": "move",
+     "status": "motion_completed",
+     "execution": "1a21438e7f414e91ad634f448978a970/820",
+     "reason": ""
+    }
+   ],
+   "executions": [
+    "1a21438e7f414e91ad634f448978a970/820"
+   ],
+   "first_return_turn": 34,
+   "observed_parent_status": "read",
+   "body_on_wire": true,
+   "original_output_keys": [
+    "result"
+   ],
+   "was_null": true,
+   "new_result_keys": [
+    "execution",
+    "revision",
+    "status",
+    "reason",
+    "steps",
+    "operation_number",
+    "stage",
+    "target_minus_actual_world_m",
+    "rotation_error_rad",
+    "resolved",
+    "actual_steps",
+    "permission",
+    "prior_snapshot",
+    "measured_time",
+    "body",
+    "physical_feedback",
+    "step_scope",
+    "original_move",
+    "resolved_frame"
+   ],
+   "echo_value_hash": "221b4ed8f1efb5c17a6819f531274d4840585e915d25394ff091826afb9010a0"
+  },
+  {
+   "turn": 34,
+   "outer": "call_61f7ca7c54254855bd4c3c01",
+   "key": "close_blue",
+   "source": "r = call(\"gripper\", command=\"close\", drive_steps=14)\nr",
+   "seal_ns": 22493290102833,
+   "yield_lead_ms": 115.451597,
+   "admit_after_ms": 122.190123,
+   "children": [
+    {
+     "call_id": "ae64850afec44e50bb2b7c5cd57eddc6",
+     "tool": "gripper",
+     "status": "motion_completed",
+     "execution": "1a21438e7f414e91ad634f448978a970/856",
+     "reason": ""
+    }
+   ],
+   "executions": [
+    "1a21438e7f414e91ad634f448978a970/856"
+   ],
+   "first_return_turn": 35,
+   "observed_parent_status": "read",
+   "body_on_wire": true,
+   "original_output_keys": [
+    "result"
+   ],
+   "was_null": true,
+   "new_result_keys": [
+    "execution",
+    "revision",
+    "status",
+    "reason",
+    "steps",
+    "operation_number",
+    "stage",
+    "body",
+    "physical_feedback",
+    "step_scope"
+   ],
+   "echo_value_hash": "182032edb65c30b2c757633ce46bf582df8376bffc06e46b31312b37bc0f7f21"
+  },
+  {
+   "turn": 35,
+   "outer": "call_a57accfdc1bf43ffbc8a8789",
+   "key": "lift_check",
+   "source": "r = call(\"move\", frame=\"world\", xyz_m=[-0.09, -0.03, 0.15], yaw_world_rad=0)\nr2 = call(\"observe\")\n{\"move\": r, \"obs\": r2}",
+   "seal_ns": 22501132729336,
+   "yield_lead_ms": 312.347704,
+   "admit_after_ms": 116.104688,
+   "children": [
+    {
+     "call_id": "784b09ed09c240db9f4a4c2854b87ea9",
+     "tool": "move",
+     "status": "motion_completed",
+     "execution": "1a21438e7f414e91ad634f448978a970/892",
+     "reason": ""
+    },
+    {
+     "call_id": "00e007e58e4948d2bb78ceb5f3c9385c",
+     "tool": "observe",
+     "status": "read",
+     "execution": null,
+     "reason": null
+    }
+   ],
+   "executions": [
+    "1a21438e7f414e91ad634f448978a970/892"
+   ],
+   "first_return_turn": 36,
+   "observed_parent_status": "read",
+   "body_on_wire": true,
+   "original_output_keys": [
+    "result"
+   ],
+   "was_null": true,
+   "new_result_keys": [
+    "move",
+    "obs"
+   ],
+   "echo_value_hash": "1a3856077328d8a9e2748fdfac4cd7514de7a1f00742a7f8568625c3e8b0e690"
+  },
+  {
+   "turn": 36,
+   "outer": "call_475e18e2cc074c7eb8e51e88",
+   "key": "cube_top",
+   "source": "r = call(\"surface_point\", snapshot_id=\"f74e9a0bba734894993c1b05494ed2c0\", camera=\"agentview\", x=185, y=188)\nr",
+   "seal_ns": 22618755574682,
+   "yield_lead_ms": 111.674261,
+   "admit_after_ms": 137.880777,
+   "children": [
+    {
+     "call_id": "ad3b8cd02b9d4926a5522870a086b739",
+     "tool": "surface_point",
+     "status": "read",
+     "execution": null,
+     "reason": null
+    }
+   ],
+   "executions": [],
+   "first_return_turn": 37,
+   "observed_parent_status": "read",
+   "body_on_wire": true,
+   "original_output_keys": [
+    "result"
+   ],
+   "was_null": true,
+   "new_result_keys": [
+    "status",
+    "query",
+    "state_id",
+    "measured_sim_s",
+    "types",
+    "axial_m",
+    "world_m",
+    "world_delta_m",
+    "tcp_delta_m",
+    "valid_3x3",
+    "edge_or_missing",
+    "depth_span_m",
+    "quality",
+    "visible_region",
+    "pad_relation"
+   ],
+   "echo_value_hash": "05565bdc70d3ebe22f5093713aae9f30edec9a23afc8c9519c2813159a02c5ec",
+   "measured_child_world_m": [
+    -0.08929376314518145,
+    -0.0174484448162593,
+    0.04756135463950506
+   ]
+  },
+  {
+   "turn": 37,
+   "outer": "call_7ce1aac1566d431a9bee69d8",
+   "key": "retry_descend",
+   "source": "r1 = call(\"move\", frame=\"world\", xyz_m=[-0.09, -0.03, 0.075], yaw_world_rad=0)\nr2 = call(\"gripper\", command=\"close\", drive_steps=14)\nr3 = call(\"read_body_state\")\n{\"move\": r1, \"close\": r2, \"body\": r3.get(\"body\")}",
+   "seal_ns": 22624995750845,
+   "yield_lead_ms": 635.988834,
+   "admit_after_ms": 109.615613,
+   "children": [
+    {
+     "call_id": "22134f8289124817bf0c5d9ce8ec7f7c",
+     "tool": "move",
+     "status": "interrupted",
+     "execution": "1a21438e7f414e91ad634f448978a970/965",
+     "reason": "contact_latch"
+    }
+   ],
+   "executions": [
+    "1a21438e7f414e91ad634f448978a970/965"
+   ],
+   "first_return_turn": 38,
+   "observed_parent_status": "interrupted",
+   "body_on_wire": true,
+   "original_output_keys": [
+    "error",
+    "stop"
+   ],
+   "was_null": false,
+   "new_result_keys": null,
+   "echo_value_hash": "8e138b910b18bfd255a00a73030f9df4b2afbfd096a367d8e22c309695216152"
+  }
+ ],
+ "first_contact": {
+  "sample": [
+   8,
+   23
+  ],
+  "reason": "unbound",
+  "part": "finger",
+  "binding": null
+ },
+ "contact_bodies": [
+  {
+   "id": 15,
+   "body": "gripper0_finger_joint1_tip",
+   "collision": [
+    "gripper0_finger1_pad_collision"
+   ]
+  },
+  {
+   "id": 17,
+   "body": "gripper0_finger_joint2_tip",
+   "collision": [
+    "gripper0_finger2_pad_collision"
+   ]
+  }
+ ],
+ "scope": "The variant changes only program output against immutable subcall replies. No actuator, new request or inference of behavioral effect."
+}

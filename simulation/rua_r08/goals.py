@@ -34,7 +34,7 @@ def audit(root):
     goals=[e for e in ev if e['kind'] in ('current_user_task','research_followup')]
     paths=[Path(__file__).with_name(f+'.txt') for f in ('cube','relative')]
     if key in ('R08Y','R08Z'):paths=[Path(__file__).parents[1]/'rua_r08m'/n for n in ('relocate.txt','next.txt')]
-    if cfg['tag']=='R08SF063':
+    if cfg['tag'] in ('R08SF063','R08SF068'):
         assert key=='R08Z'
         originals=paths
         paths=[Path(__file__).parents[1]/'rua_r08f'/('code_'+p.name) for p in originals]

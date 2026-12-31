@@ -73,10 +73,23 @@ def run():
         tree,_=validate(part['code'])
         assigned |= any(isinstance(n,ast.Name) and n.id=='result' and isinstance(n.ctx,ast.Store)
                         for n in ast.walk(tree))
+        if data.get('echo_value') and tree.body:
+            # PyRUA-Lean-style trailing value (see rua_r08f/upstream).
+            # Compile one assignment *instead* of the original Expr. The
+            # reserved slot is never accessible to agent code. Never rerun
+            # an expression: it may perform a real action or mutate a list.
+            env.pop('_echo',None)
+            last=tree.body[-1]
+            if isinstance(last,ast.Expr):
+                tree.body[-1]=ast.copy_location(ast.Assign(
+                    targets=[ast.Name(id='_echo',ctx=ast.Store())],value=last.value),last)
+                ast.fix_missing_locations(tree)
         exec(compile(tree,'workspace','exec'),env)
         if not stream:break
         send(ready=True)
     key='out' if data.get('output_alias') and 'out' in env and not assigned else 'result'
+    if data.get('echo_value') and not assigned and key=='result' and '_echo' in env:
+        key='_echo'
     send(result=env[key])
 if __name__=='__main__':
     try:run()
