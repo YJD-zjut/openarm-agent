@@ -62,7 +62,6 @@ def episode(jobs,n,path):
     shown={}
     turns={}
     by_role={}
-    summary=[]
     for i,(row,req) in enumerate(zip(rows,ev['requests'])):
         rid=row['request_id']
         q=read(path/f'{i}.request.json')
@@ -92,6 +91,28 @@ def episode(jobs,n,path):
                             calls=[x['function']['name'] for x in calls],
                             wire_sha256=log[0]['payload_fingerprint'],
                             reply_sha256=log[-1]['response_fingerprint']))
+    summary=operation_windows(path,trace,rows,by_role,turns,shown)
+    effect=effects(path)
+    for name,v in effect['objects'].items():
+        v.pop('first_hand_and_table',None)
+    evidence=dict(job=client.name,source=read(client/'request')['source'],run=path.name,
+        parameters=read(path/'fixture_config.json') if (path/'fixture_config.json').exists() else None,
+        wall_s=ev['wall_s'],sim_s=ev['sim_s'],termination=ev['termination'],cost=bill['summary'],
+        by_role=dict(tokens),history=history,operations=summary,
+        ordinary_rejections=[dict(turn=r['i'],tool=r['tool'],reason=r['result'].get('error'),
+                    status=r['result'].get('status')) for r in ev['calls'] if r['result'].get('error')],
+        integration_count=effect['all_solve_steps'],objects=effect['objects'],
+        controller_isolated=trace[-1]['isolated'],actor_access='Earlier and returned images are observable. '
+        'Receipt, visual recognition, attribution to one channel and actual action effects are distinct.',
+        timing='Laptop monotonic journal only. A negative observed offset bounds worker progress '
+               'before the last observed control sample. A positive offset alone is not proof of lateness on the GPU. '
+               'Use local delivery for availability to actor. Tool and request time can overlap.')
+    return evidence
+
+
+def operation_windows(path,trace,rows,by_role,turns,shown):
+    """Bind motion to the original images, receipts and following actor, on either host."""
+    summary=[]
     ops=read(path/'operations.json')
     by_attempt={o['attempt_id']:o for o in ops}
     assert len(ops)==len(by_attempt)
@@ -172,22 +193,7 @@ def episode(jobs,n,path):
             overlap_ms=diff_ms(max(reply['submit_ns'],min(b,reply['reply_ns'])),reply['submit_ns']),
             wait_after_return_ms=max(0.,diff_ms(reply['reply_ns'],w['returned_ns'])),
             before_return=reply['before_return'],before_last_step=reply['before_last_step'])
-    effect=effects(path)
-    for name,v in effect['objects'].items():
-        v.pop('first_hand_and_table',None)
-    evidence=dict(job=client.name,source=read(client/'request')['source'],run=path.name,
-        parameters=read(path/'fixture_config.json') if (path/'fixture_config.json').exists() else None,
-        wall_s=ev['wall_s'],sim_s=ev['sim_s'],termination=ev['termination'],cost=bill['summary'],
-        by_role=dict(tokens),history=history,operations=summary,
-        ordinary_rejections=[dict(turn=r['i'],tool=r['tool'],reason=r['result'].get('error'),
-                    status=r['result'].get('status')) for r in ev['calls'] if r['result'].get('error')],
-        integration_count=effect['all_solve_steps'],objects=effect['objects'],
-        controller_isolated=trace[-1]['isolated'],actor_access='Earlier and returned images are observable. '
-        'Receipt, visual recognition, attribution to one channel and actual action effects are distinct.',
-        timing='Laptop monotonic journal only. A negative observed offset bounds worker progress '
-               'before the last observed control sample. A positive offset alone is not proof of lateness on the GPU. '
-               'Use local delivery for availability to actor. Tool and request time can overlap.')
-    return evidence
+    return summary
 
 
 if __name__=='__main__':
