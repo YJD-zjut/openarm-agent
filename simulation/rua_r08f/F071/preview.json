@@ -1,0 +1,239 @@
+{
+ "run": "f5d0f43f7b7248638d2208b3c0217146",
+ "unknown": false,
+ "estimates": {
+  "p1": {
+   "call": "call_7bde1d5dd31946fd98c2585a",
+   "turn": 2,
+   "snapshot": "fde24975e646468ebc091e1c4020f293",
+   "state": "93d3b56088e24567b47ad860be2396820",
+   "intervals": 0,
+   "seconds": 1.2195929609988525,
+   "scratch": 600,
+   "goal": {
+    "xyz": [
+     -0.007,
+     -0.128,
+     0.12
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "planned_gaps_mm": [
+    [
+     0.0,
+     0.0,
+     61.83
+    ]
+   ],
+   "same_capture": [
+    3
+   ],
+   "later_context": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  "p2": {
+   "call": "call_a500ab6d0e6144a4a23dc64c",
+   "turn": 6,
+   "snapshot": "c9f8a49219fb429b915155fee35bb697",
+   "state": "93d3b56088e24567b47ad860be2396821",
+   "intervals": 0,
+   "seconds": 0.685700137000822,
+   "scratch": 225,
+   "goal": {
+    "xyz": [
+     -0.004,
+     -0.127,
+     0.095
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "planned_gaps_mm": [
+    [
+     0.0,
+     0.0,
+     38.69
+    ]
+   ],
+   "same_capture": [
+    7
+   ],
+   "later_context": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  }
+ },
+ "commands": [
+  {
+   "turn": 3,
+   "execution": "93d3b56088e24567b47ad860be239682/64",
+   "action": "move",
+   "cmd": {
+    "xyz": [
+     -0.007,
+     -0.128,
+     0.12
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "status": "segment_finished",
+   "ref": "p1",
+   "matched_estimate": true,
+   "in_model_request": true,
+   "worker": {
+    "count": 601,
+    "terminal": true,
+    "fingers": 0,
+    "first": null
+   }
+  },
+  {
+   "turn": 7,
+   "execution": "93d3b56088e24567b47ad860be239682/144",
+   "action": "move",
+   "cmd": {
+    "xyz": [
+     -0.004,
+     -0.127,
+     0.095
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "status": "segment_finished",
+   "ref": "p2",
+   "matched_estimate": true,
+   "in_model_request": true,
+   "worker": {
+    "count": 226,
+    "terminal": true,
+    "fingers": 0,
+    "first": null
+   }
+  },
+  {
+   "turn": 8,
+   "execution": "93d3b56088e24567b47ad860be239682/168",
+   "action": "close",
+   "cmd": {
+    "grip": 1,
+    "drive_steps": 18
+   },
+   "status": "segment_finished",
+   "ref": null,
+   "matched_estimate": false,
+   "in_model_request": false,
+   "worker": {
+    "count": 451,
+    "terminal": true,
+    "fingers": 0,
+    "first": null
+   }
+  },
+  {
+   "turn": 11,
+   "execution": "93d3b56088e24567b47ad860be239682/229",
+   "action": "move",
+   "cmd": {
+    "xyz": [
+     -0.005,
+     -0.127,
+     0.062
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     6.123233995736766e-17
+    ]
+   },
+   "status": "segment_finished",
+   "ref": "p3",
+   "matched_estimate": false,
+   "in_model_request": false,
+   "worker": {
+    "count": 151,
+    "terminal": true,
+    "fingers": 0,
+    "first": null
+   }
+  },
+  {
+   "turn": 13,
+   "execution": "93d3b56088e24567b47ad860be239682/271",
+   "action": "release",
+   "cmd": {
+    "grip": -1,
+    "drive_steps": 14
+   },
+   "status": "interrupted",
+   "ref": null,
+   "matched_estimate": false,
+   "in_model_request": false,
+   "worker": {
+    "count": 26,
+    "terminal": true,
+    "fingers": 11,
+    "first": {
+     "index": [
+      1,
+      16
+     ],
+     "fingers": [
+      [
+       14,
+       19,
+       false
+      ],
+      [
+       16,
+       19,
+       false
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "missing": 0,
+ "scope": "Current snapshot and state, exact target, direct OSC only. Availability does not prove reliance. Offline finger samples include terminal. Protection and unknown unchanged."
+}
