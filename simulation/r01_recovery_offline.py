@@ -39,7 +39,7 @@ def endpoint():
         servo = SimpleNamespace(propose=lambda delta: (None, np.zeros(3)),
                                 record=lambda *args: None)
         context = dict(reached=reached,np=np, R=R, target=np.zeros(3), rot=R.identity(), state=state,
-                       d46=True, history=[], step=calls.append, servo=servo,
+                       d46=True, brake=None, directed=False, pulse=False, cmd={}, paced=False, support_mode=False, history=[], step=calls.append, servo=servo,
                        scope=scope, error="", g=-1.)
         exec(block, context)
         assert (len(calls), context["error"], scope.post54) == (at, expected, bool(expected))

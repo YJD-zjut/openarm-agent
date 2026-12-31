@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -39,6 +39,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         from r03re_window import bind
         if not isolated or not first:raise ValueError('isolated only')
         bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
+    if joint_diagnostic:
+        if not (continuous and directed and d46 and boxes=='R08Y' and signal=='steady' and load_audit):
+            raise ValueError('isolated S005 diagnostic only')
+        from rua_r08f.tracking import prepare as prepare_comparison
     env = OffScreenRenderEnv(
         bddl_file_name=str(task),
         camera_heights=384,
@@ -243,6 +247,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                         scope.track.release_origin=np.array(before['tcp'])
                         scope.track.release_span=float(min(scope.m.geom_size[g,2] for g in PAD))
                 scope.begin(tuple(key),action,center,count,cmd)
+                if joint_diagnostic:
+                    scope.joint_comparison=prepare_comparison(out,env,scope,count,cmd,action,g,pulse)
                 if sensor:
                     clock.begin_command(count,float(env.sim.data.time),key[0])
                     if signal is not None:clock.begin_action(count,action,cmd=cmd,facts=scope.track.facts)
@@ -353,6 +359,9 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 reached(delta,w,scope) and (brake is None or count-brake['step']>=2)
                             ):
                                 break
+                            if getattr(scope,'joint_comparison',None) is not None:
+                                scope.joint_comparison.advance(step,g)
+                                continue
                             b, u = servo.propose(delta)
                             if (directed and action=='move' and g==-1 and not pulse
                                     and brake is None and scope.track.facts.get('empty') is True
@@ -466,7 +475,8 @@ if __name__ == "__main__":
     if tuple(sys.argv[4:]) in PROFILES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
                a11=375,d46=True,load_audit=True,continuous=True,sensor=True,directed=True,
-               signal=PROFILES[tuple(sys.argv[4:])])
+               signal=PROFILES[tuple(sys.argv[4:])],
+               joint_diagnostic=sys.argv[4:]==['--r06-steady','--r08f-s005-joint'])
         sys.exit(0)
     if sys.argv[4:] in ([FLAG],[CLOCK],[SENSOR],[DIRECTED]) or tuple(sys.argv[4:]) in CUES:
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,

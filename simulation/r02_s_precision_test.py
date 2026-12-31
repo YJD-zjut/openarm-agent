@@ -20,7 +20,7 @@ class CriteriaTest(unittest.TestCase):
    scope=SimpleNamespace(post54=False,motion_criteria=dict(position_m=tol,rotation_rad=.045))
    def state():return dict(eef=np.array([final if len(calls)>=at else initial,0,0]),quat=R.identity().as_quat())
    servo=SimpleNamespace(lag=np.zeros(3),propose=lambda d:(None,np.zeros(3)),record=lambda *args:None)
-   ctx=dict(np=np,R=R,reached=reached,scope=scope,target=np.zeros(3),rot=R.identity(),state=state,history=[],servo=servo,step=calls.append,g=-1,d46=True,error='')
+   ctx=dict(np=np,R=R,reached=reached,scope=scope,target=np.zeros(3),rot=R.identity(),state=state,brake=None, directed=False, pulse=False, cmd={}, paced=False, support_mode=False, history=[],servo=servo,step=calls.append,g=-1,d46=True,error='')
    exec(block,ctx)
    self.assertEqual((len(calls),ctx['error']),(expected_steps,err))
 if __name__=='__main__':unittest.main()
