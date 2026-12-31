@@ -34,6 +34,17 @@ def call_or_refusal(actor, s, tool, args, events):
     No class of exception by itself establishes that an execution did not
     happen. In particular this function never translates writer failures.
     """
+    if tool=='visible_regions' and tool not in actor.writes:
+        # OF060. Match the exact non-mutating predicate in General.call.
+        # Do not catch an exception inside the vision backend itself.
+        before=query_state(s)
+        try:
+            s.current(args['snapshot_id'])
+        except ValueError as exc:
+            if s.locked or str(exc)!='stale_snapshot' or before!=query_state(s):
+                raise
+            return dict(error='stale_snapshot',status='rejected',dispatched=False,
+                        executed=False,validation_stage='read_only_query')
     select=tool=='select_contact'
     if tool in actor.writes or not (select or tool in ('prepare_grasp_preview','check_motion','plan_center')):
         return actor.call(s, tool, args, events)

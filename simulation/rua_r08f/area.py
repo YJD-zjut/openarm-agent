@@ -90,6 +90,8 @@ def envelope(right,geometry):
 
 class BodyHints:
     """Augment the actual failed query, never relabel a failure or substitute XY."""
+    batch=False
+
     def call(self,s,name,args,events):
         v=super().call(s,name,args,events)
         denied=(name=='place_on_support' and v.get('reason')=='bounded_transport_search_failed'
@@ -97,18 +99,31 @@ class BodyHints:
                 and not v.get('execution_unknown'))
         dry=(name=='check_placement' and v.get('executed') is False
              and v.get('nominal_route_found') is False)
-        if not (dry or denied):
+        # Multi-point probes used to omit the same evidence. Do not conflate
+        # a stale, partial or malformed query with a geometric miss.
+        many=(self.batch and name=='placement_probes' and v.get('executed') is False
+              and not v.get('error') and v.get('snapshot_id')==args.get('snapshot_id')==s.snap
+              and v.get('operation_number')==len(s.ops)
+              and v.get('rows') and len(v['rows'])==len(args['points'])
+              and all(r.get('nominal_clear') is False and not r.get('error') for r in v['rows']))
+        if (not (dry or denied or many) or s.locked or v.get('execution_unknown')
+                or v.get('halted') or v.get('partial')):
             return v
         geometry=v.get('geometry' if dry else 'placement_geometry')
-        if not geometry or s.locked:
+        if not geometry and not many:
             return v
         # Only the same once-public encoder projection as get_robot_state.
         # A separate scratch body cannot consume a live plan or camera token.
         from rua_r08m.foundation.signals import observable
         from copy import deepcopy
         try:
+            if many:
+                # Same computation as check_placement. The first XY supplies
+                # only the local calibration origin, never a suggested target.
+                from rua_r05m.placement_preview import point_scope
+                geometry=point_scope(s,*v['rows'][0]['base_xy_m'])[0]
             right=observable(s.get_robot_state())['joint_state']['position']
             info=deepcopy(envelope(right,geometry))
-        except (ArithmeticError,RuntimeError,TypeError,KeyError,ValueError) as e:
+        except (ArithmeticError,RuntimeError,TypeError,KeyError,ValueError,IndexError) as e:
             info=dict(unavailable=type(e).__name__)
         return dict(v,body_only_samples=info)

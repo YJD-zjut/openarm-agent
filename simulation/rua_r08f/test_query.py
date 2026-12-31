@@ -114,3 +114,28 @@ class Selection(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.run_query(fault,'current')
                 self.assertTrue(self.owner.isolated)
+
+    def region(self, sid):
+        def request(_,tool,args):
+            return call_or_refusal(self.actor,self.sim,tool,args,{})
+        return self.owner.invoke('r','visible_regions',dict(snapshot_id=sid,camera='d435',box=[1,1,12,12]),
+                                 request,origin='native',snapshot=self.sim.snap,read_only=True)
+
+    def test_stale_region_before_segmentation(self):
+        # OF060: a stale snapshot is rejected inside Bound.current, before
+        # looking up the camera. A valid fresh query must still reach the actor.
+        answer=self.region('expired')
+        self.assertEqual(answer['error'],'stale_snapshot')
+        self.assertFalse(answer['dispatched'] or answer['executed'] or self.owner.isolated)
+        self.assertEqual(self.sim.ops,[1,2])
+        self.assertEqual([x['stage'] for x in self.trace],['committed','returned'])
+
+    def test_fresh_region_failure_still_isolates(self):
+        for key in ('stale_snapshot','calibration','engine'):
+            self.setUp()
+            def throw(box,sid):
+                raise ValueError(key)
+            self.sim.cameras_by_id['current','d435'].region_evidence=throw
+            with self.assertRaisesRegex(ValueError,key):
+                self.region('current')
+            self.assertTrue(self.owner.isolated)
