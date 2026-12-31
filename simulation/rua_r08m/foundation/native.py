@@ -8,7 +8,7 @@ from backend import put
 from rua_r08f.runtime import Owner
 from ._open_rua.scheduler import JobRegistry, ResourceScheduler
 from .signals import exposure, observable, feedback
-from .context import draft_wire, index
+from .context import draft_wire, index, visual_wire
 from .refusal import confirmed, notice
 
 
@@ -113,7 +113,7 @@ class Native:
         x['last_ns']=monotonic_ns()
         if 'first_ns' not in x:
             x.update(first_ns=x['last_ns'],attempt=s.ops[-1]['attempt_id'])
-        if (self.mode not in ('live','serial') or 'capture' in x or not s.stages):
+        if (self.mode not in ('live','serial','visual','samples') or 'capture' in x or not s.stages):
             return
         st=s.stages[-1]
         if ('duration_ms' not in st or st['initial_time']<x['start_s'] or
@@ -124,9 +124,12 @@ class Native:
             meta,pics=exposure(s,x['cid'],x['attempt'],st['label'])
             x['capture']=meta['public']
             self.emit('early_exposure',**meta)
-            wire=draft_wire(self.primary,self.instructions,x['tool'],x['args'],x['capture'],pics)
-            self.future=wire
-            if self.mode=='live':
+            self.early_images=pics
+            if self.mode=='samples':
+                return
+            make=visual_wire if self.mode=='visual' else draft_wire
+            self.future=make(self.primary,self.instructions,x['tool'],x['args'],x['capture'],pics)
+            if self.mode in ('live','visual'):
                 self.enqueue()
         except Exception as exc:
             # Failure of an optional sensor is not a controller failure.
@@ -187,6 +190,7 @@ class Native:
         x=dict(turn=i,cid=cid,tool=tool,args=args,start_s=s.d.time,operation=len(s.ops)+1)
         if write:
             self.active=x
+            self.early_images=None
         def dispatch(key,name,a):
             value=self.actor.call(s,name,a,self.ev)
             status=value.get('status')
@@ -231,6 +235,12 @@ class Native:
                         value['_feedback_images']=images
                     except Exception as error:
                         self.emit('end_unavailable',cid=cid,error=type(error).__name__)
+                if self.early_images and not s.locked:
+                    value['feedback_during']=x['capture']
+                    early=[dict(z,text='in motion '+z['text']) if z['type']=='text' else z
+                           for z in self.early_images]
+                    value['_feedback_images']=early+value.get('_feedback_images',[])
+            self.early_images=None
             draft=self.join(x,end)
             if draft and bound and not s.locked:
                 value['uncommitted']=draft

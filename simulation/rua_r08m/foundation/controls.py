@@ -52,7 +52,7 @@ def check_sensor(r):
             check_sensor(x)
 
 
-def main(baseline,second,mode):
+def main(baseline,second,mode,*,fixture=Pilot,case=None):
     out=Path(os.environ['R04_OUTPUT'])
     checks()
     library()
@@ -62,7 +62,7 @@ def main(baseline,second,mode):
             check_sensor(observable(q['result']))
     command=load(baseline/'operations.json')[0]['intent']
     assert command['action']=='move_relative'
-    class Synthetic(Pilot):
+    class Synthetic(fixture):
         def begin(self,sim,hist,ev):
             result=super().begin(sim,hist,ev)
             path=sim.run/'registration.json'
@@ -70,6 +70,8 @@ def main(baseline,second,mode):
             return result
     policy=Synthetic(task='Synthetic protocol and single move fixture, not a model trial.',semantic_port=0)
     policy.initial_feedback=mode
+    if case:
+        policy.case=case
     cfg,api,_,_=policy.setup()
     old=load(baseline/'0.request.json')
     assert {v['function']['name'] for v in old['tools']}<={v['function']['name'] for v in api}
@@ -88,14 +90,22 @@ def main(baseline,second,mode):
             if mode=='unknown':
                 raise ConnectionError('synthetic unknown')
             # A write proposal must never reach the body or mutate after_operation.
-            spec=('execute_robot_action',dict(command,after_operation=1))
+            if mode=='visual':
+                assert data['tools']==[]
+            else:
+                spec=('execute_robot_action',dict(command,after_operation=1))
         elif i==0:
             spec=('get_robot_snapshot',{})
         elif i==1:
             spec=('execute_robot_action',command)
         elif i==3:
             check_sensor(prev)
-            assert prev['uncommitted']['calls'][0]['call_id']=='fake2'
+            assert prev['feedback_during']['evidence_id']!=prev['feedback_end']['evidence_id']
+            assert len(data['messages'][-1]['content'])==8
+            if mode=='visual':
+                assert not prev['uncommitted']['calls']
+            else:
+                assert prev['uncommitted']['calls'][0]['call_id']=='fake2'
             spec=('review_feedback',dict(evidence_id=prev['feedback_end']['evidence_id'],camera='d435',pixels=[[320,240]]))
         elif i==4:
             assert prev['points'] and not prev['action_snapshot']
@@ -138,13 +148,14 @@ def main(baseline,second,mode):
         assert ev['termination']=='delivery_unknown' and len(seen)==3
     else:
         assert len(seen)==8 and ev['termination']=='stop' and len(ev['requests'])==8
-        assert any(r.get('stage')=='withdrawn' and r['cid']=='fake2' for r in trace)
+        assert any(r.get('stage')=='withdrawn' and r['cid']=='fake2' for r in trace)==(mode!='visual')
         assert len([r for r in trace if r['event']=='draft_reply'])==1
     assert [r['i'] for r in seen if r['proposal']]==[2]
     put(out/'control.json',dict(run=path.name,termination=ev['termination'],mode=mode,
         model_calls=0,synthetic_protocol=True,matched_physics_rows=n,trace=trace,
         offline_only=['unknown_isolated','duplicate','foreign_thread','withdrawn','all_E5_E6_tool_results_filtered']))
     print('OK',n,flush=True)
+    return path
 
 
 if __name__=='__main__':
