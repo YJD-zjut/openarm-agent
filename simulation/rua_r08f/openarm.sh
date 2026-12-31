@@ -5,6 +5,8 @@ umask 077
 id=$1
 revision=$2
 feedback=$3
+history_mode=${5:-compact}
+[[ $history_mode =~ ^(compact|archive)$ ]]
 [[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(samples|visual|serial|live|off)$ ]]
 case "$4" in
   submit)
@@ -14,7 +16,7 @@ case "$4" in
     exec systemd-run --user --unit="evorua-$id" --working-directory="$PWD" \
          -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit \
          --property=IPAddressDeny=any --property=IPAddressAllow=localhost \
-         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker ;;
+         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker "$history_mode" ;;
   worker) ;;
   *) exit 2 ;;
 esac
@@ -41,4 +43,4 @@ finish() {
     date -Ins >"$R04_OUTPUT/end"
 }
 trap finish EXIT
-"$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f openarm -- --local-basalt "$id" --feedback "$feedback" >"$R04_OUTPUT/log" 2>&1
+"$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f openarm -- --local-basalt "$id" --feedback "$feedback" --history "$history_mode" >"$R04_OUTPUT/log" 2>&1

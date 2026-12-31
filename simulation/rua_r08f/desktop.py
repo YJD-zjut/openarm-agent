@@ -149,9 +149,9 @@ class LocalPilot(Pilot):
         return hist
 
 
-def local_actor(feedback='visual'):
+def local_actor(feedback='visual',history='compact'):
     build=configure(LocalPilot,observations='stream',lowering='encoder-ruckig',
-                    history='compact',feedback=feedback)
+                    history=history,feedback=feedback)
     return build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
 
 
@@ -169,7 +169,7 @@ def ready():
     return dict(id=entry['id'],status=entry['status']['value'],context=32768)
 
 
-def start(tag,feedback='visual'):
+def start(tag,feedback='visual',history='compact'):
     from study import run
     import mujoco, numpy, scipy, cv2
     from backend import put
@@ -182,13 +182,13 @@ def start(tag,feedback='visual'):
     deployment=ready()
     library()
     load()
-    policy=local_actor(feedback)
+    policy=local_actor(feedback,history)
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
-         case=cfg['case'],config=cfg,feedback=feedback,history='compact',tools=[t['function']['name'] for t in tools],
+         case=cfg['case'],config=cfg,feedback=feedback,history=history,tools=[t['function']['name'] for t in tools],
          task_sha=[sha256((HERE/p).read_bytes()).hexdigest() for p in ('relocate.txt','next.txt')]))
     model=Desktop(folder/'requests')
     path=run(tag, model=model, effort='low',limit=None,experiment=policy,
