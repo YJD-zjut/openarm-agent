@@ -65,3 +65,23 @@ class WorkspaceOffer:
                                   'workspace program when useful. You may still choose individual tools '
                                   'or finish instead. '+f['description'])
         return tools
+
+
+class ProgramMode:
+    """Isolated interface comparison. Retain task, all tools and normal validation."""
+    guidance=(
+        ' In this interface comparison prefer a workspace Python program for actions you '
+        'choose to organize together. Write the code yourself. Each call() sees its '
+        'actual result; camera images reach you after the program returns. '
+        'Individual tools remain available, and you can finish at any time.'
+    )
+
+    def prepare_context(self,payload,spent):
+        if (not self.diagnostic and not self.readonly and not self.unknown
+                and any(t['function']['name']=='workspace' for t in payload['tools'])):
+            first,*rest=payload['messages']
+            if first['role']!='system':
+                raise ValueError('unbound role')
+            first=dict(first,content=first['content']+self.guidance)
+            payload=dict(payload,messages=[first,*rest])
+        return super().prepare_context(payload,spent)

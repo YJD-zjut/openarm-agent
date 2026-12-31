@@ -81,3 +81,32 @@ class OfferControl(unittest.TestCase):
         self.assertTrue(shown[1]['function']['description'].endswith('old'))
         shown[1]['function']['description']='old'
         self.assertEqual(baseline,shown)
+
+
+class ProgramPrompt(unittest.TestCase):
+    def test_no_implicit_execution_or_carryover(self):
+        from .presentation import ProgramMode
+        class Base:
+            diagnostic=readonly=unknown=False
+
+            def prepare_context(self,payload,spent):
+                return payload
+
+        class Candidate(ProgramMode,Base):
+            pass
+
+        session=Candidate()
+        base=dict(messages=[dict(role='system',content='sim'),dict(role='user',content='task')],
+                  tools=[dict(function=dict(name=n)) for n in ['move','workspace','observe']])
+        for i in range(2):
+            view=session.prepare_context(base,0)
+            self.assertIs(view['tools'],base['tools'])
+            self.assertEqual(view['messages'][1:],base['messages'][1:])
+            self.assertEqual(view['messages'][0]['content'],'sim'+session.guidance)
+            self.assertEqual(base['messages'][0]['content'],'sim')
+        for field in ('readonly','unknown','diagnostic'):
+            setattr(session,field,True)
+            self.assertIs(session.prepare_context(base,0),base)
+            setattr(session,field,False)
+        absent=dict(base,tools=base['tools'][:1])
+        self.assertIs(session.prepare_context(absent,0),absent)
