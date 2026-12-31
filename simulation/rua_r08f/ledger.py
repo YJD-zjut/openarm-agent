@@ -56,7 +56,7 @@ def stream(root,ev):
     return runs
 
 
-def owners(ev,run):
+def owners(ev,run,root=None):
     calls={}
     statuses=Counter()
     invalid=[]
@@ -64,10 +64,26 @@ def owners(ev,run):
     current=None
     pending=None
     sealed=None
+    charged=False
     for x in ev:
         k=x['kind']
-        if k=='preflight':current=x['turn']
+        if k=='preflight':
+            check(pending is None and (current is None or (sealed is not None and charged)),'unsealed prior turn')
+            current=x['turn']
+            sealed=None
+            charged=False
+            source={}
+            committed=[]
+            if root is not None:
+                response=json.loads((root/f'{current}.response').read_bytes())
+                raw=response['choices'][0]['message'].get('tool_calls') or []
+                source={q['id']:q['function'] for q in raw}
+                check(len(raw)==len(source),'duplicate source call')
+        if k=='charge':
+            check(x['turn']==current and sealed is not None and not charged,'meter before seal')
+            charged=True
         if k=='stream_end':
+            check(x['turn']==current and sealed is None,'unrelated stream')
             sealed=x['completed_ns']
             for s in statements:
                 if s['turn']==current:
@@ -79,15 +95,24 @@ def owners(ev,run):
             c=x['cid']
             check(x['run']==run and c,'ownership identity')
             if x['stage']=='committed':
-                check(c not in calls and pending is None and sealed and x['host_ns']>=sealed,'ownership')
+                check(c not in calls and pending is None and sealed and charged
+                      and x['host_ns']>=sealed,'ownership')
+                if root is not None:
+                    check(c in source and list(source)[len(committed)]==c,'wrong turn or reordered')
+                    fn=source[c]
+                    if x['tool']!='invalid_batch':
+                        expected=json.dumps(json.loads(fn['arguments']),sort_keys=True,allow_nan=False).encode()
+                        check(x['tool']==fn['name'] and sha256(expected).hexdigest()==x['args_sha'],'mutated intent')
+                    committed.append(c)
                 pending=c
                 calls[c]=x
                 if x['tool']=='invalid_batch':invalid.append(current)
             else:
                 check(pending==c and x['stage'] in ('returned','unknown'),'return identity')
+                check(x['host_ns']>=calls[c]['host_ns'],'return before commit')
                 pending=None
                 statuses[x.get('receipt',x['stage'])]+=1
-    check(pending is None,'incomplete owner')
+    check(pending is None and (current is None or charged),'incomplete owner')
     return dict(invocations=len(calls),origins=Counter(x['origin'] for x in calls.values()),
                 returned=statuses,invalid_batch_turns=sorted(set(invalid)),statements=statements)
 
@@ -177,7 +202,7 @@ def audit(tag,write=False):
     raw=lines(root/'clock.jsonl')
     cost=measure(root)
     stages=stream(root,ev)
-    owned=owners(ev,root.name)
+    owned=owners(ev,root.name,root)
     side=motion(root,ev,raw)
     by={}
     for name in ('loads','loads-21'):
