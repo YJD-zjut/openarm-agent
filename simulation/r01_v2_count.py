@@ -1,9 +1,47 @@
 """Restricted A0-V2 Qwen4 counter. Python system helper loads only Basalt frontend."""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from time import monotonic_ns
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
+
+# Basalt serve/handler.py::_tokenize depends on content and parse_special.
+# Only the segmented encoder is eligible. Always render and check each wire,
+# including the flat, image, service-order, budget and actual-usage checks.
+_active = ContextVar('one_preflight', default=None)
+
+
+@contextmanager
+def token_batch():
+    cache = {}
+    stats = dict(segment_posts=0, reused_segments=0)
+    handle = _active.set((cache, stats))
+    start = monotonic_ns()
+    try:
+        yield stats
+    finally:
+        _active.reset(handle)
+        cache.clear()
+        stats['elapsed_ns'] = monotonic_ns()-start
+
+
+def _segment(post, content, special):
+    batch = _active.get()
+    if batch is None:
+        return post('/tokenize', dict(content=content, parse_special=special))['tokens']
+    cache, stats = batch
+    key = (special, content)
+    if key in cache:
+        stats['reused_segments'] += 1
+        return cache[key]
+    stats['segment_posts'] += 1
+    ids = post('/tokenize', dict(content=content, parse_special=special))['tokens']
+    cache[key] = tuple(ids)
+    return cache[key]
+
 
 def spans():
     sys.path.insert(0,str(Path.home()/'openarm_agent/openarm-rua-local/runtime/basalt'))
@@ -38,7 +76,7 @@ def count(w, audit=None, *, output_limit=4096, text_diagnostic=False, adaptive=F
     parts=[]
     for end in sorted(set(cuts+[len(p)])):
         special=[start,end] not in plain
-        seq=post('/tokenize',dict(content=p[start:end],parse_special=special))['tokens']
+        seq=_segment(post,p[start:end],special)
         parts.append([start,end,special,len(seq)])
         ids.extend(seq)
         start=end

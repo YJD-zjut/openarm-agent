@@ -1,5 +1,7 @@
 """Isolated A1.1. Run from simulation only after case-specific clearance."""
 import json, sys, time, shutil, subprocess, urllib.request
+from contextlib import nullcontext
+from r01_v2_count import token_batch
 from pathlib import Path
 import numpy as np
 from bridge11 import MetricView
@@ -243,22 +245,28 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
         if core_request is not None:
             from r02_core_context import prepare_request
             payload, offer = prepare_request(payload, **core_request)
-        if hasattr(s,"prepare_context"):payload=s.prepare_context(payload,spent)
-        wire = compact(payload)
-        if getattr(s,'stream_enabled',False):
-            if not getattr(s,'foundation_enabled',False):
-                raise ValueError('unbound stream')
-            wire['stream']=True
-        raw = json.dumps(wire).encode()
-        (s.arm.run / f"{turn}.wire").write_bytes(raw)
-        if offer is not None:
-            from r02_core_context import bind_request
-            s.event("core_offer", turn=turn, **bind_request(raw, offer))
-        audit = {}
-        if getattr(s,"g2",False):
-            n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=True,engine_window=getattr(s,"engine_window",False))
-        else:
-            n = count(wire, audit)
+        reuse = getattr(s, 'reuse_spans', False)
+        if reuse and not getattr(s, 'foundation_enabled', False):
+            raise ValueError('unbound preflight batch')
+        with token_batch() if reuse else nullcontext() as stats:
+            if hasattr(s,"prepare_context"):payload=s.prepare_context(payload,spent)
+            wire = compact(payload)
+            if getattr(s,'stream_enabled',False):
+                if not getattr(s,'foundation_enabled',False):
+                    raise ValueError('unbound stream')
+                wire['stream']=True
+            raw = json.dumps(wire).encode()
+            (s.arm.run / f"{turn}.wire").write_bytes(raw)
+            if offer is not None:
+                from r02_core_context import bind_request
+                s.event("core_offer", turn=turn, **bind_request(raw, offer))
+            audit = {}
+            if getattr(s,"g2",False):
+                n=count(wire,audit,output_limit=wire["max_tokens"],adaptive=True,engine_window=getattr(s,"engine_window",False))
+            else:
+                n = count(wire, audit)
+        if stats is not None:
+            audit['span_batch'] = stats
         s.event("preflight", turn=turn, wire=sha(raw), spent=spent, **audit)
         if not 0 < n <= 32768 - wire["max_tokens"] or (limit is not None and spent + n + 4096 > limit):
             raise RuntimeError("token reservation")
