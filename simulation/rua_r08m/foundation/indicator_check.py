@@ -20,13 +20,14 @@ def images(d):
         for v in m['content'] if v['type']=='image_url']
 
 
-def compare(old,second):
+def compare(old,second,prior=()):
     out=Path(os.environ['R04_OUTPUT'])
     by_case={}
     first=None
     rows=[]
-    for case in CASES:
-        path=main(old,second,'visual',fixture=Fixture,case=case)
+    for n,case in enumerate(CASES):
+        path=Path('runs')/prior[n] if prior else main(old,second,'visual',fixture=Fixture,case=case)
+        assert load(path/'fixture_config.json')['case']==case
         run=path.name
         ref=load(path/'1.request.json')
         for msg in ref['messages']:
@@ -47,9 +48,12 @@ def compare(old,second):
         by_case[case]=[np.asarray(Image.open(io.BytesIO(b)).convert('RGB'))for b in frames]
         events=list(map(json.loads,(path/'indicator.jsonl').read_text().splitlines()))
         assert len(events)==2 and events[0]['sim_s']<stamps[0]<events[1]['sim_s']<stamps[1]
+        with np.load(path/'physics.npz') as a,np.load(old/'physics.npz') as b:
+            length=int((a['time']<=stamps[1]+1e-8).sum())
+            assert length==155 and all(np.array_equal(a[k][:length],b[k][:length]) for k in a)
         row=dict(case=case,run=run,events=events,sim_s=stamps,
             png=[sha256(b).hexdigest() for b in frames],
-            matched_rows=load(out/'control.json')['matched_physics_rows'])
+            matched_rows=length)
         rows.append(row)
         if case=='steady':
             first=ref
@@ -57,11 +61,16 @@ def compare(old,second):
     for row in rows:
         delta=[int(np.any(a!=b,axis=2).sum()) for a,b in zip(by_case['steady'],by_case[row['case']])]
         row['changed_pixels']=delta
-        assert not any(delta[:2]+delta[4:]) and (delta[2]>0)==(row['case']!='steady')
-        print(row['case'],delta)
+        # Preserve literal equality as a separate endpoint. F15 already falsified
+        # exact PNG stability. Report magnitudes, do not silently align pixels.
+        row['strict_equal_outside']=not any(delta[:2]+delta[4:])
+        d=np.abs(np.stack(by_case['steady']).astype(np.int16)-np.stack(by_case[row['case']])).max(-1)
+        row['rgb_max_abs']=d.max((1,2)).tolist()
+        row['rgb_abs_over_one_code']=(d>1).sum((1,2)).tolist()
+        print(row['case'],delta,row['strict_equal_outside'],row['rgb_max_abs'])
     put(out/'optical.json',dict(rows=rows,order='initial/during/end x (chest,wrist)',
         diagnostic='same first motion from E5, protocol fixture not autonomous',next_task=TASK))
 
 
 if __name__=='__main__':
-    compare(*map(Path,sys.argv[1:]))
+    compare(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3:])
