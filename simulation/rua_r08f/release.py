@@ -6,6 +6,11 @@ from rua_r08.release_pair import (Body, Session, pins, config, verify_boxes, rea
                                   check, audit_tail, placement, summarize)
 from rua_r08f.witness import TRACE, LOAD
 from rua_r05.exchanges import panda
+from rua_r05.world_delta import WorldDeltaMixin
+
+
+class ReplaySession(WorldDeltaMixin, Session):
+    """Match the source frame resolver, without converting/replacing model intents."""
 
 SOURCE = Path("runs/a72e60fe95e44ab38bdad827691b062a")
 ORIGINAL = dict(grip=-1,drive_steps=14,release_continuity="hand_or_table")
@@ -36,7 +41,7 @@ def run(tag):
     b=Body(config('R08Z',paced=True))
     try:
         check((b.run/'actual.xml').read_bytes()==(SOURCE/'actual.xml').read_bytes(),'xml')
-        s=Session(b,'conditional')
+        s=ReplaySession(b,'conditional')
         try:
             s.source='replay'
             for i,o in enumerate(a[1:-1]):
