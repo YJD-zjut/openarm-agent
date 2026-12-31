@@ -519,3 +519,5 @@ M05-R08F17 M05-R08COPYF [Monitor] F17 原样对接科学家 d76881f7 的 rua_r08
 M05-R08F18 M05-R08COPYF2 [Monitor] F17 在 Panda 入口按 cwd 读历史视角，文件不在此相对路径。F18 按 R07 已核原 R05M-sources/R01/a0/views.json b558e854 作为 cwd，原样 inspect，不替换内容。COPYF 原调用把 bash 当 Python 文件，退出 1 未传输；新 ID 经核 SHA 后 execv bash，原四份摄像检查文件。
 
 M02-R08F19 [Monitor] 原 A4 两版、A5、A12、E5 全下放时段，纯事后对账。闭爪末的 FK 到已标桌面法向距离作为无力传感器候选几何参照，对比求解器独立真值。无需新动作，不用历史真值给控制器。
+
+M05-R08REC9 M05-R08END9 [Monitor] E9 运动2已完成后反复同一时刻读取，双机深度逐像素不变，RGB最大差1档，末4条完整文本完全相同。监工人工停止单项在途 23c6c9fb6c564533a10bccfad6cdfabe，保留未自主终答和未知，不重发。对账所有完整请求与末条取消，核对自有身份及空闲后释放 S53/SAM29、SSH51/52。
