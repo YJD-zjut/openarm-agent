@@ -75,6 +75,9 @@ class Timeline:
         self.initial = self.peak = None
         self.index_ns = 0
 
+    def _compare(self, revision, obs):
+        return contrast(self.initial, obs)[0]
+
     def add(self, src, obs):
         before = monotonic_ns()
         if (src['run'], src['reference']) != self.scope:
@@ -95,7 +98,7 @@ class Timeline:
                 raise ValueError('wrong exposure')
             if self.initial is None:
                 self.initial = obs
-            stats, _, _ = contrast(self.initial, obs)
+            stats = self._compare(view['revision'], obs)
         elif obs is not None:
             raise ValueError('missing source')
         row = Sample(first, last, src['sim_s'], src['state']['state_id'], src['evidence'],

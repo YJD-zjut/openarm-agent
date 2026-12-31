@@ -187,6 +187,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
         started=time.time(),
         setup_s=clock() - start,
     )
+    native = None
     try:
         if experiment:
             hist = experiment.begin(sim, hist, ev)
@@ -199,6 +200,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
             put(sim.run / "instructions.json", dict(run_id=sim.run.name,
                 config_sha256=fingerprint(cfg), user_sha256=[
                     fingerprint(t) for t in (task, *followup_tasks)]))
+        if hasattr(experiment, 'open_native'):
+            native = experiment.open_native(sim, model, ev)
         from itertools import count
         for i in (count() if opened else range(budget)):
             if hasattr(experiment, 'tools_for'):
@@ -218,10 +221,13 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
                     and any(t.get("function", {}).get("name") == "review_snapshot" for t in api)):
                 from rua_r05.snapshot_context import project
                 data["messages"] = project(hist)
+            if native is not None:
+                i = len(ev["requests"])  # Includes independent in-motion requests
+                data = native.prepare(i, data, hist)
             put(sim.run / f"{i}.request.json", data)
             t = clock()
             try:
-                out = model(data)
+                out = model(data) if native is None else native.infer(i, data)
             except Exception as error:
                 if not opened:
                     raise
@@ -241,6 +247,8 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
             choice = out["choices"][0]
             msg = choice["message"]
             hist.append(msg)
+            if native is not None:
+                native.accept(i, msg)
             if not msg.get("tool_calls"):
                 if followup_tasks:
                     if sim.locked:
@@ -282,6 +290,7 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
                     )
                     valid = True
                     result = (
+                        native.invoke(i, call["id"], n, a) if native is not None else
                         experiment.call(sim, n, a, ev)
                         if experiment
                         else perform(sim, n, a, group, ev)
@@ -349,7 +358,11 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
                     result.get("error", result.get("reason", result.get("status", ""))),
                     flush=True,
                 )
-            if ev["termination"] in ("execution_unknown","safety_stop"):
+                if native is not None and native.terminal:
+                    ev["termination"] = native.terminal
+                    break
+            if ev["termination"] in ("execution_unknown","safety_stop") or (
+                    native is not None and native.terminal):
                 break
             if images:
                 hist.append(dict(role="user", content=images))
@@ -359,6 +372,11 @@ def run(key, seed=31, model=local, effort="low", limit=4096, experiment=None,
     except Exception as e:
         ev.update(termination="exception", exception=str(e))
     finally:
+        if native is not None:
+            try:
+                native.close()
+            except Exception as error:
+                ev['native_close_error'] = type(error).__name__
         ev.update(wall_s=clock() - start, sim_s=sim.d.time)
         put(sim.run / "history.json", hist)
         put(sim.run / "events.json", ev)
