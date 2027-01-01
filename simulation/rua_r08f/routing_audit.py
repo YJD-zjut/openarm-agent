@@ -53,7 +53,12 @@ def shadow(tag):
     for item in result['history']:
         if item['role']!='actor':continue
         turn=item['turn']
-        m=load(f'{turn}.response.json')['choices'][0]['message']
+        response=load(f'{turn}.response.json')
+        if item['terminal']=='context_limit':
+            check(response['error']=='context_limit' and not item.get('submit_ns'),'local context stop')
+            proposals.append(dict(turn=turn,not_sent=item['terminal'],expected=item['expected'],calls=[]))
+            continue
+        m=response['choices'][0]['message']
         c=[]
         for candidate in m.get('tool_calls') or []:
             f=candidate['function']
@@ -103,6 +108,9 @@ def audit(tags):
     comparison=compare(tags,delivery=True)
     for a,b in zip(out,comparison,strict=True):
         check(a['run']==b['run'] and a['fixture']==b['condition'],'fixture audit')
+        if a['tag']==b.get('compared_to'):
+            a['clock_match']=dict(paired=False,reason='no earlier motion control')
+            continue
         a['clock_match']={k:b[k] for k in ('compared_to','same_prefix_samples','same_prefix_until_s',
             'objects_contact_steps') if k in b}
         a['clock_match']['same_time_delta']=[{k:v for k,v in f.items() if k!='rgb'}
