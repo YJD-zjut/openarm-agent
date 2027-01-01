@@ -184,7 +184,10 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         build.sim_class=Desk
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
-    if fixture=='ordinary':
+    if fixture.startswith('delivery-'):
+        from .routing import experiment
+        actor=experiment(build,fixture)
+    elif fixture=='ordinary':
         actor=build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
     else:
         from rua_r08m.foundation.indicator import SignalMaterial, SignalSetup, CASES, TASK

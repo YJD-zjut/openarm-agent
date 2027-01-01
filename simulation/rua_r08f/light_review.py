@@ -10,7 +10,7 @@ from rua_r08m.effects import solve,read
 from rua_r08m.foundation.indicator import WINDOW
 
 
-def row(tag):
+def row(tag, *, delivery=False):
     root=Path(__file__).resolve().parent/('OF'+tag)
     h=read(root/'report.json')
     d=Path('runs')/h['run']
@@ -19,7 +19,11 @@ def row(tag):
     task=next(m['content'] for m in read(d/'0.request.json')['messages']
               if m['role']=='user' and isinstance(m['content'],str))
     assert [sha256(task.encode()).hexdigest()]==b['instruction_sha']
-    assert 'initially blue cube' in task and 'longer yellow box' in task
+    assert 'initially blue cube' in task and (delivery or 'longer yellow box' in task)
+    if delivery:
+        from .routing import PROFILES,TASK
+        assert task==TASK
+        b=dict(b,fixture=PROFILES[b['fixture']])
     assert config['case']==b['fixture'] and config['interval_s']==list(WINDOW)
     assert config['geom']==('block0' if b['fixture']=='unrelated' else 'block1')
     with lzma.open(root/'frames.json.xz') as io:
@@ -74,8 +78,8 @@ def row(tag):
     return result
 
 
-def compare(tags):
-    entries=[row(t) for t in tags]
+def compare(tags, *, delivery=False):
+    entries=[row(t,delivery=delivery) for t in tags]
     assert len({e['task'] for e in entries})==len({e['code'] for e in entries})==1
     def image(e,f):
         file=Path('runs')/e['run']/'feedback'/f['sensor']/'d415.png'
