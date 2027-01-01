@@ -195,7 +195,20 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     if fixture.startswith('delivery-'):
         from .routing import experiment
         actor=experiment(build,fixture)
-    elif fixture=='ordinary':
+    elif fixture in ('ordinary','north'):
+        if fixture=='north':
+            from rua_r05m.session_binding import fingerprint
+            from rua_r08m.e2 import Paced
+            class North(build):
+                def setup(self):
+                    cfg,tools,task,limit=super().setup()
+                    # Use the earlier scene, not the policy, of R08 E2.
+                    reference=Paced(task=task,semantic_port=0).setup()[0]
+                    for key in ('objects','shapes09','case'):
+                        cfg[key]=reference[key]
+                    self.digest=fingerprint(cfg)
+                    return cfg,tools,task,limit
+            build=North
         actor=build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
     else:
         from rua_r08m.foundation.indicator import SignalMaterial, SignalSetup, CASES, TASK
@@ -247,7 +260,7 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
-    follow=[(HERE/'next.txt').read_text().strip()] if fixture=='ordinary' else []
+    follow=[(HERE/'next.txt').read_text().strip()] if fixture in ('ordinary','north') else []
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
          case=cfg['case'],config=cfg,feedback=feedback,history=history,geometry=geometry,tools=[t['function']['name'] for t in tools],

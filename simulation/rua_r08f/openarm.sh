@@ -11,7 +11,7 @@ fixture=${7:-ordinary}
 clock=${8:-concurrent}
 reader=${9:-low}
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|(delivery-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|(delivery-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=()
 if [[ $reader == none ]]; then
