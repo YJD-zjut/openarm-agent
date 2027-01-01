@@ -66,9 +66,10 @@ def compatible(source,v,anchor):
 
 
 class SurfaceServo(PatchTrack):
-    def __init__(self,frame,source,index,item,members,channel):
+    def __init__(self,frame,source,index,item,members,channel,*,rapid=False):
         from .upstream.steering import DuplexController
         super().__init__(frame,source,index,item,members)
+        self.rapid=rapid
         self.item=item
         self.mask=np.zeros(frame[1].shape,dtype=bool)
         self.mask[members]=True
@@ -127,7 +128,10 @@ class SurfaceServo(PatchTrack):
                 if farther>len(depths)/2:
                     return TrackUpdate('large_jump',prompt=self.anchor.prompt,new_xyz=tuple(
                         axes.T@(np.array(v['top'])-table)),shift_m=float(np.linalg.norm(delta)))
-            if not nearer and farther>len(depths)/2:
+            # A few nearer rays cannot hide evidence from a majority of the
+            # *original* area. Still require the upstream disappearance verdict
+            # in a mixed view. Missing and nearer rays never vote for vacancy.
+            if farther>len(depths)/2 and (not nearer or (self.rapid and raw.status=='vanished')):
                 return TrackUpdate('vanished',prompt=self.anchor.prompt)
             # Neither a partial match nor a closer occluder constitutes a
             # displacement vector. No new destination is inferred.

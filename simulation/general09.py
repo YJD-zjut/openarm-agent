@@ -131,6 +131,11 @@ class Body(Sim):
         from plan import fk
 
         cam = tcp @ np.linalg.inv(fk(self.d)) @ self.frames["d435"][2]
+        return self.project_patch(item, cam, self.cfg.get("predictor_bias_px", 0))
+
+    @staticmethod
+    def project_patch(item, cam, predictor_bias_px=0):
+        """Pure camera projection, also usable for offline RGB-D checks."""
         a, b = np.array(item["span"]) / 2
         corners = np.array([[0, 0, 0], [a, b, 0], [-a, b, 0], [a, -b, 0], [-a, -b, 0]])
         pts = (
@@ -143,7 +148,7 @@ class Body(Sim):
         k = K["d435"]
         return v[:, :2] / v[:, 2:] * [k["fx"], k["fy"]] + [
             k["ppx"],
-            k["ppy"] + self.cfg.get("predictor_bias_px", 0),
+            k["ppy"] + predictor_bias_px,
         ]
 
     def clearance(self, item, center, R):
