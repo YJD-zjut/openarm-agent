@@ -97,7 +97,7 @@ class Pilot(RouteAPI,Historical):
 
     def open_native(self,s,model,events):
         finger_limits()  # Load the nominal robot mesh before controller ownership.
-        self.runtime=Native(s,self,model,events)
+        self.runtime=getattr(self,'runtime_class',Native)(s,self,model,events)
         return self.runtime
 
     def call(self,s,name,args,events):

@@ -10,6 +10,8 @@ geometry=${6:-raw}
 fixture=${7:-ordinary}
 clock=${8:-concurrent}
 reader=${9:-low}
+workspace=${10:-off}
+[[ $workspace =~ ^(off|offer|request)$ ]]
 # Matched decision controls only. No inference, no source lease or state hydration.
 if [[ $feedback == optical ]]; then
     [[ $id =~ ^R08OF(109|110|111)$ && ( $# == 4 || $4 == worker ) ]]
@@ -19,7 +21,7 @@ fi
 [[ $reader =~ ^(low|none)$ ]]
 [[ $fixture =~ ^(ordinary|north|(delivery-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
-extra=()
+extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then
     [[ $feedback == visual ]]
     extra+=(--light-visual)
@@ -39,7 +41,7 @@ case "$4" in
     exec systemd-run --user --unit="evorua-$id" --working-directory="$PWD" \
          -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit \
          --property=IPAddressDeny=any --property=IPAddressAllow=localhost \
-         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker "$history_mode" "$geometry" "$fixture" "$clock" "$reader" ;;
+         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker "$history_mode" "$geometry" "$fixture" "$clock" "$reader" "$workspace" ;;
   worker) ;;
   *) exit 2 ;;
 esac

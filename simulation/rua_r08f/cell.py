@@ -86,7 +86,7 @@ class Cell:
                 self.chunks.append(event.code)
                 self._advance()
 
-    def finish(self,cid,args,dispatch):
+    def finish(self,cid,args,dispatch,*,unwrap=False):
         if self.closed or self.taken or cid!=self.cid:
             raise ValueError('cell identity or reuse')
         try:
@@ -118,7 +118,7 @@ class Cell:
                 if answer['status']=='observation':return dict(stop=answer)
                 if answer['status'] not in ('read','motion_completed'):
                     return dict(error='subcall halted',stop=answer)
-                self.pending=self._exchange(answer)
+                self.pending=self._exchange(answer['value'] if unwrap else answer)
                 if self.pending.get('ready'):self.pending=None
         finally:
             self.cancel()

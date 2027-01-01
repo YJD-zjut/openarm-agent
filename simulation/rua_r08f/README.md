@@ -349,3 +349,14 @@ OF115 对099相同条件（蓝块短时变色）、116 对103（北布局两条�
 |[117](OF117/report.json) 无关变色|7+2 / 98976 / 38.46 / 16433|动中读到红长盒、蓝方块。主决策查 (0.32,−0.22) 后实际完成放置与撤手，黄盒中心 ΔY −93.15 mm，末端查验桌面支撑、无指垫接触，另一个物体基本未动。新表未触达。|
 
 仅 116 真有暴露，未见该投影解决操作。115、117 无处理暴露，不能把正确或错误选择归因于它。原 routing_audit 整组配对需同代码且含 steady，跨版本或不含 steady 的尝试分别触发断言，未放宽；仅逐份 shadow 复核 115/117。既有 OF099 等未改写。分开看见、描述、选择、物理后果，三组不构成训练标签或稳定性证明。
+
+### OF118 / 119 [Scientist][H] 2027-01-01 13:44 北京 · 两本体共用程序入口
+
+沿已归档 OF097 西侧场景与视觉读侧（不使用新相对表）。同 OpenArm 仿真 study.run，不接硬件。OF118 为 offer，保留自然两条命令，额外可选 workspace。OF119 为 request，与 Panda SF063 一样，提示可自行写程序，仍能用单个工具。全部新增主请求走和 Panda 一样的真实 Basalt SSE、PyRUA-Lean 解析器及 r03c_child，程序只在校验通过后通过既有 Native 和唯一 Owner 获得工具结果，逐项沿原验证、原写者与动态操作身份承诺。前缀计算可撤销，不放大为流中物理写。与程序同时，自主保留单个工具；侧路接收只读动中观测。保留程式失败、保护、未公开状态、已完成子调用及上下文开销，不以程序返回判操作成功。复用来源见 upstream/README.md。参考同版本 duplex_runtime._exec_chunk 及 hooks.execute_statement 的逐句/中止机制，保留本地权限收口。鉴于新写入封装，需要逐项以操作表而非父级工具次数核实。未采用另一 kernel 或第二套控制 API。未放开系统及本体权限。
+
+命令从 simulation 在真实提交的工作树运行，id 只用一次。未选择该选项或末尾 off 复用原行为。例
+```bash
+bash rua_r08f/openarm.sh R08OF118 "$(git rev-parse HEAD)" visual submit journal seeded ordinary concurrent none offer
+bash rua_r08f/openarm.sh R08OF119 "$(git rev-parse HEAD)" visual submit journal seeded ordinary concurrent none request
+```
+首轮测试失败系测试桩自身停用 optical stream 后比较生产工具说明，改用全新相同配置双方独立 setup，原有 38 项工具完全相同。保留 workspace 独立选项。测试执行见 test_arm_cell.py。未宣称两个本体可共享具体运动参数。

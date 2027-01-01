@@ -100,7 +100,11 @@ class Desktop:
                 save('wire',raw)
                 rec.update(submitted=True,sha256=sha256(raw).hexdigest(),submit_ns=monotonic_ns())
                 save('submit',enc(rec))
-                status,body=send_http(raw,float('inf'),timeout=None)
+                if wire.get('stream'):
+                    from .stream import send
+                    status,body=send(self.stream_session,turn,raw,float('inf'),timeout=None)
+                else:
+                    status,body=send_http(raw,float('inf'),timeout=None)
                 rec.update(reply_ns=monotonic_ns(),status=status,reply_sha=sha256(body).hexdigest())
                 save('raw',body)
                 if status!=200:
@@ -161,7 +165,7 @@ class LocalPilot(Pilot):
         return hist
 
 
-def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False):
+def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     relative=geometry=='relative'
     seeded=geometry=="seeded" or relative
     if seeded:
@@ -184,6 +188,13 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         class RelativeDisplay(Relative,base):
             pass
         base=RelativeDisplay
+    if workspace not in ('off','offer','request'):
+        raise ValueError(workspace)
+    if workspace!='off':
+        from .arm_cell import interface
+        base=interface(base)
+    if workspace=='request' and fixture not in ('ordinary','north'):
+        raise ValueError('code request registered for relocation only')
     build=configure(base,observations='stream',lowering='encoder-ruckig',
                     history=history,feedback=feedback)
     if geometry in ('desk','area','batch'):
@@ -215,7 +226,8 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                     self.digest=fingerprint(cfg)
                     return cfg,tools,task,limit
             build=North
-        actor=build(task=(HERE/'relocate.txt').read_text().strip(),semantic_port=0)
+        prompt=Path(__file__).with_name('code_relocate.txt') if workspace=='request' else HERE/'relocate.txt'
+        actor=build(task=prompt.read_text().strip(),semantic_port=0)
     else:
         from rua_r08m.foundation.indicator import SignalMaterial, SignalSetup, CASES, TASK
         if fixture not in CASES:
@@ -249,7 +261,7 @@ def ready():
     return dict(id=entry['id'],status=entry['status']['value'],context=32768)
 
 
-def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False):
+def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     from study import run
     import mujoco, numpy, scipy, cv2
     from backend import put
@@ -262,15 +274,17 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     deployment=ready()
     library()
     load()
-    policy=local_actor(feedback,history,geometry,fixture,defer_visual,light_visual)
+    policy=local_actor(feedback,history,geometry,fixture,defer_visual,light_visual,workspace)
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
-    follow=[(HERE/'next.txt').read_text().strip()] if fixture in ('ordinary','north') else []
+    next_task=Path(__file__).with_name('code_next.txt') if workspace=='request' else HERE/'next.txt'
+    follow=[next_task.read_text().strip()] if fixture in ('ordinary','north') else []
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
          case=cfg['case'],config=cfg,feedback=feedback,history=history,geometry=geometry,tools=[t['function']['name'] for t in tools],
          fixture=fixture,defer_visual=defer_visual,light_visual=light_visual,
+         **({'workspace':workspace} if workspace!='off' else {}),
          instruction_sha=[sha256(t.encode()).hexdigest() for t in [task,*follow]]))
     model=Desktop(folder/'requests',light_visual=light_visual)
     path=run(tag, model=model, effort='low',limit=None,experiment=policy,

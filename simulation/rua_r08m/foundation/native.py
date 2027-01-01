@@ -276,7 +276,7 @@ class Native:
         self.pending.append(item)
         return item
 
-    def invoke(self,i,cid,tool,args):
+    def invoke(self,i,cid,tool,args,*,origin='native'):
         s=self.sim
         write=tool in self.actor.writes
         x=dict(turn=i,cid=cid,tool=tool,args=args,start_s=s.d.time,operation=len(s.ops)+1)
@@ -295,7 +295,7 @@ class Native:
             return dict(status=status,execution=value.get('attempt_id'),value=value)
         receipt=None
         try:
-            entry=self.owner.invoke(cid,tool,args,dispatch,origin='native',snapshot=s.snap,read_only=not write)
+            entry=self.owner.invoke(cid,tool,args,dispatch,origin=origin,snapshot=s.snap,read_only=not write)
             receipt=entry['value']
         finally:
             end=monotonic_ns()

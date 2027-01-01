@@ -118,7 +118,7 @@ def _blocks(hist,receipts):
             fn=c['function']
             v=receipts.get(cid)
             if (not known(v) or json.loads(hist[j]['content'])!=v or
-                    fn['name'] in ('review_feedback','review_snapshot','full_receipt')):
+                    fn['name'] in ('review_feedback','review_snapshot','full_receipt','workspace')):
                 entries.append(None)
             else:
                 entries.append((cid,fn['name'],json.loads(fn['arguments']),v))
