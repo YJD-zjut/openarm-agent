@@ -12,7 +12,7 @@ from PIL import Image
 from rua_r06.watch import render,caption
 from rua_r07c.physical import physical
 from rua_r08f.ledger import stream,export,digest
-from rua_r08f.revision import CASES,AFTER_FIRST,AFTER_LAST,proposal,inputs,revision,usage
+from rua_r08f.revision import CASES,AFTER_FIRST,AFTER_LAST,BASELINE,LIGHT,TOOLS,proposal,inputs,revision,usage
 from rua_r08f.transfer import check,source,read,lines,panda,TRACE,LOAD
 
 
@@ -93,7 +93,10 @@ def audit(tag,write=False):
     image=render(p,src)
     image['content'][0]['text']=caption(src)+image['content'][0]['text']
     check(wires[1]['messages']==revision(wires[0]['messages'],first['call'],image),'actual frame to request')
-    check(all(x['model']=='qwen4' and x['reasoning_effort']=='low' and x['temperature']==0 and x['stream'] for x in wires),'model')
+    levels=['low','none' if tag in LIGHT else 'low']
+    check([x['reasoning_effort'] for x in wires]==levels and
+          all(x['model']=='qwen4' and x['tools']==TOOLS and x['temperature']==0 and x['stream']
+              for x in wires),'model')
     clock=lines(p/'clock.jsonl')
     pub=one(clock,'publish',step=step)['ns']
     control=[c['ns'] for c in clock if c['kind']=='input' and 63<c['step']<=81]
@@ -174,7 +177,7 @@ def compare(tags,write=False):
                     diffs[n][key]=dict(pixels=int(diff.sum()),depth_equal=np.array_equal(a[key+'_z'],b[key+'_z']),
                           yx_min=xy.min(0).tolist() if diff.any() else None,yx_max=xy.max(0).tolist() if diff.any() else None)
         row['differences_to_F018']=diffs
-    if write:
+    if write and tuple(tags)==BASELINE:
         out={t:{k:v for k,v in row.items() if k in ('step','prefix','first_wire','second_wire','second_without_images',
             'differences_to_F018','review','times','commit','usage')} for t,row in rows.items()}
         Path('rua_r08f/revision_controls.json').write_text(json.dumps(out,indent=1)+'\n')
@@ -182,4 +185,4 @@ def compare(tags,write=False):
 
 
 if __name__=='__main__':
-    compare([x for x in sys.argv[1:] if x in CASES] or list(CASES),'--export' in sys.argv)
+    compare([x for x in sys.argv[1:] if x in CASES] or list(BASELINE),'--export' in sys.argv)

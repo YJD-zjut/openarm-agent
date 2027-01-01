@@ -25,6 +25,9 @@ from rua_r08f.transfer import source,ReplaySession,Body,config,check,lines,pins,
 
 CASES={'F017':'airflash','F018':'steady','F019':'airother',
        'F020':'airflash','F021':'steady','F022':'airflash','F023':'steady'}
+BASELINE=tuple(CASES)
+LIGHT={'F073':'airflash','F074':'steady','F075':'airother'}
+CASES.update(LIGHT)
 AFTER_FIRST={'F020','F021'}
 AFTER_LAST={'F022','F023'}
 GOAL=Path('rua_r07c/history_task3.txt').read_text().strip()
@@ -86,16 +89,21 @@ class ReadOnly:
         self.events.append(dict(kind=kind,wall_ns=monotonic_ns(),**kw))
 
 
-def decide(folder,turn,messages,spent,src=None):
+def effort(tag,turn):
+    # Same pre-motion proposal, only the successor profile is varied.
+    return 'none' if turn==2 and tag in LIGHT else 'low'
+
+
+def decide(folder,turn,messages,spent,src=None,tag=None):
     trace=ReadOnly(folder)
     started=monotonic_ns()
-    wire=dict(model='qwen4',reasoning_effort='low',max_tokens=4096,temperature=0,stream=True,
+    wire=dict(model='qwen4',reasoning_effort=effort(tag,turn),max_tokens=4096,temperature=0,stream=True,
               messages=messages,tools=TOOLS)
     audit={}
-    n=count(wire,audit)
+    n=count(wire,audit,allow_none=tag in LIGHT)
     wire['max_tokens']=room(n)
     # max_tokens changes output budget only. Confirm exact rendering at the real limit.
-    n2=count(wire,output_limit=wire['max_tokens'],adaptive=True,engine_window=True)
+    n2=count(wire,output_limit=wire['max_tokens'],adaptive=True,engine_window=True,allow_none=tag in LIGHT)
     check(n==n2,'changed prompt length')
     raw=json.dumps(wire,allow_nan=False).encode()
     with (folder/f'{turn}.wire').open('xb') as f:f.write(raw)
@@ -116,13 +124,14 @@ def decide(folder,turn,messages,spent,src=None):
 
 
 class Reconsider:
-    def __init__(self,folder,messages,prior,pool):
+    def __init__(self,folder,messages,prior,pool,tag=None):
+        self.tag=tag
         self.folder,self.messages,self.prior,self.pool=folder,messages,prior,pool
         self.future=None
     def sample_once(self,src,image):
         if self.future is not None:return
         updated=revision(self.messages,self.prior['call'],image)
-        self.future=self.pool.submit(decide,self.folder,2,updated,self.prior['usage']['total_tokens'],src)
+        self.future=self.pool.submit(decide,self.folder,2,updated,self.prior['usage']['total_tokens'],src,self.tag)
 
 
 def confirmed(s,got,scene):
@@ -148,7 +157,7 @@ def suffix(s,op,request,session_id,tag):
     cid='prefix-3'
     with ThreadPoolExecutor(2) as pool:
         w=MotionWindow()
-        observer=Reconsider(folder,messages,one,pool)
+        observer=Reconsider(folder,messages,one,pool,tag)
         serial=tag in AFTER_FIRST|AFTER_LAST
         if not serial:
             sampling=pool.submit(prepare,run,state['steps'],w,False,observer)
