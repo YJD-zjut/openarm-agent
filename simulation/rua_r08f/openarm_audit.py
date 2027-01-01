@@ -104,8 +104,23 @@ def transport(job,path,ev,trace):
             if not batch:
                 row['answer']=message['content']
     assert counts['actor_requests']+counts['proposal_requests']==len(list(root.glob('*.raw')))
+    children={}
+    for row in trace:
+        if row['event']=='program_component':
+            cid=row['cid']
+            assert cid not in children and cid not in calls
+            parent=one([v for v in ev['calls'] if v['id']==row['parent']])
+            assert parent['schema'] and parent['tool']=='workspace'
+            i,fn=calls[row['parent']]
+            assert fn['name']=='workspace' and i==row['turn']==parent['i']
+            piece=one([v for v in parent['result']['components'] if v['id']==cid])
+            assert piece['tool']==row['tool']
+            check_sensor(piece['result'])
+            children[cid]=row
+            calls[cid]=(i,dict(name=row['tool'],arguments=json.dumps(row['args'],allow_nan=False)))
     for x in trace:
         if x['event']=='runtime_call' and x['stage']=='committed':
+            assert x['origin']==('program' if x['cid'] in children else 'native')
             i,fn=calls[x['cid']]
             assert rows[i]['reply_ns']<=x['host_ns']
             h=sha256(json.dumps(json.loads(fn['arguments']),sort_keys=True,allow_nan=False).encode())
@@ -167,7 +182,9 @@ def audit(tag):
                                                            max(a['first_ns'],r['submit_ns']))/1e6
     refusals=[]
     observed=[]
-    for v in ev['calls']:
+    nested=[dict(child,i=c['i']) for c in ev['calls'] if c['tool']=='workspace'
+            for child in c['result'].get('components',[])]
+    for v in ev['calls']+nested:
         result=v['result']
         err=result.get('error')
         if result.get('status')=='completed' and isinstance(err,dict):
@@ -195,6 +212,9 @@ def audit(tag):
              physical=effects_by_goal(path,ev),refusals=refusals,controller=observed,
              receipt_stages=Counter(x['stage'] for x in trace if x['event']=='runtime_call'),
              followup=ev.get('research_followups',[]))
+    if bind.get('workspace'):
+        from .arm_cell_audit import audit_program
+        out['program']=audit_program(path,job,ev,trace,rows,roles,shown,windows)
     frames=verify(out,path)
     return out,frames,path,job
 

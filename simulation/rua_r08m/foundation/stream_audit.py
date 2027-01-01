@@ -16,6 +16,13 @@ def verify(d,path):
     assert trace[0]['stream'] and trace[-1]['event']=='scheduler_closed'
     calls=read(path/'events.json')['calls']
     by_id={c['id']:c for c in calls if c.get('schema')}
+    parents={}
+    for call in calls:
+        if call.get('schema') and call['tool']=='workspace':
+            for sub in call['result'].get('components',[]):
+                assert sub['id'] not in by_id
+                by_id[sub['id']]=dict(sub,i=call['i'])
+                parents[sub['id']]=call['id']
     starts={x['cid']:x for x in trace if x['event']=='motion_interval'}
     indicator=path/'indicator.jsonl'
     scene=lines(indicator)[0] if indicator.exists() else []
@@ -71,7 +78,9 @@ def verify(d,path):
                 wire=read(path/f'{later}.request.json')
                 import json
                 view=json.loads(one([m for m in wire['messages']
-                    if m.get('tool_call_id')==cid and m['role']=='tool'])['content'])
+                    if m.get('tool_call_id')==parents.get(cid,cid) and m['role']=='tool'])['content'])
+                if cid in parents:
+                    view=one([c for c in view['components'] if c['id']==cid])['result']
                 assert view['sequence'] in (seq,highlights(seq))
                 row['forwarded_samples']=[s[1] for s in view['sequence']['samples']]
                 assert view['from_origin']==row['origin']

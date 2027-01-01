@@ -45,13 +45,8 @@ def completed_streams(root,ev):
     for i,row in enumerate(done,1):
         check(row['turn']==i and pre[i]['wall_ns']<=first[i]['send_ns']<=row['first_token_ns']<=
               row['completed_ns']<=row['collected_ns'],'timing')
-        items=[a[5:].strip() for a in (root/f'{i}.sse').read_bytes().splitlines() if a.startswith(b'data:')]
-        check(items and items.pop()==b'[DONE]' and len(items)==row['frames'],'stream end')
-        frames=[json.loads(a) for a in items]
-        check(all(a['id']==row['response_id'] for a in frames),'source')
-        cmd=['/usr/bin/python3','-IB',str(Path(__file__).with_name('collect.py'))]
-        result=json.loads(subprocess.check_output(cmd,input=b'['+b','.join(items)+b']'))
-        check(result==json.loads((root/f'{i}.response').read_bytes()),'reconstruction')
+        from .raw_stream import reconstruct
+        result=reconstruct(root/f'{i}.sse',root/f'{i}.response',row)
         pending=result['choices'][0]['message'].get('tool_calls',[])
         runs.append(dict(turn=i,response=result['id'],finish=row['finish'],
                          first_ms=(row['first_token_ns']-first[i]['send_ns'])/1e6,
