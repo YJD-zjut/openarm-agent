@@ -13,7 +13,9 @@ reader=${9:-low}
 workspace=${10:-off}
 [[ $workspace =~ ^(off|offer|request|notebook|indexed|duplex|coder|coder-sealed)$ ]]
 # Matched decision controls only. No inference, no source lease or state hydration.
-if [[ $feedback == optical ]]; then
+if [[ $feedback == drift ]]; then
+    [[ $id == R08OF211 && ( $# == 4 || $4 == worker ) ]]
+elif [[ $feedback == optical ]]; then
     [[ $id =~ ^R08OF(109|110|111|128|129|130|131|149|15[0-9]|16[0-2])$ && ( $# == 4 || $4 == worker ) ]]
 elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200)$ && ( $# == 4 || $4 == worker ) ]]
@@ -32,7 +34,7 @@ if [[ $clock == defer ]]; then
 fi
 [[ $geometry =~ ^(raw|bound|desk|area|batch|seeded|relative)$ ]]
 [[ $history_mode =~ ^(compact|archive|series|journal|receipts|glance|watch|surface|cue|watch_cue)$ ]]
-[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(optical|witness|samples|visual|serial|live|off|gpt)$ ]]
+[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(drift|optical|witness|samples|visual|serial|live|off|gpt)$ ]]
 network=()
 if [[ $feedback == gpt ]];then
     [[ ( $id == R08OF205 && $fixture == ordinary ) ||
@@ -81,6 +83,10 @@ finish() {
 trap finish EXIT
 if [[ $feedback == gpt ]]; then
     "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.simulation_gpt "$id" >"$R04_OUTPUT/log" 2>&1
+    exit
+fi
+if [[ $feedback == drift ]]; then
+    "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.drift_probe run >"$R04_OUTPUT/log" 2>&1
     exit
 fi
 if [[ $feedback == optical ]]; then
