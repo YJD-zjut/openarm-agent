@@ -160,3 +160,26 @@ class Early(TestCase):
         receive(self.c.stream,0,events(json.dumps(args)),BytesIO())
         self.assertFalse(self.c.owner.calls)
         self.assertFalse(self.marks('prefix_admitted'))
+
+    def test_coder_surface_preserves_every_method_and_identity(self):
+        from .arm_cell import notebook_context
+        s=self.sim
+        base=local_actor('samples','journal','seeded',workspace='duplex')
+        cfg,api,task,budget=base.setup()
+        hist=[dict(role='system',content='example')]
+        for count in (0,1):
+            s.ops=[dict(operation_number=i+1) for i in range(count)]
+            menus=[]
+            for mode in ('coder','coder-sealed'):
+                a=local_actor('samples','journal','seeded',workspace=mode)
+                other,t,goal,limit=a.setup()
+                self.assertEqual((cfg,task,budget),(other,goal,limit))
+                self.assertEqual(a.writes,self.actor.writes)
+                self.assertEqual(t,[api[0]])
+                methods=a.tools_for(s,a.methods)
+                msg=notebook_context(hist,methods)
+                docs=[json.loads(row) for row in msg[0]['content'].splitlines()[2:]]
+                self.assertEqual(docs,[k['function'] for k in base.tools_for(s,api)[1:]])
+                self.assertEqual(hist[0]['content'],'example')
+                menus.append((a.system,msg))
+            self.assertEqual(*menus)

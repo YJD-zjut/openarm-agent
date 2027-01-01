@@ -43,7 +43,24 @@ NOTEBOOK=('本会话可以用 Python 操作机器人。首选 workspace(code)，
           '程序可以读取之前的 saved[key]，上次局部变量不保留。由你决定动作、如何组织及何时看图。 ')
 
 
-def interface(base,*,notebook=False,project_cells=False,early=False):
+# PyRUA-Lean coder_contract/coder_tools: one program surface and a body API.
+# We keep the native termination, image results and JSON-only call interface.
+CODER=('本会话通过 workspace 写 Python 或直接终答。所有单项工具在代码中以 '
+       'call("工具名", 参数=值) 调用，返回原生字典。例如 result=call("get_robot_state")。'
+       '可读 saved[key]，上次局部变量不保留。动作、如何组织、何时看图由你决定。 ')
+
+
+def notebook_context(messages,tools):
+    first,*other=messages
+    if first['role']!='system' or not isinstance(first['content'],str):
+        raise ValueError('expected system contract')
+    methods='\n'.join(json.dumps(t['function'],ensure_ascii=False,separators=(',',':'),allow_nan=False)
+                      for t in tools)
+    intro='\n以下为可在 workspace 中通过 call 使用的全部原生工具定义，每行一项。\n'
+    return [dict(first,content=first['content']+intro+methods),*other]
+
+
+def interface(base,*,notebook=False,project_cells=False,early=False,coder=False):
     class ProgramPilot(base):
         # Exceptions after a handler was entered retain study.run's unknown
         # isolation. The orchestrator itself never goes through sim.call.
@@ -51,11 +68,21 @@ def interface(base,*,notebook=False,project_cells=False,early=False):
         runtime_class=ArmCell
         indexed=project_cells
         duplex=early
-        system=(NOTEBOOK if notebook else '')+base.system
+        system=(CODER if coder else NOTEBOOK if notebook else '')+base.system
 
         def setup(self):
             cfg,tools,task,budget=super().setup()
+            if coder:
+                self.methods=tools
+                return cfg,[program_tool(True)],task,budget
             return cfg,([program_tool(early),*tools] if notebook else [*tools,program_tool(early)]),task,budget
+
+        def tools_for(self,sim,tools):
+            # The wrapper has no physical fields. BoundClose and operation
+            # identity annotations still apply to the complete method list.
+            if coder and len(tools)==1 and tools[0]['function']['name']=='workspace':
+                return tools
+            return super().tools_for(sim,tools)
 
         def validate_arguments(self,sim,name,args,tools):
             if name=='workspace':
@@ -131,6 +158,9 @@ class ArmCell(Native):
         # self.primary still supplies the existing non-streaming read side.
         self.offered=data['tools']
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']
+        if hasattr(self.actor,'methods'):
+            self.tools=self.actor.methods
+            data=dict(data,messages=notebook_context(data['messages'],self.actor.tools_for(self.sim,self.tools)))
         return dict(data,stream=True)
 
     def infer(self,i,wire):

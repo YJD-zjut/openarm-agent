@@ -63,7 +63,8 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     def query(event,**kw):
         return [v for v in trace if v['event']==event and all(v.get(k)==x for k,x in kw.items())]
 
-    live=read(job/'binding.json')['workspace']=='duplex'
+    mode=read(job/'binding.json')['workspace']
+    live=mode in ('duplex','coder')
     exposed=set()
     turns=[i for i in roles if roles[i]=='actor']
     assert set(turns)=={int(p.stem) for p in path.glob('*.sse')}
@@ -164,7 +165,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 view=json.loads(tool['content'])
                 if view!=receipt:
                     from .cell_view import eligible,display,exact
-                    assert (live or read(job/'binding.json')['workspace']=='indexed') and eligible(receipt)
+                    assert mode in ('indexed','duplex','coder','coder-sealed') and eligible(receipt)
                     assert exact(view,display(parent,receipt,mode='index'))
                     row['condensed_next']=True
                 row['next_actor']=next_turn
