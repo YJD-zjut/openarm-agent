@@ -10,7 +10,28 @@ import sys
 from .episode_check import check, unique
 
 
-def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, request=None, closing=None):
+def raw_proposals(msg):
+    return [dict(call_id=x['id'],tool=x['function']['name'],raw_arguments=x['function']['arguments'])
+            for x in msg.get('tool_calls') or []]
+
+
+def ensure_retired(trace, closing, proposed, reply, successor):
+    # Proposal withdrawal changes bookkeeping only. No controller state implied.
+    check(closing['proposals']==proposed,'changed proposals')
+    if closing['reason']=='new_decision':
+        check(successor is not None and raw_proposals(successor)==closing['decision'],'changed successor')
+    else:
+        check(closing['reason']=='episode_closed' and not closing['decision'],'no successor')
+    ids=[a['call_id'] for a in proposed]
+    check(len(ids)==len(set(ids)),'duplicate draft')
+    for cid in ids:
+        marks=[x for x in trace if x['event']=='runtime_call' and x['cid']==cid]
+        check(len(marks)==1 and marks[0]['stage']=='withdrawn' and
+              reply['reply_ns']<=marks[0]['host_ns']<=closing['host_ns'],'live draft or bad retirement')
+
+
+def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, request=None,
+          closing=None, proposals=None):
     mid=op['during']
     check((interval['attempt'],interval['cid'],interval['turn'])==(op['attempt'],op['cid'],op['turn']),'operation')
     sample=exposure['public']
@@ -45,6 +66,8 @@ def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, re
            complete_ms=ms(ready),join_ms=ms(join),transport_started_in_motion=sent<end,
            complete_before_last=ready<=end,completion_tokens=query['usage']['completion_tokens'],
            request_sha=query['sha256'],delivery='no next actor',assessment=answer)
+    if proposals is not None:
+        q['uncommitted_calls']=proposals
     out['read']=q
     if actor is not None:
         check(join<=actor['submit_ns'],'reply after actor request')
@@ -61,13 +84,13 @@ def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, re
                 linked.extend(z['result'].get('uncommitted',{}) for z in data.get('components',[])
                               if z['id']==op['cid'] and z['result'].get('attempt_id')==op['attempt'])
         check(len(linked)<=1,'ambiguous read delivery')
-        seen=any(r.get('text')==answer and r.get('draft_turn')==k and
+        seen=any(r.get('calls',[])==(proposals or []) and r.get('text')==answer and r.get('draft_turn')==k and
              (r.get('source')==mid['source'] or r.get('source')==sample) and r.get('ready_before_last_step')==(ready<=end)
              for r in linked)
         q.update(delivery='exact' if seen else 'not matched')
         if closing is not None:
             check(closing['draft_turn']==k and closing['turn']==actor['turn'] and
-                  closing['reason']=='new_decision' and not closing['proposals'],'non-read proposal')
+                  closing['reason']=='new_decision' and closing['proposals']==(proposals or []),'wrong retirement')
             q['retired_after_next_response']=True
     return out
 
@@ -75,7 +98,7 @@ def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, re
 def evidence(tag):
     folder=Path('rua_r08f')/('OF'+tag)
     r=json.loads((folder/'report.json').read_bytes())
-    check(r['job']=='R08OF'+tag and r['binding']['feedback'] in ('visual','samples'),'read-only scope')
+    check(r['job']=='R08OF'+tag and r['binding']['feedback'] in ('visual','samples','live','serial'),'isolated observer scope')
     d=Path('runs')/r['run']
     entries=[s.split('  ',1) for s in (folder/'originals.sha256').read_text().splitlines()]
     hashes={name:h for h,name in entries}
@@ -100,18 +123,30 @@ def evidence(tag):
             continue
         cid=op['cid']
         n=op.get('next_actor')
-        actor=request=query=answer=close=None
+        actor=request=query=answer=close=proposals=None
         if n is not None:
             actor=h[n]
             request=json.loads(get(f'{n}.request.json'))
         if 'side' in op:
             k=op['side']['turn']
             query=h[k]
-            answer=json.loads(get(f'{k}.response.json'))['choices'][0]['message'].get('content')
-            check(json.loads(get(f'{k}.request.json'))['tools']==[],'side has authority')
+            response=json.loads(get(f'{k}.response.json'))['choices'][0]['message']
+            answer=response.get('content')
+            wire=json.loads(get(f'{k}.request.json'))
+            if wire['tools']:
+                parent=json.loads(get(str(op['turn'])+'.request.json'))
+                check(wire['tools']==parent['tools'],'draft tool schema')
+                proposals=raw_proposals(response)
+            else:
+                check(not raw_proposals(response),'visual side invented tools')
             match=[e for e in trace if e['event']=='draft_closed' and e['draft_turn']==k]
             if match:close,=match
-        rows.append(chain(op,blocks[cid],exposures[cid],replies.get(cid),actor,query,answer,request,close))
+            if proposals is not None:
+                check(close is not None,'missing provisional settlement')
+                successor=None if close['turn'] is None else json.loads(
+                    get(str(close['turn'])+'.response.json'))['choices'][0]['message']
+                ensure_retired(trace,close,proposals,replies[cid],successor)
+        rows.append(chain(op,blocks[cid],exposures[cid],replies.get(cid),actor,query,answer,request,close,proposals))
     side=[a['read'] for a in rows if a['read']]
     check(len(side)==len(replies)==r['cost'].get('proposal_requests',0),'orphan')
     return dict(job=r['job'],run=r['run'],code=r['code'],cost=r['cost'],end=r['termination'],

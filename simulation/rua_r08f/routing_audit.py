@@ -9,11 +9,10 @@ import lzma
 from pathlib import Path
 import sys
 
-from .routing import question,PROFILES
+from .routing import question,PROFILES,window
 from .reader_timeline import evidence
 from .episode_check import check
 from .light_review import compare
-from rua_r08m.foundation.indicator import WINDOW
 from rua_r08m.effects import solve
 
 
@@ -30,15 +29,16 @@ def shadow(tag):
     def load(name):return json.loads(raw(name))
     b=result['binding']
     case=PROFILES[b['fixture']]
+    interval=window(b['fixture'])
     task=question(b['fixture'])
     check(result['job']=='R08OF'+tag and not result['followup'],'job')
     scenario=load('fixture_config.json')
-    check(scenario['case']==case and scenario['interval_s']==list(WINDOW) and
+    check(scenario['case']==case and scenario['interval_s']==list(interval) and
           scenario['geom']==('block0' if case=='unrelated' else 'block1'),'fixture')
     check(b['instruction_sha']==[sha256(task.encode()).hexdigest()],'goal')
     first=load('0.request.json')
     check([m['content'] for m in first['messages'] if m['role']=='user' and isinstance(m['content'],str)]==[task],'task binding')
-    check('delivery-' not in str(first) and 'custody-' not in str(first) and 'fixture_config' not in str(first),'hidden experimental field')
+    check('delivery-' not in str(first) and 'custody-' not in str(first) and 'later-' not in str(first) and 'fixture_config' not in str(first),'hidden experimental field')
     hashes0=result['history'][0]
     check(hashes0['input_sha']==sha256(json.dumps(first,allow_nan=False).encode()).hexdigest(),'first request')
     raw('physics.npz')
@@ -49,7 +49,8 @@ def shadow(tag):
         check(frames['scene_log']==[json.loads(l) for l in raw('indicator.jsonl').splitlines()],'fixture clock')
     stream=evidence(tag)
     ops=result['operations']
-    owner={e['cid']:e for e in map(json.loads,raw('runtime.jsonl').splitlines()) if e.get('stage')=='committed'}
+    trace=[json.loads(v) for v in raw('runtime.jsonl').splitlines()]
+    owner={e['cid']:e for e in trace if e.get('stage')=='committed'}
     proposals=[]
     for item in result['history']:
         if item['role']!='actor':continue
@@ -82,11 +83,28 @@ def shadow(tag):
         message=next(m for m in q['messages'] if m.get('tool_call_id')==op['cid'])
         item=json.loads(message['content'])
         for s in f['samples']:
-            if not (WINDOW[0]<s['sim_s']<=WINDOW[1]):continue
+            if not (interval[0]<s['sim_s']<=interval[1]):continue
             h=s['chest_sha256']
             raw_image=h in result['history'][i]['image_sha']
             seq=any(e[1]==s['source'] for e in (item.get('sequence') or {}).get('samples',[]))
-            active.append(dict(turn=i,phase=s['phase'],source=s['source'],shot_s=s['sim_s'],
+            timing={}
+            if b['fixture'].startswith('later-') or b['feedback'] in ('live','serial') or b['history']=='glance':
+                sid=s['source']
+                frame,=[e for e in trace if e.get('public',{}).get('evidence_id')==sid]
+                t=frame['published_ns']
+                reader=[r for r in trace if r.get('event')=='draft_reply' and r['cid']==op['cid']]
+                ready=(reader[0]['reply_ns']-t)*1e-6 if reader else None
+                check(frame['call_id']==op['cid'] and frame['views']['d415']['png_sha256']==h,'frame origin')
+                published=[r['turn'] for r in result['history'] if r['role']=='actor' and
+                           h in r.get('image_sha',[]) and r['submit_ns']>=t]
+                attached=[e['turn'] for e in trace if e['event']=='historical_highlights' and
+                          sid in e['evidence']]
+                check(all(j in published for j in attached),'undelivered history')
+                recall=[(a['i'],a['id']) for a in load('events.json')['calls'] if
+                        a['tool']=='review_feedback' and (a.get('result') or {}).get('evidence_id')==sid]
+                timing=dict(published_ns=t,proposal_ready_relative_ms=ready,
+                            visible_on=published,recalled=recall,attached=attached)
+            active.append(dict(**timing,turn=i,phase=s['phase'],source=s['source'],shot_s=s['sim_s'],
                      image=h,raw_image=raw_image,sequence=seq,
                      visible_record=bool(raw_image or seq),request_ns=result['history'][i]['submit_ns']))
     groups=solve(run)

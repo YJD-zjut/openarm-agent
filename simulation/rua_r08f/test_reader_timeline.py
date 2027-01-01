@@ -40,3 +40,36 @@ class TestLink(TestCase):
         self.assertFalse(evidence('062')['delivery'])
         for tag,n in (('079',1),('080',2),('081',2),('082',1)):
             self.assertEqual(evidence(tag)['delivery'],{'exact':n})
+
+
+class TestProvisional(TestCase):
+    def test_candidate_cannot_cross_into_commit_or_change_id(self):
+        from .reader_timeline import raw_proposals,ensure_retired
+        draft=dict(tool_calls=[dict(id='v',function=dict(name='read',arguments='{}'))])
+        msg=dict(tool_calls=[dict(id='w',function=dict(name='new',arguments='{}'))])
+        calls=raw_proposals(draft)
+        close=dict(proposals=calls,decision=raw_proposals(msg),reason='new_decision',host_ns=7)
+        row=dict(event='runtime_call',stage='withdrawn',cid='v',host_ns=6)
+        def run(rows,m=msg):
+            ensure_retired(rows,close,calls,dict(reply_ns=3),m)
+        run([row])
+        for rows in ([],[row,row],[dict(row,host_ns=2)],[dict(row,host_ns=8)],
+                     [dict(row,stage='committed')],[row,dict(row,stage='committed')]):
+            with self.subTest(rows=rows),self.assertRaises(ValueError):
+                run(rows)
+        with self.assertRaises(ValueError):
+            run([row],draft)
+
+    def test_tool_only_intent_compared_verbatim(self):
+        sample=TestLink()
+        sample.setUp()
+        proposed=[dict(call_id='a',tool='r',raw_arguments='{}')]
+        def sent(actual):
+            raw=dict(sample.draft,text=None,calls=actual)
+            req=dict(messages=[dict(role='tool',tool_call_id='c',
+                                    content=json.dumps(dict(uncommitted=raw)))])
+            return chain(sample.op,sample.interval,sample.frame,sample.reply,
+                         sample.actor,sample.query,None,req,proposals=proposed)['read']['delivery']
+        self.assertEqual(sent(proposed),'exact')
+        self.assertEqual(sent([]),'not matched')
+        self.assertEqual(sent([dict(proposed[0],raw_arguments='{"x":1}')]),'not matched')

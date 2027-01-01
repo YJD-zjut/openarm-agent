@@ -20,11 +20,13 @@ def row(tag, *, delivery=False):
               if m['role']=='user' and isinstance(m['content'],str))
     assert [sha256(task.encode()).hexdigest()]==b['instruction_sha']
     assert 'initially blue cube' in task and (delivery or 'longer yellow box' in task)
+    interval=WINDOW
     if delivery:
-        from .routing import PROFILES,question
+        from .routing import PROFILES,question,window
+        interval=window(b['fixture'])
         assert task==question(b['fixture'])
         b=dict(b,fixture=PROFILES[b['fixture']])
-    assert config['case']==b['fixture'] and config['interval_s']==list(WINDOW)
+    assert config['case']==b['fixture'] and config['interval_s']==list(interval)
     assert config['geom']==('block0' if b['fixture']=='unrelated' else 'block1')
     with lzma.open(root/'frames.json.xz') as io:
         frames=json.load(io)
@@ -32,7 +34,7 @@ def row(tag, *, delivery=False):
     sequence=frames['intervals']
     events=frames['scene_log']
     if events:
-        assert all(abs(v['sim_s']-t)<1e-8 for v,t in zip(events,WINDOW))
+        assert all(abs(v['sim_s']-t)<1e-8 for v,t in zip(events,interval))
         assert (events[0]['current']!=events[0]['prior'])==(b['fixture']!='steady')
         if len(events)>1:
             assert events[0]['prior']==events[1]['current']
@@ -47,20 +49,26 @@ def row(tag, *, delivery=False):
         side=None
         if sid is not None:
             src=read(d/f'{sid}.request.json')
-            assert src['tools']==[]
-            txt=read(d/f'{sid}.response.json')['choices'][0]['message']['content']
+            msg=read(d/f'{sid}.response.json')['choices'][0]['message']
+            txt=msg.get('content')
+            drafts=[dict(call_id=x['id'],tool=x['function']['name'],raw_arguments=x['function']['arguments'])
+                    for x in msg.get('tool_calls') or []]
+            assert src['tools'] or not drafts
             linked=[json.loads(m['content']).get('uncommitted',{}) for m in wire.get('messages',[])
                     if m['role']=='tool' and m.get('tool_call_id')==op['cid']]
-            present=bool(txt and any(v.get('text')==txt and v.get('draft_turn')==sid and
+            present=bool((txt or drafts) and any(v.get('text')==txt and v.get('draft_turn')==sid and
+                         v.get('calls',[])==drafts and
                          v.get('source')==early.get('source') for v in linked))
-            if turn is not None and txt:
+            if turn is not None and (txt or drafts):
                 assert present
             side=dict(timing=op['side'],reply=txt,also_in_next_input=present)
+            if src['tools']:
+                side['candidates']=drafts
             if b['defer_visual']:
                 assert not op['side']['submitted_in_motion']
         def patch(s):
             r=s.get('projected') or {}
-            return dict(sim_s=s['sim_s'],sensor=s['source'],in_window=WINDOW[0]<=s['sim_s']<WINDOW[1],
+            return dict(sim_s=s['sim_s'],sensor=s['source'],in_window=interval[0]<=s['sim_s']<interval[1],
                     rgb=[a[-1] for a in r.get('patches',[]) if a],chest=s['chest_sha256'])
         decision.append(dict(call=op['turn'],control=op['tool'],attempt=op['attempt'],
                  status=op['status'],instruction=op['args'],delta=op['actual_delta_base_mm'],
