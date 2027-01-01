@@ -62,6 +62,15 @@ class TestArmCell(TestCase):
         self.assertNotIn('stream',self.c.primary)
         self.assertEqual(self.actor.writes-{'workspace'},base.writes)
 
+    def test_notebook_offers_same_actions_and_task(self):
+        a=local_actor('visual','journal','seeded',workspace='request')
+        b=local_actor('visual','journal','seeded',workspace='notebook')
+        cfg,tools,prompt,_=a.setup()
+        cfg2,spec,task,_=b.setup()
+        self.assertEqual((cfg,tools,task),(cfg2,spec[1:]+spec[:1],prompt))
+        self.assertTrue(b.system.endswith(a.system))
+        self.assertEqual(a.writes,b.writes)
+
     def test_read_and_native_same_owner(self):
         ret=self.run_code("v=call('get_robot_state')\nresult=v['measurement']+2",key='x')
         self.assertEqual(ret['output'],{'result':22})

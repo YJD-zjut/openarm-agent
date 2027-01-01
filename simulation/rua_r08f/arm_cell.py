@@ -28,16 +28,25 @@ def program_tool():
         dict(code=dict(type='string'),key=dict(type='string')),['code'])
 
 
-def interface(base):
+# Adapt how PyRUA-Lean describes the robot as a notebook. Native tools
+# and stopping remain available, even when requesting a program-first policy.
+NOTEBOOK=('本会话可以用 Python 操作机器人。首选 workspace(code)，也能直接使用任意单项工具或终答。'
+          '每个工具在代码中都是 call("工具名", 参数=值)，参数取自下方同名工具定义。'
+          '例如 result=call("get_robot_state")，每次返回原生字典。'
+          '程序可以读取之前的 saved[key]，上次局部变量不保留。由你决定动作、如何组织及何时看图。 ')
+
+
+def interface(base,*,notebook=False):
     class ProgramPilot(base):
         # Exceptions after a handler was entered retain study.run's unknown
         # isolation. The orchestrator itself never goes through sim.call.
         writes=base.writes | {'workspace'}
         runtime_class=ArmCell
+        system=(NOTEBOOK if notebook else '')+base.system
 
         def setup(self):
             cfg,tools,task,budget=super().setup()
-            return cfg,[*tools,program_tool()],task,budget
+            return cfg,([program_tool(),*tools] if notebook else [*tools,program_tool()]),task,budget
 
         def validate_arguments(self,sim,name,args,tools):
             if name=='workspace':

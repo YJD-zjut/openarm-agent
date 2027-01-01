@@ -11,7 +11,7 @@ fixture=${7:-ordinary}
 clock=${8:-concurrent}
 reader=${9:-low}
 workspace=${10:-off}
-[[ $workspace =~ ^(off|offer|request)$ ]]
+[[ $workspace =~ ^(off|offer|request|notebook)$ ]]
 # Matched decision controls only. No inference, no source lease or state hydration.
 if [[ $feedback == optical ]]; then
     [[ $id =~ ^R08OF(109|110|111)$ && ( $# == 4 || $4 == worker ) ]]
