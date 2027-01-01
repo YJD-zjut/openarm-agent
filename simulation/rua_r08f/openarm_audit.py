@@ -14,7 +14,7 @@ from rua_r08m.foundation.balance import operation_windows, images, read, lines, 
 from rua_r08m.foundation.controls import check_sensor
 from rua_r08m.foundation.stream_audit import verify
 from .desktop import enc
-from .fixtures import TRACKING,PAIRS,USER_EVENTS
+from .fixtures import TRACKING,PAIRS,USER_EVENTS,ROUTED
 
 
 def digest(path):
@@ -237,6 +237,9 @@ def audit(tag):
     if bind.get('fixture') in PAIRS:
         from .contact_audit import consequences
         out['withdrawals']=consequences(path)
+    if bind.get("fixture") in ROUTED:
+        from .entry_audit import audit as route_audit
+        out["routes"]=route_audit(path)
     frames=verify(out,path)
     return out,frames,path,job
 
