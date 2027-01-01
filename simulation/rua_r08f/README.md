@@ -446,3 +446,6 @@ OF122 新会话，沿 120 命令仅末项改 indexed。35项接口回归通过�
 
 检验 133/135 的差异是否能通过已有的历史视觉证据缓解。仅试一个可选显示层 glance。沿 [PyRUA-Duplex 缓存已渲染帧的做法](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/a99f7520256e656236c40364b8a224339b2d0cae/src/pyrualean/skydive/duplex_runtime.py#L856-L866)，直接调用共同入口的 journal → scan → highlights、signals.recall，按当前已完成运动的公开时序摘要，将其中间条目原始 d415 图片插回首尾图之间，仅紧接这次操作的一次输入，不更改正式历史。全量源图、后续复查权限、传感时钟、运动权、相机、原生调度与主模型不变。不是逐帧推理或新识别器。按公开信息选择，不知道事件或物体类别，若峰值被遮挡盖过可漏，若没有变化也可能带来额外成本。原问题与评估同 OF132–136，不删旧证据以换取长度，不调整超限标准，不按答对情况重跑。
 用同一隔离入口 openarm.sh，138 live glance seeded later-steady，139 live glance seeded later-pulse，140 live glance seeded later-unrelated，141 samples glance seeded later-pulse（submit 仍紧接模式名）。和前六例一样核对原始首请求、图帧哈希、主请求、物理前缀、草案与选择、释放或持续持物、运行与累计成本。区分原图主动调取和运行时主动展示。仅做局部对照，不推断稳定因果。
+
+### OF138–141 · [Scientist][H] 53e906cc，局部附图未修复
+[物效与传输对账](glance_results.json) 由 python -m rua_r08f.routing_audit 138 139 140 141 复算。47 个请求（6 副）、705476 Token，生成 11151，225.30 墙秒，62.821 主体仿真秒，另各有 1.2 s 后验。按顺序 138 稳态放下、139 晚闪仍放下、140 无关放下、141 晚闪无副读仍放下；四例终态仅桌面支撑且撤手。139 的 5.70 s 画面在 #4，141 在 #3；两例都有源图哈希和投影数值，均无自主 review_feedback。138/139 的 1724 个物理记录行一致。额外两张历史图一次进入不改变后续视觉记忆；不能据此说模型必然不会识别，不能说副读必须关掉，也不能把 136 的自主取图单例外推。额外帧策略保留为可选，未替换默认。37 项测试通过。无新增控制能力或权限。
