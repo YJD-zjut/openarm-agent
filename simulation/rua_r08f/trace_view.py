@@ -76,7 +76,28 @@ def project(messages):
         return messages,None
 
 
-def interface(base):
+REMINDER='Original user request (verbatim, not a new instruction): '
+
+
+def quote_request(messages,instructions,original):
+    """Bind only an unambiguous, single original request to a fresh evidence panel.
+
+    Mimic PyRUA-Lean duplex_runtime.py:1225 (a99f7520) for the append,
+    not its lifecycle: one transient copy, never appended to the transcript.
+    Do not quote a receipt, a proposed task, or a superseded request.
+    """
+    if (not isinstance(original,str) or not original.strip() or instructions!=[original]
+            or len(messages)<3 or messages[1]!=dict(role='user',content=original)):
+        return messages
+    last=messages[-1]
+    content=last.get('content')
+    if (last.get('role')!='user' or not isinstance(content,list) or not content or
+            not content[-1].get('text','').startswith(PREFIX)):
+        return messages
+    return [*messages[:-1],dict(last,content=[*content,dict(type='text',text=REMINDER+original)])]
+
+
+def interface(base,*,quote=False):
     from rua_r08m.foundation.native import Native
     class Annotated(getattr(base,'runtime_class',Native)):
         def prepare(self,i,data,hist):
@@ -86,6 +107,11 @@ def interface(base):
             output,info=referenced(q["messages"],self.receipts)
             if info is None:
                 return q
+            if quote:
+                revised=quote_request(output,self.instructions,self.actor.initial_user_task)
+                if revised is not output:
+                    self.emit('task_copy',turn=i,attempt=info['attempt_id'])
+                    output=revised
             self.emit('same_op_view',turn=i,attempt=info['attempt_id'],sources=info['evidence_ids'])
             return dict(q,messages=output)
     class WithView(base):

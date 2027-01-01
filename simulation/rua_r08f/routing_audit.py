@@ -88,7 +88,7 @@ def shadow(tag):
             raw_image=h in result['history'][i]['image_sha']
             seq=any(e[1]==s['source'] for e in (item.get('sequence') or {}).get('samples',[]))
             timing={}
-            if b['fixture'].startswith('later-') or b['feedback'] in ('live','serial') or b['history'] in ('glance','watch','surface'):
+            if b['fixture'].startswith('later-') or b['feedback'] in ('live','serial') or b['history'] in ('glance','watch','surface','cue','watch_cue'):
                 sid=s['source']
                 frame,=[e for e in trace if e.get('public',{}).get('evidence_id')==sid]
                 t=frame['published_ns']

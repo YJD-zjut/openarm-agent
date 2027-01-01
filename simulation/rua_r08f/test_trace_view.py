@@ -65,3 +65,35 @@ class TraceView(unittest.TestCase):
                     {'a':dict(ref,clock={'sample_s':1.})},{'a':dict(ref,surfaces=dict(d415=[row]))},
                     {'a':dict(ref,partial=True)}):
             self.assertIs(referenced(m,bad)[0],m)
+
+    def test_original_request_not_tool_or_stale(self):
+        from .trace_view import quote_request, REMINDER
+        q,_=project(shared())
+        tasks=['first sentence\nsecond sentence.']
+        a=tasks[0]
+        fresh=[dict(role='system'),dict(role='user',content=a),*q]
+        sent=deepcopy(fresh)
+        copy=quote_request(fresh,tasks,a)
+        self.assertEqual(fresh,sent)
+        self.assertEqual(copy[:-1],fresh[:-1])
+        self.assertEqual(copy[-1]['content'][:-1],fresh[-1]['content'])
+        self.assertEqual(copy[-1]['content'][-1]['text'],REMINDER+a)
+        for mixed in ([],[a,a],[a,'followup'],['tool string']):
+            self.assertIs(quote_request(fresh,mixed,a),fresh)
+        for bad in (copy,q,fresh[:-1],fresh[:1]+[dict(role='tool',content=a)]+fresh[2:]):
+            self.assertIs(quote_request(bad,tasks,a),bad)
+
+    def test_no_controller_or_task_difference(self):
+        from .desktop import local_actor
+        for scene in ('ordinary','latest-pulse','later-pulse'):
+            for mode,old,new in [('samples','surface','cue'),('visual','watch','watch_cue')]:
+                a,b=[local_actor(mode,h,'seeded',scene) for h in (old,new)]
+                self.assertEqual(a.setup(),b.setup())
+                self.assertEqual(a.writes,b.writes)
+                self.assertEqual(a.system,b.system)
+                self.assertEqual(a.watch_visual,b.watch_visual)
+                for member in ['dispatch','move','arm_contact','preview','clearance']:
+                    self.assertIs(getattr(a.sim_class,member),getattr(b.sim_class,member))
+                self.assertEqual(a.initial_context,b.initial_context)
+        with self.assertRaises(ValueError):
+            local_actor('samples','watch_cue','seeded','ordinary')

@@ -195,11 +195,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         base=interface(base,notebook=workspace in ('notebook','indexed'),project_cells=workspace=='indexed')
     if workspace in ('request','notebook','indexed') and fixture not in ('ordinary','north'):
         raise ValueError('code request registered for relocation only')
-    if history=='surface':
+    watch=history in ('watch','watch_cue')
+    if history in ('surface','cue','watch_cue'):
         from .trace_view import interface as reference
-        base=reference(base)
+        base=reference(base,quote=history!='surface')
         history='journal'
-    watch=history=='watch'
     if watch:
         if feedback!='visual':
             raise ValueError('surface reading is a visual profile only')
