@@ -1,0 +1,585 @@
+{
+ "job": "R08OF079",
+ "run": "810d0ef6906241fda21c4437e9e64a28",
+ "code": "d30d16073191876deab49ac4978201d15033a71d",
+ "binding": {
+  "tag": "R08OF079",
+  "deployment": {
+   "id": "qwen4",
+   "status": "loaded",
+   "context": 32768
+  },
+  "packages": [
+   "3.6.0",
+   "2.2.6",
+   "1.15.3",
+   "4.11.0"
+  ],
+  "case": "R08-separated-west",
+  "config": {
+   "objects": [
+    [
+     -0.009,
+     -0.127,
+     -0.16,
+     "yellow"
+    ],
+    [
+     -0.115,
+     -0.036,
+     -0.09,
+     "blue"
+    ]
+   ],
+   "shapes09": [
+    [
+     "box",
+     [
+      0.078,
+      0.049,
+      0.052
+     ]
+    ],
+    [
+     "box",
+     [
+      0.05,
+      0.05,
+      0.05
+     ]
+    ]
+   ],
+   "case": "R08-separated-west",
+   "seed": 31,
+   "search_seed": 3,
+   "window04": true,
+   "free_yaw08": true
+  },
+  "feedback": "visual",
+  "history": "series",
+  "geometry": "raw",
+  "tools": [
+   "get_robot_snapshot",
+   "get_robot_state",
+   "inspect_scene",
+   "prepare_grasp_preview",
+   "execute_grasp_attempt",
+   "get_operation_status",
+   "execute_robot_action",
+   "check_motion",
+   "place_on_support",
+   "segment",
+   "express_translation",
+   "sample_evidence",
+   "measure_grasp_axes",
+   "project_visible_region",
+   "visible_regions",
+   "select_contact",
+   "plan_center",
+   "execute_pose",
+   "watch_pixel",
+   "read_watch",
+   "watch_camera",
+   "read_watch_images",
+   "stop_watch",
+   "read_recorded_region",
+   "compare_views",
+   "snapshot_catalog",
+   "review_snapshot",
+   "observation_window",
+   "embodied_evidence",
+   "execution_state",
+   "body_geometry",
+   "recorded_motion_hypotheses",
+   "check_placement",
+   "placement_probes",
+   "plan_tcp_route",
+   "feedback_settings",
+   "review_feedback",
+   "full_receipt"
+  ],
+  "fixture": "steady",
+  "defer_visual": false,
+  "light_visual": true,
+  "instruction_sha": [
+   "f20d9445e0aada97742876a0b486f21af345d85ab04243ff1aa84b281ac3668f"
+  ]
+ },
+ "history": [
+  {
+   "turn": 0,
+   "request_id": "a508aca4d86548768d1853bdbd231674",
+   "role": "actor",
+   "terminal": "received",
+   "expected": 8201,
+   "received_ns": 2559425508984,
+   "input_sha": "4f2f0694dc66403b925bcbf8959aa23cd1fe66268dfb839c0abc69c4a76863ed",
+   "s": 2.2854365309999594,
+   "submit_ns": 2559585409074,
+   "reply_ns": 2561710649465,
+   "image_sha": [],
+   "sha256": "41cb76d1e44198b10ba584f899a4713764f4d6e165a53d5db3451c610b174a4f",
+   "reply_sha": "51635221a9f0bac585d47e9dd3d4731e773d3eacd75d30e45145640dfb3cd206",
+   "usage": {
+    "prompt_tokens": 8201,
+    "completion_tokens": 48,
+    "total_tokens": 8249,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 19
+    }
+   },
+   "calls": [
+    "get_robot_state",
+    "get_robot_snapshot"
+   ]
+  },
+  {
+   "turn": 1,
+   "request_id": "39660cbc731d4c818a655ab69ab456e3",
+   "role": "actor",
+   "terminal": "received",
+   "expected": 11511,
+   "received_ns": 2562144980642,
+   "input_sha": "22b9bff0d205e4a3e8a6da9117d2d89375c79c292d98f575f92a8f0beaa78f5e",
+   "s": 4.458686302999922,
+   "submit_ns": 2562328853749,
+   "reply_ns": 2566603346117,
+   "image_sha": [
+    "b7f64beb9a4c224998edc4239eb376aedc47e617223ee4081bab2cc324679150",
+    "13feeb905ce760ad5a3d8922c8bda765b42ca38fb89c2c168d6d78000af1e760"
+   ],
+   "sha256": "adc76a9a6e5353a131129301fff8bd0fe0939f235be60ce2b2b73296b18e0d0f",
+   "reply_sha": "05e289c03ded4c42ea62a4dd0ecd7d54ba23a87b17d1dead6621dcab6e87a14f",
+   "usage": {
+    "prompt_tokens": 11511,
+    "completion_tokens": 291,
+    "total_tokens": 11802,
+    "prompt_tokens_details": {
+     "cached_tokens": 8197
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 81
+    }
+   },
+   "calls": [
+    "check_motion"
+   ]
+  },
+  {
+   "turn": 2,
+   "request_id": "6e0a8f6d0af849188682735a32ae701f",
+   "role": "actor",
+   "terminal": "received",
+   "expected": 12456,
+   "received_ns": 2566630688464,
+   "input_sha": "ae56c1b0d23b421d166288e463c13b2c2f98f6de0abcf1dd27df15869bfaa191",
+   "s": 2.550689016999968,
+   "submit_ns": 2566803233831,
+   "reply_ns": 2569181062542,
+   "image_sha": [
+    "b7f64beb9a4c224998edc4239eb376aedc47e617223ee4081bab2cc324679150",
+    "13feeb905ce760ad5a3d8922c8bda765b42ca38fb89c2c168d6d78000af1e760"
+   ],
+   "sha256": "70ec560031da77aa17e27c68d1110fd2c89c410b7a0f27fb8ac60b9a93251e85",
+   "reply_sha": "04617c3efbcd03a05a733bcf48e70b5bd553d79eca2a739ed511f8e2c492590f",
+   "usage": {
+    "prompt_tokens": 12456,
+    "completion_tokens": 184,
+    "total_tokens": 12640,
+    "prompt_tokens_details": {
+     "cached_tokens": 11507
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1
+    }
+   },
+   "calls": [
+    "execute_robot_action"
+   ]
+  },
+  {
+   "turn": 3,
+   "request_id": "260469c074e240a8a32e8276cdee3791",
+   "role": "proposal",
+   "terminal": "received",
+   "expected": 1399,
+   "received_ns": 2569476429349,
+   "input_sha": "0bf488d4d08c5728950bb44419d03b84c801dcc564f013f8c3b8c5896ecc0ad6",
+   "s": 2.2670072130000003,
+   "submit_ns": 2569614994861,
+   "reply_ns": 2571743215764,
+   "image_sha": [
+    "83ee0de25a2c63626eac3d63c679125d07c997dda339155faeab4cbb5ec8ab17",
+    "5fc638c23d4665a9eb98d46da2099279599bc0566f7562df337b0010ef5038c8"
+   ],
+   "sha256": "13b4f153313fae0b00a9269a3d352df37cda8dbc9cf25f65e69298b11a2a0387",
+   "reply_sha": "da678d2c5d0e900d6fa9bbe6db041f795a68abb0bf2b619f6ae438dbce78db9e",
+   "usage": {
+    "prompt_tokens": 1399,
+    "completion_tokens": 106,
+    "total_tokens": 1505,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "calls": []
+  },
+  {
+   "turn": 4,
+   "request_id": "9bddbce9f8d24c91872846648f46f7fb",
+   "role": "actor",
+   "terminal": "received",
+   "expected": 15949,
+   "received_ns": 2571749547626,
+   "input_sha": "f755efd8b18234504b0488164307f76916e779045455550e76a9a8043ec974a9",
+   "s": 8.19883657399987,
+   "submit_ns": 2571939282549,
+   "reply_ns": 2579948032438,
+   "image_sha": [
+    "b7f64beb9a4c224998edc4239eb376aedc47e617223ee4081bab2cc324679150",
+    "13feeb905ce760ad5a3d8922c8bda765b42ca38fb89c2c168d6d78000af1e760",
+    "83ee0de25a2c63626eac3d63c679125d07c997dda339155faeab4cbb5ec8ab17",
+    "5fc638c23d4665a9eb98d46da2099279599bc0566f7562df337b0010ef5038c8",
+    "1242af0c9baa3f26bf4aa629b36c1dd75ecabb1372287b9ef7d3e6b4f3549ea5",
+    "df61788637e56c93b6a292132e6ed983d2b6447bd2e9ddca24f1281dab9cda8d"
+   ],
+   "sha256": "2a230aada1ea27b622980cc0dd51e644f12049d92431e18acb8b1efcd9eb1c4e",
+   "reply_sha": "a4d1f437e2ca8c7062a04dab5f32a8189ac7d22e46abe94f1136abe8d2deb3cc",
+   "usage": {
+    "prompt_tokens": 15949,
+    "completion_tokens": 507,
+    "total_tokens": 16456,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 32
+    }
+   },
+   "calls": [],
+   "answer": "The parking move is complete. Here is what I observed and achieved:\n\n**Observations**\n- **Signal lamp color:** The cube was **blue** throughout the whole operation. The chest-camera surface list identified it at rgb [19, 35, 220], and the motion-feedback samples at sim times 0.7 s and 1.45 s both still reported [19, 35, 220] — it never turned red. The longer yellow box (rgb ~[103, 80, 5] at start, brighter yellow in later frames) was a separate surface and was not the signal object.\n- **Hand state:** The gripper slider stayed at ~44 mm (fully open) the entire time, and the hand was empty before and after — no contact with either object was made or intended.\n\n**Action achieved**\n- Executed a single Base-frame relative move from the start pose (TCP at [0.383, −0.154, 0.478] m): commanded Δ = [0, −0.05, +0.05] m.\n- Measured actual displacement: Δx ≈ −0.01 mm, **Δy ≈ −50.1 mm, Δz ≈ +50.0 mm** — i.e., the hand is now parked ~5 cm higher and ~5 cm toward negative Base Y from its starting position, with tracking error under 0.2 mm. Final TCP ≈ [0.383, −0.204, 0.528] m.\n- Since the cube stayed blue, the negative-Y side was the correct parking side per your instruction.\n\n**Uncertainty**\n- There is no force/tactile feedback, so \"untouched\" is supported by the slider never closing and no contact events, not by direct sensing.\n- The wrist camera (d435) never saw the objects, so object color evidence comes only from the chest camera; however, its surface samples were consistent across the whole motion.\n- The yellow box's apparent color shifted between frames (lighting/view change), but that does not affect the blue-cube determination."
+  }
+ ],
+ "termination": "stop",
+ "exception": null,
+ "controller_isolated": false,
+ "cost": {
+  "actor_requests": 4,
+  "response_s": 19.76065563799972,
+  "prompt_tokens": 49516,
+  "actor_prompt_tokens": 48117,
+  "completion_tokens": 1136,
+  "actor_completion_tokens": 1030,
+  "total_tokens": 50652,
+  "actor_total_tokens": 49147,
+  "cached_tokens": 19704,
+  "proposal_requests": 1,
+  "proposal_prompt_tokens": 1399,
+  "proposal_completion_tokens": 106,
+  "proposal_total_tokens": 1505,
+  "gpu_used_peak_mib": 15161,
+  "wall_s": 21.215816789999735,
+  "sim_s": 1.54999999999994
+ },
+ "operations": [
+  {
+   "turn": 2,
+   "cid": "call_1b132868e88e436fa255204b",
+   "attempt": "fded7e604dcb45a0b7b242fdbf36004c",
+   "status": "completed",
+   "partial": false,
+   "tool": "execute_robot_action",
+   "halted": false,
+   "sim_s": [
+    0.45000000000000034,
+    1.54999999999994
+   ],
+   "sample_span_ms": 969.166,
+   "args": {
+    "action": "move_relative",
+    "assessment": {
+     "holding_state": "empty",
+     "reason": "Empty-hand park: raise 5 cm and shift 5 cm toward negative Base Y from start. Cube observed blue in snapshot fdaacf6db31c42adac3a3167a3e18b76; no object contact intended."
+    },
+    "after_operation": 0,
+    "frame": "base",
+    "rotation_vector_rad": [
+     0,
+     0,
+     0
+    ],
+    "translation_m": [
+     0,
+     -0.05,
+     0.05
+    ]
+   },
+   "actual_delta_base_mm": [
+    -0.009822683312732394,
+    -50.14630771919862,
+    49.951772893218006
+   ],
+   "from_start_mm": [
+    -0.009822683312732394,
+    -50.14630771919862,
+    49.951772893218006
+   ],
+   "during": {
+    "source": "5ce847b0134c4012b135552b06e4f15f",
+    "sim_s": 0.7,
+    "capture_to_ready_ms": 72.97,
+    "ready_vs_last_sample_ms": -715.689,
+    "hashes": [
+     "83ee0de25a2c63626eac3d63c679125d07c997dda339155faeab4cbb5ec8ab17",
+     "5fc638c23d4665a9eb98d46da2099279599bc0566f7562df337b0010ef5038c8"
+    ]
+   },
+   "after": {
+    "source": "1fee1a8fb5244bf399013fe218915eda",
+    "sim_s": 1.55,
+    "capture_to_ready_ms": 74.645,
+    "ready_vs_last_sample_ms": 76.395,
+    "hashes": [
+     "1242af0c9baa3f26bf4aa629b36c1dd75ecabb1372287b9ef7d3e6b4f3549ea5",
+     "df61788637e56c93b6a292132e6ed983d2b6447bd2e9ddca24f1281dab9cda8d"
+    ]
+   },
+   "next_actor": 4,
+   "next_actor_intent_vs_last_ms": 1749.363,
+   "side": {
+    "turn": 3,
+    "observed_vs_last_ms": {
+     "post_intent": -574.925,
+     "accepted": null,
+     "prefill_started": null,
+     "first_token": null,
+     "decode": null,
+     "transport_response": 1553.296
+    },
+    "reply_vs_last_ms": 1553.514,
+    "submitted_in_motion": true,
+    "overlap_ms": 713.493,
+    "wait_after_return_ms": 1551.976,
+    "before_return": false,
+    "before_last_step": false,
+    "transport_overlaps_last_sample_ms": 574.924516
+   }
+  }
+ ],
+ "physical": {
+  "total_integrations": 2750,
+  "simulated_s": 2.749999999999808,
+  "initial_settle_s": 0.45,
+  "periods": [
+   {
+    "period": "first",
+    "start": 0.45,
+    "end": 1.54999999999994,
+    "objects": {
+     "block0": {
+      "solve_count": 1100,
+      "first_s": 0.45000000000000034,
+      "last_s": 1.5489999999999402,
+      "xyz_first": [
+       0.3199231360467148,
+       -0.1269772528787496,
+       0.35501081845899607
+      ],
+      "xyz_last": [
+       0.3199231360270364,
+       -0.12697725286203246,
+       0.3550108186114464
+      ],
+      "net_xy_mm": 2.582056415998655e-08,
+      "peak_xyz_shift_mm": 1.5462148845677746e-07,
+      "peak_rise_mm": 1.5265055886004575e-07,
+      "both_sides_off_support_s": 0,
+      "hand_z_mean_off_support_N": null,
+      "min_table_gap_mm": -0.1113541458097854,
+      "peak_table_z_N": 0.539550000001466,
+      "min_hand_z_N": 0.0,
+      "max_abs_balance_error_N": 3.3306690738754696e-16,
+      "table_only_tail_s": 1.0989999999999398,
+      "tail_drift_from_end_mm": 1.5462148845677746e-07,
+      "tcp_withdraw_mm": 70.78049416561761,
+      "delta_mm": [
+       -1.9678370044573512e-08,
+       1.671715543771768e-08,
+       1.524503301375546e-07
+      ],
+      "end_contact_counts": [
+       0,
+       4,
+       0
+      ]
+     },
+     "block1": {
+      "solve_count": 1100,
+      "first_s": 0.45000000000000034,
+      "last_s": 1.5489999999999402,
+      "xyz_first": [
+       0.2140440093379828,
+       -0.035981305186146686,
+       0.34972744293045377
+      ],
+      "xyz_last": [
+       0.21404400926734185,
+       -0.035981305122740725,
+       0.34972744308095527
+      ],
+      "net_xy_mm": 9.492343204990198e-08,
+      "peak_xyz_shift_mm": 1.7793582972498188e-07,
+      "peak_rise_mm": 1.520800707588421e-07,
+      "both_sides_off_support_s": 0,
+      "hand_z_mean_off_support_N": null,
+      "min_table_gap_mm": -0.11237372059284476,
+      "peak_table_z_N": 0.5395500000073118,
+      "min_hand_z_N": 0.0,
+      "max_abs_balance_error_N": 3.3306690738754696e-16,
+      "table_only_tail_s": 1.0989999999999398,
+      "tail_drift_from_end_mm": 1.7793582972498188e-07,
+      "tcp_withdraw_mm": 70.78049416561761,
+      "delta_mm": [
+       -7.064093754394207e-08,
+       6.340596103715512e-08,
+       1.5050150015127883e-07
+      ],
+      "end_contact_counts": [
+       0,
+       4,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "period": "post_eval",
+    "start": 1.54999999999994,
+    "end": 2.749999999999808,
+    "objects": {
+     "block0": {
+      "solve_count": 1200,
+      "first_s": 1.54999999999994,
+      "last_s": 2.7489999999998083,
+      "xyz_first": [
+       0.3199231360270364,
+       -0.12697725286203243,
+       0.3550108186114464
+      ],
+      "xyz_last": [
+       0.3199231360270364,
+       -0.12697725286199915,
+       0.3550108186114464
+      ],
+      "net_xy_mm": 3.327893516313907e-11,
+      "peak_xyz_shift_mm": 3.327893516313907e-11,
+      "peak_rise_mm": 0.0,
+      "both_sides_off_support_s": 0,
+      "hand_z_mean_off_support_N": null,
+      "min_table_gap_mm": -0.1113540034453804,
+      "peak_table_z_N": 0.5395500000000023,
+      "min_hand_z_N": 0.0,
+      "max_abs_balance_error_N": 2.220446049250313e-16,
+      "table_only_tail_s": 1.1989999999998682,
+      "tail_drift_from_end_mm": 3.327893516313907e-11,
+      "tcp_withdraw_mm": 0.19544009965299375,
+      "delta_mm": [
+       0.0,
+       3.327893516313907e-11,
+       0.0
+      ],
+      "end_contact_counts": [
+       0,
+       4,
+       0
+      ]
+     },
+     "block1": {
+      "solve_count": 1200,
+      "first_s": 1.54999999999994,
+      "last_s": 2.7489999999998083,
+      "xyz_first": [
+       0.2140440092673417,
+       -0.035981305122740566,
+       0.34972744308095527
+      ],
+      "xyz_last": [
+       0.21404400926717532,
+       -0.03598130512254921,
+       0.3497274430809485
+      ],
+      "net_xy_mm": 2.5358133696056877e-10,
+      "peak_xyz_shift_mm": 2.5367175507095217e-10,
+      "peak_rise_mm": 0.0,
+      "both_sides_off_support_s": 0,
+      "hand_z_mean_off_support_N": null,
+      "min_table_gap_mm": -0.11237358021165197,
+      "peak_table_z_N": 0.5395500000000131,
+      "min_hand_z_N": 0.0,
+      "max_abs_balance_error_N": 3.3306690738754696e-16,
+      "table_only_tail_s": 1.1989999999998682,
+      "tail_drift_from_end_mm": 2.5367175507095217e-10,
+      "tcp_withdraw_mm": 0.19544009965299375,
+      "delta_mm": [
+       -1.6639467581569534e-10,
+       1.9135387718804964e-10,
+       -6.772360450213455e-12
+      ],
+      "end_contact_counts": [
+       0,
+       4,
+       0
+      ]
+     }
+    }
+   }
+  ],
+  "interpretation": "Pre-step poses, paired contact observations and summed durations. No future sample or post_eval is available as an actor observation."
+ },
+ "refusals": [],
+ "controller": [
+  {
+   "number": 1,
+   "attempt": "fded7e604dcb45a0b7b242fdbf36004c",
+   "sim_s": [
+    0.45000000000000034,
+    1.54999999999994
+   ],
+   "status": "completed",
+   "partial": false,
+   "halted": false,
+   "intent": {
+    "action": "move_relative",
+    "assessment": {
+     "holding_state": "empty",
+     "reason": "Empty-hand park: raise 5 cm and shift 5 cm toward negative Base Y from start. Cube observed blue in snapshot fdaacf6db31c42adac3a3167a3e18b76; no object contact intended."
+    },
+    "after_operation": 0,
+    "frame": "base",
+    "rotation_vector_rad": [
+     0,
+     0,
+     0
+    ],
+    "translation_m": [
+     0,
+     -0.05,
+     0.05
+    ]
+   },
+   "tool": "execute_robot_action",
+   "reason": null
+  }
+ ],
+ "receipt_stages": {
+  "committed": 4,
+  "returned": 4
+ },
+ "followup": []
+}
