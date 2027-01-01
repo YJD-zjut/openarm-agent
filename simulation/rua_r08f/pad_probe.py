@@ -78,7 +78,7 @@ def prepare(mode,base):
     return wire,raw,dict(audit,span_batch=stats)
 
 
-def plan():
+def plan(BASE=BASE,ORDERS=ORDERS,input_at=input_at):
     rows=[]
     for source,order in zip(BASE,ORDERS,strict=True):
         base=input_at(*source)
@@ -89,7 +89,7 @@ def plan():
     return rows
 
 
-def run():
+def run(JOB=JOB,OUT=OUT,BASE=BASE,input_at=input_at,plan=plan):
     JOB.mkdir()
     rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     (JOB/'code').write_text(rev+'\n')
@@ -122,7 +122,7 @@ def run():
             with (folder/'events.json').open('x') as f:json.dump(trace.events,f,indent=1)
 
 
-def review():
+def review(JOB=JOB,OUT=OUT,BASE=BASE,input_at=input_at):
     rows=json.loads((JOB/'plan.json').read_bytes())
     check(rows==json.loads((OUT/'plan.json').read_bytes()),'registration')
     source=[input_at(*q) for q in BASE]
@@ -148,6 +148,14 @@ def review():
                 elapsed_s=sum(r['elapsed_s'] for r in result))
 
 
+def export(JOB=JOB,OUT=OUT,review=review):
+    result=review()
+    with (OUT/'decisions.json').open('x') as f:json.dump(result,f,indent=1,allow_nan=False)
+    with (OUT/'originals.sha256').open('x') as f:
+        for p in sorted(JOB.rglob('*')):
+            if p.is_file():print(digest(p),' '+str(p.relative_to('runs')),file=f)
+
+
 if __name__=='__main__':
     if sys.argv[1]=='plan':
         print(json.dumps(plan(),indent=1))
@@ -156,8 +164,4 @@ if __name__=='__main__':
     elif sys.argv[1]=='review':
         print(json.dumps(review(),indent=1,allow_nan=False))
     elif sys.argv[1]=='export':
-        result=review()
-        with (OUT/'decisions.json').open('x') as f:json.dump(result,f,indent=1,allow_nan=False)
-        with (OUT/'originals.sha256').open('x') as f:
-            for p in sorted(JOB.rglob('*')):
-                if p.is_file():print(digest(p),' '+str(p.relative_to('runs')),file=f)
+        export()
