@@ -1,4 +1,4 @@
-"""R08 F105–108, F112–113, F179–184 counterfactual controls. Offline source, *new* guarded body.
+"""R08 F105–108, F112–113, F179–184 and F191–200 counterfactual controls. Offline source, *new* guarded body.
 
 Only known original operation identities can qualify. No actor, carry-over
 lease, joint-state restoration, privileged action selection or retry.
@@ -35,6 +35,13 @@ for n,source in enumerate(ADDITIONAL):
         CASES[str(179+n*3+k)]=(source,ADDITIONAL[source],method)
 
 
+# Consecutive matched-duration controls. OF187 has no event fixture.
+for n,source in enumerate(('098','101','145','164','187')):
+    case={'098':'steady','101':'unrelated','187':'ordinary'}.get(source,ADDITIONAL.get(source))
+    for k,method in enumerate(('uniform','matched')):
+        CASES[str(191+n*2+k)]=(source,case,method)
+
+
 def no_motion(previous):
     if previous.get('partial') or previous.get('halted') or previous.get('execution_unknown'):
         return False
@@ -51,16 +58,17 @@ def continued_source(tag):
     """Recover the full guarded order. No conversion of rejected IDs to live ones."""
     from .routing import PROFILES,window
     h,d,get=records(tag)
-    trial=ADDITIONAL[tag]
-    cfg=json.loads(get('fixture_config.json'))
+    trial='ordinary' if tag=='187' else ADDITIONAL[tag]
     e=json.loads(get('events.json'))
     ops=json.loads(get('operations.json'))
     check(h['job']=='R08OF'+tag and h['controller_isolated'] is False and
-          h['binding']['fixture']==trial and h['binding']['geometry']=='seeded' and
-          cfg['case']==PROFILES[trial] and cfg['interval_s']==list(window(trial)),'fixture')
-    failed=tag=='145'
+          h['binding']['fixture']==trial and h['binding']['geometry']=='seeded','fixture')
+    if tag!='187':
+        cfg=json.loads(get('fixture_config.json'))
+        check(cfg['case']==PROFILES[trial] and cfg['interval_s']==list(window(trial)),'fixture config')
+    failed=tag in ('145','187')
     check(h['termination']==e['termination']==('safety_stop' if failed else 'stop') and
-          len(ops)==(4 if failed else 3),'closed episode')
+          len(ops)=={'145':4,'164':3,'187':6}[tag],'closed episode')
     check(ops[0]['status']=='completed' and ops[0]['tool']=='execute_grasp_attempt'
           and ops[-1]['tool']=='place_on_support' and
           ops[-1].get('reason')==('collision_stop' if failed else None) and
@@ -76,7 +84,7 @@ def continued_source(tag):
         cmd,=[a['function'] for a in msg['tool_calls'] if a['id']==cid]
         check(call['schema'] and not out.get('execution_unknown') and
               cmd['name']==name and name in ('get_robot_snapshot','prepare_grasp_preview',
-              'execute_grasp_attempt','place_on_support','check_placement','placement_probes'),'command')
+              'execute_grasp_attempt','place_on_support','check_placement','placement_probes','get_robot_state'),'command')
         if out.get('error') or out.get('reason')=='bounded_transport_search_failed':
             check(no_motion(out),'unverified refusal')
         elif out.get('attempt_id')!=ops[-1]['attempt_id']:
@@ -161,11 +169,16 @@ def compare(s,trace,stage,target):
 def run(tag):
     check(__debug__,'normal interpreter required')
     original,condition,smooth=CASES[tag]
-    extra=original in ADDITIONAL
+    extra=original in ADDITIONAL or original=='187'
     source,get,rows=continued_source(original) if extra else known_source(original)
     policy=local_actor('samples','journal','seeded',fixture=condition if extra else 'delivery-'+condition)
     base=policy.sim_class
-    if smooth:
+    if smooth in ('uniform','matched'):
+        from .axis_timing import CoordinatedExit
+        class Paired(CoordinatedExit,base):
+            timing_mode=smooth
+        policy.sim_class=Paired
+    elif smooth:
         class Withdrawal(base):
             def segment_progress(self,label,n):
                 if label!='withdraw_vertical':
@@ -186,6 +199,8 @@ def run(tag):
     result=dict(tag=tag,source=source.name,run=s.run.name,developer=True,
                 model_calls=0,source_tag=original,ruckig_vertical=smooth is True,case=condition,
                 cubic_duration_control=smooth=="cubic")
+    if smooth in ('uniform','matched'):
+        result['timing_mode']=smooth
     put(job/'origin.json',result)
     seen={}
     t0=time.monotonic()

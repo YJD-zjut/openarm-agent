@@ -60,3 +60,42 @@ def references(start,goal,coeff):
     if not np.isfinite(commands).all():
         raise ValueError('invalid position')
     return commands
+
+
+class CoordinatedExit:
+    """R08-F opt-in only. All other segments keep the installed timing."""
+    axis_withdrawal=True
+    timing_mode='matched'
+
+    def segment_progress(self,label,n):
+        if label!='withdraw_vertical':
+            return super().segment_progress(label,n)
+        return profile(self.m,n,self.timing_mode)
+
+
+def swept_commands(s,label,n,a,b,coeff,metadata):
+    """Second sweep on scratch data, including the measured-to-command gap.
+
+    Retain the independently checked original path. Never use these collision
+    results for selecting a grasp, target, reorientation or replacement motion.
+    """
+    from hashlib import sha256
+    if (label!='withdraw_vertical' or s.locked or s.planner.allowed is not None
+            or s.planner.payload is not None or s.timing_mode not in ('uniform','matched')
+            or a.shape!=(8,) or b.shape!=(8,) or a[7]!=b[7] or a[7]!=s.m.actuator_ctrlrange[15,1]
+            or not np.array_equal(s.d.ctrl[8:],a)):
+        raise ValueError('withdrawal_state')
+    expected,ref=profile(s.m,n,s.timing_mode)
+    if not np.array_equal(coeff,expected) or metadata!=ref:
+        raise ValueError('withdrawal_profile')
+    q=references(a[:7],b[:7],coeff)
+    cmd=np.column_stack((q,np.full(len(q),a[7])))
+    bounds=s.m.actuator_ctrlrange[8:]
+    if not (np.isfinite(cmd).all() and np.array_equal(cmd[-1],b) and
+            (cmd>=bounds[:,0]).all() and (cmd<=bounds[:,1]).all()):
+        raise ValueError('withdrawal_limit')
+    path=np.vstack((s.d.qpos[9:16],a[:7],q))
+    if s.planner.check(s.d,path):
+        raise ValueError('withdrawal_command_collision')
+    return cmd,dict(metadata,additional_sweep_nodes=len(path),
+                    command_sha256=sha256(cmd.astype('<f8').tobytes()).hexdigest())

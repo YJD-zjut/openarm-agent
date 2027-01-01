@@ -351,13 +351,18 @@ class Sim:
         if bad:
             raise ValueError("planned collision")
         n = int(max(0.65, 1.9 * np.max(abs(a[:7] - b[:7]))) * 1000)
-        # Optional scalar retiming on the isolated body only. The original
-        # swept segment, controller, dwell, checks and default timing remain.
+        # Optional isolated simulation retiming. Preserve the original sweep,
+        # controller, dwell, checks and default timing. A changed command path
+        # must ALSO pass the complete nominal sweep below.
+        axis_commands = None
         retime = getattr(self, "segment_progress", None)
         profile = retime(label, n) if retime else None
         if profile is not None:
             progress, metadata = profile
-            if (len(progress) < n or np.ndim(progress) != 1 or not np.isfinite(progress).all()
+            if np.ndim(progress) == 2 and getattr(self, "axis_withdrawal", False):
+                from rua_r08f.axis_timing import swept_commands
+                axis_commands, metadata = swept_commands(self, label, n, a, b, progress, metadata)
+            elif (len(progress) < n or np.ndim(progress) != 1 or not np.isfinite(progress).all()
                     or progress[0] <= 0 or progress[-1] != 1 or not np.all(np.diff(progress) > 0)):
                 raise ValueError("invalid_segment_progress")
             n = len(progress)
@@ -378,7 +383,9 @@ class Sim:
         self.step(self.cfg.get("latency_steps", 0))
         for i in range(1, n + 1):
             t = i / n
-            if profile is None:
+            if axis_commands is not None:
+                d.ctrl[8:] = axis_commands[i-1]
+            elif profile is None:
                 d.ctrl[8:] = a + (b - a) * t * t * (3 - 2 * t)
             else:
                 d.ctrl[8:] = a + (b - a) * progress[i-1]
