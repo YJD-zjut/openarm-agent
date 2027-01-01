@@ -195,6 +195,10 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         base=interface(base,notebook=workspace in ('notebook','indexed'),project_cells=workspace=='indexed')
     if workspace in ('request','notebook','indexed') and fixture not in ('ordinary','north'):
         raise ValueError('code request registered for relocation only')
+    if history=='glance':
+        from .glance import interface as show_highlights
+        base=show_highlights(base)
+        history='journal'
     build=configure(base,observations='stream',lowering='encoder-ruckig',
                     history=history,feedback=feedback)
     if geometry in ('desk','area','batch'):
