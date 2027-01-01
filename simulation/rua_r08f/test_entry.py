@@ -105,3 +105,37 @@ class Contract(TestCase):
             for v in rotations(dict(span=[a,b])):
                 w=a*abs(np.sin(np.deg2rad(v)))+b*abs(np.cos(np.deg2rad(v)))
                 self.assertTrue(.036<=w<=.078)
+
+
+class Framing(TestCase):
+    def test_explicit_setting_wins_and_omission_only_extends_new_angles(self):
+        from .entry import Framed
+        class Spy:
+            def preview(self,*args,fit_wrist):
+                return fit_wrist,self.supplemental(None,None)
+        class Subject(Framed,Spy):
+            cfg={}
+        s=Subject()
+        old=s.cfg
+        with patch.object(Routed,'supplemental',lambda self,*a:self.cfg.get('predict09',False)):
+            self.assertEqual(s.preview('s','d415',1),(False,True))
+            self.assertEqual(s.preview('s','d415',1,fit_wrist=False),(False,False))
+            self.assertEqual(s.preview('s','d415',1,fit_wrist=True),(True,False))
+            self.assertIs(s.cfg,old)
+            self.assertFalse(s.survey)
+
+    def test_same_abilities_and_task(self):
+        from .desktop import local_actor
+        import copy
+        for ws in ('duplex','coder'):
+            cfg=[]
+            for fixture in ('ordinary','flex_pair'):
+                a=local_actor('samples','receipts','seeded',fixture,workspace=ws)
+                scene,tools,task,limit=a.setup()
+                methods=copy.deepcopy(getattr(a,'methods',tools))
+                preview,=[x['function'] for x in methods if x['function']['name']=='prepare_grasp_preview']
+                p=preview['parameters']['properties']['fit_wrist']
+                self.assertEqual(p.pop('type'),'boolean')
+                p.pop('description')
+                cfg.append((a.writes,scene,methods,task,limit))
+            self.assertEqual(*cfg)

@@ -50,3 +50,32 @@ def save(path,*,z,**kw):
 
 class PackedHistory:
     save_stream_packet=staticmethod(save)
+
+
+def audit(path):
+    """Reopen every historical image through its actual consumer after closure."""
+    from collections import Counter
+    import json
+    from types import SimpleNamespace as NS
+    from rua_r04.history import frame
+
+    proxy=NS(run=path,stream_dir=path/'stream',subscriptions={})
+    rows=path/'stream.jsonl'
+    files=set()
+    cameras=Counter()
+    size=0
+    for line in rows.read_text().splitlines() if rows.exists() else []:
+        row=json.loads(line)
+        ref=row['reference']
+        proxy.subscriptions.setdefault(ref,NS(log=[])).log.append(row)
+        e,obs=frame(proxy,ref,row['revision'])
+        name=row['file']
+        assert e==row and obs.identity.state_id==row['state_id'] and name not in files
+        p=proxy.stream_dir/name
+        with np.load(p,allow_pickle=False) as g:
+            assert KEY in g and 'z' not in g and 'z_raw_sha256' in g
+        size+=p.stat().st_size
+        files.add(name)
+        cameras[obs.identity.camera]+=1
+    assert files=={p.name for p in proxy.stream_dir.glob('*.npz')}
+    return dict(encoding=KEY,cameras=cameras,packets=len(files),packet_bytes=size)

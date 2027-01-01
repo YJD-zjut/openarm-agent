@@ -76,8 +76,7 @@ class Routed:
         if rows:
             result=dict(options=rows,executed=False)
         elif self.rotate:
-            result=self._preview_search(None,90,item,True,dest,proposals=Chain(self.m).solutions,
-                                        angles=rotations(item))
+            result=self.supplemental(item,dest)
             for row in result['options']:
                 row['orientation_source']='supplemental_projected_width'
         else:
@@ -86,6 +85,10 @@ class Routed:
             raise RuntimeError('entry search changed live state')
         self.current(start[0])
         return result
+
+    def supplemental(self,item,dest):
+        return self._preview_search(None,90,item,True,dest,proposals=Chain(self.m).solutions,
+                                    angles=rotations(item))
 
     def routes(self,blocked,item,dest):
         q0=self.d.qpos[9:16].copy()
@@ -128,3 +131,48 @@ class Routed:
             # Normal Ruckig, live sweep, optical feedback and interrupt path
             # at each leg. Sim.dispatch owns the last leg and the new image.
             self.move(via,.044,'approach')
+
+
+_OMITTED=object()
+
+
+class Framed(Routed):
+    rotate=True
+    survey=False
+
+    def preview(self,snapshot_id,view,index,destination=None,fit_wrist=_OMITTED):
+        # When omitted, the inherited searches keep their original default.
+        # Only additional angles can propose an extra wrist inspection.
+        self.survey=fit_wrist is _OMITTED
+        try:
+            return super().preview(snapshot_id,view,index,destination,
+                                   fit_wrist=False if self.survey else fit_wrist)
+        finally:
+            self.survey=False
+
+    def supplemental(self,item,dest):
+        original=self.cfg
+        try:
+            if self.survey:
+                self.cfg=dict(original,predict09=True,learn09=False)
+            return super().supplemental(item,dest)
+        finally:
+            self.cfg=original
+
+
+def flexible(build):
+    from .release_contact import ContactReview
+    from .retreat import HandExit
+    class Combined(HandExit,ContactReview,Framed,build.sim_class):
+        pass
+    class Pilot(build):
+        sim_class=Combined
+        def setup(self):
+            cfg,tools,task,limit=super().setup()
+            methods=getattr(self,'methods',tools)
+            method,=[x['function'] for x in methods if x['function']['name']=='prepare_grasp_preview']
+            props=method['parameters']['properties']
+            props['fit_wrist']=dict(type='boolean',description=
+                '可选额外腕部取景。省略时仅补充偏航尝试取景。false关闭。选中预览包含所示取景和绕行段。')
+            return cfg,tools,task,limit
+    return Pilot

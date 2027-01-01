@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED
 
 
 def enc(v):
@@ -259,10 +259,19 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     if fixture in ROUTED:
         if not seeded:
             raise ValueError('routed preview requires seeded search')
-        from .entry import Routed
-        class WithRoute(Routed,build.sim_class):
+        if fixture in FLEX:
+            from .entry import flexible
+            build=flexible(build)
+        else:
+            from .entry import Routed
+            class WithRoute(Routed,build.sim_class):
+                pass
+            build.sim_class=WithRoute
+    if fixture in PACKED:
+        from .packet import PackedHistory
+        class Packed(PackedHistory,build.sim_class):
             pass
-        build.sim_class=WithRoute
+        build.sim_class=Packed
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
     if fixture.startswith(('delivery-','custody-','later-','latest-')):
