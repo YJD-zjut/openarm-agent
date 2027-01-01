@@ -197,6 +197,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                        project_cells=workspace in ('indexed','duplex'),early=workspace=='duplex')
     if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in ('ordinary','north'):
         raise ValueError('code request registered for relocation only')
+    receipts=history=='receipts'
+    if receipts:
+        if workspace not in ('coder','coder-sealed','duplex'):
+            raise ValueError('receipt projection requires streamed program access')
+        history='journal'
     watch=history in ('watch','watch_cue')
     if history in ('surface','cue','watch_cue'):
         from .trace_view import interface as reference
@@ -261,6 +266,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         actor.case=fixture
     if light_visual and feedback!='visual':
         raise ValueError('alternate profile for visual reading only')
+    actor.receipt_view=receipts
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual

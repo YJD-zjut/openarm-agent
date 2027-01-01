@@ -61,3 +61,31 @@ class Notebook(TestCase):
         self.hist[2]['content'][0]['text']='d415'
         self.hist[0]['tool_calls'].append(dict(id='new',function=dict(name='get_robot_state')))
         self.assertEqual(hashes(project(self.hist,self.refs)),hashes(self.hist))
+
+    def test_nested_is_by_exact_value_only(self):
+        from .cell_view import aliases
+        val={'x':[1,False,None],'details':'z'*180}
+        items=[dict(id='first',result=val)]
+        user={'result_sources':'user data','values':[val,dict(val,x=[1,0,None])]}
+        before=deepcopy(user)
+        out=aliases(user,items)
+        self.assertEqual(user,before)
+        self.assertEqual(out['result_sources'],[dict(call_id='first',path=['values',0])])
+        self.assertIsNone(out['result_template']['values'][0])
+        self.assertEqual(out['result_template']['values'][1],user['values'][1])
+        self.assertEqual(out['result_template']['result_sources'],'user data')
+
+    def test_opaque_failures_and_partial_are_pinned(self):
+        from .cell_view import archived
+        r=dict(attempt_id='m',operation_number=3,status='stopped',reason='bounded_transport_search_failed',
+               partial=False,halted=False,stages=[],refresh_required=True)
+        v=dict(status='interrupted',output=dict(stop=dict(id='x')),
+               components=[dict(id='x',tool='place_on_support',result=r)])
+        self.assertTrue(archived(v))
+        for field in ('execution_unknown','partial','halted'):
+            r[field]=True
+            self.assertFalse(archived(v))
+            r[field]=False
+        r['stages']=['lower']
+        self.assertFalse(archived(v))
+        self.assertEqual(project(self.hist,self.refs,mode='receipts')[-1],self.hist[-1])

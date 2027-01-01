@@ -154,7 +154,8 @@ class ArmCell(Native):
         data=super().prepare(i,data,hist)
         if self.actor.indexed and self.window=='journal':
             from .cell_view import project
-            data=dict(data,messages=project(data['messages'],self.receipts))
+            data=dict(data,messages=project(data['messages'],self.receipts,
+                      mode='receipts' if getattr(self.actor,'receipt_view',False) else 'index'))
         # self.primary still supplies the existing non-streaming read side.
         self.offered=data['tools']
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']

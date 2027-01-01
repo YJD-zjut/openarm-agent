@@ -18,6 +18,46 @@ def exact(a,b):
     return compact(a)==compact(b)
 
 
+def aliases(value,items):
+    """Represent matching nested results as explicit path + immutable ID.
+
+    A user-provided dictionary that looks like a reference has no authority.
+    Only a separate list of verified paths is generated; no in-band parsing.
+    """
+    candidates={compact(x['result']):x['id'] for x in items}
+    sources=[]
+    def visit(node,path):
+        if not isinstance(node,(list,dict)):
+            return node
+        key=candidates.get(compact(node))
+        if key:
+            link=dict(path=path,call_id=key)
+            if len(compact(link))<len(compact(node)):
+                sources.append(link)
+                return None
+        if isinstance(node,list):
+            return [visit(x,path+[i]) for i,x in enumerate(node)]
+        return {k:visit(x,path+[k]) for k,x in node.items()}
+    tree=visit(value,[])
+    if sources:
+        return dict(result_template=tree,result_sources=sources)
+    return dict(result=value)
+
+
+def archived(v):
+    """A confirmed execution-free search miss still consumes an operation ID."""
+    if not (v.get('status')=='interrupted' and known(v) and v.get('components')):
+        return False
+    last=v['components'][-1]
+    r=last['result']
+    return (v['output'].get('stop',{}).get('id')==last['id']
+            and all(known(c['result']) and c['tool'] not in EXPLICIT for c in v['components'])
+            and last['tool']=='place_on_support' and r.get('status')=='stopped'
+            and r.get('reason')=='bounded_transport_search_failed'
+            and r.get('stages')==[] and r.get('attempt_id') and r.get('refresh_required') is True
+            and r.get('partial') is False and r.get('halted') is False)
+
+
 def display(parent,receipt,*,mode='native'):
     """Use the existing native scan on each child. The original parent and
     child remain independently retrievable. Do not promote model-authored
@@ -34,12 +74,16 @@ def display(parent,receipt,*,mode='native'):
         if mode!='alias':
             msg=dict(role='tool',tool_call_id=cid,content=compact(result))
             value=json.loads(scan([msg],{cid:result})[0]['content'])
-            if mode=='past':
+            if mode in ('past','older'):
                 shorter=concise(result,cid)
                 if len(compact(shorter))<len(compact(value)):
                     value=shorter
             item=dict(item,result=value)
         kids.append(item)
+    if mode in ('receipts','older') and set(out)=={'result'}:
+        changed=aliases(out['result'],receipt['components'])
+        if len(compact(changed))<len(compact(out)):
+            out=changed
     return dict(receipt,output=out,components=kids,full_receipt=parent)
 
 
@@ -60,7 +104,8 @@ def project(messages,receipts,*,mode='index'):
     temp=list(messages)
     changes={}
     tools={}
-    latest=-1
+    latest=epoch=camera=-1
+    receipts_mode=mode=='receipts'
     for j,m in enumerate(messages):
         if m.get('role')=='assistant':
             tools.update({c['id']:c['function']['name'] for c in (m.get('tool_calls') or [])})
@@ -72,15 +117,19 @@ def project(messages,receipts,*,mode='index'):
             continue
         if v.get('attempt_id') and v.get('motion_readback'):
             latest=j
-        if (tools.get(key)!='workspace' or not eligible(v) or
+        if (tools.get(key)!='workspace' or not (eligible(v) or (receipts_mode and archived(v))) or
                 not exact(json.loads(m['content']),v) or
                 not all(exact(receipts.get(c['id']),c['result']) for c in v['components'])):
             continue
         if any(c['result'].get('attempt_id') and c['result'].get('motion_readback')
                for c in v['components']):
             latest=j
+        if any(c['result'].get('attempt_id') and 'operation_number' in c['result'] for c in v['components']):
+            epoch=j
+        if any(c['tool']=='get_robot_snapshot' and c['result'].get('snapshot_id') for c in v['components']):
+            camera=j
         changes[j]=(key,v)
-        if mode!='index' or len(v['components'])!=1 or not j or j+1==len(messages):
+        if mode not in ('index','receipts') or len(v['components'])!=1 or not j or j+1==len(messages):
             continue
         child,=v['components']
         prior=messages[j-1]
@@ -95,7 +144,7 @@ def project(messages,receipts,*,mode='index'):
         temp[j]=dict(m,content=compact(child['result']))
     if not changes:
         return messages
-    if mode=='index':
+    if mode in ('index','receipts'):
         for j,(before,after) in enumerate(zip(messages,index(temp),strict=True)):
             if (before['role']=='user' and isinstance(before.get('content'),list) and
                     isinstance(after.get('content'),str) and after['content'].startswith('Archived D415/D435 RGB')):
@@ -103,7 +152,16 @@ def project(messages,receipts,*,mode='index'):
     last=max(changes)
     for j,(key,v) in changes.items():
         old=j<latest and j<last
-        packet=display(key,v,mode='past' if mode=='index' and old else mode)
+        if receipts_mode:
+            # Preserve the established archive for a superseded pre-motion
+            # snapshot. Keep the current camera and last measured motion.
+            earlier=old or (j<epoch and j not in (latest,camera,last))
+            if not earlier and not eligible(v):
+                # Fresh failure stays intact, including protection and body data.
+                continue
+            packet=display(key,v,mode='older' if earlier else 'receipts')
+        else:
+            packet=display(key,v,mode='past' if mode=='index' and old else mode)
         val=compact(packet)
         if len(val)<len(out[j]['content']):
             out[j]=dict(out[j],content=val)

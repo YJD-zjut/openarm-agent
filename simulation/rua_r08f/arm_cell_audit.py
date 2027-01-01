@@ -63,7 +63,8 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     def query(event,**kw):
         return [v for v in trace if v['event']==event and all(v.get(k)==x for k,x in kw.items())]
 
-    mode=read(job/'binding.json')['workspace']
+    binding=read(job/'binding.json')
+    mode=binding['workspace']
     live=mode in ('duplex','coder')
     exposed=set()
     turns=[i for i in roles if roles[i]=='actor']
@@ -166,7 +167,8 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 if view!=receipt:
                     from .cell_view import eligible,display,exact
                     assert mode in ('indexed','duplex','coder','coder-sealed') and eligible(receipt)
-                    assert exact(view,display(parent,receipt,mode='index'))
+                    fmt='receipts' if binding['history']=='receipts' else 'index'
+                    assert exact(view,display(parent,receipt,mode=fmt))
                     row['condensed_next']=True
                 row['next_actor']=next_turn
     assert seen=={v['cid'] for v in query('runtime_call',stage='committed',origin='program')}
