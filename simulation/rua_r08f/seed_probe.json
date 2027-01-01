@@ -1,0 +1,194 @@
+{
+ "inputs": [
+  "OF088",
+  "OF090"
+ ],
+ "snapshots": [
+  "5cab72c71da741adacfc708e7ff22b80",
+  "f3f41cf1fd7f48ab9f55dc09754c4814"
+ ],
+ "native_yellow_rows": [
+  64,
+  126
+ ],
+ "results": [
+  {
+   "index": 0,
+   "item": {
+    "top": [
+     0.3187313216887141,
+     -0.12682132066204932,
+     0.38113697972920024
+    ],
+    "height": 0.0520453309427964,
+    "span": [
+     0.0760783654796431,
+     0.04749247891298895
+    ],
+    "yaw": -0.15707963267948966,
+    "rgb": [
+     103.0,
+     80.0,
+     5.0
+    ],
+    "pixels": 4389,
+    "uv": [
+     508.0,
+     245.5
+    ],
+    "edge": false
+   },
+   "first": {
+    "seconds": 0.9295598090002386,
+    "count": 64,
+    "by_stage": {
+     "contact_ik": 50,
+     "approach_ik": 5,
+     "collision": 9
+    },
+    "clear_yaws": [],
+    "rows_sha256": "448e2b4f725f3c2cb09d4e117e045dc0d147db52d1e68b927a138b7cf60df964"
+   },
+   "second": {
+    "seconds": 0.7789947419996679,
+    "count": 62,
+    "by_stage": {
+     "contact_ik": 50,
+     "approach_ik": 7,
+     "collision": 4,
+     "clear": 1
+    },
+    "clear_yaws": [
+     90
+    ],
+    "rows_sha256": "2de33fb5a2441bd329e43cb329ab0ea0189b86573918200920446255a4e36f0e"
+   },
+   "kdl": {
+    "seconds": 0.04837831599979836,
+    "max_fk_delta": 1.1102230246251565e-15,
+    "records": [
+     {
+      "yaw": 0,
+      "returned": 1,
+      "by_stage": {
+       "approach_ik": 1
+      },
+      "clear": []
+     },
+     {
+      "yaw": -180,
+      "returned": 0,
+      "by_stage": {},
+      "clear": []
+     },
+     {
+      "yaw": 90,
+      "returned": 1,
+      "by_stage": {
+       "clear": 1
+      },
+      "clear": [
+       {
+        "seed": 6,
+        "residual": 6.948026980880203e-08,
+        "joint_travel_rad": 2.6771459418234373
+       }
+      ]
+     },
+     {
+      "yaw": -90,
+      "returned": 0,
+      "by_stage": {},
+      "clear": []
+     }
+    ],
+    "clear_yaws": [
+     90
+    ]
+   }
+  },
+  {
+   "index": 1,
+   "item": {
+    "top": [
+     0.21295191445779815,
+     -0.03599325750591104,
+     0.3748421059606406
+    ],
+    "height": 0.050030532573480335,
+    "span": [
+     0.048471753925259986,
+     0.04846207810499556
+    ],
+    "yaw": -0.08726646259971647,
+    "rgb": [
+     19.0,
+     35.0,
+     220.0
+    ],
+    "pixels": 4098,
+    "uv": [
+     413.5,
+     374.5
+    ],
+    "edge": false
+   },
+   "first": {
+    "seconds": 0.6820081289997688,
+    "count": 64,
+    "by_stage": {
+     "contact_ik": 56,
+     "collision": 8
+    },
+    "clear_yaws": [],
+    "rows_sha256": "945640197fa3ba564ff0933123bfdfc1289e99eabba2776a988b26cbea1967bc"
+   },
+   "second": {
+    "seconds": 0.6119138529993506,
+    "count": 64,
+    "by_stage": {
+     "contact_ik": 56,
+     "collision": 8
+    },
+    "clear_yaws": [],
+    "rows_sha256": "c15f9506e8e6ae49f142cd278f019d3a18d256bcaf222202fdc901706ee42a1a"
+   },
+   "kdl": {
+    "seconds": 0.02088534399990749,
+    "max_fk_delta": 1.1102230246251565e-15,
+    "records": [
+     {
+      "yaw": 0,
+      "returned": 0,
+      "by_stage": {},
+      "clear": []
+     },
+     {
+      "yaw": -180,
+      "returned": 0,
+      "by_stage": {},
+      "clear": []
+     },
+     {
+      "yaw": 90,
+      "returned": 1,
+      "by_stage": {
+       "collision": 1
+      },
+      "clear": []
+     },
+     {
+      "yaw": -90,
+      "returned": 0,
+      "by_stage": {},
+      "clear": []
+     }
+    ],
+    "clear_yaws": []
+   }
+  }
+ ],
+ "scope": "Static proposal and original sampled collision checks only; no placement, controller or outcome.",
+ "code_source": "0ea7ad05ae95a460ba603b84404020c8cff7a8b7cdbc4cdcea266f1e7aeaf609",
+ "build": "liborocos-kdl-dev:amd64\t1.5.1-2build1\nros-humble-ompl\t1.7.0-4jammy.20260226.011457\n"
+}
