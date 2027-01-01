@@ -15,6 +15,7 @@ MODEL='gpt-6.3-astra'
 BUDGET=32
 OUTPUT=4096
 ACCOUNTING=131072
+TRIALS={'R08OF205':'ordinary','R08OF207':'redirect','R08OF208':'notice'}
 
 
 def check_request(doc):
@@ -55,10 +56,14 @@ def main(turn):
     from gi.repository import Secret
     import requests
     job=Path(os.environ['R04_OUTPUT'])
-    if (job.name not in {'R08OF205'} or not 0<=turn<BUDGET or
+    if (job.name not in TRIALS or not 0<=turn<BUDGET or
             job.resolve()!=(Path.cwd()/'runs/r08-jobs'/job.name).resolve() or
             not os.environ.get('INVOCATION_ID')):
         raise RuntimeError('worker identity')
+    binding=json.loads((job/'binding.json').read_bytes())
+    if (binding['tag']!=job.name or binding['fixture']!=TRIALS[job.name]
+            or binding['deployment']['id']!=MODEL):
+        raise ValueError('wrong trial')
     root=job/'requests'
     raw=(root/f'{turn}.wire').read_bytes()
     header=json.loads((root/f'{turn}.submit').read_bytes())

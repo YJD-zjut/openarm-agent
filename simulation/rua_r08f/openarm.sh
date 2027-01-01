@@ -19,7 +19,7 @@ elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200)$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|north|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|redirect|notice|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then
@@ -35,7 +35,10 @@ fi
 [[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(optical|witness|samples|visual|serial|live|off|gpt)$ ]]
 network=()
 if [[ $feedback == gpt ]];then
-    [[ $id == R08OF205 && $history_mode == receipts && $geometry == seeded && $fixture == ordinary &&
+    [[ ( $id == R08OF205 && $fixture == ordinary ) ||
+       ( $id == R08OF207 && $fixture == redirect ) ||
+       ( $id == R08OF208 && $fixture == notice ) ]]
+    [[ $history_mode == receipts && $geometry == seeded &&
        $clock == concurrent && $reader == low && $workspace == coder ]]
     [[ $HTTPS_PROXY =~ ^http://(127\.0\.0\.1|localhost):[0-9]+/?$ ]]
     network=(--setenv="HTTPS_PROXY=$HTTPS_PROXY" -p LimitCORE=0)

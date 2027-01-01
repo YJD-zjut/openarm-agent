@@ -29,10 +29,12 @@ def load():
     obj=C.CDLL(str(so))
     obj.profile_ms.argtypes=[C.c_int,C.c_void_p,C.c_int]
     obj.profile_ms.restype=C.c_int
+    obj.brake_ms.argtypes=[C.c_int,C.c_void_p,C.c_void_p,C.c_int]
+    obj.brake_ms.restype=C.c_int
     return obj
 
 
-def produce(ms):
+def profile(ms):
     func=load().profile_ms
     n=func(ms,None,0)
     if n<ms:
@@ -48,8 +50,13 @@ def produce(ms):
             and np.all(np.diff(p)>0) and np.all(peak <= bounds*(1+1e-9))):
         raise ValueError('retime_limits')
     p[-1]=1.
-    return p[1:],dict(source='ruckig',baseline_ms=ms,reference_ms=n,
+    return buf,dict(source='ruckig',baseline_ms=ms,reference_ms=n,
             path_peak_vaj=peak.tolist(),path_bounds_vaj=bounds.tolist())
+
+
+def produce(ms):
+    buf,meta=profile(ms)
+    return buf[1:,0],meta
 
 
 class Smooth(Plane):

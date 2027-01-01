@@ -6,7 +6,7 @@ import subprocess
 import sys
 from time import monotonic_ns
 
-from .gpt_link import ACCOUNTING,BUDGET,MODEL,OUTPUT,check_request
+from .gpt_link import ACCOUNTING,BUDGET,MODEL,OUTPUT,TRIALS,check_request
 from .upstream.tools_body import build_openai_tools_body
 
 
@@ -105,6 +105,6 @@ def audit(job,i,q,record,wire,resp,raw):
 
 if __name__=='__main__':
     from .desktop import start
-    if sys.argv[1] not in {'R08OF205'}:
+    if sys.argv[1] not in TRIALS:
         raise ValueError('unregistered GPT run')
-    start(sys.argv[1],'samples','receipts','seeded','ordinary',workspace='coder',external=True)
+    start(sys.argv[1],'samples','receipts','seeded',TRIALS[sys.argv[1]],workspace='coder',external=True)

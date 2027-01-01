@@ -381,6 +381,10 @@ class Sim:
         stage["peak_joint_tracking_rad"] = 0.0
         self.stages.append(stage)
         self.step(self.cfg.get("latency_steps", 0))
+        # Isolated, opt-in empty approach only. An interruption can supply
+        # a checked stopping trajectory, never a new destination or writer.
+        brake = getattr(self, "approach_brake", None) if label == "approach" else None
+        tracking_goal = q
         for i in range(1, n + 1):
             t = i / n
             if axis_commands is not None:
@@ -394,6 +398,19 @@ class Sim:
                 stage["peak_joint_tracking_rad"],
                 float(np.max(abs(d.ctrl[8:15] - d.qpos[9:16]))),
             )
+            if brake and self.steering.has_pending():
+                tail = brake(stage, a, b, i)
+                brake = None
+                if tail is not None:
+                    for command in tail:
+                        d.ctrl[8:] = command
+                        self.step(1)
+                        stage["peak_joint_tracking_rad"] = max(
+                            stage["peak_joint_tracking_rad"],
+                            float(np.max(abs(d.ctrl[8:15] - d.qpos[9:16]))),
+                        )
+                    tracking_goal = tail[-1, :7]
+                    break
         self.step(450)
         stage.update(
             actual_tcp=fk(d).tolist(), finished_time=d.time, slide_m=float(d.qpos[16])
@@ -401,7 +418,7 @@ class Sim:
         stage["residual"] = delta(np.array(stage["nominal_tcp"]), fk(d), "base")
         if self.planner.payload and "front_table" not in self.touch():
             self.planner.support = False
-        if np.max(abs(d.qpos[9:16] - q)) > 0.012:
+        if np.max(abs(d.qpos[9:16] - tracking_goal)) > 0.012:
             raise ValueError("tracking_error")
 
     def solve(self, a):

@@ -5,7 +5,7 @@
 #include <cmath>
 #include <exception>
 
-extern "C" int profile_ms(int base, double* out, int count) noexcept {
+static int sample_ms(int base, const double* pva, double* out, int count) noexcept {
   try {
     if (base < 1) return -1;
     constexpr double dt = 0.001;
@@ -17,6 +17,15 @@ extern "C" int profile_ms(int base, double* out, int count) noexcept {
     in.target_position = {1.0};
     in.current_velocity = in.target_velocity = {0.0};
     in.current_acceleration = in.target_acceleration = {0.0};
+    if (pva) {
+      // Preserve the committed reference up to this knot. Ruckig's
+      // velocity interface leaves stopping position unconstrained.
+      for (int i=0; i<3; ++i) if (!std::isfinite(pva[i])) return -6;
+      in.control_interface = ruckig::ControlInterface::Velocity;
+      in.current_position = {pva[0]};
+      in.current_velocity = {pva[1]};
+      in.current_acceleration = {pva[2]};
+    }
     // Derivatives of the old 3t^2-2t^3 reference. Bounding jerk at
     // its interior magnitude removes its endpoint acceleration jumps.
     in.max_velocity = {1.5 / T};
@@ -25,7 +34,7 @@ extern "C" int profile_ms(int base, double* out, int count) noexcept {
     in.duration_discretization = ruckig::DurationDiscretization::Discrete;
     if (otg.calculate(in, trajectory) < 0) return -2;
     const double duration = trajectory.get_duration();
-    if (!std::isfinite(duration) || duration < T) return -3;
+    if (!std::isfinite(duration) || duration <= 0 || (!pva && duration < T)) return -3;
     const int n = int(std::lround(duration/dt));
     if (!out) return n;
     if (count != n || std::abs(n*dt-duration)>1e-9) return -4;
@@ -38,4 +47,13 @@ extern "C" int profile_ms(int base, double* out, int count) noexcept {
   } catch (...) {
     return -5;
   }
+}
+
+extern "C" int profile_ms(int base, double* out, int count) noexcept {
+  return sample_ms(base, nullptr, out, count);
+}
+
+extern "C" int brake_ms(int base, const double* pva, double* out, int count) noexcept {
+  if (!pva) return -6;
+  return sample_ms(base, pva, out, count);
 }
