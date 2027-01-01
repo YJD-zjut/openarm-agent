@@ -77,3 +77,34 @@ class TestPastAction(TestCase):
             self.assertEqual(self.cursor.render(wire),(wire,None))
         self.cursor.event('receipt','b'*32+'/32',dict(result=dict(self.r,status='unknown'),call_id='new'))
         self.assertEqual(self.cursor.render(self.wire),(self.wire,None))
+
+    def test_mixin_uses_live_events_only_after_receipt_and_acceptance(self):
+        from .past_action import ShowPastAction
+        from types import SimpleNamespace
+
+        class Parent:
+            def event(self,k,**v):
+                return v.get('eid',self.active_task_event)
+            def delivery(self,*args):pass
+            def prepare_context(self,payload,spent):return payload
+
+        class Example(ShowPastAction,Parent):
+            unknown=diagnostic=readonly=False
+            log=SimpleNamespace(inflight=False)
+        actor=Example()
+        actor.active_task_event=self.goal
+        actor.event('current_user_task')
+        actor.event('receipt',result=self.r,call_id='aaa')
+        actor.delivery(self.seen,{'error':'failed'})
+        self.assertIsNone(actor._past.note)
+        actor.delivery(self.seen,{'choices':[{}]})
+        self.assertIsNotNone(actor._past.note)
+        for key in ('unknown','diagnostic','readonly'):
+            setattr(actor,key,True)
+            self.assertIs(actor.prepare_context(self.wire,0),self.wire)
+            setattr(actor,key,False)
+        actor.event('dispatch',execution='pending')
+        self.assertIs(actor.prepare_context(self.wire,0),self.wire)
+        self.assertIsNone(actor._past.note)
+        actor.event('receipt',result={'status':'motion_completed','execution':None},call_id='bad')
+        self.assertIsNone(actor._past.note)

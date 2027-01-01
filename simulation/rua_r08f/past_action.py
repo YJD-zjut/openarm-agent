@@ -118,3 +118,55 @@ class PreviousAction:
         msg=c.wire()[-1]
         return dict(wire,messages=[*ms,msg]),dict(goal=self.goal,variant=variant,source_wire=note['source_wire'],
             execution=note['execution'],call_id=note['call_id'],view_sha=signed(msg),indices=[a['index'],r['index']])
+
+
+_INVALID=(KeyError,AttributeError,ValueError,TypeError,IndexError,OverflowError)
+
+
+class ShowPastAction:
+    """One optional history projection in isolated Panda sessions only."""
+    def event(self,kind,**data):
+        eid=super().event(kind,**data)
+        if not hasattr(self,'_past'):
+            self._past=PreviousAction()
+        if kind in ('current_user_task','research_followup','dispatch','receipt'):
+            try:
+                self._past.event('execution' if kind=='dispatch' else kind,eid,data)
+            except _INVALID as error:
+                self._past.last=self._past.note=None
+                super().event('past_action_missing',origin=eid,reason=type(error).__name__)
+        return eid
+
+    def _history_ok(self):
+        return (not (self.unknown or self.readonly or self.diagnostic or self.log.inflight)
+                and self.active_task_event and self.active_task_event==self._past.goal)
+
+    def delivery(self,wire,response):
+        super().delivery(wire,response)
+        if (not self._history_ok() or not response.get('choices') or response.get('error')
+            or not self._past.last or self._past.note):return
+        try:
+            self._past.accepted(wire)
+        except _INVALID as error:
+            self.event('past_action_missing',reason=type(error).__name__)
+        if self._past.note:
+            n=self._past.note
+            self.event('past_action_source',task=self._past.goal,execution=n['execution'],
+                       source=n['source_wire'],call_id=n['call_id'],comment_sha=signed(n['comment']))
+
+    def prepare_context(self,payload,spent):
+        wire=super().prepare_context(payload,spent)
+        if not self._history_ok() or not self._past.note:return wire
+        try:
+            projected,meta=self._past.render(wire)
+        except _INVALID as error:
+            self.event('past_action_missing',reason=type(error).__name__)
+            return wire
+        if not meta:return wire
+        from harness01.context import compact
+        from r01_v2_count import count
+        from r04b_window import room,SLACK,WINDOW
+        n=count(dict(compact(projected),max_tokens=4096))
+        fits=n+4096+SLACK<=WINDOW
+        self.event('past_action',view=meta,prompt=n,selected=fits)
+        return dict(projected,max_tokens=room(n)) if fits else wire
