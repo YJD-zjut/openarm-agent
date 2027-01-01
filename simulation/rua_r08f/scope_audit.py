@@ -1,4 +1,4 @@
-"""Offline OF163–170. Check evidence delivery, not an agent or an online judge."""
+"""Offline OF163–178. Check evidence delivery, not an agent or an online judge."""
 import json
 import sys
 from hashlib import sha256
@@ -11,20 +11,27 @@ from .episode_check import check
 from .gap_audit import records
 from .routing_audit import shadow
 from .light_review import row
-from .trace_view import PREFIX, referenced
+from .trace_view import PREFIX, REMINDER, referenced, quote_request
 
 
 def inspect(tag):
     r,_,get=records(tag)
     v=shadow(tag)
     l=row(tag,delivery=True)
-    check(r['binding']['feedback']=='samples' and
+    profile=r['binding']['history']
+    echo=profile in ('cue','watch_cue')
+    check(r['binding']['feedback']==('visual' if profile=='watch_cue' else 'samples') and
           l['code']==v['commit'] and v['run']==l['run'],'episode')
-    marks=[e for e in map(json.loads,get('runtime.jsonl').splitlines()) if e['event']=='same_op_view']
+    trace=list(map(json.loads,get('runtime.jsonl').splitlines()))
+    copied=[(e['turn'],e['attempt']) for e in trace if e['event']=='task_copy']
+    marks=[e for e in trace if e['event']=='same_op_view']
     refs={}
     attached=[]
     for h in r['history']:
-        check(h['role']=='actor','extra reader')
+        if h['role']=='proposal':
+            check(profile=='watch_cue' and h['role']=='proposal','extra reader')
+            continue
+        check(h['role']=='actor','unsubmitted')
         i=h['turn']
         q=json.loads(get(f'{i}.request.json'))
         ms=q['messages']
@@ -37,25 +44,34 @@ def inspect(tag):
                     check(refs.setdefault(key,tool)==tool,'different receipt')
         blocks=[(index,n) for index,m in enumerate(ms) if isinstance(m.get('content'),list)
                 for n,c in enumerate(m['content']) if c.get('text','').startswith(PREFIX)]
+        quotes=[(index,n) for index,m in enumerate(ms) if isinstance(m.get('content'),list)
+                for n,c in enumerate(m['content']) if c.get('text','').startswith(REMINDER)]
+        if quotes:
+            check(echo and blocks and quotes==[(len(ms)-1,len(ms[-1]['content'])-1)],'extra task')
         if blocks:
-            check(blocks==[(len(ms)-1,len(ms[-1]['content'])-1)] and
-                  r['binding']['history']=='surface','stale annotation')
-            orig=ms[:-1]+[dict(ms[-1],content=ms[-1]['content'][:-1])]
+            count=2 if echo else 1
+            check(blocks==[(len(ms)-1,len(ms[-1]['content'])-count)] and
+                  (echo or profile=='surface'),'stale annotation')
+            orig=ms[:-1]+[dict(ms[-1],content=ms[-1]['content'][:-count])]
             expected,info=referenced(orig,refs)
+            if echo:
+                check(quotes and ms[-1]['content'][-1]['text']==REMINDER+l['task'],'task provenance')
+                expected=quote_request(expected,[l['task']],l['task'])
             check(expected==ms and info,'rebuild')
             attached.append(dict(turn=i,attempt=info['attempt_id'],sources=info['evidence_ids'],
                                  at_s=info['at_s'],anchor=info['anchor_snapshot'],
                                  times_s=info['sample_s'],regions=info['regions'],
                                  submitted=bool(h.get('submit_ns'))))
-        elif r['binding']['history']=='surface':
+        elif profile=='surface' or echo:
             check(referenced(ms,refs)[1] is None,'missing chart')
     check([(e['turn'],e['attempt'],e['sources']) for e in marks]==
           [(e['turn'],e['attempt'],e['sources']) for e in attached],'annotation delivery')
+    check(copied==([(a['turn'],a['attempt']) for a in attached] if echo else []),'task copies')
     p=l['physical']
     obs=l['motion']
     with np.load(BytesIO(get('physics.npz'))) as m:
         data={k:m[k] for k in ('time','qpos','qvel','ctrl')}
-    return dict(tag=tag,run=r['run'],build=v['commit'],history=r['binding']['history'],
+    return dict(**(dict(clock=v['clock'],copied=copied) if echo else {}),tag=tag,run=r['run'],build=v['commit'],history=r['binding']['history'],
         condition=r['binding']['fixture'],task=l['task'],stop=l['stop'],controller_isolated=v['isolated'],cost=l['cost'],
         total_integrations=r['physical']['total_integrations'],views=attached,
         images_at_start=r['history'][0]['image_sha'],source=v['event_captures'],

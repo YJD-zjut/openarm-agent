@@ -1,0 +1,195 @@
+{
+ "tag": "181",
+ "source": "bf883e95d82e47bc8b785a429823805c",
+ "run": "87411210ac0f4365af6a85c686fe7dd2",
+ "developer": true,
+ "model_calls": 0,
+ "source_tag": "145",
+ "ruckig_vertical": false,
+ "case": "later-unrelated",
+ "cubic_duration_control": true,
+ "last": "place_on_support",
+ "status": "stopped",
+ "reason": "collision_stop",
+ "halted": true,
+ "partial": true,
+ "sim_s": 13.724999999997832,
+ "elapsed_s": 17.20709933299986,
+ "locked": true,
+ "isolated": false,
+ "comparison": {
+  "prefix": 1329,
+  "prefix_exact": {
+   "time": true,
+   "qpos": true,
+   "qvel": true,
+   "ctrl": true
+  },
+  "entire_trace_exact": {
+   "time": false,
+   "qpos": false,
+   "qvel": false,
+   "ctrl": false
+  },
+  "same_s": true,
+  "same_start": true,
+  "same_goal": true
+ },
+ "vertical": {
+  "label": "withdraw_vertical",
+  "initial_time": 13.289999999998074,
+  "initial_tcp": [
+   [
+    0.809037324893666,
+    0.5871711663757956,
+    0.026241728330801295,
+    0.35492166761264765
+   ],
+   [
+    0.587745598232228,
+    -0.8084958710997066,
+    -0.029825126544008464,
+    -0.03723894145485772
+   ],
+   [
+    0.00370387466582189,
+    0.03955310091021411,
+    -0.9992106051883383,
+    0.3720412020673421
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "q_goal": [
+   1.0130246054974756,
+   0.0849187075922075,
+   -1.0581399483686884,
+   0.9340290285919416,
+   0.8266305371685687,
+   -0.07683566663755156,
+   -1.5596559148001254
+  ],
+  "slide_goal": 0.044,
+  "duration_ms": 902,
+  "retiming": {
+   "source": "cubic-duration-control",
+   "baseline_ms": 650,
+   "reference_ms": 902
+  },
+  "nominal_tcp": [
+   [
+    0.8090373248936661,
+    0.5871711663757959,
+    0.026241728330801625,
+    0.35492166761264826
+   ],
+   [
+    0.5877455982322284,
+    -0.8084958710997067,
+    -0.029825126544007666,
+    -0.0372389414548576
+   ],
+   [
+    0.003703874665822622,
+    0.03955310091021366,
+    -0.9992106051883386,
+    0.4127502040977048
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "peak_joint_tracking_rad": 0.02795970216295629
+ },
+ "physical": {
+  "block0": {
+   "solve_count": 13275,
+   "first_s": 0.45000000000000034,
+   "last_s": 13.723999999997833,
+   "xyz_first": [
+    0.3199231360467148,
+    -0.1269772528787496,
+    0.35501081845899607
+   ],
+   "xyz_last": [
+    0.35639142958698355,
+    -0.038327606516487985,
+    0.3563830192006742
+   ],
+   "net_xy_mm": 95.8576874011326,
+   "peak_xyz_shift_mm": 126.76900140411526,
+   "peak_rise_mm": 82.34264145755321,
+   "both_sides_off_support_s": 5.474999999998644,
+   "hand_z_mean_off_support_N": 0.539339197402942,
+   "min_table_gap_mm": -1.0984933763236207,
+   "peak_table_z_N": 3.1722240318351624,
+   "min_hand_z_N": -2.4686827393130764,
+   "max_abs_balance_error_N": 1.887379141862766e-15,
+   "table_only_tail_s": null,
+   "tail_drift_from_end_mm": null,
+   "tcp_withdraw_mm": null,
+   "end_contacts": [
+    1,
+    4,
+    0
+   ],
+   "pad_contact_steps_from_vertical": 1,
+   "support_steps_from_vertical": 435
+  },
+  "block1": {
+   "solve_count": 13275,
+   "first_s": 0.45000000000000034,
+   "last_s": 13.723999999997833,
+   "xyz_first": [
+    0.2140440093379828,
+    -0.035981305186146686,
+    0.34972744293045377
+   ],
+   "xyz_last": [
+    0.21404400900332965,
+    -0.03598130480617104,
+    0.34972744307019343
+   ],
+   "net_xy_mm": 5.063340955648342e-07,
+   "peak_xyz_shift_mm": 5.252631627153851e-07,
+   "peak_rise_mm": 1.52121093499602e-07,
+   "both_sides_off_support_s": 0,
+   "hand_z_mean_off_support_N": null,
+   "min_table_gap_mm": -0.11237372059284476,
+   "peak_table_z_N": 0.5395500000073135,
+   "min_hand_z_N": 0.0,
+   "max_abs_balance_error_N": 3.3306690738754696e-16,
+   "table_only_tail_s": 13.273999999997832,
+   "tail_drift_from_end_mm": 5.252631627153851e-07,
+   "tcp_withdraw_mm": 145.015892089172,
+   "end_contacts": [
+    0,
+    4,
+    0
+   ],
+   "pad_contact_steps_from_vertical": 0,
+   "support_steps_from_vertical": 435
+  }
+ },
+ "release_stages": [
+  "approach",
+  "alignment",
+  "close",
+  "lift",
+  "carry",
+  "lower",
+  "release",
+  "withdraw_vertical"
+ ],
+ "code": "d34b89b336604e433b31d6117823aaedf3f5b16c",
+ "job": "R08OF181",
+ "start": "2027-01-01T22:18:45,362921756+08:00",
+ "end": "2027-01-01T22:19:07,395783088+08:00"
+}
