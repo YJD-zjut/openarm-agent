@@ -254,3 +254,7 @@ SF078 公开自述随 #47 提交，#48 完整收到，#49–52 已压缩为历�
 |092|目标闪红|仅 samples，无额外模型默认请求|
 
 以 bash rua_r08f/openarm.sh R08OF088 固定提交 visual submit journal batch delivery-steady concurrent none 为例；目标用 delivery-pulse、无关用 delivery-unrelated，延后用 defer，仅采样用 samples submit journal batch delivery-pulse。主模型低档，Agent 仍可自主改变反馈。已隔离的实例不续发。原始记录离线核验，命令 python -m rua_r08f.routing_audit 088 089 090 091 092。无跨环境收益外推。
+
+### SF093–094 · 2027-01-01 12:00 北京 [Scientist][H] 两条正反向复查
+
+SF093 接续 SF087，唯一设计变化是恢复已有 R08Y 第二物体的原 XY 和朝向。先黄长盒后蓝块，两条原指令分时给出，检验第一项在后续是否保持、旧的 S005 姿态约束是否复现。SF094 在原 R08Z 和 SF087 配置允许 Agent 自编 Python，复用 SF071 的两条含编程要求的指令，不计自发选择代码；按代码真实调用、模型流结束、动作承诺、回执、执行与实际双物体效果分开核验。以上均为独立新会话，同一 Basalt、观测、记忆、控制、保护、终止语义，不强制恢复及成功，不续跑先前实例。命令 bash rua_r08/run.sh "$p" "$(git rev-parse HEAD)" SF093（另一条仅换 SF094）。入口固定后执行，每条结束核对单写入口与原始台账。两条均不完善的情况也保留。
