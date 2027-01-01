@@ -7,12 +7,12 @@ from general09 import patches
 from rua_r08m.effects import read,solve,brief
 from rua_r08m.foundation.balance import one
 from .drift_probe import frame,force_evidence
-from .follow import pixels,FIXTURES
+from .follow import pixels,FIXTURES,RECENTER
 from .target_track import SurfaceServo
 from .upstream.steering import SteeringChannel
 
 
-def replay(p,rows,stages):
+def replay(p,rows,stages,*,rapid=False):
     # Rebuild from *the bytes the sensing thread recorded*, with no
     # simulator, object pose, hidden intervention, label or world state.
     changes=[]
@@ -26,7 +26,7 @@ def replay(p,rows,stages):
             sid,j=v['anchor'],v['index']
             initial,ts=frame(p,sid)
             a=patches(initial,'d415',members=(members:=[]))
-            servo=SurfaceServo(initial,sid,j,a[j],members[j],SteeringChannel())
+            servo=SurfaceServo(initial,sid,j,a[j],members[j],SteeringChannel(),rapid=rapid)
             assert ts<=v['sim_s'] and not servo.channel.has_pending()
         assert sid==v['anchor'] and j==v['index']
         key=v['evidence_id']
@@ -82,7 +82,7 @@ def audit(path,report,trace):
             assert motion['attempt']==a
             s=one([v for v in stages if v['label']=='approach' and
                    motion['start_s']<=v['initial_time']<motion['returned_s']])
-            row['optical']=replay(path,calls,s)
+            row['optical']=replay(path,calls,s,rapid=fixture in RECENTER)
             assert all(motion['first_ns']<=x['host_ns']<=motion['returned_ns'] for x in calls)
             row['start_s']=motion['start_s']
             row['end_s']=motion['returned_s']
@@ -94,6 +94,33 @@ def audit(path,report,trace):
                 seen=one([x for x in calls if x['sample']['evidence_id']==h['evidence_id']])
                 assert seen['sample']['status']=='smooth_drift' and seen['host_ns']<=h['host_ns']
                 assert seen['sample']['measured_top']==h['observed_top']
+            review=old.get('reframing')
+            if review and 'end_s' in review:
+                prior=op['before_reframe']
+                assert (fixture in RECENTER and not shadow and old['hypothesis']
+                        and prior['snapshot_id']==review['snapshot'] and not prior['estimate']['d435'])
+                assert review['to_px']>max(2.,review['from_px'])
+                edge=read(path/(review['snapshot']+'.surfaces.json'))['d435'][review['cropped_index']]
+                assert edge['edge'] and dist(edge['top'],h['observed_top'])<.009
+                event=one(rows('surface_reframe',attempt=a))
+                assert event['snapshot']==review['snapshot'] and h['host_ns']<event['host_ns']
+                new=op.get('alignment')
+                if new:
+                    assert new['snapshot_id']!=review['snapshot']
+                    item=new['estimate']['d435']
+                    if item:
+                        assert not item['edge']
+                stage=one([v for v in stages if v['label']=='reframe' and v['initial_time']==review['at_s']])
+                assert (review['end_s']==stage['finished_time'] and stage['slide_goal']==.044
+                        and stage['retiming']['source']=='ruckig')
+                start,end=[np.array(stage[k])[:3,3] for k in ('initial_tcp','actual_tcp')]
+                delta=np.subtract(h['observed_top'],h['previous_top'])
+                np.testing.assert_allclose(np.array(review['desired_tcp'])[:3,3]-start,delta,rtol=0,atol=1e-10)
+                row['reframe']=dict(first_wrist_offset_mm=1000*dist(edge['top'],h['observed_top']),
+                    actual_delta_mm=(1000*(end-start)).tolist(),tcp_error_mm=1000*dist(end-start,delta),
+                    duration_including_dwell_ms=1000*(review['end_s']-review['at_s']),
+                    next_snapshot=new['snapshot_id'] if new else None,
+                    matched_after=bool(new and new['estimate']['d435']))
             if old['correction']:
                 change=one(rows('surface_alignment',attempt=a))
                 assert old['hypothesis'] and h['host_ns']<change['host_ns']<=motion['returned_ns']

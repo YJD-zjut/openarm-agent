@@ -39,7 +39,7 @@ def main(argv=None):
         from .routing import PROFILES
         parser=ArgumentParser(allow_abbrev=False)
         parser.add_argument('tag')
-        parser.add_argument('--fixture',choices=['ordinary','north','redirect','redirect_short','notice','shadow','drift','depart','bystander','pulse','unrelated','steady',*PROFILES],default='ordinary')
+        parser.add_argument('--fixture',choices=['ordinary','north','redirect','redirect_short','notice','shadow','drift','depart','bystander','reframe','fast_depart','pulse','unrelated','steady',*PROFILES],default='ordinary')
         parser.add_argument('--light-visual',action='store_true')
         parser.add_argument('--defer-visual',action='store_true')
         parser.add_argument('--workspace',choices=['off','offer','request','notebook','indexed','duplex','coder','coder-sealed'],default='off')

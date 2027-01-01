@@ -230,7 +230,7 @@ def audit(tag):
     if bind.get('fixture') in ('redirect','redirect_short','notice'):
         from .steering_audit import audit as steering_audit
         out['steering']=steering_audit(path,job,out,trace)
-    if bind.get('fixture') in ('shadow','drift','depart','bystander'):
+    if bind.get('fixture') in ('shadow','drift','depart','bystander','reframe','fast_depart'):
         from .follow_audit import audit as follow_audit
         out['surface']=follow_audit(path,out,trace)
     frames=verify(out,path)

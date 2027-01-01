@@ -60,6 +60,19 @@ class Optics(TestCase):
             self.assertIsNone(self.s.proposal)
             self.assertEqual(self.s.channel.peek().kind,'target_moved')
 
+    def test_mixed_depth_requires_both_majority_and_upstream_verdict(self):
+        from .upstream.frame_diff import TrackUpdate
+        self.s.rapid=True
+        for n,status,want in [(750,'vanished',False),(1000,'occluded',False),(1000,'vanished',True)]:
+            z=self.z.copy()
+            z[self.members]=np.r_[np.full(n,1.05),np.full(100,.95),np.zeros(1400-n)]
+            with patch('general09.patches',return_value=[]), patch.object(
+                 self.s.tracker,'track',return_value=TrackUpdate(status,prompt='0')):
+                obs=self.s.observe((self.rgb,z,self.T),'m',self.s.last['sim_s']+1 if self.s.last else 1.)
+                self.assertEqual(obs['farther'],n)
+                self.assertEqual(self.s.channel.has_pending(),want)
+                self.assertIsNone(self.s.proposal)
+
     def test_no_selection_of_incompatible_target(self):
         for kw in [dict(edge=True),dict(rgb=[8,9,10]),dict(span=[.049,.049]),dict(height=.08)]:
             self.assertFalse(compatible(self.item,dict(self.item,**kw),self.s.anchor))
@@ -105,3 +118,76 @@ class Optics(TestCase):
             with self.assertRaises(NotStarted):
                 a.validate_arguments(s,'execute_grasp_attempt',dict(ok,track_target='false'),methods)
         self.assertTrue(all(m==menus[0] for m in menus))
+
+
+class Reframe(TestCase):
+    def setUp(self):
+        from unittest.mock import Mock
+        a=self.a=FollowingArm()
+        a.recenter=True
+        a.shadow=a.locked=False
+        a.active=('bound',None)
+        a.focus=dict(top=[.323,.024,.38],span=[.055,.078],edge=False)
+        a.rebinding=dict(evidence_id='obs')
+        a.reframing=None
+        a.sensor=NS(initial=[.295,.024,.379],channel=SteeringChannel(),
+                    proposal=dict(item=a.focus,frame='obs'))
+        a.views={'d435':[dict(a.focus,edge=True)]}
+        a.current=Mock()
+        a.ops=[dict(attempt_id='A')]
+        a.control_event=Mock()
+        a.d=NS(time=.7,ctrl=np.full(16,.044),qpos=np.zeros(17))
+        a.m=NS(actuator_ctrlrange=np.full((16,2),.044))
+        a.planner=NS(allowed=None,payload=None,ik=Mock(return_value=np.ones(7)))
+        a.move=Mock()
+        a.projection=lambda v,tcp: np.array([[-40+3500*tcp[0,3],40]])
+        f=patch('rua_r08f.follow.fk',return_value=np.eye(4))
+        f.start()
+        self.addCleanup(f.stop)
+
+    def test_one_checked_correction_for_cropped_view(self):
+        a=self.a
+        self.assertTrue(a.reframe_wrist('sid'))
+        self.assertFalse(a.reframe_wrist('sid'))
+        a.move.assert_called_once()
+        self.assertEqual(a.move.call_args.args[1:],(.044,'reframe'))
+        self.assertEqual(a.current.call_count,2)
+        np.testing.assert_allclose(a.planner.ik.call_args.args[0][:3,3],[.028,0,.001])
+        self.assertIsNone(a.active[1])
+        self.assertIsNone(a.planner.allowed)
+
+    def test_no_wrist_ambiguity_or_unimproved_projection(self):
+        a=self.a
+        edge=a.views['d435'][0]
+        for items in ([],[edge,edge],[a.focus],[dict(edge,top=[0,0,0])],
+                      [dict(edge,span=[.028,.05])]):
+            a.views['d435']=items
+            self.assertFalse(a.reframe_wrist('sid'))
+        a.views['d435']=[edge]
+        a.projection=lambda v,tcp:np.array([[0.,0.]])
+        self.assertFalse(a.reframe_wrist('sid'))
+        a.move.assert_not_called()
+        a.planner.ik.assert_not_called()
+
+    def test_no_shift_with_stale_or_occupied_hand(self):
+        a=self.a
+        for obj,k,x in ((a,'active',None),(a,'locked',True),(a.planner,'allowed','held'),
+                        (a.planner,'payload','held'),(a.d,'ctrl',np.zeros(16))):
+            with patch.object(obj,k,x), self.assertRaisesRegex(ValueError,'invalid_reframe'):
+                a.reframe_wrist('sid')
+        a.current.side_effect=ValueError('stale_snapshot')
+        with self.assertRaisesRegex(ValueError,'stale_snapshot'):
+            a.reframe_wrist('sid')
+        a.move.assert_not_called()
+
+    def test_ik_and_original_sweep_cannot_be_bypassed(self):
+        a=self.a
+        a.planner.ik.return_value=None
+        self.assertFalse(a.reframe_wrist('sid'))
+        a.move.assert_not_called()
+        a.reframing=None
+        a.planner.ik.return_value=np.ones(7)
+        a.move.side_effect=ValueError('planned collision')
+        with self.assertRaisesRegex(ValueError,'planned collision'):
+            a.reframe_wrist('sid')
+        self.assertNotIn('end_s',a.reframing)

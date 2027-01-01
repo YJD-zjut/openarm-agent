@@ -10,14 +10,18 @@ import numpy as np
 from PIL import Image
 
 from model import axes,pose
+from plan import fk
+from rua_r08m.foundation.retime import produce
 from rua_r08m.foundation.signals import exposure,check_source
 from .arm_cell import ArmCell
 from .steering import SteeredApproach,SteeredCell
-from .target_track import SurfaceServo
+from .target_track import ASSOCIATION_M,SurfaceServo
 from .upstream.steering import SteeringChannel
 
 
-FIXTURES={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor'}
+FIXTURES={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor',
+          'reframe':'push65','fast_depart':'push100'}
+RECENTER={'reframe','fast_depart'}
 
 
 def pixels(run,key):
@@ -71,6 +75,7 @@ class FollowingCell(SteeredCell):
 class FollowingArm(SteeredApproach):
     short_brake=True
     sensor=None
+    recenter=False
 
     def dispatch(self,tool,**args):
         if tool!='execute_grasp_attempt':
@@ -83,11 +88,12 @@ class FollowingArm(SteeredApproach):
         self.optical=[]
         self.rebinding=None
         self.correction=None
+        self.reframing=None
         try:
             if enabled and ref and ref[0]==self.snap and ref[1]=='d415':
                 sid,cam,j=ref
                 sensor=SurfaceServo(self.frames[cam],sid,j,self.views[cam][j],self.members[cam][j],
-                                    SteeringChannel() if self.shadow else self.steering)
+                                    SteeringChannel() if self.shadow else self.steering,rapid=self.recenter)
                 self.sensor=sensor
             value=super().dispatch(tool,**args)
             if value.get('attempt_id') and self.ops and self.ops[-1]['attempt_id']==value['attempt_id']:
@@ -96,6 +102,8 @@ class FollowingArm(SteeredApproach):
                 op['visual_servo']=dict(enabled=enabled,active=self.sensor is not None,
                         shadow=self.shadow,samples=len(self.optical),hypothesis=self.rebinding,
                         correction=self.correction)
+                if self.recenter:
+                    op["visual_servo"]["reframing"]=self.reframing
             return value
         finally:
             self.sensor=None
@@ -122,6 +130,62 @@ class FollowingArm(SteeredApproach):
         # same-object verification must both use the fresh wrist observation.
         return center+delta
 
+    def segment_progress(self,label,n):
+        if label=='reframe':
+            if self.m.opt.timestep!=.001:
+                raise ValueError('simulation_tick')
+            return produce(n)
+        return super().segment_progress(label,n)
+
+    def reframe_wrist(self,sid):
+        """One measured translation, same open grip and TCP orientation.
+
+        PyRUA-Lean hooks.py smooth_drift target + delta, adapted to a
+        settled, independently checked joint segment. Only a cropped wrist
+        observation consistent with that delta can request another look.
+        """
+        if (not self.recenter or self.shadow or not self.sensor or not self.rebinding
+                or self.reframing is not None):
+            return False
+        self.current(sid)
+        proposal=self.sensor.proposal
+        if (not self.active or self.active[1] is not None or self.locked or
+                self.planner.allowed is not None or self.planner.payload is not None or
+                self.d.ctrl[15]!=self.m.actuator_ctrlrange[15,1] or
+                self.sensor.channel.has_pending() or not proposal or
+                self.focus!=proposal['item'] or proposal['frame']!=self.rebinding['evidence_id']):
+            raise ValueError('invalid_reframe_state')
+        # Same geometric test as general09.Body.inspect_scene, without
+        # treating a cropped view as a valid match for descent.
+        v=self.focus
+        near=[k for k,w in enumerate(self.views['d435'])
+              if np.linalg.norm(np.subtract(w['top'],v['top']))<ASSOCIATION_M
+              and np.max(abs(np.sort(w['span'])-np.sort(v['span'])))<ASSOCIATION_M]
+        if len(near)!=1 or not self.views['d435'][near[0]]['edge']:
+            return False
+        start=fk(self.d).copy()
+        goal=start.copy()
+        goal[:3,3]+=np.subtract(v['top'],self.sensor.initial)
+
+        def margin(tcp):
+            uv=self.projection(v,tcp)
+            return float(min(uv.min(),([640,480]-uv).min()))
+
+        old,new=margin(start),margin(goal)
+        self.reframing=dict(snapshot=sid,cropped_index=near[0],from_px=old,to_px=new,
+                            desired_tcp=goal.tolist(),at_s=float(self.d.time))
+        if not (np.isfinite([old,new]).all() and new>max(old,2.)):
+            return False
+        q=self.planner.ik(goal,self.d.qpos[9:16].copy())
+        if q is None:
+            self.reframing['rejected']='ik'
+            return False
+        self.current(sid)
+        self.control_event('surface_reframe',attempt=self.ops[-1]['attempt_id'],**self.reframing)
+        self.move(q,self.d.ctrl[15],'reframe')
+        self.reframing['end_s']=float(self.d.time)
+        return True
+
     def tracked_lift(self,u,q2,goal,sid):
         if not self.rebinding:
             return u
@@ -144,6 +208,7 @@ def bind(build,fixture):
     from .impulse import body
     class Body(FollowingArm,build.sim_class):
         shadow=fixture=='shadow'
+        recenter=fixture in RECENTER
     class Pilot(build):
         sim_class=body(Body,FIXTURES[fixture])
         runtime_class=FollowingCell
@@ -164,5 +229,9 @@ def bind(build,fixture):
                 value=dict(value,surface_tracking=dict(camera='d415',samples=len(s.optical),
                        last=dict(status=last['status'],evidence_id=last['evidence_id'],sim_s=last['sim_s']),
                        hypothesis=s.rebinding,alignment=s.correction,historical=True))
+                if s.reframing:
+                    notice=s.reframing
+                    value['surface_tracking']['wrist_review']=dict(
+                        cropped_snapshot=notice['snapshot'],completed='end_s' in notice)
             return value
     return Pilot

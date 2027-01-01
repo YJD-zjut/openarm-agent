@@ -680,6 +680,14 @@ class Sim:
                 op["alignment"] = dict(
                     snapshot_id=fresh["snapshot_id"], estimate=visual
                 )
+                # Optional open-hand reframe for a cropped view. A shifted
+                # camera prediction cannot take the place of a fresh snapshot.
+                reframe = getattr(self, "reframe_wrist", None)
+                if not visual["d435"] and reframe and reframe(fresh["snapshot_id"]):
+                    op["before_reframe"] = op.pop("alignment")
+                    fresh = self.get_robot_snapshot()
+                    visual = self.inspect_scene()
+                    op["alignment"] = dict(snapshot_id=fresh["snapshot_id"], estimate=visual)
                 # Wrist RGB-D must independently support the same target before descent.
                 item = visual["d435"]
                 if not item:
