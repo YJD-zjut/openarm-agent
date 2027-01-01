@@ -14,7 +14,7 @@ workspace=${10:-off}
 [[ $workspace =~ ^(off|offer|request|notebook|indexed)$ ]]
 # Matched decision controls only. No inference, no source lease or state hydration.
 if [[ $feedback == optical ]]; then
-    [[ $id =~ ^R08OF(109|110|111)$ && ( $# == 4 || $4 == worker ) ]]
+    [[ $id =~ ^R08OF(109|110|111|128|129|130|131)$ && ( $# == 4 || $4 == worker ) ]]
 elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23])$ && ( $# == 4 || $4 == worker ) ]]
 fi
@@ -69,7 +69,9 @@ finish() {
 }
 trap finish EXIT
 if [[ $feedback == optical ]]; then
-    "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.optical_probe "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1
+    probe=optical_probe
+    if [[ $id =~ ^R08OF(12[89]|13[01])$ ]]; then probe=counter_window; fi
+    "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m "rua_r08f.$probe" "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1
     exit
 fi
 if [[ $feedback == witness ]]; then
