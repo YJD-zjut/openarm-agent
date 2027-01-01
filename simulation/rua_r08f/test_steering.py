@@ -101,7 +101,7 @@ class Operator(TestCase):
         self.calls=[]
 
     def test_no_operator_leak(self):
-        for fixture in ['notice','redirect','redirect_short','ordinary']:
+        for fixture in ['notice','redirect','redirect_short','redirect_routed','ordinary']:
             actor=local_actor('samples','receipts','seeded',fixture,workspace='coder')
             cfg,tools,task,_=actor.setup()
             self.assertEqual(actor.system,self.actor.system)

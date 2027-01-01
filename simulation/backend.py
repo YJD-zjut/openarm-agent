@@ -451,7 +451,8 @@ class Sim:
     ):
         return self._preview_search(budget, yaw_start, item, alternatives, destination)
 
-    def _preview_search(self, budget, yaw_start, item, alternatives, destination, *, proposals=None):
+    def _preview_search(self, budget, yaw_start, item, alternatives, destination, *, proposals=None,
+                        angles=None, blocked=None):
         offset = len(self.candidates)
         self.plans.clear()
         found = []
@@ -464,7 +465,8 @@ class Sim:
         center = np.array(item["top"]) - axes[:, 2] * getattr(self,"insertion",.010)
         if self.d.qpos[16] < 0.038:
             raise ValueError("not open")
-        angles = self.orientations(item) if hasattr(self,"orientations") else [yaw_start - i*90 for i in range(4)]
+        if angles is None:
+            angles = self.orientations(item) if hasattr(self,"orientations") else [yaw_start - i*90 for i in range(4)]
         for yaw in angles:
             R = (
                 axes
@@ -506,6 +508,10 @@ class Sim:
                         stage=("contact_ik" if q is None else "approach_ik" if u is None else "inspection_ik" if view is None else "collision" if why else "clear"),
                     )
                 )
+                if why and view is not None and blocked is not None:
+                    # Retain the already solved poses for an optional, read-only
+                    # route search. The direct rejection stays in the record.
+                    blocked.append((len(self.candidates)-1, u, view, q, center))
                 if not why:
                     key = uid()
                     self.plans[key] = (self.snap, u, q, center)
@@ -667,9 +673,14 @@ class Sim:
                     raise ValueError("loaded")
                 if isinstance(self.plans[args["preview_id"]][1], int):
                     raise ValueError("wrong_plan_type")
-                sid, u, q, center = self.plans.pop(args["preview_id"])
+                plan = self.plans.pop(args["preview_id"])
+                sid, u, q, center = plan[:4]
                 if sid != self.snap:
                     raise ValueError("stale")
+                if len(plan) != 4:
+                    if len(plan) != 5 or not hasattr(self, "enter_waypoints"):
+                        raise ValueError("wrong_plan_type")
+                    self.enter_waypoints(plan[4], u)
                 self.move(u, 0.044, "approach")
                 view = getattr(self,"view_plans",{}).get(args["preview_id"])
                 if view is not None:

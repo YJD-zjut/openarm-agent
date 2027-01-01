@@ -10,6 +10,8 @@ def audit(path,job,report,trace):
         return [v for v in trace if v['event']==event and all(v.get(k)==x for k,x in filter.items())]
     fixture=report['binding']['fixture']
     result=dict(kind=fixture,received=False,delivered=False)
+    if fixture=='redirect_routed':
+        fixture='redirect_short'
     if not rows('operator_input'):
         assert not rows('operator_delivered') and not rows('suffix_invalidated')
         return result

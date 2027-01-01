@@ -13,6 +13,7 @@ from plan import Rot
 from rua_r08m.foundation.upstream import Chain,connect,library
 from .gap_audit import records
 from .seed_probe import body
+from .entry import rotations
 
 
 def first_miss(tag):
@@ -60,20 +61,6 @@ def first_miss(tag):
     return b,shown,c[:n],dict(tag=tag,source=sid,view=cam,index=j,fit_wrist=fit,
               span_mm=(np.array(shown['span'])*1000).tolist(),world_age_ms=lag*1000,
               adjacent_world_change=near,first_pass=n,all_rows=len(c))
-
-
-def rotations(item):
-    # Rotate about a visible patch's normal, check required projected jaw span.
-    # 0.1 rad is the GenerateGraspPose default. Existing aligned family goes first.
-    a,b=item['span']
-    for k in range(1,8):
-        for sign in (1,-1):
-            for base in (0,90,-90,-180):
-                yaw=base+np.rad2deg(sign*k*.1)
-                r=np.deg2rad(yaw)
-                width=a*abs(np.sin(r))+b*abs(np.cos(r))
-                if .036<=width<=.078:
-                    yield float(yaw)
 
 
 def evaluate(b,item,yaw,seed):

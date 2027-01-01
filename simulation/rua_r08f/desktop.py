@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED
 
 
 def enc(v):
@@ -256,6 +256,13 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         class Seeded(Fill,build.sim_class):
             pass
         build.sim_class=Seeded
+    if fixture in ROUTED:
+        if not seeded:
+            raise ValueError('routed preview requires seeded search')
+        from .entry import Routed
+        class WithRoute(Routed,build.sim_class):
+            pass
+        build.sim_class=WithRoute
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
     if fixture.startswith(('delivery-','custody-','later-','latest-')):
@@ -271,7 +278,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
             if not coder:
                 raise ValueError('operator comparison requires the program surface')
             from .steering import bind
-            build=bind(build,fixture)
+            build=bind(build,'redirect_short' if fixture=='redirect_routed' else fixture)
         if fixture=='north':
             from rua_r05m.session_binding import fingerprint
             from rua_r08m.e2 import Paced

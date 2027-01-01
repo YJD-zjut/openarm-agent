@@ -18,7 +18,7 @@ ACCOUNTING=131072
 TRIALS={'R08OF205':'ordinary','R08OF207':'redirect','R08OF208':'notice','R08OF210':'redirect_short',
         'R08OF213':'shadow','R08OF214':'drift','R08OF215':'depart','R08OF216':'bystander',
         'R08OF218':'reframe','R08OF219':'fast_depart',
-        'R08OF233':'moving_pair','R08OF234':'still_pair'}
+        'R08OF233':'moving_pair','R08OF234':'still_pair','R08OF236':'redirect_routed'}
 
 
 def check_request(doc):
