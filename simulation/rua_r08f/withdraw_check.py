@@ -1,4 +1,4 @@
-"""R08 F105–108, F112–113 counterfactual controls. Offline source, *new* guarded body.
+"""R08 F105–108, F112–113, F179–184 counterfactual controls. Offline source, *new* guarded body.
 
 Only known original operation identities can qualify. No actor, carry-over
 lease, joint-state restoration, privileged action selection or retry.
@@ -25,6 +25,68 @@ from .openarm_audit import digest
 CASES={'105':('098','steady',False), '106':('098','steady',True),
        '107':('101','unrelated',False), '108':('101','unrelated',True),
        '112':('098','steady','cubic'), '113':('101','unrelated','cubic')}
+
+
+# Includes stops with no integration and explicitly denied stale attempts.
+# These are offline *source* bindings only, not high-level instructions.
+ADDITIONAL={'145':'later-unrelated','164':'later-steady'}
+for n,source in enumerate(ADDITIONAL):
+    for k,method in enumerate((False,True,'cubic')):
+        CASES[str(179+n*3+k)]=(source,ADDITIONAL[source],method)
+
+
+def no_motion(previous):
+    if previous.get('partial') or previous.get('halted') or previous.get('execution_unknown'):
+        return False
+    if previous.get('error')=='stale_snapshot':
+        return (not previous.get('attempt_id') and
+                (previous.get('executed') is False or previous.get('dispatched') is False))
+    return (previous.get('reason')=='bounded_transport_search_failed'
+            and previous.get('status')=='stopped' and previous.get('partial') is False
+            and previous.get('halted') is False and previous.get('refresh_required') is True
+            and previous.get('stages')==[] and bool(previous.get('attempt_id')))
+
+
+def continued_source(tag):
+    """Recover the full guarded order. No conversion of rejected IDs to live ones."""
+    from .routing import PROFILES,window
+    h,d,get=records(tag)
+    trial=ADDITIONAL[tag]
+    cfg=json.loads(get('fixture_config.json'))
+    e=json.loads(get('events.json'))
+    ops=json.loads(get('operations.json'))
+    check(h['job']=='R08OF'+tag and h['controller_isolated'] is False and
+          h['binding']['fixture']==trial and h['binding']['geometry']=='seeded' and
+          cfg['case']==PROFILES[trial] and cfg['interval_s']==list(window(trial)),'fixture')
+    failed=tag=='145'
+    check(h['termination']==e['termination']==('safety_stop' if failed else 'stop') and
+          len(ops)==(4 if failed else 3),'closed episode')
+    check(ops[0]['status']=='completed' and ops[0]['tool']=='execute_grasp_attempt'
+          and ops[-1]['tool']=='place_on_support' and
+          ops[-1].get('reason')==('collision_stop' if failed else None) and
+          ops[-1]['status']==('stopped' if failed else 'completed'),'original result')
+    for item in ops[1:-1]:
+        a,b=item['actual_before'],item['actual_after']
+        check(item['tool']=='place_on_support' and no_motion(item)
+              and all(a[k]==b[k] for k in ('joint_state','sim_time','slide_m','tcp_pose')),'changed body')
+    rows=[]
+    for call in e['calls']:
+        i,name,cid,out=(call[k] for k in ('i','tool','id','result'))
+        msg=json.loads(get(str(i)+'.response.json'))['choices'][0]['message']
+        cmd,=[a['function'] for a in msg['tool_calls'] if a['id']==cid]
+        check(call['schema'] and not out.get('execution_unknown') and
+              cmd['name']==name and name in ('get_robot_snapshot','prepare_grasp_preview',
+              'execute_grasp_attempt','place_on_support','check_placement','placement_probes'),'command')
+        if out.get('error') or out.get('reason')=='bounded_transport_search_failed':
+            check(no_motion(out),'unverified refusal')
+        elif out.get('attempt_id')!=ops[-1]['attempt_id']:
+            check(not out.get('partial') and not out.get('halted') and
+                  out.get('status') in (None,'completed'),'unknown precursor')
+        rows.append((i,name,json.loads(cmd['arguments']),out))
+    check(rows[-1][-1].get('attempt_id')==ops[-1]['attempt_id'] and
+          [o['attempt_id'] for o in ops]==[x[-1]['attempt_id'] for x in rows if x[-1].get('attempt_id')],
+          'complete order')
+    return d,get,rows
 
 
 def equal_time(n):
@@ -99,8 +161,9 @@ def compare(s,trace,stage,target):
 def run(tag):
     check(__debug__,'normal interpreter required')
     original,condition,smooth=CASES[tag]
-    source,get,rows=known_source(original)
-    policy=local_actor('samples','journal','seeded',fixture='delivery-'+condition)
+    extra=original in ADDITIONAL
+    source,get,rows=continued_source(original) if extra else known_source(original)
+    policy=local_actor('samples','journal','seeded',fixture=condition if extra else 'delivery-'+condition)
     base=policy.sim_class
     if smooth:
         class Withdrawal(base):
@@ -129,6 +192,14 @@ def run(tag):
     try:
         for i,name,args,previous in rows:
             data=rebind(args,seen)
+            if extra:
+                from rua_r08m.foundation.native import query_state
+                non_moving=no_motion(previous)
+                before=query_state(s)
+                if previous.get('error')=='stale_snapshot':
+                    check(data['snapshot_id']!=s.snap,'stale source would be live')
+                elif 'snapshot_id' in data:
+                    s.current(data['snapshot_id'])
             tools=policy.tools_for(s,api)
             policy.validate_arguments(s,name,data,tools)
             schema,=[t['function']['parameters'] for t in tools if t['function']['name']==name]
@@ -142,6 +213,17 @@ def run(tag):
             print(i,name,v.get('status'),v.get('reason'),s.d.time,flush=True)
             if native.owner.isolated or policy.unknown(v):
                 raise RuntimeError('unknown; no continuation')
+            if extra and non_moving:
+                after=query_state(s)
+                check(not s.locked and no_motion(v) and v.get('reason')==previous.get('reason')
+                      and v.get('error')==previous.get('error') and before[2:]==after[2:],
+                      'refusal changed the body or no longer matches')
+                if previous.get('error'):
+                    check(before==after,'stale identity mutation')
+                else:
+                    check(len(s.ops)==before[1]+1==previous['operation_number']==v['operation_number']
+                          and after[0] is None,'failed search identity')
+                continue
             if s.locked or v.get('halted') or v.get('partial') or name=='place_on_support':
                 result.update(last=name,status=v.get('status'),reason=v.get('reason'),
                               halted=v.get('halted'),partial=v.get('partial'))
@@ -149,7 +231,11 @@ def run(tag):
             remember(previous,v,seen)
             check(v.get('status')==previous.get('status'),'status')
             if name=='check_placement':
-                check(v['nominal_route_found'] and v['executed'] is False,'new preview')
+                check(v['nominal_route_found']==previous['nominal_route_found'] and
+                      v['executed'] is False,'new preview')
+            if extra and name=='placement_probes':
+                check(v['executed'] is False and [a.get('nominal_clear') for a in v['rows']]==
+                      [a.get('nominal_clear') for a in previous['rows']],'probe results')
     except BaseException as exc:
         result['interrupted']=repr(exc)
         raise

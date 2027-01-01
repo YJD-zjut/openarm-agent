@@ -16,7 +16,7 @@ workspace=${10:-off}
 if [[ $feedback == optical ]]; then
     [[ $id =~ ^R08OF(109|110|111|128|129|130|131|149|15[0-9]|16[0-2])$ && ( $# == 4 || $4 == worker ) ]]
 elif [[ $feedback == witness ]]; then
-    [[ $id =~ ^R08OF(10[5-8]|11[23])$ && ( $# == 4 || $4 == worker ) ]]
+    [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
 [[ $fixture =~ ^(ordinary|north|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
