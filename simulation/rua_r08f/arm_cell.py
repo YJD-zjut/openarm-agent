@@ -1,4 +1,4 @@
-"""OpenArm simulation binding of Panda's sealed stream / Workspace front end.
+"""OpenArm simulation binding of Panda's stream / Workspace front end.
 
 The cell only sees JSON. The pulse reader, native command verifier, single
 controller owner, feedback projection and execution quarantine remain Native's.
@@ -7,6 +7,9 @@ A program is a container, never a second physical action or a second writer.
 import base64
 import json
 from types import SimpleNamespace
+from time import monotonic_ns
+from functools import partial
+from hashlib import sha256
 from uuid import uuid4
 
 from agent import spec
@@ -15,16 +18,20 @@ from jsonschema import validate
 from r04a_arguments import NotStarted, validate_call
 from rua_r08m.foundation.native import Native
 from .cell import Cell
-from .stream import discard
+from .stream import discard, unique
 
 
-def program_tool():
+EARLY=('流式提交。完整语句可在你继续写时立即执行，后文不能撤回已执行的动作。'
+       '整段返回后才保存 key。')
+
+
+def program_tool(early=False):
     return spec('workspace',
         '可选，写受限 Python。call("工具名", 参数=值) 返回对应原生工具结果字典；只可调当前其他工具，'
         '相同参数、真实回执、运动与安全权限。图像按子调用顺序在程序返回后展示。'
         '可用 if/for/range、列表、字典、索引、get/append、算术、abs/min/max/sum/round/len；'
         '无 import/print。写入被拒、部分执行或保护会停下后续语句，已执行的动作保留。'
-        'result 或末行表达式为输出；可选 key 保存该值，用 saved[key] 取历史值，不代表当前状态。',
+        'result 或末行表达式为输出；可选 key 保存该值，用 saved[key] 取历史值，不代表当前状态。'+(EARLY if early else ''),
         dict(code=dict(type='string'),key=dict(type='string')),['code'])
 
 
@@ -36,18 +43,19 @@ NOTEBOOK=('本会话可以用 Python 操作机器人。首选 workspace(code)，
           '程序可以读取之前的 saved[key]，上次局部变量不保留。由你决定动作、如何组织及何时看图。 ')
 
 
-def interface(base,*,notebook=False,project_cells=False):
+def interface(base,*,notebook=False,project_cells=False,early=False):
     class ProgramPilot(base):
         # Exceptions after a handler was entered retain study.run's unknown
         # isolation. The orchestrator itself never goes through sim.call.
         writes=base.writes | {'workspace'}
         runtime_class=ArmCell
         indexed=project_cells
+        duplex=early
         system=(NOTEBOOK if notebook else '')+base.system
 
         def setup(self):
             cfg,tools,task,budget=super().setup()
-            return cfg,([program_tool(),*tools] if notebook else [*tools,program_tool()]),task,budget
+            return cfg,([program_tool(early),*tools] if notebook else [*tools,program_tool(early)]),task,budget
 
         def validate_arguments(self,sim,name,args,tools):
             if name=='workspace':
@@ -58,11 +66,28 @@ def interface(base,*,notebook=False,project_cells=False):
     return ProgramPilot
 
 
-def unique(items):
-    row=dict(items)
-    if len(row)!=len(items):
-        raise ValueError('ambiguous duplicate JSON member')
-    return row
+def checked_prefix(cell):
+    """Check PyRUA's decoded *emitted* block against strict wire JSON.
+
+    The only completion allowed for this test is closing a JSON string
+    and/or its outer object. It cannot contribute a character to the code.
+    Never finalize, close a Python token or guess a missing tool identity.
+    """
+    d=cell.decoder
+    code=''.join(cell.chunks)
+    if not code or not (d.code_closed or code.endswith('\n')):
+        return None
+    tail=('' if d.code_closed else '"')+('' if d.obj_closed else '}')
+    try:
+        v=json.loads(cell.arguments+tail,object_pairs_hook=unique)
+        if (not isinstance(v,dict) or set(v)-{'code','key'} or
+                not isinstance(v.get('key',''),str) or v.get('code')!=d.splitter.full_code or
+                not v['code'].startswith(code) or d.splitter.emitted_code.rstrip()!=code.rstrip()):
+            return None
+        code.encode('utf-8')
+    except (ValueError,UnicodeError):
+        return None
+    return v
 
 
 def snapshot_images(s,v,cameras):
@@ -88,14 +113,23 @@ class ArmCell(Native):
             log=SimpleNamespace(inflight=False),deadline=float('inf'),readonly=False,
             unknown=False,output_alias=True,echo_value=True,pending_cell=None)
         self.envelopes={}
+        self.prefix=None
+        self.meter=None
+        if getattr(actor,'duplex',False):
+            self.stream.admit=self.admit
+            self.stream.reconcile=self.reconcile
+            self.stream.used=getattr(model,'seen',set())
 
     def prepare(self,i,data,hist):
+        if self.prefix is not None:
+            raise RuntimeError('unreconciled live response')
         discard(self.stream)
         data=super().prepare(i,data,hist)
         if self.actor.indexed and self.window=='journal':
             from .cell_view import project
             data=dict(data,messages=project(data['messages'],self.receipts))
         # self.primary still supplies the existing non-streaming read side.
+        self.offered=data['tools']
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']
         return dict(data,stream=True)
 
@@ -109,12 +143,78 @@ class ArmCell(Native):
         finally:
             self.model.stream_session=None
 
+    def decline(self,i,r,kind):
+        # Never describe a malformed response with effects as "not dispatched".
+        return self.prefix is None and super().decline(i,r,kind)
+
+    def admit(self,i,cell,done,rid,frame,received_ns):
+        if (cell.cid in self.actor.ids or cell.cid in self.owner.calls or self.pending
+                or self.terminal or self.sim.locked or self.owner.isolated or self.owner.busy
+                or self.active or self.job or self.future or cell.taken or cell.closed):
+            return
+        v=checked_prefix(cell)
+        if v is None:
+            return
+        try:
+            self.actor.validate_arguments(self.sim,'workspace',v,self.offered)
+        except NotStarted:
+            return
+        while cell.pending and 'call' in cell.pending:
+            # Live/visual/serial writes may require the same model slot. Keep
+            # the full behavior of these modes by deferring just that RPC.
+            if self.mode not in ('off','samples') and cell.pending['call'] in self.actor.writes:
+                return
+            if done.is_set():
+                return
+            if self.prefix is None:
+                self.prefix=SimpleNamespace(turn=i,cell=cell,rid=rid,trail=[],images=[])
+            b=self.prefix
+            if b.turn!=i or b.cell is not cell or rid!=b.rid:
+                raise RuntimeError('mixed prefix')
+            meta=dict(frame=frame,received_ns=received_ns,response_id=rid,statement=cell.started-1,
+                      wire_sha=sha256(cell.arguments.encode()).hexdigest(),
+                      statement_sha=sha256(cell.chunks[cell.started-1].encode()).hexdigest())
+            call=partial(self.rpc,i,cell.cid,b.trail,b.images,live=meta)
+            cell.resume(call,unwrap=True)
+
+    def reconcile(self,i,calls,desc):
+        b=self.prefix
+        if b is None:
+            return
+        c=b.cell
+        if (i!=b.turn or c is not self.stream.pending_cell or b.rid!=desc['response_id']
+                or desc['finish']!='tool_calls' or not calls or calls[0]['id']!=c.cid
+                or calls[0]['function']['name']!='workspace'
+                or calls[0]['function']['arguments']!=c.arguments):
+            raise ValueError('cannot bind committed stream')
+        args=json.loads(c.arguments,object_pairs_hook=unique)
+        self.actor.validate_arguments(self.sim,'workspace',args,self.offered)
+        if not c.decoder.obj_closed or not c.decoder.code_closed or args['code']!=c.decoder.splitter.full_code:
+            raise ValueError('incomplete committed cell')
+        self.emit('prefix_sealed',turn=i,parent=c.cid,children=[v['id'] for v in b.trail])
+        return True
+
+    def progress(self):
+        # Evidence only. Independent of control, exposures, and tool feedback.
+        if self.meter is not None and self.active:
+            from plan import fk
+            s=self.sim
+            x=self.active
+            if s.ops and s.ops[-1]['operation_number']==x['operation'] and s.d.time>self.meter[-1][1]:
+                xyz=fk(s.d)[:3,3].tolist()
+                self.meter.append((monotonic_ns(),float(s.d.time),*xyz,float(s.d.qpos[16])))
+        super().progress()
+
     def accept(self,i,msg):
         super().accept(i,msg)
         self.envelopes={x['id']:x['function']['arguments'] for x in msg.get('tool_calls') or []
                         if x['function']['name']=='workspace'}
 
     def close(self):
+        if self.prefix is not None:
+            b=self.prefix
+            self.emit('prefix_unsettled',turn=b.turn,parent=b.cell.cid,no_resubmit=True,
+                      children=[v['id'] for v in b.trail],isolated=self.owner.isolated)
         discard(self.stream)
         super().close()
 
@@ -132,7 +232,11 @@ class ArmCell(Native):
                 if args!=json.loads(raw,object_pairs_hook=unique):
                     raise ValueError('changed arguments')
             except ValueError as err:
+                if self.prefix is not None:
+                    raise RuntimeError('changed committed envelope') from err
                 return dict(status='not_started',dispatched=False,error=str(err))
+            if self.prefix is not None and (cell is not self.prefix.cell or i!=self.prefix.turn):
+                raise RuntimeError('lost committed prefix')
             if cell is None:
                 # Multiple legitimate calls in one response have no live
                 # speculative prefix. Use the same validated runner on seal.
@@ -145,43 +249,60 @@ class ArmCell(Native):
             if cell is not None:
                 cell.cancel()
 
+    def rpc(self,i,cid,trail,images,name,params,*,live=None):
+        s,actor=self.sim,self.actor
+        if self.terminal or s.locked or self.owner.isolated or self.owner.busy:
+            return dict(status='not_started',reason='unsettled')
+        tools=actor.tools_for(s,self.tools)
+        try:
+            if not isinstance(name,str) or name=='workspace':
+                raise NotStarted(dict(status='not_started',dispatched=False,error='not a native tool'))
+            actor.validate_arguments(s,name,params,tools)
+            validate(params,next(t['function']['parameters'] for t in tools
+                              if t['function']['name']==name))
+        except NotStarted as exc:
+            self.emit('program_refused',parent=cid,tool=name,feedback=exc.feedback)
+            return dict(status='not_started',tool=name,value=exc.feedback)
+        key=uuid4().hex
+        if key in actor.ids or key in self.owner.calls:
+            raise RuntimeError('component identity collision')
+        actor.ids.add(key)
+        if live is not None:
+            self.emit('prefix_admitted',turn=i,parent=cid,cid=key,**live)
+        self.emit('program_component',turn=i,parent=cid,cid=key,tool=name,args=params)
+        if live is not None and name in actor.writes and self.timeline:
+            from plan import fk
+            xyz=fk(s.d)[:3,3].tolist()
+            self.meter=[(monotonic_ns(),float(s.d.time),*xyz,float(s.d.qpos[16]))]
+        try:
+            value=super().invoke(i,key,name,params,origin='program')
+        finally:
+            if self.meter is not None:
+                meter,self.meter=self.meter,None
+                with (s.run/f'{key}.encoders.json').open('x') as f:
+                    json.dump(meter,f,allow_nan=False)
+        views=actor.images_for(s,name,params,value)
+        if name=='get_robot_snapshot':
+            views.extend(snapshot_images(s,value,getattr(actor,'cameras',('d415','d435'))))
+        images.extend(views)
+        record=dict(id=key,tool=name,result=value,images=sum(v['type']=='image_url' for v in views))
+        trail.append(record)
+        if live is not None:
+            self.emit('prefix_receipt',turn=i,parent=cid,component=record)
+        # Query negatives are data. Interrupted or refused *writes* never
+        # authorize a pending suffix. No decisions derive from sim truth.
+        write=name in actor.writes
+        blocked=(self.terminal or s.locked or self.owner.isolated or actor.unknown(value)
+                 or value.get('partial') or value.get('halted')
+                 or (write and (value.get('status')!='completed' or value.get('dispatched') is False)))
+        return dict(status='stopped' if blocked else 'motion_completed' if write else 'read',
+                    id=key,value=value)
+
     def run_cell(self,i,cid,args,cell):
         s,actor=self.sim,self.actor
-        trail,images=[],[]
-        def rpc(name,params):
-            if self.terminal or s.locked or self.owner.isolated or self.owner.busy:
-                return dict(status='not_started',reason='unsettled')
-            tools=actor.tools_for(s,self.tools)
-            try:
-                if not isinstance(name,str) or name=='workspace':
-                    raise NotStarted(dict(status='not_started',dispatched=False,error='not a native tool'))
-                actor.validate_arguments(s,name,params,tools)
-                validate(params,next(t['function']['parameters'] for t in tools
-                                  if t['function']['name']==name))
-            except NotStarted as exc:
-                self.emit('program_refused',parent=cid,tool=name,feedback=exc.feedback)
-                return dict(status='not_started',tool=name,value=exc.feedback)
-            key=uuid4().hex
-            if key in actor.ids or key in self.owner.calls:
-                raise RuntimeError('component identity collision')
-            actor.ids.add(key)
-            self.emit('program_component',turn=i,parent=cid,cid=key,tool=name,args=params)
-            value=super(ArmCell,self).invoke(i,key,name,params,origin='program')
-            views=actor.images_for(s,name,params,value)
-            if name=='get_robot_snapshot':
-                views.extend(snapshot_images(s,value,getattr(actor,'cameras',('d415','d435'))))
-            images.extend(views)
-            record=dict(id=key,tool=name,result=value,images=sum(v['type']=='image_url' for v in views))
-            trail.append(record)
-            # Query negatives are data. Interrupted or refused *writes* never
-            # authorize a pending suffix. No decisions derive from sim truth.
-            write=name in actor.writes
-            blocked=(self.terminal or s.locked or self.owner.isolated or actor.unknown(value)
-                     or value.get('partial') or value.get('halted')
-                     or (write and (value.get('status')!='completed' or value.get('dispatched') is False)))
-            return dict(status='stopped' if blocked else 'motion_completed' if write else 'read',
-                        id=key,value=value)
-
+        b=self.prefix
+        trail,images=(b.trail,b.images) if b is not None else ([],[])
+        rpc=partial(self.rpc,i,cid,trail,images)
         answer=cell.finish(cid,args,rpc,unwrap=True)
         if 'result' in answer and 'key' in args:
             self.stream.saved[args['key']]=answer['result']
@@ -196,5 +317,6 @@ class ArmCell(Native):
         out=dict(status=status,components=trail,output=answer,halted=bool(halt),execution_unknown=unknown)
         self.issued[cid]=dict(tool='workspace',arguments=args)
         self.receipts[cid]=out
+        self.prefix=None
         self.emit('program_return',turn=i,parent=cid,status=status,children=[t['id'] for t in trail])
         return dict(out,_feedback_images=images)

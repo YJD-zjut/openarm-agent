@@ -1,14 +1,70 @@
 """No simulator. Verify actor SSE / parent / child / public receipt / next image."""
 from hashlib import sha256
 import json
+import math
 from rua_r08m.foundation.balance import read,one
 from .raw_stream import reconstruct
+
+
+def emitted(sse,frame,parent):
+    """Offline only. No eval, sandbox or callback for the archived code."""
+    from .upstream.stream_parser import IncrementalJsonCodeExtractor, StatementChunk
+    d=IncrementalJsonCodeExtractor(0)
+    s=''
+    parts=[]
+    ident=None
+    name=''
+    n=0
+    for line in sse.read_bytes().splitlines():
+        if not line.startswith(b'data:'):continue
+        n+=1
+        delta=json.loads(line[5:])['choices'][0]['delta']
+        for tc in delta.get('tool_calls') or []:
+            assert tc['index']==0
+            if tc.get('id'):
+                assert ident is None
+                ident=tc['id']
+            fn=tc['function']
+            name+=fn.get('name','')
+            v=fn.get('arguments','')
+            if v:
+                assert ident==parent and name=='workspace'
+                s+=v
+                parts.extend(e.code for e in d.feed(v) if isinstance(e,StatementChunk))
+        if n==frame:
+            return s,parts
+    raise AssertionError('absent frame')
+
+
+def motion_evidence(path,begin,end,seal,x):
+    """Encoder displacement from the pre-dispatch FK. No policy thresholds."""
+    samples=read(path/f"{begin['cid']}.encoders.json")
+    base=samples[0]
+    assert base[0]<=begin['host_ns']<=end['host_ns'] and base[1]==x['start_s']
+    assert samples[-1][0]<=end['host_ns'] and samples[-1][1]<=x['returned_s']
+    assert all(a[0]<b[0] and a[1]<b[1] for a,b in zip(samples,samples[1:]))
+    if len(samples)>1:
+        assert begin['host_ns']<=samples[1][0]<=x['first_ns']
+    def mm(p):
+        return 1000*math.dist(p[2:5],base[2:5])
+    out=dict(samples=len(samples)-1)
+    for tag in ('last_payload','completed'):
+        t=seal[tag+'_ns']
+        past=[v for v in samples[1:] if v[0]<=t]
+        first=next((v[0] for v in samples[1:] if mm(v)>=1),None)
+        out[tag]=dict(samples=len(past),max_tcp_mm=max((mm(v) for v in past),default=0),
+                      max_slider_delta_mm=max((1000*abs(v[5]-base[5]) for v in past),default=0),
+                      first_mm_lead_ms=None if first is None else (t-first)/1e6,
+                      first_step_lead_ms=(t-x['first_ns'])/1e6 if 'first_ns' in x else None)
+    return out
 
 
 def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     def query(event,**kw):
         return [v for v in trace if v['event']==event and all(v.get(k)==x for k,x in kw.items())]
 
+    live=read(job/'binding.json')['workspace']=='duplex'
+    exposed=set()
     turns=[i for i in roles if roles[i]=='actor']
     assert set(turns)=={int(p.stem) for p in path.glob('*.sse')}
     assert len(turns)==len(query('stream_send'))==len(query('stream_end'))
@@ -25,6 +81,10 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 <=seal['collected_ns']<=rows[i]['reply_ns'])
         sealed.append(dict(turn=i,frames=seal['frames'],ttft_ms=(seal['first_token_ns']-post['send_ns'])/1e6,
                            collect_ms=(seal['collected_ns']-seal['completed_ns'])/1e6))
+        if live:
+            assert seal['last_payload_ns']<=seal['finish_ns']<=seal['completed_ns']
+            sealed[-1].update(wire_ms=(seal['completed_ns']-post['send_ns'])/1e6,
+                              actor_after_wire_ms=(rows[i]['reply_ns']-seal['completed_ns'])/1e6)
         for cmd in resp['choices'][0]['message'].get('tool_calls') or []:
             if cmd['function']['name']!='workspace':
                 continue
@@ -38,7 +98,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 assert rows[i]['reply_ns']<=one(gate)['host_ns']<=marks[-1]['host_ns']
                 assert marks[-1]['phase']=='closed'
             else:
-                assert not kids
+                assert not kids or live and len(query('prefix_admitted',parent=parent))==len(kids)
             row=dict(turn=i,call_id=parent,admitted=bool(gate),statements=len(prefixes),
                      lead_ms=[(seal['completed_ns']-v['host_ns'])/1e6 for v in prefixes],
                      children=[],returned=bool(ret))
@@ -60,8 +120,35 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 seen.add(cid)
                 begin,end=query('runtime_call',cid=cid)
                 assert begin['stage']=='committed' and end['stage']=='returned'
-                assert (one(gate)['host_ns']<=kid['host_ns']<=begin['host_ns']
-                        <=end['host_ns']<=marks[-1]['host_ns']<=one(ret)['host_ns'])
+                assert kid['host_ns']<=begin['host_ns']<=end['host_ns']<=marks[-1]['host_ns']<=one(ret)['host_ns']
+                early=query('prefix_admitted',parent=parent,cid=cid)
+                info={}
+                if early:
+                    a=one(early)
+                    exposed.add(cid)
+                    assert live and a['response_id']==seal['response_id'] and a['turn']==i
+                    assert post['send_ns']<=a['received_ns']<=a['host_ns']<=kid['host_ns']
+                    raw,parts=emitted(path/f'{i}.sse',a['frame'],parent)
+                    assert sha256(raw.encode()).hexdigest()==a['wire_sha']
+                    assert sha256(parts[a['statement']].encode()).hexdigest()==a['statement_sha']
+                    assert cmd['function']['arguments'].startswith(raw)
+                    assert json.loads(cmd['function']['arguments'])['code'].startswith(''.join(parts))
+                    mark=one([v for v in prefixes if v['idx']==a['statement']])
+                    assert mark['digest']==a['statement_sha'] and mark['host_ns']<=a['host_ns']
+                    final=one(query('prefix_sealed',parent=parent))
+                    assert cid in final['children']
+                    ack=one([v for v in query('prefix_receipt',parent=parent) if v['component']['id']==cid])
+                    assert ack['component']==component
+                    assert end['host_ns']<=ack['host_ns']<=final['host_ns']<=rows[i]['reply_ns']
+                    info=dict(frame=a['frame'],statement=a['statement'],
+                        commit_lead_ms=(seal['completed_ns']-begin['host_ns'])/1e6,
+                        commit_to_last_payload_ms=(seal['last_payload_ns']-begin['host_ns'])/1e6,
+                        return_lead_ms=(seal['completed_ns']-end['host_ns'])/1e6)
+                    motion=query('motion_interval',cid=cid)
+                    if motion:
+                        info['encoder']=motion_evidence(path,begin,end,seal,one(motion))
+                else:
+                    assert one(gate)['host_ns']<=kid['host_ns']
                 result=component['result']
                 assert end['execution']==result.get('attempt_id')
                 if kid['tool']=='get_robot_snapshot' and result.get('snapshot_id'):
@@ -69,7 +156,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                                     for name in ('d415','d435'))
                 row['children'].append(dict(tool=kid['tool'],id=cid,images=component['images'],
                     attempt=end['execution'],receipt=end['receipt'],
-                    tracked_motion=any(w['cid']==cid for w in windows)))
+                    tracked_motion=any(w['cid']==cid for w in windows),**info))
             if next_turn is not None:
                 assert all(h in shown[next_turn] for h in expected)
                 wire=read(path/f'{next_turn}.request.json')
@@ -77,10 +164,14 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 view=json.loads(tool['content'])
                 if view!=receipt:
                     from .cell_view import eligible,display,exact
-                    assert read(job/'binding.json')['workspace']=='indexed' and eligible(receipt)
+                    assert (live or read(job/'binding.json')['workspace']=='indexed') and eligible(receipt)
                     assert exact(view,display(parent,receipt,mode='index'))
                     row['condensed_next']=True
                 row['next_actor']=next_turn
     assert seen=={v['cid'] for v in query('runtime_call',stage='committed',origin='program')}
+    assert exposed=={x['cid'] for x in query('prefix_admitted')}
+    if live:
+        return dict(streams=sealed,cells=cells,scope='Arrival of last payload and DONE on the host. '
+                    'An early RPC is not motion. Encoder displacement includes dynamics and sensor drift.')
     return dict(streams=sealed,cells=cells,scope='SSE unique response and controller binding. '
                 'A positive lead is early evaluation or a suspended call, never early physical dispatch.')

@@ -1,8 +1,8 @@
-"""Live Python-prefix execution, no world effects or visible saves before admission.
+"""Sandboxed Python statement evaluation with a single resumable JSON boundary.
 
-PyRUA decodes the streamed JSON. The existing -I -S child executes complete
-statements immediately. A call yields at the JSON boundary. Only the normal
-Workspace callback may resume it, after full validation and admission by the owner.
+Only the controller owner can resume a yielded call. Sealed sessions await
+whole-program validation. In an explicit duplex session the owner may also
+accept an independent, verified statement. Saves always await final validation.
 """
 import json
 from pathlib import Path
@@ -86,6 +86,25 @@ class Cell:
                 self.chunks.append(event.code)
                 self._advance()
 
+    def resume(self,dispatch,*,unwrap=False):
+        """Resolve one yielded RPC exactly once. Stop/error remains terminal."""
+        if self.closed or not self.pending or 'call' not in self.pending:
+            raise RuntimeError('no pending call')
+        query,self.pending=self.pending,dict(error='RPC incomplete')
+        if monotonic()>=self.deadline:
+            self.pending=dict(error='session deadline')
+            return
+        answer=dispatch(query['call'],query['args'])
+        if answer['status']=='observation':
+            self.pending=dict(stop=answer)
+        elif answer['status'] not in ('read','motion_completed'):
+            self.pending=dict(error='subcall halted',stop=answer)
+        else:
+            self.pending=self._exchange(answer['value'] if unwrap else answer)
+            if self.pending.get('ready'):
+                self.pending=None
+            self._advance()
+
     def finish(self,cid,args,dispatch,*,unwrap=False):
         if self.closed or self.taken or cid!=self.cid:
             raise ValueError('cell identity or reuse')
@@ -113,12 +132,6 @@ class Cell:
                 if self.pending is None:
                     return self._exchange(dict(seal=True))
                 if 'call' not in self.pending:return self.pending
-                if monotonic()>=self.deadline:return dict(error='session deadline')
-                answer=dispatch(self.pending['call'],self.pending['args'])
-                if answer['status']=='observation':return dict(stop=answer)
-                if answer['status'] not in ('read','motion_completed'):
-                    return dict(error='subcall halted',stop=answer)
-                self.pending=self._exchange(answer['value'] if unwrap else answer)
-                if self.pending.get('ready'):self.pending=None
+                self.resume(dispatch,unwrap=unwrap)
         finally:
             self.cancel()

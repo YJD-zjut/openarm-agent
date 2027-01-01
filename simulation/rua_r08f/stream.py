@@ -3,6 +3,8 @@ import http.client
 import json
 from pathlib import Path
 import subprocess
+import queue
+import threading
 from time import monotonic_ns
 from .cell import Cell
 
@@ -14,9 +16,18 @@ def discard(session):
         cell.cancel()
 
 
-def receive(session,turn,source,save):
-    """No body handle enters the prefix evaluator. Reject incomplete streams."""
-    discard(session)
+def unique(items):
+    row=dict(items)
+    if len(row)!=len(items):
+        raise ValueError('ambiguous duplicate JSON member')
+    return row
+
+
+def _collect(source,save,publish,*,early=None,used=()):
+    """Only immutable stream inputs. No reference to a body in the producer."""
+    eligible=True
+    role=None
+    last_payload=finish_ns=None
     frames=[]
     ids={}
     names={}
@@ -33,7 +44,7 @@ def receive(session,turn,source,save):
             done=True
             break
         if finish is not None:raise ValueError('stream after finish')
-        item=json.loads(part)
+        item=json.loads(part,object_pairs_hook=unique)
         if item.get('error'):raise ValueError('stream service error')
         if not request_id:request_id=item['id']
         if not request_id or item['id']!=request_id or item['model']!='qwen4':
@@ -42,6 +53,17 @@ def receive(session,turn,source,save):
         if choice.get('index',0)!=0:raise ValueError('unexpected stream index')
         finish=choice.get('finish_reason')
         delta=choice['delta']
+        if finish:
+            finish_ns=monotonic_ns()
+        if delta.get('content') or delta.get('tool_calls') or delta.get('reasoning_content'):
+            last_payload=monotonic_ns()
+        if delta.get('role'):
+            if role and role!=delta['role']:
+                raise ValueError('unstable role')
+            role=delta['role']
+        eligible=eligible and not finish and not delta.get('function_call')
+        if early is not None and (not eligible or request_id in used):
+            early.set()
         frames.append(item)
         if first is None and (delta.get('content') or delta.get('tool_calls') or delta.get('reasoning_content')):
             first=monotonic_ns()
@@ -53,14 +75,19 @@ def receive(session,turn,source,save):
                 ids[idx]=tc['id']
             fn=tc.get('function') or {}
             names[idx]=names.get(idx,'')+(fn.get('name') or '')
+            fragment=fn.get('arguments') or ''
+            if early is not None:
+                if (idx or tc.get('type','function')!='function' or
+                        (fragment and (not ids.get(idx) or names[idx]!='workspace'))):
+                    early.set()
             if idx or names[idx]!='workspace' or not ids.get(idx):continue
-            if session.unknown or session.readonly or session.log.inflight:continue
-            if getattr(session,'pending_cell',None) is None:
-                session.pending_cell=Cell(ids[idx],session.saved,session.deadline,session.event,
-                       output_alias=getattr(session,'output_alias',False),limits=getattr(session,'sandbox_limits',None),
-                       echo_value=getattr(session,'echo_value',False))
-            session.pending_cell.feed(fn.get('arguments') or '')
+            if early is not None and (role!='assistant' or not isinstance(request_id,str)
+                                      or not isinstance(ids[idx],str)):
+                early.set()
+            publish((ids[idx],fragment,request_id,len(frames),monotonic_ns()))
     end=monotonic_ns()
+    if early is not None:
+        early.set()
     if not (done and finish and frames and frames[-1].get('usage')):
         raise ValueError('unfinished SSE receipt')
     if names.keys()!=ids.keys() or len(set(ids.values()))!=len(ids):
@@ -72,13 +99,77 @@ def receive(session,turn,source,save):
     result=json.loads(data)
     final=result['choices'][0]
     calls=final['message'].get('tool_calls',[])
-    if len(calls)!=1 or calls[0]['function']['name']!='workspace' or finish!='tool_calls':
-        discard(session)
     if finish=='tool_calls' and [c['id'] for c in calls]!=[ids[k] for k in sorted(ids)]:
         raise ValueError('collector mismatch')
-    session.event('stream_end',turn=turn,response_id=request_id,first_token_ns=first,
-                  completed_ns=end,frames=len(frames),finish=finish,collected_ns=monotonic_ns())
-    return data
+    desc=dict(response_id=request_id,first_token_ns=first,completed_ns=end,
+              frames=len(frames),finish=finish,collected_ns=monotonic_ns())
+    if early is not None:
+        desc.update(last_payload_ns=last_payload,finish_ns=finish_ns)
+    return data,calls,desc
+
+
+def _start_producer(source,save,out_q,meta,done_ev,used):
+    # Adapted from DAGroup-PKU/PyRUA-Lean duplex_runtime._start_producer
+    # (Apache-2.0, see upstream/README.md). Preserve Basalt framing/usage.
+    def _producer():
+        try:
+            meta['result']=_collect(source,save,out_q.put,early=done_ev,used=used)
+        except BaseException as exc:
+            meta['error']=exc
+        finally:
+            done_ev.set()
+            out_q.put(None)
+    th=threading.Thread(target=_producer,name='rua-sse-reader',daemon=True)
+    th.start()
+    return th
+
+
+def receive(session,turn,source,save):
+    """The reader drains the wire while the original owner handles all RPCs."""
+    discard(session)
+    admit=getattr(session,'admit',None)
+    done=threading.Event()
+
+    def consume(event):
+        cid,fragment,rid,frame,received_ns=event
+        if session.unknown or session.readonly or session.log.inflight:return
+        if getattr(session,'pending_cell',None) is None:
+            session.pending_cell=Cell(cid,session.saved,session.deadline,session.event,
+                   output_alias=getattr(session,'output_alias',False),limits=getattr(session,'sandbox_limits',None),
+                   echo_value=getattr(session,'echo_value',False))
+        cell=session.pending_cell
+        if cell.cid!=cid:
+            raise ValueError('unstable workspace identity')
+        cell.feed(fragment)
+        if admit and not done.is_set() and cell.pending and 'call' in cell.pending:
+            admit(turn,cell,done,rid,frame,received_ns)
+
+    try:
+        bound=False
+        if admit:
+            out_q=queue.Queue()
+            meta={}
+            th=_start_producer(source,save,out_q,meta,done,frozenset(session.used))
+            try:
+                while (event:=out_q.get()) is not None:
+                    if 'error' not in meta:
+                        consume(event)
+            finally:
+                done.set()
+                th.join()
+            if 'error' in meta:
+                raise meta['error']
+            data,calls,desc=meta['result']
+            bound=session.reconcile(turn,calls,desc)
+        else:
+            data,calls,desc=_collect(source,save,consume)
+        if not bound and (len(calls)!=1 or calls[0]['function']['name']!='workspace' or desc['finish']!='tool_calls'):
+            discard(session)
+        session.event('stream_end',turn=turn,**desc)
+        return data
+    except BaseException:
+        discard(session)
+        raise
 
 
 def send(session,turn,raw,left,*,timeout=75):

@@ -122,7 +122,10 @@ def transport(job,path,ev,trace):
         if x['event']=='runtime_call' and x['stage']=='committed':
             assert x['origin']==('program' if x['cid'] in children else 'native')
             i,fn=calls[x['cid']]
-            assert rows[i]['reply_ns']<=x['host_ns']
+            if x['host_ns']<rows[i]['reply_ns']:
+                assert bind.get('workspace')=='duplex' and x['cid'] in children
+                a=one([v for v in trace if v['event']=='prefix_admitted' and v['cid']==x['cid']])
+                assert rows[i]['submit_ns']<=a['received_ns']<=a['host_ns']<=x['host_ns']
             h=sha256(json.dumps(json.loads(fn['arguments']),sort_keys=True,allow_nan=False).encode())
             assert fn['name']==x['tool'] and x['args_sha']==h.hexdigest()
     return rows,role,turns,shown,dict(counts)

@@ -188,12 +188,13 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         class RelativeDisplay(Relative,base):
             pass
         base=RelativeDisplay
-    if workspace not in ('off','offer','request','notebook','indexed'):
+    if workspace not in ('off','offer','request','notebook','indexed','duplex'):
         raise ValueError(workspace)
     if workspace!='off':
         from .arm_cell import interface
-        base=interface(base,notebook=workspace in ('notebook','indexed'),project_cells=workspace=='indexed')
-    if workspace in ('request','notebook','indexed') and fixture not in ('ordinary','north'):
+        base=interface(base,notebook=workspace in ('notebook','indexed','duplex'),project_cells=workspace in ('indexed','duplex'),
+                       early=workspace=='duplex')
+    if workspace in ('request','notebook','indexed','duplex') and fixture not in ('ordinary','north'):
         raise ValueError('code request registered for relocation only')
     watch=history in ('watch','watch_cue')
     if history in ('surface','cue','watch_cue'):
@@ -239,7 +240,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                     self.digest=fingerprint(cfg)
                     return cfg,tools,task,limit
             build=North
-        prompt=Path(__file__).with_name('code_relocate.txt') if workspace in ('request','notebook','indexed') else HERE/'relocate.txt'
+        prompt=Path(__file__).with_name('code_relocate.txt') if workspace in ('request','notebook','indexed','duplex') else HERE/'relocate.txt'
         actor=build(task=prompt.read_text().strip(),semantic_port=0)
     else:
         from rua_r08m.foundation.indicator import SignalMaterial, SignalSetup, CASES, TASK
@@ -292,7 +293,7 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
-    next_task=Path(__file__).with_name('code_next.txt') if workspace in ('request','notebook','indexed') else HERE/'next.txt'
+    next_task=Path(__file__).with_name('code_next.txt') if workspace in ('request','notebook','indexed','duplex') else HERE/'next.txt'
     follow=[next_task.read_text().strip()] if fixture in ('ordinary','north') else []
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
