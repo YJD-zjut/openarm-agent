@@ -227,6 +227,9 @@ def audit(tag):
     if bind.get('workspace'):
         from .arm_cell_audit import audit_program
         out['program']=audit_program(path,job,ev,trace,rows,roles,shown,windows)
+    if bind['fixture'] in ('redirect','notice'):
+        from .steering_audit import audit as steering_audit
+        out['steering']=steering_audit(path,job,out,trace)
     frames=verify(out,path)
     return out,frames,path,job
 
