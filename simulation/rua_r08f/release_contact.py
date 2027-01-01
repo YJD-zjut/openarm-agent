@@ -183,7 +183,11 @@ class ContactReview:
         value=super().release()
         if (name in self.layout and original and original['tool']=='place_on_support'
                 and original is self.ops[-1] and not self.locked):
-            self._release_review=PostRelease(self,name)
+            # A compound prop may have no single geometry by this name.
+            # In that case there is no conditional entry for this object.
+            gid=mj.mj_name2id(self.m,mj.mjtObj.mjOBJ_GEOM,name)
+            if gid>=0 and self.m.geom_type[gid]==mj.mjtGeom.mjGEOM_BOX:
+                self._release_review=PostRelease(self,name)
         return value
 
     def forbidden_collision(self):

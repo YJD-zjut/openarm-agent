@@ -22,6 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS
 
 
 def enc(v):
@@ -219,7 +220,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         from .arm_cell import interface
         base=interface(base,notebook=workspace in ('notebook','indexed','duplex'),
                        project_cells=workspace in ('indexed','duplex'),early=workspace=='duplex')
-    if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in ('ordinary','north','redirect','redirect_short','notice','shadow','drift','depart','bystander','reframe','fast_depart'):
+    if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in RELOCATION:
         raise ValueError('code request registered for relocation only')
     receipts=history=='receipts'
     if receipts:
@@ -260,13 +261,13 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     if fixture.startswith(('delivery-','custody-','later-','latest-')):
         from .routing import experiment
         actor=experiment(build,fixture)
-    elif fixture in ('ordinary','north','redirect','redirect_short','notice','shadow','drift','depart','bystander','reframe','fast_depart'):
-        if fixture in ('shadow','drift','depart','bystander','reframe','fast_depart'):
+    elif fixture in RELOCATION:
+        if fixture in TRACKING:
             if not coder:
                 raise ValueError('tracking comparison requires the program surface')
             from .follow import bind
             build=bind(build,fixture)
-        if fixture in ('redirect','redirect_short','notice'):
+        if fixture in USER_EVENTS:
             if not coder:
                 raise ValueError('operator comparison requires the program surface')
             from .steering import bind
@@ -345,7 +346,7 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
     next_task=Path(__file__).with_name('code_next.txt') if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') else HERE/'next.txt'
-    follow=[next_task.read_text().strip()] if fixture in ('ordinary','north') else []
+    follow=[next_task.read_text().strip()] if fixture in FOLLOWUP else []
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
          case=cfg['case'],config=cfg,feedback=feedback,history=history,geometry=geometry,tools=[t['function']['name'] for t in tools],

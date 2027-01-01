@@ -31,6 +31,19 @@ class TestContact(TestCase):
                   planner=NS(allowed=None,payload=None),d=NS(time=.6))
         self.bad=[('block0',sorted(PADS)[0],-.00007)]
 
+    def test_opt_in_and_no_other_contact_flags(self):
+        from .desktop import local_actor
+        from .release_contact import ContactReview
+        from .retreat import HandExit
+        from .fixtures import PAIRS
+        for key in ['ordinary','reframe','depart',*PAIRS]:
+            a=local_actor('samples','receipts','seeded',key,workspace='coder')
+            a.setup()
+            for cls in [ContactReview,HandExit]:
+                self.assertEqual(issubclass(a.sim_class,cls),key in PAIRS)
+            method,=[m['function'] for m in a.methods if m['function']['name']=='place_on_support']
+            self.assertNotIn('guard',method['parameters']['properties'])
+
     def test_force_brief_loss_pinch_and_motion(self):
         for k,v in [('open',False),('retreat',False),('force_N',2.),('force_N',float('nan')),
                     ('support_N',0.),('sides',2),('energy_J',.04),('min_gap_m',-.002),

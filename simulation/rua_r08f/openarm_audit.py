@@ -14,6 +14,7 @@ from rua_r08m.foundation.balance import operation_windows, images, read, lines, 
 from rua_r08m.foundation.controls import check_sensor
 from rua_r08m.foundation.stream_audit import verify
 from .desktop import enc
+from .fixtures import TRACKING,PAIRS,USER_EVENTS
 
 
 def digest(path):
@@ -227,12 +228,15 @@ def audit(tag):
     if bind.get('workspace'):
         from .arm_cell_audit import audit_program
         out['program']=audit_program(path,job,ev,trace,rows,roles,shown,windows)
-    if bind.get('fixture') in ('redirect','redirect_short','notice'):
+    if bind.get('fixture') in USER_EVENTS:
         from .steering_audit import audit as steering_audit
         out['steering']=steering_audit(path,job,out,trace)
-    if bind.get('fixture') in ('shadow','drift','depart','bystander','reframe','fast_depart'):
+    if bind.get('fixture') in TRACKING:
         from .follow_audit import audit as follow_audit
         out['surface']=follow_audit(path,out,trace)
+    if bind.get('fixture') in PAIRS:
+        from .contact_audit import consequences
+        out['withdrawals']=consequences(path)
     frames=verify(out,path)
     return out,frames,path,job
 

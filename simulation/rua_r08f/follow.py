@@ -19,9 +19,7 @@ from .target_track import ASSOCIATION_M,SurfaceServo
 from .upstream.steering import SteeringChannel
 
 
-FIXTURES={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor',
-          'reframe':'push65','fast_depart':'push100'}
-RECENTER={'reframe','fast_depart'}
+from .fixtures import TRACKING as FIXTURES,RECENTER,PAIRS
 
 
 def pixels(run,key):
@@ -209,8 +207,15 @@ def bind(build,fixture):
     class Body(FollowingArm,build.sim_class):
         shadow=fixture=='shadow'
         recenter=fixture in RECENTER
+    base=Body
+    if fixture in PAIRS:
+        from .release_contact import ContactReview
+        from .retreat import HandExit
+        class WithRetreat(HandExit,ContactReview,Body):
+            pass
+        base=WithRetreat
     class Pilot(build):
-        sim_class=body(Body,FIXTURES[fixture])
+        sim_class=body(base,FIXTURES[fixture])
         runtime_class=FollowingCell
 
         def setup(self):
