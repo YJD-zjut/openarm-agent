@@ -162,6 +162,9 @@ class LocalPilot(Pilot):
 
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False):
+    seeded=geometry=="seeded"
+    if seeded:
+        geometry="batch"
     base=LocalPilot
     if geometry in ('bound','desk','area','batch'):
         from .reach import Reach
@@ -182,6 +185,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         class Desk(IndependentPlane,build.sim_class):
             pass
         build.sim_class=Desk
+    if seeded:
+        from .seeded import Fill
+        class Seeded(Fill,build.sim_class):
+            pass
+        build.sim_class=Seeded
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
     if fixture.startswith('delivery-'):

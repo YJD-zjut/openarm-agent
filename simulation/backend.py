@@ -420,6 +420,9 @@ class Sim:
     def prepare_grasp_preview(
         self, budget=64, yaw_start=90, item=None, alternatives=False, destination=None
     ):
+        return self._preview_search(budget, yaw_start, item, alternatives, destination)
+
+    def _preview_search(self, budget, yaw_start, item, alternatives, destination, *, proposals=None):
         offset = len(self.candidates)
         self.plans.clear()
         found = []
@@ -441,14 +444,21 @@ class Sim:
                 ).as_matrix()
             )
             rise = self.clearance(item, center, R) if hasattr(self,"clearance") else .081
-            for i in range(16):
-                if len(self.candidates) - offset >= budget:
+            # Both seed sources pass the same IK, approach and sweep checks.
+            regular = proposals is None
+            seeds = range(16) if regular else proposals(pose(center, R), q0.copy())
+            for i in seeds:
+                if regular and len(self.candidates) - offset >= budget:
                     if found:
                         return dict(options=found, executed=False)
                     raise ValueError("candidate_search_exhausted")
-                seed = (
-                    q0 if not i else self.search_rng.uniform(*self.m.jnt_range[9:16].T)
-                )
+                if regular:
+                    seed = q0 if not i else self.search_rng.uniform(*self.m.jnt_range[9:16].T)
+                else:
+                    seed = np.asarray(i["q"], dtype=float)
+                    if (seed.shape != q0.shape or not np.isfinite(seed).all() or
+                            (seed < self.m.jnt_range[9:16,0]).any() or (seed > self.m.jnt_range[9:16,1]).any()):
+                        raise RuntimeError("invalid supplemental IK proposal")
                 q = self.planner.ik(pose(center, R), seed)
                 u = (
                     self.planner.ik(pose(center + axes[:, 2] * .081, R), q)
@@ -462,6 +472,7 @@ class Sim:
                         snapshot_id=self.snap,
                         yaw_deg=yaw,
                         seed=seed.tolist(),
+                        **({} if regular else dict(source="kdl", proposal=i["seed"], ik_status=i["status"], residual=i["error"])),
                         rejected=why,
                         stage=("contact_ik" if q is None else "approach_ik" if u is None else "inspection_ik" if view is None else "collision" if why else "clear"),
                     )
