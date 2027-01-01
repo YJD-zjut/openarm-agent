@@ -54,6 +54,7 @@ def transport(job,path,ev,trace):
     calls={}
     ids=set()
     inputs=ev['requests']
+    bind=read(job/'binding.json')
     assert len(inputs)==len(list(root.glob('*.log')))==len(list(path.glob('*.request.json')))
     for i,r in enumerate(inputs):
         rec=read(root/f'{i}.log')
@@ -67,6 +68,12 @@ def transport(job,path,ev,trace):
         raw=(root/f'{i}.raw').read_bytes() if submitted else None
         assert_binding(q,rec,sent,resp,raw)
         who=r.get('source','actor')
+        if bind.get('light_visual'):
+            assert bind['feedback']=='visual'
+            if who=='proposal':
+                assert q['reasoning_effort']=='none' and q['tools']==[] and len(rec['image_sha'])==2
+            else:
+                assert who=='actor' and q['reasoning_effort']=='low'
         role[i]=who if submitted else 'unsubmitted'
         row=dict(turn=i,request_id=rid,role=who,terminal=rec['terminal'],expected=rec['expected'],
                  received_ns=rec['received_ns'],input_sha=rec['input_sha'],s=r['s'])

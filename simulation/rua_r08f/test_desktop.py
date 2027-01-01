@@ -46,3 +46,24 @@ class Local(TestCase):
             d=Desktop(Path(path)/'req')
             self.assertEqual(d(dict(profile='openarm-g-native'))['error'],'context_limit')
             send.assert_not_called()
+
+    def test_only_opted_in_visual_reader(self):
+        from .desktop import adapt,read_profile
+        from rua_r08m.foundation.context import visual_wire
+        base=dict(profile='openarm-g-native',temperature=0,reasoning_effort='low',model='qwen4')
+        image=dict(type='image_url',image_url=dict(url='data:image/png;base64,QQ=='))
+        draft=visual_wire(base,[], 'move',{}, {},[image,image])
+        self.assertTrue(read_profile(draft))
+        with patch('rua_r08f.desktop.count',return_value=200) as counter:
+            self.assertEqual(adapt(draft)[0]['reasoning_effort'],'low')
+            light=dict(draft,reasoning_effort='none')
+            self.assertEqual(adapt(light,light_visual=True)[0]['reasoning_effort'],'none')
+            with self.assertRaises(ValueError):adapt(light)
+            with self.assertRaises(ValueError):adapt(draft,light_visual=True)
+            with self.assertRaises(ValueError):adapt(dict(light,tools=[{}]),light_visual=True)
+            with self.assertRaises(ValueError):adapt(dict(light,messages=[]),light_visual=True)
+            actor=dict(draft,tools=[{}])
+            self.assertEqual(adapt(actor,light_visual=True)[0]['reasoning_effort'],'low')
+            self.assertTrue(counter.called)
+        with self.assertRaises(ValueError):local_actor(feedback='samples',light_visual=True)
+        self.assertEqual(local_actor(light_visual=True).setup(),local_actor().setup())

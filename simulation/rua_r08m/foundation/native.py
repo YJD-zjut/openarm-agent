@@ -216,6 +216,11 @@ class Native:
                 return
             make=visual_wire if self.mode=='visual' else draft_wire
             self.future=make(self.primary,self.instructions,x['tool'],x['args'],x['capture'],pics)
+            # Only the isolated desktop read-side may use its alternate profile.
+            # A draft is a separate inference. Keep the actor's effort, prompt
+            # and complete image history, including the two images here.
+            if self.mode=='visual' and getattr(self.actor,'light_visual',False):
+                self.future=dict(self.future,reasoning_effort='none')
             if not self.deferred():
                 self.enqueue()
         except Exception as exc:

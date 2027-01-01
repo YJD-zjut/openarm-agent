@@ -9,9 +9,15 @@ history_mode=${5:-compact}
 geometry=${6:-raw}
 fixture=${7:-ordinary}
 clock=${8:-concurrent}
+reader=${9:-low}
+[[ $reader =~ ^(low|none)$ ]]
 [[ $fixture =~ ^(ordinary|pulse|unrelated|steady)$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=()
+if [[ $reader == none ]]; then
+    [[ $feedback == visual ]]
+    extra+=(--light-visual)
+fi
 if [[ $clock == defer ]]; then
     [[ $feedback == visual ]]
     extra+=(--defer-visual)
@@ -27,7 +33,7 @@ case "$4" in
     exec systemd-run --user --unit="evorua-$id" --working-directory="$PWD" \
          -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit \
          --property=IPAddressDeny=any --property=IPAddressAllow=localhost \
-         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker "$history_mode" "$geometry" "$fixture" "$clock" ;;
+         /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker "$history_mode" "$geometry" "$fixture" "$clock" "$reader" ;;
   worker) ;;
   *) exit 2 ;;
 esac

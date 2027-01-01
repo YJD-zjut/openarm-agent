@@ -39,6 +39,7 @@ def main(argv=None):
         parser=ArgumentParser(allow_abbrev=False)
         parser.add_argument('tag')
         parser.add_argument('--fixture',choices=['ordinary','pulse','unrelated','steady'],default='ordinary')
+        parser.add_argument('--light-visual',action='store_true')
         parser.add_argument('--defer-visual',action='store_true')
         parser.add_argument('--geometry',choices=['raw','bound','desk','area','batch'],default='raw')
         parser.add_argument('--history',choices=['compact','archive','series','journal'],default='compact')

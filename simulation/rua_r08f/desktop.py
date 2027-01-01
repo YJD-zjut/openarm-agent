@@ -33,15 +33,25 @@ def hashes(ms):
             for m in ms if isinstance(m.get('content'),list) for v in m['content'] if v['type']=='image_url']
 
 
-def adapt(q):
+def read_profile(q):
+    # Standalone motion image reading only: no tools or actuator authority.
+    ms=q.get('messages') or []
+    return (q.get('tools')==[] and len(ms)==2 and ms[0].get('role')=='system'
+            and isinstance(ms[0].get('content'),str)
+            and ms[0]['content'].startswith('OpenArm right arm. Read only.')
+            and ms[1].get('role')=='user' and len(hashes(ms))==2)
+
+
+def adapt(q, *, light_visual=False):
     if (q['profile']!='openarm-g-native' or q['model']!='qwen4' or
-            'max_tokens' in q or q['temperature']!=0 or q['reasoning_effort']!='low'):
+            'max_tokens' in q or q['temperature']!=0 or
+            q['reasoning_effort']!=('none' if light_visual and read_profile(q) else 'low')):
         raise ValueError('not the local open cognition contract')
     wire=compact({k:v for k,v in q.items() if k!='profile'})
     audit=dict(image_sha=hashes(q['messages']))
     def measure(n):
         return count(dict(wire,max_tokens=n),audit,output_limit=n,adaptive=True,engine_window=(n!=1),
-                     text_diagnostic=not audit['image_sha'],native_openarm=True)
+                     text_diagnostic=not audit['image_sha'],native_openarm=True,allow_none=light_visual)
     with token_batch() as cache:
         length=measure(1)
         if length>=32760:
@@ -54,7 +64,8 @@ def adapt(q):
 
 
 class Desktop:
-    def __init__(self,path):
+    def __init__(self,path,*,light_visual=False):
+        self.light_visual=light_visual
         self.path=path
         path.mkdir(mode=0o700)
         self.lock=threading.Lock()
@@ -80,7 +91,7 @@ class Desktop:
                     f.write(b)
             site=dict(profile=q['profile'],capacity=32768,client_request_id=rec['client_request_id'])
             try:
-                wire,details=adapt(q)
+                wire,details=adapt(q,light_visual=self.light_visual)
                 rec.update(details)
                 if wire is None:
                     rec.update(terminal='context_limit',submitted=False)
@@ -144,12 +155,13 @@ class LocalPilot(Pilot):
         path=sim.run/'registration.json'
         data=json.loads(path.read_bytes())
         put(path,dict(data,model='Qwen4-35B-A3B-NVFP4 Basalt local; low, temperature 0',
+                      visual_reader_effort='none' if self.light_visual else 'low',
                       budget='32768 context with 8 engine slack; no session cap',
                       clip='local CPU CLIPSeg',sam3='absent; no network dispatch'))
         return hist
 
 
-def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False):
+def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False):
     base=LocalPilot
     if geometry in ('bound','desk','area','batch'):
         from .reach import Reach
@@ -186,6 +198,9 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                           'The initially blue cube is the signal lamp, not the longer yellow box.')
         actor=Trial(task=task,semantic_port=0)
         actor.case=fixture
+    if light_visual and feedback!='visual':
+        raise ValueError('alternate profile for visual reading only')
+    actor.light_visual=light_visual
     actor.defer_visual=defer_visual
     return actor
 
@@ -204,7 +219,7 @@ def ready():
     return dict(id=entry['id'],status=entry['status']['value'],context=32768)
 
 
-def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False):
+def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False):
     from study import run
     import mujoco, numpy, scipy, cv2
     from backend import put
@@ -217,7 +232,7 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     deployment=ready()
     library()
     load()
-    policy=local_actor(feedback,history,geometry,fixture,defer_visual)
+    policy=local_actor(feedback,history,geometry,fixture,defer_visual,light_visual)
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
@@ -225,9 +240,9 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     put(folder/'binding.json',dict(tag=tag,deployment=deployment,
          packages=[mujoco.__version__,numpy.__version__,scipy.__version__,cv2.__version__],
          case=cfg['case'],config=cfg,feedback=feedback,history=history,geometry=geometry,tools=[t['function']['name'] for t in tools],
-         fixture=fixture,defer_visual=defer_visual,
+         fixture=fixture,defer_visual=defer_visual,light_visual=light_visual,
          instruction_sha=[sha256(t.encode()).hexdigest() for t in [task,*follow]]))
-    model=Desktop(folder/'requests')
+    model=Desktop(folder/'requests',light_visual=light_visual)
     path=run(tag, model=model, effort='low',limit=None,experiment=policy,
              followup_tasks=follow)
     print('run',path.name,flush=True)
