@@ -119,7 +119,7 @@ def operation_windows(path,trace,rows,by_role,turns,shown):
     commits=[r['cid'] for r in trace if r.get('stage')=='committed']
     assert len(commits)==len(set(commits))
     assert not set(commits)&{r['cid'] for r in trace if r.get('stage')=='withdrawn'}
-    def exposures(r):
+    def exposures(r,cameras=('d415','d435')):
         meta=r['public']
         folder=path/'feedback'/meta['evidence_id']
         x=read(folder/'source.json')
@@ -127,7 +127,7 @@ def operation_windows(path,trace,rows,by_role,turns,shown):
         for camera,v in x['views'].items():
             for suffix,key in (('png','png_sha256'),('npz','packet_sha256')):
                 assert sha256((folder/f'{camera}.{suffix}').read_bytes()).hexdigest()==v[key]
-        return [x['views'][k]['png_sha256'] for k in ('d415','d435')]
+        return [x['views'][k]['png_sha256'] for k in cameras]
     begin=None
     for w in trace:
         if w['event']!='motion_interval' or not w.get('attempt'):
@@ -180,7 +180,27 @@ def operation_windows(path,trace,rows,by_role,turns,shown):
         reply=one(drafts)
         i=reply['turn']
         assert by_role[i]=='proposal' and rows[i]['request_id']==reply['rid']
-        assert shown[i]==window['during']['hashes']
+        events=[x for x in trace if x['event']=='surface_read' and x['cid']==cid]
+        if events:
+            from rua_r08f.spot import nominate
+            event=one(events)
+            candidates=[x for x in trace if x.get('call_id')==cid and
+                        x['event'] in ('early_exposure','stream_exposure') and
+                        nominate(x['public'].get('reprojected'))]
+            frame=candidates[0]
+            pub=frame['public']
+            anchor=pub['reprojected']['snapshot']
+            assert pub['evidence_id']==event['source'] and anchor==event['snapshot']
+            assert pub['attempt_id']==op['attempt_id'] and pub==w['proposal_source']
+            assert event['patches']==nominate(pub['reprojected'])
+            assert a<=frame['sampled_ns']<=frame['published_ns']<=b
+            assert frame['published_ns']<=event['host_ns']<=reply['submit_ns']
+            assert len(anchor)==32 and all(c in '0123456789abcdef' for c in anchor)
+            old=sha256((path/(anchor+'d415.png')).read_bytes()).hexdigest()
+            assert any(old in shown[k] and by_role[k]=='actor' for k in range(w['turn']+1))
+            assert shown[i]==[old,*exposures(frame,('d415',))]
+        else:
+            assert 'proposal_source' not in w and shown[i]==window['during']['hashes']
         log=turns[i]
         local={}
         for e in log:
@@ -193,6 +213,9 @@ def operation_windows(path,trace,rows,by_role,turns,shown):
             overlap_ms=diff_ms(max(reply['submit_ns'],min(b,reply['reply_ns'])),reply['submit_ns']),
             wait_after_return_ms=max(0.,diff_ms(reply['reply_ns'],w['returned_ns'])),
             before_return=reply['before_return'],before_last_step=reply['before_last_step'])
+        if events:
+            window['side']['sample']=dict(source=pub['evidence_id'],sim_s=pub['sim_s'],
+                hashes=shown[i],snapshot=anchor,patches=event['patches'])
     return summary
 
 

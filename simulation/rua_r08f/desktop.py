@@ -195,6 +195,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         base=interface(base,notebook=workspace in ('notebook','indexed'),project_cells=workspace=='indexed')
     if workspace in ('request','notebook','indexed') and fixture not in ('ordinary','north'):
         raise ValueError('code request registered for relocation only')
+    watch=history=='watch'
+    if watch:
+        if feedback!='visual':
+            raise ValueError('surface reading is a visual profile only')
+        history='journal'
     if history=='glance':
         from .glance import interface as show_highlights
         base=show_highlights(base)
@@ -246,6 +251,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         actor.case=fixture
     if light_visual and feedback!='visual':
         raise ValueError('alternate profile for visual reading only')
+    actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual
     return actor

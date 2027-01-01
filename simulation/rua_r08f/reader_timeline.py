@@ -32,7 +32,7 @@ def ensure_retired(trace, closing, proposed, reply, successor):
 
 def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, request=None,
           closing=None, proposals=None):
-    mid=op['during']
+    mid=op.get('side',{}).get('sample',op['during'])
     check((interval['attempt'],interval['cid'],interval['turn'])==(op['attempt'],op['cid'],op['turn']),'operation')
     sample=exposure['public']
     check((sample['attempt_id'],sample['evidence_id'],exposure['call_id'])==
@@ -146,7 +146,15 @@ def evidence(tag):
                 successor=None if close['turn'] is None else json.loads(
                     get(str(close['turn'])+'.response.json'))['choices'][0]['message']
                 ensure_retired(trace,close,proposals,replies[cid],successor)
-        rows.append(chain(op,blocks[cid],exposures[cid],replies.get(cid),actor,query,answer,request,close,proposals))
+        frame=exposures[cid]
+        selected=op.get('side',{}).get('sample')
+        if selected:
+            frame,=[e for e in trace if e['event'] in ('stream_exposure','early_exposure')
+                    and e['call_id']==cid and e['public']['evidence_id']==selected['source']]
+            check(frame['views']['d415']['png_sha256']==selected['hashes'][1] and
+                  sha256(get(selected['snapshot']+'d415.png')).hexdigest()==selected['hashes'][0],
+                  'selected images')
+        rows.append(chain(op,blocks[cid],frame,replies.get(cid),actor,query,answer,request,close,proposals))
     side=[a['read'] for a in rows if a['read']]
     check(len(side)==len(replies)==r['cost'].get('proposal_requests',0),'orphan')
     return dict(job=r['job'],run=r['run'],code=r['code'],cost=r['cost'],end=r['termination'],

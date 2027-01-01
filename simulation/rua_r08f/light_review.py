@@ -56,9 +56,13 @@ def row(tag, *, delivery=False):
             assert src['tools'] or not drafts
             linked=[json.loads(m['content']).get('uncommitted',{}) for m in wire.get('messages',[])
                     if m['role']=='tool' and m.get('tool_call_id')==op['cid']]
+            selected=op['side'].get('sample',early)
+            def source(v):
+                s=v.get('source')
+                return s.get('evidence_id') if isinstance(s,dict) else s
             present=bool((txt or drafts) and any(v.get('text')==txt and v.get('draft_turn')==sid and
                          v.get('calls',[])==drafts and
-                         v.get('source')==early.get('source') for v in linked))
+                         source(v)==selected.get('source') for v in linked))
             if turn is not None and (txt or drafts):
                 assert present
             side=dict(timing=op['side'],reply=txt,also_in_next_input=present)

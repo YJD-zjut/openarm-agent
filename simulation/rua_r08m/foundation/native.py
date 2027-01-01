@@ -208,14 +208,26 @@ class Native:
                 self.samples.append(meta['public'])
             if extra:
                 self.emit('stream_exposure',**meta)
-                return
-            x['capture']=meta['public']
-            self.emit('early_exposure',**meta)
-            self.early_images=pics
-            if self.mode=='samples':
+            else:
+                x['capture']=meta['public']
+                self.emit('early_exposure',**meta)
+                self.early_images=pics
+            sample=meta['public']
+            if self.mode=='visual' and getattr(self.actor,'watch_visual',False):
+                if 'proposal_source' in x:
+                    return
+                from rua_r08f.spot import nominate, images
+                hits=nominate(sample.get('reprojected'))
+                if not hits:
+                    return
+                pics=images(s.run,stream.anchor,sample,pics)
+                x['proposal_source']=sample
+                self.emit('surface_read',cid=x['cid'],source=sample['evidence_id'],
+                          snapshot=sample['reprojected']['snapshot'],patches=hits)
+            elif extra or self.mode=='samples':
                 return
             make=visual_wire if self.mode=='visual' else draft_wire
-            self.future=make(self.primary,self.instructions,x['tool'],x['args'],x['capture'],pics)
+            self.future=make(self.primary,self.instructions,x['tool'],x['args'],sample,pics)
             # Only the isolated desktop read-side may use its alternate profile.
             # A draft is a separate inference. Keep the actor's effort, prompt
             # and complete image history, including the two images here.
@@ -266,12 +278,12 @@ class Native:
                   before_return=result['reply_ns']<=end,before_last_step=result['reply_ns']<=x['last_ns'])
         if reason:
             if reason=='format_error' and self.decline(i,r,'proposal'):
-                return dict(draft_turn=i,source=x['capture'],status='parser_refusal_not_dispatched')
+                return dict(draft_turn=i,source=x.get('proposal_source',x['capture']),status='parser_refusal_not_dispatched')
             self.terminal=reason
             return None
         msg=r['choices'][0]['message']
         item=dict(draft_turn=i,calls=possible_calls(msg),text=msg.get('content'),
-                  source=x['capture'],ready_before_last_step=result['reply_ns']<=x['last_ns'],
+                  source=x.get('proposal_source',x['capture']),ready_before_last_step=result['reply_ns']<=x['last_ns'],
                   status='Provisional only, never dispatched. Historical sample. Your next decision supersedes it.')
         self.pending.append(item)
         return item
