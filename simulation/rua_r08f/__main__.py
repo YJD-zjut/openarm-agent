@@ -42,7 +42,7 @@ def main(argv=None):
         parser.add_argument('--fixture',choices=['ordinary','north','pulse','unrelated','steady',*PROFILES],default='ordinary')
         parser.add_argument('--light-visual',action='store_true')
         parser.add_argument('--defer-visual',action='store_true')
-        parser.add_argument('--geometry',choices=['raw','bound','desk','area','batch','seeded'],default='raw')
+        parser.add_argument('--geometry',choices=['raw','bound','desk','area','batch','seeded','relative'],default='raw')
         parser.add_argument('--history',choices=['compact','archive','series','journal'],default='compact')
         parser.add_argument('--feedback',choices=['visual','samples','live','serial','off'],default='visual')
         return start(**vars(parser.parse_args(argv[3:])))

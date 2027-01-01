@@ -162,7 +162,8 @@ class LocalPilot(Pilot):
 
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False):
-    seeded=geometry=="seeded"
+    relative=geometry=='relative'
+    seeded=geometry=="seeded" or relative
     if seeded:
         geometry="batch"
     base=LocalPilot
@@ -178,6 +179,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         class Guide(BodyHints,base):
             batch=geometry=='batch'
         base=Guide
+    if relative:
+        from .relative import Relative
+        class RelativeDisplay(Relative,base):
+            pass
+        base=RelativeDisplay
     build=configure(base,observations='stream',lowering='encoder-ruckig',
                     history=history,feedback=feedback)
     if geometry in ('desk','area','batch'):
