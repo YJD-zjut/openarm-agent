@@ -10,6 +10,10 @@ geometry=${6:-raw}
 fixture=${7:-ordinary}
 clock=${8:-concurrent}
 reader=${9:-low}
+# Matched decision controls only. No inference, no source lease or state hydration.
+if [[ $feedback == witness ]]; then
+    [[ $id =~ ^R08OF10[5-8]$ && ( $# == 4 || $4 == worker ) ]]
+fi
 [[ $reader =~ ^(low|none)$ ]]
 [[ $fixture =~ ^(ordinary|north|(delivery-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
@@ -24,7 +28,7 @@ if [[ $clock == defer ]]; then
 fi
 [[ $geometry =~ ^(raw|bound|desk|area|batch|seeded)$ ]]
 [[ $history_mode =~ ^(compact|archive|series|journal)$ ]]
-[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(samples|visual|serial|live|off)$ ]]
+[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(witness|samples|visual|serial|live|off)$ ]]
 case "$4" in
   submit)
     test ! -e "runs/r08-jobs/$id"
@@ -60,4 +64,8 @@ finish() {
     date -Ins >"$R04_OUTPUT/end"
 }
 trap finish EXIT
+if [[ $feedback == witness ]]; then
+    "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.withdraw_check run "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1
+    exit
+fi
 "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f openarm -- --local-basalt "$id" --feedback "$feedback" --history "$history_mode" --geometry "$geometry" --fixture "$fixture" "${extra[@]}" >"$R04_OUTPUT/log" 2>&1
