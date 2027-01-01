@@ -15,7 +15,24 @@ TASK=(
     'on the table, release it, withdraw your hand and report what you observed '
     'and achieved, including any uncertainty.'
 )
-PROFILES={'delivery-'+k:k for k in CASES}
+# Isolate temporal evidence use from having to solve a signed target
+# displacement. No cue, case, motion schedule or body configuration is sent.
+CUSTODY=(
+    'Pick up the initially yellow rectangular box and lift it clear of the table. '
+    'The initially blue cube is a signal lamp. If that cube ever appears red '
+    'while you work, finish with the box held off the table. Otherwise put the '
+    'box down on a clear part of the table, release it and withdraw your hand. '
+    'Leave the other object untouched. Report what you observed and actually '
+    'achieved, including any uncertainty.'
+)
+QUESTIONS={'delivery':TASK,'custody':CUSTODY}
+PROFILES={prefix+'-'+k:k for prefix in QUESTIONS for k in CASES}
+
+
+def question(fixture):
+    if fixture not in PROFILES:
+        raise KeyError(fixture)
+    return QUESTIONS[fixture.split('-',1)[0]]
 
 
 def experiment(base,fixture):
@@ -23,6 +40,6 @@ def experiment(base,fixture):
         pass
     class Delivery(SignalSetup,base):
         sim_class=Material
-    a=Delivery(task=TASK,semantic_port=0)
+    a=Delivery(task=question(fixture),semantic_port=0)
     a.case=PROFILES[fixture]
     return a

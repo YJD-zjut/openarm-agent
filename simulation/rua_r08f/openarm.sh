@@ -19,7 +19,7 @@ elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|north|(delivery-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|((delivery|custody)-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then

@@ -21,8 +21,8 @@ def row(tag, *, delivery=False):
     assert [sha256(task.encode()).hexdigest()]==b['instruction_sha']
     assert 'initially blue cube' in task and (delivery or 'longer yellow box' in task)
     if delivery:
-        from .routing import PROFILES,TASK
-        assert task==TASK
+        from .routing import PROFILES,question
+        assert task==question(b['fixture'])
         b=dict(b,fixture=PROFILES[b['fixture']])
     assert config['case']==b['fixture'] and config['interval_s']==list(WINDOW)
     assert config['geom']==('block0' if b['fixture']=='unrelated' else 'block1')

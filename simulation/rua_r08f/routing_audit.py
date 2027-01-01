@@ -9,7 +9,7 @@ import lzma
 from pathlib import Path
 import sys
 
-from .routing import TASK,PROFILES
+from .routing import question,PROFILES
 from .reader_timeline import evidence
 from .episode_check import check
 from .light_review import compare
@@ -30,14 +30,15 @@ def shadow(tag):
     def load(name):return json.loads(raw(name))
     b=result['binding']
     case=PROFILES[b['fixture']]
+    task=question(b['fixture'])
     check(result['job']=='R08OF'+tag and not result['followup'],'job')
     scenario=load('fixture_config.json')
     check(scenario['case']==case and scenario['interval_s']==list(WINDOW) and
           scenario['geom']==('block0' if case=='unrelated' else 'block1'),'fixture')
-    check(b['instruction_sha']==[sha256(TASK.encode()).hexdigest()],'goal')
+    check(b['instruction_sha']==[sha256(task.encode()).hexdigest()],'goal')
     first=load('0.request.json')
-    check([m['content'] for m in first['messages'] if m['role']=='user' and isinstance(m['content'],str)]==[TASK],'task binding')
-    check('delivery-' not in str(first) and 'fixture_config' not in str(first),'hidden experimental field')
+    check([m['content'] for m in first['messages'] if m['role']=='user' and isinstance(m['content'],str)]==[task],'task binding')
+    check('delivery-' not in str(first) and 'custody-' not in str(first) and 'fixture_config' not in str(first),'hidden experimental field')
     hashes0=result['history'][0]
     check(hashes0['input_sha']==sha256(json.dumps(first,allow_nan=False).encode()).hexdigest(),'first request')
     raw('physics.npz')
