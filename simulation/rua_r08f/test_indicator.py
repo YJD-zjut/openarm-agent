@@ -49,8 +49,10 @@ class Indicator(unittest.TestCase):
         class Setup(SignalSetup,Parent):
             initial_feedback='visual'
 
-        for case in CASES:
+        for case,interval in [(c,w) for c in CASES for w in (WINDOW,(5.60,6.075))]:
             a=Setup()
+            if interval!=WINDOW:
+                a.signal_window=interval
             a.case=case
             s=Body()
             s.optical_change=False
@@ -64,14 +66,14 @@ class Indicator(unittest.TestCase):
                 s.run=Path(tmp)
                 a.started(s)
                 self.assertEqual(s.indicator,'block0' if case=='unrelated' else 'block1')
-                for t in (.45,*WINDOW,2.0):
+                for t in (.45,*interval,interval[1]+1):
                     s.d.time=t
                     s._integrate()
-                self.assertEqual([v[0] for v in s.check],[.45,*WINDOW,2.0])
+                self.assertEqual([v[0] for v in s.check],[.45,*interval,interval[1]+1])
                 for i,(_,c) in enumerate(s.check):
                     np.testing.assert_array_equal(c,initial[s.indicator] if i!=1 or case=='steady'
                                                   else [.89,.045,.025,1])
                 for k,v in colors.items():
                     np.testing.assert_array_equal(v.rgba,initial[k])
                 changes=[json.loads(l) for l in (s.run/'indicator.jsonl').read_text().splitlines()]
-                self.assertEqual(tuple(v['sim_s'] for v in changes),WINDOW)
+                self.assertEqual(tuple(v['sim_s'] for v in changes),interval)

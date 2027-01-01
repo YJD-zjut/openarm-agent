@@ -1,7 +1,7 @@
 """Frozen permissions, body and visible inputs across the optical controls."""
 from unittest import TestCase
 from rua_r08m.foundation.indicator import SignalMaterial
-from .routing import PROFILES,TASK,CUSTODY
+from .routing import PROFILES,TASK,CUSTODY,WINDOW,LATER
 from .desktop import local_actor
 
 
@@ -10,7 +10,7 @@ class Routing(TestCase):
         reference=local_actor('visual','journal','batch','ordinary',False,True)
         original=reference.setup()
         for name,case in PROFILES.items():
-            for mode,defer in (('visual',False),('visual',True),('samples',False)):
+            for mode,defer in (('visual',False),('visual',True),('samples',False),('live',False),('serial',False)):
                 with self.subTest(name=name,mode=mode,defer=defer):
                     actor=local_actor(mode,'journal','batch',name,defer,mode=='visual')
                     self.assertEqual(actor.system,reference.system)
@@ -21,7 +21,8 @@ class Routing(TestCase):
                                      [t.__name__ for t in reference.sim_class.__mro__])
                     cfg,tools,t,limit=actor.setup()
                     self.assertEqual((cfg,tools,limit),(original[0],original[1],original[-1]))
-                    self.assertEqual(t,CUSTODY if name.startswith("custody-") else TASK)
+                    self.assertEqual(t,TASK if name.startswith("delivery-") else CUSTODY)
+                    self.assertEqual(actor.signal_window,LATER if name.startswith("later-") else WINDOW)
                     self.assertNotIn('block0',t)
                     self.assertNotIn('block1',t)
                     self.assertNotIn(case,t)

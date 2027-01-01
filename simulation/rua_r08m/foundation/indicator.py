@@ -23,7 +23,8 @@ class SignalMaterial:
         # Integrate the inherited guarded body unchanged. The older R04
         # ordinary case does not change the appearance. Independent clock.
         if hasattr(self,'indicator'):
-            active=WINDOW[0]-1e-9<=self.d.time<WINDOW[1]-1e-9
+            lo,hi=self.indicator_interval
+            active=lo-1e-9<=self.d.time<hi-1e-9
             if active!=self.shown:
                 self.shown=active
                 colour=self.m.geom(self.indicator).rgba
@@ -45,10 +46,11 @@ class SignalSetup:
     def started(self,s):
         super().started(s)
         assert not s.optical_change
+        s.indicator_interval=getattr(self,"signal_window",WINDOW)
         s.shown=False
         s.switch_on=self.case!='steady'
         s.indicator='block0' if self.case=='unrelated' else 'block1'
-        put(s.run/'fixture_config.json',dict(case=self.case,geom=s.indicator,interval_s=WINDOW,
+        put(s.run/'fixture_config.json',dict(case=self.case,geom=s.indicator,interval_s=s.indicator_interval,
             at_start_s=s.d.time,default_feedback=self.initial_feedback,
             source='RGB material only. No indicator metadata in model input.'))
 

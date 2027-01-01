@@ -209,7 +209,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         build.sim_class=Seeded
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
-    if fixture.startswith(('delivery-','custody-')):
+    if fixture.startswith(('delivery-','custody-','later-')):
         from .routing import experiment
         actor=experiment(build,fixture)
     elif fixture in ('ordinary','north'):

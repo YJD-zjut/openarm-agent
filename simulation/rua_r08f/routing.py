@@ -3,7 +3,7 @@
 The model may choose any action, observation or stopping strategy. All scene
 changes use the existing simulation-clock fixture, never object motion.
 """
-from rua_r08m.foundation.indicator import CASES, SignalSetup, SignalMaterial
+from rua_r08m.foundation.indicator import CASES, SignalSetup, SignalMaterial, WINDOW
 
 
 TASK=(
@@ -25,8 +25,17 @@ CUSTODY=(
     'Leave the other object untouched. Report what you observed and actually '
     'achieved, including any uncertainty.'
 )
-QUESTIONS={'delivery':TASK,'custody':CUSTODY}
+# Same clock and duration as the early treatment, shifted by five s.
+# Like WINDOW, this is an experimental fixture only. Never a control timeout.
+LATER=tuple(t+5 for t in WINDOW)
+QUESTIONS={'delivery':TASK,'custody':CUSTODY,'later':CUSTODY}
 PROFILES={prefix+'-'+k:k for prefix in QUESTIONS for k in CASES}
+
+
+def window(fixture):
+    if fixture not in PROFILES:
+        raise KeyError(fixture)
+    return LATER if fixture.startswith('later-') else WINDOW
 
 
 def question(fixture):
@@ -40,6 +49,7 @@ def experiment(base,fixture):
         pass
     class Delivery(SignalSetup,base):
         sim_class=Material
+        signal_window=window(fixture)
     a=Delivery(task=question(fixture),semantic_port=0)
     a.case=PROFILES[fixture]
     return a
