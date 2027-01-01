@@ -79,7 +79,7 @@ class SurfaceServo(PatchTrack):
         self.last=None
         self.proposal=None
 
-    def visible(self,frame,v):
+    def visible(self,v):
         """The new centre must project inside the original measured footprint."""
         q=self.tracker.project_world_to_pixel(axes.T@(np.array(v['top'])-table),self.K,self.E)
         if q is None:
@@ -121,7 +121,7 @@ class SurfaceServo(PatchTrack):
                 v=found[0]
                 delta=np.subtract(v['top'],self.initial)
                 out.update(measured_top=v['top'],measured_mm=(delta*1000).tolist())
-                if self.visible(frame,v):
+                if self.visible(v):
                     hit=v
                     return TrackUpdate('recheck',prompt=self.anchor.prompt)
                 if farther>len(depths)/2:

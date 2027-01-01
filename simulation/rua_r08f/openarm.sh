@@ -21,7 +21,7 @@ elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200)$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|north|redirect|redirect_short|notice|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|redirect|redirect_short|notice|shadow|drift|depart|bystander|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then
@@ -40,7 +40,11 @@ if [[ $feedback == gpt ]];then
     [[ ( $id == R08OF205 && $fixture == ordinary ) ||
        ( $id == R08OF207 && $fixture == redirect ) ||
        ( $id == R08OF208 && $fixture == notice ) ||
-       ( $id == R08OF210 && $fixture == redirect_short ) ]]
+       ( $id == R08OF210 && $fixture == redirect_short ) ||
+       ( $id == R08OF213 && $fixture == shadow ) ||
+       ( $id == R08OF214 && $fixture == drift ) ||
+       ( $id == R08OF215 && $fixture == depart ) ||
+       ( $id == R08OF216 && $fixture == bystander ) ]]
     [[ $history_mode == receipts && $geometry == seeded &&
        $clock == concurrent && $reader == low && $workspace == coder ]]
     [[ $HTTPS_PROXY =~ ^http://(127\.0\.0\.1|localhost):[0-9]+/?$ ]]

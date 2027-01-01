@@ -219,7 +219,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         from .arm_cell import interface
         base=interface(base,notebook=workspace in ('notebook','indexed','duplex'),
                        project_cells=workspace in ('indexed','duplex'),early=workspace=='duplex')
-    if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in ('ordinary','north','redirect','redirect_short','notice'):
+    if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in ('ordinary','north','redirect','redirect_short','notice','shadow','drift','depart','bystander'):
         raise ValueError('code request registered for relocation only')
     receipts=history=='receipts'
     if receipts:
@@ -260,7 +260,12 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     if fixture.startswith(('delivery-','custody-','later-','latest-')):
         from .routing import experiment
         actor=experiment(build,fixture)
-    elif fixture in ('ordinary','north','redirect','redirect_short','notice'):
+    elif fixture in ('ordinary','north','redirect','redirect_short','notice','shadow','drift','depart','bystander'):
+        if fixture in ('shadow','drift','depart','bystander'):
+            if not coder:
+                raise ValueError('tracking comparison requires the program surface')
+            from .follow import bind
+            build=bind(build,fixture)
         if fixture in ('redirect','redirect_short','notice'):
             if not coder:
                 raise ValueError('operator comparison requires the program surface')

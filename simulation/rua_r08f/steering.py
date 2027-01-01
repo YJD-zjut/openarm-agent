@@ -126,6 +126,8 @@ class SteeredApproach:
             stage['braking']['end']=pose(self.d)
             self.control_event('approach_interrupted',state=stage['braking']['end'],
                                mode=stage['braking']['mode'])
+            if self.steering.peek().kind=='target_moved':
+                raise ValueError('visual_target_changed')
             raise ValueError('approach_interrupted_for_new_instruction')
         return result
 
@@ -161,16 +163,23 @@ class SteeredCell(ArmCell):
         if self.prefix is not None:
             raise RuntimeError('unreconciled live response')
         if self.channel.has_pending():
-            self.retire(turn=i,calls=[],reason='user_steer')
+            self.retire(turn=i,calls=[],reason=self.channel.peek().kind)
             if self.timeline:
                 self.timeline.anchor=None
             for item in self.channel.drain():
-                self.notices.append(item.message)
+                if item.kind=='user_steer':
+                    self.notices.append(item.message)
+                else:
+                    self.emit('visual_invalidation_delivered',turn=i,kind=item.kind)
         for msg in self.notices:
             hist.append(dict(role='user',content=msg))
             self.emit('operator_delivered',turn=i,message=msg)
         self.notices.clear()
         return super().prepare(i,data,hist)
+
+    def superseded_reason(self):
+        event=self.channel.peek()
+        return 'visual_target_changed' if event and event.kind=='target_moved' else 'new_instruction'
 
     def invoke(self,i,cid,tool,args):
         # Multiple envelopes can share a single old response. Always reconcile
@@ -178,17 +187,17 @@ class SteeredCell(ArmCell):
         if self.channel.has_pending() and self.prefix is None:
             self.envelopes.pop(cid,None)
             self.emit('superseded',turn=i,cid=cid,tool=tool)
-            return dict(status='not_started',dispatched=False,reason='new_instruction')
+            return dict(status='not_started',dispatched=False,reason=self.superseded_reason())
         return super().invoke(i,cid,tool,args)
 
     def rpc(self,i,cid,trail,images,name,params,*,live=None):
         if self.channel.has_pending():
-            return dict(status='not_started',reason='new_instruction')
+            return dict(status='not_started',reason=self.superseded_reason())
         r=super().rpc(i,cid,trail,images,name,params,live=live)
         if self.channel.has_pending():
             # Even a normally completed, noninterruptible operation cannot
             # authorize a new suffix after the old task was superseded.
-            r.update(status='stopped',reason='new_instruction')
+            r.update(status='stopped',reason=self.superseded_reason())
             self.emit('suffix_invalidated',turn=i,parent=cid,component=r.get('id'))
         return r
 

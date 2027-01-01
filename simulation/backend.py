@@ -669,6 +669,12 @@ class Sim:
                 view = getattr(self,"view_plans",{}).get(args["preview_id"])
                 if view is not None:
                     self.move(view,.044,"inspect")
+                # An optional fresh surface estimate supplies a hypothesis,
+                # never permission to descend. Require original wrist match,
+                # binding, agreement, IK, and live contact guards below.
+                update = getattr(self, "tracked_grasp_center", None)
+                if update is not None:
+                    center = update(center)
                 fresh = self.get_robot_snapshot()
                 visual = self.inspect_scene()
                 op["alignment"] = dict(
@@ -687,6 +693,8 @@ class Sim:
                 q2 = self.planner.ik(goal, q)
                 if q2 is None:
                     raise ValueError("alignment_ik")
+                if update is not None:
+                    u = self.tracked_lift(u, q2, goal, fresh["snapshot_id"])
                 self.move(q2, 0.044, "alignment")
                 self.arm_contact()
                 self.move(q2, 0.012, "close")
