@@ -11,7 +11,9 @@ fixture=${7:-ordinary}
 clock=${8:-concurrent}
 reader=${9:-low}
 # Matched decision controls only. No inference, no source lease or state hydration.
-if [[ $feedback == witness ]]; then
+if [[ $feedback == optical ]]; then
+    [[ $id =~ ^R08OF(109|110|111)$ && ( $# == 4 || $4 == worker ) ]]
+elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF10[5-8]$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
@@ -28,7 +30,7 @@ if [[ $clock == defer ]]; then
 fi
 [[ $geometry =~ ^(raw|bound|desk|area|batch|seeded)$ ]]
 [[ $history_mode =~ ^(compact|archive|series|journal)$ ]]
-[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(witness|samples|visual|serial|live|off)$ ]]
+[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(optical|witness|samples|visual|serial|live|off)$ ]]
 case "$4" in
   submit)
     test ! -e "runs/r08-jobs/$id"
@@ -64,6 +66,10 @@ finish() {
     date -Ins >"$R04_OUTPUT/end"
 }
 trap finish EXIT
+if [[ $feedback == optical ]]; then
+    "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.optical_probe "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1
+    exit
+fi
 if [[ $feedback == witness ]]; then
     "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.withdraw_check run "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1
     exit
