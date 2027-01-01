@@ -83,7 +83,7 @@ def interface(base):
             q=super().prepare(i,data,hist)
             if self.window!='journal':
                 return q
-            output,info=project(q['messages'])
+            output,info=referenced(q["messages"],self.receipts)
             if info is None:
                 return q
             self.emit('same_op_view',turn=i,attempt=info['attempt_id'],sources=info['evidence_ids'])
@@ -91,3 +91,41 @@ def interface(base):
     class WithView(base):
         runtime_class=Annotated
     return WithView
+
+
+def referenced(messages,receipts):
+    """Bind each *region*, not object identity, to the original visible surface.
+
+    Keep the two old operating modes unchanged. No controller handles, truth,
+    natural-language guesses, downstream labels or model-private text here.
+    """
+    _,info=project(messages)
+    if not info:
+        return messages,None
+    try:
+        anchor=info['anchor_snapshot']
+        # Only original normal camera results, not historical full-receipt
+        # echoes. Multiple matches are ambiguous, fall back to normal journal.
+        ref,=[v for v in receipts.values() if v.get('snapshot_id')==anchor
+              and v.get('surfaces',{}).get('d415') and v.get('clock',{}).get('sample_s') is not None]
+        v=json.loads(messages[-5]['content'])
+        if (not known(ref) or ref['operation_number']+1!=v['operation_number'] or
+                round(ref['clock']['sample_s'],6)!=info['at_s']):
+            return messages,None
+        groups=[]
+        for j,(row,series) in enumerate(zip(ref['surfaces']['d415'],info['by_source_patch'],strict=True)):
+            if any(len(row[k])!=n for k,n in [('rgb',3),('span',2),('uv',2)]):
+                return messages,None
+            # Measurements may be on a subset of rays, so show both initial
+            # regions and per-sample reference colours instead of equating them.
+            groups.append(dict(original_region=j,initial_RGB=row['rgb'],center_px=row['uv'],
+                         span_m=row['span'],samples=series))
+        if not groups:
+            return messages,None
+        body={k:v for k,v in info.items() if k!='by_source_patch'}
+        body['regions']=groups
+        last=messages[-1]
+        text=dict(type='text',text=PREFIX+compact(body))
+        return [*messages[:-1],dict(last,content=[*last['content'],text])],body
+    except (IndexError,KeyError,TypeError,ValueError,AttributeError):
+        return messages,None

@@ -49,3 +49,19 @@ class TraceView(unittest.TestCase):
     def test_no_motion_scope(self):
         for m in [[],shared()[1:],shared()+[dict(role='user',content='another goal')]]:
             self.assertIs(project(m)[0],m)
+
+    def test_binding_does_not_claim_identity(self):
+        from .trace_view import referenced
+        m=shared()
+        row=dict(rgb=[80,40,7],span=[.1,.02],uv=[28,43],name='EVAL_ONLY')
+        ref=dict(snapshot_id='s',surfaces=dict(d415=[row,dict(row,uv=[21,73])]),
+                 clock=dict(sample_s=0),operation_number=1)
+        q,n=referenced(m,{'a':ref})
+        self.assertEqual(n['regions'][1]['center_px'],[21,73])
+        self.assertEqual(n['regions'][0]['samples'],[[2,[17,50,170],[200,33,44]],None])
+        self.assertNotIn('EVAL_ONLY',str(q))
+        self.assertEqual(q[-1]['content'][:-1],m[-1]['content'])
+        for bad in ({},{'a':ref,'b':ref},{'b':dict(ref,operation_number=0)},
+                    {'a':dict(ref,clock={'sample_s':1.})},{'a':dict(ref,surfaces=dict(d415=[row]))},
+                    {'a':dict(ref,partial=True)}):
+            self.assertIs(referenced(m,bad)[0],m)

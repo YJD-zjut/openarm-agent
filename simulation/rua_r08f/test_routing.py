@@ -1,7 +1,7 @@
 """Frozen permissions, body and visible inputs across the optical controls."""
 from unittest import TestCase
 from rua_r08m.foundation.indicator import SignalMaterial
-from .routing import PROFILES,TASK,CUSTODY,WINDOW,LATER
+from .routing import PROFILES,TASK,CUSTODY,WINDOW,LATER,CURRENT
 from .desktop import local_actor
 
 
@@ -21,8 +21,8 @@ class Routing(TestCase):
                                      [t.__name__ for t in reference.sim_class.__mro__])
                     cfg,tools,t,limit=actor.setup()
                     self.assertEqual((cfg,tools,limit),(original[0],original[1],original[-1]))
-                    self.assertEqual(t,TASK if name.startswith("delivery-") else CUSTODY)
-                    self.assertEqual(actor.signal_window,LATER if name.startswith("later-") else WINDOW)
+                    self.assertEqual(t,TASK if name.startswith("delivery-") else CURRENT if name.startswith("latest-") else CUSTODY)
+                    self.assertEqual(actor.signal_window,LATER if name.startswith(("later-","latest-")) else WINDOW)
                     self.assertNotIn('block0',t)
                     self.assertNotIn('block1',t)
                     self.assertNotIn(case,t)

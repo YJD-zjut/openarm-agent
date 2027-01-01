@@ -195,6 +195,10 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         base=interface(base,notebook=workspace in ('notebook','indexed'),project_cells=workspace=='indexed')
     if workspace in ('request','notebook','indexed') and fixture not in ('ordinary','north'):
         raise ValueError('code request registered for relocation only')
+    if history=='surface':
+        from .trace_view import interface as reference
+        base=reference(base)
+        history='journal'
     watch=history=='watch'
     if watch:
         if feedback!='visual':
@@ -218,7 +222,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         build.sim_class=Seeded
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
-    if fixture.startswith(('delivery-','custody-','later-')):
+    if fixture.startswith(('delivery-','custody-','later-','latest-')):
         from .routing import experiment
         actor=experiment(build,fixture)
     elif fixture in ('ordinary','north'):

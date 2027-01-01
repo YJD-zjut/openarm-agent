@@ -25,17 +25,19 @@ CUSTODY=(
     'Leave the other object untouched. Report what you observed and actually '
     'achieved, including any uncertainty.'
 )
+CURRENT=CUSTODY.replace('ever appears red while you work',
+                        'appears red in the latest snapshot after the lift')
 # Same clock and duration as the early treatment, shifted by five s.
 # Like WINDOW, this is an experimental fixture only. Never a control timeout.
 LATER=tuple(t+5 for t in WINDOW)
-QUESTIONS={'delivery':TASK,'custody':CUSTODY,'later':CUSTODY}
+QUESTIONS={'delivery':TASK,'custody':CUSTODY,'later':CUSTODY,'latest':CURRENT}
 PROFILES={prefix+'-'+k:k for prefix in QUESTIONS for k in CASES}
 
 
 def window(fixture):
     if fixture not in PROFILES:
         raise KeyError(fixture)
-    return LATER if fixture.startswith('later-') else WINDOW
+    return LATER if fixture.startswith(('later-','latest-')) else WINDOW
 
 
 def question(fixture):

@@ -38,7 +38,7 @@ def shadow(tag):
     check(b['instruction_sha']==[sha256(task.encode()).hexdigest()],'goal')
     first=load('0.request.json')
     check([m['content'] for m in first['messages'] if m['role']=='user' and isinstance(m['content'],str)]==[task],'task binding')
-    check('delivery-' not in str(first) and 'custody-' not in str(first) and 'later-' not in str(first) and 'fixture_config' not in str(first),'hidden experimental field')
+    check('delivery-' not in str(first) and 'custody-' not in str(first) and 'later-' not in str(first) and 'latest-' not in str(first) and 'fixture_config' not in str(first),'hidden experimental field')
     hashes0=result['history'][0]
     check(hashes0['input_sha']==sha256(json.dumps(first,allow_nan=False).encode()).hexdigest(),'first request')
     raw('physics.npz')
@@ -88,7 +88,7 @@ def shadow(tag):
             raw_image=h in result['history'][i]['image_sha']
             seq=any(e[1]==s['source'] for e in (item.get('sequence') or {}).get('samples',[]))
             timing={}
-            if b['fixture'].startswith('later-') or b['feedback'] in ('live','serial') or b['history'] in ('glance','watch'):
+            if b['fixture'].startswith('later-') or b['feedback'] in ('live','serial') or b['history'] in ('glance','watch','surface'):
                 sid=s['source']
                 frame,=[e for e in trace if e.get('public',{}).get('evidence_id')==sid]
                 t=frame['published_ns']

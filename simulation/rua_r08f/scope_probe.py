@@ -13,11 +13,9 @@ from .area_probe import fact,proposal
 from .desktop import Desktop,enc
 from .episode_check import check
 from .openarm_audit import assert_binding,images,digest
-from .routing import CUSTODY
-from .trace_view import project
+from .routing import CUSTODY, CURRENT
+from .trace_view import project,referenced
 
-CURRENT=CUSTODY.replace('ever appears red while you work',
-                        'appears red in the latest snapshot after the lift')
 CASES={
     # tag: original run, request, latest-only, transpose
     '149':('141',4,False,False),'150':('141',4,True,False),
@@ -25,6 +23,8 @@ CASES={
     '153':('144',5,False,False),'154':('144',5,False,True),
     '155':('143',4,False,False),'156':('143',4,False,True),
     '157':('147',5,False,False),'158':('147',5,False,True),
+    '159':('141',4,False,True),'160':('141',4,True,True),
+    '161':('143',4,False,True),'162':('147',5,False,True),
 }
 
 
@@ -42,7 +42,12 @@ def inputs(tag):
         ms[1]=dict(ms[1],content=CURRENT)
     note=None
     if view:
-        ms,note=project(ms)
+        if int(tag)>=159:
+            old=fact(base,'1.wire')
+            snapshot=[m for m in old['messages'] if m['role']=='tool']
+            ms,note=referenced(ms,{m['tool_call_id']:json.loads(m['content']) for m in snapshot})
+        else:
+            ms,note=project(ms)
         check(note and len(ms[-1]['content'])==5,'not eligible')
         q=dict(q,messages=ms)
     check(images(original)==images(q),'different image payload/order')

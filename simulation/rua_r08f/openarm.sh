@@ -14,12 +14,12 @@ workspace=${10:-off}
 [[ $workspace =~ ^(off|offer|request|notebook|indexed)$ ]]
 # Matched decision controls only. No inference, no source lease or state hydration.
 if [[ $feedback == optical ]]; then
-    [[ $id =~ ^R08OF(109|110|111|128|129|130|131|149|15[0-8])$ && ( $# == 4 || $4 == worker ) ]]
+    [[ $id =~ ^R08OF(109|110|111|128|129|130|131|149|15[0-9]|16[0-2])$ && ( $# == 4 || $4 == worker ) ]]
 elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|north|((delivery|custody|later)-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then
@@ -31,7 +31,7 @@ if [[ $clock == defer ]]; then
     extra+=(--defer-visual)
 fi
 [[ $geometry =~ ^(raw|bound|desk|area|batch|seeded|relative)$ ]]
-[[ $history_mode =~ ^(compact|archive|series|journal|glance|watch)$ ]]
+[[ $history_mode =~ ^(compact|archive|series|journal|glance|watch|surface)$ ]]
 [[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(optical|witness|samples|visual|serial|live|off)$ ]]
 case "$4" in
   submit)
@@ -69,7 +69,7 @@ finish() {
 }
 trap finish EXIT
 if [[ $feedback == optical ]]; then
-    if [[ $id =~ ^R08OF(149|15[0-8])$ ]]; then
+    if [[ $id =~ ^R08OF(149|15[0-9]|16[0-2])$ ]]; then
         "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.scope_probe run "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1
         exit
     fi
