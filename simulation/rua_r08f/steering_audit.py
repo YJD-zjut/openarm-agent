@@ -34,7 +34,7 @@ def audit(path,job,report,trace):
                   old_return_s=motion['returned_s'],early_rpc=bool(rows('prefix_admitted',cid=cid)),
                   input_before_last_payload_ms=(seal['last_payload_ns']-event['host_ns'])/1e6,
                   input_to_rpc_end_ms=(motion['returned_ns']-event['host_ns'])/1e6)
-    if fixture=='redirect':
+    if fixture in ('redirect','redirect_short'):
         mark=one(rows('suffix_invalidated',component=cid))
         assert mark['parent']==commit['parent'] and mark['host_ns']>=motion['returned_ns']
         assert not [v for v in rows('program_component',turn=t) if v['host_ns']>event['host_ns']]
@@ -52,7 +52,7 @@ def audit(path,job,report,trace):
             assert body[-1]==dict(role='user',content=msg)
             assert sum(v.get('content')==msg for v in body)==1
             receipt=one([m for m in body if m.get('tool_call_id')==commit['parent']])
-            if fixture=='redirect':
+            if fixture in ('redirect','redirect_short'):
                 import json
                 value=json.loads(receipt['content'])
                 assert any(x['id']==cid and x['result'].get('attempt_id')==old['attempt']
@@ -70,7 +70,7 @@ def audit(path,job,report,trace):
     stage=one([x for x in read(path/'stages.json') if 'braking' in x])
     brake=stage['braking']
     end=brake['end']
-    assert fixture=='redirect' and interrupted['state']==end
+    assert fixture in ('redirect','redirect_short') and interrupted['state']==end
     assert old['status']=='stopped' and old['partial'] and not old['halted']
     assert old['reason']=='approach_interrupted_for_new_instruction'
     assert stage['label']=='approach' and stage['finished_time']==end['sim_s']==motion['returned_s']

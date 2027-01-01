@@ -40,6 +40,22 @@ class Braking(TestCase):
             with self.assertRaises(ValueError):
                 stop_reference(3100,tick)
 
+    def test_rescaled_brake_obeys_velocity_and_endpoint(self):
+        for base,tick in ((650,50),(1000,200),(2981,650),(3100,2150)):
+            x,meta=profile(base)
+            p,info=stop_reference(base,tick,short=True)
+            bounds=info['path_bounds_vaj']
+            self.assertEqual(p[0],x[tick,0])
+            self.assertLess(p[-1],1.)
+            self.assertTrue((np.diff(p)>0).all())
+            self.assertEqual(bounds[0],meta['path_bounds_vaj'][0])
+            np.testing.assert_allclose(bounds,[1.5e3/base,6e6/(base*650),12e9/(base*650**2)])
+            self.assertTrue((np.array(info['path_peak_vaj'])<=np.array(bounds)*(1+1e-9)).all())
+            if base==2981:
+                self.assertLess(info['brake_ms'],stop_reference(base,tick)[1]['brake_ms'])
+        with self.assertRaises(ValueError):
+            stop_reference(2981,4133,short=True)
+
     def test_empty_only_fresh_and_second_sweep(self):
         a=np.r_[np.zeros(7),.044]
         b=np.r_[np.linspace(.1,.3,7),.044]
@@ -85,7 +101,7 @@ class Operator(TestCase):
         self.calls=[]
 
     def test_no_operator_leak(self):
-        for fixture in ['notice','redirect','ordinary']:
+        for fixture in ['notice','redirect','redirect_short','ordinary']:
             actor=local_actor('samples','receipts','seeded',fixture,workspace='coder')
             cfg,tools,task,_=actor.setup()
             self.assertEqual(actor.system,self.actor.system)

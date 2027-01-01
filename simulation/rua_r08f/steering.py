@@ -22,31 +22,48 @@ TEXT={
     'notice': 'The operator display has connected. Your task is unchanged.',
 }
 DELAY_MS=650
+MIN_SEGMENT_MS=650  # Sim.move duration floor, not a dwell or reaction time
+TEXT['redirect_short']=TEXT['redirect']
 
 
-def stop_reference(base, tick):
+def stop_reference(base, tick, *, short=False):
     """Sample position, velocity and acceleration in the *same* path coordinate."""
     buf,meta=profile(base)
     if not 0<tick<len(buf)-1:
         raise ValueError('no_remaining_path')
     pva=buf[tick]
+    unit=MIN_SEGMENT_MS if short else base
+    if base<unit:
+        raise ValueError('segment_duration')
+    # Path distance in units traversable at the same nominal speed on
+    # a minimum-length segment. Rebase at the actual knot for bitwise
+    # agreement there. Use Ruckig itself for both velocity-mode solves.
+    scale=base/unit
+    start=pva.copy()
+    if short:
+        start[0]=0.
+        start[1:]*=scale
     f=load().brake_ms
-    n=f(base,pva.ctypes.data,None,0)
+    n=f(unit,start.ctypes.data,None,0)
     if n<=0 or n>=len(buf)-1-tick:
         raise ValueError('no_earlier_stop')
     tail=np.empty((n+1,3),np.float64)
-    if f(base,pva.ctypes.data,tail.ctypes.data,n)!=n or not np.isfinite(tail).all():
+    if f(unit,start.ctypes.data,tail.ctypes.data,n)!=n or not np.isfinite(tail).all():
         raise ValueError('brake_calculation')
+    bounds=np.array(meta['path_bounds_vaj'])*[1.,scale,scale**2]
+    if short:
+        tail/=scale
+        tail[:,0]+=pva[0]
     p,v,a=tail.T
     # Ruckig velocity mode does not impose a position or velocity bound.
     peak=np.array([abs(v).max(),abs(a).max(),abs(np.diff(a)).max()/.001])
     if not (np.allclose(tail[0],pva,atol=1e-10,rtol=0) and
             np.allclose(tail[-1,1:],0.,atol=1e-10,rtol=0) and
             np.all(np.diff(p)>0) and np.min(v)>=-1e-10 and p[-1]<1. and
-            np.all(peak<=np.array(meta['path_bounds_vaj'])*(1+1e-9))):
+            np.all(peak<=bounds*(1+1e-9))):
         raise ValueError('brake_envelope')
     info=dict(tick=tick,brake_ms=n,pva=pva.tolist(),fraction=float(p[-1]),
-              path_peak_vaj=peak.tolist(),path_bounds_vaj=meta['path_bounds_vaj'])
+              path_peak_vaj=peak.tolist(),path_bounds_vaj=bounds.tolist(),reference_unit_ms=unit)
     return tail[:,0],info
 
 
@@ -58,7 +75,7 @@ def stop_commands(s,stage,a,b,tick):
             or a.shape!=(8,) or b.shape!=(8,) or a[7]!=b[7]
             or a[7]!=s.m.actuator_ctrlrange[15,1] or s.m.opt.timestep!=.001):
         raise ValueError('ineligible_approach')
-    p,info=stop_reference(clock['baseline_ms'],tick)
+    p,info=stop_reference(clock['baseline_ms'],tick,short=getattr(s,'short_brake',False))
     commands=a+(b-a)*p[:,None]
     limits=s.m.actuator_ctrlrange[8:]
     if not (np.array_equal(commands[0],s.d.ctrl[8:]) and
@@ -131,7 +148,7 @@ class SteeredCell(ArmCell):
             category=self.actor.operator_input
             msg=TEXT[category]
             t=monotonic_ns()
-            if category=='redirect':
+            if category in ('redirect','redirect_short'):
                 self.channel.push_steering(msg,turn=x['turn'],cid=x['cid'])
             else:
                 self.notices.append(msg)
@@ -180,7 +197,7 @@ def bind(build,fixture):
     if fixture not in TEXT:
         raise ValueError('operator fixture')
     class Body(SteeredApproach,build.sim_class):
-        pass
+        short_brake=fixture=='redirect_short'
     class Pilot(build):
         operator_input=fixture
         runtime_class=SteeredCell

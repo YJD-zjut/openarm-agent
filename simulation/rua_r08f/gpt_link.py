@@ -15,7 +15,7 @@ MODEL='gpt-6.3-astra'
 BUDGET=32
 OUTPUT=4096
 ACCOUNTING=131072
-TRIALS={'R08OF205':'ordinary','R08OF207':'redirect','R08OF208':'notice'}
+TRIALS={'R08OF205':'ordinary','R08OF207':'redirect','R08OF208':'notice','R08OF210':'redirect_short'}
 
 
 def check_request(doc):

@@ -67,6 +67,14 @@ class Early(TestCase):
         self.c.accept(0,msg)
         return self.c.invoke(0,'A','workspace',args)
 
+    def test_end_only_camera_does_not_occupy_model_slot(self):
+        self.c.mode='end'
+        self.result=dict(status='completed')
+        r=self.go("q=call('execute_grasp_attempt',preview_id='p')\nresult=q")
+        self.assertEqual(self.calls,['execute_grasp_attempt'])
+        self.assertEqual(r['status'],'program_returned')
+        self.assertEqual(len(self.marks('prefix_admitted')),1)
+
     def test_owner_and_reader_overlap_no_replay(self):
         r=self.go("q=call('get_robot_state')\nresult=q['measurement']+9")
         self.assertEqual(self.calls,['get_robot_state'])

@@ -193,7 +193,7 @@ class ArmCell(Native):
         while cell.pending and 'call' in cell.pending:
             # Live/visual/serial writes may require the same model slot. Keep
             # the full behavior of these modes by deferring just that RPC.
-            if self.mode not in ('off','samples') and cell.pending['call'] in self.actor.writes:
+            if self.mode not in ('off','samples','end') and cell.pending['call'] in self.actor.writes:
                 return
             if done.is_set():
                 return
