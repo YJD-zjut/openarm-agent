@@ -1,4 +1,4 @@
-"""F237 fixed policy prefix. New simulation only, with the existing native writer."""
+"""F237/239 fixed policy prefix. New simulation only, with the existing native writer."""
 from io import BytesIO
 import json
 import os
@@ -58,7 +58,8 @@ def source():
 
 def run():
     job=Path(os.environ['R04_OUTPUT'])
-    check(__debug__ and job.name=='R08OF237','control identity')
+    check(__debug__ and job.name in ('R08OF237','R08OF239'),'control identity')
+    fit=job.name=='R08OF239'
     src,get,rows,bank=source()
     policy=local_actor('samples','journal','seeded','ordinary',workspace='duplex')
     class Angled(Routed,policy.sim_class):
@@ -71,7 +72,7 @@ def run():
     sim=policy.sim_class(cfg)
     print(job.name,sim.run.name,flush=True)
     journal=dict(job=job.name,source=src.name,run=sim.run.name,developer=True,model_calls=0,
-                 code=(job/'code').read_text().strip(),score=None)
+                 code=(job/'code').read_text().strip(),score=None,fit_wrist=fit)
     put(job/'origin.json',journal)
     events=dict(observations=[],requests=[],calls=[],search=[])
     policy.started(sim)
@@ -114,6 +115,8 @@ def run():
                 remember(prev,new,seen)
         r=rows[-1]
         args=rebind(r['args'],seen)
+        if fit:
+            args['fit_wrist']=True
         stamp=sim.d.time
         old=json.loads(get(r['args']['snapshot_id']+'.json'))
         check(old['sim_time']==stamp and old['joint_state']==sim.get_robot_state()['joint_state'],
@@ -124,12 +127,18 @@ def run():
         check(query_state(sim)==before,'preview changed scene')
         def prefix(a):
             return [{k:y for k,y in x.items() if k not in ('snapshot_id','entry_search')} for x in a]
-        check(json.loads(json.dumps(prefix(sim.candidates[pos:pos+65])))==prefix(bank),'different search')
+        attempts=sim.candidates[pos:]
+        equal=json.loads(json.dumps(prefix(attempts[:65])))==prefix(bank)
+        journal['original_search_equal']=equal
+        if not fit:
+            check(equal,'different search')
+        else:
+            check([v['seed'] for v in attempts[:64]]==[v['seed'] for v in bank[:64]],'seed order')
         journal.update(encoder_equal=True,at_s=stamp,original_count=len(bank),
                        attempts=len(sim.candidates)-pos,preview=offer)
         options=offer.get('options',[])
         if options:
-            check(options[0].get('orientation_source')=='supplemental_projected_width','type')
+            check(options[0].get('orientation_source')=='supplemental_projected_width' or fit,'type')
             result=call(13,'execute_grasp_attempt',dict(preview_id=options[0]['preview_id'],
                          after_operation=len(sim.ops)))
             journal['effect']={k:result.get(k) for k in

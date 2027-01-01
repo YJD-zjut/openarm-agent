@@ -18,7 +18,7 @@ if [[ $feedback == drift ]]; then
 elif [[ $feedback == optical ]]; then
     [[ $id =~ ^R08OF(109|110|111|128|129|130|131|149|15[0-9]|16[0-2])$ && ( $# == 4 || $4 == worker ) ]]
 elif [[ $feedback == witness ]]; then
-    [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200|22[2-9]|23[017])$ && ( $# == 4 || $4 == worker ) ]]
+    [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200|22[2-9]|23[0179])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
 [[ $fixture =~ ^(ordinary|north|redirect|redirect_short|redirect_routed|notice|shadow|drift|depart|bystander|reframe|fast_depart|moving_pair|still_pair|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
@@ -109,7 +109,7 @@ if [[ $feedback == optical ]]; then
     exit
 fi
 if [[ $feedback == witness ]]; then
-    if [[ $id == R08OF237 ]]; then
+    if [[ $id == R08OF237 || $id == R08OF239 ]]; then
         "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.angle_check >"$R04_OUTPUT/log" 2>&1
         exit
     fi
