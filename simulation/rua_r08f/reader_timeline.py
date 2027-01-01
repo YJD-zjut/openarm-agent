@@ -48,10 +48,21 @@ def chain(op, interval, exposure, reply, actor=None, query=None, answer=None, re
     out['read']=q
     if actor is not None:
         check(join<=actor['submit_ns'],'reply after actor request')
-        linked=[json.loads(v['content']).get('uncommitted',{}) for v in request['messages']
-                if v.get('role')=='tool' and v['tool_call_id']==op['cid']]
+        linked=[]
+        parent_ids={c['id'] for m in request['messages'] for c in m.get('tool_calls') or []
+                    if c['function']['name']=='workspace'}
+        for v in request['messages']:
+            if v.get('role')!='tool':
+                continue
+            data=json.loads(v['content'])
+            if v['tool_call_id']==op['cid']:
+                linked.append(data.get('uncommitted',{}))
+            elif v['tool_call_id'] in parent_ids:
+                linked.extend(z['result'].get('uncommitted',{}) for z in data.get('components',[])
+                              if z['id']==op['cid'] and z['result'].get('attempt_id')==op['attempt'])
+        check(len(linked)<=1,'ambiguous read delivery')
         seen=any(r.get('text')==answer and r.get('draft_turn')==k and
-             r.get('source')==mid['source'] and r.get('ready_before_last_step')==(ready<=end)
+             (r.get('source')==mid['source'] or r.get('source')==sample) and r.get('ready_before_last_step')==(ready<=end)
              for r in linked)
         q.update(delivery='exact' if seen else 'not matched')
         if closing is not None:

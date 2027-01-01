@@ -36,12 +36,13 @@ NOTEBOOK=('本会话可以用 Python 操作机器人。首选 workspace(code)，
           '程序可以读取之前的 saved[key]，上次局部变量不保留。由你决定动作、如何组织及何时看图。 ')
 
 
-def interface(base,*,notebook=False):
+def interface(base,*,notebook=False,project_cells=False):
     class ProgramPilot(base):
         # Exceptions after a handler was entered retain study.run's unknown
         # isolation. The orchestrator itself never goes through sim.call.
         writes=base.writes | {'workspace'}
         runtime_class=ArmCell
+        indexed=project_cells
         system=(NOTEBOOK if notebook else '')+base.system
 
         def setup(self):
@@ -91,6 +92,9 @@ class ArmCell(Native):
     def prepare(self,i,data,hist):
         discard(self.stream)
         data=super().prepare(i,data,hist)
+        if self.actor.indexed and self.window=='journal':
+            from .cell_view import project
+            data=dict(data,messages=project(data['messages'],self.receipts))
         # self.primary still supplies the existing non-streaming read side.
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']
         return dict(data,stream=True)

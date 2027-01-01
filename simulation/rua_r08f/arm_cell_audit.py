@@ -74,7 +74,12 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 assert all(h in shown[next_turn] for h in expected)
                 wire=read(path/f'{next_turn}.request.json')
                 tool=one([m for m in wire['messages'] if m.get('tool_call_id')==parent])
-                assert json.loads(tool['content'])==receipt
+                view=json.loads(tool['content'])
+                if view!=receipt:
+                    from .cell_view import eligible,display,exact
+                    assert read(job/'binding.json')['workspace']=='indexed' and eligible(receipt)
+                    assert exact(view,display(parent,receipt,mode='index'))
+                    row['condensed_next']=True
                 row['next_actor']=next_turn
     assert seen=={v['cid'] for v in query('runtime_call',stage='committed',origin='program')}
     return dict(streams=sealed,cells=cells,scope='SSE unique response and controller binding. '
