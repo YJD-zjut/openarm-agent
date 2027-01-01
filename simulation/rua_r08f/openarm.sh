@@ -1,5 +1,5 @@
 #!/bin/bash
-# From simulation. Single isolated, one-shot attempt. No network worker, hardware or replay.
+# Single isolated simulation. Only explicitly registered GPT runs use a loopback proxy.
 set -eu -o pipefail
 umask 077
 id=$1
@@ -32,13 +32,20 @@ if [[ $clock == defer ]]; then
 fi
 [[ $geometry =~ ^(raw|bound|desk|area|batch|seeded|relative)$ ]]
 [[ $history_mode =~ ^(compact|archive|series|journal|receipts|glance|watch|surface|cue|watch_cue)$ ]]
-[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(optical|witness|samples|visual|serial|live|off)$ ]]
+[[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(optical|witness|samples|visual|serial|live|off|gpt)$ ]]
+network=()
+if [[ $feedback == gpt ]];then
+    [[ $id == R08OF205 && $history_mode == receipts && $geometry == seeded && $fixture == ordinary &&
+       $clock == concurrent && $reader == low && $workspace == coder ]]
+    [[ $HTTPS_PROXY =~ ^http://(127\.0\.0\.1|localhost):[0-9]+/?$ ]]
+    network=(--setenv="HTTPS_PROXY=$HTTPS_PROXY" -p LimitCORE=0)
+fi
 case "$4" in
   submit)
     test ! -e "runs/r08-jobs/$id"
     test ! -e "runs/$id-launch.log"
     test "$(git rev-parse HEAD)" = "$revision"
-    exec systemd-run --user --unit="evorua-$id" --working-directory="$PWD" \
+    exec systemd-run --user "${network[@]}" --unit="evorua-$id" --working-directory="$PWD" \
          -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit \
          --property=IPAddressDeny=any --property=IPAddressAllow=localhost \
          /bin/bash rua_r08f/openarm.sh "$id" "$revision" "$feedback" worker "$history_mode" "$geometry" "$fixture" "$clock" "$reader" "$workspace" ;;
@@ -68,6 +75,10 @@ finish() {
     date -Ins >"$R04_OUTPUT/end"
 }
 trap finish EXIT
+if [[ $feedback == gpt ]]; then
+    "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.simulation_gpt "$id" >"$R04_OUTPUT/log" 2>&1
+    exit
+fi
 if [[ $feedback == optical ]]; then
     if [[ $id =~ ^R08OF(149|15[0-9]|16[0-2])$ ]]; then
         "$OPENARM_SIM_ROOT/env/bin/python" -Bu -m rua_r08f.scope_probe run "${id#R08OF}" >"$R04_OUTPUT/log" 2>&1

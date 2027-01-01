@@ -66,7 +66,11 @@ def transport(job,path,ev,trace):
         submitted=rec['submitted']
         sent=(root/f'{i}.wire').read_bytes() if submitted else None
         raw=(root/f'{i}.raw').read_bytes() if submitted else None
-        assert_binding(q,rec,sent,resp,raw)
+        if bind['deployment'].get('provider')=='configured simulation service':
+            from .simulation_gpt import audit as external_binding
+            external_binding(job,i,q,rec,sent,resp,raw)
+        else:
+            assert_binding(q,rec,sent,resp,raw)
         who=r.get('source','actor')
         if bind.get('light_visual'):
             assert bind['feedback']=='visual'
@@ -93,7 +97,12 @@ def transport(job,path,ev,trace):
         for k in ('prompt_tokens','completion_tokens','total_tokens'):
             counts[k]+=r['usage'][k]
             counts[who+'_'+k]+=r['usage'][k]
-        counts['cached_tokens']+=r['usage']['prompt_tokens_details']['cached_tokens']
+        cached=(r['usage'].get('prompt_tokens_details') or {}).get('cached_tokens')
+        if cached is None:
+            assert bind['deployment'].get('provider')=='configured simulation service'
+            counts['cache_unreported_requests']+=1
+        else:
+            counts['cached_tokens']+=cached
         message=resp['choices'][0]['message']
         batch=message.get('tool_calls') or []
         row['calls']=[a['function']['name'] for a in batch]

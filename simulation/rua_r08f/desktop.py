@@ -1,6 +1,6 @@
-"""Local Qwen4 adapter to the *existing* Pilot + Native + study loop.
+"""Local Qwen4 adapter and explicit simulation GPT option to the same Pilot/Native loop.
 
-No server bridge, answers from files, retries or action privileges. Use
+No new credentials in the simulator, retries or action privileges. Use
 physical body and actor history unmodified. One client for actor and draft.
 """
 from hashlib import sha256
@@ -64,7 +64,8 @@ def adapt(q, *, light_visual=False):
 
 
 class Desktop:
-    def __init__(self,path,*,light_visual=False):
+    def __init__(self,path,*,light_visual=False,external=False):
+        self.external=external
         self.light_visual=light_visual
         self.path=path
         path.mkdir(mode=0o700)
@@ -91,16 +92,26 @@ class Desktop:
                     f.write(b)
             site=dict(profile=q['profile'],capacity=32768,client_request_id=rec['client_request_id'])
             try:
-                wire,details=adapt(q,light_visual=self.light_visual)
+                expected_model='qwen4'
+                if self.external:
+                    from . import simulation_gpt as gateway
+                    expected_model=gateway.MODEL
+                    site['capacity']=gateway.ACCOUNTING
+                    wire,details=gateway.adapt(q,turn)
+                else:
+                    wire,details=adapt(q,light_visual=self.light_visual)
                 rec.update(details)
                 if wire is None:
-                    rec.update(terminal='context_limit',submitted=False)
-                    return dict(site,error='context_limit')
+                    terminal='external_budget' if self.external else 'context_limit'
+                    rec.update(terminal=terminal,submitted=False)
+                    return dict(site,error=terminal)
                 raw=enc(wire)
                 save('wire',raw)
                 rec.update(submitted=True,sha256=sha256(raw).hexdigest(),submit_ns=monotonic_ns())
                 save('submit',enc(rec))
-                if wire.get('stream'):
+                if self.external:
+                    status,body=gateway.send(getattr(self,'stream_session',None),turn,wire)
+                elif wire.get('stream'):
                     from .stream import send
                     status,body=send(self.stream_session,turn,raw,float('inf'),timeout=None)
                 else:
@@ -111,13 +122,16 @@ class Desktop:
                     rec['terminal']='http_error'
                     return dict(site,error='service_exception')
                 out=json.loads(body)
-                if (out.get('model')!='qwen4' or not out.get('id') or out['id'] in self.seen
+                if (out.get('model')!=expected_model or not out.get('id') or out['id'] in self.seen
                         or set(site).intersection(out)):
                     raise ValueError('reply identity')
                 self.seen.add(out['id'])
                 rec['usage']=out.get('usage')
                 try:
-                    usage(rec['expected'],out,output_limit=wire['max_tokens'])
+                    if self.external:
+                        gateway.account(out)
+                    else:
+                        usage(rec['expected'],out,output_limit=wire['max_tokens'])
                 except (ValueError,KeyError,TypeError):
                     rec['terminal']='accounting_error'
                     return dict(site,error='accounting_error',usage=out.get('usage'))
@@ -141,6 +155,11 @@ class LocalPilot(Pilot):
     # Never dispatch to either. Only the already installed CPU CLIPSeg is available.
     local_clip=staticmethod(predict)
 
+    def failure(self,out):
+        if getattr(self,'external',False) and isinstance(out,dict) and out.get('error')=='external_budget':
+            return 'external_budget'
+        return super().failure(out)
+
     def setup(self):
         cfg,api,task,budget=super().setup()
         keep=[t for t in api if t['function']['name']!='segment_view']
@@ -158,6 +177,11 @@ class LocalPilot(Pilot):
         hist=super().begin(sim,hist,events)
         path=sim.run/'registration.json'
         data=json.loads(path.read_bytes())
+        if getattr(self,'external',False):
+            from .simulation_gpt import deployment
+            put(path,dict(data,model=deployment(),budget='external simulation protocol',
+                          clip='local CPU CLIPSeg',sam3='absent'))
+            return hist
         put(path,dict(data,model='Qwen4-35B-A3B-NVFP4 Basalt local; low, temperature 0',
                       visual_reader_effort='none' if self.light_visual else 'low',
                       budget='32768 context with 8 engine slack; no session cap',
@@ -287,7 +311,7 @@ def ready():
     return dict(id=entry['id'],status=entry['status']['value'],context=32768)
 
 
-def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
+def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off',*,external=False):
     from study import run
     import mujoco, numpy, scipy, cv2
     from backend import put
@@ -297,10 +321,16 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
     # scene creation on package or shared-library version mismatch.
     if (mujoco.__version__,mujoco.mj_versionString())!=('3.6.0','3.6.0'):
         raise RuntimeError('rua_f.sensor requires isolated MuJoCo 3.6.0')
-    deployment=ready()
+    if external:
+        from . import simulation_gpt
+        checks()
+        deployment=simulation_gpt.deployment()
+    else:
+        deployment=ready()
     library()
     load()
     policy=local_actor(feedback,history,geometry,fixture,defer_visual,light_visual,workspace)
+    policy.external=external
     cfg,tools,task,budget=policy.setup()
     if 'ContactClock' in [b.__name__ for b in policy.sim_class.__mro__] or budget is not None:
         raise ValueError('wrong controller profile')
@@ -312,7 +342,7 @@ def start(tag,feedback='visual',history='compact',geometry='raw',fixture='ordina
          fixture=fixture,defer_visual=defer_visual,light_visual=light_visual,
          **({'workspace':workspace} if workspace!='off' else {}),
          instruction_sha=[sha256(t.encode()).hexdigest() for t in [task,*follow]]))
-    model=Desktop(folder/'requests',light_visual=light_visual)
+    model=Desktop(folder/'requests',light_visual=light_visual,external=external)
     path=run(tag, model=model, effort='low',limit=None,experiment=policy,
              followup_tasks=follow)
     print('run',path.name,flush=True)

@@ -23,12 +23,13 @@ def unique(items):
     return row
 
 
-def _collect(source,save,publish,*,early=None,used=()):
+def _collect(source,save,publish,*,early=None,used=(),model='qwen4'):
     """Only immutable stream inputs. No reference to a body in the producer."""
     eligible=True
     role=None
     last_payload=finish_ns=None
     frames=[]
+    trailing=None
     ids={}
     names={}
     first=None
@@ -43,12 +44,17 @@ def _collect(source,save,publish,*,early=None,used=()):
         if part==b'[DONE]':
             done=True
             break
-        if finish is not None:raise ValueError('stream after finish')
         item=json.loads(part,object_pairs_hook=unique)
         if item.get('error'):raise ValueError('stream service error')
         if not request_id:request_id=item['id']
-        if not request_id or item['id']!=request_id or item['model']!='qwen4':
+        if not request_id or item['id']!=request_id or item['model']!=model:
             raise ValueError('mixed response')
+        if finish is not None:
+            if (model!='qwen4' and item['choices']==[] and item.get('usage')
+                    and trailing is None and not frames[-1].get('usage')):
+                trailing=item
+                continue
+            raise ValueError('stream after finish')
         choice,=item['choices']
         if choice.get('index',0)!=0:raise ValueError('unexpected stream index')
         finish=choice.get('finish_reason')
@@ -88,6 +94,10 @@ def _collect(source,save,publish,*,early=None,used=()):
     end=monotonic_ns()
     if early is not None:
         early.set()
+    if trailing is not None:
+        # F202. The raw usage-only frame remains in .sse. Basalt's native
+        # collector expects usage on the last choice-bearing packet.
+        frames[-1]=dict(frames[-1],usage=trailing['usage'])
     if not (done and finish and frames and frames[-1].get('usage')):
         raise ValueError('unfinished SSE receipt')
     if names.keys()!=ids.keys() or len(set(ids.values()))!=len(ids):
@@ -102,18 +112,20 @@ def _collect(source,save,publish,*,early=None,used=()):
     if finish=='tool_calls' and [c['id'] for c in calls]!=[ids[k] for k in sorted(ids)]:
         raise ValueError('collector mismatch')
     desc=dict(response_id=request_id,first_token_ns=first,completed_ns=end,
-              frames=len(frames),finish=finish,collected_ns=monotonic_ns())
+              frames=len(frames)+int(trailing is not None),finish=finish,collected_ns=monotonic_ns())
     if early is not None:
         desc.update(last_payload_ns=last_payload,finish_ns=finish_ns)
+    if model!='qwen4':
+        desc.update(service_model=model,separate_usage=trailing is not None)
     return data,calls,desc
 
 
-def _start_producer(source,save,out_q,meta,done_ev,used):
+def _start_producer(source,save,out_q,meta,done_ev,used,model):
     # Adapted from DAGroup-PKU/PyRUA-Lean duplex_runtime._start_producer
     # (Apache-2.0, see upstream/README.md). Preserve Basalt framing/usage.
     def _producer():
         try:
-            meta['result']=_collect(source,save,out_q.put,early=done_ev,used=used)
+            meta['result']=_collect(source,save,out_q.put,early=done_ev,used=used,model=model)
         except BaseException as exc:
             meta['error']=exc
         finally:
@@ -128,6 +140,7 @@ def receive(session,turn,source,save):
     """The reader drains the wire while the original owner handles all RPCs."""
     discard(session)
     admit=getattr(session,'admit',None)
+    model=getattr(session,'service_model','qwen4')
     done=threading.Event()
 
     def consume(event):
@@ -149,7 +162,7 @@ def receive(session,turn,source,save):
         if admit:
             out_q=queue.Queue()
             meta={}
-            th=_start_producer(source,save,out_q,meta,done,frozenset(session.used))
+            th=_start_producer(source,save,out_q,meta,done,frozenset(session.used),model)
             try:
                 while (event:=out_q.get()) is not None:
                     if 'error' not in meta:
@@ -162,7 +175,7 @@ def receive(session,turn,source,save):
             data,calls,desc=meta['result']
             bound=session.reconcile(turn,calls,desc)
         else:
-            data,calls,desc=_collect(source,save,consume)
+            data,calls,desc=_collect(source,save,consume,model=model)
         if not bound and (len(calls)!=1 or calls[0]['function']['name']!='workspace' or desc['finish']!='tool_calls'):
             discard(session)
         session.event('stream_end',turn=turn,**desc)
