@@ -34,14 +34,16 @@ def time_constants(m):
 
 def profile(m,n,mode):
     """Rows are 1..N, excluding the old command; time comparisons have equal N."""
-    if type(n) is not int or n<=0 or mode not in ('original','uniform','matched'):
+    if type(n) is not int or n<=0 or mode not in ('original','uniform','matched','balanced'):
         raise ValueError('reference')
     tau=time_constants(m)
     lag=np.rint((tau.max()-tau)/m.opt.timestep).astype(int)
     ticks=n+(int(lag.max()) if mode!='original' else 0)
     delays=lag if mode=='matched' else np.zeros_like(lag)
     grid=np.arange(1,ticks+1)
-    x=(grid[:,None]-delays)/(n if mode=='matched' else ticks)
+    if mode=='balanced':
+        delays=lag//2
+    x=(grid[:,None]-delays)/(ticks-delays.max())
     x=x.clip(0.,1.)
     coeff=x*x*(3-2*x)
     return coeff,dict(source=mode,baseline_ms=n,reference_ms=ticks,
@@ -81,7 +83,7 @@ def swept_commands(s,label,n,a,b,coeff,metadata):
     """
     from hashlib import sha256
     if (label!='withdraw_vertical' or s.locked or s.planner.allowed is not None
-            or s.planner.payload is not None or s.timing_mode not in ('uniform','matched')
+            or s.planner.payload is not None or s.timing_mode not in ('uniform','matched','balanced')
             or a.shape!=(8,) or b.shape!=(8,) or a[7]!=b[7] or a[7]!=s.m.actuator_ctrlrange[15,1]
             or not np.array_equal(s.d.ctrl[8:],a)):
         raise ValueError('withdrawal_state')

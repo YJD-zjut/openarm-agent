@@ -27,6 +27,13 @@ class CartesianExit:
             via=self.planner.ik(mid,qa)
             if via is None or self.planner.check(self.d,[qa,via,q]):
                 raise ValueError('withdraw_path_unavailable')
+            adjust=getattr(self,'withdrawal_midpoint',None)
+            if adjust is not None:
+                # Test the existing waypoint first. A proposed replacement
+                # gets its own sweep to the same final high goal.
+                mid,via=adjust(low.copy(),mid.copy(),qa.copy(),via.copy())
+                if via is None or self.planner.check(self.d,[qa,via,q]):
+                    raise ValueError('withdraw_path_unavailable')
             put(self.run/f'exit-{len(self.stages)}.json',
                 dict(start=low.tolist(),via=mid.tolist(),end=high.tolist()))
             super().move(via,f,'withdraw_vertical')

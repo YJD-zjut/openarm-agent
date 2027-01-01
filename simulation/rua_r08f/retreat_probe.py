@@ -20,14 +20,7 @@ from .body_contour import metrics
 from .gap_audit import records,face_bound
 
 
-def hand_relative(low,rise):
-    # Match the original intermediate altitude. No assumption of a level table.
-    axis=-low[:3,2]
-    if not (rise>0 and axis[2]>0):
-        raise ValueError('not_up')
-    mid=low.copy()
-    mid[:3,3]+=axis*(rise/axis[2])
-    return mid
+from .retreat import hand_relative
 
 
 def mid_error(planner,low,up,x,y):

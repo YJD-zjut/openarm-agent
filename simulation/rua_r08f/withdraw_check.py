@@ -1,4 +1,4 @@
-"""R08 F105–108, F112–113, F179–184 and F191–200 counterfactual controls. Offline source, *new* guarded body.
+"""R08 F105–108, F112–113, F179–184 and F191–200 and F222–231 counterfactual controls. Offline source, *new* guarded body.
 
 Only known original operation identities can qualify. No actor, carry-over
 lease, joint-state restoration, privileged action selection or retry.
@@ -40,6 +40,37 @@ for n,source in enumerate(('098','101','145','164','187')):
     case={'098':'steady','101':'unrelated','187':'ordinary'}.get(source,ADDITIONAL.get(source))
     for k,method in enumerate(('uniform','matched')):
         CASES[str(191+n*2+k)]=(source,case,method)
+
+
+for k,mode in enumerate(('review','balanced')):
+    for i,source in enumerate(('098','101','145','164','218')):
+        case={'098':'steady','101':'unrelated','218':'reframe'}.get(source,ADDITIONAL.get(source))
+        CASES[str(222+i+5*k)]=(source,case,mode)
+
+
+def tracked_source():
+    """Use only completed, reconciled native components. No source code execution."""
+    h,d,get=records('218')
+    ev=json.loads(get('events.json'))
+    ops=json.loads(get('operations.json'))
+    check(h['job']=='R08OF218' and h['binding']['fixture']=='reframe' and
+          not h['controller_isolated'] and ev['termination']==h['termination']=='safety_stop' and
+          [x['status'] for x in ops]==['completed','stopped'] and
+          ops[-1]['reason']=='collision_stop' and ops[-1]['stages'][-1]=='withdraw_vertical',
+          'unclosed or unknown target')
+    trace=list(map(json.loads,get('runtime.jsonl').splitlines()))
+    seen=[(r['turn'],r['parent'],r['cid'],r['tool'],r['args']) for r in trace if r['event']=='program_component']
+    slots=[(v['i'],v['id'],u['id'],u['tool'],u['result']) for v in ev['calls']
+           if v['schema'] and v['tool']=='workspace' for u in v['result']['components']]
+    check([x[:4] for x in seen]==[x[:4] for x in slots] and
+          [x[3] for x in seen]==['get_robot_snapshot','prepare_grasp_preview','feedback_settings',
+                                'execute_grasp_attempt','get_robot_snapshot','place_on_support'] and
+          len(set(x[2] for x in seen))==len(seen),'component receipts')
+    check([x[4]['attempt_id'] for x in slots if x[4].get('attempt_id')]==[x['attempt_id'] for x in ops]
+          and all(not x[4].get('execution_unknown') and not x[4].get('error') for x in slots)
+          and all(not x[4].get('partial') and not x[4].get('halted') for x in slots[:-1])
+          and slots[-1][4]['reason']=='collision_stop','unverified component')
+    return d,get,[(u[0],u[3],u[4],v[4]) for u,v in zip(seen,slots,strict=True)]
 
 
 def no_motion(previous):
@@ -170,10 +201,23 @@ def run(tag):
     check(__debug__,'normal interpreter required')
     original,condition,smooth=CASES[tag]
     extra=original in ADDITIONAL or original=='187'
-    source,get,rows=continued_source(original) if extra else known_source(original)
-    policy=local_actor('samples','journal','seeded',fixture=condition if extra else 'delivery-'+condition)
+    tracked=original=='218'
+    if tracked:
+        source,get,rows=tracked_source()
+        policy=local_actor('samples','receipts','seeded',condition,workspace='coder')
+    else:
+        source,get,rows=continued_source(original) if extra else known_source(original)
+        policy=local_actor('samples','journal','seeded',fixture=condition if extra else 'delivery-'+condition)
     base=policy.sim_class
-    if smooth in ('uniform','matched'):
+    if smooth in ('review','balanced'):
+        from .release_contact import ContactReview
+        from .retreat import HandExit
+        class Conditioned(ContactReview,base):
+            pass
+        class Retreat(HandExit,Conditioned):
+            pass
+        policy.sim_class=Retreat if smooth=='balanced' else Conditioned
+    elif smooth in ('uniform','matched'):
         from .axis_timing import CoordinatedExit
         class Paired(CoordinatedExit,base):
             timing_mode=smooth
@@ -199,7 +243,9 @@ def run(tag):
     result=dict(tag=tag,source=source.name,run=s.run.name,developer=True,
                 model_calls=0,source_tag=original,ruckig_vertical=smooth is True,case=condition,
                 cubic_duration_control=smooth=="cubic")
-    if smooth in ('uniform','matched'):
+    if tracked:
+        api=policy.methods
+    if smooth in ('uniform','matched','review','balanced'):
         result['timing_mode']=smooth
     put(job/'origin.json',result)
     seen={}
@@ -267,6 +313,14 @@ def run(tag):
     if vertical:
         result['comparison']=compare(s,get('physics.npz'),old,vertical)
         result['vertical']=vertical
+    if smooth in ('review','balanced'):
+        contact=sorted(s.run.glob('post-release-*.json'))
+        if contact:
+            file,=contact
+            guard=read(file)
+            check(guard['operation']==s.ops[-1]['attempt_id'],'guard identity')
+            result['guard']={k:v for k,v in guard.items() if k!='events'}
+            result['guard']['first_last']=[x['post_s'] for x in guard['events'][::max(len(guard['events'])-1,1)]]
     result['physical']={}
     for k,g in solve(s.run).items():
         w=[a for a in g if a['t']>=.45-1e-8]
@@ -278,6 +332,13 @@ def run(tag):
             active=[a for a in w if a['t']>=vertical['initial_time']-1e-9]
             b['pad_contact_steps_from_vertical']=sum(bool(a['pad_pairs']) for a in active)
             b['support_steps_from_vertical']=sum(bool(a['table']) for a in active)
+            if 'guard' in result and active:
+                diff=np.subtract([a['xyz'] for a in active],active[0]['xyz'])*1000
+                b['peak_from_vertical_mm']=float(np.max(np.linalg.norm(diff,axis=1)))
+                b['end_from_vertical_mm']=float(np.linalg.norm(diff[-1]))
+                b['air_steps_from_vertical']=sum(not a['table'] for a in active)
+                b['withdraw_from_vertical_mm']=float(1000*np.linalg.norm(
+                    np.subtract(active[-1]['tcp'],active[0]['tcp'])))
         result['physical'][k]=b
     result['release_stages']=[p['label'] for p in stages]
     put(job/'effects.json',result)

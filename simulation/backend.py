@@ -109,12 +109,17 @@ class Sim:
     def _integrate(self):
         mj.mj_step(self.m, self.d)
 
+    def forbidden_collision(self):
+        # Default is the original unconditional check. An isolated simulation
+        # can specialize the treatment of a registered pair on a solved step.
+        return collisions(self.m, self.d, self.planner.allowed)
+
     def step(self, n):
         for _ in range(n):
             self._integrate()
             if self.d.time < 0 or not np.isfinite(self.d.qpos).all():
                 raise ValueError("instability")
-            if collisions(self.m, self.d, self.planner.allowed):
+            if self.forbidden_collision():
                 self.locked = True
                 put(self.run / "collision.json", [self.d.time, self.contacts()])
 
