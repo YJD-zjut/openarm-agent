@@ -35,8 +35,13 @@ def frame(s, reference, revision):
         if (int(packet['capture_ns'])!=e['captured_ns'] or body['body_id']!=e['body_id'] or
                 body['frame']!=e['frame'] or body['tcp_m']!=e['tcp_m']):
             raise ValueError('wrong_capture')
+        if 'z' in packet and 'z_delta_u32le_planes_v1' not in packet and 'z_raw_sha256' not in packet:
+            z=packet['z']
+        else:
+            from rua_r08f.packet import depth
+            z=depth(packet)
         obs=Observation(Identity(sid,sid,cam,e['time_s'],e['frame'],e['source']),
-                        packet['rgb'],packet['z'],packet['K'],packet['T'],body)
+                        packet['rgb'],z,packet['K'],packet['T'],body)
     if digest(obs)!=e['calibration_sha256']:
         raise ValueError('wrong_calibration')
     return e,obs

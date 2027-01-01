@@ -78,7 +78,8 @@ class Live(Bound):
             obs=Observation(Identity(sid,sid,name,d.time,'base','openarm_sim_rgbd'),rgb,z,intr,T,b)
             self.memory.attach(obs)
             packet=self.stream_dir/(sid+name+'.npz')
-            np.savez_compressed(packet,rgb=rgb,z=z,K=intr,T=T,body=json.dumps(b),capture_ns=ns)
+            save=getattr(self,'save_stream_packet',np.savez_compressed)
+            save(packet,rgb=rgb,z=z,K=intr,T=T,body=json.dumps(b),capture_ns=ns)
             event=self.stream.ingest(obs,ns,flags)
             event.update(evidence='sha256:'+hashlib.sha256(packet.read_bytes()).hexdigest(),
                          file=packet.name,sensor_ready_ns=event.pop('published_ns'))

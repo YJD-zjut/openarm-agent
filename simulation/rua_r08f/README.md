@@ -826,3 +826,11 @@ F237 开发者固定见证。只从 OF188 已封存的0–10轮原生工具及�
 #### F239 预登记
 
 同一已封存 OF188 前缀，仅对第12轮补充候选开发控制显式选择既有 fit_wrist，验证当前结构能否独立复测与接触。若无物效，按实际可见范围和机械能力决定下一步，不用裁边观测给接触授权。F238同时准备，无同时物理写入。
+
+### [Scientist][H] F239 · 2027-01-02 01:06 北京 · 相同斜角，额外腕部取景后实际提起
+
+[F239](F239/report.json) fe7e84b4，PID153686、InvocationID d63a85fc4b744bb8b258bab242a69aff。已知固定前缀、相同1670行、原65项拒绝和唯一49.893°附加解。显式使用既有 fit_wrist，腕相机预计余量从7.19增至30.55 px。原复测通过，接近、取景、对正、闭合、抬升依次完成。蓝块实升81.34 mm，双侧离桌2.418 s且末态双侧、无桌撑或他物触碰，水平偏3.28 mm，黄盒峰移<0.000001 mm。开发者固定见证在持物状态正常闭合归档，不算连续任务成功。证明了本例存在可取的姿势与观察组合。斜抓搬放、接触稳定性和自主利用待核。
+
+#### F238 方法
+
+新任务可选的 stream/*.npz 编码试验。只改内部摄像头存档表示。采用 [Numcodecs Delta](https://github.com/zarr-developers/numcodecs/blob/3cf8ab1f28e6fbda24fa16c33654cf560a8d4ae2/numcodecs/delta.py) 和 [Shuffle](https://github.com/zarr-developers/numcodecs/blob/3cf8ab1f28e6fbda24fa16c33654cf560a8d4ae2/numcodecs/shuffle.py) 过滤顺序（MIT告知见 upstream/numcodecs-LICENSE.txt），按行以小端u32原始位差分及分字节平面，用原NumPy、标准zipfile的NPY与Deflate，无数值量化或丢帧。完整深度以 packet.depth(packet) 回读，原npz关键字保持原读法，历史入口同时支持两版。仅新编码需适配直接取 z 键的旧非在线脚本。原始封存文件不变。
