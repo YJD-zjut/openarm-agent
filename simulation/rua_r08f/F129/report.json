@@ -1,0 +1,111 @@
+{
+ "base": "OF127 #3",
+ "donor": "123",
+ "exposure": "6c54e998bbbd4dadb52ce122d859f7a1",
+ "local": "c3d1e3c9e7e2420ca50de56caa4891da",
+ "motion_rows": 838,
+ "pair": [
+  "b0d98b6b1035f0fdcee24f9fe4a38909b47c72613dedd1c05059747decae5b1c",
+  "b2e15c667090b68a7f3c90dc4323e72af4d1fcf6f6b14ec4f92aea0390ccbd0f"
+ ],
+ "changed_images": [
+  2
+ ],
+ "exposure_s": 0.7,
+ "patches": [
+  [
+   4389,
+   4389,
+   0.0,
+   [
+    103.0,
+    80.0,
+    5.0
+   ],
+   [
+    103.0,
+    80.0,
+    5.0
+   ]
+  ],
+  [
+   4098,
+   4098,
+   0.0,
+   [
+    19.0,
+    35.0,
+    220.0
+   ],
+   [
+    19.0,
+    35.0,
+    220.0
+   ]
+  ]
+ ],
+ "turns": [
+  {
+   "sent": "8a02999fd65945340d8839c32c419718bef15848807dd813805809a02c33ed04",
+   "raw": "214d2c0477d1154ffaf1c9ec94ff9c588836e58b7f03c14e369d1f305667f5a6",
+   "finish": "tool_calls",
+   "text": null,
+   "calls": [
+    {
+     "name": "get_robot_snapshot",
+     "same_view": true,
+     "xy": [],
+     "exact_matches": []
+    }
+   ],
+   "cost": {
+    "prompt_tokens": 15066,
+    "completion_tokens": 16,
+    "total_tokens": 15082,
+    "prompt_tokens_details": {
+     "cached_tokens": 8122
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1
+    }
+   },
+   "total_s": 1.9703536010000002
+  },
+  {
+   "sent": "03794be1e9d33dfe5d05ced5840833b87b3343e3bbde8da733732828fea71d78",
+   "raw": "d94ffa6c4ff27d06f48aa40556ffccf166b0233e8ad83d7b016d6d2baa9df0d3",
+   "finish": "tool_calls",
+   "text": "The grasp succeeded \u2014 the yellow box is now held in the gripper (slider ~37 mm, box visible at the fingers in d435), and the blue cube remains blue. Now I'll place the box on a clear part of the table.",
+   "calls": [
+    {
+     "name": "place_on_support",
+     "same_view": false,
+     "xy": [
+      [
+       0.35,
+       0.15
+      ]
+     ],
+     "exact_matches": []
+    }
+   ],
+   "cost": {
+    "prompt_tokens": 15397,
+    "completion_tokens": 279,
+    "total_tokens": 15676,
+    "prompt_tokens_details": {
+     "cached_tokens": 8122
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 126
+    }
+   },
+   "total_s": 4.499900684
+  }
+ ],
+ "actions": 0,
+ "scope": "off-policy proposals only",
+ "code": "b13381d999aafd499929197e0047ea4ef585bc19",
+ "start": "2027-01-01T18:57:00,159175195+08:00",
+ "end": "2027-01-01T18:57:08,184733877+08:00"
+}
