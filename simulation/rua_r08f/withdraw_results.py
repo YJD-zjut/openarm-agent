@@ -52,4 +52,4 @@ def evaluate(t):
 
 
 if __name__=='__main__':
-    print(json.dumps([evaluate(t) for t in ('105','106','107','108')],indent=1,allow_nan=False))
+    print(json.dumps([evaluate(t) for t in ('105','106','107','108','112','113')],indent=1,allow_nan=False))

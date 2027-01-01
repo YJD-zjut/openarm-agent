@@ -14,7 +14,7 @@ reader=${9:-low}
 if [[ $feedback == optical ]]; then
     [[ $id =~ ^R08OF(109|110|111)$ && ( $# == 4 || $4 == worker ) ]]
 elif [[ $feedback == witness ]]; then
-    [[ $id =~ ^R08OF10[5-8]$ && ( $# == 4 || $4 == worker ) ]]
+    [[ $id =~ ^R08OF(10[5-8]|11[23])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
 [[ $fixture =~ ^(ordinary|north|(delivery-)?(pulse|unrelated|steady))$ ]]

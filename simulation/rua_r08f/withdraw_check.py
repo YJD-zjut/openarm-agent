@@ -1,4 +1,4 @@
-"""R08 F105–108 counterfactual controls. Offline source, *new* guarded body.
+"""R08 F105–108, F112–113 counterfactual controls. Offline source, *new* guarded body.
 
 Only known original operation identities can qualify. No actor, carry-over
 lease, joint-state restoration, privileged action selection or retry.
@@ -23,7 +23,15 @@ from .openarm_audit import digest
 
 
 CASES={'105':('098','steady',False), '106':('098','steady',True),
-       '107':('101','unrelated',False), '108':('101','unrelated',True)}
+       '107':('101','unrelated',False), '108':('101','unrelated',True),
+       '112':('098','steady','cubic'), '113':('101','unrelated','cubic')}
+
+
+def equal_time(n):
+    # Compare the original Hermite polynomial at *the same* duration as OTG.
+    path,_=produce(n)
+    t=np.arange(1,len(path)+1,dtype=np.float64)/len(path)
+    return t*t*(3-2*t),dict(source='cubic-duration-control',baseline_ms=n,reference_ms=len(path))
 
 
 def known_source(tag):
@@ -100,7 +108,7 @@ def run(tag):
                 if label!='withdraw_vertical':
                     return super().segment_progress(label,n)
                 check(self.m.opt.timestep==.001,'timestep')
-                return produce(n)
+                return equal_time(n) if smooth=="cubic" else produce(n)
         policy.sim_class=Withdrawal
     cfg,api,_,lim=policy.setup()
     check(cfg==json.loads(get('config.json')) and lim is None,'scene')
@@ -113,7 +121,8 @@ def run(tag):
     policy.started(s)
     native=policy.open_native(s,offline,events)
     result=dict(tag=tag,source=source.name,run=s.run.name,developer=True,
-                model_calls=0,source_tag=original,ruckig_vertical=smooth,case=condition)
+                model_calls=0,source_tag=original,ruckig_vertical=smooth is True,case=condition,
+                cubic_duration_control=smooth=="cubic")
     put(job/'origin.json',result)
     seen={}
     t0=time.monotonic()
