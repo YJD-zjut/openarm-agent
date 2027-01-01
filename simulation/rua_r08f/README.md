@@ -559,3 +559,9 @@ OF163–170 实收 8dc407af。固定原件后 `python -m rua_r08f.scope_audit {1
 **边界** 没改控制器、执行入口、接触许可、原始判据或已有成绩。未证明实际再碰解除。恢复后再考虑原目标、原解、相同总时长、独立新编号的全场景对照，必须覆盖原有正常动作及两条再碰历史；扫过改变的命令路径并保留全部原检查、碰撞停止和未知隔离。东哥要求暂停，当前未发起。
 
 [原件核对表](foundation_inventory.json) 限截至本次的 rua_r08f/**/originals.sha256，python -m rua_r08f.foundation_inventory 在 simulation 只读逐项重算。165份清单、36941个唯一路径、12052883529字节，缺失或摘要不符0。本机科学家持有 simulation/runs，非异地备份证明，不把清单数当试次数。
+
+### [Scientist][H] R08-F §10.6 接续 · 2027-01-01 22:58 北京 · F186 / OF187–188 预登记
+
+本地开发分区。东哥恢复，管理 871395dd。起点 7cf14e86，保留监工 ac9f56ca 的调度和本体接口。F186 核 PyRUA-Lean Duplex 7dcd98567ca59ef8e5d5cb9528ac8f8fb71f5bc8 与 StreamRUA 0517c9a4a098bd87284d864e812e0c0776baad15 的实际实现，用零模型零物理的隔离协议对照验证已完整语句、半句/结构依赖、过时状态、回执与身份、错误或断流后不重放、授权和单写。真实片段只作解码与时钟对照，旧执行及 unknown 不重发。
+
+OF187 / OF188 为独立 OpenArm MuJoCo 3.6.0 新实例，自主完成同桌黄盒搬放后再搬蓝块。原 code_relocate / code_next 要求优先用程序，可任意用原生，非无提示自发选择。Qwen4-35B-A3B NVFP4 Basalt 32768 low 温度0，西布局 seed31 / search3，encoder-ruckig，按已有时钟持续采图，初始不发旁路推理。共同入口 bash rua_r08f/openarm.sh R08OF编号 固定HEAD samples submit journal seeded ordinary concurrent low indexed（187 原封口）或 duplex（188 候选，先过 F186）。除必要的提交语义说明外保持接口。分记完整语句、真实流尾、写者承诺、首控制回调、测得运动、实际物效；分别审计两件提离/搬放/支撑/脱手/撤离和首件保持。比较所有请求、生成、缓存、重复与失败、墙钟和积分。若未选程序、首答分叉、没有提前动作或收益均如实报告，不暗加等待或固定步骤。继承原独立保护和隔离，计及失败、中断与未知。无真机、生产替换、训练或远端推理。
