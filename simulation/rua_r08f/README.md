@@ -834,3 +834,11 @@ F237 开发者固定见证。只从 OF188 已封存的0–10轮原生工具及�
 #### F238 方法
 
 新任务可选的 stream/*.npz 编码试验。只改内部摄像头存档表示。采用 [Numcodecs Delta](https://github.com/zarr-developers/numcodecs/blob/3cf8ab1f28e6fbda24fa16c33654cf560a8d4ae2/numcodecs/delta.py) 和 [Shuffle](https://github.com/zarr-developers/numcodecs/blob/3cf8ab1f28e6fbda24fa16c33654cf560a8d4ae2/numcodecs/shuffle.py) 过滤顺序（MIT告知见 upstream/numcodecs-LICENSE.txt），按行以小端u32原始位差分及分字节平面，用原NumPy、标准zipfile的NPY与Deflate，无数值量化或丢帧。完整深度以 packet.depth(packet) 回读，原npz关键字保持原读法，历史入口同时支持两版。仅新编码需适配直接取 z 键的旧非在线脚本。原始封存文件不变。
+
+### [Scientist][H] F238 · 2027-01-02 01:07 北京 · 档案无损对照
+
+[F238](F238/report.json) 8c95b52e，PID154151、InvocationID e06fba52f92e42a19afa4dbecd723aa3。对 OF234 已封存的254份 stream 包（两相机各127份）交替先后编码。原格式逐包重建完全一致，新格式各字段 dtype、形状和内容逐位一致，逐帧重新绑定历史观测均通过。总198273951→65650074字节（33.11%），内存编码合计8.805→2.233 s，单包中位35.05→8.94 ms。不含外设、模型、控制和磁盘，不能直接当任务提速。只开在新隔离配置。
+
+### [Scientist][H] OF240 预登记 · 2027-01-02 01:07 北京 · 自主两物复验
+
+Qwen4 本地32768，OF204同布局、任务、receipt代码入口，flex_pair 组合原 KDL、穷尽后完整绕行或追加偏航、末段独立保护与手轴退离、F238相机编码。保留直接选项和显式 fit_wrist 设置，未指定时只对补充偏航启用既有腕部取景，公开工具差异。记录身份、原拒绝、搜索与新方案是否实际用到、双物物效、保持及总成本，观察重复和负结果。输入变化和多组件组合不得推算单项因果。
