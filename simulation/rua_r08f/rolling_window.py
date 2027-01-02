@@ -48,14 +48,32 @@ def sample(c):
     return
 
 
-def confirmed(run,parent):
+def relative_error(c):
+    # The closed-loop backend records a pose residual on a successful
+    # relative move. Check it using the same measured delta and full request.
+    from openarm_mcp.action_effect import residual
+    r=c['result']
+    item=r.get('error')
+    if (c['tool']!='execute_robot_action' or r.get('status')!='completed'
+            or r.get('stages')!=['relative'] or not isinstance(item,dict)
+            or r.get('reason') or not r.get('actual_delta') or not r.get('motion_readback')
+            or r.get('intent',{}).get('action')!='move_relative'):
+        return False
+    try:
+        return exact(item,residual(r['intent'],r['actual_delta']))
+    except (KeyError,TypeError,ValueError,ArithmeticError):
+        return False
+
+
+def confirmed(run,parent,*,residuals=False):
     if (parent.get('halted') is not False or parent.get('execution_unknown') is not False
             or not parent.get('components') or parent.get('error')):
         return
     # Do not elide any component of an explicit recall, uncertain batch or
     # mixed motion program. Read components preceding a write stay intact.
     children=parent['components']
-    if any(c['tool'] in EXPLICIT or c['result'].get('error') or
+    if any(c['tool'] in EXPLICIT or (c['result'].get('error') and not
+           (residuals and c is children[-1] and relative_error(c))) or
            (c is not children[-1] and c['result'].get('attempt_id')) for c in children):
         return
     r=children[-1]['result']
@@ -81,7 +99,7 @@ def confirmed(run,parent):
         return old
 
 
-def roll(run,bound,out,changed,*,linked=False):
+def roll(run,bound,out,changed,*,linked=False,residuals=False):
     """Called inside clearance_view after receipt, child and call binding.
 
     Keep the immediately delivered response, previous task indexes, images
@@ -108,7 +126,7 @@ def roll(run,bound,out,changed,*,linked=False):
             continue
         if linked and archived(value) and not stopped:
             continue
-        old=stopped or confirmed(run,value)
+        old=stopped or confirmed(run,value,residuals=residuals)
         if not old or old==after or old[0]>after[0] or old[1]>after[1]:
             continue
         packet=json.loads(out[i]['content'])
@@ -120,6 +138,8 @@ def roll(run,bound,out,changed,*,linked=False):
         for k in ('stages','intent','observation_before','actual_base','support_map','body_only_samples',
                   'surface_tracking','wrist_evidence','archived_frames','elapsed','placement_bound','landing_observation'):
             if k in r:brief[k]=r[k]
+        if residuals and relative_error(value['components'][-1]):
+            brief['actual_delta']=r['actual_delta']
         if stopped and not archived(value):
             brief['tcp_position_base_m']={k:row[3] for k,row in zip('xyz',r['body']['end_tcp'])}
         brief['observed_end_s']=old[1]
