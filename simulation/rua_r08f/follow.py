@@ -31,7 +31,8 @@ def pixels(run,key):
             sha256(packet).hexdigest()!=hashes['packet_sha256']):
         raise ValueError('optical_evidence_changed')
     with np.load(BytesIO(packet),allow_pickle=False) as g:
-        return (np.asarray(Image.open(BytesIO(rgb))),g['z'],g['T_base_camera']),src
+        from .packet import depth
+        return (np.asarray(Image.open(BytesIO(rgb))),depth(g),g['T_base_camera']),src
 
 
 class FollowingCell(SteeredCell):

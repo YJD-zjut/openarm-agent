@@ -82,7 +82,8 @@ def row(n):
                     info['sim_s']!=f['sim_s'] or info['reprojected']['snapshot']!=ref):
                 raise ValueError('source')
             with np.load(BytesIO(read(k+'d415.npz')),allow_pickle=False) as data:
-                yield f['sim_s'],rgb(b),data['z']
+                from .packet import depth
+                yield f['sim_s'],rgb(b),depth(data)
     result,end=feed((rgb(base),np.load(BytesIO(read(ref+'d415.npy')),allow_pickle=False)),source())
     # The following fields are for independent analysis only.
     cfg=json.loads(read('fixture_config.json'))

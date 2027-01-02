@@ -14,7 +14,7 @@ from rua_r08m.foundation.balance import operation_windows, images, read, lines, 
 from rua_r08m.foundation.controls import check_sensor
 from rua_r08m.foundation.stream_audit import verify
 from .desktop import enc
-from .fixtures import TRACKING,RETREAT,USER_EVENTS,ROUTED,PACKED
+from .fixtures import TRACKING,RETREAT,USER_EVENTS,ROUTED,PACKED,PACKED_FEEDBACK
 
 
 def digest(path):
@@ -243,6 +243,9 @@ def audit(tag):
     if bind.get("fixture") in PACKED:
         from .packet import audit as packet_audit
         out["packet_stream"]=packet_audit(path)
+    if bind.get('fixture') in PACKED_FEEDBACK:
+        from .packet import feedback_audit
+        out['packet_feedback']=feedback_audit(path)
     frames=verify(out,path)
     return out,frames,path,job
 

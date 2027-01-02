@@ -30,7 +30,7 @@ def depth(packet):
             raise ValueError('ambiguous depth')
         return packet['z']
     x=packet[KEY]
-    if x.ndim!=3 or x.dtype!=np.uint8 or x.shape[0]!=4 or x.shape[1:]!=packet['rgb'].shape[:2]:
+    if x.ndim!=3 or x.dtype!=np.uint8 or x.shape[0]!=4 or x.shape[1:]!=(packet['rgb'].shape[:2] if 'rgb' in packet else (480,640)):
         raise ValueError('depth layout')
     delta=np.ascontiguousarray(x.transpose(1,2,0)).view('<u4')[...,0]
     z=np.cumsum(delta,dtype='<u4',axis=1).view('<f4')
@@ -79,3 +79,20 @@ def audit(path):
         cameras[obs.identity.camera]+=1
     assert files=={p.name for p in proxy.stream_dir.glob('*.npz')}
     return dict(encoding=KEY,cameras=cameras,packets=len(files),packet_bytes=size)
+
+
+def feedback_audit(path):
+    from collections import Counter
+    from rua_r08m.foundation.signals import recall
+    size=0
+    cameras=Counter()
+    for p in (path/'feedback').glob('*/*.npz'):
+        with np.load(p,allow_pickle=False) as g:
+            assert KEY in g and 'z' not in g and 'z_raw_sha256' in g
+        # Full packet and PNG digests, identity, raw depth digest and an
+        # actual calibrated historical read. No current snapshot is issued.
+        sample=recall(path,p.parent.name,p.stem,[(320,240)])
+        assert sample['action_snapshot'] is False and len(sample['points'])==1
+        size+=p.stat().st_size
+        cameras[p.stem]+=1
+    return dict(encoding=KEY,cameras=cameras,packets=sum(cameras.values()),packet_bytes=size)

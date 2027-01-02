@@ -1,12 +1,14 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 TRACKING={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor',
-          'reframe':'push65','fast_depart':'push100','moving_pair':'push65','still_pair':'quiet'}
+          'reframe':'push65','fast_depart':'push100','moving_pair':'push65','still_pair':'quiet',
+          'flex_north':'quiet'}
 PAIRS={'moving_pair','still_pair'}
-RECENTER={'reframe','fast_depart',*PAIRS}
-FLEX={'flex_pair'}
+RECENTER={'reframe','fast_depart','flex_north',*PAIRS}
+FLEX={'flex_pair','flex_north'}
 PACKED={*FLEX}
+PACKED_FEEDBACK=PACKED-{'flex_pair'}
 RETREAT=PAIRS|FLEX
 ROUTED={'redirect_routed',*FLEX}
 USER_EVENTS=('redirect','redirect_short','redirect_routed','notice')
-RELOCATION=('ordinary','north',*USER_EVENTS,*TRACKING,*FLEX)
+RELOCATION=('ordinary','north',*USER_EVENTS,*TRACKING,*sorted(FLEX-TRACKING.keys()))
 FOLLOWUP={'ordinary','north',*PAIRS,*FLEX}

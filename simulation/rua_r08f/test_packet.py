@@ -24,3 +24,11 @@ class TestPacket(TestCase):
         with self.assertRaisesRegex(ValueError,'ambiguous'):depth(dict(bad,z=np.ones(1)))
         bad[KEY]=bad[KEY][:,:1]
         with self.assertRaisesRegex(ValueError,'layout'):depth(bad)
+
+    def test_depth_only_preserves_sign_and_calibration(self):
+        z=np.random.default_rng(1).bytes(640*480*4)
+        b=BytesIO()
+        save(b,z=np.frombuffer(z,'<f4').reshape(480,640),K=np.eye(3),T_base_camera=np.eye(4))
+        with np.load(BytesIO(b.getvalue()),allow_pickle=False) as g:
+            self.assertEqual(depth(g).tobytes(),z)
+            self.assertTrue(np.array_equal(g['K'],np.eye(3)))

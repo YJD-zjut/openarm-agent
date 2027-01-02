@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK
 
 
 def enc(v):
@@ -261,7 +261,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
             raise ValueError('routed preview requires seeded search')
         if fixture in FLEX:
             from .entry import flexible
-            build=flexible(build)
+            build=flexible(build,feedback=fixture in PACKED_FEEDBACK)
         else:
             from .entry import Routed
             class WithRoute(Routed,build.sim_class):
@@ -288,7 +288,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                 raise ValueError('operator comparison requires the program surface')
             from .steering import bind
             build=bind(build,'redirect_short' if fixture=='redirect_routed' else fixture)
-        if fixture=='north':
+        if fixture in ('north','flex_north'):
             from rua_r05m.session_binding import fingerprint
             from rua_r08m.e2 import Paced
             class North(build):

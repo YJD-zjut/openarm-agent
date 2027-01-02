@@ -80,9 +80,12 @@ def audit(path,report,trace):
         if calls:
             motion=one(rows('motion_interval',cid=calls[0]['cid']))
             assert motion['attempt']==a
-            s=one([v for v in stages if v['label']=='approach' and
-                   motion['start_s']<=v['initial_time']<motion['returned_s']])
-            row['optical']=replay(path,calls,s,rapid=fixture in RECENTER)
+            legs=[v for v in stages if v['label']=='approach' and
+                  motion['start_s']<=v['initial_time']<motion['returned_s']]
+            assert legs and all(a['finished_time']==b['initial_time'] for a,b in zip(legs,legs[1:]))
+            s=legs[-1]
+            row['optical']=replay(path,calls,dict(s,initial_time=legs[0]['initial_time']),
+                                  rapid=fixture in RECENTER)
             assert all(motion['first_ns']<=x['host_ns']<=motion['returned_ns'] for x in calls)
             row['start_s']=motion['start_s']
             row['end_s']=motion['returned_s']
@@ -132,7 +135,7 @@ def audit(path,report,trace):
             if op.get('reason')=='visual_target_changed':
                 cue=one([x for x in calls if x['sample']['status']=='invalidated'])
                 marker=one(rows('suffix_invalidated',component=motion['cid']))
-                assert op['partial'] and not op['halted'] and op['stages']==['approach']
+                assert op['partial'] and not op['halted'] and op['stages']==['approach']*len(legs)
                 assert not [c for c in rows('program_component',turn=motion['turn']) if c['host_ns']>cue['host_ns']]
                 assert not shadow and marker['host_ns']>=motion['returned_ns']
                 brake=s['braking']

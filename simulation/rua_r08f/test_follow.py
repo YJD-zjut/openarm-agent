@@ -106,13 +106,33 @@ class Optics(TestCase):
         self.assertEqual(hist,[])
 
     def test_equal_initial_exposure_and_opt_out(self):
+        from copy import deepcopy
+        from .fixtures import FLEX
         menus=[]
         s=NS(ops=[])
+        # Keep the same surface within each comparison. When comparing the
+        # integrated profiles, pin both the scene and the one changed field
+        # to independent controls before comparing the remaining contract.
+        north=local_actor('samples','receipts','seeded','north',workspace='coder').setup()[0]
+        west=local_actor('samples','receipts','seeded','ordinary',workspace='coder').setup()[0]
+        self.assertEqual({k for k in north if north[k]!=west[k]}, {'case','objects'})
+        def fit(methods):
+            method,=[m['function'] for m in methods if m['function']['name']=='prepare_grasp_preview']
+            return method['parameters']['properties']['fit_wrist']
+        def control(f):
+            actor=local_actor('samples','receipts','seeded',f,workspace='coder')
+            actor.setup()
+            return fit(actor.tools_for(s,actor.methods))['description']
+        ordinary,flex=control('ordinary'),control('flex_pair')
+        self.assertNotEqual(ordinary,flex)
         for fixture in FIXTURES:
             a=local_actor('samples','receipts','seeded',fixture,workspace='coder')
             cfg,tools,task,budget=a.setup()
             methods=a.tools_for(s,a.methods)
-            menus.append((cfg,tools,task,budget,a.system,methods))
+            self.assertEqual(cfg,north if fixture=='flex_north' else west)
+            normalized=deepcopy(methods)
+            self.assertEqual(fit(normalized).pop('description'),flex if fixture in FLEX else ordinary)
+            menus.append((tools,task,budget,a.system,normalized))
             ok=dict(preview_id='p',track_target=False)
             a.validate_arguments(s,'execute_grasp_attempt',ok,methods)
             with self.assertRaises(NotStarted):

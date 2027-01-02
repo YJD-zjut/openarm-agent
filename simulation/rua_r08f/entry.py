@@ -160,11 +160,14 @@ class Framed(Routed):
             self.cfg=original
 
 
-def flexible(build):
+def flexible(build,*,feedback=False):
     from .release_contact import ContactReview
     from .retreat import HandExit
     class Combined(HandExit,ContactReview,Framed,build.sim_class):
-        pass
+        if feedback:
+            from .packet import save
+            save_feedback_packet=staticmethod(save)
+            del save
     class Pilot(build):
         sim_class=Combined
         def setup(self):

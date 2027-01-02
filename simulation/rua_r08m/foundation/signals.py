@@ -131,7 +131,8 @@ def exposure(sim, cid, attempt, when, *, cameras=('d415','d435'), observer=None)
         (folder/f'{name}.png').write_bytes(pixels)
         cal=K[name]
         intr=np.array([[cal['fx'],0,cal['ppx']-.5],[0,cal['fy'],cal['ppy']-.5],[0,0,1.]])
-        np.savez_compressed(folder/f'{name}.npz',z=z,T_base_camera=T,K=intr)
+        save=getattr(sim,'save_feedback_packet',np.savez_compressed)
+        save(folder/f'{name}.npz',z=z,T_base_camera=T,K=intr)
         packet=(folder/f'{name}.npz').read_bytes()
         meta['views'][name]=dict(acquired_ns=t,ready_ns=monotonic_ns(),
                                 packet_sha256=hashlib.sha256(packet).hexdigest(),
@@ -186,7 +187,8 @@ def recall(run,evidence_id,camera,pixels=()):
     if hashlib.sha256(packet).hexdigest()!=meta['views'][camera].get('packet_sha256'):
         raise ValueError('unverified feedback RGB-D packet')
     with np.load(BytesIO(packet),allow_pickle=False) as g:
-        z,T,k=g['z'],g['T_base_camera'],g['K']
+        from rua_r08f.packet import depth
+        z,T,k=depth(g),g['T_base_camera'],g['K']
         for x,y in pixels:
             if not (0<=x<z.shape[1] and 0<=y<z.shape[0]):
                 raise ValueError('pixel out of bounds')
