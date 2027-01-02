@@ -21,7 +21,7 @@ elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200|22[2-9]|23[0179])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|north|redirect|redirect_short|redirect_routed|flex_pair|flex_north|recover_pair|wide_pair|framed_pair|redirect_carry|notice_carry|live_carry|live_notice|crossing_short|crossing_long|notice|shadow|drift|depart|bystander|reframe|fast_depart|moving_pair|still_pair|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|redirect|redirect_short|redirect_routed|flex_pair|flex_north|recover_pair|wide_pair|framed_pair|redirect_carry|notice_carry|live_carry|live_notice|crossing_short|crossing_long|area_short|area_long|notice|shadow|drift|depart|bystander|reframe|fast_depart|moving_pair|still_pair|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then

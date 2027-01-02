@@ -112,6 +112,6 @@ def run(job,fixture):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    pairs={'R08OF326':'crossing_short','R08OF327':'crossing_long'}
+    pairs={'R08OF326':'crossing_short','R08OF327':'crossing_long','R08OF329':'area_long'}
     assert __debug__ and job.name in pairs
     print(json.dumps(run(job,pairs[job.name]),indent=1,allow_nan=False))

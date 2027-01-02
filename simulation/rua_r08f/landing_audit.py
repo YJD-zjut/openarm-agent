@@ -1,16 +1,15 @@
 """Rebuild landing observations from source photographs, never from the force log."""
 import json
-import numpy as np
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING
+from .fixtures import CROSSING,AREA_CROSSING
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
-from .carry_change import SURFACE_STOP
+from .carry_change import SURFACE_STOP,AREA_STOP
 
 
-def observed(path,trace):
+def observed(path,trace,*,area=False):
     stages=read(path/'stages.json')
     ops=read(path/'operations.json')
     results=[]
@@ -29,7 +28,11 @@ def observed(path,trace):
         f,at=frame(path,sid)
         assert at==start and op['operation_number']==m['operation']
         xy=[args['x_m'],args['y_m']]
-        watch=LandingView(f,sid,at,leg['initial_tcp'],xy)
+        if area:
+            from .landing_area import LandingArea
+            watch=LandingArea(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
+        else:
+            watch=LandingView(f,sid,at,leg['initial_tcp'],xy)
         samples=[]
         for r in rows:
             a=r['sample']
@@ -45,7 +48,8 @@ def observed(path,trace):
         row=dict(turn=m['turn'],cid=m['cid'],operation=m['operation'],xy=xy,
                  begin_s=start,status=op['status'],reason=op.get('reason'),stages=op['stages'],
                  samples=samples,locked=op['halted'])
-        alerts=[x for x in rows if x['sample']['status']=='new_surface_at_point']
+        expected='new_surface_in_landing_area' if area else 'new_surface_at_point'
+        alerts=[x for x in rows if x['sample']['status']==expected]
         if alerts:
             event=one(alerts)
             assert event is rows[-1] and not any(s in op['stages'] for s in ('lower','release'))
@@ -54,14 +58,14 @@ def observed(path,trace):
             assert not any(x['event']=='program_component' and x['turn']==m['turn'] and
                            x['host_ns']>event['host_ns'] for x in trace)
             if not op['halted']:
-                assert op.get('reason')==SURFACE_STOP and op['partial'] and op['status']=='stopped'
+                assert op.get('reason')==(AREA_STOP if area else SURFACE_STOP) and op['partial'] and op['status']=='stopped'
                 stop=one([x for x in trace if x['event']=='carry_interrupted' and x['cid']==m['cid']])
                 assert (stop['evidence_id']==event['sample']['evidence_id'] and
                         stop['state']['sim_s']==leg['finished_time']==m['returned_s'])
                 row.update(stopped_s=m['returned_s'],notice_s=event['sample']['sim_s'],
                            read_to_stop_ms=1.e-6*(stop['host_ns']-event['host_ns']))
         else:
-            assert op.get('reason')!=SURFACE_STOP
+            assert op.get('reason') not in (AREA_STOP,SURFACE_STOP)
         results.append(row)
     assert sum(len(v['samples']) for v in results)==sum(r['event']=='landing_sample' for r in trace)
     return results
@@ -69,7 +73,8 @@ def observed(path,trace):
 
 def audit(path,job,report,trace):
     from .carry_audit import places
-    checks=observed(path,trace)
+    area=report['binding']['fixture'] in AREA_CROSSING
+    checks=observed(path,trace,area=area)
     assert not any(x['event'] in ('carry_input','operator_delivered') for x in trace)
     # Only after recomputation may we inspect the external fixture.
     file=path/'crossing.jsonl'
@@ -92,10 +97,12 @@ def audit(path,job,report,trace):
             parent=one([m for m in msg if m.get('tool_call_id')==prior['parent']])
             snap=one([x['result'] for x in json.loads(parent['content'])['components'] if x['id']==v['cid']])
             visible=snap['landing_observation']
-            assert snap['partial'] and not snap['halted'] and snap['reason']==SURFACE_STOP
+            assert snap['partial'] and not snap['halted'] and snap['reason']==v['reason']
             assert visible['historical'] and visible['camera']=='d415'
             assert all(visible[k]==alert[k] for k in
                    ('anchor','evidence_id','sim_s','base_xy_m','observed_top_m','observed_span_m','edge_mm'))
+            if area:
+                assert all(visible[k]==alert[k] for k in ('shared_cells','interior_cells','grid_mm'))
             v['delivered']=next_turn
         v['old_point']=places(report,v['xy'])
         nxt=next((r for r in trace if r['event']=='motion_interval' and
@@ -106,5 +113,4 @@ def audit(path,job,report,trace):
             assert resume['timing']['kind']=='landing_changed'
             v['resumed']=dict(turn=nxt['turn'],tool=nxt['tool'],args=nxt['args'],
                 sim_gap_s=nxt['start_s']-v['stopped_s'],timing=resume['timing'])
-    return dict(carries=checks,environment_ticks=len(force),scope='A confirmed surface over the '
-             'point cancels the descent. Silence does not establish clearance. No full footprint test.')
+    return dict(carries=checks,environment_ticks=len(force),scope='Only positive measured changes can cancel descent. Silence does not establish clearance.')

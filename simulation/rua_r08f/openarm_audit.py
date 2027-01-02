@@ -14,7 +14,7 @@ from rua_r08m.foundation.balance import operation_windows, images, read, lines, 
 from rua_r08m.foundation.controls import check_sensor
 from rua_r08m.foundation.stream_audit import verify
 from .desktop import enc
-from .fixtures import TRACKING,RETREAT,USER_EVENTS,ROUTED,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,LIVE_CARRY
+from .fixtures import TRACKING,RETREAT,USER_EVENTS,ROUTED,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,LIVE_CARRY,CROSSING
 
 
 def digest(path):
@@ -237,7 +237,10 @@ def audit(tag):
     if bind.get('fixture') in CARRY_INPUTS:
         from .carry_audit import audit as carry_audit
         out['carry_redirect']=carry_audit(path,job,out,trace)
-    if bind.get('fixture') in LIVE_CARRY:
+    if bind.get('fixture') in CROSSING:
+        from .landing_audit import audit as landing
+        out['landing']=landing(path,job,out,trace)
+    if bind.get('fixture') in LIVE_CARRY or bind.get('fixture') in CROSSING:
         from .timed_audit import audit as timed_audit,clock_check
         out['loaded_wait']=timed_audit(path,trace)
         observed_clock=clock_check(ev,trace,required=bind['history']=='rolling_window')

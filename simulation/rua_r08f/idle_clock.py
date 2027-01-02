@@ -8,7 +8,7 @@ import queue
 import select
 from threading import get_ident
 from time import monotonic_ns
-from .carry_change import CarryCell,STOP,SURFACE_STOP
+from .carry_change import CarryCell,STOP,SURFACE_STOP,AREA_STOP
 from .settled_hold import step_idle
 
 POLL_S=.020  # StreamRUA idle_ticker cadence, not a motion timeout or filter.
@@ -37,7 +37,7 @@ class IdleClock:
             if 'release' in stages or 'open' in stages:
                 self.possible=False
             elif (name=='execute_grasp_attempt' and v.get('status')=='completed' and 'lift' in stages
-                  or name=='place_on_support' and v.get('reason') in (STOP,SURFACE_STOP) and stages[-1:]==['carry']):
+                  or name=='place_on_support' and v.get('reason') in (STOP,SURFACE_STOP,AREA_STOP) and stages[-1:]==['carry']):
                 self.possible=True
         if not self.possible or c.sim.snap is not None or not receipt.get('id'):
             return

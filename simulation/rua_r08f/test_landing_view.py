@@ -74,6 +74,30 @@ class TestLanding(TestCase):
         self.entered['rgb']=[240.,230.,42.]
         self.assertFalse(self.changed())
 
+    def test_projected_cells_require_interior(self):
+        from .landing_area import overlap,footprint
+        from .support_map import ORIGIN
+        x=np.zeros((20,20),dtype=np.uint8)
+        y=x.copy()
+        x[3:11,3:11]=1
+        y[3:11,10:18]=1
+        self.assertEqual(overlap(x,y)['interior_cells'],0)
+        self.assertEqual(overlap(x,x)['interior_cells'],36)
+        y[:]=0
+        self.assertEqual(overlap(x,y)['shared_cells'],0)
+        a=footprint(ORIGIN+np.array([[0.,0.,.05],[.05,0.,.05]]))
+        self.assertEqual(a.sum(),2)
+
+    def test_same_permissions(self):
+        from .desktop import local_actor
+        def build(f):
+            return local_actor('samples','rolling_window','observed',f,workspace='coder')
+        a,b=build('live_notice'),build('area_long')
+        self.assertEqual(a.setup(),b.setup())
+        self.assertEqual(a.methods,b.methods)
+        self.assertEqual(a.system,b.system)
+        self.assertTrue(b.landing_area)
+
     def test_clock_after_seen_surface(self):
         cell=NS(actor=NS(writes={'place_on_support'}),owner=NS(isolated=False),
             sim=NS(locked=False,snap=None,d=NS(time=5.1)),terminal=None,emit=lambda *a,**kw:None)

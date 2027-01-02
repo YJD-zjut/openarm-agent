@@ -17,6 +17,7 @@ TEXT={
 }
 STOP='carry_interrupted_for_new_instruction'
 SURFACE_STOP='new_visible_surface_at_placement_point'
+AREA_STOP='visible_surface_entered_landing_area'
 
 
 class AtCarryBoundary:
@@ -33,7 +34,11 @@ class AtCarryBoundary:
                 self.interrupt_turn=event.data['turn']
                 self.control_event('carry_interrupted',**event.data,state=pose(self.d),
                                    slide_command_m=float(self.d.ctrl[15]))
-                raise ValueError(STOP if event.kind=='user_steer' else SURFACE_STOP) from None
+                if event.kind=='user_steer':
+                    raise ValueError(STOP) from None
+                if event.message not in (SURFACE_STOP,AREA_STOP):
+                    raise RuntimeError('unbound placement change') from exc
+                raise ValueError(event.message) from None
         return result
 
 

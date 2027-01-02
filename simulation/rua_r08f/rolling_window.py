@@ -101,7 +101,7 @@ def roll(run,bound,out,changed):
         r=value['components'][-1]['result']
         brief=concise(r,c['id'])
         for k in ('stages','intent','observation_before','actual_base','support_map','body_only_samples',
-                  'surface_tracking','wrist_evidence','archived_frames','elapsed','placement_bound'):
+                  'surface_tracking','wrist_evidence','archived_frames','elapsed','placement_bound','landing_observation'):
             if k in r:brief[k]=r[k]
         brief['observed_end_s']=old[1]
         if r.get('execution_guard_state') is not None:brief['locked_at_end']=False
