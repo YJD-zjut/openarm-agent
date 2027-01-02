@@ -1,0 +1,110 @@
+{
+ "source": "81fdb22d635248ca909fff56c241e846",
+ "turn": 6,
+ "code_sha": "de130e2882c51adeb81d27c6349ee486abb797bbccb3c024975f566c46d1c3e5",
+ "fragments": 167,
+ "cases": [
+  {
+   "enabled": false,
+   "resolve_first_read_before_seal": true,
+   "reads": [
+    {
+     "source_turn": 6,
+     "name": "get_robot_snapshot",
+     "key": "91704dcf58fd4a5692766a71465e8b5d",
+     "query": {}
+    }
+   ],
+   "error": "ValueError: unsupported function: enumerate"
+  },
+  {
+   "enabled": true,
+   "resolve_first_read_before_seal": true,
+   "reads": [
+    {
+     "source_turn": 6,
+     "name": "get_robot_snapshot",
+     "key": "91704dcf58fd4a5692766a71465e8b5d",
+     "query": {}
+    },
+    {
+     "source_turn": 7,
+     "name": "prepare_grasp_preview",
+     "key": "bebdb844ec7743d286e5dd3821af0acc",
+     "query": {
+      "snapshot_id": "1f3dbd38c76246faa2b93b84429831a9",
+      "view": "d415",
+      "index": 0,
+      "destination": [
+       0.3,
+       0.15
+      ]
+     }
+    }
+   ],
+   "index": 0,
+   "snapshot": "1f3dbd38c76246faa2b93b84429831a9"
+  },
+  {
+   "enabled": true,
+   "resolve_first_read_before_seal": false,
+   "reads": [
+    {
+     "source_turn": 6,
+     "name": "get_robot_snapshot",
+     "key": "91704dcf58fd4a5692766a71465e8b5d",
+     "query": {}
+    },
+    {
+     "source_turn": 7,
+     "name": "prepare_grasp_preview",
+     "key": "bebdb844ec7743d286e5dd3821af0acc",
+     "query": {
+      "snapshot_id": "1f3dbd38c76246faa2b93b84429831a9",
+      "view": "d415",
+      "index": 0,
+      "destination": [
+       0.3,
+       0.15
+      ]
+     }
+    }
+   ],
+   "index": 0,
+   "snapshot": "1f3dbd38c76246faa2b93b84429831a9"
+  }
+ ],
+ "permutations": [
+  {
+   "source_turn": 7,
+   "original_px": -16.94,
+   "paired_px": 23.62,
+   "before": [
+    "b5cf75eab3f64fdda63dfee7d3b7a5d3",
+    "a82b780603204ecfada88d5af3e0c5ed"
+   ],
+   "after": [
+    "a82b780603204ecfada88d5af3e0c5ed",
+    "b5cf75eab3f64fdda63dfee7d3b7a5d3"
+   ]
+  },
+  {
+   "source_turn": 9,
+   "original_px": -16.94,
+   "paired_px": 23.62,
+   "before": [
+    "64714e63cd4641bd9d0fef25eb22b9ba",
+    "8c7713b0045d4faabb13c08b38cab4e4",
+    "a19233737805475ab2449d4c6e15a637",
+    "354077bfd4c042b99bec72547a85b496"
+   ],
+   "after": [
+    "a19233737805475ab2449d4c6e15a637",
+    "64714e63cd4641bd9d0fef25eb22b9ba",
+    "354077bfd4c042b99bec72547a85b496",
+    "8c7713b0045d4faabb13c08b38cab4e4"
+   ]
+  }
+ ],
+ "scope": "Two logged read calls in a sandbox. Neither motion nor a new model decision."
+}
