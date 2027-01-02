@@ -1,7 +1,7 @@
 """An OpenArm position-source adapter for ORA's existing gripper ramp.
 
 No force/effort, hidden load, second finger, contact, object or task input.
-Exercised on isolated low waypoints only.
+Only active during the lower segment of opt-in, isolated OpenArm placements.
 """
 from types import SimpleNamespace as NS
 from math import isfinite
@@ -46,3 +46,49 @@ class LowerRamp:
         self.previous=u
         self.i=(self.i+1)%10
         return u
+
+
+# SDK caps lead at 20 percent of one finger's usable span (not both).
+LEAD=.2*STROKE
+
+
+class MeasuredDescent:
+    """An actuator reference for one segment. No new goal, writer or guard."""
+    _lower_source=None
+
+    def move(self,q,f,label):
+        if label!='lower' or not self.ops or self.ops[-1]['tool']!='place_on_support':
+            return super().move(q,f,label)
+        if self._lower_source is not None or f!=CLOSE:
+            raise ValueError('unexpected jaw command during descent')
+        count=len(self.stages)
+        first=float(self.d.ctrl[15])
+        rows=[]
+        self._lower_source=(LowerRamp(self.d.qpos[9:17],first,LEAD,self.m.opt.timestep),rows)
+        try:
+            return super().move(q,f,label)
+        finally:
+            self._lower_source=None
+            # Keep the requested close and actual servo command distinct.
+            # Never use evidence from another operation or persist ramp state.
+            if rows:
+                name=f'lower-drive-{count}.npy'
+                self.stages[count]['slide_reference']=dict(source='ora.ramp_source',
+                    first_drive_m=first,max_lead_m=LEAD,max_step_m=MAX_M_PER_MS,
+                    ticks=len(rows),last_drive_m=rows[-1][-1],trace=name)
+                with (self.run/name).open('xb') as fp:
+                    np.save(fp,np.asarray(rows,dtype='<f8'),allow_pickle=False)
+
+    def _integrate(self):
+        active=self._lower_source
+        if active is None:
+            return super()._integrate()
+        if self.stages[-1]['label']!='lower':
+            raise RuntimeError('unexpected lower scope')
+        source,rows=active
+        d=self.d
+        q=d.qpos[9:17].copy()
+        drive=source.step(q)
+        rows.append((float(d.time),*q,float(d.ctrl[15]),drive))
+        d.ctrl[15]=drive
+        return super()._integrate()

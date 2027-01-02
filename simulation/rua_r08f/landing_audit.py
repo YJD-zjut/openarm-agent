@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT,WAIT
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT,WAIT,RAMP
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -103,6 +103,9 @@ def audit(path,job,report,trace):
     depth=report['binding']['fixture'] in DEPTH
     checks=observed(path,trace,area=area,history=history,report_tracks=tracks,depth=depth)
     extra={}
+    if report['binding']['fixture'] in RAMP:
+        from .jaw_audit import verify as jaws
+        extra['jaw_references']=jaws(path)
     if report['binding']['fixture'] in WAIT:
         from .snapshot_wait_audit import verify
         extra['passive']=verify(path,trace)
