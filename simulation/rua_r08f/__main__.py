@@ -45,7 +45,7 @@ def main(argv=None):
         parser.add_argument('--defer-visual',action='store_true')
         parser.add_argument('--workspace',choices=['off','offer','request','notebook','indexed','duplex','coder','coder-sealed'],default='off')
         parser.add_argument('--geometry',choices=['raw','bound','desk','area','batch','seeded','relative'],default='raw')
-        parser.add_argument('--history',choices=['compact','archive','series','journal','receipts','vision_window','task_window','glance','watch','surface','cue','watch_cue'],default='compact')
+        parser.add_argument('--history',choices=['compact','archive','series','journal','receipts','vision_window','task_window','current_window','glance','watch','surface','cue','watch_cue'],default='compact')
         parser.add_argument('--feedback',choices=['visual','samples','live','serial','off'],default='visual')
         return start(**vars(parser.parse_args(argv[3:])))
     if argv[:2]==['openarm','--'] and len(argv)>2:

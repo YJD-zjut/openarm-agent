@@ -82,7 +82,7 @@ class VisionWindow:
         self.prior={}
         self.prompt=0
 
-    def apply(self,messages,receipts,read):
+    def apply(self,messages,receipts,read,*,current_tokens=None):
         out=list(messages)
         sets={}
         last={}
@@ -119,7 +119,8 @@ class VisionWindow:
         for j,k in sets.items():
             if j not in protected and k in self.prior:
                 replace(j,False)
-        proposal,triggered=self.manager.maybe_compact(out,last_prompt_tokens=self.prompt)
+        tokens=self.prompt if current_tokens is None else current_tokens
+        proposal,triggered=self.manager.maybe_compact(out,last_prompt_tokens=tokens)
         if triggered:
             for j,k in sets.items():
                 # A cut through a synchronized multi-view set demotes none of it.

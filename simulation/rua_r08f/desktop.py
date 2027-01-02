@@ -74,6 +74,25 @@ class Desktop:
         self.healthy=True
         self.seen=set()
         self.n=0
+        self._measured=None
+
+    def preflight(self,q):
+        # A tokenizer request has no SSE, request id, tools, or model result.
+        # Bind only this exact encoding for reuse by the immediate submit.
+        if self.external or not self.healthy or self.lock.locked():
+            return None
+        self._measured=None
+        identity=sha256(enc(q)).hexdigest()
+        wire,details=adapt(q,light_visual=self.light_visual)
+        self._measured=(identity,wire,details)
+        return details['expected']
+
+    def local_input(self,q,identity):
+        prior=self._measured
+        self._measured=None
+        if prior and prior[0]==identity:
+            return prior[1],dict(prior[2],precount_reused=True)
+        return adapt(q,light_visual=self.light_visual)
 
     def __call__(self,q):
         # Native.join owns coordination. Reject any accidental concurrent write
@@ -100,7 +119,7 @@ class Desktop:
                     site['capacity']=gateway.ACCOUNTING
                     wire,details=gateway.adapt(q,turn)
                 else:
-                    wire,details=adapt(q,light_visual=self.light_visual)
+                    wire,details=self.local_input(q,rec['input_sha'])
                 rec.update(details)
                 if wire is None:
                     terminal='external_budget' if self.external else 'context_limit'
@@ -222,7 +241,8 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                        project_cells=workspace in ('indexed','duplex'),early=workspace=='duplex')
     if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in RELOCATION:
         raise ValueError('code request registered for relocation only')
-    task_window=history=='task_window'
+    current_window=history=='current_window'
+    task_window=history=='task_window' or current_window
     window=history=='vision_window' or task_window
     receipts=history=='receipts' or window
     if window and workspace!='coder':
@@ -324,6 +344,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.receipt_view=receipts
     actor.vision_window=window
     actor.task_window=task_window
+    actor.current_window=current_window
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual

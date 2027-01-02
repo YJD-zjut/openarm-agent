@@ -137,6 +137,7 @@ class ArmCell(Native):
             data=dict(data,messages=project(data['messages'],self.receipts,
                       mode='receipts' if getattr(self.actor,'receipt_view',False) else 'index'))
         # self.primary still supplies the existing non-streaming read side.
+        current_source=None
         self.offered=data['tools']
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']
         if hasattr(self.actor,'methods'):
@@ -151,12 +152,20 @@ class ArmCell(Native):
                 self.emit('vision_window',turn=i,**record)
                 if getattr(self.actor,'task_window',False) and not (
                         self.sim.locked or self.owner.isolated or self.terminal):
+                    if getattr(self.actor,'current_window',False):
+                        current_source=messages
                     from .task_window import project as task_view
                     messages,keys=task_view(hist,messages,self.receipts,self.issued)
                     data=dict(data,messages=messages)
                     self.emit('task_window',turn=i,parents=keys)
             data=dict(data,messages=notebook_context(data['messages'],native))
-        return dict(data,stream=True)
+        data=dict(data,stream=True)
+        if current_source is not None:
+            from .current_window import preflight
+            data,record=preflight(data,current_source,self.vision,self.receipts,
+                                   public_reader(self.sim),self.model.preflight)
+            self.emit('current_window',turn=i,**record)
+        return data
 
     def infer(self,i,wire):
         if self.job or self.active or self.owner.busy or self.model.n!=i:
