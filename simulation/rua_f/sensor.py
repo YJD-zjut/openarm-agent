@@ -15,10 +15,18 @@ class Observer:
                 raise ValueError("unverified solve phase")
             self._roles={int(m.geom(n).bodyid[0]):'hand' for n in PADS}
             self._roles[int(m.geom('front_table').bodyid[0])]='table'
-            self._audit=gzip.open(self.run/'solve.jsonl.gz','wt',compresslevel=2)
+            # Isolated R08-F trials may offload formatting only. No phase,
+            # physics, guard, collision or sampling change for either path.
+            factory=getattr(self,'solve_recorder',None)
+            self._audit=(factory(m,self.run,self.layout,self._roles) if factory
+                         else gzip.open(self.run/'solve.jsonl.gz','wt',compresslevel=2))
+            self._capture=getattr(self._audit,'capture',None)
         t=float(d.time)
         before=d.qvel.copy()
         super()._integrate()
+        if self._capture is not None:
+            self._capture(mj,m,d,t,before,self.stages[-1]['label'] if self.stages else 'init')
+            return
         for k,key in enumerate(self.layout):
             body=m.body('object'+str(k))
             v=int(body.dofadr[0])
