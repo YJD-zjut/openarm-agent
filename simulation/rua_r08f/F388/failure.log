@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/lower_study.py", line 175, in <module>
+    print(json.dumps(run(job),indent=1,allow_nan=False))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/lower_study.py", line 164, in run
+    cases=[case(job,base,n,name,u) for name,u in (
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/lower_study.py", line 164, in <listcomp>
+    cases=[case(job,base,n,name,u) for name,u in (
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/lower_study.py", line 155, in case
+    if lead is None:bound=match(s,base)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/lower_study.py", line 131, in match
+    assert {k:row[k] for k in v}==v,(s.name,t,'solve mismatch')
+AssertionError: ('legacy4', 35.564000000007816, 'solve mismatch')

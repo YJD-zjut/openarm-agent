@@ -128,7 +128,10 @@ def match(s,base):
             row=json.loads(line)
             if row['target']!=s.observed:continue
             v=s.observations[solves]
-            assert {k:row[k] for k in v}==v,(s.name,t,'solve mismatch')
+            # rua_f.loads.record holds geom pairs as tuples in memory.
+            # Both sides of this comparison must be on the wire.
+            compare=json.loads(json.dumps(v,allow_nan=False))
+            assert {k:row[k] for k in v}==compare,(s.name,t,'solve mismatch')
             solves+=1
     assert solves==len(s.tape)
     ix=np.where((expected['time']>s.tape[0][0])&(expected['time']<=s.d.time))[0]
@@ -138,8 +141,65 @@ def match(s,base):
     return dict(solves=solves,measurements=len(ix))
 
 
+def recovered(base,entry):
+    """Read F388's already executed native tape. Never step this branch twice."""
+    from types import SimpleNamespace
+    root=Path(__file__).parent/'F388'
+    manifest={k:h for h,k in (l.split('  ',1) for l in (root/'originals.sha256').read_text().splitlines())}
+    folder=Path('runs/r08-jobs/R08OF388/legacy4')
+    def raw(name):
+        p=folder/name
+        b=p.read_bytes()
+        assert sha256(b).hexdigest()==manifest[str(p)]
+        return b
+    stage,=json.loads(raw('stages.json'))
+    m=base[2]
+    d=mj.MjData(m)
+    meta,b=entry
+    with np.load(BytesIO(raw('native.npz')),allow_pickle=False) as data:
+        assert int(data['spec'])==int(SPEC)
+        tape=data['tape']
+        last=data['last']
+    mj.mj_setState(m,d,b,SPEC)
+    x0=state(m,d)
+    mj.mj_setState(m,d,tape[0],SPEC)
+    initial=mj.MjData(m)
+    mj.mj_setState(m,initial,x0,SPEC)
+    d.ctrl[:]=initial.ctrl
+    assert np.array_equal(state(m,d),b) and d.time==meta['t']
+    x=Probe.__new__(Probe)
+    x.m=m
+    x.obj=int(m.geom(meta['allowed']).bodyid[0])
+    x.observed=meta['allowed']
+    x.pads={m.geom(k).id for k in PADS}
+    x.trace=[]
+    x.d=d
+    x.tape=tape
+    x.name='legacy4'
+    x.locked=False
+    x.planner=SimpleNamespace(allowed=meta['allowed'],support=meta['support'],
+                              payload=(meta['payload'][0],np.array(meta['payload'][1])))
+    x.lost=0
+    with gzip.GzipFile(fileobj=BytesIO(raw('solver.jsonl.gz')))as f:x.observations=list(map(json.loads,f))
+    assert len(x.observations)==len(tape) and stage['finished_time']==last[0]
+    for i,t in enumerate(tape):
+        after=tape[i+1] if i+1<len(tape) else last
+        if round(after[0]*1000)%10:continue
+        mj.mj_setState(m,d,after,SPEC)
+        q,v=d.qpos.copy(),d.qvel.copy()
+        mj.mj_setState(m,d,t,SPEC)
+        x.trace.append((float(after[0]),q,v,d.ctrl.copy()))
+    mj.mj_setState(m,d,last,SPEC)
+    mj.mj_forward(m,d)
+    assert set(PADS)|{'front_table'}<=x.touch()
+    return dict(op=4,mode='legacy',lead_m=None,reason=None,locked=False,from_job='R08OF388',
+                observation=x.summary(),comparison=match(x,base),conditions=predicates(x),
+                arm_final=d.ctrl[8:15].tolist(),jaw_command_mm=1000*float(d.ctrl[15]))
+
+
 def case(job,base,n,mode,lead):
     meta,b=entry=base[4][n,'lower']
+    if mode=='legacy' and n==4:return recovered(base,entry)
     s=Probe(base,entry,job/(mode+str(n)))
     assert meta['support'] and meta['slider']==CLOSE and s.planner.payload and not s.lost
     if lead is not None:
@@ -171,5 +231,5 @@ def run(job):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF388'
+    assert __debug__ and job.name=='R08OF389'
     print(json.dumps(run(job),indent=1,allow_nan=False))
