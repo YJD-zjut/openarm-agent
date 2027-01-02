@@ -57,3 +57,14 @@ F269 · [IPython 8.32.0](https://github.com/ipython/ipython/blob/56a70e42d5ee6b4
 F310 · [Ravens](https://github.com/google-research/ravens/blob/4752ffab487ebd387781ad7890aa540ae2780970/ravens/utils/utils.py#L35-L111), Apache 2.0, © 2024 The Ravens Authors, ravens-LICENSE. Extract get_heightmap, get_pointcloud and transform_pointcloud unchanged, keep only NumPy. Apply the measured cameras of the same exposure in our calibrated tabletop frame. Compare the original [Task.get_random_pose](https://github.com/google-research/ravens/blob/4752ffab487ebd387781ad7890aa540ae2780970/ravens/tasks/task.py#L341) clearance square with the visible extent of a selected top patch. Keep the upstream pixel size. No PyBullet, oracle camera, segmentation, object sizes, pose sampling, policy, or placement authority. Missing rays remain unknown. EvoRUA uses existing body-only sweep results and existing, independent loaded checks.
 
 F335 · [StreamRUA 0517c9a4](https://github.com/synsis/StreamRUA/tree/0517c9a4a098bd87284d864e812e0c0776baad15/src/streamrua/perception), MIT © 2026 StreamRUA Contributors. See streamrua/LICENSE. Direct copies of types.py (85c6c79af5f271c6cb6e64ea11c620baab9ee017) and perception/ring.py (c0297d914ea5f9d54aea1a439248d2fa998e8746), including TargetROIChangeGate and ObservationRing. From perception/scene_table.py (f4a322cf31aca5bbc2136eadd1767773767bdad2) use _dist3 and SceneTableManager, excluding scan_robosuite_sam3, with local imports. Extraction compared by Python AST. No SAM service, external host or other robot's width logic. Both original tests/test_ring_roi.py tests pass with vendored module. Rechecked tests/test_poisoned_oracle.py, test_high_sr_and_perception.py. PIL and Python standard library. Feed matched visible RGB-D tops during actual carry and use the original ROI and scene versions after return. Only a matched element actually remeasured at this frame qualifies. No automatic belief in attached or visible flags, no activation of perceptual interrupts on global changes or a heartbeat.
+
+## PyRUA-Coder live method contracts · 2027-01-02
+
+[PyRUA-Lean Coder prompt.py](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/823ad6a2677b46a0e463583f310e7ceefcb6e271/src/pyrualean/prompt.py#L31-L57)
+SHA256 6cc3caf2415cce27311a79eedc840535502c8f0aeeafc51bab9a5a5cd44477f2.
+Keep the Apache 2.0 LICENSE and NOTICE already in this folder, checked byte for byte.
+In coder_prompt.py retain the annotation and keyword argument formatting helpers.
+EvoRUA adapts inspect.Signature to the current JSON Schema tool list, including
+runtime-dependent required arguments. No imported interpreter, robot member
+alias, dispatch, checkpoint or permissive schema conversion. Verify the full
+reverse mapping before use. See method_reference.py and method_study.py.
