@@ -104,12 +104,6 @@ def bind(build,fixture):
         report_tracks=fixture in LEVEL
         sim_class=during_transfer(base,CROSSING[fixture])
 
-        def validate_arguments(self,s,name,args,tools):
-            result=super().validate_arguments(s,name,args,tools)
-            if self.snapshot_wait and name!='workspace':
-                self.runtime.stream.idle_clock.check(name,args)
-            return result
-
         def call(self,s,name,args,events):
             if self.snapshot_wait:
                 v=self.runtime.stream.idle_clock.dispatch(s,name,args,events,super().call)

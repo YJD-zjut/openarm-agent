@@ -12,7 +12,7 @@ import numpy as np
 from r04a_arguments import reject
 from rua_r08m.foundation.native import query_state
 from .idle_clock import IdleClock
-from .landing_depth import prior,validate,raised,interior
+from .landing_depth import prior,validate,raised,interior,LandingDepth
 from .landing_area import footprint,overlap
 from .support_map import BAND,cell,heightmap
 from .target_track import table_optics
@@ -74,12 +74,39 @@ class Exposure:
     at: float
     number: int
     frame: tuple
+    tcp: object
+
+
+def recheck(old,new,xy,src,region):
+    anchor=projected(src,region,new.tcp)
+    if new.at<old.at or new.sid==old.sid or old.number!=new.number:
+        raise ValueError('inconsistent_exposure')
+    if anchor is None or new.at==old.at:
+        return dict(mode='depth_only',**changed(old.frame,new.frame,xy,anchor))
+    if (old.frame[1].shape!=new.frame[1].shape or
+            any(not (np.isfinite(z)&(z>0)).any() for z in (old.frame[1],new.frame[1]))):
+        raise ValueError('depth_unavailable')
+    goal=validate(new.tcp).copy()
+    goal[:2,3]=xy
+    tracker=LandingDepth(old.frame,old.sid,old.at,old.tcp,goal,src[1]['actual_tcp'],*region)
+    alt=tracker.observe(new.frame,new.sid,new.at,new.tcp)
+    # With an effectively stationary hand, an unexpected higher return can
+    # be a tall obstacle. Preserve it, even above the conditional bottom.
+    stable=alt['status']=='small_motion'
+    raw=changed(old.frame,new.frame,xy,anchor) if stable else None
+    return dict(mode='rigid_projection',transfer=alt['status'],ceiling_mm=alt['ceiling_mm'],
+                interior_cells=alt['interior_cells'],level=alt['table_cells'],stationary=raw,
+                changed=bool(alt['interior_cells'] or (raw and raw['changed'])))
 
 
 class WaitingClock(IdleClock):
     last=None
     expired=None
     latest=None
+
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.retired=set()
 
     def observed(self,value):
         r=super().observed(value)
@@ -101,7 +128,7 @@ class WaitingClock(IdleClock):
             if v['clock']['sample_s']!=s.d.time or v['operation_number']!=len(s.ops):
                 raise RuntimeError('unbound wait snapshot')
             self.expired=None
-            self.latest=Exposure(s.snap,float(s.d.time),len(s.ops),s.frames['d415'])
+            self.latest=Exposure(s.snap,float(s.d.time),len(s.ops),s.frames['d415'],v['tcp_pose']['T_base_tcp'])
         if self.latest and s.snap==self.latest.sid and receipt.get('id'):
             self.last=turn,receipt['id']
 
@@ -119,6 +146,7 @@ class WaitingClock(IdleClock):
         s.current(e.sid)
         # Keep the raw image and its clock in the archive. Do not leave its
         # plan or pixel handles in the actionable registry during integration.
+        self.retired.update((e.sid,*s.plans,*s.previews,*s.targets))
         s.snap=s.stamp=None
         s.plans.clear()
         s.previews.clear()
@@ -131,7 +159,11 @@ class WaitingClock(IdleClock):
 
     def check(self,name,args):
         old=self.expired
-        if not old:return
+        if not old:
+            if name!='review_snapshot' and any(args.get(k) in self.retired for k in
+                                               ('snapshot_id','plan_id','preview_id','contact_ref')):
+                reject('stale_snapshot',advice='Use current handles.')
+            return
         s=self.cell.sim
         if (name in ('review_snapshot','get_robot_snapshot') or
                 name in POINT_CALLS and args.get('snapshot_id')==old.sid and
@@ -163,7 +195,7 @@ class WaitingClock(IdleClock):
             if (raw['snapshot_id']==old.sid or s.snap!=raw['snapshot_id'] or
                     state[1:]!=query_state(s)[1:] or s.d.time<old.at):
                 raise RuntimeError('unbound live exposure')
-            self.latest=Exposure(s.snap,float(s.d.time),len(s.ops),s.frames['d415'])
+            self.latest=Exposure(s.snap,float(s.d.time),len(s.ops),s.frames['d415'],raw['tcp_pose']['T_base_tcp'])
             fresh=True
         e=self.latest
         if not e or e.number!=old.number or e.sid!=s.snap or e.at!=s.d.time:
@@ -176,9 +208,7 @@ class WaitingClock(IdleClock):
         if write:
             try:
                 src=prior(s.ops,s.stages,s.d.time)
-                from plan import fk
-                anchor=projected(src,s.region,fk(s.d))
-                metric=changed(old.frame,e.frame,[args['x_m'],args['y_m']],anchor)
+                metric=recheck(old,e,[args['x_m'],args['y_m']],src,s.region)
                 if metric['changed']:reason='landing_changed_while_waiting'
             except (ArithmeticError,ValueError,IndexError,KeyError,TypeError) as exc:
                 reason='read_unavailable_'+type(exc).__name__

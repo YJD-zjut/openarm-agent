@@ -32,7 +32,7 @@ class OnDemand(TestCase):
         self.clock=WaitingClock(self.c,now=lambda:self.time)
         self.clock.possible=True
         self.clock.after(1,'get_robot_snapshot',{'id':'read','value':dict(snapshot_id='old',
-                         operation_number=0,clock=dict(sample_s=2.))})
+                         operation_number=0,tcp_pose={'T_base_tcp':np.eye(4)},clock=dict(sample_s=2.))})
 
     def current(self,key):
         if not key or key!=self.sim.snap or key!=self.sim.stamp:raise ValueError('stale_snapshot')
@@ -40,7 +40,7 @@ class OnDemand(TestCase):
     def measure(self):
         self.sim.snap=self.sim.stamp='fresh'
         self.sim.frames['d415']=self.new
-        return dict(snapshot_id='fresh')
+        return dict(snapshot_id='fresh',tcp_pose={'T_base_tcp':np.eye(4)})
 
     def wait(self):
         self.assertFalse(self.clock.active)
@@ -64,8 +64,7 @@ class OnDemand(TestCase):
         self.c.owner.busy=True
         self.c.active=dict(cid='act',tool=name,args=args,start_s=self.d.time,operation=1) if name=='place_on_support' else None
         try:
-            with patch('plan.fk',return_value=np.eye(4)):
-                return self.clock.dispatch(self.sim,name,args,{},handler)
+            return self.clock.dispatch(self.sim,name,args,{},handler)
         finally:
             self.c.owner.busy=False
 
@@ -90,8 +89,10 @@ class OnDemand(TestCase):
         self.clock.check('review_snapshot',{'snapshot_id':'old'})
         self.measure()
         self.clock.after(2,'get_robot_snapshot',dict(id='read2',value=dict(snapshot_id='fresh',
-                         operation_number=0,clock=dict(sample_s=self.d.time))))
+                         operation_number=0,tcp_pose={'T_base_tcp':np.eye(4)},clock=dict(sample_s=self.d.time))))
         self.assertIsNone(self.clock.expired)
+        with self.assertRaises(NotStarted):self.clock.check('place_on_support',self.params)
+        self.clock.check('review_snapshot',{'snapshot_id':'old'})
         args=dict(self.params,snapshot_id='fresh')
         self.assertNotIn('remeasurement',self.call('place_on_support',args))
         self.assertEqual(self.calls,[args])

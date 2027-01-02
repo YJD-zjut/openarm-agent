@@ -306,6 +306,8 @@ class ArmCell(Native):
             actor.validate_arguments(s,name,params,tools)
             validate(params,next(t['function']['parameters'] for t in tools
                               if t['function']['name']==name))
+            if getattr(actor,'snapshot_wait',False):
+                self.stream.idle_clock.check(name,params)
         except NotStarted as exc:
             self.emit('program_refused',parent=cid,tool=name,feedback=exc.feedback)
             return dict(status='not_started',tool=name,value=exc.feedback)

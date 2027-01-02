@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT,WAIT
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -23,7 +23,14 @@ def observed(path,trace,*,area=False,history=False,report_tracks=False,depth=Fal
         cmd=one([r for r in trace if r['event']=='program_component' and r['cid']==m['cid']])
         args=m['args']
         sid=args['snapshot_id']
-        assert op['intent']==cmd['args']==args and op['observation_before']==sid
+        if m.get('remeasurement'):
+            reco=one([x for x in trace if x['event']=='photo_rechecked' and x['cid']==m['cid']])
+            assert exact(m['requested'],cmd['args']) and not reco['refusal']
+            assert exact(cmd['args']['snapshot_id'],reco['basis']['previous'])
+            assert sid==reco['basis']['current'] and exact(args,dict(cmd['args'],snapshot_id=sid))
+        else:
+            assert exact(cmd['args'],args)
+        assert exact(op['intent'],args) and op['observation_before']==sid
         start=m['start_s']
         leg=one([s for s in stages if s['label']=='carry' and s['initial_time']==start])
         f,at=frame(path,sid)
@@ -96,6 +103,11 @@ def audit(path,job,report,trace):
     depth=report['binding']['fixture'] in DEPTH
     checks=observed(path,trace,area=area,history=history,report_tracks=tracks,depth=depth)
     extra={}
+    if report['binding']['fixture'] in WAIT:
+        from .snapshot_wait_audit import verify
+        extra['passive']=verify(path,trace)
+    else:
+        assert not any(r['event'] in ('photo_retired','photo_rechecked') for r in trace)
     if report['binding']['fixture'] in HEIGHT:
         from .height_audit import verify as heights
         extra['readouts']=heights(path,job,trace)
