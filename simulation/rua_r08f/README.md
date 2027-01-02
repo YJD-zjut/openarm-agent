@@ -942,3 +942,7 @@ R08Z，原始双物任务文本、不提示写代码，单一 workspace 呈现�
 ### [Scientist][H] F255 预登记 · 2027-01-02 09:39 北京 · 负载路径
 
 SF253 #16/动作5 已隔离、未重发。运行时只读历史显示目标与起点差约 (−99,+277,−118) mm，原逐轴饱和后再整体节流的命令连续 25 步均 (−.24,+.24,−.24)，触及蓝块时报 payload collision。保留未知。独立 F255 仅用本地固定 Fast-RUA/ORA ccd1801e 原测试查其控制参考、双目深度体素、被夹物及距离场。限无网独立 CPU 测试、不启动本体、不占物理写入口。另核 MoveIt Task Constructor 搬运后再下放与 ManiSkill Panda 解法的调用链，保留许可与源版本。先审查目标与路径的差异，不能把本例直接归责模型。
+
+### [Scientist][H] F255 · 2027-01-02 09:40 北京 · ORA 原件
+
+[逐项结果及 SHA256](F255/report.json) ab31f310，PID30506、InvocationID 977994032b6049609325053deeaad64e。固定 [Fast-RUA/ORA ccd1801e](https://github.com/fast-rua/ORA/tree/ccd1801ebec262ad5764af163519c14260c943a4) 相关 Python、配置及测试共用 Git 树逐件核对象。独立 CPU 进程、无网，无机器人或模型，四个原文件 test_osc_transit、test_depth_world、test_depth_world_arms、test_depth_esdf 共 48 通过，5.71 s。原始输出含 tests.log。未跑完整 cuRobo GPU 规划器及上游 LIBERO 集成；目前不将速度、力阈值、视野或几何直接外推为本地实体属性。
