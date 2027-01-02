@@ -117,14 +117,16 @@ def score(p):
     ref=[r for r in clock if r['kind']=='ora_level']
     key=op['receipt']['execution']
     check([r['execution'] for r in ref]==([key] if CASES[tag] is Level else []),'wrong controller')
-    start=next(r['state']['eef'] for r in e if r['kind']=='sample' and r['state']['steps']==79)
+    # A deterministic control need not request a new image. Use the actual
+    # controller-clock sample at dispatch, keeping solved TCP samples separate.
+    start,=[r['eef'] for r in clock if r['kind']=='sample' and r['step']==79]
     goal=op['cmd']['xyz']
     check(goal==[*reference[-1]['cmd']['xyz'][:2],start[2]] and 'until_support' not in op['cmd'],'contrast')
     transfer=None
     if key in valid:
         moving=[r for r in rows if r['key'][0]==key]
         track=[r['tcp'] for r in moving]
-        transfer=dict(steps=op['end']-op['start'],samples=len(track),
+        transfer=dict(start_controller_eef=start,steps=op['end']-op['start'],samples=len(track),
             tcp_max_deviation_mm=path_deviation([start,*track,goal])*1000,
             max_abs_dz_mm=max(abs(x[2]-start[2]) for x in track)*1000,
             end_error_mm=math.dist(goal,track[-1])*1000,
