@@ -3,7 +3,7 @@
 The writer remains backend.Sim. Finish its checked trajectory and settling
 before cancelling descent. No inference from object state or contact channels.
 """
-from .fixtures import CARRY_INPUTS
+from .fixtures import CARRY_INPUTS,LIVE_CARRY
 from .follow import FollowingCell
 from .steering import pose
 from .upstream.steering import DuplexController,TurnPreempted
@@ -78,12 +78,17 @@ class CarryCell(FollowingCell):
 
 
 def bind(build,fixture):
-    if fixture not in CARRY_INPUTS or fixture not in TEXT:
+    kind=LIVE_CARRY.get(fixture,fixture)
+    if fixture not in CARRY_INPUTS or kind not in TEXT:
         raise ValueError('carry fixture')
+    runtime=CarryCell
+    if fixture in LIVE_CARRY:
+        from .idle_clock import LiveCell
+        runtime=LiveCell
     class Body(AtCarryBoundary,build.sim_class):
         pass
     class Pilot(build):
-        runtime_class=CarryCell
+        runtime_class=runtime
         sim_class=Body
-        carry_input=fixture
+        carry_input=kind
     return Pilot

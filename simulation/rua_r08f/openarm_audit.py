@@ -14,7 +14,7 @@ from rua_r08m.foundation.balance import operation_windows, images, read, lines, 
 from rua_r08m.foundation.controls import check_sensor
 from rua_r08m.foundation.stream_audit import verify
 from .desktop import enc
-from .fixtures import TRACKING,RETREAT,USER_EVENTS,ROUTED,PACKED,PACKED_FEEDBACK,CARRY_INPUTS
+from .fixtures import TRACKING,RETREAT,USER_EVENTS,ROUTED,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,LIVE_CARRY
 
 
 def digest(path):
@@ -237,6 +237,9 @@ def audit(tag):
     if bind.get('fixture') in CARRY_INPUTS:
         from .carry_audit import audit as carry_audit
         out['carry_redirect']=carry_audit(path,job,out,trace)
+    if bind.get('fixture') in LIVE_CARRY:
+        from .timed_audit import audit as timed_audit
+        out['loaded_wait']=timed_audit(path,trace)
     if bind.get('fixture') in RETREAT:
         from .contact_audit import consequences
         out['withdrawals']=consequences(path)

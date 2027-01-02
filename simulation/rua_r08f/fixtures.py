@@ -1,5 +1,6 @@
 """Explicit local simulation variants, separate from any transport credentials."""
-CARRY_INPUTS={'redirect_carry','notice_carry'}
+LIVE_CARRY={'live_carry':'redirect_carry','live_notice':'notice_carry'}
+CARRY_INPUTS={'redirect_carry','notice_carry',*LIVE_CARRY}
 FRAMED={'framed_pair',*CARRY_INPUTS}
 TRACKING={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor',
           'reframe':'push65','fast_depart':'push100','moving_pair':'push65','still_pair':'quiet',

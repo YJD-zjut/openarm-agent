@@ -59,6 +59,8 @@ def send(session,turn,wire):
     try:
         with subprocess.Popen(['/usr/bin/python3','-IB',str(code),str(turn)],
                               stdin=subprocess.DEVNULL,stdout=subprocess.PIPE) as child:
+            if streaming and getattr(session,'idle_clock',None):
+                session.idle_clock.wait_ready(child.stdout)
             header=child.stdout.readline()
             if not header:
                 raise EOFError('no transport status')

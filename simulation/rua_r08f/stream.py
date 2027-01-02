@@ -136,6 +136,11 @@ def _start_producer(source,save,out_q,meta,done_ev,used,model):
     return th
 
 
+def next_piece(session,fragments):
+    clock=getattr(session,'idle_clock',None)
+    return clock.next_piece(fragments) if clock else fragments.get()
+
+
 def receive(session,turn,source,save):
     """The reader drains the wire while the original owner handles all RPCs."""
     discard(session)
@@ -173,7 +178,7 @@ def receive(session,turn,source,save):
             meta={}
             th=_start_producer(source,save,out_q,meta,done,frozenset(session.used),model)
             try:
-                while (event:=out_q.get()) is not None:
+                while (event:=next_piece(session,out_q)) is not None:
                     if 'error' not in meta:
                         consume(event)
             finally:
@@ -201,6 +206,8 @@ def send(session,turn,raw,left,*,timeout=75):
         with (session.arm.run/f'{turn}.sse').open('xb') as archive:
             session.event('stream_send',turn=turn,send_ns=monotonic_ns())
             c.request('POST','/v1/chat/completions',raw,{'Content-Type':'application/json'})
+            if getattr(session,'idle_clock',None):
+                session.idle_clock.wait_ready(c.sock)
             r=c.getresponse()
             if r.status!=200:
                 data=r.read()

@@ -5,6 +5,7 @@ import numpy as np
 from rua_r08m.foundation.balance import read,one
 from rua_r08m.effects import solve
 from .carry_change import TEXT,STOP
+from .fixtures import LIVE_CARRY
 
 
 def places(report,point):
@@ -49,7 +50,8 @@ def custody(path,start,stop,until):
 def audit(path,job,report,trace):
     def rows(event,**filters):
         return [r for r in trace if r['event']==event and all(r.get(k)==v for k,v in filters.items())]
-    kind=report['binding']['fixture']
+    fixture=report['binding']['fixture']
+    kind=LIVE_CARRY.get(fixture,fixture)
     msg=TEXT[kind]
     out=dict(kind=kind,received=False,delivered=False,
              scope='Synthetic user in isolated simulation. Camera feedback, physics time and wall time differ.')
