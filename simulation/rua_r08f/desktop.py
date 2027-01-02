@@ -211,7 +211,8 @@ class LocalPilot(Pilot):
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     relative=geometry=='relative'
-    inspection=geometry=='inspection'
+    mapped=geometry=='observed'
+    inspection=geometry=='inspection' or mapped
     clearance=geometry=='clearance' or inspection
     events=history=='event_window'
     if events and not clearance:
@@ -363,6 +364,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.vision_window=window
     actor.task_window=task_window
     actor.current_window=current_window
+    actor.observed_sweep=mapped
     actor.clearance_view=clearance
     actor.event_window=events
     actor.watch_visual=watch

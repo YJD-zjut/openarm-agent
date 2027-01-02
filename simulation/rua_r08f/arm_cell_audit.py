@@ -69,8 +69,8 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     assert set(turns)=={int(p.stem) for p in path.glob('*.sse')}
     assert len(turns)==len(query('stream_send'))==len(query('stream_end'))
     projected={}
-    if binding.get('geometry')=='inspection':
-        assert binding['history']=='event_window'
+    if binding.get('geometry') in ('inspection','observed'):
+        run=path.name if binding['history']=='event_window' else None
         hist=read(path/'history.json')
         originals={v['id']:v['result'] for v in ev['calls']}
         from .cell_view import exact
@@ -80,7 +80,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
         for i in turns:
             updates=query('clearance_view',turn=i)
             if not updates:continue
-            projected[i]=verify_views(hist,read(path/f'{i}.request.json')['messages'],path.name,
+            projected[i]=verify_views(hist,read(path/f'{i}.request.json')['messages'],run,
                                       one(query('task_window',turn=i))['parents'],one(updates)['parents'])
     seen=set()
     sealed=[]

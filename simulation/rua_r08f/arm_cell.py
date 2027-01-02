@@ -317,6 +317,9 @@ class ArmCell(Native):
                 meter,self.meter=self.meter,None
                 with (s.run/f'{key}.encoders.json').open('x') as f:
                     json.dump(meter,f,allow_nan=False)
+        if name=='execute_grasp_attempt' and getattr(actor,'observed_sweep',False):
+            from .observed_sweep import attach
+            value=attach(self,key,value)
         views=actor.images_for(s,name,params,value)
         if name=='get_robot_snapshot':
             views.extend(snapshot_images(s,value,getattr(actor,'cameras',('d415','d435'))))

@@ -65,7 +65,7 @@ def scan(tag):
 def review(tag):
     """Separate the new support-policy witness from overall task success."""
     h,p,get=records(tag)
-    assert __debug__ and h['binding']['geometry'] in ('departure','clearance','inspection')
+    assert __debug__ and h['binding']['geometry'] in ('departure','clearance','inspection','observed')
     x=scan(tag)
     for row in x['instances']:
         matches=[json.loads(get(f.name)) for f in p.glob('liftoff-*.json')]
