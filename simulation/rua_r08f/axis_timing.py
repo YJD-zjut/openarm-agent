@@ -82,6 +82,9 @@ def swept_commands(s,label,n,a,b,coeff,metadata):
     results for selecting a grasp, target, reorientation or replacement motion.
     """
     from hashlib import sha256
+    if label=='lower' and getattr(s,'lower_timing',None) is not None:
+        from .lower_timing import validate
+        return validate(s,n,a,b,coeff,metadata)
     if (label!='withdraw_vertical' or s.locked or s.planner.allowed is not None
             or s.planner.payload is not None or s.timing_mode not in ('uniform','matched','balanced')
             or a.shape!=(8,) or b.shape!=(8,) or a[7]!=b[7] or a[7]!=s.m.actuator_ctrlrange[15,1]
