@@ -20,12 +20,12 @@ class LowerOptions(TestCase):
         self.full=offset_path(m,self.p,self.meta,'full')
 
     def test_paths_retain_all_samples(self):
-        for mode in ('full','half','wait','unshifted'):
+        for mode in ('full','half','wait'):
             p,r=offset_path(self.s.m,self.p,self.meta,mode)
             for k,off in enumerate(r['offset_ms']):
                 np.testing.assert_array_equal(p[off:off+100,k],self.p)
                 self.assertTrue((p[:off,k]==0).all() and (p[off+100:,k]==1).all())
-            self.assertEqual(len(p)==100,mode=='unshifted')
+            self.assertEqual(len(p),len(self.full[0]))
 
     def test_fallback_only_on_explicit_sweep_refusal(self):
         def run():
@@ -33,7 +33,9 @@ class LowerOptions(TestCase):
                 return validate(self.s,100,self.a,self.b,*self.full)
         self.s.planner.check.side_effect=[['blocked'],['blocked'],[]]
         u,r=run()
-        self.assertEqual(r['descent'],'unshifted')
+        self.assertEqual(r['descent'],'wait')
+        self.assertEqual(len(u),len(self.full[0]))
+        self.assertTrue((u[:r['extra_ms']]==self.a).all())
         self.assertEqual(r['prior_sweep_refusals'],['full','half'])
         np.testing.assert_array_equal(u[-1],self.b)
         np.testing.assert_array_equal(self.s.d.ctrl[8:],self.a)
@@ -41,6 +43,8 @@ class LowerOptions(TestCase):
         with self.assertRaisesRegex(ValueError,'lower_command_collision'):run()
         self.s.planner.check.side_effect=RuntimeError('unexpected')
         with self.assertRaisesRegex(RuntimeError,'unexpected'):run()
+        with patch('rua_r08f.lower_timing._commands',return_value=(u[:-1],None)):
+            with self.assertRaisesRegex(ValueError,'length mismatch'):run()
         self.full[0][-2,2]=.1
         with self.assertRaisesRegex(ValueError,'changed lower timing'):run()
         self.s.locked=True

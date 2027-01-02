@@ -1,4 +1,4 @@
-"""F397. Review blocked candidate sweeps. Never repeat a dispatched lower."""
+"""F398. Review blocked candidate sweeps. Never repeat a dispatched lower."""
 from pathlib import Path
 from io import BytesIO
 import os,json
@@ -74,18 +74,27 @@ def check(job,record,base,start,high,raw,source):
 
 def run(job):
     load()
-    out=[]
-    for args in scene_rows():
+    root=Path(__file__).parent/'F397'
+    old=(root/'completed.jsonl').read_bytes()
+    manifest={k:v for v,k in (l.split('  ',1) for l in (root/'originals.sha256').read_text().splitlines())}
+    from hashlib import sha256
+    assert sha256(old).hexdigest()==manifest['runs/r08-jobs/R08OF397/completed.jsonl']
+    out=list(map(json.loads,old.splitlines()))
+    assert len(out)==9 and all(r['preserved'] and not r['steps'] for r in out)
+    for idx,args in enumerate(scene_rows()):
+        if idx<9:
+            assert all(args[0][k]==out[idx][k] for k in ('op','tag'))
+            continue
         item=check(job,*args)
         with (job/'completed.jsonl').open('a') as f:
             print(json.dumps(item,allow_nan=False),file=f)
         out.append(item)
     assert len(out)==20
     return dict(job=job.name,code=(job/'code').read_text().strip(),cases=out,
-                scope='Only past preflight refusals are stepped. No post-movement fallback.')
+                scope='First nine checks retained from F397. Independent equal-duration candidates from F395. No attempt is resumed.')
 
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF397'
+    assert __debug__ and job.name=='R08OF398'
     print(json.dumps(run(job),allow_nan=False,indent=1))

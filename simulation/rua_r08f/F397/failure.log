@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/timing_choice.py", line 91, in <module>
+    print(json.dumps(run(job),allow_nan=False,indent=1))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/timing_choice.py", line 79, in run
+    item=check(job,*args)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/timing_choice.py", line 62, in check
+    try:s.move(q,meta['slider'],'lower')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/jaw_descent.py", line 69, in move
+    return super().move(q,f,label)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08m/foundation/plane.py", line 28, in move
+    result=super().move(q,f,label)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_f/exit_path.py", line 40, in move
+    return super().move(q,f,label)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/backend.py", line 409, in move
+    d.ctrl[8:] = axis_commands[i-1]
+IndexError: index 902 is out of bounds for axis 0 with size 902

@@ -11,16 +11,16 @@ from .jaw_descent import CLOSE
 
 
 def offset_path(m,p,meta,mode):
-    if (mode not in ('wait','half','full','unshifted') or meta['source']!='ruckig'
+    if (mode not in ('wait','half','full') or meta['source']!='ruckig'
             or np.shape(p)!=(meta['reference_ms'],) or p[0]<=0
             or p[-1]!=1 or not np.all(np.diff(p)>0)):
         raise ValueError('invalid lower timing')
     tau=time_constants(m)
     diff=np.rint((tau.max()-tau)/m.opt.timestep).astype(int)
-    extra=0 if mode=='unshifted' else int(diff.max())
+    extra=int(diff.max())
     # Equal time in all arms of the comparison. Slower joints lead.
     # They then hold their own final command while the others finish.
-    delays=(np.full_like(diff,extra) if mode in ('wait','unshifted') else diff if mode=='full'
+    delays=(np.full_like(diff,extra) if mode=='wait' else diff if mode=='full'
             else extra-(extra-diff)//2)
     u=np.arange(1,len(p)+extra+1)[:,None]-delays[None,:]
     coeff=np.r_[0.,p][np.clip(u,0,len(p))]
@@ -46,14 +46,19 @@ def validate(s,n,a,b,coeff,metadata):
             not np.array_equal(s.d.ctrl[8:],a)):
         raise ValueError('invalid lower origin')
     p,info=produce(n)
-    options=('full','half','unshifted') if s.lower_timing=='checked' else (s.lower_timing,)
+    options=('full','half','wait') if s.lower_timing=='checked' else (s.lower_timing,)
     expected,ref=offset_path(s.m,p,info,options[0])
     if metadata!=ref or not np.array_equal(coeff,expected):
         raise ValueError('changed lower timing')
+    steps=len(coeff)
     vetoes=[]
     for mode in options:
         coeff,ref=offset_path(s.m,p,info,mode)
         u,path=_commands(s,a,b,coeff)
+        # Sim.move iterates the originally admitted number of samples.
+        # Changing the reference duration here would desynchronize the driver.
+        if len(u)!=steps or ref['reference_ms']!=steps:
+            raise ValueError('lower timing length mismatch')
         if s.planner.check(s.d,path):
             vetoes.append(mode)
             continue
