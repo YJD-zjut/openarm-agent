@@ -167,6 +167,8 @@ class Notebook:
             self.active_id=before
         b.trail.append(dict(call_id=child,tool=k,status=reply['status'],
               execution=reply.get('execution'),reason=reply.get('reason')))
+        if reply.get('transport')=='staged':
+            b.trail[-1]['transport']=reply['components']
         if k=='observe' and reply['status']=='read':
             from r01_short import view
             self.program_frames.append(view(self))
@@ -261,6 +263,9 @@ class Notebook:
             status='unknown'
         elif self.current()['locked'] and status=='read':
             status='interrupted'
+        elif 'error' in result and status in ('read','not_started') and any(
+                p.get('execution') for item in b.trail for p in item.get('transport',[])):
+            status='partial'
         elif 'error' in result and not last and not b.trail:
             status='not_started'
         if ('result' in result and not self.unknown and (not self.retain_cells or

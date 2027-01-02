@@ -58,6 +58,12 @@ def nested_dispatch(diagnostic):
     # Reuse the existing RetainLock projection. For a workspace, bind only
     # the last isolated action to its original receipt, never the entire code.
     r=diagnostic.get('receipt',{})
+    tail=(r.get('components') or [{}])[-1]
+    if (r.get('status')=='unknown' and tail.get('status')=='unknown' and tail.get('transport')):
+        child=tail['transport'][-1]
+        if child.get('status')=='unknown' and child.get('execution'):
+            return dict(receipt=child)
+        return diagnostic
     one=(r.get('executed_components') or [{}])[-1]
     ex=one.get('execution')
     if (r.get('status')=='unknown' and not r.get('execution')

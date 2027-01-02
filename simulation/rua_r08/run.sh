@@ -5,7 +5,7 @@ rev=$2
 cell_runtime=
 network=()
 case "$3" in
- SF253) cell_runtime=live ;;
+ SF253|SF261) cell_runtime=live ;;
  SF254) cell_runtime=sealed ;;
 esac
 if [[ -n "$cell_runtime" ]]; then
@@ -14,7 +14,7 @@ if [[ -n "$cell_runtime" ]]; then
   test ! -e "runs/r08-memory/$3.jsonl"
   test ! -e "r03c_data/R08$3"
 fi
-case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005|SF093) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024|SF034|SF061|SF063|SF068|SF071|SF072|SF077|SF078|SF087|SF094|SF253|SF254) scene=R08Z;; *) exit 2;; esac
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005|SF093) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024|SF034|SF061|SF063|SF068|SF071|SF072|SF077|SF078|SF087|SF094|SF253|SF254|SF261) scene=R08Z;; *) exit 2;; esac
 id=R08$3
 if [[ $3 == SF* ]];then export EVORUA_R08F_LOADS=by-slot;fi
 test "$(git rev-parse HEAD)" = "$rev"
@@ -94,6 +94,7 @@ if [[ -n "$cell_runtime" ]]; then
   extra+=(--followup-task-file "$PWD/rua_r08m/next.txt" --plan-relations --describe-descent
           --stream-workspace --cell-value --reuse-spans --osc-sweep --measured-pads --past-action
           --cell-runtime "$cell_runtime")
+  if [[ $id == SF261 ]]; then extra+=(--carry-notebook); fi
 fi
 if [[ $id == SF087 || $id == SF093 || $id == SF094 || $id == SF077 || $id == SF078 || $id == SF072 || $id == SF071 || $id == SF068 || $id == SF063 || $id == SF061 || $id == SF024 || $id == SF034 ]];then
   module=rua_r08f
