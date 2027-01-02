@@ -22,6 +22,8 @@ def arguments(argv=None):
     p.add_argument('--past-action',action='store_true',help='Isolated: quote an already delivered public action comment beside its own historical receipt')
     p.add_argument('--measured-pads',action='store_true',help='Panda: read-only pad envelope vs earlier queried regions')
     p.add_argument('--osc-sweep',action='store_true',help='Isolated empty-hand OSC estimate in preview receipts')
+    p.add_argument('--notebook-display',action='store_true',
+                   help='R08SF: show the final binding and retain completed child observations')
     p.add_argument('--window-notebook',action='store_true',
                    help='R08SF: stable archive index, capture identity and ORA opening pose feedback')
     p.add_argument('--carry-notebook',action='store_true',
@@ -124,6 +126,8 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     notebook=getattr(a,'cell_runtime',None)
     carry=getattr(a,'carry_notebook',False)
     window=getattr(a,'window_notebook',False)
+    display=getattr(a,'notebook_display',False)
+    if display and not window:raise ValueError('display requires window notebook')
     if window and not carry:raise ValueError('window notebook requires carry notebook')
     if carry and not (notebook and a.sensor_stream and signal=='steady' and a.directed_empty and
                       a.scene in ('R08Y','R08Z') and a.duplex):
@@ -150,7 +154,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, **(dict(workspace_offer=offer,program_mode=program_mode,**({'cell_runtime':notebook} if notebook else {}),**({'carry_notebook':True} if carry else {}),**({'window_notebook':True} if window else {}),**({'measured_pads':True} if pads else {}),**({'osc_sweep':True} if osc_sweep else {}),**({'cell_value':True} if echo else {}),reuse_spans=reuse,concise_contract=concise,project_opinion=draft,stream_workspace=getattr(a,'stream_workspace',False)) if a.id.startswith('R08SF') else {}), **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,describe_descent=getattr(a,'describe_descent',False),palm_sources=getattr(a,'palm_sources',False),plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),**({'past_action':True} if past else {}),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, **(dict(workspace_offer=offer,program_mode=program_mode,**({'cell_runtime':notebook} if notebook else {}),**({'carry_notebook':True} if carry else {}),**({'window_notebook':True} if window else {}),**({'notebook_display':True} if display else {}),**({'measured_pads':True} if pads else {}),**({'osc_sweep':True} if osc_sweep else {}),**({'cell_value':True} if echo else {}),reuse_spans=reuse,concise_contract=concise,project_opinion=draft,stream_workspace=getattr(a,'stream_workspace',False)) if a.id.startswith('R08SF') else {}), **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,describe_descent=getattr(a,'describe_descent',False),palm_sources=getattr(a,'palm_sources',False),plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),**({'past_action':True} if past else {}),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -273,7 +277,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             from rua_r08f.prefix_layout import StableDirectory
             from r03f_clearance import ClearanceFeedback
             policy=type('WindowSession',(StableDirectory,ClearanceFeedback,policy),
-                        dict(stable_directory=True,capture_identity=True))
+                        dict(stable_directory=True,capture_identity=True,data_inspection=display))
         s = policy(b, 'conditional')
         s.foundation_enabled=a.id.startswith('R08SF')
         s.stream_enabled=s.foundation_enabled and getattr(a,'stream_workspace',False)
