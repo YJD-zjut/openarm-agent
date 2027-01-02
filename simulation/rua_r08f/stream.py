@@ -145,7 +145,14 @@ def receive(session,turn,source,save):
 
     def consume(event):
         cid,fragment,rid,frame,received_ns=event
-        if session.unknown or session.readonly or session.log.inflight:return
+        blocked=session.unknown or session.readonly or session.log.inflight
+        if blocked:
+            # An already issued RPC can itself trigger isolation. Only drain
+            # the remaining wire into that halted cell to reconcile its ID.
+            active=getattr(session,'prefix',None)
+            if (active is None or getattr(active,'cell',None) is not getattr(session,'pending_cell',None)
+                    or not getattr(active,'cell',None) or 'stop' not in (active.cell.pending or {})):
+                return
         if getattr(session,'pending_cell',None) is None:
             session.pending_cell=Cell(cid,session.saved,session.deadline,session.event,
                    output_alias=getattr(session,'output_alias',False),limits=getattr(session,'sandbox_limits',None),
@@ -154,7 +161,7 @@ def receive(session,turn,source,save):
         if cell.cid!=cid:
             raise ValueError('unstable workspace identity')
         cell.feed(fragment)
-        if admit and not done.is_set() and cell.pending and 'call' in cell.pending:
+        if not blocked and admit and not done.is_set() and cell.pending and 'call' in cell.pending:
             admit(turn,cell,done,rid,frame,received_ns)
 
     try:

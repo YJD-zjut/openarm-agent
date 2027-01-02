@@ -9,7 +9,6 @@ import json
 from types import SimpleNamespace
 from time import monotonic_ns
 from functools import partial
-from hashlib import sha256
 from uuid import uuid4
 
 from agent import spec
@@ -19,6 +18,7 @@ from r04a_arguments import NotStarted, validate_call
 from rua_r08m.foundation.native import Native
 from .cell import Cell
 from .stream import discard, unique
+from .program_flow import checked_prefix, statement_source, verify_binding
 
 
 EARLY=('流式提交。完整语句可在你继续写时立即执行，后文不能撤回已执行的动作。'
@@ -91,30 +91,6 @@ def interface(base,*,notebook=False,project_cells=False,early=False,coder=False)
                 return validate_call(name,args,tools,SCHEMA)
             return super().validate_arguments(sim,name,args,tools)
     return ProgramPilot
-
-
-def checked_prefix(cell):
-    """Check PyRUA's decoded *emitted* block against strict wire JSON.
-
-    The only completion allowed for this test is closing a JSON string
-    and/or its outer object. It cannot contribute a character to the code.
-    Never finalize, close a Python token or guess a missing tool identity.
-    """
-    d=cell.decoder
-    code=''.join(cell.chunks)
-    if not code or not (d.code_closed or code.endswith('\n')):
-        return None
-    tail=('' if d.code_closed else '"')+('' if d.obj_closed else '}')
-    try:
-        v=json.loads(cell.arguments+tail,object_pairs_hook=unique)
-        if (not isinstance(v,dict) or set(v)-{'code','key'} or
-                not isinstance(v.get('key',''),str) or v.get('code')!=d.splitter.full_code or
-                not v['code'].startswith(code) or d.splitter.emitted_code.rstrip()!=code.rstrip()):
-            return None
-        code.encode('utf-8')
-    except (ValueError,UnicodeError):
-        return None
-    return v
 
 
 def snapshot_images(s,v,cameras):
@@ -202,9 +178,7 @@ class ArmCell(Native):
             b=self.prefix
             if b.turn!=i or b.cell is not cell or rid!=b.rid:
                 raise RuntimeError('mixed prefix')
-            meta=dict(frame=frame,received_ns=received_ns,response_id=rid,statement=cell.started-1,
-                      wire_sha=sha256(cell.arguments.encode()).hexdigest(),
-                      statement_sha=sha256(cell.chunks[cell.started-1].encode()).hexdigest())
+            meta=statement_source(cell,rid,frame,received_ns)
             call=partial(self.rpc,i,cell.cid,b.trail,b.images,live=meta)
             cell.resume(call,unwrap=True)
 
@@ -213,12 +187,7 @@ class ArmCell(Native):
         if b is None:
             return
         c=b.cell
-        if (i!=b.turn or c is not self.stream.pending_cell or b.rid!=desc['response_id']
-                or desc['finish']!='tool_calls' or not calls or calls[0]['id']!=c.cid
-                or calls[0]['function']['name']!='workspace'
-                or calls[0]['function']['arguments']!=c.arguments):
-            raise ValueError('cannot bind committed stream')
-        args=json.loads(c.arguments,object_pairs_hook=unique)
+        args=verify_binding(b,i,self.stream.pending_cell,calls,desc)
         self.actor.validate_arguments(self.sim,'workspace',args,self.offered)
         if not c.decoder.obj_closed or not c.decoder.code_closed or args['code']!=c.decoder.splitter.full_code:
             raise ValueError('incomplete committed cell')

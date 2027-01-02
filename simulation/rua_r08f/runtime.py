@@ -50,6 +50,10 @@ class Owner:
 def invoke(s,cid,tool,args):
     if not hasattr(s,'foundation'):
         s.foundation=Owner(s.arm.run.name,s.event)
+    # An opt-in notebook is a container. Its components use this same Owner
+    # individually, both before and after the final response is accounted.
+    if tool=='workspace' and getattr(s,'notebook_offered',False):
+        return s.accept_cell(cid,args)
     origin='program' if tool=='workspace' else 'native'
     return s.foundation.invoke(cid,tool,args,s.actor,origin=origin,
         snapshot=(s.snapshot or {}).get('snapshot_id'),read_only=s.readonly)
