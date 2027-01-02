@@ -1,5 +1,6 @@
 """F360. Fixed in-order prompts and local tokenizer. No generation."""
 from hashlib import sha256
+from harness01.context import compact
 from pathlib import Path
 import os,json
 from .gap_audit import records
@@ -49,7 +50,8 @@ def study(tag):
         assert not kept or count<=win.manager.max_prompt_tokens
         if log['submitted']:
             wire=fact(tag,f'{t}.wire')
-            assert wire['messages']==a and log['usage']['prompt_tokens']==original
+            assert wire==dict(compact({k:v for k,v in q.items() if k!='profile'}),max_tokens=32760-original)
+            assert log['usage']['prompt_tokens']==original
         assert sha256(enc(q)).hexdigest()==log['input_sha']
         rows.append(dict(turn=t,**meta,original=original,submitted=log['submitted'],
            cached=(log.get('usage') or {}).get('prompt_tokens_details',{}).get('cached_tokens'),
@@ -61,7 +63,7 @@ def study(tag):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF360'
+    assert __debug__ and job.name=='R08OF361'
     cases=[]
     for tag in ('351','352','357','358','337','330'):
         trial=study(tag)
