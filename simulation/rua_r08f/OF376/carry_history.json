@@ -1,0 +1,169 @@
+{
+ "tag": "376",
+ "run": "79805042a49f48f9864f78b0a8040a99",
+ "turn": 6,
+ "primary_receipt": "d67d179fe0a94832b16f2e90a224b512",
+ "camera": "d415",
+ "evidence_on_receipt": null,
+ "frames": [
+  {
+   "id": "9f44f5e2df3c4bb49bdba6566542d1c3",
+   "sim_s": 21.40600000000318,
+   "sha256": "18c1b7c40e72bd9e260042405412a369db9cf91ffb2a5fbbb4a6f5d63d871c5f",
+   "on_wire": true,
+   "patches": [
+    {
+     "top": [
+      0.37825046945266283,
+      -0.12607157798023758,
+      0.46448998122485013
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.0734466885184887,
+      0.04736497671011326
+     ],
+     "edge": false,
+     "pixels": 4160
+    },
+    {
+     "top": [
+      0.21295191445779815,
+      -0.03599325750591104,
+      0.3748421059606406
+     ],
+     "rgb": [
+      19.0,
+      35.0,
+      220.0
+     ],
+     "span": [
+      0.048471753925259986,
+      0.04846207810499556
+     ],
+     "edge": false,
+     "pixels": 4098
+    }
+   ]
+  },
+  {
+   "id": "c12f7650ff73482288e4a7f945ab19ae",
+   "sim_s": 21.656,
+   "sha256": "1d684da7e7be232c2e9b05cd763a7ae44f499eaedd8934137a1ea79cb70e3382",
+   "on_wire": true,
+   "patches": [
+    {
+     "top": [
+      0.36549761435429096,
+      -0.09308636127840127,
+      0.4633492217442726
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.06918981851102828,
+      0.047462509200053085
+     ],
+     "edge": false,
+     "pixels": 4022
+    }
+   ]
+  },
+  {
+   "id": "90db5474a1dd4294b8ccac5e4e1e5007",
+   "sim_s": 21.906,
+   "sha256": "1571dbb8ab94a987f1cac7ab51c08e2e9b4a72cfd37060048f0addf2d7ec23c9",
+   "on_wire": false,
+   "patches": [
+    {
+     "top": [
+      0.3339247689069726,
+      -0.0363341430855806,
+      0.46237049717889356
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.06410423378428973,
+      0.047674350160318596
+     ],
+     "edge": false,
+     "pixels": 3932
+    }
+   ]
+  },
+  {
+   "id": "e0e92c8c650640d9b6f75dff782f0223",
+   "sim_s": 22.506,
+   "sha256": "0bea53e25aa7b7dd62b9ee5acf2b155c9a30d3fd3824972094ca8a1e600cd8b8",
+   "on_wire": true,
+   "patches": [
+    {
+     "top": [
+      0.3223842710887597,
+      -0.021479449894632137,
+      0.4622802746313968
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.062231752711253724,
+      0.04758223600310307
+     ],
+     "edge": false,
+     "pixels": 3963
+    }
+   ]
+  }
+ ],
+ "blue_first_task": {
+  "samples": 39986,
+  "no_contact_steps": 123,
+  "contacts": {
+   "table": 158823
+  },
+  "min_center_to_requested_xy_mm": 12.844693646369523,
+  "final_center_to_requested_xy_mm": 17.812950401014977
+ },
+ "through_replan": [
+  {
+   "start_s": 21.40600000000318,
+   "end_s": 22.506000000004523,
+   "ticks": 1100,
+   "both_pads": 1100,
+   "non_hand": 0
+  },
+  {
+   "start_s": 22.506000000004523,
+   "end_s": 33.32100000001304,
+   "ticks": 10815,
+   "both_pads": 10815,
+   "non_hand": 0
+  },
+  {
+   "start_s": 33.32100000001304,
+   "end_s": 34.62400000001001,
+   "ticks": 1303,
+   "both_pads": 1303,
+   "non_hand": 0
+  }
+ ],
+ "public_reports": [
+  "The task is complete. Here's what actually happened:\n\n**Sequence of events**\n1. **First grasp attempt** (op 1): stopped early with \"visual_target_changed\" — the arm approached but never closed (slider stayed at 44 mm), so nothing was grasped.\n2. **Second attempt** (op 2): completed successfully. The yellow box was grasped (slider closed to ~24.5 mm) and lifted clear of the table — visible between the fingers in both cameras.\n3. **First placement attempt** at your preferred spot (0.330, −0.020) (op 3): the carry stopped just above the target because a visible surface entered the landing area — the blue box's region was flagged as occupied, so the tool refused to lower/release there. The box remained held.\n4. **Alternative placement** (op 4): I probed nearby spots and chose (0.340, −0.160), which the support map showed as clear. The full sequence ran: carry → lower → release (slider opened to 44 mm) → vertical withdraw → withdraw. Final TCP at (0.340, −0.160, 0.453), gripper fully open, hand clear.\n\n**Final state (from the end-of-motion images)**: the yellow box sits on the table at roughly Base XY (0.34, −0.16), the blue box remains untouched at its original spot, and the right hand is withdrawn with the gripper open.\n\n**Uncertainties**\n- Your preferred spot (0.330, −0.020) was not used — the placement tool judged the landing area occupied (likely by the blue box's visible surface), so I used the nearby clear spot you allowed.\n- There is no force/tactile feedback, so grip and release are inferred from the slider readings (closed to ~24.5 mm during carry, opened to 44 mm at release) and the images, not from a direct grasp confirmation.\n- The box's exact final pose is estimated from the TCP and camera views; I did not re-measure it independently after release.",
+  "The task is complete. Here's what actually happened:\n\n**Sequence**\n1. **Grasp** (op 5): The blue cube was grasped successfully — slider closed from 44 mm to ~31 mm, and the cube was lifted clear of the table (visible between the fingers in both cameras during the lift).\n2. **Place** (op 6): I chose Base XY (0.260, −0.173), a spot the earlier support map showed as clear and away from the yellow box. The full sequence ran: carry → lower → release (slider opened to 44 mm) → vertical withdraw → withdraw. Final TCP at (0.260, −0.173, 0.448), gripper fully open, hand clear of the cube.\n\n**Final state (from end-of-motion images)**: the blue cube rests on the table at the new spot, the yellow box remains where it was (~0.34, −0.16), and the right hand is withdrawn with the gripper open.\n\n**Uncertainties / what I could not verify**\n- There is no force or fingertip tactile feedback, so \"grasped\" and \"released\" are inferred from slider readings (closed ~31 mm during carry, opened to 44 mm at release) plus camera images — not from a direct grasp confirmation.\n- The cube's exact final pose is estimated from TCP and camera views; I did not independently re-measure it after release. In the final chest-camera view the cube appears close to the yellow box, so the clearance between them is smaller than I intended, though the placement tool reported the landing area as clear and the cube is resting on the table.\n- The yellow box was not touched at any point, so it remains where the previous task left it."
+ ],
+ "scope": "Positions from optical patches. Object names, distances and contacts only in offline audit. A wire image does not establish model recognition."
+}
