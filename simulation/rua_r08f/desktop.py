@@ -211,7 +211,10 @@ class LocalPilot(Pilot):
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     relative=geometry=='relative'
-    seeded=geometry=="seeded" or relative
+    departure=geometry=='departure'
+    if departure and (fixture not in FLEX or workspace!='coder'):
+        raise ValueError('source support requires the isolated paired workspace')
+    seeded=geometry=="seeded" or relative or departure
     if seeded:
         geometry="batch"
     base=LocalPilot
@@ -296,6 +299,11 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         class Packed(PackedHistory,build.sim_class):
             pass
         build.sim_class=Packed
+    if departure:
+        from .liftoff import SourceSupport
+        class Departure(SourceSupport,build.sim_class):
+            pass
+        build.sim_class=Departure
     if defer_visual and feedback!='visual':
         raise ValueError('delay is a control for visual requests')
     if fixture.startswith(('delivery-','custody-','later-','latest-')):

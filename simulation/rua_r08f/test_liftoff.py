@@ -19,3 +19,16 @@ class LiftoffTest(TestCase):
                               (dict(shift=.006),'drag'),(dict(closing=.1),'inward_motion'),
                               (dict(clearance=float('nan')),'unknown'),(dict(tau=0),'unknown')]:
             self.assertEqual(decide(**dict(self.base,**change))[1],reason)
+
+    def test_scoped_binding_preserves_configuration(self):
+        from .desktop import local_actor
+        from .liftoff import SourceSupport
+        def build(profile,scene='framed_pair'):
+            return local_actor('samples','current_window',profile,scene,workspace='coder')
+        original=build('seeded')
+        candidate=build('departure')
+        self.assertFalse(issubclass(original.sim_class,SourceSupport))
+        self.assertTrue(issubclass(candidate.sim_class,SourceSupport))
+        self.assertEqual(original.setup(),candidate.setup())
+        self.assertEqual(original.system,candidate.system)
+        with self.assertRaises(ValueError):build('departure','ordinary')

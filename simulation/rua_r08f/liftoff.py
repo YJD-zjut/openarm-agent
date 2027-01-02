@@ -101,10 +101,18 @@ class SourceSupport:
         g=prior['geometry']
         rec=dict(target=g.name,operation=self.ops[-1]['attempt_id'],start_s=float(self.d.time),
                  original_support=bool(self.planner.support),width_m=g.width,tau_s=g.tau,
-                 prior_s=prior['support_s'],samples=0,touches=[],departed_s=None,failure=None)
+                 prior_s=prior['support_s'],samples=0,touches=[],departed_s=None,
+                 opposition_lost_s=None,failure=None)
         self._lift=dict(prior,record=rec,stage=len(self.stages))
         try:
-            return super().move(q,f,label)
+            result=super().move(q,f,label)
+            # Never export the lift's support scope to a transport stage.
+            # A motion completion alone is not evidence of actual separation.
+            self.planner.support=False
+            if rec['departed_s'] is None or 'front_table' in self.touch():
+                rec['failure']='no_departure'
+                raise ValueError('lift_separation_unconfirmed')
+            return result
         finally:
             self._lift=None
             rec.update(end_s=float(self.d.time),locked=bool(self.locked))
@@ -154,6 +162,8 @@ class SourceSupport:
             t=float(self.d.time)-g.dt
             r['samples']+=1
             if gone and r['departed_s'] is None:r['departed_s']=t
+            if touching and not reason and r['opposition_lost_s'] is not None:
+                reason='prior_loss_of_opposition'
             if touching:
                 _,rel=self.planner.payload
                 slip=float(np.linalg.norm((fk(self.d)@rel)[:3,3]-self.d.qpos[self.layout[g.name]:self.layout[g.name]+3]))
@@ -161,7 +171,7 @@ class SourceSupport:
                     clearance_m=gap,shift_m=shift,inward_m_s=closing,stop=reason))
             # A momentary loss of opposition invalidates the exception, even
             # when it is too short to trigger the native 8-sample load check.
-            if not paired and r['departed_s'] is None:r['departed_s']=t
+            if not paired and r['opposition_lost_s'] is None:r['opposition_lost_s']=t
         except (ValueError,IndexError,KeyError,TypeError,ArithmeticError):
             reason='unknown'
         r['failure']=reason
