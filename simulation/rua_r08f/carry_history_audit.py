@@ -63,7 +63,18 @@ def review(tag):
     sid=step['samples'][0]['anchor']
     assert sid==r['observation_before']
     images=[]
-    for key in [sid,*[v['evidence_id'] for v in step['samples']],r['feedback_end']['evidence_id']]:
+    keys=[sid,*[v['evidence_id'] for v in step['samples']]]
+    if r.get('feedback_end'):
+        keys.append(r['feedback_end']['evidence_id'])
+    else:
+        # OF381: actor disabled after-return images. Do not treat control
+        # samples as delivered camera feedback or invent a final exposure.
+        calls=json.loads(get('events.json'))['calls']
+        changes=[x['result']['motion'] for c in calls if c['i']<=step['turn']
+                 for x in c['result'].get('components',[]) if x['tool']=='feedback_settings'
+                 and 'motion' in x['result']]
+        assert changes and changes[-1]=='off'
+    for key in keys:
         if key==sid:
             for suffix in ('.json','d415.npy'):get(key+suffix)
             f,t=frame(d,key)
