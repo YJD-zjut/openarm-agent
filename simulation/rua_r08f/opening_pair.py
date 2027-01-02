@@ -5,6 +5,7 @@ import gzip,json,math,os,subprocess,sys
 from .carry_pair import (Body,ReplaySession,pins,config,verify_boxes,lines,read,check,
                          audit_tail,panda,placement,TRACE,run_dir,replay_prefix)
 from .release import LOAD
+from .descent_pair import Full
 from .approach_review import sealed
 
 
@@ -13,23 +14,28 @@ class Hold(Body):
 
 
 CASES={
+    'R08F297':(Full,dict(drive_steps=15,release_continuity='hand_or_table')),
     'R08F263':(Hold,dict(drive_steps=15,release_continuity='hand_or_table')),
     'R08F264':(Body,dict(drive_steps=15,release_continuity='supported_open',release_control='zero_increment')),
 }
 KNOWN=dict(empty=False,supported=True,opposed_recent=True)
 
 
-def parent():
-    root=run_dir('SF261')
-    fixed=sealed(root,Path('rua_r08f/F261'))
+def parent(tag=None):
+    current=tag=='R08F297'
+    source='SF295' if current else 'SF261'
+    root=run_dir(source)
+    fixed=sealed(root,Path('rua_r08f')/source[1:])
     for name in (next(root.glob('?'*32+'.jsonl')).name,'actual.xml','control/audit.jsonl',
                  'evaluation/a11.jsonl',TRACE,LOAD):fixed(name)
     ev,ops=read(root)
     verify_boxes(root/'actual.xml','R08Z')
     q=audit_tail(ev,ops)
-    check(q['prefix_count']==6 and len(ops)==8 and ops[-1]['start']==134 and
+    expected=dict(grip=-1,release_continuity='hand_or_table')
+    if current:expected.update(release_control='zero_increment')
+    check((q['prefix_count'],len(ops),ops[-1]['start'])==((5,7,124) if current else (6,8,134)) and
           q['unknown']==ops[-1]['receipt']['execution'] and
-          ops[-1]['cmd']==dict(grip=-1,release_continuity='hand_or_table') and
+          ops[-1]['cmd']==expected and
           q['reported']['reported_first']=='release support lost' and
           all(ops[-2]['table_phases'][k] is True for k in ('terminal_position','dispatch_table')),
           'source boundary')
@@ -39,7 +45,7 @@ def parent():
 def run(tag):
     check(os.environ.get('EVORUA_R08F_LOADS')=='by-slot','load mode')
     body,alternative=CASES[tag]
-    root,by,a=parent()
+    root,by,a=parent(tag)
     check(dict(grip=-1,**alternative)!=a[-1]['cmd'],'no retry')
     pins()
     with Path('runs/g-attempt-'+tag).open('x') as f:
@@ -52,7 +58,7 @@ def run(tag):
             replay_prefix(s,root,by,a,expected=KNOWN,allowed=('move','gripper','lower_until_support'))
             before=lines(b.run/'control/audit.jsonl')[-1]['table_phases']
             check(before==a[-2]['table_phases'] and before['dispatch_table'] is True,'landing')
-            s.event('matched_landing',steps=134,source=root.name,tag=tag,config=alternative)
+            s.event('matched_landing',steps=a[-1]['start'],source=root.name,tag=tag,config=alternative)
             r=s.actor('alternative','gripper',dict(command='open',**alternative))
             print('open',r['status'],r.get('reason'),s.unknown,flush=True)
             if r['status']=='motion_completed' and not s.unknown:
@@ -100,15 +106,17 @@ def opening(p,op):
 
 
 def score(p):
-    root,_,old=parent()
     ev,ops=read(p)
     check(ev[-1]['kind']=='end','end')
     tag,=[x['tag'] for x in ev if x['kind']=='matched_landing']
+    root,_,old=parent(tag)
+    n=old[-1]['start']
+    count=len(old)-1
     body,alternative=CASES[tag]
     trace=(p/TRACE).read_bytes().splitlines(keepends=True)
-    check(len(trace)==ops[-1]['end'] and trace[:134]==
-          (root/TRACE).read_bytes().splitlines(keepends=True)[:134],'prefix')
-    check([o['cmd'] for o in ops[:7]]==[o['cmd'] for o in old[:7]],'commands')
+    check(len(trace)==ops[-1]['end'] and trace[:n]==
+          (root/TRACE).read_bytes().splitlines(keepends=True)[:n],'prefix')
+    check([o['cmd'] for o in ops[:count]]==[o['cmd'] for o in old[:count]],'commands')
     q=audit_tail(ev,ops) if ev[-1]['unknown'] else None
     if not q:panda(ev,ops)
     verified={o['receipt']['execution'] for o in (ops[:-1] if q else ops)}
@@ -116,13 +124,13 @@ def score(p):
     rows=rows[next(i for i,x in enumerate(rows) if x['terminal']):]
     check(rows[-1]['terminal'],'last confirmed')
     hold=[x for x in lines(p/'clock.jsonl') if x['kind']=='ora_hold']
-    if len(ops)>7:
-        check(ops[7]['cmd']==dict(grip=-1,**alternative),'different command')
-        check([v['execution'] for v in hold]==([ops[7]['receipt']['execution']] if body==Hold else []),
+    if len(ops)>count:
+        check(ops[count]['cmd']==dict(grip=-1,**alternative),'different command')
+        check([v['execution'] for v in hold]==([ops[count]['receipt']['execution']] if body in (Hold,Full) else []),
               'wrong control')
-    return dict(run=p.name,source=root.name,tag=tag,through134=sha256(b''.join(trace[:134])).hexdigest(),
+    return dict(run=p.name,source=root.name,tag=tag,**{'through'+str(n):sha256(b''.join(trace[:n])).hexdigest()},
         quarantine=q,actual_steps=ops[-1]['end'],reference=hold,
-        source_diagnostics=opening(root,old[-1]),alternative=opening(p,ops[7]) if len(ops)>7 else None,
+        source_diagnostics=opening(root,old[-1]),alternative=opening(p,ops[count]) if len(ops)>count else None,
         confirmed=placement(rows,19),last_tcp=rows[-1]['tcp'],last_fingers=rows[-1]['fingers'])
 
 
