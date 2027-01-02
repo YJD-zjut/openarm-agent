@@ -1,0 +1,143 @@
+{
+ "tag": "381",
+ "run": "0e605c390450497486dd90a754baca84",
+ "turn": 4,
+ "primary_receipt": "4dfea334f2be4b1ebce4ebf64cc89371",
+ "camera": "d415",
+ "evidence_on_receipt": null,
+ "frames": [
+  {
+   "id": "6e7aa2db28354405820e497695905855",
+   "sim_s": 11.793999999998903,
+   "sha256": "0d7c89c0b9bc62689f6b3f1e776e16f25292bf13ad4836beecf55459a1c0a0f9",
+   "on_wire": true,
+   "patches": [
+    {
+     "top": [
+      0.3781473129504083,
+      -0.1259166774329023,
+      0.46437973755532014
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.07297955720738245,
+      0.047504034598529976
+     ],
+     "edge": false,
+     "pixels": 4153
+    },
+    {
+     "top": [
+      0.21295191445779815,
+      -0.03599325750591104,
+      0.3748421059606406
+     ],
+     "rgb": [
+      19.0,
+      35.0,
+      220.0
+     ],
+     "span": [
+      0.048471753925259986,
+      0.04846207810499556
+     ],
+     "edge": false,
+     "pixels": 4098
+    }
+   ]
+  },
+  {
+   "id": "5ff94c98359844ffa3c723ce05c3cf2b",
+   "sim_s": 12.044,
+   "sha256": "d8c3d5a40000393477b1b2d33fe5dcf7f32ed48628b8660afa45ac5e397ac786",
+   "on_wire": false,
+   "patches": [
+    {
+     "top": [
+      0.3655236689111342,
+      -0.09307879410068529,
+      0.4633230191914656
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.06918678233474956,
+      0.04749644539756945
+     ],
+     "edge": false,
+     "pixels": 4021
+    }
+   ]
+  },
+  {
+   "id": "fe0c3acd6eb74daab4f509a40e067108",
+   "sim_s": 12.294,
+   "sha256": "c9ec22a0a8e531963b0dd161abd57b864cb8970a7a0065492831fc686bec9862",
+   "on_wire": false,
+   "patches": [
+    {
+     "top": [
+      0.3337259778596943,
+      -0.03635667288576333,
+      0.4623467728042837
+     ],
+     "rgb": [
+      103.0,
+      80.0,
+      5.0
+     ],
+     "span": [
+      0.06367037044078325,
+      0.04767690652932448
+     ],
+     "edge": false,
+     "pixels": 3926
+    }
+   ]
+  }
+ ],
+ "blue_first_task": {
+  "samples": 36055,
+  "no_contact_steps": 123,
+  "contacts": {
+   "table": 143099
+  },
+  "min_center_to_requested_xy_mm": 12.844693647172512,
+  "final_center_to_requested_xy_mm": 17.812950898343107
+ },
+ "through_replan": [
+  {
+   "start_s": 11.793999999998903,
+   "end_s": 12.893999999998293,
+   "ticks": 1100,
+   "both_pads": 1100,
+   "non_hand": 0
+  },
+  {
+   "start_s": 12.893999999998293,
+   "end_s": 28.529000000011884,
+   "ticks": 15635,
+   "both_pads": 15635,
+   "non_hand": 0
+  },
+  {
+   "start_s": 28.529000000011884,
+   "end_s": 30.29200000001404,
+   "ticks": 1763,
+   "both_pads": 1763,
+   "non_hand": 0
+  }
+ ],
+ "public_reports": [
+  "**The yellow box was successfully picked up, lifted, relocated, and released.** I withdrew the gripper afterward.\n\n- **Initial position:** approximately Base XY (0.319, −0.127) m.\n- **Lift clearance:** approximately 81 mm above the tabletop.\n- **Final position:** approximately Base XY (0.244, −0.142) m, confirmed by both cameras.\n- **Gripper:** fully open and withdrawn approximately 81 mm vertically after release.\n\nI used an alternative empty spot because the preferred destination became obstructed by the blue cube.\n\n**Important exception:** The blue cube also changed position during the operation, from approximately (0.213, −0.036) m to (0.343, −0.031) m. I did not intentionally manipulate it, and I cannot establish exactly what caused its displacement. Consequently, the requirement to leave the other objects unchanged was not fully satisfied.\n\nThe final camera observations show the yellow box resting upright on the table, separate from the blue cube. All positions are estimates from visual and depth measurements.",
+  "**The blue cube was successfully relocated, released, and left resting on the table.** The yellow box remained in place.\n\n| Measurement | Result |\n|---|---|\n| Blue cube initial Base XY | (0.343, −0.031) m |\n| Blue cube final Base XY | (0.217, −0.015) m |\n| Horizontal displacement | Approximately 128 mm |\n| Lift clearance | Approximately 81 mm |\n| Yellow box final Base XY | (0.244, −0.142) m |\n\nThe gripper opened fully and withdrew approximately 81 mm vertically after releasing the cube.\n\nBoth cameras confirmed the cube's new position, and its measured height is consistent with resting upright on the tabletop. The yellow box's measured position changed by less than 0.3 mm, which is consistent with measurement uncertainty.\n\n**Verification limitation:** I could not independently verify contact forces because tactile sensing was unavailable. However, the camera observations and robot measurements support successful completion of the requested task."
+ ],
+ "scope": "Positions from optical patches. Object names, distances and contacts only in offline audit. A wire image does not establish model recognition."
+}
