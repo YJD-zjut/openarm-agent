@@ -60,6 +60,9 @@ class TransferRoute:
         tools=deepcopy(super().model_tools)
         for row in tools:
             f=row['function']
+            if f['name']=='gripper' and getattr(self,'stable_directory',False):
+                f['description']+=(' Default supported opening holds the wrist at its measured starting '
+                                   'pose using OSC feedback unless an explicit control is selected.')
             if f['name']!='lower_until_support':continue
             f['parameters']['properties']['route']=dict(type='string',enum=['auto','direct'])
             f['description']+=(

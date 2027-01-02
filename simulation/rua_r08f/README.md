@@ -1042,3 +1042,7 @@ F265 从 PyRUA-Lean 7dcd9856 的 _DuplexTranscript、_messages_prefix_digest、k
 ### [Scientist][H] F265 · 2027-01-02 10:40 北京
 
 32e328dc，PID74157 InvocationID 081d89373dce4de2ac60abb0702f9add。[旧请求比对](F265/report.json) 完成。11个不同系统头合成1个，10对相邻请求中6对保留整前缀，其余在历史状态变化或窗口投影后重置，原工具和全部证据可还原。保留采集身份，仅对合法历史传感读取排除接收时间差，25轮中原重复10轮变18轮，共85804 token。上游第二个文件依赖的 pyrualean.hosts 未在稀疏目录，pytest 收集错误，外部包装0，测试退出2，均不计通过。F265b 在同提交补全 src/pyrualean，外层也检查选中的原测试。
+
+### [Scientist][H] F265b · 2027-01-02 10:41 北京
+
+17732dbd PID74368 InvocationID 4384c0cf17c64f6ea0eae9dbc6896d2d，[原四项窗口与前缀测试](F265b/report.json) 全部通过，239项本地测试通过。直接复用 PyRUA-Lean 7dcd9856 _messages_prefix_digest 的原实现。按 epoch 只追加，历史状态变化或缩窗时重建目录；现有证据投影负责视图，不套用仅保消息0与最近若干张的图像淘汰。本地 Basalt /apply-template 和分段计数核 SF261 11轮新增18–158 token。仅 SF266 启用 --window-notebook，保持入模前真实计数和预算，未改变操作者授权。

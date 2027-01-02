@@ -8,6 +8,7 @@ PROFILES[('--r06-steady','--r08f-s005-joint')]='steady'
 PROFILES[('--r06-steady','--r08f-f014-joint')]='steady'
 PROFILES[('--r06-steady','--r08f-ora-level')]='steady'
 PROFILES[('--r06-steady','--r08f-ora-hold')]='steady'
+PROFILES[('--r06-steady','--r08f-ora-level','--r08f-ora-hold')]='steady'
 
 
 class SignalClock(SensorClock):
