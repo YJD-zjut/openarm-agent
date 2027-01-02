@@ -1,0 +1,196 @@
+{
+ "job": "R08OF366",
+ "run": "8080790f40a44fc09d1112d029e93706",
+ "code": "857d604d0acd392da98113887aea546349ca080e",
+ "fixture": "level_long",
+ "source": "2a5de8d3ecb249749d10890971e6b3e9",
+ "model_calls": 0,
+ "components": 11,
+ "matched": {
+  "trace": {
+   "prefix": 1716,
+   "prefix_exact": {
+    "time": true,
+    "qpos": true,
+    "qvel": true,
+    "ctrl": true
+   },
+   "entire_trace_exact": {
+    "time": false,
+    "qpos": false,
+    "qvel": false,
+    "ctrl": false
+   },
+   "same_s": true,
+   "same_start": true,
+   "same_goal": false
+  },
+  "solves_each": {
+   "block0": 17164,
+   "block1": 17164
+  }
+ },
+ "waited_ms": 5370,
+ "change": {
+  "turn": 7,
+  "name": "place_on_support",
+  "current": {
+   "status": "stopped",
+   "reason": "diagnostic_end_of_carry",
+   "error": null,
+   "halted": false,
+   "partial": true,
+   "operation_number": 3,
+   "stages": [
+    "carry"
+   ]
+  }
+ },
+ "locked": false,
+ "xy": [
+  0.33,
+  -0.02
+ ],
+ "impulse_ticks": 135,
+ "observed": [
+  {
+   "anchor": "243c68b40bb34d7cb557a95e618709cf",
+   "evidence_id": "967baeccad4d4036ab7410a9ae6e24a0",
+   "sim_s": 17.414,
+   "base_xy_m": [
+    0.33,
+    -0.02
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [
+    {
+     "index": 0,
+     "current": 0,
+     "rays": 4159,
+     "farther": 918,
+     "rigid_gap_mm": 2.160881191286558,
+     "expected_travel_mm": 34.60168302666056
+    }
+   ],
+   "co_moving": [
+    [
+     0,
+     0
+    ]
+   ],
+   "other_changes": []
+  },
+  {
+   "anchor": "243c68b40bb34d7cb557a95e618709cf",
+   "evidence_id": "dc734397ae2a493c9621ac6e36392311",
+   "sim_s": 17.664,
+   "base_xy_m": [
+    0.33,
+    -0.02
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [],
+   "co_moving": [],
+   "other_changes": []
+  },
+  {
+   "anchor": "243c68b40bb34d7cb557a95e618709cf",
+   "evidence_id": "2f9655f483eb4b9d89a48d209a888378",
+   "sim_s": 17.914,
+   "base_xy_m": [
+    0.33,
+    -0.02
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [],
+   "co_moving": [],
+   "other_changes": []
+  },
+  {
+   "anchor": "243c68b40bb34d7cb557a95e618709cf",
+   "evidence_id": "e21012964eeb4a2a9dd544e8c4751873",
+   "sim_s": 18.164,
+   "base_xy_m": [
+    0.33,
+    -0.02
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [],
+   "co_moving": [],
+   "other_changes": []
+  }
+ ],
+ "alarms": [],
+ "operations": [
+  {
+   "operation": 1,
+   "tool": "execute_grasp_attempt",
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ]
+  },
+  {
+   "operation": 2,
+   "tool": "execute_grasp_attempt",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  },
+  {
+   "operation": 3,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "diagnostic_end_of_carry",
+   "stages": [
+    "carry"
+   ]
+  }
+ ],
+ "physical": {
+  "block0": {
+   "samples": 1100,
+   "both_only": 1100,
+   "other_ticks": 0,
+   "initial": [
+    0.381077218140304,
+    -0.12637540041143178,
+    0.43843144365976894
+   ],
+   "final": [
+    0.33056455249952355,
+    -0.019911826378179547,
+    0.4364204664378744
+   ],
+   "table_ticks": 0
+  },
+  "block1": {
+   "samples": 1100,
+   "both_only": 0,
+   "other_ticks": 0,
+   "initial": [
+    0.21404400887681344,
+    -0.03598130465445413,
+    0.3497274430650455
+   ],
+   "final": [
+    0.34428838129857653,
+    -0.030636887297335075,
+    0.3548950124887491
+   ],
+   "table_ticks": 977
+  }
+ },
+ "scope": "Fixed public prefix. End after carry even without alert. No autonomous score."
+}
