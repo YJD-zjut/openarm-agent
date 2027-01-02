@@ -78,6 +78,21 @@ def nested_dispatch(diagnostic):
     # the last isolated action to its original receipt, never the entire code.
     r=diagnostic.get('receipt',{})
     tail=(r.get('components') or [{}])[-1]
+    if r.get('status')=='interrupted' and diagnostic.get('physical_stop')=='not established':
+        # A parent's summary is insufficient. Match the actual stop receipt,
+        # final dispatched child and confirmed boundary, never program output text.
+        if r.get('execution'):
+            return dict(diagnostic,kind='isolated')
+        out=r.get('output') or {}
+        stop=out.get('stop') if isinstance(out,dict) else None
+        if (isinstance(stop,dict) and tail.get('status')==stop.get('status')=='interrupted'
+                and tail.get('call_id') and tail==(r.get('executed_components') or [None])[-1]
+                and tail.get('execution')==stop.get('execution')
+                ==(r.get('dispatched_executions') or [None])[-1]
+                and tail.get('reason')==stop.get('reason') and r.get('body')==stop.get('body')
+                and isinstance(stop.get('body'),dict)):
+            return dict(diagnostic,kind='isolated',receipt=stop)
+        return diagnostic
     if (r.get('status')=='unknown' and tail.get('status')=='unknown' and tail.get('transport')):
         child=tail['transport'][-1]
         if child.get('status')=='unknown' and child.get('execution'):
@@ -96,7 +111,11 @@ def annotate(wire,info,diagnostic):
     # Keep every tool and the original exchange. No generic ban on looking
     # again and no inference about the outcome of an unknown action.
     from rua_r06.locked import project
-    bound=project(wire,nested_dispatch(diagnostic))
+    from rua_r06.interrupted import project as interrupted
+    event=nested_dispatch(diagnostic)
+    bound=project(wire,event)
+    if bound is wire and event.get('kind')=='isolated':
+        bound=interrupted(wire,event,include_residual=True)
     head,*tail=bound['messages']
     if head['role']!='system':return wire
     note=LIMITED+('Physical execution is isolated. Final motion and stopping are unverified.' if bound is wire else '')

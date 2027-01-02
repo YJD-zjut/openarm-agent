@@ -1,13 +1,12 @@
-"""Offline comparison only. No registration, tool grant, body calls or tokenizer."""
+"""Public receipt projection. Replay is offline, without control or inference."""
 import hashlib
 import json
 from pathlib import Path
 import re
 from rua_r05.archive_prompt import restricted
-from rua_r06.reconcile import lines, check
 
 
-def project(wire, event):
+def project(wire, event, *, include_residual=False):
     if event.get('kind') != 'isolated' or event.get('physical_stop') != 'not established':
         return wire
     r = event.get('receipt') or {}
@@ -16,7 +15,10 @@ def project(wire, event):
         return wire
     body = r.get('body') or {}
     steps = r.get('steps')
-    if (r.get('status'), r.get('reason'), r.get('stage')) != ('interrupted','contact_latch','partial'):
+    reason=r.get('reason')
+    if (r.get('status'), r.get('stage')) != ('interrupted','partial'):
+        return wire
+    if reason!='contact_latch' and not (include_residual and reason=='endpoint_residual'):
         return wire
     if (type(steps) is not int or steps < 0 or type(body.get('steps')) is not int
             or steps != body['steps'] or body.get('locked') is not True
@@ -25,7 +27,7 @@ def project(wire, event):
     ms = wire['messages']
     if not ms or ms[0]['role'] != 'system' or not isinstance(ms[0]['content'], str):
         return wire
-    label = (f'\nDispatch {key}: interrupted (contact_latch), session total {steps} steps. '
+    label = (f'\nDispatch {key}: interrupted ({reason}), session total {steps} steps. '
              'Physical stop not established. Historical reads only. No further commands.')
     if label in ms[0]['content']:
         return wire
@@ -33,6 +35,7 @@ def project(wire, event):
 
 
 def replay(root):
+    from rua_r06.reconcile import lines, check
     log, = root.glob('?'*32+'.jsonl')
     events = lines(log)
     check(events[-1]['kind']=='end' and events[-1]['unknown'] is False and events[-1]['locked'] is True,'terminal')
