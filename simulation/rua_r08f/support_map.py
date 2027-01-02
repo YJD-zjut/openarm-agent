@@ -80,7 +80,7 @@ def describe(h,points,span):
                 window_side_mm=round(1000*PIXEL*size,2),rows=result)
 
 
-def measured(run,cid,receipt,upper,lower,wrist,*,inspect=None):
+def measured(run,cid,receipt,upper,lower,wrist,*,inspect=None,proposal=None):
     pub=receipt['feedback_end']
     source=pub['evidence_id']
     folder,meta=check_source(run,source)
@@ -103,8 +103,12 @@ def measured(run,cid,receipt,upper,lower,wrist,*,inspect=None):
         with np.load(BytesIO(raw),allow_pickle=False) as packet:
             maps.append(heightmap(depth(packet),packet['K'],packet['T_base_camera']))
     q=(*meta['q_rad'],pub['slider_mm']*.001)
-    bank=_bank(q,float(upper),float(lower))
     fused=np.maximum(*maps)
+    if proposal is None:
+        bank=_bank(q,float(upper),float(lower))
+    else:
+        from .area import sweep
+        bank=sweep(q,float(upper),float(lower),proposal(fused,wrist['span']))
     report=describe(fused,bank['base_xy_m_and_nearest_edge_mm'],wrist['span'])
     if inspect is not None:inspect(fused,wrist['span'])
     return dict(source=source,checked=bank['checked'],**report,

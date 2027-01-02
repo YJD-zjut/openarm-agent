@@ -68,3 +68,12 @@ EvoRUA adapts inspect.Signature to the current JSON Schema tool list, including
 runtime-dependent required arguments. No imported interpreter, robot member
 alias, dispatch, checkpoint or permissive schema conversion. Verify the full
 reverse mapping before use. See method_reference.py and method_study.py.
+
+## Ravens measured free-area proposals · 2027-01-02
+
+Read [Task.get_random_pose](https://github.com/google-research/ravens/blob/4752ffab487ebd387781ad7890aa540ae2780970/ravens/tasks/task.py#L341-L364)
+and [sample_distribution](https://github.com/google-research/ravens/blob/4752ffab487ebd387781ad7890aa540ae2780970/ravens/utils/utils.py#L216-L222).
+ravens_sampling.py retains pix_to_xyz and uses a private sampling RNG. The
+Apache 2.0 license is stored in ravens-LICENSE. level_sample.py adapts mask
+erosion to visible level pixels, the existing odd support window and the
+calibrated table coordinates. No oracle object mask or action selection.

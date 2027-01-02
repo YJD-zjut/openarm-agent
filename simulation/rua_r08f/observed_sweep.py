@@ -62,7 +62,7 @@ def scene(q,end,close,wrist,visible):
                     moving_patch_match=bool(nearby))
 
 
-def preview(run,cid,r,close,wrist,*,details=None):
+def preview(run,cid,r,close,wrist,*,details=None,proposal=None):
     ref=close['plane_reference']
     t=close['finished_time']
     A=np.array(close['actual_tcp'])
@@ -74,7 +74,7 @@ def preview(run,cid,r,close,wrist,*,details=None):
             or np.round(A[:3,3],6).tolist()!=r['motion_readback']['phases'][-2]['tcp_base_m']):
         raise ValueError('missing corresponding close')
     high,low=ref['observed_height_m'],ref['estimated_offset_m']
-    obs=measured(run,cid,r,high,low,wrist)
+    obs=measured(run,cid,r,high,low,wrist,proposal=proposal)
     fixed,meta=pixels(run,obs['source'])
     end=np.array(meta['T_base_tcp'])
     if not (meta['call_id']==cid and meta['public']==r['feedback_end']):
