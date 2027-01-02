@@ -114,6 +114,11 @@ class Sim:
         # can specialize the treatment of a registered pair on a solved step.
         return collisions(self.m, self.d, self.planner.allowed)
 
+    def unexpected_table_contact(self, names):
+        # Default table rule is unchanged. An opt-in simulated departure can
+        # bind this pair to the closing stage. All other guards stay below.
+        return "front_table" in names and not self.planner.support
+
     def step(self, n):
         for _ in range(n):
             self._integrate()
@@ -134,7 +139,7 @@ class Sim:
                 if (
                     self.lost > 8
                     or slip > 0.005
-                    or ("front_table" in names and not self.planner.support)
+                    or self.unexpected_table_contact(names)
                     or any(
                         c.dist < -0.0015
                         and {contact_name(self.m,i) for i in c.geom}
