@@ -1,0 +1,176 @@
+{
+ "run": "cadbe8f864604be1954bdcc382319902",
+ "offered": [
+  {
+   "turn": 1,
+   "child": "42fa031fe8bb45719fa7ef6bcf77b800",
+   "query": {
+    "snapshot_id": "cebd04d395b2422284de75ede281767c",
+    "view": "d415",
+    "index": 0,
+    "destination": [
+     0.355,
+     -0.037
+    ]
+   },
+   "options": [
+    {
+     "preview": "53d70f35ef464d61aa2b9cef0033abcc",
+     "extra_for": null,
+     "delivered": 2,
+     "predicted_px": 34.6,
+     "camera_motion": false
+    }
+   ]
+  },
+  {
+   "turn": 7,
+   "child": "f581e445d0084b8890594ad896378b55",
+   "query": {
+    "snapshot_id": "4b5617d3916447b784c78b1e107593ac",
+    "view": "d415",
+    "index": 0,
+    "destination": [
+     0.355,
+     -0.037
+    ]
+   },
+   "options": [
+    {
+     "preview": "112133a0489e43778461e50471c2c4df",
+     "extra_for": "6eb5675c13ba48329c2dfa5080a5700b",
+     "delivered": 8,
+     "predicted_px": 23.48,
+     "camera_motion": true
+    },
+    {
+     "preview": "6eb5675c13ba48329c2dfa5080a5700b",
+     "extra_for": null,
+     "delivered": 8,
+     "predicted_px": -17.06,
+     "camera_motion": false
+    },
+    {
+     "preview": "edb1444c2e9841148d56a37c28d5ccaf",
+     "extra_for": "3b21829d5b244301bba6b0d2e06eec41",
+     "delivered": 8,
+     "predicted_px": 23.48,
+     "camera_motion": true
+    },
+    {
+     "preview": "3b21829d5b244301bba6b0d2e06eec41",
+     "extra_for": null,
+     "delivered": 8,
+     "predicted_px": -17.06,
+     "camera_motion": false
+    }
+   ]
+  }
+ ],
+ "used": [
+  {
+   "turn": 2,
+   "operation": 1,
+   "attempt": "7b82b1c5313d44be91f6a6981f580802",
+   "selected": {
+    "preview_id": "53d70f35ef464d61aa2b9cef0033abcc",
+    "yaw_deg": 90,
+    "joint_travel_rad": 2.6771459418234373,
+    "nominal_transport": "bounded_transport_search_failed",
+    "extra_inspection_move": false,
+    "projected_border_px": 34.6
+   },
+   "prepared": 1,
+   "on_wire_before_selection": true,
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ],
+   "inspection_intervals_s": []
+  },
+  {
+   "turn": 8,
+   "operation": 3,
+   "attempt": "75148628519e460283513c4eaea171d4",
+   "selected": {
+    "preview_id": "112133a0489e43778461e50471c2c4df",
+    "yaw_deg": 0,
+    "joint_travel_rad": 1.8214992471747686,
+    "nominal_transport": "nominal_path_clear",
+    "extra_inspection_move": true,
+    "projected_border_px": 23.48,
+    "inspection_for": "6eb5675c13ba48329c2dfa5080a5700b",
+    "inspection_rise_mm": 55.0,
+    "inspection_from_approach_rad": 0.13442
+   },
+   "prepared": 7,
+   "on_wire_before_selection": true,
+   "status": "stopped",
+   "reason": "collision_stop",
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment"
+   ],
+   "inspection_intervals_s": [
+    [
+     6.60400000000054,
+     7.7040000000009075
+    ]
+   ],
+   "wrist": {
+    "snapshot": "5daf4f81b59b4e6b95b1a5d786aa6c14",
+    "matched": {
+     "top": [
+      0.3835176248544962,
+      -0.12617456258764487,
+      0.38349755129465446
+     ],
+     "height": 0.051833886406824126,
+     "span": [
+      0.07804678108878149,
+      0.04905599915298016
+     ],
+     "yaw": -0.20943951023931956,
+     "rgb": [
+      93.0,
+      72.0,
+      4.0
+     ],
+     "pixels": 50921,
+     "uv": [
+      455.5,
+      154.0
+     ],
+     "edge": false
+    },
+    "patches": 1
+   }
+  }
+ ],
+ "through_last_payload": {
+  "7b82b1c5313d44be91f6a6981f580802": {
+   "samples": 138,
+   "max_tcp_mm": 0.029859272963431757,
+   "max_slider_delta_mm": 2.872617727717186e-05,
+   "first_mm_lead_ms": -208.169486,
+   "first_step_lead_ms": 191.684703
+  },
+  "11a04868a3014946aed1a397fa0a2f2f": {
+   "samples": 123,
+   "max_tcp_mm": 6.724825706730006,
+   "max_slider_delta_mm": 0.00012714393023832704,
+   "first_mm_lead_ms": 79.0454,
+   "first_step_lead_ms": 169.552661
+  },
+  "75148628519e460283513c4eaea171d4": {
+   "samples": 164,
+   "max_tcp_mm": 0.30641817222657897,
+   "max_slider_delta_mm": 4.839142565826737e-05,
+   "first_mm_lead_ms": -130.617848,
+   "first_step_lead_ms": 228.275943
+  }
+ },
+ "scope": "Measured wrist patches, explicit previews and delivered choices. Sensor movement or option availability alone does not establish necessity."
+}
