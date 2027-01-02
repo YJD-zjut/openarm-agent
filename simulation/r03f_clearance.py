@@ -16,7 +16,7 @@ def explain(name,args,state,result):
         requested_world_z_m=z,allowed_world_z_m=[lo,hi],
         scope='height preflight only; no reachability or collision guarantee'))
 
-class Explained(Defined):
+class ClearanceFeedback:
     context_call=None
     def actor(self,cid,name,a):
         outer=self.context_call
@@ -29,3 +29,8 @@ class Explained(Defined):
         if ctx and cid==ctx[0] and result.get('reason')=='outside_body_or_support_clearance':
             result=explain(ctx[1],ctx[2],self.current(),result)
         return super().feedback(cid,result)
+
+
+class Explained(ClearanceFeedback,Defined):
+    """Original R03-F diagnostic still has its original policy."""
+    pass

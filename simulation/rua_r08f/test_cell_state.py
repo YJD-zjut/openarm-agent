@@ -70,6 +70,26 @@ class State(unittest.TestCase):
         self.assertEqual(self.s.asset_writers['list'][1]['call_id'],'2')
         self.assertEqual(self.s.select('cell_state')[0]['changes']['saved']['list'],[1])
 
+    def test_refused_height_is_explained_on_actual_halted_child(self):
+        from r03f_clearance import ClearanceFeedback
+        from .panda_probe import Base
+        class Refused(Base):
+            def actor(self,cid,k,a):
+                return self.feedback(cid,dict(status='not_started',reason='outside_body_or_support_clearance'))
+            def current(self):
+                return dict(id='old',locked=False,status='confirmed',base_z=0.,surface=0.,workspace_upper_z=.93)
+        class Trial(ClearanceFeedback,Stateful,Refused):pass
+        self.s=Trial([dict(function=dict(name=k)) for k in ('workspace','move')])
+        self.s.live_statements=False
+        out=self.send('r=call("move",frame="world",xyz_m=[-.091,-.034,.012],yaw_world_rad=0.)')
+        stop=out['output']['stop']
+        self.assertEqual(stop['status'],'not_started')
+        self.assertEqual(stop['clearance_check']['allowed_world_z_m'],[.015,.93])
+        self.assertEqual(stop['clearance_check']['requested_world_z_m'],.012)
+        self.assertEqual(stop['clearance_check']['state_id'],'old')
+        self.assertFalse(self.s.saved or self.s.context_call)
+        self.assertIsNone(out['components'][0]['execution'])
+
     def test_late_exception_does_not_erase_real_child(self):
         self.s.actor=lambda *a:dict(status='motion_completed',execution='one')
         r=self.send("x=call('step')\nsaved['bad']=x\n1/0")

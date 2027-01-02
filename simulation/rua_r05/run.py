@@ -271,7 +271,9 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             policy=type('ArchiveSession',(ArchiveProgress,policy),{})
         if window:
             from rua_r08f.prefix_layout import StableDirectory
-            policy=type('WindowSession',(StableDirectory,policy),dict(stable_directory=True,capture_identity=True))
+            from r03f_clearance import ClearanceFeedback
+            policy=type('WindowSession',(StableDirectory,ClearanceFeedback,policy),
+                        dict(stable_directory=True,capture_identity=True))
         s = policy(b, 'conditional')
         s.foundation_enabled=a.id.startswith('R08SF')
         s.stream_enabled=s.foundation_enabled and getattr(a,'stream_workspace',False)
