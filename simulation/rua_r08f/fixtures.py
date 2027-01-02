@@ -1,7 +1,8 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 LIVE_CARRY={'live_carry':'redirect_carry','live_notice':'notice_carry'}
 CARRY_INPUTS={'redirect_carry','notice_carry',*LIVE_CARRY}
-RAMP={'ramp_long':135,'ramp_short':35}
+SERVO={'servo_long':135,'servo_short':35}
+RAMP={'ramp_long':135,'ramp_short':35,**SERVO}
 WAIT={'wait_long':135,'wait_short':35,**RAMP}
 HEIGHT={'height_long':135,'height_short':35,**WAIT}
 SPAN={'span_long':135,'span_short':35,**HEIGHT}

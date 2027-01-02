@@ -49,3 +49,41 @@ class LowerOptions(TestCase):
         with self.assertRaisesRegex(ValueError,'changed lower timing'):run()
         self.s.locked=True
         with self.assertRaisesRegex(ValueError,'invalid lower origin'):run()
+
+    def test_servo_identity_and_contract(self):
+        from .desktop import local_actor
+        from .solve_capture import SolvePipe
+        from .lower_timing import LowerTiming
+        from .jaw_descent import MeasuredDescent
+        for suffix in ('short','long'):
+            def pilot(label):
+                return local_actor('samples','table_window','observed',label+'_'+suffix,workspace='coder')
+            old=pilot('ramp')
+            new=pilot('servo')
+            self.assertEqual(new.setup(),old.setup())
+            self.assertEqual(new.system,old.system)
+            self.assertTrue(issubclass(new.sim_class,LowerTiming))
+            self.assertTrue(issubclass(new.sim_class,MeasuredDescent))
+            self.assertIs(new.sim_class.solve_recorder,SolvePipe)
+            self.assertFalse(hasattr(old.sim_class,'solve_recorder'))
+            self.assertFalse(issubclass(old.sim_class,LowerTiming))
+
+    def test_servo_match_and_tamper(self):
+        from hashlib import sha256
+        from .servo_audit import commands
+        q=np.arange(70).reshape(10,7).astype(float)
+        stops=np.repeat(q[-1:],450,axis=0)
+        u=np.vstack((q,stops))
+        t0=np.arange(len(u))*.001
+        t1=t0[9::10]+.001
+        actual=np.zeros((len(t1),16))
+        actual[:,8:15]=u[9::10]
+        ref=dict(source='offset_ruckig',descent='full',reference_ms=10,additional_sweep_nodes=12,
+                 arm_reference_sha256=sha256(q.astype('<f8').tobytes()).hexdigest(),offset_ms=[0]*7)
+        s=dict(q_goal=q[-1].tolist(),duration_ms=10,finished_time=.46)
+        self.assertEqual(commands(s,ref,u,t0,t1,actual)['bound_controls'],46)
+        actual[2,11]+=1
+        with self.assertRaises(AssertionError):commands(s,ref,u,t0,t1,actual)
+        actual[2,11]-=1
+        u[3,1]+=1
+        with self.assertRaises(AssertionError):commands(s,ref,u,t0,t1,actual)

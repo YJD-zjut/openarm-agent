@@ -64,7 +64,8 @@ class MeasuredDescent:
         count=len(self.stages)
         first=float(self.d.ctrl[15])
         rows=[]
-        self._lower_source=(LowerRamp(self.d.qpos[9:17],first,LEAD,self.m.opt.timestep),rows)
+        requested=[] if getattr(self,'record_requested_arm',False) else None
+        self._lower_source=(LowerRamp(self.d.qpos[9:17],first,LEAD,self.m.opt.timestep),rows,requested)
         try:
             return super().move(q,f,label)
         finally:
@@ -78,6 +79,9 @@ class MeasuredDescent:
                     ticks=len(rows),last_drive_m=rows[-1][-1],trace=name)
                 with (self.run/name).open('xb') as fp:
                     np.save(fp,np.asarray(rows,dtype='<f8'),allow_pickle=False)
+                if requested is not None:
+                    with (self.run/f'lower-arm-{count}.npy').open('xb')as fp:
+                        np.save(fp,np.asarray(requested,dtype='<f8'),allow_pickle=False)
 
     def _integrate(self):
         active=self._lower_source
@@ -85,8 +89,10 @@ class MeasuredDescent:
             return super()._integrate()
         if self.stages[-1]['label']!='lower':
             raise RuntimeError('unexpected lower scope')
-        source,rows=active
+        source,rows,requested=active
         d=self.d
+        if requested is not None:
+            requested.append(d.ctrl[8:15].copy())
         q=d.qpos[9:17].copy()
         drive=source.step(q)
         rows.append((float(d.time),*q,float(d.ctrl[15]),drive))

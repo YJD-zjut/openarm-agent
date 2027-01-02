@@ -5,7 +5,7 @@ from .carry_change import AtCarryBoundary,SURFACE_STOP,AREA_STOP
 from .idle_clock import LiveCell
 from .landing_view import LandingView
 from .follow import pixels
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT,WAIT,RAMP
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT,WAIT,RAMP,SERVO
 from .impulse import during_transfer
 
 
@@ -96,6 +96,15 @@ def bind(build,fixture):
         class Ramp(MeasuredDescent,base):
             pass
         base=Ramp
+
+    if fixture in SERVO:
+        from .lower_timing import LowerTiming
+        from .solve_capture import SolvePipe
+        class Servo(LowerTiming,base):
+            lower_timing='checked'
+            solve_recorder=SolvePipe
+            record_requested_arm=True
+        base=Servo
 
     class Pilot(build):
         runtime_class=LandingCell
