@@ -75,9 +75,19 @@ def probe(job,tape,case):
     s0=s.d.time
     obj=int(s.m.geom_bodyid[g.g])
     arm=int(s.m.body_parentid[s.m.geom_bodyid[next(iter(g.pads))]])
+    if where not in ('prop','hand','jaws'):raise ValueError(where)
+    jaw=where=='jaws'
     b=int(obj if where=='prop' else arm)
+    if jaw:
+        check(not s.d.qfrc_applied.any() and not linear.any(),'opening-only probe')
+        for i in (16,17):
+            j=s.m.joint(i)
+            check(j.name=='openarm_right_finger_joint'+str(i-15)
+                  and j.qposadr[0]==j.dofadr[0]==i and j.range[0]==0,'wrong joint')
+    opening=moment*s.m.actuator_forcerange[15,1]/2 if jaw else 0.
     weight=float(s.m.body_mass[obj]*np.linalg.norm(s.m.opt.gravity))
     wrench=np.r_[linear,axes[:,0]*moment*max(s.m.geom_size[g.g])]*weight
+    if jaw:wrench.fill(0.)
     extent=round(length*g.tau/g.dt)
     start=None
     slip=[]
@@ -88,10 +98,11 @@ def probe(job,tape,case):
     for j,r in enumerate(tape[1:1+s.stages[-1]['duration_ms']]):
         if start is None and (not after or rec['departed_s'] is not None):
             start=j
-        active=start is not None and 0<=j-start<extent and bool(wrench.any())
+        active=start is not None and 0<=j-start<extent and bool(wrench.any() or opening)
         s.d.ctrl[:]=r['ctrl']
         if active:
             s.d.xfrc_applied[b]=wrench
+            if jaw:s.d.qfrc_applied[16:18]=opening
         try:
             s.step(1)
         except ValueError as exc:
@@ -99,6 +110,7 @@ def probe(job,tape,case):
             stop=str(exc)
         finally:
             s.d.xfrc_applied[b]=0.
+            if jaw:s.d.qfrc_applied[16:18]=0.
         if start is None or label=='rest':
             check(np.array_equal(s.d.qpos,r['q']) and np.array_equal(s.d.qvel,r['dq']),
                   ('unmatched state',label,j))
@@ -111,6 +123,8 @@ def probe(job,tape,case):
         all_corners=(g.local@rotation.reshape(3,3).T+s.d.qpos[k:k+3]-g.origin)@g.axes
         shift=float(np.linalg.norm(all_corners[:,:2]-s._lift['anchor'],axis=1).max())
         gap=float(all_corners[:,2].min())
+        # step() also forwards a successful terminal state. The recorded
+        # solve samples, not that subsequent contact query, drive the guards.
         names=sorted(s.touch())
         logs.append(dict(step=j,active=active,q=s.d.qpos.tolist(),v=s.d.qvel.tolist(),
                     table='front_table' in names,both=PADS<=set(names),lost=s.lost,
@@ -118,7 +132,11 @@ def probe(job,tape,case):
         if stop:break
     with gzip.open(folder/'response.json.gz','xt') as f:
         json.dump(dict(guard=rec,rows=logs),f,allow_nan=False)
-    return dict(case=label,body=s.m.body(b).name,wrench=wrench.tolist(),steps=len(logs),
+    return dict(case=label,body=('both slide joints' if jaw else s.m.body(b).name),
+        per_joint_opening_N=float(opening),wrench=wrench.tolist(),steps=len(logs),
+        max_jaw_sum_mm=1000*max(sum(x['q'][16:18]) for x in logs),
+        first_loss_step=next((1+i for i,x in enumerate(logs) if x['lost']),None),
+        first_after_5mm=next((1+i for i,x in enumerate(logs) if x['slip_m']>.005),None),
         applied=sum(r['active'] for r in logs),pre_perturbation_exact=exact,
         lost=max(r['lost'] for r in logs),peak_slip_mm=max(slip)*1000,
         peak_shift_near_table_mm=1000*max((r['shift_m'] for r in logs if r['table']),default=0.),
