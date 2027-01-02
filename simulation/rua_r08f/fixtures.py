@@ -1,7 +1,8 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 LIVE_CARRY={'live_carry':'redirect_carry','live_notice':'notice_carry'}
 CARRY_INPUTS={'redirect_carry','notice_carry',*LIVE_CARRY}
-LEVEL={'level_long':135,'level_short':35}
+DEPTH={'depth_long':135,'depth_short':35}
+LEVEL={'level_long':135,'level_short':35,**DEPTH}
 OBSERVED_GRIP={'aware_long':135,'aware_short':35,**LEVEL}
 PREFERRED={'preferred_long':135,'preferred_short':35,**OBSERVED_GRIP}
 COORDINATED={'aware_record':135,**OBSERVED_GRIP}

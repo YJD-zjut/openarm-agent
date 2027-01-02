@@ -76,9 +76,49 @@ def read_anchor(get,run,op,close):
     if not exact(views,json.loads(get(sid+'.surfaces.json'))['d435']):
         raise ValueError('wrist observations changed')
     index,=[i for i,r in enumerate(views) if exact(r,item)]
-    pts=wrist_points(f,masks[index],item)
-    return dict(snapshot=sid,attempt=op['attempt_id'],at=meta['sim_time'],
-                image=sha256(png).hexdigest(),depth=sha256(z).hexdigest()),pts,item
+    return measure(f,masks[index],item,sid,op['attempt_id'],meta['sim_time'])
+
+
+def measure(f,mask,item,sid,attempt,at):
+    pts=wrist_points(f,mask,item)
+    return dict(snapshot=sid,attempt=attempt,at=at,
+                rgb_sha256=sha256(f[0].tobytes()).hexdigest(),
+                z_sha256=sha256(f[1].tobytes()).hexdigest(),
+                xyz_sha256=sha256(pts.tobytes()).hexdigest()),pts,item
+
+
+class WristRegion:
+    # general09.patches RGB-D membership is already computed and checked by
+    # Bound.get_robot_snapshot. Never use the renderer's separate visible_ids.
+    region=None
+
+    def observe_alignment(self,item):
+        self.region=None
+        super().observe_alignment(item)
+        op=self.ops[-1]
+        v=op['alignment']
+        cam='d435'
+        if (item['edge'] or not self.snap or v['snapshot_id']!=self.snap
+                or self.stamp!=self.snap or not exact(v['estimate'][cam],item)):
+            return
+        k=[j for j,r in enumerate(self.views[cam]) if exact(r,item)]
+        if len(k)!=1:return
+        self.region=measure(self.frames[cam],self.members[cam][k[0]],item,
+                            self.snap,op['attempt_id'],float(self.d.time))
+
+    def depth_watch(self,view,stage):
+        start=stage['initial_time']
+        source=prior(self.ops[:-1],self.stages,start)
+        if source is None or self.region is None:return
+        op,close=source
+        meta,pts,item=self.region
+        a=op['alignment']
+        if (not op['actual_before']['sim_time']<=meta['at']<=close['initial_time']
+                or meta['attempt']!=op['attempt_id'] or meta['snapshot']!=a['snapshot_id']
+                or not exact(a['estimate']['d435'],item)):
+            return
+        return LandingDepth(self.frames['d415'],self.snap,start,stage['initial_tcp'],
+            stage['nominal_tcp'],close['actual_tcp'],meta,pts,item,level=view.seen_level)
 
 
 def raised(z,before,K0,T,upper):
@@ -106,7 +146,7 @@ class LandingDepth:
         if anchor is None:return
         return cls(frame,sid,at,start,goal,close['actual_tcp'],*anchor)
 
-    def __init__(self,frame,sid,at,start,goal,close,anchor,points,item):
+    def __init__(self,frame,sid,at,start,goal,close,anchor,points,item,*,level=None):
         if not sid or not np.isfinite(at) or not 0<item['height']<.18:
             raise ValueError('invalid landing origin')
         self.sid=sid
@@ -116,8 +156,9 @@ class LandingDepth:
         self.camera=frozen(validate(frame[2]))
         self.K=table_optics(self.camera)[0]
         self.before=frozen(frame[1])
-        grid=heightmap(self.before,self.K,self.camera)
-        self.mask=footprint(self.move.predict(validate(goal)))&(np.abs(grid)<=BAND)
+        if level is None:
+            level=np.abs(heightmap(self.before,self.K,self.camera))<=BAND
+        self.mask=footprint(self.move.predict(validate(goal)))&level
         # Same support hypothesis as the optical preview. Project a lower
         # bound from each measured pixel and subtract a depth tolerance.
         floor=points-item['height']*axes[:,2]
@@ -155,3 +196,23 @@ class LandingDepth:
         self.last_interior=inside
         self.last=at
         return out
+
+
+def supplement(r,watch,frame,tcp):
+    extra=None if watch is None else watch.observe(frame,r['evidence_id'],r['sim_s'],tcp)
+    r['transfer']=extra
+    if not extra or not extra['conflict'] or r['status']!='unresolved':return
+    r.update(status='new_surface_in_landing_area',partial_depth=True,
+             **{k:extra[k] for k in ('shared_cells','interior_cells','grid_mm','repeated_interior',
+                                     'witness_table_xy_m')})
+
+
+def observation(r):
+    x=r['transfer']
+    return dict(camera='d415',historical=True,previous_evidence_id=x['previous'],
+        wrist_snapshot_id=x['wrist']['snapshot'],basis='partial_depth',
+        scope='Two views show raised depth over previously seen table cells in the projected '
+              'landing region. Wrist patch motion fits encoder FK. Identity, current position, '
+              'grasp, shape and support unknown.',
+        **{k:r[k] for k in ('anchor','evidence_id','sim_s','base_xy_m','grid_mm',
+                    'shared_cells','interior_cells','repeated_interior','witness_table_xy_m')})

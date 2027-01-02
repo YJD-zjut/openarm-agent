@@ -38,6 +38,7 @@ class LandingView:
         self.camera=frame[2].copy()
         z=frame[1]
         grid=heightmap(z,table_optics(frame[2])[0],self.camera)
+        self.seen_level=np.abs(grid)<=BAND
         col,row=cell(point)
         self.level=bool(0<=row<grid.shape[0] and 0<=col<grid.shape[1] and abs(grid[row,col])<=BAND)
         self.anchors=[]

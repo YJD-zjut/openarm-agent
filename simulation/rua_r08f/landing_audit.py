@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -10,7 +10,7 @@ from .cell_view import exact
 from .carry_change import SURFACE_STOP,AREA_STOP
 
 
-def observed(path,trace,*,area=False,history=False,report_tracks=False):
+def observed(path,trace,*,area=False,history=False,report_tracks=False,depth=False):
     stages=read(path/'stages.json')
     ops=read(path/'operations.json')
     results=[]
@@ -37,6 +37,10 @@ def observed(path,trace,*,area=False,history=False,report_tracks=False):
                 watch.history=History(watch,f,at,report_tracks=report_tracks)
         else:
             watch=LandingView(f,sid,at,leg['initial_tcp'],xy)
+        if depth:
+            from .landing_depth import LandingDepth,supplement
+            branch=LandingDepth.bind(lambda key:(path/key).read_bytes(),path.name,
+                ops[:m['operation']-1],stages,f,sid,at,leg['initial_tcp'],leg['nominal_tcp'])
         samples=[]
         for r in rows:
             a=r['sample']
@@ -47,7 +51,9 @@ def observed(path,trace,*,area=False,history=False,report_tracks=False):
             assert z['sampled_ns']==r['sampled_ns']<=z['published_ns']==r['published_ns']<=r['host_ns']
             assert start<a['sim_s']==z['public']['sim_s']<=m['returned_s']+1.e-8
             assert m['first_ns']<=r['host_ns']<=m['returned_ns']
-            assert exact(a,watch.observe(image,key,a['sim_s'],z['T_base_tcp']))
+            rebuilt=watch.observe(image,key,a['sim_s'],z['T_base_tcp'])
+            if depth:supplement(rebuilt,branch,image,z['T_base_tcp'])
+            assert exact(a,rebuilt)
             samples.append(dict(**a,process_ms=(r['host_ns']-r['read_ns'])*1e-6,shared=r['shared']))
         row=dict(turn=m['turn'],cid=m['cid'],operation=m['operation'],xy=xy,
                  begin_s=start,status=op['status'],reason=op.get('reason'),stages=op['stages'],
@@ -87,7 +93,8 @@ def audit(path,job,report,trace):
     area=report['binding']['fixture'] in AREA_CROSSING
     history=report['binding']['fixture'] in JOURNAL_CROSSING
     tracks=report['binding']['fixture'] in LEVEL
-    checks=observed(path,trace,area=area,history=history,report_tracks=tracks)
+    depth=report['binding']['fixture'] in DEPTH
+    checks=observed(path,trace,area=area,history=history,report_tracks=tracks,depth=depth)
     if history:
         from rua_r08m.foundation.signals import recall
         for v in checks:
@@ -140,8 +147,14 @@ def audit(path,job,report,trace):
             visible=snap['landing_observation']
             assert snap['partial'] and not snap['halted'] and snap['reason']==v['reason']
             assert visible['historical'] and visible['camera']=='d415'
-            assert all(visible[k]==alert[k] for k in
-                   ('anchor','evidence_id','sim_s','base_xy_m','observed_top_m','observed_span_m','edge_mm'))
+            if alert.get('partial_depth'):
+                from .landing_depth import observation
+                assert depth and exact(visible,observation(alert)) and len(v['samples'])>=2
+                assert visible['previous_evidence_id']==v['samples'][-2]['evidence_id']
+                assert 'observed_top_m' not in visible and visible['repeated_interior']>0
+            else:
+                assert all(visible[k]==alert[k] for k in
+                       ('anchor','evidence_id','sim_s','base_xy_m','observed_top_m','observed_span_m','edge_mm'))
             if area:
                 assert all(visible[k]==alert[k] for k in ('shared_cells','interior_cells','grid_mm'))
             v['delivered']=next_turn

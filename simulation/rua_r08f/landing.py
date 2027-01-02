@@ -5,7 +5,7 @@ from .carry_change import AtCarryBoundary,SURFACE_STOP,AREA_STOP
 from .idle_clock import LiveCell
 from .landing_view import LandingView
 from .follow import pixels
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH
 from .impulse import during_transfer
 
 
@@ -38,6 +38,8 @@ class LandingCell(LiveCell):
             if self.actor.landing_area:
                 from .landing_area import LandingArea
                 self.watch=LandingArea(*args0,stage['nominal_tcp'])
+                if self.actor.landing_depth:
+                    self.depth=s.depth_watch(self.watch,stage)
                 if self.actor.scene_history:
                     from .scene_history import History
                     self.watch.history=History(self.watch,args0[0],x['start_s'],
@@ -57,6 +59,9 @@ class LandingCell(LiveCell):
                 or meta['call_id']!=x['cid'] or abs(pub['sim_s']-t)>1e-7 or pub['phase']!='carry'):
             raise RuntimeError('unbound landing exposure')
         record=self.watch.observe(frame,key,pub['sim_s'],meta['T_base_tcp'])
+        if self.actor.landing_depth:
+            from .landing_depth import supplement
+            supplement(record,self.depth,frame,meta['T_base_tcp'])
         self.emit('landing_sample',turn=x['turn'],cid=x['cid'],attempt=x['attempt'],
                   shared=shared,read_ns=at,sampled_ns=meta['sampled_ns'],
                   published_ns=meta['published_ns'],sample=record)
@@ -80,9 +85,16 @@ def bind(build,fixture):
             alignment_profile='observed'
         base=Coordinated
 
+    if fixture in DEPTH:
+        from .landing_depth import WristRegion
+        class Depth(WristRegion,base):
+            pass
+        base=Depth
+
     class Pilot(build):
         runtime_class=LandingCell
         landing_area=fixture in AREA_CROSSING
+        landing_depth=fixture in DEPTH
         scene_history=fixture in JOURNAL_CROSSING
         level_sampling=fixture in LEVEL
         report_tracks=fixture in LEVEL
@@ -95,6 +107,9 @@ def bind(build,fixture):
             if (name=='place_on_support' and v.get('reason') in (SURFACE_STOP,AREA_STOP) and s.landing_event
                     and s.landing_event['attempt']==v.get('attempt_id')):
                 r=s.landing_event['record']
+                if r.get('partial_depth'):
+                    from .landing_depth import observation
+                    return dict(v,landing_observation=observation(r))
                 scope=('An observed surface overlaps the projected carried top at the planned destination. '
                        if self.landing_area else 'A surface was observed over the requested point during carry. ')
                 return dict(v,landing_observation=dict(camera='d415',historical=True,

@@ -73,6 +73,8 @@ def run(job,fixture,xy):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    cases={'R08OF366':('level_long',(.330,-.020))}
+    cases={'R08OF366':('level_long',(.330,-.020)),
+           'R08OF368':('depth_long',(.330,-.020)),
+           'R08OF369':('depth_short',(.330,-.020))}
     assert __debug__ and job.name in cases
     print(json.dumps(run(job,*cases[job.name]),indent=1,allow_nan=False))
