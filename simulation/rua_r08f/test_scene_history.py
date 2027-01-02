@@ -126,6 +126,13 @@ class TestSceneHistory(TestCase):
         for fixture in ('aware_long','aware_short','level_long','level_short'):
             self.assertEqual(long,make(fixture))
         self.assertEqual(regular,make('aware_record'))
+        offset=make('offset_long')
+        self.assertEqual(offset,make('offset_short'))
+        self.assertEqual(long,make('depth_long'))
+        self.assertEqual(long,make('depth_short'))
+        self.assertEqual(long[:3],offset[:3])
+        self.assertEqual(long[4:],offset[4:])
+        self.assertEqual(long[3].replace('(0.355, -0.037)','(0.330, -0.020)'),offset[3])
 
     def test_only_new_fixture_is_enabled(self):
         def make(task):

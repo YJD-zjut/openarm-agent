@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,CROSSING,PREFERRED
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,CROSSING,PREFERRED,OFFSET
 
 
 def enc(v):
@@ -358,6 +358,8 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         prompt=Path(__file__).with_name('code_relocate.txt') if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') else HERE/'relocate.txt'
         if fixture in PREFERRED:
             prompt=prompt.with_name('code_preferred.txt')
+        if fixture in OFFSET:
+            prompt=prompt.with_name('code_offset.txt')
         actor=build(task=prompt.read_text().strip(),semantic_port=0)
     else:
         from rua_r08m.foundation.indicator import SignalMaterial, SignalSetup, CASES, TASK
