@@ -946,3 +946,7 @@ SF253 #16/动作5 已隔离、未重发。运行时只读历史显示目标与�
 ### [Scientist][H] F255 · 2027-01-02 09:40 北京 · ORA 原件
 
 [逐项结果及 SHA256](F255/report.json) ab31f310，PID30506、InvocationID 977994032b6049609325053deeaad64e。固定 [Fast-RUA/ORA ccd1801e](https://github.com/fast-rua/ORA/tree/ccd1801ebec262ad5764af163519c14260c943a4) 相关 Python、配置及测试共用 Git 树逐件核对象。独立 CPU 进程、无网，无机器人或模型，四个原文件 test_osc_transit、test_depth_world、test_depth_world_arms、test_depth_esdf 共 48 通过，5.71 s。原始输出含 tests.log。未跑完整 cuRobo GPU 规划器及上游 LIBERO 集成；目前不将速度、力阈值、视野或几何直接外推为本地实体属性。
+
+### [Scientist][H] F256 预登记 · 2027-01-02 09:42 北京 · 搬运证据
+
+引入 [ORA 原文件](upstream/ora/README.md)。在封存的 SF253 事故前最后一次已确认抓取及双视图上校验深度坐标系、夹持物体素、视野内负载扫掠，按实际控制记录分开分析指令线段、触碰前轨迹、分段先横移后下放的几何差异。仅用原深度和机器人自身标定作预测。离线再与接触、实际目标及错误对账，无重积分/派发、无真值输入，不准将工人报告提升为已验证物效。事后候选不能用作模型错误监督。
