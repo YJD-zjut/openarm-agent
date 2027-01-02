@@ -65,6 +65,16 @@ class Notebook:
             self.program_frames=[]
         self.foundation=Owner(self.arm.run.name,self.event)
 
+    def defer_physical_followup(self,turn,task):
+        # Only after the model elects to finish the previous task. An
+        # isolated body cannot start a second physical research assignment.
+        if not (self.unknown or self.diagnostic):
+            return False
+        self.event('followup_deferred',after_turn=turn,task=task,
+                   reason='previous physical execution isolated; no further writer',
+                   delivered=False)
+        return True
+
     def prepare_context(self,payload,spent):
         if self.prefix is not None:
             raise RuntimeError('unreconciled program prefix')

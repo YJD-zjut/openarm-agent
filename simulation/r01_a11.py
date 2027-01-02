@@ -311,6 +311,8 @@ def _trial_loop(s, messages, deadline, core_request, followups, *, slots=20):
             followup = next(followups, None)
             if followup is None:
                 return m["content"]
+            if hasattr(s, "defer_physical_followup") and s.defer_physical_followup(turn, followup):
+                return m["content"]
             s.event("research_followup", after_turn=turn, task=followup,
                     state_id=s.current()["id"])
             messages.extend([m, dict(role="user", content=followup)])

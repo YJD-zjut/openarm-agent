@@ -129,6 +129,16 @@ class Binding(unittest.TestCase):
         self.assertEqual(self.s.select('runtime_call')[-1]['stage'],'unknown')
         self.assertEqual(len(self.calls),1)
 
+    def test_followup_only_deferred_on_terminal_isolation(self):
+        self.assertFalse(self.s.defer_physical_followup(1,'next'))
+        self.s.diagnostic={'receipt':{'status':'unknown'}}
+        self.assertTrue(self.s.defer_physical_followup(2,'next'))
+        deferred,=self.s.select('followup_deferred')
+        self.assertFalse(deferred['delivered'])
+        self.s.diagnostic=None
+        self.s.unknown=True
+        self.assertTrue(self.s.defer_physical_followup(3,'next'))
+
     def test_catalogue_is_body_derived(self):
         menu=self.s.model_tools
         base=dict(messages=[dict(role='system',content='safe')],tools=menu)
