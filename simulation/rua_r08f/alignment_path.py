@@ -103,6 +103,13 @@ def swept_alignment(s,a,b,n,mode):
             or s.m.opt.timestep!=.001 or not np.array_equal(s.d.ctrl[8:],a)
             or n!=int(max(.65,1.9*float(max(abs(a[:7]-b[:7]))))*1000)):
         raise ValueError('alignment_state')
+    forecast=None
+    if mode=='observed':
+        from .alignment_response import current
+        forecast=current(s,a,b,n)
+        if forecast['mode']=='original':
+            return None,dict(source='original',forecast=forecast,baseline_ms=n,reference_ms=n)
+        mode=forecast['mode']
     if mode=='cartesian':
         q,meta=path(a[:7],b[:7],n)
     elif mode in ('matched','balanced'):
@@ -111,6 +118,7 @@ def swept_alignment(s,a,b,n,mode):
         q=references(a[:7],b[:7],coeff)
     else:
         raise ValueError('alignment_mode')
+    if forecast is not None:meta=dict(meta,forecast=forecast)
     cmd=np.column_stack((q,np.full(len(q),a[7])))
     lo,hi=s.m.actuator_ctrlrange[8:].T
     if not (len(q)>=n and np.isfinite(cmd).all() and np.array_equal(cmd[-1],b)

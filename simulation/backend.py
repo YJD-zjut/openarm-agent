@@ -382,7 +382,8 @@ class Sim:
                 raise ValueError("conflicting_alignment_profile")
             from rua_r08f.alignment_path import swept_alignment
             axis_commands, metadata = swept_alignment(self, a, b, n, alignment)
-            n = len(axis_commands)
+            if axis_commands is not None:
+                n = len(axis_commands)
         stage = dict(
             label=label,
             initial_time=d.time,

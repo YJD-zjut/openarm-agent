@@ -12,8 +12,8 @@ import time
 
 import numpy as np
 from plan import PADS,fk,mj
-from .alignment_path import default_body,path
-from .axis_timing import profile,references
+from .alignment_path import default_body
+from .alignment_response import commands,rollout
 from .gap_audit import records,check
 from .observed_sweep import scene
 
@@ -52,31 +52,6 @@ def signals(tag):
                 check(abs(when-stop)<1e-8,'guard time')
                 data['stopped_contacts']=[c for c in contacts if any(s in PADS for s in c)]
             yield data,signal,samples,z['qpos'][ix,9:16]
-
-
-def commands(m,a,b,n,mode):
-    if mode=='cartesian':
-        return path(a,b,n)
-    c,meta=profile(m,n,mode)
-    if mode=='original':
-        t=np.arange(1,n+1)[:,None]/n
-        return a+(b-a)*t*t*(3-2*t),meta
-    return references(a,b,np.broadcast_to(c,(len(c),7))),meta
-
-
-def rollout(m,q,a,cmd):
-    d=mj.MjData(m)
-    d.qpos[:9]=[0.,0.,0.,1.57,0.,0.,0.,.044,.044]
-    d.qpos[9:17]=q
-    d.qpos[17]=q[-1]
-    d.ctrl[:]=a
-    arm=[d.qpos[9:18].copy()]
-    for i in range(len(cmd)+450):
-        if i<len(cmd):
-            d.ctrl[8:15]=cmd[i]
-        mj.mj_step(m,d)
-        arm.append(d.qpos[9:18].copy())
-    return np.array(arm)
 
 
 def sweep(d,m,seq,start):
