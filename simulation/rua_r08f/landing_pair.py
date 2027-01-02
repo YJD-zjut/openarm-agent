@@ -31,7 +31,7 @@ def source():
     return h,p,get,seq,ticks
 
 
-def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry=False,after_read=None):
+def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry=False,after_read=None,witness=None):
     """Known component decisions, new handles. Never continue after a discrepancy."""
     h,p,get,seq,ticks=source_data
     b=h['binding']
@@ -48,6 +48,8 @@ def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry
                     raise ValueError('diagnostic_end_of_carry')
                 return result
         actor.sim_class=StopAtBoundary
+    if witness is not None:
+        actor.sim_class=witness(actor.sim_class)
     s=actor.sim_class(cfg)
     put(job/'origin.json',dict(job=job.name,run=s.run.name,source=p.name,fixture=fixture))
     ev=dict(observations=[],requests=[],calls=[],search=[])
@@ -83,8 +85,18 @@ def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry
                 change=dict(turn=i,name=name,current={k:v.get(k) for k in fields})
                 break
             if was.get('attempt_id'):assert was['attempt_id']!=v['attempt_id']
+            if witness and isinstance(wait,dict) and wait['renew']:
+                timer.before_request(wait['renew'])
             assert bool(timer.active)==(wait is not None)
-            if wait:
+            if witness and isinstance(wait,dict):
+                assert s.snap is None and not s.plans
+                for n,k in enumerate(wait['steps']):
+                    ns+=k*1_000_000
+                    timer.tick(final=n+1==len(wait['steps']))
+                    if cell.terminal:break
+                if timer.active:timer.tick(final=True)
+                if cell.terminal:break
+            elif wait:
                 assert s.snap is None and not s.plans
                 ns+=wait*1_000_000
                 timer.tick(final=True)
