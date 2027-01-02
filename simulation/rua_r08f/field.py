@@ -13,7 +13,7 @@ def margins(s,items,T):
     return out
 
 
-def survey(s,items,center,R,u,q,*,all_heights=False):
+def survey(s,items,center,R,u,q,*,all_heights=False,verify_fk=False):
     """Select a view only when it covers every hypothesis and all local legs are clear."""
     choices=[]
     winner=None
@@ -23,10 +23,22 @@ def survey(s,items,center,R,u,q,*,all_heights=False):
         choices.append(row)
         if min(row['px'])<9:
             continue
+        if verify_fk and h==.081:
+            # This is the unchanged approach, already offered separately.
+            continue
         v=u if h==.081 else s.planner.ik(T,u)
         if v is None:
             row['reason']='ik'
             continue
+        if verify_fk:
+            from plan import fk,mj
+            d=s.planner.test
+            d.qpos[9:16]=v
+            mj.mj_kinematics(s.m,d)
+            row['fk_px']=margins(s,items,fk(d))
+            if min(row['fk_px'])<9.:
+                row['reason']='realized_field'
+                continue
         if s.planner.check(s.d,[u,v,q,u]):
             row['reason']='local_sweep'
             continue

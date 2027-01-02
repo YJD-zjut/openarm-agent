@@ -211,7 +211,8 @@ class LocalPilot(Pilot):
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     relative=geometry=='relative'
-    clearance=geometry=='clearance'
+    inspection=geometry=='inspection'
+    clearance=geometry=='clearance' or inspection
     events=history=='event_window'
     if events and not clearance:
         raise ValueError('event window is a local paired comparison')
@@ -321,6 +322,9 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                 raise ValueError('tracking comparison requires the program surface')
             from .follow import bind
             build=bind(build,fixture)
+        if inspection:
+            from .inspection import bind as inspections
+            build=inspections(build)
         if fixture in USER_EVENTS:
             if not coder:
                 raise ValueError('operator comparison requires the program surface')

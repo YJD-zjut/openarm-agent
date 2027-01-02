@@ -42,7 +42,7 @@ def source():
     return d,get,ops,[(a[0],a[3],a[4],b[4]) for a,b in zip(seen,slots,strict=True)]
 
 
-def study():
+def study(*,check_preview=None):
     d,get,ops,seq=source()
     cfg=json.loads(get('config.json'))
     candidates=json.loads(get('candidates.json'))
@@ -115,6 +115,8 @@ def study():
             achieved_original_px=edge,actual_tcp_delta_mm=float(1000*np.linalg.norm(
                 op['actual_base']['translation_m'])),neighbor_age_ms=lag*1000,
             native_height_m=old,heights=trials,lateral=lateral,alternative=optional))
+        if check_preview:
+            results[-1]['offered']=check_preview(b,header,ask,target,opt,u,q,center)
     return dict(source=d.name,attempts=results,scope='Exact recorded RGB-D and joint samples. '
         '10 ms neighbors used solely in offline sweep checks. No field-of-view guarantee or dispatch.')
 

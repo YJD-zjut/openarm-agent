@@ -14,6 +14,10 @@ def audit(path):
         if key:
             assert trial['status']=='ompl_exact' and len(trial['path'])>=3 and key not in proposals
             proposals[key]=(r['snapshot_id'],trial['path'])
+            extra=trial.get('inspection_preview_id')
+            if extra:
+                assert extra not in proposals
+                proposals[extra]=proposals[key]
         trials.append(dict(candidate=i,yaw_deg=r['yaw_deg'],**trial))
     stages=read(path/'stages.json')
     selected=[]
