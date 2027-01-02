@@ -34,8 +34,11 @@ def matched(s,get):
     old=json.loads(get('stages.json'))[6]
     new=read(s.run/'stages.json')[6]
     assert old['label']==new['label']=='carry' and old['finished_time']==new['finished_time']
-    end=new['finished_time']
-    # Include carry through the last integration, not just the initial TCP.
+    return compare_through(s,get,old,new,new['finished_time'])
+
+
+def compare_through(s,get,old,new,end):
+    # Compare through the last requested integration, not just the initial TCP.
     x=compare(s,get('physics.npz'),dict(old,initial_time=end),dict(new,initial_time=end))
     assert all(x['prefix_exact'].values()) and x['same_start'] and x['same_goal']
     counts={}
