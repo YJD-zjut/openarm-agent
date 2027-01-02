@@ -9,7 +9,8 @@ from .area_probe import fact
 from .cell_view import compact,display,exact
 from .desktop import adapt,enc,hashes
 from .gap_audit import records
-from .observed_sweep import preview
+from .observed_sweep import preview,level_preview
+from .fixtures import LEVEL
 
 
 def count(tag,call,prediction):
@@ -52,7 +53,8 @@ def data(tag):
                     and op['actual_before']['sim_time']<=s['initial_time']<op['actual_after']['sim_time']]
             trace=[]
             t=perf_counter()
-            report=preview(d,c['id'],r,close,wrist,details=trace)
+            read=level_preview if h['binding']['fixture'] in LEVEL else preview
+            report=read(d,c['id'],r,close,wrist,details=trace)
             elapsed=perf_counter()-t
             check_sensor(report)
             yield h,d,call,c,dict(operation=k,cid=c['id'],attempt=r['attempt_id'],view=report,

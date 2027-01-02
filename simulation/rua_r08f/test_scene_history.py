@@ -123,7 +123,7 @@ class TestSceneHistory(TestCase):
         self.assertEqual(long[4],regular[4])
         self.assertEqual(long[3].replace(' My preferred spot is Base XY (0.355, -0.037) metres, but another clear spot is fine.',''),regular[3])
         self.assertNotEqual(PREFERRED['preferred_long'],PREFERRED['preferred_short'])
-        for fixture in ('aware_long','aware_short'):
+        for fixture in ('aware_long','aware_short','level_long','level_short'):
             self.assertEqual(long,make(fixture))
         self.assertEqual(regular,make('aware_record'))
 
@@ -132,6 +132,9 @@ class TestSceneHistory(TestCase):
             return local_actor('samples','linked_window','observed',task,workspace='coder')
         a,b=make('area_long'),make('record_long')
         self.assertFalse(a.scene_history)
+        self.assertFalse(b.report_tracks or make('aware_long').level_sampling)
+        c=make('level_long')
+        self.assertTrue(c.report_tracks and c.level_sampling and c.scene_history and c.observed_sweep)
         self.assertTrue(b.scene_history and b.landing_area)
         self.assertEqual(a.system,b.system)
         self.assertEqual(a.setup()[2],b.setup()[2])

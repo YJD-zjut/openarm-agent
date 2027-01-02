@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -10,7 +10,7 @@ from .cell_view import exact
 from .carry_change import SURFACE_STOP,AREA_STOP
 
 
-def observed(path,trace,*,area=False,history=False):
+def observed(path,trace,*,area=False,history=False,report_tracks=False):
     stages=read(path/'stages.json')
     ops=read(path/'operations.json')
     results=[]
@@ -34,7 +34,7 @@ def observed(path,trace,*,area=False,history=False):
             watch=LandingArea(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
             if history:
                 from .scene_history import History,read_png
-                watch.history=History(watch,f,at)
+                watch.history=History(watch,f,at,report_tracks=report_tracks)
         else:
             watch=LandingView(f,sid,at,leg['initial_tcp'],xy)
         samples=[]
@@ -86,7 +86,8 @@ def audit(path,job,report,trace):
     from .carry_audit import places
     area=report['binding']['fixture'] in AREA_CROSSING
     history=report['binding']['fixture'] in JOURNAL_CROSSING
-    checks=observed(path,trace,area=area,history=history)
+    tracks=report['binding']['fixture'] in LEVEL
+    checks=observed(path,trace,area=area,history=history,report_tracks=tracks)
     if history:
         from rua_r08m.foundation.signals import recall
         for v in checks:
@@ -97,9 +98,16 @@ def audit(path,job,report,trace):
             assert exact(src.get('scene_changes'),v.get('scene_changes'))
             if not v.get('scene_changes'):continue
             for row in v['scene_changes']['changes']:
-                sample=recall(path,row['evidence_id'],'d415')
-                assert sample['sim_s']==row['at_s'] and sample['attempt_id']==src['attempt_id']
-                assert not sample['executed'] and not sample['action_snapshot']
+                witnesses=[row]
+                if row.get('first_sample'):
+                    from .landing_archive import confirm_pair
+                    assert tracks
+                    confirm_pair(v['samples'],row)
+                    witnesses.append(row['first_sample'])
+                for w in witnesses:
+                    sample=recall(path,w['evidence_id'],'d415')
+                    assert sample['sim_s']==w['at_s'] and sample['attempt_id']==src['attempt_id']
+                    assert not sample['executed'] and not sample['action_snapshot']
             later=[x['turn'] for x in trace if x['event']=='stream_send' and x['turn']>v['turn']]
             for turn in later:
                 msg=read(job/'requests'/f'{turn}.wire')['messages']

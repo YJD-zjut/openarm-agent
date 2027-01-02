@@ -102,6 +102,24 @@ def preview(run,cid,r,close,wrist,*,details=None,proposal=None):
               'Not permission. Other XY possible.')
 
 
+def level_preview(*args,details=None):
+    """Only visible proposals. Retain every row and fall back on no route."""
+    from .level_sample import propose
+    trace=[]
+    src=preview(*args,details=trace,proposal=propose)
+    rows=src['rows']
+    if not any(r[-1]=='nominal' for r in rows):
+        # A sparse optical sample says nothing about unsampled possibilities.
+        return preview(*args,details=details)
+    if any(r[4:7]!=[src['window_cells'],0,0] or len(r)!=8 for r in rows):
+        raise ValueError('inconsistent level counts')
+    if details is not None:details.extend(trace)
+    # Avoid repeating the same full window counts for every measured point.
+    return dict(src,rows=[r[:4]+r[7:] for r in rows],
+        columns='Base XY m, nearest edge mm, visible level square side mm, box sweep',
+        each_window_level_raised_unknown=[src['window_cells'],0,0])
+
+
 def attach(runtime,cid,value):
     """Optional enrichment after a bound return. Never export the private scene."""
     from time import monotonic_ns
@@ -135,7 +153,8 @@ def attach(runtime,cid,value):
         wrist=op['alignment']['estimate']['d435']
         close,=[z for z in s.stages if z['label']=='close'
                 and op['actual_before']['sim_time']<=z['initial_time']<s.d.time]
-        clip=preview(s.run,cid,original,close,wrist)
+        read=level_preview if getattr(getattr(runtime,'actor',None),'level_sampling',False) else preview
+        clip=read(s.run,cid,original,close,wrist)
     except (ArithmeticError,RuntimeError,KeyError,AttributeError,TypeError,ValueError,
             OSError,IndexError,cv2.error,np.linalg.LinAlgError,BadZipFile) as exc:
         clip=None
