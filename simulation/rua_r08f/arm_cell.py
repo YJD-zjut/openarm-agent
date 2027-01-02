@@ -158,6 +158,11 @@ class ArmCell(Native):
                     messages,keys=task_view(hist,messages,self.receipts,self.issued)
                     data=dict(data,messages=messages)
                     self.emit('task_window',turn=i,parents=keys)
+                    if getattr(self.actor,'clearance_view',False):
+                        from .clearance_view import project as probe_view
+                        messages,keys=probe_view(hist,messages,self.receipts,self.issued)
+                        data=dict(data,messages=messages)
+                        self.emit('clearance_view',turn=i,parents=keys)
             data=dict(data,messages=notebook_context(data['messages'],native))
         data=dict(data,stream=True)
         if current_source is not None:

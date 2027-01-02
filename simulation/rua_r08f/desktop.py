@@ -211,7 +211,10 @@ class LocalPilot(Pilot):
 
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     relative=geometry=='relative'
-    departure=geometry=='departure'
+    clearance=geometry=='clearance'
+    if clearance and history!='current_window':
+        raise ValueError('probe view requires the local receipt and current-window profile')
+    departure=geometry=='departure' or clearance
     if departure and (fixture not in FLEX or workspace!='coder'):
         raise ValueError('source support requires the isolated paired workspace')
     seeded=geometry=="seeded" or relative or departure
@@ -353,6 +356,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.vision_window=window
     actor.task_window=task_window
     actor.current_window=current_window
+    actor.clearance_view=clearance
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual
