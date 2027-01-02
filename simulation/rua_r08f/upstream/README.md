@@ -77,3 +77,12 @@ ravens_sampling.py retains pix_to_xyz and uses a private sampling RNG. The
 Apache 2.0 license is stored in ravens-LICENSE. level_sample.py adapts mask
 erosion to visible level pixels, the existing odd support window and the
 calibrated table coordinates. No oracle object mask or action selection.
+
+## In-motion support · F363
+
+[thodan/bop_toolkit de5451f7 misc.py](https://github.com/thodan/bop_toolkit/blob/de5451f78c675ac0aaaf4e9e3852e479aa0963fc/bop_toolkit_lib/misc.py#L93-L107),
+SHA256 300f4b65e28a2f487bb0aa7e76689a701dbb340940205ee1051f59c923b68ce0,
+MIT, same bop-LICENSE. Extract project_pts unchanged, verified by AST. Reuse
+the F245 visibility module with bop18. Compare radial distances on unique
+projected pixels of measured D415 RGB-D patches, either stationary or carried
+rigidly by the measured TCP. No mesh, class identity, GT pose or command.
