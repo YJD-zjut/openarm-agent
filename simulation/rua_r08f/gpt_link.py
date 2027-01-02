@@ -20,7 +20,7 @@ TRIALS={'R08OF205':'ordinary','R08OF207':'redirect','R08OF208':'notice','R08OF21
         'R08OF218':'reframe','R08OF219':'fast_depart',
         'R08OF233':'moving_pair','R08OF234':'still_pair','R08OF236':'redirect_routed',
         'R08OF242':'flex_north','R08OF246':'recover_pair','R08OF247':'wide_pair',
-        'R08OF250':'framed_pair','R08OF316':'redirect_carry'}
+        'R08OF250':'framed_pair','R08OF316':'redirect_carry','R08OF381':'span_long'}
 
 
 def check_request(doc):

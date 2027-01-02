@@ -109,5 +109,5 @@ if __name__=='__main__':
     from .desktop import start
     if sys.argv[1] not in TRIALS:
         raise ValueError('unregistered GPT run')
-    geometry='observed' if sys.argv[1]=='R08OF316' else 'seeded'
+    geometry='observed' if sys.argv[1] in ('R08OF316','R08OF381') else 'seeded'
     start(sys.argv[1],'samples','receipts',geometry,TRIALS[sys.argv[1]],workspace='coder',external=True)

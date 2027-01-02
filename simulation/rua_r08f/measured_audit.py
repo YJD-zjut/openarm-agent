@@ -70,7 +70,7 @@ def recompute(tag,*,rolling=False,linked=False,row_errors=False):
                     assert exact(brief.get(k),src.get(k)),k
                 if rolling:
                     for k in ('observation_before','surface_tracking','wrist_evidence','elapsed',
-                              'placement_bound','archived_frames','refresh_required','landing_observation','scene_changes'):
+                              'placement_bound','archived_frames','refresh_required','landing_observation','scene_changes','surface_span'):
                         assert exact(brief.get(k),src.get(k)),k
                     assert brief['observed_end_s']==src['body_measurement']['sim_time']
                     if linked and 'tcp_position_base_m' in brief and not src.get('motion_readback'):

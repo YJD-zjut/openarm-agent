@@ -165,3 +165,41 @@ def compare(left,right,*,details=None,grid=False):
 
 def measure(path,bound,*,details=None,grid=False):
     return compare(*(visible(path,*item) for item in bound),details=details,grid=grid)
+
+
+def attach(runtime,cid,value):
+    """Read already-returned images only. Do not capture or change the current lease."""
+    from time import monotonic_ns
+    from zipfile import BadZipFile
+    import cv2
+    from rua_r08m.foundation.native import query_state
+    if (value.get('status')!='completed' or not value.get('attempt_id') or
+            runtime.terminal or runtime.owner.isolated or runtime.owner.busy or runtime.sim.locked):
+        return value
+    s=runtime.sim
+    original=runtime.receipts[cid]
+    if (not exact(original,{k:v for k,v in value.items() if not k.startswith('_')})
+            or not s.ops or s.ops[-1]['attempt_id']!=value['attempt_id']
+            or s.ops[-1]['tool']!='place_on_support' or s.ops[-1]['status']!='completed'
+            or s.ops[-1]['actual_after']['sim_time']!=s.d.time
+            or len(s.ops)!=value.get('operation_number')):
+        raise RuntimeError('unbound placement')
+    state=query_state(s)
+    start=monotonic_ns()
+    err=None
+    span=None
+    try:
+        bound=ends(runtime.receipts,cid)
+        if bound is not None:
+            span=measure(s.run,bound,grid=True)
+        else:err='no_complete_pair'
+    except (ArithmeticError,RuntimeError,KeyError,AttributeError,TypeError,ValueError,
+            OSError,IndexError,cv2.error,np.linalg.LinAlgError,BadZipFile) as exc:
+        err=type(exc).__name__
+    if state!=query_state(s):
+        raise RuntimeError('optical comparison changed state')
+    runtime.emit('surface_span',cid=cid,attempt=value['attempt_id'],error=err,
+                 attached=span is not None,elapsed_ns=monotonic_ns()-start)
+    if span is None:return value
+    runtime.receipts[cid]=dict(original,surface_span=span)
+    return dict(value,surface_span=span)

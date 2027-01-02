@@ -117,7 +117,11 @@ def attach(runtime,cid,value):
     start=monotonic_ns()
     error=None
     try:
-        view=sample(s.run,cid,original,op,s.ops[:-1],s.stages,associate=carried)
+        if original.get('feedback_end'):
+            view=sample(s.run,cid,original,op,s.ops[:-1],s.stages,associate=carried)
+        else:
+            view=None
+            error='end_unavailable'
     except (ArithmeticError,RuntimeError,KeyError,AttributeError,TypeError,ValueError,
             OSError,IndexError,cv2.error,np.linalg.LinAlgError,BadZipFile) as exc:
         view=None

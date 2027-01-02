@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -97,6 +97,9 @@ def audit(path,job,report,trace):
     checks=observed(path,trace,area=area,history=history,report_tracks=tracks,depth=depth)
     if history:
         from rua_r08m.foundation.signals import recall
+        if report['binding']['fixture'] in SPAN:
+            from .span_audit import verify
+            verify(path,job,trace,checks)
         for v in checks:
             cmd=one([r for r in trace if r['event']=='program_component' and r['cid']==v['cid']])
             receipt=one([json.loads(m['content']) for m in read(path/'history.json')
@@ -167,7 +170,8 @@ def audit(path,job,report,trace):
             src=one([c['result'] for c in receipt['components'] if c['id']==v['cid']])
             n=v['operation']-1
             assert log['attempt']==src['attempt_id']==ops[n]['attempt_id']
-            assert log['source']==src['feedback_end']['evidence_id']
+            assert log['source']==(src.get('feedback_end') or {}).get('evidence_id')
+            if not src.get('feedback_end'):assert log['error']=='end_unavailable'
             if log['error'] is None:
                 plan=sample(path,v['cid'],src,ops[n],ops[:n],read(path/'stages.json'),associate=carried)
                 assert exact(plan,src.get('support_map')) and log['attached']==(plan is not None)

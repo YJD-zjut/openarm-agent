@@ -32,7 +32,7 @@ def summary(key,receipt):
         for field in ('status','attempt_id','operation_number','snapshot_id','sample_s',
                       'sim_s','reason','executed','dispatched','partial','halted',
                       'route_found','nominal_route_found','solution_found','dispatchable',
-                      'validation_stage','refresh_required','motion_readback','scene_changes'):
+                      'validation_stage','refresh_required','motion_readback','scene_changes','surface_span'):
             if field in v:
                 row[field]=v[field]
         if 'motion_readback' not in row:

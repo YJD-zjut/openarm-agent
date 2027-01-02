@@ -12,7 +12,7 @@ from .task_window import summary
 def ops():
     def op(n,*steps,success=True):
         return dict(operation_number=n,attempt_id=str(n),halted=False,partial=not success,
-                    feedback_end=dict(evidence_id=str(n)),stages=list(steps),
+                    feedback_end=dict(evidence_id=str(n),sim_s=float(n)),stages=list(steps),
                     status='completed' if success else 'stopped')
     return dict(a=op(1,'close','lift'),b=op(2,'carry',success=False),
                 c=op(3,'carry','lower','release','withdraw'))
@@ -75,3 +75,32 @@ class TestSpan(TestCase):
         old_cells=g['comparisons'][0]['old_footprint']
         self.assertEqual(old_cells['top_to_table_cells'],0)
         self.assertEqual(old_cells['seen_other_time'],0)
+        c=dict(id='c',tool='place_on_support',result=dict(ops()['c'],surface_span=v))
+        short=summary('key',dict(status='program_returned',components=[c]))
+        self.assertEqual(short['calls'][0]['surface_span'],v)
+
+    def test_disabled_feedback_never_reacquires(self):
+        from .surface_span import attach
+        data=ops()
+        del data['a']['feedback_end']
+        op=dict(data['c'],tool='place_on_support',actual_after=dict(sim_time=3.))
+        d=SimpleNamespace(ctrl=np.zeros(1),qpos=np.zeros(1),qvel=np.zeros(1),time=3.)
+        sim=SimpleNamespace(ops=[{},{},op],locked=False,d=d,snap=None)
+        logs=[]
+        rt=SimpleNamespace(terminal=False,owner=SimpleNamespace(isolated=False,busy=False),
+                           sim=sim,receipts=data,emit=lambda kind,**kw:logs.append((kind,kw)))
+        with patch('rua_r08f.surface_span.measure') as read:
+            self.assertIs(attach(rt,'c',data['c']),data['c'])
+            read.assert_not_called()
+        self.assertEqual(logs[0][1]['error'],'no_complete_pair')
+
+    def test_tools_and_tasks_unchanged(self):
+        from .desktop import local_actor
+        base=local_actor('samples','table_window','observed','options_long',workspace='coder')
+        for history in ('receipts','table_window'):
+            new=local_actor('samples',history,'observed','span_long',workspace='coder')
+            self.assertTrue(new.surface_span)
+            self.assertFalse(base.surface_span)
+            self.assertEqual(base.setup(),new.setup())
+            self.assertEqual(base.methods,new.methods)
+            self.assertEqual(base.system,new.system)

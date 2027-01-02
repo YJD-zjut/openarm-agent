@@ -21,7 +21,7 @@ elif [[ $feedback == witness ]]; then
     [[ $id =~ ^R08OF(10[5-8]|11[23]|179|18[0-4]|19[1-9]|200|22[2-9]|23[0179])$ && ( $# == 4 || $4 == worker ) ]]
 fi
 [[ $reader =~ ^(low|none)$ ]]
-[[ $fixture =~ ^(ordinary|north|redirect|redirect_short|redirect_routed|flex_pair|flex_north|recover_pair|wide_pair|framed_pair|redirect_carry|notice_carry|live_carry|live_notice|crossing_short|crossing_long|area_short|area_long|record_long|record_short|preferred_long|preferred_short|aware_record|aware_long|aware_short|level_long|level_short|depth_long|depth_short|offset_long|offset_short|options_long|options_short|notice|shadow|drift|depart|bystander|reframe|fast_depart|moving_pair|still_pair|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
+[[ $fixture =~ ^(ordinary|north|redirect|redirect_short|redirect_routed|flex_pair|flex_north|recover_pair|wide_pair|framed_pair|redirect_carry|notice_carry|live_carry|live_notice|crossing_short|crossing_long|area_short|area_long|record_long|record_short|preferred_long|preferred_short|aware_record|aware_long|aware_short|level_long|level_short|depth_long|depth_short|offset_long|offset_short|options_long|options_short|span_long|span_short|notice|shadow|drift|depart|bystander|reframe|fast_depart|moving_pair|still_pair|((delivery|custody|later|latest)-)?(pulse|unrelated|steady))$ ]]
 [[ $clock =~ ^(concurrent|defer)$ ]]
 extra=(--workspace "$workspace")
 if [[ $reader == none ]]; then
@@ -54,9 +54,10 @@ if [[ $feedback == gpt ]];then
        ( $id == R08OF246 && $fixture == recover_pair ) ||
        ( $id == R08OF247 && $fixture == wide_pair ) ||
        ( $id == R08OF250 && $fixture == framed_pair ) ||
-       ( $id == R08OF316 && $fixture == redirect_carry ) ]]
-    [[ ( $id == R08OF316 && $geometry == observed ) ||
-       ( $id != R08OF316 && $geometry == seeded ) ]]
+       ( $id == R08OF316 && $fixture == redirect_carry ) ||
+       ( $id == R08OF381 && $fixture == span_long ) ]]
+    [[ ( ( $id == R08OF316 || $id == R08OF381 ) && $geometry == observed ) ||
+       ( $id != R08OF316 && $id != R08OF381 && $geometry == seeded ) ]]
     [[ $history_mode == receipts &&
        $clock == concurrent && $reader == low && $workspace == coder ]]
     [[ $HTTPS_PROXY =~ ^http://(127\.0\.0\.1|localhost):[0-9]+/?$ ]]

@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,CROSSING,PREFERRED,OFFSET
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,CROSSING,PREFERRED,OFFSET,SPAN
 
 
 def enc(v):
@@ -222,7 +222,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     if events and not clearance:
         raise ValueError('event window is a local paired comparison')
     # GPT has its own wire parser and accounting, without the local tokenizer.
-    external_view=mapped and fixture in CARRY_INPUTS and history=='receipts'
+    external_view=mapped and (fixture in CARRY_INPUTS or fixture in SPAN) and history=='receipts'
     if clearance and not events and history!='current_window' and not external_view:
         raise ValueError('probe view requires the local receipt and current-window profile')
     departure=geometry=='departure' or clearance

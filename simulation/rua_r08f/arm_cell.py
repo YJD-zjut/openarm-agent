@@ -336,6 +336,9 @@ class ArmCell(Native):
             if getattr(actor,'landing_options',False):
                 from .landing_options import attach as options
                 value=options(self,key,value)
+            if getattr(actor,'surface_span',False):
+                from .surface_span import attach as span
+                value=span(self,key,value)
         views=actor.images_for(s,name,params,value)
         if name=='get_robot_snapshot':
             views.extend(snapshot_images(s,value,getattr(actor,'cameras',('d415','d435'))))

@@ -14,7 +14,7 @@ def concise(r, cid):
           'executed','dispatched','partial','halted','refresh_required','validation_stage',
           'execution_unknown','sim_s','measured_slider_m','tcp_position_base_m',
           'route_found','nominal_route_found','solution_found','dispatchable',
-          'current_camera_snapshot_id','after_operation','plan_id','scene_changes')
+          'current_camera_snapshot_id','after_operation','plan_id','scene_changes','surface_span')
     v={k:r[k] for k in keep if k in r}
     v.update(historical=True,full_receipt=cid)
     if r.get('clock'):
