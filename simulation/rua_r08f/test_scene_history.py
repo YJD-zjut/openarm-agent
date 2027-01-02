@@ -100,7 +100,10 @@ class TestSceneHistory(TestCase):
         self.assertEqual(long[:3],regular[:3])
         self.assertEqual(long[4],regular[4])
         self.assertEqual(long[3].replace(' My preferred spot is Base XY (0.355, -0.037) metres, but another clear spot is fine.',''),regular[3])
-        self.assertNotEqual(*PREFERRED.values())
+        self.assertNotEqual(PREFERRED['preferred_long'],PREFERRED['preferred_short'])
+        for fixture in ('aware_long','aware_short'):
+            self.assertEqual(long,make(fixture))
+        self.assertEqual(regular,make('aware_record'))
 
     def test_only_new_fixture_is_enabled(self):
         def make(task):

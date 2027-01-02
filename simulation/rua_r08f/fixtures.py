@@ -1,8 +1,10 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 LIVE_CARRY={'live_carry':'redirect_carry','live_notice':'notice_carry'}
 CARRY_INPUTS={'redirect_carry','notice_carry',*LIVE_CARRY}
-PREFERRED={'preferred_long':135,'preferred_short':35}
-JOURNAL_CROSSING={'record_long':135,'record_short':35,**PREFERRED}
+OBSERVED_GRIP={'aware_long':135,'aware_short':35}
+PREFERRED={'preferred_long':135,'preferred_short':35,**OBSERVED_GRIP}
+COORDINATED={'aware_record':135,**OBSERVED_GRIP}
+JOURNAL_CROSSING={'record_long':135,'record_short':35,**PREFERRED,**COORDINATED}
 AREA_CROSSING={'area_short':35,'area_long':135,**JOURNAL_CROSSING}
 CROSSING={'crossing_short':35,'crossing_long':135,**AREA_CROSSING}
 FRAMED={'framed_pair',*CARRY_INPUTS,*CROSSING}

@@ -41,6 +41,10 @@ def compare_through(s,get,old,new,end):
     # Compare through the last requested integration, not just the initial TCP.
     x=compare(s,get('physics.npz'),dict(old,initial_time=end),dict(new,initial_time=end))
     assert all(x['prefix_exact'].values()) and x['same_start'] and x['same_goal']
+    return dict(through_s=end,solves_each=solved_prefix(s,get,end),trace=x)
+
+
+def solved_prefix(s,get,end):
     counts={}
     with gzip.GzipFile(fileobj=io.BytesIO(get('solve.jsonl.gz'))) as past,gzip.open(s.run/'solve.jsonl.gz') as now:
         for a in map(json.loads,past):
@@ -51,7 +55,7 @@ def compare_through(s,get,old,new,end):
             assert a==b,(a['solve_s'],a['target'])
             counts[a['target']]=counts.get(a['target'],0)+1
     assert len(counts)==2 and set(counts.values())=={round(end*1000)}
-    return dict(through_s=end,solves_each=counts,trace=x)
+    return counts
 
 
 def run(job):

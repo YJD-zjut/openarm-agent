@@ -73,3 +73,87 @@ def predict(qs,visible,index,T,expanded=False):
     if stats['moving_patch_match'] or stats['fixed_patches']!=len(others):
         return None
     return [scan(p.m,d,q,names) for q in qs]
+
+
+def excluded(qs,items,index,T):
+    """Cheap geometric exclusion before building any scratch scene.
+
+    At either end of the prismatic stroke each mesh is inside its compiled
+    bounding sphere. The convex hull of the two spheres covers translation
+    in between. The table patches are circumscribed by spheres as well.
+    """
+    from .observed_sweep import solid
+    boxes=[]
+    for k,v in enumerate(items):
+        if k==index or v['edge']:continue
+        F,size=solid(border(v,T))
+        boxes.append((F[:3,3],np.linalg.norm(size)/2))
+    if not boxes:return True
+    m=default_body()
+    d=mj.MjData(m)
+    pads=[m.geom(g).id for g in PADS]
+    for q in qs:
+        d.qpos[9:16]=q
+        endpoints=[]
+        for slide in (.044,.012):
+            d.qpos[16:18]=slide
+            mj.mj_fwdPosition(m,d)
+            endpoints.append(d.geom_xpos[pads].copy())
+        a,b=endpoints
+        for i,g in enumerate(pads):
+            r=m.geom_rbound[g]+np.linalg.norm(b[i]-a[i])/2
+            mid=(a[i]+b[i])/2
+            if any(np.linalg.norm(pos-mid)<=r+radius for pos,radius in boxes):
+                return False
+    return True
+
+
+def annotate(s,result,sid,view,index):
+    from .entry import empty
+    from rua_r08m.foundation.native import query_state
+    if view!='d415' or not empty(s) or not result.get('options'):return result
+    s.current(sid)
+    before=query_state(s)
+    visible=s.views[view]
+    if len(visible)<2 or visible[index]['edge']:return result
+    qs=[]
+    order=[]
+    keys={}
+    for row in result['options']:
+        uid=row['preview_id']
+        owner,_,q,*_=s.plans[uid]
+        if owner!=sid or s.previews[uid]!=(sid,view,index):
+            raise RuntimeError('unbound_closing_preview')
+        key=q.tobytes()
+        if key not in keys:
+            keys[key]=len(qs)
+            qs.append(q.copy())
+        order.append(keys[key])
+    T=s.frames[view][2]
+    estimates=None
+    try:
+        if not excluded(qs,visible,index,T):
+            estimates=predict(qs,visible,index,T,expanded=True)
+    except (ValueError,FloatingPointError,np.linalg.LinAlgError):
+        # Optional note. Never take a missing prediction for evidence of clearance.
+        estimates=None
+    if before!=query_state(s):raise RuntimeError('closing preview changed state')
+    s.current(sid)
+    if not estimates or not any(v['first_neighbor_slider_mm'] is not None for v in estimates):
+        return result
+    rows=[]
+    for orig,k in zip(result['options'],order,strict=True):
+        v=estimates[k]
+        note=dict(prediction=v['status'])
+        if v['neighbor_index'] is not None:
+            note.update(other_d415_index=v['neighbor_index'],
+                        other_at_slider_mm=round(v['first_neighbor_slider_mm'],2))
+        rows.append(dict(orig,closing_sweep=note))
+    return dict(result,options=rows,closing_scope='Approximate D415 top boxes with one pixel added at '
+        'each edge. Closing only. No guarantee of grip or clearance.')
+
+
+class ClosingPreview:
+    def preview(self,snapshot_id,view,index,*args,**kw):
+        v=super().preview(snapshot_id,view,index,*args,**kw)
+        return annotate(self,v,snapshot_id,view,index)

@@ -5,7 +5,7 @@ from .carry_change import AtCarryBoundary,SURFACE_STOP,AREA_STOP
 from .idle_clock import LiveCell
 from .landing_view import LandingView
 from .follow import pixels
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED
 from .impulse import during_transfer
 
 
@@ -72,11 +72,18 @@ def bind(build,fixture):
     class Body(AtCarryBoundary,build.sim_class):
         landing_event=None
 
+    base=Body
+    if fixture in COORDINATED:
+        from .finger_sweep import ClosingPreview
+        class Coordinated(ClosingPreview,Body):
+            alignment_profile='observed'
+        base=Coordinated
+
     class Pilot(build):
         runtime_class=LandingCell
         landing_area=fixture in AREA_CROSSING
         scene_history=fixture in JOURNAL_CROSSING
-        sim_class=during_transfer(Body,CROSSING[fixture])
+        sim_class=during_transfer(base,CROSSING[fixture])
 
         def call(self,s,name,args,events):
             v=super().call(s,name,args,events)
