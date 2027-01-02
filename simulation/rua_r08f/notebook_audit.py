@@ -185,27 +185,54 @@ def motion_marks(root,events,ops,clock,rpcs,seals):
     return results
 
 
+def audit_idle_stop(events,ops,i,record):
+    # Evidence only. This does not authorize interrupting an RPC or resuming the body.
+    check(record['isolated'] is False and record['attempt']=='read-loop'
+          and not events[-1]['unknown'] and not events[-1]['locked']
+          and i==len(events)-2 and events[i]['kind']=='context_layout'
+          and not any(e['kind'] in ('isolated','unverified_ack') for e in events),'not idle')
+    dispatch=[e['execution'] for e in events if e['kind']=='dispatch']
+    check(dispatch and dispatch[-1]==record['execution'] and
+          dispatch==[o['receipt']['execution'] for o in ops[1:]] and
+          dispatch==[e['execution'] for e in events if e['kind']=='g2_result'
+                     and e.get('execution') and e.get('status')=='motion_completed'] and
+          all(o['receipt']['status']=='segment_finished' for o in ops) and
+          ops[-1]['end']==record['confirmed_steps'],'unaccounted physical operation')
+    j=max(k for k,e in enumerate(events) if e['kind']=='g2_result' and e.get('execution'))
+    pending=[e for e in events[j:] if e['kind']=='notebook_rpc']
+    check(pending and all(e['tool'] in ('observe','preview_move','inspect_plan') for e in pending)
+          and [e['cid'] for e in events if e['kind']=='runtime_call' and e['stage']=='committed']
+          ==[e['cid'] for e in events if e['kind']=='runtime_call' and e['stage']=='returned']
+          and [e['parent'] for e in events if e['kind']=='program_open']
+          ==[e['parent'] for e in events if e['kind']=='program_closed'],'unclosed program')
+    check(all(sum(e['kind']==k for e in events)==record['charged'] for k in
+              ('charge','stream_send','stream_end','preflight')),'unclosed inference')
+
+
 def bind(root,events,ops,clock,job,unknown):
     check((job/'end').exists() and events[-1]['kind']=='end','missing termination evidence')
     code=int((job/'exit').read_text())
     interruption=None
     if code:
-        # A researcher may end a redundant diagnostic after physical isolation.
-        # Never treat that process as a normal completion or an intact task.
+        # Researcher interruptions are never native termination or task completion.
+        # Distinguish a physically unknown end from a fully reconciled idle stop.
         interruption=json.loads((job/'researcher-stop.json').read_bytes())
         i=next(i for i,e in enumerate(events) if e['id']==interruption['last_event'])
         reported=interruption['actor_report']
         reports=[] if reported is None else [reported]
         # The absence of a final answer must also be established independently.
-        idle=next(j for j in range(i-1,-1,-1) if events[j]['kind']=='isolated')
+        if unknown:
+            idle=next(j for j in range(i-1,-1,-1) if events[j]['kind']=='isolated')
+            check(not any(e['kind'] in ('dispatch','program_open') for e in events[idle:i+1])
+                  and any(e['kind']=='isolated' for e in events[:i]),'isolation boundary')
+        else:
+            audit_idle_stop(events,ops,i,interruption)
         check(interruption['phase']=='context_layout' and
-              not any(e['kind'] in ('dispatch','program_open') for e in events[idle:i+1]) and
               events[i]['id'].startswith(events[0]['id'].split('/')[0]+'/') and
-              code==130 and unknown and interruption['signal']=='SIGINT' and
+              code==130 and interruption['signal']=='SIGINT' and
               interruption['invocation']==(job/'invocation').read_text().strip() and
               interruption['unit']=='evorua-'+job.name and
               events[i]['kind']==interruption['phase'] and
-              any(e['kind']=='isolated' for e in events[:i]) and
               [e['turn'] for e in events if e['kind']=='answer']==reports and
               [e['turn'] for e in events if e['kind']=='charge'][-1]==interruption['charged'] and
               not any(e['kind'] in ('preflight','runtime_call','dispatch','charge','stream_send')
