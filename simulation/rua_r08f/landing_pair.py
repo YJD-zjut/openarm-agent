@@ -31,8 +31,9 @@ def source():
     return h,p,get,seq,ticks
 
 
-def run(job,fixture):
-    h,p,get,seq,ticks=source()
+def fixed_commands(job,fixture,source_data,last_alignment=None):
+    """Known component decisions, new handles. Never continue after a discrepancy."""
+    h,p,get,seq,ticks=source_data
     b=h['binding']
     actor=local_actor(b['feedback'],b['history'],b['geometry'],fixture,workspace=b['workspace'])
     cfg,api,_,limit=actor.setup()
@@ -52,12 +53,15 @@ def run(job,fixture):
     seen={}
     last=change=None
     try:
-        for (i,name,args,was),wait in zip(seq,ticks,strict=True):
+        for j,((i,name,args,was),wait) in enumerate(zip(seq,ticks,strict=True)):
             if i!=last:
                 hist=[dict(role='system',content=actor.system)]
                 cell.prepare(i,dict(tools=api,messages=hist),hist)
                 last=i
             params=rebind(args,seen)
+            if last_alignment and j==len(seq)-1:
+                assert name=='execute_grasp_attempt' and not s.locked
+                s.alignment_profile=last_alignment
             items=[]
             cell.rpc(i,uid(),items,[],name,params)
             item,=items
@@ -80,6 +84,13 @@ def run(job,fixture):
         cell.close()
         put(s.run/'events.json',ev)
         s.close()
+    return s,ev,timer,change
+
+
+def run(job,fixture):
+    data=source()
+    h,p,get,seq,ticks=data
+    s,ev,timer,change=fixed_commands(job,fixture,data)
     prior=next(r for r in json.loads(get('stages.json')) if r['label']=='carry')
     leg=next((r for r in s.stages if r['label']=='carry'),None)
     paired=compare_through(s,get,prior,leg,prior['initial_time']) if leg else None
