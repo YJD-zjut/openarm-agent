@@ -243,7 +243,7 @@ def audit(tag):
     if bind.get('fixture') in LIVE_CARRY or bind.get('fixture') in CROSSING:
         from .timed_audit import audit as timed_audit,clock_check
         out['loaded_wait']=timed_audit(path,trace)
-        observed_clock=clock_check(ev,trace,required=bind['history'] in ('rolling_window','linked_window'))
+        observed_clock=clock_check(ev,trace,required=bind['history'] in ('rolling_window','linked_window','table_window'))
         if observed_clock:out['loaded_wait']['observed_clock']=observed_clock
     if bind.get('fixture') in RETREAT:
         from .contact_audit import consequences

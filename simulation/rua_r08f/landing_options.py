@@ -88,3 +88,44 @@ def sample(run,cid,r,op,previous,stages,*,alternatives=None,details=None,associa
         scope='After interrupted carry. Level patches from both cameras. Sparse IK, carry, '
               'lower and open retreat with assumed rigid wrist box and visible D415 top boxes. '
               'Occluded geometry, grip and support unknown. Other XY possible. No authorization.')
+
+
+def attach(runtime,cid,value):
+    """Add to the existing return only, never submit another RPC."""
+    from time import monotonic_ns
+    import cv2
+    from zipfile import BadZipFile
+    from rua_r08m.foundation.native import query_state
+    from .cell_view import exact
+    s=runtime.sim
+    key=value.get('attempt_id')
+    if (not key or value.get('reason')!=AREA_STOP or value.get('execution_unknown')
+            or runtime.terminal or runtime.owner.busy or runtime.owner.isolated or s.locked
+            or value.get('halted') is not False or value.get('partial') is not True
+            or not s.ops or runtime.landing_attempt!=key or not s.landing_event
+            or s.landing_event['attempt']!=key):
+        return value
+    op=s.ops[-1]
+    original=runtime.receipts[cid]
+    r=s.landing_event['record']
+    if (not exact(original,{k:v for k,v in value.items() if not k.startswith('_')})
+            or r['evidence_id']!=original['landing_observation']['evidence_id']
+            or op['attempt_id']!=key or op['operation_number']!=len(s.ops)
+            or op['actual_after']['sim_time']!=s.d.time):
+        raise RuntimeError('unbound landing return')
+    before=query_state(s)
+    start=monotonic_ns()
+    error=None
+    try:
+        view=sample(s.run,cid,original,op,s.ops[:-1],s.stages,associate=carried)
+    except (ArithmeticError,RuntimeError,KeyError,AttributeError,TypeError,ValueError,
+            OSError,IndexError,cv2.error,np.linalg.LinAlgError,BadZipFile) as exc:
+        view=None
+        error=type(exc).__name__
+    if before!=query_state(s):raise RuntimeError('landing measurement changed state')
+    runtime.emit('landing_options',cid=cid,attempt=key,started_ns=start,elapsed_ns=monotonic_ns()-start,
+                 source=(original.get('feedback_end') or {}).get('evidence_id'),
+                 error=error,attached=view is not None)
+    if view is None:return value
+    runtime.receipts[cid]=dict(original,support_map=view)
+    return dict(value,support_map=view)

@@ -5,7 +5,7 @@ from .carry_change import AtCarryBoundary,SURFACE_STOP,AREA_STOP
 from .idle_clock import LiveCell
 from .landing_view import LandingView
 from .follow import pixels
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH,OPTIONS
 from .impulse import during_transfer
 
 
@@ -95,6 +95,7 @@ def bind(build,fixture):
         runtime_class=LandingCell
         landing_area=fixture in AREA_CROSSING
         landing_depth=fixture in DEPTH
+        landing_options=fixture in OPTIONS
         scene_history=fixture in JOURNAL_CROSSING
         level_sampling=fixture in LEVEL
         report_tracks=fixture in LEVEL

@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -158,6 +158,23 @@ def audit(path,job,report,trace):
             if area:
                 assert all(visible[k]==alert[k] for k in ('shared_cells','interior_cells','grid_mm'))
             v['delivered']=next_turn
+        if report['binding']['fixture'] in OPTIONS:
+            from .landing_options import sample,carried
+            ops=read(path/'operations.json')
+            log=one([r for r in trace if r['event']=='landing_options' and r['cid']==v['cid']])
+            receipt=one([json.loads(m['content']) for m in read(path/'history.json')
+                         if m.get('tool_call_id')==prior['parent']])
+            src=one([c['result'] for c in receipt['components'] if c['id']==v['cid']])
+            n=v['operation']-1
+            assert log['attempt']==src['attempt_id']==ops[n]['attempt_id']
+            assert log['source']==src['feedback_end']['evidence_id']
+            if log['error'] is None:
+                plan=sample(path,v['cid'],src,ops[n],ops[:n],read(path/'stages.json'),associate=carried)
+                assert exact(plan,src.get('support_map')) and log['attached']==(plan is not None)
+                if next_turn is not None:assert exact(plan,snap.get('support_map'))
+            else:
+                assert not log['attached'] and 'support_map' not in src
+            v.update(options_ms=log['elapsed_ns']*1.e-6,options=src.get('support_map'),options_error=log['error'])
         v['old_point']=places(report,v['xy'])
         nxt=next((r for r in trace if r['event']=='motion_interval' and
                   r['turn']>v['turn'] and r.get('first_ns')),None)

@@ -101,3 +101,20 @@ def compress(run,bound,messages):
             out[i]=dict(msg,content=text)
             if key not in edits:edits.append(key)
     return out,edits
+
+
+def preflight(run,bound,q,limit,measure):
+    """Reuse the local high-water mark after image management and validate
+    the exact rendering again. Never add a model request or shrink a grant."""
+    base=measure(q)
+    result=dict(limit=limit,before=base,parents=[],after=base)
+    if type(base) is not int or base<=limit or not bound:return q,result
+    try:
+        alt,keys=compress(run,bound,q['messages'])
+    except (ArithmeticError,ValueError,TypeError,KeyError,AttributeError,IndexError) as exc:
+        return q,dict(result,unavailable=type(exc).__name__)
+    if not keys:return q,result
+    draft=dict(q,messages=alt)
+    n=measure(draft)
+    if type(n) is not int or not 0<n<base:return q,result
+    return draft,dict(result,parents=keys,after=n)

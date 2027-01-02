@@ -214,7 +214,8 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     mapped=geometry=='observed'
     inspection=geometry=='inspection' or mapped
     clearance=geometry=='clearance' or inspection
-    linked=history=='linked_window'
+    table_window=history=='table_window'
+    linked=history=='linked_window' or table_window
     rolling=history=='rolling_window' or linked
     measured=history=='measured_window' or rolling
     events=history=='event_window' or measured
@@ -385,6 +386,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.measured_window=measured
     actor.rolling_window=rolling
     actor.linked_window=linked
+    actor.table_window=table_window
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual

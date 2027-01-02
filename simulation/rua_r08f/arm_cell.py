@@ -138,6 +138,7 @@ class ArmCell(Native):
                       mode='receipts' if getattr(self.actor,'receipt_view',False) else 'index'))
         # self.primary still supplies the existing non-streaming read side.
         current_source=None
+        verified=[] if getattr(self.actor,'table_window',False) else None
         self.offered=data['tools']
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']
         if hasattr(self.actor,'methods'):
@@ -164,7 +165,7 @@ class ArmCell(Native):
                         messages,keys=probe_view(hist,messages,self.receipts,self.issued,run=run,
                             measured=getattr(self.actor,'measured_window',False),
                             rolling=getattr(self.actor,'rolling_window',False),
-                            linked=getattr(self.actor,'linked_window',False),row_errors=True)
+                            linked=getattr(self.actor,'linked_window',False),row_errors=True,verified=verified)
                         data=dict(data,messages=messages)
                         self.emit('clearance_view',turn=i,parents=keys,row_errors=True)
             data=dict(data,messages=notebook_context(data['messages'],native))
@@ -174,6 +175,11 @@ class ArmCell(Native):
             data,record=preflight(data,current_source,self.vision,self.receipts,
                                    public_reader(self.sim),self.model.preflight)
             self.emit('current_window',turn=i,**record)
+            if verified is not None:
+                from .probe_table import preflight as pressure
+                data,detail=pressure(self.sim.run.name,verified,data,
+                        self.vision.manager.max_prompt_tokens,self.model.preflight)
+                self.emit('table_window',turn=i,**detail)
         return data
 
     def infer(self,i,wire):
@@ -327,6 +333,9 @@ class ArmCell(Native):
         if name=='place_on_support' and getattr(actor,'scene_history',False):
             from .scene_history import attach
             value=attach(self,key,value)
+            if getattr(actor,'landing_options',False):
+                from .landing_options import attach as options
+                value=options(self,key,value)
         views=actor.images_for(s,name,params,value)
         if name=='get_robot_snapshot':
             views.extend(snapshot_images(s,value,getattr(actor,'cameras',('d415','d435'))))
