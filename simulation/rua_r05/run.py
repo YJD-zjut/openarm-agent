@@ -21,6 +21,7 @@ def arguments(argv=None):
     p.add_argument('--program-mode', action='store_true')
     p.add_argument('--past-action',action='store_true',help='Isolated: quote an already delivered public action comment beside its own historical receipt')
     p.add_argument('--measured-pads',action='store_true',help='Panda: read-only pad envelope vs earlier queried regions')
+    p.add_argument('--ora-ramp',action='store_true',help='Use ORA rate and lead control for the isolated Panda jaw')
     p.add_argument('--pad-depth',action='store_true',help='Panda camera depth in the forecast closing strip')
     p.add_argument('--osc-sweep',action='store_true',help='Isolated empty-hand OSC estimate in preview receipts')
     p.add_argument('--full-lower',action='store_true',
@@ -133,6 +134,8 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     window=getattr(a,'window_notebook',False)
     display=getattr(a,'notebook_display',False)
     full_lower=getattr(a,'full_lower',False)
+    ramp=getattr(a,'ora_ramp',False)
+    if ramp and not full_lower:raise ValueError('isolated full_lower comparison required')
     if full_lower and not (display and a.scene=='R08Z' and a.id.startswith('R08SF')):
         raise ValueError('isolated steady displayed notebook required')
     if display and not window:raise ValueError('display requires window notebook')
@@ -162,7 +165,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
     if (Path('r03c_data') / a.id).exists():
         raise ValueError('archived identity')
     with (Path('runs') / ('g-attempt-' + a.id)).open('x') as f:
-        json.dump(dict(start=time.time(), scene=a.scene, **(dict(workspace_offer=offer,program_mode=program_mode,**({'cell_runtime':notebook} if notebook else {}),**({'carry_notebook':True} if carry else {}),**({'window_notebook':True} if window else {}),**({'notebook_display':True} if display else {}),**({'full_lower':True} if full_lower else {}),**({'measured_pads':True} if pads else {}),**({'osc_sweep':True} if osc_sweep else {}),**({'pad_depth':True} if pad_depth else {}),**({'cell_value':True} if echo else {}),reuse_spans=reuse,concise_contract=concise,project_opinion=draft,stream_workspace=getattr(a,'stream_workspace',False)) if a.id.startswith('R08SF') else {}), **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,describe_descent=getattr(a,'describe_descent',False),palm_sources=getattr(a,'palm_sources',False),plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),**({'past_action':True} if past else {}),model=models,
+        json.dump(dict(start=time.time(), scene=a.scene, **(dict(workspace_offer=offer,program_mode=program_mode,**({'cell_runtime':notebook} if notebook else {}),**({'carry_notebook':True} if carry else {}),**({'window_notebook':True} if window else {}),**({'notebook_display':True} if display else {}),**({'full_lower':True} if full_lower else {}),**({'ora_ramp':True} if ramp else {}),**({'measured_pads':True} if pads else {}),**({'osc_sweep':True} if osc_sweep else {}),**({'pad_depth':True} if pad_depth else {}),**({'cell_value':True} if echo else {}),reuse_spans=reuse,concise_contract=concise,project_opinion=draft,stream_workspace=getattr(a,'stream_workspace',False)) if a.id.startswith('R08SF') else {}), **(dict(grid_coverage=getattr(a,'grid_coverage',False),retain_grid=getattr(a,'retain_grid',False),describe_continuation=a.describe_continuation,describe_descent=getattr(a,'describe_descent',False),palm_sources=getattr(a,'palm_sources',False),plan_relations=a.plan_relations,report_spans=getattr(a,'report_spans',False)) if a.id.startswith("R08S") else {}), window_pair=pair, history_read_join=join, history_gallery=getattr(a,"history_gallery",False), history_provenance=getattr(a,"history_provenance",False), visible_region=getattr(a,'visible_region',False), pad_relations=getattr(a,'pad_relations',False),**({'past_action':True} if past else {}),model=models,
                        task=a.task, source='autonomous', stage=a.id[:3],**({'memory_index':True} if getattr(a,'memory_index',False) else {}),motion_monitor=getattr(a,'motion_monitor',False),signal=signal,review_mode=review_mode,
                        code=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                        worktree_status=subprocess.check_output(['git','status','--porcelain'],text=True),
@@ -179,6 +182,7 @@ def run(a, *, plan_read_mixin=None, signal=None, review_mode=None):
             if carry:worker_flags+=('--r08f-ora-level',)
             if window:worker_flags+=('--r08f-ora-hold',)
             if full_lower:worker_flags+=('--r08f-full-lower',)
+            if ramp:worker_flags+=('--r08f-ora-ramp',)
         body=SensorBody
     b = body(cfg)
     try:
