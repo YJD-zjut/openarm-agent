@@ -1116,3 +1116,9 @@ OF271 第19请求实际计数32955，16图，含已作废首抓的4图及重复�
 ### [Scientist][H] F277 方法 · 2027-01-02 11:39 北京
 
 复查已固定 MoveIt Task Constructor 8762faea core/src/stages/{generate_place_pose,compute_ik}.cpp 的竖轴旋转、不同种子、代价和逐解碰撞检查。借鉴枚举顺序与多解思路，直接复用监工 Orocos KDL、原 IK 和载荷/撤手检查。先原9偏航，后在原自由偏航任务测额外角度，无物体标签、翻转或跨落点替换。另核同一批首个失败实际下发的5个身体几何样本的带载静态检查。两个冻结时点分别测量，不运行新动作。
+
+### [Scientist][H] F277 · 2027-01-02 11:39 北京
+
+cf09c1a3，PID137852 InvocationID 44ba14e5f9544b85ada9cbbd2a8e34e4。[搜索分解](F277/report.json)。四个已派发放置请求在两个邻样重建中逐项重现原9个偏航的拒绝阶段。多解 KDL 加扩展偏航未找到同一 XY 的可用三段名义扫掠，第二次有额外解仍下放冲突。第一问已实际向模型呈现的5个身体样本另外有3个在两种重建中均过原带载名义扫掠。不能推断其物理可行、目标正确或模型曾尝试。KDL 扩展保留只读研究，不接在线，不代换坐标。
+
+OF278 继续原登记，唯一候选 history=vision_window，故可与 OF271 一起检验窗口触发与实收。其余保持 local Qwen4、seeded framed_pair concurrent low coder samples。承认新运行会有随机 ID、数值与生成差异。
