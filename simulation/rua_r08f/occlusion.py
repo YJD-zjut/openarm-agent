@@ -11,12 +11,11 @@ from .target_track import ASSOCIATION_M
 from .upstream.bop_visibility import _estimate_visib_mask
 
 
-def rays(item,shape):
+def rays(item,axis,sign,amount,T,dim):
     """Camera pixel centres in each proposed hidden strip, eroded for edge uncertainty."""
     top=np.asarray(item['top'])
     R=axes@Rot.from_euler('z',item['yaw']).as_matrix()
     k=K['d415']
-    axis,sign,amount,T,dim=shape
     # Examine the unobserved part only, including neither fitted edge.
     span=np.array(item['span'])
     delta=sign*R[:,axis]
@@ -61,24 +60,24 @@ def eligible(prior,item,std):
             np.all(np.abs(np.subtract(prior['rgb'],item['rgb']))<=std))
 
 
-def complete(prior,std,frame,views,index):
-    """Require one compatible measured patch and exactly one supported extension."""
+def hypotheses(prior,std,frame,views,index):
+    """Keep all supported directions for one compatible measured patch."""
     rgb,z,T=frame
     item=views[index]
     if not eligible(prior,item,std):
-        return None,[]
+        return [],[]
     if not any(strips(prior,item)):
-        return None,[]
+        return [],[]
     if any(j!=index and eligible(prior,v,std) and (any(strips(prior,v)) or
            np.max(abs(np.sort(v['span'])-np.sort(prior['span'])))<ASSOCIATION_M)
            for j,v in enumerate(views)):
-        return None,[]
+        return [],[]
     records=[]
     choices=[]
     for axis,sign,amount in strips(prior,item):
         rec=dict(axis=axis,sign=sign,missing_mm=float(amount*1000),supported=False)
         records.append(rec)
-        region=rays(item,(axis,sign,amount,T,z.shape))
+        region=rays(item,axis,sign,amount,T,z.shape)
         if region is None:
             continue
         indices,expected,scale=region
@@ -98,4 +97,9 @@ def complete(prior,std,frame,views,index):
         unit=(axes@Rot.from_euler('z',item['yaw']).as_matrix())[:,axis]
         top=item['top']+unit*(amount*sign/2)
         choices.append(dict(item,top=top.tolist(),span=span))
+    return choices,records
+
+
+def complete(prior,std,frame,views,index):
+    choices,records=hypotheses(prior,std,frame,views,index)
     return (choices[0] if len(choices)==1 else None),records

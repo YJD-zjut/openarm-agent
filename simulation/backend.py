@@ -711,6 +711,12 @@ class Sim:
                 if hasattr(self,"observe_alignment"):
                     self.observe_alignment(item)
                 corr = np.array(item["top"]) - axes[:, 2] * getattr(self,"insertion",.010)
+                # Only a previously declared approach hypothesis can be selected
+                # here, after a fresh, owner-checked wrist capture. Preserve the
+                # original residual check and physical writer for every policy.
+                resolve = getattr(self, "inspected_reference", None)
+                if resolve is not None:
+                    center = resolve(center, item, q, fresh["snapshot_id"])
                 if np.linalg.norm(corr - center) > 0.009:
                     raise ValueError("view_disagreement")
                 goal = pose(corr, self.goal_R(q))

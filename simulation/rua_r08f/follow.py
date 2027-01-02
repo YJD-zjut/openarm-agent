@@ -103,6 +103,9 @@ class FollowingArm(SteeredApproach):
                         correction=self.correction)
                 if self.recenter:
                     op["visual_servo"]["reframing"]=self.reframing
+                remember=getattr(self,'remember_interruption',None)
+                if remember and self.sensor and value.get('reason')=='visual_target_changed':
+                    remember(self.sensor,op)
             return value
         finally:
             self.sensor=None
@@ -188,6 +191,9 @@ class FollowingArm(SteeredApproach):
     def tracked_lift(self,u,q2,goal,sid):
         if not self.rebinding:
             return u
+        return self.aligned_lift(u,q2,goal,sid)
+
+    def aligned_lift(self,u,q2,goal,sid):
         if self.snap!=sid or self.locked or self.planner.payload is not None or self.planner.allowed is not None:
             raise ValueError('invalid_correction_state')
         # Original 81 mm lift height at the fresh, measured descent centre.
@@ -209,6 +215,11 @@ def bind(build,fixture):
         shadow=fixture=='shadow'
         recenter=fixture in RECENTER
     base=Body
+    if fixture=='recover_pair':
+        from .recovery import WristRecovery
+        class Recovered(WristRecovery,Body):
+            pass
+        base=Recovered
     if fixture in PAIRS:
         from .release_contact import ContactReview
         from .retreat import HandExit
