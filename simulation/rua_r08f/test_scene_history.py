@@ -88,6 +88,20 @@ class TestSceneHistory(TestCase):
         self.assertEqual(detection(0,patch(.3),MASK)['mask_bbox_px'],(2,0,3,1))
         self.assertEqual(TargetROIChangeGate().heartbeat_s,.5)
 
+    def test_preference_is_user_scoped_and_never_reveals_schedule(self):
+        from .fixtures import PREFERRED
+        def make(task):
+            a=local_actor('samples','linked_window','observed',task,workspace='coder')
+            cfg,tools,text,_=a.setup()
+            return a.system,cfg,tools,text,a.methods
+        long=make('preferred_long')
+        self.assertEqual(long,make('preferred_short'))
+        regular=make('record_long')
+        self.assertEqual(long[:3],regular[:3])
+        self.assertEqual(long[4],regular[4])
+        self.assertEqual(long[3].replace(' My preferred spot is Base XY (0.355, -0.037) metres, but another clear spot is fine.',''),regular[3])
+        self.assertNotEqual(*PREFERRED.values())
+
     def test_only_new_fixture_is_enabled(self):
         def make(task):
             return local_actor('samples','linked_window','observed',task,workspace='coder')

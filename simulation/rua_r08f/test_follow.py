@@ -107,7 +107,10 @@ class Optics(TestCase):
 
     def test_equal_initial_exposure_and_opt_out(self):
         from copy import deepcopy
-        from .fixtures import FLEX
+        from .fixtures import FLEX,PREFERRED
+        from pathlib import Path
+        standard=Path(__file__).with_name('code_relocate.txt').read_text().strip()
+        preferred=Path(__file__).with_name('code_preferred.txt').read_text().strip()
         menus=[]
         s=NS(ops=[])
         # Keep the same surface within each comparison. When comparing the
@@ -132,7 +135,8 @@ class Optics(TestCase):
             self.assertEqual(cfg,north if fixture=='flex_north' else west)
             normalized=deepcopy(methods)
             self.assertEqual(fit(normalized).pop('description'),flex if fixture in FLEX else ordinary)
-            menus.append((tools,task,budget,a.system,normalized))
+            self.assertEqual(task,preferred if fixture in PREFERRED else standard)
+            menus.append((tools,budget,a.system,normalized))
             ok=dict(preview_id='p',track_target=False)
             a.validate_arguments(s,'execute_grasp_attempt',ok,methods)
             with self.assertRaises(NotStarted):
