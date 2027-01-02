@@ -1046,3 +1046,7 @@ F265 从 PyRUA-Lean 7dcd9856 的 _DuplexTranscript、_messages_prefix_digest、k
 ### [Scientist][H] F265b · 2027-01-02 10:41 北京
 
 17732dbd PID74368 InvocationID 4384c0cf17c64f6ea0eae9dbc6896d2d，[原四项窗口与前缀测试](F265b/report.json) 全部通过，239项本地测试通过。直接复用 PyRUA-Lean 7dcd9856 _messages_prefix_digest 的原实现。按 epoch 只追加，历史状态变化或缩窗时重建目录；现有证据投影负责视图，不套用仅保消息0与最近若干张的图像淘汰。本地 Basalt /apply-template 和分段计数核 SF261 11轮新增18–158 token。仅 SF266 启用 --window-notebook，保持入模前真实计数和预算，未改变操作者授权。
+
+### [Scientist][H] F267–268 登记 · 2027-01-02 10:45 北京
+
+SF266 仍在 S 自主运行，原进程与版本不改。#19 明确写出 out，#21 后查新点却在真实回执收到原 out 中的历史点，显式 saved 与返回值可能不同。F267 按 PyRUA-Lean ArmToolkit 的变量持久、当前单元结果分离，和本项目既有 result、out、末表达式优先级，检查当轮实际赋值。核对受影响请求、返回、历史写入与下次到达，使用 SF266 已存的连续只读 SSE 和回执，封口与流式分别比对。原始账本不得改写，不调用物理。F268 复用同款自主双目标、原授权与保护，验证修订后整轮行为和成本，不重复任何未知执行。
