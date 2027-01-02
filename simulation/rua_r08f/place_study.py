@@ -12,7 +12,7 @@ from .gap_audit import records
 from .place_ik import search
 
 
-def study(tag='271'):
+def study(tag='271',*,retry_only=False):
     assert __debug__
     h,folder,get=records(tag)
     for file in ('layout.json','physics.npz','stages.json'):
@@ -20,9 +20,7 @@ def study(tag='271'):
     cfg=json.loads(get('config.json'))
     assert cfg['free_yaw08'] and not cfg.get('hybrid11') and not cfg.get('barrier')
     m=make(cfg)
-    plane=next(s['plane_reference'] for s in json.loads(get('stages.json')) if s['label']=='close')
-    assert plane['source']=='encoder FK, calibrated table' and plane['applied']
-    ref,low=plane['observed_height_m'],plane['estimated_offset_m']
+    stages=json.loads(get('stages.json'))
     first=[]
     for call in json.loads(get('events.json'))['calls']:
         if call['tool']!='workspace':continue
@@ -37,10 +35,17 @@ def study(tag='271'):
         k=result['operation_number']
         a=operations[k-1]
         assert a['attempt_id']==result['attempt_id'] and not a['partial'] and not a['stages']
+        assert not a['halted'] and a['actual_before']['sim_time']==a['actual_after']['sim_time']
+        close=max((s for s in stages if s['label']=='close' and
+                   s['finished_time']<a['actual_before']['sim_time']),key=lambda s:s['finished_time'])
+        plane=close['plane_reference']
+        assert plane['source']=='encoder FK, calibrated table' and plane['applied']
+        assert plane['at_s']==close['finished_time']
+        ref,low=plane['observed_height_m'],plane['estimated_offset_m']
         turn=call['i']+1
-        sent=fact(tag,str(turn)+'.log')['submitted']
-        hints=result['body_only_samples']['base_xy_m_and_nearest_edge_mm']
-        if sent:
+        sent=turn<h['cost']['actor_requests'] and fact(tag,str(turn)+'.log')['submitted']
+        hints=result.get('body_only_samples',{}).get('base_xy_m_and_nearest_edge_mm',[])
+        if sent and hints:
             delivered,=[json.loads(v['content']) for v in fact(tag,str(turn)+'.wire')['messages']
                        if v.get('tool_call_id')==call['id']]
             child,=[x for x in delivered['components'] if x['id']==c['id']]
@@ -57,7 +62,7 @@ def study(tag='271'):
             T=fk(d)
             assert np.max(abs(T-np.asarray(a['actual_before']['tcp_pose']['T_base_tcp'])))<1e-9
             ts=[]
-            for idx,xy in enumerate([actual]+([v[:2] for v in hints] if not n else [])):
+            for idx,xy in enumerate([actual]+([v[:2] for v in hints] if not n and not retry_only else [])):
                 x=np.array(xy)
                 center=table+axes[:,2]*half[2]
                 z=center[2]-axes[:2,2]@(x-center[:2])/axes[2,2]
@@ -77,9 +82,14 @@ def study(tag='271'):
                                    branches=trace,angles=[x.tolist() for x in extra] if extra else None)
                 ts.append(row)
             tests.append(dict(latch=snap['sample_s'],phase=side,checks=ts))
-        rows.append(dict(operation=k,call_turn=call['i'],original=[v['result'] for v in old],
+        rows.append(dict(operation=k,attempt=a['attempt_id'],call_turn=call['i'],close_s=plane['at_s'],
+            height=ref,lower=low,original=[v['result'] for v in old],
             sent_next=sent,hints=hints if sent else [],trials=tests))
-    assert len(rows)==4
+    if retry_only:
+        assert [r['operation'] for r in rows]==[op['operation_number'] for op in operations
+            if op.get('reason')=='bounded_transport_search_failed' and not op['stages']]
+    else:
+        assert len(rows)==4
     return dict(run=folder.name,rows=rows,scope='Offline IK and sampled rigid sweeps at two neighboring latch observations. No motion, permission, force feedback or claim of infeasibility.')
 
 
