@@ -62,4 +62,7 @@ def probe(root):
 
 
 if __name__=='__main__':
-    print(json.dumps(probe(Path(sys.argv[1]).resolve()),indent=2))
+    result=probe(Path(sys.argv[1]).resolve())
+    print(json.dumps(result,indent=2))
+    if result['upstream']['exit'] or len(result['upstream']['outcomes'])!=4:
+        raise SystemExit('incomplete upstream tests')
