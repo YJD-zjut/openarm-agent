@@ -27,7 +27,7 @@ def solid(w):
     return T,[x,y,height]
 
 
-def scene(q,end,close,wrist,visible):
+def scene(q,end,close,wrist,visible,*,moving=None):
     # Exclude only a unique patch consistent with the measured motion of
     # the selected top, using the original general09.inspect_scene tolerance.
     partial=[v for v in visible if v['edge']]
@@ -36,6 +36,11 @@ def scene(q,end,close,wrist,visible):
     predicted=(transfer@np.r_[wrist['top'],1.])[:3]
     nearby=[v for v in intact if np.linalg.norm(v['top']-predicted)<.009 and
             np.max(abs(np.sort(v['span'])-np.sort(wrist['span'])))<.009]
+    if moving is not None:
+        if (not any(v is moving for v in intact)
+                or any(v is not moving for v in nearby)):
+            raise ValueError('conflicting depth associations')
+        nearby=[moving]
     if len(nearby)>1:raise ValueError('ambiguous moving surface')
     others=[v for v in intact if not nearby or v is not nearby[0]]
     T,dims=solid(wrist)
@@ -78,13 +83,15 @@ def preview(run,cid,r,close,wrist,*,details=None,proposal=None):
     return sweep_view(run,cid,r,A,wrist,obs,high,low,details=details)
 
 
-def sweep_view(run,cid,r,A,wrist,obs,high,low,*,details=None):
+def sweep_view(run,cid,r,A,wrist,obs,high,low,*,details=None,associate=None):
     fixed,meta=pixels(run,obs['source'])
     end=np.array(meta['T_base_tcp'])
     if not (meta['call_id']==cid and meta['public']==r['feedback_end']):
         raise ValueError('changed exposure')
     q=np.r_[meta['q_rad'],meta['public']['slider_mm']*.001]
-    d,p,association=scene(q,end,A,wrist,patches(fixed,'d415'))
+    surfaces=patches(fixed,'d415',members=(members:=[]) if associate else None)
+    moving=associate(fixed,end,A,wrist,surfaces,members) if associate else None
+    d,p,association=scene(q,end,A,wrist,surfaces,moving=moving)
     data=[]
     for row in obs['rows']:
         xy=np.array(row[:2])

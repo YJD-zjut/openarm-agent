@@ -4,11 +4,11 @@ from time import monotonic_ns
 import json,os,gzip,math
 from io import BytesIO
 from .gap_audit import records
-from .landing_options import sample
+from .landing_options import sample,carried
 from .carry_change import AREA_STOP
 
 
-def frozen(tag):
+def frozen(tag,associate=None):
     h,d,get=records(tag)
     calls=json.loads(get('events.json'))['calls']
     ops=json.loads(get('operations.json'))
@@ -24,7 +24,7 @@ def frozen(tag):
         get('feedback/'+r['feedback_end']['evidence_id']+'/'+k)
     args=(d,c['id'],r,o,ops[:n-1],stages)
     t=monotonic_ns()
-    prediction=sample(*args,details=(details:=[]))
+    prediction=sample(*args,details=(details:=[]),associate=associate)
     elapsed=monotonic_ns()-t
     assert prediction
     original=next(v['result']['support_map'] for j,v in components if j<i and v['result'].get('support_map'))
@@ -40,7 +40,7 @@ def frozen(tag):
                 xy=[a['intent']['x_m'],a['intent']['y_m']]
                 queries.append((j,xy,'carry' in a['stages'],'actual'))
             if a['stages']:break
-    trial=sample(*args,alternatives=[q[1]for q in queries])
+    trial=sample(*args,associate=associate,alternatives=[q[1]for q in queries])
     compared=[]
     for (j,xy,result,kind),v in zip(queries,trial,strict=True):
         assert xy==v[:2]
@@ -60,8 +60,8 @@ def frozen(tag):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF374'
-    runs=[frozen(k) for k in ('370','352','358')]
+    assert __debug__ and job.name in ('R08OF374','R08OF375')
+    runs=[frozen(k,carried if job.name=='R08OF375' else None) for k in ('370','352','358')]
     print(json.dumps(dict(job=job.name,code=(job/'code').read_text().strip(),runs=runs,model_calls=0,
         scope='Same camera and pose at stop, later requests before nonzero arm motion. The world '
             'can still evolve. Distances to the other centre do not certify availability.'),

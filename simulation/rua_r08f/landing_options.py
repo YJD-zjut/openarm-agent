@@ -10,10 +10,37 @@ from .carry_change import AREA_STOP
 from .landing_depth import prior,validate
 from .support_map import mapped
 from .level_sample import propose
-from .observed_sweep import sweep_view
+from .observed_sweep import sweep_view,solid
+from .target_track import ASSOCIATION_M
+from .upstream.ora.depth_world import _in_box
 
 
-def sample(run,cid,r,op,previous,stages,*,alternatives=None,details=None):
+def carried(frame,end,close,wrist,surfaces,members):
+    # The depth destination may show a *part* of the moving top, displaced
+    # from the fitted center. Associate on those rays, not on a fictitious
+    # complete rectangle. Keep measured returns underneath in the world.
+    from model import K
+    from vision import project
+    surface,size=solid(wrist)
+    surface[:3,3]=wrist['top']
+    T=validate(end)@np.linalg.inv(validate(close))@surface
+    w,h=np.array(size[:2])*.5
+    xyz=project(frame[1],validate(frame[2]),K['d415'])
+    matched=[]
+    for v,k in zip(surfaces,members,strict=True):
+        if v['edge']:continue
+        points=xyz[k]
+        if (len(points)!=v['pixels'] or not np.isfinite(points).all()
+                or not np.all(frame[1][k]>0)):
+            raise ValueError('invalid measured support')
+        same=_in_box(points,T,[[-w,w],[-h,h],[0.,0.]],margin=ASSOCIATION_M)
+        if same.sum()>=80 and 2*same.sum()>len(points):
+            matched.append(v)
+    if len(matched)>1:raise ValueError('ambiguous moving depth')
+    return matched[0] if matched else None
+
+
+def sample(run,cid,r,op,previous,stages,*,alternatives=None,details=None,associate=None):
     notice=r.get('landing_observation') or {}
     pub=r['feedback_end']
     ref=r['motion_readback']
@@ -50,7 +77,7 @@ def sample(run,cid,r,op,previous,stages,*,alternatives=None,details=None):
     if alternatives is not None:
         # Only for independent posterior comparison with previously tested XY.
         obs=dict(obs,rows=[[x,y] for x,y in alternatives])
-    out=sweep_view(run,cid,r,A,wrist,obs,high,low,details=details)
+    out=sweep_view(run,cid,r,A,wrist,obs,high,low,details=details,associate=associate)
     if alternatives is not None:return out['rows']
     if any(r[4:7]!=[out['window_cells'],0,0] or len(r)!=8 for r in out['rows']):
         raise ValueError('invalid sampled support')
