@@ -62,6 +62,27 @@ def scan(tag):
     return dict(tag=tag,source=p.name,termination=h['termination'],instances=rows)
 
 
+def review(tag):
+    """Separate the new support-policy witness from overall task success."""
+    h,p,get=records(tag)
+    assert __debug__ and h['binding']['geometry'] in ('departure','clearance')
+    x=scan(tag)
+    for row in x['instances']:
+        matches=[json.loads(get(f.name)) for f in p.glob('liftoff-*.json')]
+        eligible=[g for g in matches if g['target']==row['name'] and g['start_s']==row['start_s']]
+        if not eligible:
+            row['transition']=None
+            continue
+        g,=eligible
+        assert any(o['attempt']==g['operation'] and o['tool']=='execute_grasp_attempt' for o in h['controller'])
+        if row['finished']:
+            assert (g['samples']==row['lift_ms'] and len(g['touches'])==row['table_contact_samples']
+                and (g['opposition_lost_s'] is None)==(row['non_bilateral_ms']==0)
+                and abs(g['end_s']-g['start_s']-.001*g['samples'])<1e-8)
+        row['transition']=dict(g,would_hit_old_table_test=bool(not g['original_support'] and g['touches']))
+    return x
+
+
 if __name__=='__main__':
     assert __debug__
     print(json.dumps(dict(cases=[scan(x) for x in ('240','250','271','278','281','287')],
