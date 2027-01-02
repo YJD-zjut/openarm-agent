@@ -58,6 +58,53 @@ def replay(p,rows,stages,*,rapid=False):
                 measurements=scores,replay_field_differences=changes)
 
 
+def review_from_images(path,op,previous,rows):
+    """Verify the origin, stop, reselected partial region and fresh wrist separately."""
+    from PIL import Image
+    from .target_track import PatchTrack
+    from .occlusion import hypotheses
+    from .recovery import unique_match
+    r=op['wrist_review']
+    assert previous['attempt_id']==r['stopped'] and previous['reason']=='visual_target_changed'
+    assert previous['observation_before']==r['source'] and op['observation_before']==r['partial']
+    assert previous['partial'] and not previous['halted'] and op['intent'].get('track_target',True) is True
+    prior,at=frame(path,r['source'])
+    d,t=frame(path,r['partial'])
+    j=r['index']
+    a=patches(prior,'d415',members=(members:=[]))
+    tracker=PatchTrack(prior,r['source'],j,a[j],members[j])
+    observed=patches(d,'d415')
+    choices,detail=hypotheses(a[j],tracker.anchor.color_std,d,observed,r['selected'])
+    assert choices and r['options']==choices and r['regions']==detail
+    sid=r['wrist']
+    info=read(path/(sid+'.json'))['frames']['d435']
+    assert at<t<=op['actual_before']['sim_time']<info['sim_time']<=op['actual_after']['sim_time']
+    rgb=np.asarray(Image.open(path/(sid+'d435.png')))
+    z=np.load(path/(sid+'d435.npy'),allow_pickle=False)
+    wrist=patches((rgb,z,np.array(info['T_base_optical'])),'d435')
+    assert wrist==read(path/(sid+'.surfaces.json'))['d435']
+    pair=unique_match(choices,wrist)
+    assert r['pair']==(list(pair) if pair is not None else None)
+    result=dict(source=r['source'],selected_snapshot=r['partial'],wrist_snapshot=sid,
+                options=len(choices),unique_pair=r['pair'],regions=detail)
+    if pair is not None:
+        v,w=choices[pair[0]],wrist[pair[1]]
+        old=observed[r['selected']]
+        result.update(estimated_top=v['top'],wrist_top=w['top'],
+                      old_to_wrist_mm=dist(old['top'],w['top'])*1000,
+                      new_to_wrist_mm=dist(v['top'],w['top'])*1000)
+        assert result['new_to_wrist_mm']<9
+        if op.get('alignment'):
+            assert op['alignment']['snapshot_id']==sid and op['alignment']['estimate']['d435']==w
+        if op['visual_servo']['correction']:
+            marker=one(rows('occlusion_match',attempt=op['attempt_id']))
+            assert marker['review']==r and .036<=r['projected_m']<=.078
+            result.update(confirmed_ns=marker['host_ns'],projected_mm=r['projected_m']*1000)
+            np.testing.assert_allclose(np.subtract(v['top'],old['top']),
+                np.subtract(r['reference_tcp'],r['original_tcp']),rtol=0,atol=1e-10)
+    return result
+
+
 def audit(path,report,trace):
     def rows(event,**where):
         return [x for x in trace if x['event']==event and all(x.get(k)==v for k,v in where.items())]
@@ -67,7 +114,8 @@ def audit(path,report,trace):
     stages=read(path/'stages.json')
     attempts=[]
     covered=set()
-    for op in read(path/'operations.json'):
+    operations=read(path/'operations.json')
+    for k,op in enumerate(operations):
         if op['tool']!='execute_grasp_attempt':
             continue
         a=op['attempt_id']
@@ -77,6 +125,9 @@ def audit(path,report,trace):
         covered.update(x['sample']['evidence_id'] for x in calls)
         assert old['samples']==len(calls)
         row=dict(attempt=a,status=op['status'],reason=op.get('reason'),profile=old)
+        if op.get('wrist_review'):
+            assert k and fixture=='recover_pair' and not old['hypothesis']
+            row['recovery']=review_from_images(path,op,operations[k-1],rows)
         if calls:
             motion=one(rows('motion_interval',cid=calls[0]['cid']))
             assert motion['attempt']==a
@@ -126,7 +177,15 @@ def audit(path,report,trace):
                     matched_after=bool(new and new['estimate']['d435']))
             if old['correction']:
                 change=one(rows('surface_alignment',attempt=a))
-                assert old['hypothesis'] and h['host_ns']<change['host_ns']<=motion['returned_ns']
+                if row.get('recovery'):
+                    evidence=row['recovery']
+                    assert not old['hypothesis'] and motion['first_ns']<=evidence['confirmed_ns']
+                    h=dict(host_ns=evidence['confirmed_ns'],observed_top=evidence['estimated_top'],
+                           previous_top=read(path/(evidence['selected_snapshot']+'.surfaces.json'))
+                              ['d415'][op['wrist_review']['selected']]['top'])
+                else:
+                    assert old['hypothesis']
+                assert h['host_ns']<change['host_ns']<=motion['returned_ns']
                 assert change['wrist_snapshot']==op['alignment']['snapshot_id']
                 wrist=op['alignment']['estimate']['d435']['top']
                 row['wrist_to_new_mm']=1000*dist(wrist,h['observed_top'])
