@@ -65,6 +65,11 @@ def issued(ev):
             path.append(cid)
             parent=intents[cid]['parent']
             if parent is None:break
+            if cid in sources and sources[cid]['origin']=='notebook':
+                check(results[cid]['parent']==parent and any(
+                    r['kind']=='notebook_rpc' and r['parent']==parent and r['child']==cid
+                    and r['turn']==turns[cid] for r in ev),'unbound notebook component')
+                break
             check(results[cid]['parent']==parent,'delegation drift')
             cid=parent
         check(cid in turns and sources[cid]['tool']==intents[cid]['tool'],'unowned subcall')

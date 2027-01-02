@@ -56,7 +56,7 @@ def completed_streams(root,ev):
     return runs
 
 
-def owners(ev,run,root=None):
+def owners(ev,run,root=None,*,notebook=None):
     calls={}
     statuses=Counter()
     invalid=[]
@@ -95,9 +95,21 @@ def owners(ev,run,root=None):
             c=x['cid']
             check(x['run']==run and c,'ownership identity')
             if x['stage']=='committed':
-                check(c not in calls and pending is None and sealed and charged
-                      and x['host_ns']>=sealed,'ownership')
-                if root is not None:
+                check(c not in calls and pending is None,'ownership')
+                child=x['origin']=='notebook'
+                if child:
+                    check(notebook is not None and c in notebook,'missing notebook evidence')
+                    rpc=notebook[c]
+                    check(rpc['turn']==current and rpc['host_ns']<=x['host_ns'] and
+                          rpc['tool']==x['tool'] and rpc['parent'] in source and
+                          source[rpc['parent']]['name']=='workspace','component binding')
+                    args=json.dumps(rpc['args'],sort_keys=True,allow_nan=False).encode()
+                    check(sha256(args).hexdigest()==x['args_sha'],'changed child arguments')
+                    if rpc['live']:
+                        check(not charged and sealed is None,'false early commit')
+                if not child or not rpc['live']:
+                    check(sealed and charged and x['host_ns']>=sealed,'ownership before receipt')
+                if root is not None and not child:
                     check(c in source and list(source)[len(committed)]==c,'wrong turn or reordered')
                     fn=source[c]
                     if x['tool']!='invalid_batch':
@@ -202,7 +214,11 @@ def audit(tag,write=False):
     raw=lines(root/'clock.jsonl')
     cost=measure(root)
     stages=stream(root,ev)
-    owned=owners(ev,root.name,root)
+    notebook=None
+    if any(x['kind']=='notebook_menu' for x in ev):
+        from .notebook_audit import bind
+        notebook,programs=bind(root,ev,ops,raw,job,cost['unknown'])
+    owned=owners(ev,root.name,root,notebook=notebook)
     side=motion(root,ev,raw)
     by={}
     for name in ('loads','loads-21'):
@@ -220,6 +236,8 @@ def audit(tag,write=False):
                          (job/'gpu.csv').read_text().splitlines()[1:] if 'MiB' in line))
     data=dict(cost=cost,combined=usage,streams=stages,owner=owned,opinion=side,loads=by,
               latest=review(root),history=history(root))
+    if notebook is not None:
+        data['notebook']=programs
     if cost['unknown']:data['quarantine']=audit_tail(ev,ops)
     elif json.loads(Path('runs/g-attempt-'+call).read_bytes())['scene']=='R07W':data['physical']=physical(root)
     else:data['physical']=goals(root)
@@ -233,6 +251,10 @@ def audit(tag,write=False):
                  for i in [r['first_exposure']['first_wire']] if i]}}
         other=[Path('runs/g-attempt-'+call),job/'log',job/'gpu.csv',Path('runs/r08-memory/'+tag+'.jsonl'),
                Path('runs/'+call+'-launch.log')]
+        if notebook is not None:
+            other.extend(job/k for k in ('code','invocation','start','end','exit'))
+            if programs['interruption']:
+                other.append(job/'researcher-stop.json')
         data['archive']=export(root,other,dest,pivots)
         for k in ('history','latest','streams'):
             (dest/(k+'.json')).write_text(json.dumps(data.pop(k),allow_nan=False,indent=2)+'\n')
