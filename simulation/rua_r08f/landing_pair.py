@@ -31,7 +31,7 @@ def source():
     return h,p,get,seq,ticks
 
 
-def fixed_commands(job,fixture,source_data,last_alignment=None):
+def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry=False):
     """Known component decisions, new handles. Never continue after a discrepancy."""
     h,p,get,seq,ticks=source_data
     b=h['binding']
@@ -40,6 +40,14 @@ def fixed_commands(job,fixture,source_data,last_alignment=None):
     assert limit is None and cfg==json.loads(get('config.json'))
     library()
     load()
+    if end_after_carry:
+        class StopAtBoundary(actor.sim_class):
+            def move(self,q,f,label):
+                result=super().move(q,f,label)
+                if label=='carry':
+                    raise ValueError('diagnostic_end_of_carry')
+                return result
+        actor.sim_class=StopAtBoundary
     s=actor.sim_class(cfg)
     put(job/'origin.json',dict(job=job.name,run=s.run.name,source=p.name,fixture=fixture))
     ev=dict(observations=[],requests=[],calls=[],search=[])
