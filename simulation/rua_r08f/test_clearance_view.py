@@ -99,6 +99,30 @@ class TestClearance(TestCase):
             if which==5:m[-1]['tool_call_id']='a'
             self.assertEqual(project(h,m,t.receipts,t.issued),(m,[]))
 
+    def test_probe_row_errors_preserve_other_bound_history(self):
+        hist,msg,s=batch()
+        _,base=examples()
+        for extra in ([],base['rows'][:1]):
+            q=dict(base,rows=extra+[dict(request=dict(x_m=.3,y_m=.1,frame='base_xy'),
+                                         base_xy_m=[.3,.1],error='placement_precondition')])
+            a=dict(role='assistant',tool_calls=[dict(id='c',function=dict(name='workspace',arguments='{}'))])
+            child=dict(id='c1',tool='placement_probes',result=q,images=0)
+            receipt=dict(status='program_returned',components=[child],output=dict(result=q),
+                         execution_unknown=False,halted=False)
+            m=dict(role='tool',tool_call_id='c',content=compact(receipt))
+            h=hist+[a,m]
+            w=msg+[a,m]
+            s=session(h)
+            self.assertEqual(project(h,w,s.receipts,s.issued),(w,[]))
+            out,keys=project(h,w,s.receipts,s.issued,row_errors=True)
+            self.assertEqual(keys,['b'])
+            self.assertEqual(out[-1],m)
+            self.assertIs(view(q,examples()[0],'c1',row_errors=True),q)
+            for bad in (dict(snapshot_id='changed'),dict(executed=True),dict(operation_number=False)):
+                with self.assertRaises(ValueError):view(dict(q,**bad),examples()[0],'c1',row_errors=True)
+            s.receipts['c1']=dict(q,rows=[])
+            self.assertEqual(project(h,w,s.receipts,s.issued,row_errors=True),(w,[]))
+
     def test_profile_scope(self):
         from .desktop import local_actor
         def build(geometry,history='current_window'):

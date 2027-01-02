@@ -29,7 +29,7 @@ def motion_evidence(path,begin,end,seal,x):
     return out
 
 
-def verify_views(hist,messages,run,tasks,changes,*,measured=False,rolling=False,linked=False):
+def verify_views(hist,messages,run,tasks,changes,*,measured=False,rolling=False,linked=False,row_errors=False):
     """Recreate every projected tool message, without accepting arbitrary summaries.
 
     Image retention and notebook text are handled separately. Neither can
@@ -45,7 +45,7 @@ def verify_views(hist,messages,run,tasks,changes,*,measured=False,rolling=False,
     base=cells(journal(source,s.receipts),s.receipts,mode='receipts')
     projected,ids=task_view(source,base,s.receipts,s.issued)
     assert ids==tasks
-    out,ids=probe_view(source,projected,s.receipts,s.issued,run=run,measured=measured,rolling=rolling,linked=linked)
+    out,ids=probe_view(source,projected,s.receipts,s.issued,run=run,measured=measured,rolling=rolling,linked=linked,row_errors=row_errors)
     assert ids==changes
     verified=[]
     for prior,a,b in zip(source,out,messages,strict=True):
@@ -84,7 +84,8 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                                       one(query('task_window',turn=i))['parents'],one(updates)['parents'],
                                       measured=binding['history'] in ('measured_window','rolling_window','linked_window'),
                                       rolling=binding['history'] in ('rolling_window','linked_window'),
-                                      linked=binding['history']=='linked_window')
+                                      linked=binding['history']=='linked_window',
+                                      row_errors=one(updates).get('row_errors',False))
     seen=set()
     sealed=[]
     cells=[]

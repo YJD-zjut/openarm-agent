@@ -31,11 +31,21 @@ def distance_mm(xy,contours):
     return [round(-1000*cv2.pointPolygonTest(c,local,True),1) for c in contours]
 
 
-def view(v,snap,cid,*,offsets=False):
+def view(v,snap,cid,*,offsets=False,row_errors=False):
     if (not snap.get('snapshot_id') or v['executed'] is not False or v['dispatch_authorization'] is not None
             or not exact(v['snapshot_id'],snap['snapshot_id'])
             or not exact(v['operation_number'],snap['operation_number']) or not v['rows']):
         raise ValueError('unbound query')
+    # space.probe returns errors as values, one per request. A legitimate
+    # read-only failure has no geometry to condense. Keep the ENTIRE query
+    # verbatim, including mixed results. Binding checks above still apply.
+    if row_errors and any('error' in row for row in v['rows']):
+        if all((set(row) in ({'request','error'},{'request','base_xy_m','error'})
+                and isinstance(row['error'],str)) if 'error' in row else
+                set(row)=={'request','base_xy_m','nominal_clear','table_center_margins_m',
+                           'checks','relative_geometry'} for row in v['rows']):
+            return v
+        raise ValueError('unrecognized error packet')
     labels=[]
     polys=[]
     for camera,patches in snap['surfaces'].items():
@@ -94,7 +104,7 @@ def view(v,snap,cid,*,offsets=False):
     return data
 
 
-def _project(hist,messages,receipts,issued,run,measured,rolling,linked):
+def _project(hist,messages,receipts,issued,run,measured,rolling,linked,row_errors=False):
     if len(hist)!=len(messages):return messages,[]
     seen=set()
     previous=None
@@ -145,7 +155,7 @@ def _project(hist,messages,receipts,issued,run,measured,rolling,linked):
             c=packet['components'][j]
             if not exact(c['result'],receipts[c['id']]):
                 continue
-            replacement=view(c['result'],snap,c['id'],offsets=bool(run))
+            replacement=view(c['result'],snap,c['id'],offsets=bool(run),row_errors=row_errors)
             if len(compact(replacement))<len(compact(c['result'])):
                 c['result']=replacement
         text=compact(packet)
@@ -164,8 +174,8 @@ def _project(hist,messages,receipts,issued,run,measured,rolling,linked):
     return out,changed
 
 
-def project(hist,messages,receipts,issued,*,run=None,measured=False,rolling=False,linked=False):
+def project(hist,messages,receipts,issued,*,run=None,measured=False,rolling=False,linked=False,row_errors=False):
     try:
-        return _project(hist,messages,receipts,issued,run,measured,rolling,linked)
+        return _project(hist,messages,receipts,issued,run,measured,rolling,linked,row_errors)
     except (ArithmeticError,ValueError,TypeError,KeyError,AttributeError,IndexError,cv2.error):
         return messages,[]

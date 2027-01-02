@@ -164,9 +164,9 @@ class ArmCell(Native):
                         messages,keys=probe_view(hist,messages,self.receipts,self.issued,run=run,
                             measured=getattr(self.actor,'measured_window',False),
                             rolling=getattr(self.actor,'rolling_window',False),
-                            linked=getattr(self.actor,'linked_window',False))
+                            linked=getattr(self.actor,'linked_window',False),row_errors=True)
                         data=dict(data,messages=messages)
-                        self.emit('clearance_view',turn=i,parents=keys)
+                        self.emit('clearance_view',turn=i,parents=keys,row_errors=True)
             data=dict(data,messages=notebook_context(data['messages'],native))
         data=dict(data,stream=True)
         if current_source is not None:
