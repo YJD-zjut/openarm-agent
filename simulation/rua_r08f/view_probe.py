@@ -13,7 +13,7 @@ from .seed_probe import body
 from .field import survey
 
 
-def run():
+def run(*,lateral=False):
     h,_,get=records('246')
     assert h['termination']=='stop' and not h['controller_isolated'] and not h['exception']
     ops=json.loads(get('operations.json'))
@@ -58,6 +58,10 @@ def run():
         winner,checks=survey(b,[current,*proposals],center,R,u,q,all_heights=True)
         v,=[v for v in checks if v['rise']==old]
         assert abs(v['px'][0]-opt['projected_border_px'])<.1
+        if lateral:
+            from .field import fit
+            assert not b.planner.check(b.d,[b.d.qpos[9:16].copy(),u])
+            winner,checks=fit(b,[current,*proposals],center,R,u,q,all_heights=True)
         picked=opt['preview_id']==op['intent']['preview_id']
         out.append(dict(yaw=yaw,selected=picked,old=old,displayed=opt['projected_border_px'],
               old_minimum=min(v['px']),checks=checks,chosen=winner[0]['rise'] if winner else None))
@@ -67,4 +71,6 @@ def run():
 
 if __name__=='__main__':
     assert __debug__
-    print(json.dumps(run(),indent=1,allow_nan=False))
+    import sys
+    assert sys.argv[1:] in ([],['--lateral'])
+    print(json.dumps(run(lateral=bool(sys.argv[1:])),indent=1,allow_nan=False))
