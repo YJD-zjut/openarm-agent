@@ -1,0 +1,433 @@
+{
+ "job": "R08OF350",
+ "run": "46d254f8554042419bedf885d0bd24b0",
+ "code": "c383150d7bf824106c6f4a7491d48d89bb6c4e96",
+ "model_calls": 0,
+ "source": "843ba078651549729dc6312cd67bbea2",
+ "components": 20,
+ "waited_ms": 7179,
+ "locked": false,
+ "change": {
+  "turn": 15,
+  "name": "execute_grasp_attempt",
+  "current": {
+   "status": "completed",
+   "reason": null,
+   "error": null,
+   "halted": false,
+   "partial": false,
+   "operation_number": 5,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  }
+ },
+ "matched": {
+  "time": 26.314000000009177,
+  "solves_each": {
+   "block0": 26314,
+   "block1": 26314
+  },
+  "trace_rows": 2631,
+  "both_rgb_depth_identical": false,
+  "camera": {
+   "d415": {
+    "rgb_bytes_equal": false,
+    "depth_bytes_equal": true,
+    "max_rgb_difference": 1,
+    "differing_channels": 12,
+    "differing_pixels": 4
+   },
+   "d435": {
+    "rgb_bytes_equal": true,
+    "depth_bytes_equal": true,
+    "max_rgb_difference": 0,
+    "differing_channels": 0,
+    "differing_pixels": 0
+   }
+  },
+  "patches_identical": true,
+  "options": [
+   {
+    "preview_id": "324f3f9ab7f049a6a6411ac129727fe1",
+    "yaw_deg": 34.3774677078494,
+    "joint_travel_rad": 0.5709228540112827,
+    "nominal_transport": "bounded_transport_search_failed",
+    "orientation_source": "supplemental_projected_width",
+    "extra_inspection_move": false,
+    "projected_border_px": 13.29,
+    "closing_sweep": {
+     "prediction": "neighbor_before_or_with_target",
+     "other_d415_index": 1,
+     "other_at_slider_mm": 36.2
+    }
+   },
+   {
+    "preview_id": "478480b86d5b445ea56b35009e8bffbe",
+    "yaw_deg": 40.10704565915763,
+    "joint_travel_rad": 0.6004576915958396,
+    "nominal_transport": "bounded_transport_search_failed",
+    "orientation_source": "supplemental_projected_width",
+    "extra_inspection_move": false,
+    "projected_border_px": 10.18,
+    "closing_sweep": {
+     "prediction": "target_only_in_sweep"
+    }
+   },
+   {
+    "preview_id": "3feffb98be0c4592852e11f6c4e3b459",
+    "yaw_deg": 49.89295434084237,
+    "joint_travel_rad": 0.6970703670333477,
+    "nominal_transport": "bounded_transport_search_failed",
+    "orientation_source": "supplemental_projected_width",
+    "extra_inspection_move": true,
+    "projected_border_px": 31.36,
+    "closing_sweep": {
+     "prediction": "target_only_in_sweep"
+    }
+   }
+  ],
+  "developer_choice": {
+   "preview_id": "3feffb98be0c4592852e11f6c4e3b459",
+   "yaw_deg": 49.89295434084237,
+   "joint_travel_rad": 0.6970703670333477,
+   "nominal_transport": "bounded_transport_search_failed",
+   "orientation_source": "supplemental_projected_width",
+   "extra_inspection_move": true,
+   "projected_border_px": 31.36,
+   "closing_sweep": {
+    "prediction": "target_only_in_sweep"
+   }
+  }
+ },
+ "physical": {
+  "block0": {
+   "peak_rise_mm": 0.0,
+   "peak_xyz_shift_mm": 5.710948320158302e-08,
+   "both_sides_off_support_s": 0,
+   "xyz_first": [
+    0.300398177589697,
+    -0.10019614278041813,
+    0.3542125010578812
+   ],
+   "xyz_last": [
+    0.30039817756686776,
+    -0.1001961428327591,
+    0.3542125010570196
+   ],
+   "pad_ticks": 0,
+   "other_ticks": 0,
+   "last_1200_both_only": 0
+  },
+  "block1": {
+   "peak_rise_mm": 81.56060139018528,
+   "peak_xyz_shift_mm": 81.56075614975732,
+   "both_sides_off_support_s": 2.2539999999976637,
+   "xyz_first": [
+    0.3442883814747769,
+    -0.030636887184101458,
+    0.3548950124956606
+   ],
+   "xyz_last": [
+    0.3409736509246855,
+    -0.030389414753956664,
+    0.4359377794805422
+   ],
+   "pad_ticks": 3153,
+   "other_ticks": 0,
+   "last_1200_both_only": 1200
+  }
+ },
+ "alignments": [
+  {
+   "label": "alignment",
+   "initial_time": 7.2940000000007705,
+   "initial_tcp": [
+    [
+     0.9932271585299552,
+     -0.10973383326410506,
+     0.03818766025402331,
+     0.38423970621773823
+    ],
+    [
+     -0.10976334871978817,
+     -0.9939568605407183,
+     -0.0013291583266182027,
+     -0.1268670606776508
+    ],
+    [
+     0.038102740535679296,
+     -0.002871449321271728,
+     -0.9992697013031395,
+     0.4545769858820301
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "q_goal": [
+    1.0294713598233654,
+    0.24659072454281142,
+    -1.1283687803326832,
+    0.6973553724213404,
+    1.1395227448897187,
+    -0.49032982839581674,
+    -1.2768288149136566
+   ],
+   "slide_goal": 0.044,
+   "duration_ms": 650,
+   "retiming": {
+    "source": "original",
+    "forecast": {
+     "mode": "original",
+     "original_first_ms": null,
+     "snapshot_id": "dde31f22a37148b79668fbd7da1b10b9"
+    },
+    "baseline_ms": 650,
+    "reference_ms": 650
+   },
+   "nominal_tcp": [
+    [
+     0.9932346269684488,
+     -0.10913516674751726,
+     0.03967985849063374,
+     0.38390700214173107
+    ],
+    [
+     -0.10918733039126845,
+     -0.9940208212496774,
+     -0.0008566236883965422,
+     -0.12619516961646823
+    ],
+    [
+     0.039536093293003796,
+     -0.003481709509298732,
+     -0.9992120771017624,
+     0.37349606893494913
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "peak_joint_tracking_rad": 0.04386122298090944,
+   "actual_tcp": [
+    [
+     0.9932246054804195,
+     -0.10974007367012542,
+     0.038236099423700334,
+     0.38361731158435375
+    ],
+    [
+     -0.1097646728572248,
+     -0.9939565282743956,
+     -0.0014616748118201379,
+     -0.1263716753060156
+    ],
+    [
+     0.038165424939466744,
+     -0.002745201556268068,
+     -0.9992676639457538,
+     0.373313282434079
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "finished_time": 8.394000000000787,
+   "slide_m": 0.043999999931774524,
+   "residual": {
+    "frame": "base",
+    "translation_m": [
+     -0.0002896905573773201,
+     -0.00017650568954735713,
+     -0.0001827865008701135
+    ],
+    "rotation_vector_rad": [
+     -0.000581961110365719,
+     0.0014441563028213954,
+     -0.0006040415558291521
+    ]
+   }
+  },
+  {
+   "label": "alignment",
+   "initial_time": 28.932000000012376,
+   "initial_tcp": [
+    [
+     0.8200279902439542,
+     0.5710472605030336,
+     0.0381984487700916,
+     0.34066618822807126
+    ],
+    [
+     0.5715097230576293,
+     -0.8205939832895013,
+     -0.0014666423084861591,
+     -0.030675654803613953
+    ],
+    [
+     0.030507895159330556,
+     0.02303347262246075,
+     -0.9992690966260775,
+     0.43584207751503384
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "q_goal": [
+    0.9457506725900406,
+    0.085597627291667,
+    -1.163023037645388,
+    0.8903024376574348,
+    0.8789773526712159,
+    -0.12090185206681643,
+    -1.3872907818884026
+   ],
+   "slide_goal": 0.044,
+   "duration_ms": 650,
+   "retiming": {
+    "source": "original",
+    "forecast": {
+     "mode": "original",
+     "original_first_ms": null,
+     "snapshot_id": "0957afaf16ce4827be1e147f5d0f3995"
+    },
+    "baseline_ms": 650,
+    "reference_ms": 650
+   },
+   "nominal_tcp": [
+    [
+     0.8195762594431152,
+     0.5715944905638183,
+     0.03967988551293572,
+     0.3438307747033987
+    ],
+    [
+     0.5720726998390983,
+     -0.8202024703168881,
+     -0.0008566124434547882,
+     -0.030511254884453557
+    ],
+    [
+     0.03205590516637402,
+     0.023401838456890575,
+     -0.9992120760383157,
+     0.36982482274687184
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "peak_joint_tracking_rad": 0.036284130179061846,
+   "actual_tcp": [
+    [
+     0.8201391342686706,
+     0.5708931331763801,
+     0.03811601937625601,
+     0.34355056895221736
+    ],
+    [
+     0.5713625671375632,
+     -0.8206958705117902,
+     -0.0017621006976250367,
+     -0.030814524520129255
+    ],
+    [
+     0.030275688514201246,
+     0.02322323442052715,
+     -0.9992717668722759,
+     0.36960380827117845
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "finished_time": 30.03200000001372,
+   "slide_m": 0.04399997945053383,
+   "residual": {
+    "frame": "base",
+    "translation_m": [
+     -0.0002802057511813172,
+     -0.00030326963567569795,
+     -0.00022101447569339294
+    ],
+    "rotation_vector_rad": [
+     -0.0008711681441399862,
+     0.001563873672183187,
+     -0.0008992818098266543
+    ]
+   }
+  }
+ ],
+ "operations": [
+  {
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ]
+  },
+  {
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  },
+  {
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "carry",
+    "lower",
+    "release",
+    "withdraw_vertical",
+    "withdraw"
+   ]
+  },
+  {
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  }
+ ],
+ "scope": "OF336, fixed public decisions except final offered grasp. No agent inference or placement."
+}
