@@ -19,7 +19,7 @@ from .target_track import ASSOCIATION_M,SurfaceServo
 from .upstream.steering import SteeringChannel
 
 
-from .fixtures import TRACKING as FIXTURES,RECENTER,PAIRS
+from .fixtures import TRACKING as FIXTURES,RECENTER,PAIRS,FRAMED
 
 
 def pixels(run,key):
@@ -215,10 +215,10 @@ def bind(build,fixture):
         shadow=fixture=='shadow'
         recenter=fixture in RECENTER
     base=Body
-    if fixture in ('recover_pair','framed_pair'):
+    if fixture in {'recover_pair',*FRAMED}:
         from .recovery import WristRecovery
         class Recovered(WristRecovery,Body):
-            fit_all=fixture=='framed_pair'
+            fit_all=fixture in FRAMED
         base=Recovered
     if fixture in PAIRS:
         from .release_contact import ContactReview

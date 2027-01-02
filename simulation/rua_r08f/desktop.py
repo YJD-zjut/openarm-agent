@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS
 
 
 def enc(v):
@@ -217,7 +217,9 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     events=history=='event_window'
     if events and not clearance:
         raise ValueError('event window is a local paired comparison')
-    if clearance and not events and history!='current_window':
+    # GPT has its own wire parser and accounting, without the local tokenizer.
+    external_view=mapped and fixture in CARRY_INPUTS and history=='receipts'
+    if clearance and not events and history!='current_window' and not external_view:
         raise ValueError('probe view requires the local receipt and current-window profile')
     departure=geometry=='departure' or clearance
     if departure and (fixture not in FLEX or workspace!='coder'):
@@ -326,6 +328,9 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         if inspection:
             from .inspection import bind as inspections
             build=inspections(build)
+        if fixture in CARRY_INPUTS:
+            from .carry_change import bind as carry_change
+            build=carry_change(build,fixture)
         if fixture in USER_EVENTS:
             if not coder:
                 raise ValueError('operator comparison requires the program surface')
@@ -365,7 +370,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.task_window=task_window
     actor.current_window=current_window
     actor.observed_sweep=mapped
-    actor.clearance_view=clearance
+    actor.clearance_view=clearance and not external_view
     actor.event_window=events
     actor.watch_visual=watch
     actor.light_visual=light_visual

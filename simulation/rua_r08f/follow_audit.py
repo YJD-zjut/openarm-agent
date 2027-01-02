@@ -8,6 +8,7 @@ from rua_r08m.effects import read,solve,brief
 from rua_r08m.foundation.balance import one
 from .drift_probe import frame,force_evidence
 from .follow import pixels,FIXTURES,RECENTER
+from .fixtures import FRAMED,CARRY_INPUTS
 from .target_track import SurfaceServo
 from .upstream.steering import SteeringChannel
 
@@ -125,7 +126,9 @@ def audit(path,report,trace):
         return [x for x in trace if x['event']==event and all(x.get(k)==v for k,v in where.items())]
     fixture=report['binding']['fixture']
     shadow=fixture=='shadow'
-    assert not rows('operator_input') and not rows('operator_delivered')
+    assert not rows('operator_input')
+    if fixture not in CARRY_INPUTS:
+        assert not rows('operator_delivered') and not rows('carry_input')
     stages=read(path/'stages.json')
     attempts=[]
     covered=set()
@@ -141,7 +144,7 @@ def audit(path,report,trace):
         assert old['samples']==len(calls)
         row=dict(attempt=a,status=op['status'],reason=op.get('reason'),profile=old)
         if op.get('wrist_review'):
-            assert k and fixture in ('recover_pair','framed_pair') and not old['hypothesis']
+            assert k and fixture in {'recover_pair',*FRAMED} and not old['hypothesis']
             row['recovery']=review_from_images(path,op,operations[k-1],rows)
         if calls:
             motion=one(rows('motion_interval',cid=calls[0]['cid']))

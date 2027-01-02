@@ -32,6 +32,10 @@ def source():
     assert [o.get('reason') for o in ops]==['visual_target_changed',None,'wrist_visibility','wrist_visibility']
     assert [o['status'] for o in ops]==['stopped','completed','stopped','stopped']
     assert all(not o['halted'] and not o.get('execution_unknown') for o in ops)
+    return d,get,ops,known_components(get,e,ops)
+
+
+def known_components(get,e,ops):
     seen=[(a['turn'],a['parent'],a['cid'],a['tool'],a['args'])
           for a in map(json.loads,get('runtime.jsonl').splitlines()) if a['event']=='program_component']
     slots=[(x['i'],x['id'],u['id'],u['tool'],u['result']) for x in e['calls']
@@ -39,7 +43,7 @@ def source():
     assert len(seen)==len(set(a[2] for a in seen)) and [v[:4] for v in seen]==[v[:4] for v in slots]
     assert [v[-1]['attempt_id'] for v in slots if v[-1].get('attempt_id')]==[o['attempt_id'] for o in ops]
     assert all(not v[-1].get('execution_unknown') for v in slots)
-    return d,get,ops,[(a[0],a[3],a[4],b[4]) for a,b in zip(seen,slots,strict=True)]
+    return [(a[0],a[3],a[4],b[4]) for a,b in zip(seen,slots,strict=True)]
 
 
 def study(*,check_preview=None):
