@@ -34,13 +34,14 @@ import pytest,json,dataclasses
 print(json.dumps(dataclasses.asdict(rule)))
 sys.exit(pytest.main(['-q','-p','no:cacheprovider',sys.argv[2]]))
 """
-    p=subprocess.run([sys.executable,'-B','-I','-c',runner,str(root),str(sample)],
+    interpreter=Path(os.environ['OPENARM_SIM_ROOT'])/'v10/benchmark/bin/python'
+    p=subprocess.run([str(interpreter),'-B','-I','-c',runner,str(root),str(sample)],
               env=dict(PATH='/usr/bin:/bin',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',HOME=str(out),TMPDIR=str(out),
                        PYTHONDONTWRITEBYTECODE='1',OPENBLAS_NUM_THREADS='1'),
               cwd=out,capture_output=True,text=True,timeout=60)
     with (out/'measured-tests.log').open('x') as f:f.write(p.stdout+p.stderr)
     check(p.returncode==0 and '3 passed' in p.stdout,'measured tests')
-    return dict(blobs=blobs,revision=REV,original_subset_sha256=hashlib.sha256(sample.read_bytes()).hexdigest(),
+    return dict(interpreter=str(interpreter),blobs=blobs,revision=REV,original_subset_sha256=hashlib.sha256(sample.read_bytes()).hexdigest(),
                 suite=p.stdout.splitlines()[-1],parameters=json.loads(p.stdout.splitlines()[0]))
 
 
