@@ -209,6 +209,43 @@ def audit_idle_stop(events,ops,i,record):
               ('charge','stream_send','stream_end','preflight')),'unclosed inference')
 
 
+def interrupted_stop(events,ops,i,record):
+    """A known segment end, not evidence of stopping or of a completed task."""
+    check(record['isolated'] is True and events[-1]['locked'] is True
+          and events[-1]['unknown'] is False and i==len(events)-2
+          and not any(x['kind']=='unverified_ack' for x in events),'not a locked receipt')
+    j,=[k for k,x in enumerate(events) if x['kind']=='isolated']
+    row=events[j]
+    check(row['physical_stop']=='not established' and j<i
+          and not any(x['kind'] in ('dispatch','program_open','notebook_rpc') for x in events[j:]),
+          'post-isolation dispatch')
+    outer=row['receipt']
+    inner=outer['output']['stop']
+    part=outer['components'][-1]
+    ids=[x['execution'] for x in events if x['kind']=='dispatch']
+    results=[x for x in events if x['kind']=='g2_result' and x.get('execution')]
+    check(ids and ids==[o['receipt']['execution'] for o in ops[1:]]
+          ==[x['execution'] for x in results]
+          and [x['status'] for x in results]==['motion_completed']*(len(ids)-1)+['interrupted']
+          and all(o['receipt']['status']=='segment_finished' for o in ops)
+          and all(not o['error'] for o in ops[:-1]),'unbound segments')
+    op=ops[-1]
+    check(outer['status']==inner['status']==part['status']=='interrupted'
+          and results[-1]['cid']==part['call_id'] and part==outer['executed_components'][-1]
+          and ids[-1]==outer['dispatched_executions'][-1]==inner['execution']==part['execution']
+          and inner['reason']==part['reason']==op['error']=='endpoint_residual'
+          and op['end']-op['start']==op['receipt']['steps']==54
+          and op['end']==inner['steps']==inner['body']['steps']
+          and inner['body']==outer['body'] and inner['body']['locked'] is True
+          and inner['body']['status']=='confirmed','interruption evidence')
+    check([e['cid'] for e in events if e['kind']=='runtime_call' and e['stage']=='committed']
+          ==[e['cid'] for e in events if e['kind']=='runtime_call' and e['stage']=='returned']
+          and [e['parent'] for e in events if e['kind']=='program_open']
+          ==[e['parent'] for e in events if e['kind']=='program_closed']
+          and all(sum(e['kind']==k for e in events)==record['charged'] for k in
+                  ('charge','stream_send','stream_end','preflight')),'in-flight request')
+
+
 def bind(root,events,ops,clock,job,unknown):
     check((job/'end').exists() and events[-1]['kind']=='end','missing termination evidence')
     code=int((job/'exit').read_text())
@@ -225,6 +262,8 @@ def bind(root,events,ops,clock,job,unknown):
             idle=next(j for j in range(i-1,-1,-1) if events[j]['kind']=='isolated')
             check(not any(e['kind'] in ('dispatch','program_open') for e in events[idle:i+1])
                   and any(e['kind']=='isolated' for e in events[:i]),'isolation boundary')
+        elif events[-1]['locked']:
+            interrupted_stop(events,ops,i,interruption)
         else:
             audit_idle_stop(events,ops,i,interruption)
         check(interruption['phase']=='context_layout' and
