@@ -64,6 +64,29 @@ class TestEventWindow(TestCase):
             old['components'][0]['result']['execution_guard_state']['locked']=True
             self.assertIsNone(summary('r','first',old,new))
 
+    def test_crop_to_crop_keeps_motion_and_visual_evidence(self):
+        def miss(i,start,end):
+            v,_=pair()
+            a=v['components'][0]['result']
+            a.update(reason='wrist_visibility',attempt_id=str(i),operation_number=i,
+                     wrist_evidence=dict(snapshot_id='eye',descent_started=False),
+                     archived_frames=[dict(camera='d435',snapshot_id='eye',sim_s=end)])
+            a['motion_readback'].update(start_s=start,end_s=end)
+            a['execution_guard_state'].update(operation_number=i,sim_s=end)
+            a['body_measurement'].update(operation_number=i,sim_time=end)
+            return v
+        old=miss(1,2.,4.)
+        latest=miss(2,4.,5.)
+        r=summary('r','first',old,latest)['components'][0]['result']
+        self.assertTrue(r['partial'])
+        self.assertEqual(r['next_status'],'stopped')
+        self.assertEqual(r['wrist_evidence']['snapshot_id'],'eye')
+        self.assertEqual(r['motion_readback']['start_s'],2.)
+        for k,v in [('snapshot_id','other'),('descent_started',True)]:
+            bad=deepcopy(latest)
+            bad['components'][0]['result']['wrist_evidence'][k]=v
+            self.assertIsNone(summary('r','first',old,bad))
+
     def test_mixed_frames(self):
         snap,v=examples()
         xy=v['rows'][0]['base_xy_m']

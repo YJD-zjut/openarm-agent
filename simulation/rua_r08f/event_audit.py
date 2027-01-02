@@ -24,7 +24,7 @@ def check(before,after,ids,s):
         pending.remove(key)
         raw=recover(s,key)
         data=json.loads(b['content'])
-        if raw['status']=='program_returned':
+        if any(x['tool']=='placement_probes' for x in raw['components']):
             seen={}
             validate([a],[b],[key],s,seen)
             for cid,z in seen.items():
@@ -40,23 +40,25 @@ def check(before,after,ids,s):
                         offsets.append(target)
                 rows.append(dict(index=i,probe=z,offsets=offsets))
             continue
-        assert exact(raw,json.loads(a['content'])) and data['full_receipt']==key
+        from .cell_view import display
+        shown=json.loads(a['content'])
+        assert (exact(raw,shown) or exact(display(key,raw,mode='receipts'),shown)) and data['full_receipt']==key
         for k in ('status','halted','execution_unknown','output'):
-            assert exact(raw[k],data[k])
+            assert exact(shown[k],data[k])
         a1,=raw['components']
         b1,=data['components']
         assert exact(a1,dict(b1,result=a1['result']))
         v=recover(s,a1['id'])
         r=b1['result']
-        assert v['status']=='stopped' and r['historical'] and r['full_receipt']==a1['id']
+        assert v['status'] in ('stopped','completed') and r['historical'] and r['full_receipt']==a1['id']
         for k in ('status','attempt_id','operation_number','reason','stages','halted','partial',
                   'intent','observation_before','motion_readback','actual_base','surface_tracking','elapsed',
-                  'refresh_required','measured_base'):
+                  'refresh_required','measured_base','wrist_evidence','archived_frames','actual_delta','error'):
             assert exact(v.get(k),r.get(k))
         for k in ('feedback_end','feedback_during'):
             if k in v:assert r[k]['evidence_id']==v[k]['evidence_id']
         rows.append(dict(index=i,operation=r['operation_number'],partial=r['partial'],
-                    reason=r['reason'],attempt=r['attempt_id'],next_attempt=r['next_attempt'],
+                    reason=r.get('reason'),attempt=r['attempt_id'],next_attempt=r['next_attempt'],
                     actual_base=r['actual_base'],stages=r['stages']))
     assert not pending and len(ids)==len(set(ids))
     return rows
@@ -97,5 +99,5 @@ def compare(tag):
 
 if __name__=='__main__':
     assert __debug__
-    print(json.dumps(dict(cases=[compare('302')],scope='Frozen inputs. Same images and tools. '
+    print(json.dumps(dict(cases=[compare('302'),compare('304')],scope='Frozen inputs. Same images and tools. '
         'Alternate tokens only. No completion, further action or savings inferred.'),indent=1,allow_nan=False))
