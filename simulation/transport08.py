@@ -37,30 +37,36 @@ def routes(m, start, R, xy, z, seed, planner, log, height=.05, hybrid=False, *, 
         if q is None:
             step["result"] = "support_ik"
             continue
-        proxy = Planner(m)
-        proxy.clearance = getattr(planner,"clearance",None)
-        proxy.allowed, proxy.payload = planner.allowed, planner.payload
-        if hybrid:
-            from motion10 import connect
-            route = connect(proxy, start, seed.copy(), u, seconds=2)
-            step["carry"] = route
-            if not route["path"]:
-                step["result"] = "carry_blocked"
-                continue
-        elif _blocked(planner, step, proxy.check(start, [seed, u])):
-            step["result"] = "carry_blocked"
-            continue
-        proxy.support = True
-        if _blocked(planner, step, proxy.check(start, [u, q])):
-            step["result"] = "lower_blocked"
-            continue
-        after = mj.MjData(m)
-        after.qpos[:] = proxy.test.qpos
-        after.qpos[16:18] = 0.044
-        proxy.allowed = proxy.payload = None
-        if _blocked(planner, step, proxy.check(after, [q, u])):
-            step["result"] = "withdraw_blocked"
-            continue
-        step["result"] = "nominal_clear"
-        return u, q
+        if check_pick_place(m,start,seed,u,q,planner,step,hybrid=hybrid):
+            return u, q
     return None
+
+
+def check_pick_place(m,start,seed,u,q,planner,step,*,hybrid=False):
+    """Shared original transport, loaded lower and unloaded withdrawal sweeps."""
+    proxy = Planner(m)
+    proxy.clearance = getattr(planner,"clearance",None)
+    proxy.allowed, proxy.payload = planner.allowed, planner.payload
+    if hybrid:
+        from motion10 import connect
+        route = connect(proxy, start, seed.copy(), u, seconds=2)
+        step["carry"] = route
+        if not route["path"]:
+            step["result"] = "carry_blocked"
+            return False
+    elif _blocked(planner, step, proxy.check(start, [seed, u])):
+        step["result"] = "carry_blocked"
+        return False
+    proxy.support = True
+    if _blocked(planner, step, proxy.check(start, [u, q])):
+        step["result"] = "lower_blocked"
+        return False
+    after = mj.MjData(m)
+    after.qpos[:] = proxy.test.qpos
+    after.qpos[16:18] = 0.044
+    proxy.allowed = proxy.payload = None
+    if _blocked(planner, step, proxy.check(after, [q, u])):
+        step["result"] = "withdraw_blocked"
+        return False
+    step["result"] = "nominal_clear"
+    return True
