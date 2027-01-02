@@ -40,13 +40,23 @@ class SolvePipe:
         self.hash=sha256()
         self.closed=False
         self.start_ns=monotonic_ns()
-        # Exactly one bounded OS pipe. Blocking backpressure, never lossy.
+        # One bounded data pipe. The separate startup byte cannot carry
+        # actions; it just ensures the writer starts before the first solve.
         self.child=subprocess.Popen([sys.executable,'-IBu',str(Path(__file__).resolve())],
-            stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,close_fds=True,
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,close_fds=True,
             bufsize=65536,cwd=run,env=dict(LANG='C.UTF-8',OPENBLAS_NUM_THREADS='1',
                                           OMP_NUM_THREADS='1',PYTHONNOUSERSITE='1'))
         self.pipe=self.child.stdin
-        self.write(json.dumps(info,separators=(',',':'),allow_nan=False).encode()+b'\n')
+        try:
+            self.write(json.dumps(info,separators=(',',':'),allow_nan=False).encode()+b'\n')
+            self.pipe.flush()
+            if self.child.stdout.read(1)!=b'1':
+                raise RuntimeError('missing solve writer')
+        except BaseException:
+            try:self.pipe.close()
+            finally:self.child.wait()
+            raise
+        finally:self.child.stdout.close()
         self.boot_ns=monotonic_ns()-self.start_ns
 
     def write(self,data):
@@ -107,7 +117,7 @@ class Forces:
         target[:]=self.forces[i]
 
 
-def write_stream(source,path):
+def write_stream(source,path,ready=None):
     """Decode only numeric columns, replay the existing record and channels formatters."""
     from types import SimpleNamespace as NS
     import gzip
@@ -126,6 +136,9 @@ def write_stream(source,path):
     m=NS(geom_bodyid=np.asarray(cfg['geom_body'],dtype=np.int32))
     started=monotonic_ns()
     with gzip.open(path/'solve.jsonl.gz','xt',compresslevel=2) as f:
+        if ready is not None:
+            ready.write(b'1')
+            ready.flush()
         while True:
             raw=source.read(HEADER.size)
             if len(raw)!=HEADER.size:raise EOFError('missing solve footer')
@@ -170,4 +183,4 @@ def write_stream(source,path):
 if __name__=='__main__':
     # Explicit import root, isolated interpreter, no agent session or worker model.
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-    write_stream(sys.stdin.buffer,Path.cwd())
+    write_stream(sys.stdin.buffer,Path.cwd(),sys.stdout.buffer)

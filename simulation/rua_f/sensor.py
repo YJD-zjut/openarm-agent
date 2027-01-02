@@ -41,5 +41,8 @@ class Observer:
             print(json.dumps(row,allow_nan=False,separators=(',',':')),file=self._audit)
 
     def close(self):
-        self._audit.close()
-        super().close()
+        try:
+            self._audit.close()
+        finally:
+            # Always retain trajectory and operation evidence if a sink fails.
+            super().close()
