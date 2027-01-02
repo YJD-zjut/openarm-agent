@@ -62,8 +62,9 @@ def evaluate(rule,tag):
     for op in ops[1:]:
         if 'grip' not in op['cmd']:continue
         n,m=op['start'],op['end']
-        if n not in packets:continue
-        measured=[packets[i] for i in range(n,m+1)]
+        check(n in packets,'initial jaw reading absent')
+        end=m if op['receipt']['status']!='unknown' else min(m,max(packets))
+        measured=[packets[i] for i in range(n,end+1)]
         check(all(abs(b['sim']-a['sim']-rule.tick_period_s)<1e-8 for a,b in zip(measured,measured[1:])),
               'control timing')
         trace=[abs(x['jaw'][0]-x['jaw'][1])/span for x in measured]
@@ -72,15 +73,32 @@ def evaluate(rule,tag):
         # A stall signal is not a grasp. Compare to the actual independent
         # boundary only after computing with apertures and target alone.
         key=op['receipt']['execution']
-        rows.append(dict(execution=key,steps=[n,m],opening=bool(target),span_m=span,
+        rows.append(dict(execution=key,steps=[n,m],measured_through=end,missing_ticks=m-end,opening=bool(target),span_m=span,
               measured_mm=[round(v*span*1000,5) for v in trace],
-              early_stall_ticks=stalls,arrived=rule.arrived(trace[-1],target),
+              early_stall_ticks=stalls,arrived=rule.arrived(trace[-1],target) if m==end else None,
               status=op['receipt']['status'],worker_only=op['receipt']['status']=='unknown'))
     return dict(run=d.name,measurements=rows)
 
 
 def main(root):
-    ref=upstream(root)
+    # Reuse the completed original upstream tests without running them again.
+    if '--readback' in sys.argv:
+        attempts=Path('runs/r08-jobs/R08OF262b')
+        hashes={k:h for h,k in (row.split('  ',1) for row in
+            Path('rua_r08f/F262b/originals.sha256').read_text().splitlines())}
+        def fixed(name):
+            file=attempts/name
+            check(hashlib.sha256(file.read_bytes()).hexdigest()==hashes[str(file)],name)
+            return file
+        raw=fixed('measured-tests.log').read_text().splitlines()
+        check('3 passed' in raw[-1] and
+              Path(gs.__file__).read_bytes()==(root/'ora/environment/controllers/gripper_stall.py').read_bytes()
+              and subprocess.check_output(['git','hash-object',gs.__file__],text=True).strip()==
+              '371a82abbe0c791ae0ad63659d5236aa1ef88455','unverified controller')
+        ref=dict(revision=REV,parameters=json.loads(raw[0]),suite=raw[-1],test_source='R08OF262b',
+             original_subset_sha256=hashlib.sha256(fixed('test_measured.py').read_bytes()).hexdigest())
+    else:
+        ref=upstream(root)
     rule=gs.GripperStallRule(**ref['parameters'])
     return dict(reference=ref,measurements={k:evaluate(rule,k) for k in ('SF253','SF254','SF261')},
          scope='Original jaw encoder rule and public targets only. No grasp, load, release or stop attribution.')
