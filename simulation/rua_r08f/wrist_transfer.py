@@ -15,9 +15,9 @@ from .upstream.bop_visibility import _estimate_visib_mask
 from .optical_grip import chroma_direction
 
 
-def depth_test(points,frame,reference):
+def depth_test(points,frame,reference,*,intr=None):
     rgb,z,T=frame
-    intr=table_optics(T)[0]
+    if intr is None:intr=table_optics(T)[0]
     sensor=SimpleNamespace(T=validate(T),depth=z,K=intr)
     inside,n,ids,x,y,dz=rays(points,sensor)
     scale=np.sqrt(1+((x-intr[0,2])/intr[0,0])**2+((y-intr[1,2])/intr[1,1])**2)
@@ -59,11 +59,11 @@ class Transfer:
     def predict(self,tcp):
         return self.tcp@tcp[:3,:3].T+tcp[:3,3]
 
-    def compare(self,frame,tcp):
+    def compare(self,frame,tcp,*,intr=None):
         now=self.predict(validate(tcp))
         shift=float(np.linalg.norm((now-self.anchored).mean(axis=0)))
-        moving=depth_test(now,frame,self.reference)
-        fixed=depth_test(self.anchored,frame,self.reference)
+        moving=depth_test(now,frame,self.reference,intr=intr)
+        fixed=depth_test(self.anchored,frame,self.reference,intr=intr)
         a,b=supported(moving),supported(fixed)
         outcome=('small_motion' if shift<=ASSOCIATION_M else
                  'ambiguous' if a and b else 'follows_tcp' if a else
