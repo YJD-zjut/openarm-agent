@@ -66,7 +66,7 @@ def check(s,before,after,ids):
     return n
 
 
-def study(tag):
+def study(tag,*,current=False):
     h,d,get=records(tag)
     hist=json.loads(get('history.json'))
     linked=h['binding']['history']=='linked_window'
@@ -86,8 +86,13 @@ def study(tag):
         s,before,verified=original(src,d.name,linked,row_errors=trace[t].get('row_errors',False))
         assert len(before)==len(q['messages']) and all(x==y for x,y in zip(before,q['messages'])
             if x['role'] in ('assistant','tool'))
-        after,ids=compress(d.name,verified,q['messages'])
-        changed=check(s,q['messages'],after,ids)
+        shown=q['messages']
+        if current:
+            s,new,verified=original(src,d.name,True,row_errors=True)
+            shown=[x if x['role']=='tool' else y for x,y in zip(new,shown,strict=True)]
+            row['linked']=adapt(dict(q,messages=shown))[1]['expected']
+        after,ids=compress(d.name,verified,shown) if row.get('linked',size)>limit else (shown,[])
+        changed=check(s,shown,after,ids)
         assert hashes(after)==hashes(q['messages'])==log['image_sha']
         assert adapt(q)[1]['expected']==size
         alt=dict(q,messages=after)
@@ -99,10 +104,10 @@ def study(tag):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF372'
+    assert __debug__ and job.name in ('R08OF372','R08OF373')
     runs=[]
     for tag in ('370','371','337','330','351','352','357','358'):
-        r=study(tag)
+        r=study(tag,current=job.name=='R08OF373')
         (job/(tag+'.json')).write_text(json.dumps(r,allow_nan=False))
         runs.append(r)
     print(json.dumps(dict(job=job.name,code=(job/'code').read_text().strip(),runs=runs,
