@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/solve_capture.py", line 173, in <module>
+    write_stream(sys.stdin.buffer,Path.cwd())
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/solve_capture.py", line 156, in write_stream
+    row=record(forces,m,d,{body},roles,key,t)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_f/loads.py", line 15, in record
+    a,b = map(int, m.geom_bodyid[list(g)])
+TypeError: list indices must be integers or slices, not list
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/capture_cost.py", line 43, in <module>
+    print(json.dumps(run(job),allow_nan=False,indent=1))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/capture_cost.py", line 33, in run
+    x=trial(job,External,profile=False,name=name)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/idle_cost.py", line 89, in trial
+    value=record_cost(s,s.run,profile=profile)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/idle_cost.py", line 47, in record_cost
+    batch(150)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/idle_cost.py", line 44, in batch
+    step_idle(cell,20)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/settled_hold.py", line 22, in step_idle
+    s.step(ticks)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/backend.py", line 124, in step
+    self._integrate()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/idle_cost.py", line 23, in _integrate
+    return super(Probe,self)._integrate()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r05m/simple_framework.py", line 12, in _integrate
+    return Live._integrate(self)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r04/live.py", line 102, in _integrate
+    super()._integrate()
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_g2/sweep.py", line 18, in _integrate
+    super()._integrate()  # implicitfast retained pre-step geom_xpos, like Observer
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_f/sensor.py", line 28, in _integrate
+    self._capture(mj,m,d,t,before,self.stages[-1]['label'] if self.stages else 'init')
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/solve_capture.py", line 78, in capture
+    self.write(b''.join(parts))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/solve_capture.py", line 54, in write
+    if self.pipe.write(data)!=len(data):raise OSError('incomplete solve capture')
+BrokenPipeError: [Errno 32] Broken pipe

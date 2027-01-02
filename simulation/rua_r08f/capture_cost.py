@@ -39,5 +39,5 @@ def run(job):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF399'
+    assert __debug__ and job.name=='R08OF400'
     print(json.dumps(run(job),allow_nan=False,indent=1))

@@ -2027,3 +2027,7 @@ F398 新 ID，新独立实例从 F395 已封入口验证。前九只读结果按
 ### [Scientist][H] F399 预登记 · 2027-01-03 01:01 北京
 
 [Fast-RUA ORA ExecutionCapture](https://github.com/fast-rua/ORA/blob/ccd1801ebec262ad5764af163519c14260c943a4/ora/environment/execution_capture.py#L91-L140) ccd1801e Apache-2.0 的原始步回调、显式复制、后台处理与退出封口可借鉴。其帧率筛选、队列压力下丢帧不适用本机逐步求解证据。Observer 原相位在物理步读取真实 mj_contactForce 和数值列副本。仅格式化、原 loads.record/channels 与 gzip 在隔离进程，单向管道不继承控制锁或模型凭据，无第二写入者或回传动作。满管阻塞不丢帧，时钟开销实记。原 Sweep、Sim.step、接触保护不改。截断、序号、尾摘要、尾随和防覆盖测试通过。F396 原上空静持同入口两次新实例。对照全部 4000 步（前三千计时），8000 行原始求解除 run 统一后解压逐字节 SHA、扫掠、10 ms t/q/v/u、最终原生状态、接触与保护必须一致。另计启动和排空，偏差中断。不替代默认。
+
+### [Scientist][H] F399 记录器中断、F400 预登记 · 2027-01-03 01:01 北京
+
+3e26f242 PID98038 inv0d3b63f2529f401b831a2bd44a878c33，[原错误](F399/failure.log) · [保留](F399/originals.sha256)。01:01:11–13。进程头内几何体映射解码为列表，原 loads.record 需要 NumPy 高级索引，写入端报错、发送端断管停下。仅被动持物，sweep 可读 111 步加头，未封完整求解，实际末态不作物理结论，不续该实例。修复恢复 int32 数组，新增空、正常、非激活接触、实际数值和角色回归。F400 独立新实例，协议同 F399。

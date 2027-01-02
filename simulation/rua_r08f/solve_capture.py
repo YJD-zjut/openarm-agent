@@ -123,7 +123,7 @@ def write_stream(source,path):
     cfg=json.loads(header)
     digest.update(header)
     roles={int(k):v for k,v in cfg['roles'].items()}
-    m=NS(geom_bodyid=cfg['geom_body'])
+    m=NS(geom_bodyid=np.asarray(cfg['geom_body'],dtype=np.int32))
     started=monotonic_ns()
     with gzip.open(path/'solve.jsonl.gz','xt',compresslevel=2) as f:
         while True:
