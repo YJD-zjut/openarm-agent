@@ -1,0 +1,502 @@
+{
+ "job": "R08OF396",
+ "code": "eb13317ff1633f05ea15c7dcd8ec3c2177710d4e",
+ "native": {
+  "tag": "391",
+  "op": 8,
+  "initial": {
+   "t": 143.14500000031944,
+   "desk": false,
+   "pads": true,
+   "support": false,
+   "unexpected": false,
+   "gap_mm": null,
+   "slip_mm": 0.6333904808391656,
+   "lost": 0,
+   "locked": false
+  },
+  "final": {
+   "t": 147.14500000033854,
+   "desk": false,
+   "pads": true,
+   "support": false,
+   "unexpected": false,
+   "gap_mm": null,
+   "slip_mm": 0.6975382211958968,
+   "lost": 0,
+   "locked": false
+  },
+  "control_batches": 150,
+  "clocked_s": 3.0,
+  "wall_s": 2.564078784,
+  "total_s": 3.499233518,
+  "batch_ms": [
+   16.704321,
+   17.7090847,
+   19.602166,
+   23.06364921999999,
+   29.803855
+  ],
+  "budget_misses": 6,
+  "traces": {
+   "sweep": {
+    "lines": 4001,
+    "sha": "fe381f3e7b83d82be94b26dd2602e480dadca0bb47961400a8058c75b6e6f180",
+    "size": 308790
+   },
+   "solve": {
+    "lines": 8000,
+    "sha": "a3b39e537afa34c29f44a219f69235da14f4c484747533bc37f04ab4d9cf362c",
+    "size": 1902778
+   }
+  },
+  "profile": true,
+  "breakdown": {
+   "total_s": 0.9346857919999999,
+   "exclusive": [
+    {
+     "file": "loads.py",
+     "line": 7,
+     "func": "record",
+     "calls": 2000,
+     "own_ms": 247.789136,
+     "cumulative_ms": 273.58580200000006
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method mujoco._functions.mj_step>",
+     "calls": 1000,
+     "own_ms": 95.89457000000002,
+     "cumulative_ms": 95.89457000000002
+    },
+    {
+     "file": "plan.py",
+     "line": 23,
+     "func": "collisions",
+     "calls": 1000,
+     "own_ms": 81.98949100000002,
+     "cumulative_ms": 101.52653000000001
+    },
+    {
+     "file": "backend.py",
+     "line": 252,
+     "func": "<listcomp>",
+     "calls": 1100,
+     "own_ms": 77.28565000000002,
+     "cumulative_ms": 89.029525
+    },
+    {
+     "file": "backend.py",
+     "line": 143,
+     "func": "<genexpr>",
+     "calls": 7000,
+     "own_ms": 71.436633,
+     "cumulative_ms": 77.853401
+    },
+    {
+     "file": "encoder.py",
+     "line": 204,
+     "func": "iterencode",
+     "calls": 3000,
+     "own_ms": 60.547094,
+     "cumulative_ms": 60.547094
+    },
+    {
+     "file": "sensor.py",
+     "line": 11,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 29.367837,
+     "cumulative_ms": 586.099808
+    },
+    {
+     "file": "plan.py",
+     "line": 18,
+     "func": "contact_name",
+     "calls": 29200,
+     "own_ms": 25.271958,
+     "cumulative_ms": 29.141467000000002
+    },
+    {
+     "file": "loads.py",
+     "line": 36,
+     "func": "channels",
+     "calls": 2000,
+     "own_ms": 22.600663,
+     "cumulative_ms": 79.817436
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method mujoco._functions.mj_geomDistance>",
+     "calls": 9000,
+     "own_ms": 18.159844,
+     "cumulative_ms": 18.159844
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<method 'compress' of 'zlib.Compress' objects>",
+     "calls": 426,
+     "own_ms": 17.07393,
+     "cumulative_ms": 17.07393
+    },
+    {
+     "file": "_index_tricks_impl.py",
+     "line": 346,
+     "func": "__getitem__",
+     "calls": 2000,
+     "own_ms": 15.480707,
+     "cumulative_ms": 21.484987
+    },
+    {
+     "file": "backend.py",
+     "line": 122,
+     "func": "step",
+     "calls": 50,
+     "own_ms": 13.430054,
+     "cumulative_ms": 932.060328
+    },
+    {
+     "file": "numeric.py",
+     "line": 2337,
+     "func": "isclose",
+     "calls": 2000,
+     "own_ms": 12.748457000000002,
+     "cumulative_ms": 22.355317000000003
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<method 'reduce' of 'numpy.ufunc' objects>",
+     "calls": 7050,
+     "own_ms": 8.970741,
+     "cumulative_ms": 8.970741
+    },
+    {
+     "file": "_twodim_base_impl.py",
+     "line": 163,
+     "func": "eye",
+     "calls": 3100,
+     "own_ms": 8.559845,
+     "cumulative_ms": 10.560379
+    },
+    {
+     "file": "_linalg.py",
+     "line": 2575,
+     "func": "norm",
+     "calls": 3000,
+     "own_ms": 7.720132,
+     "cumulative_ms": 13.363182000000002
+    },
+    {
+     "file": "plan.py",
+     "line": 10,
+     "func": "fk",
+     "calls": 3100,
+     "own_ms": 6.593712000000001,
+     "cumulative_ms": 23.213254000000003
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method mujoco._functions.mj_contactForce>",
+     "calls": 6000,
+     "own_ms": 5.645475,
+     "cumulative_ms": 5.645475
+    },
+    {
+     "file": "model.py",
+     "line": 32,
+     "func": "pose",
+     "calls": 3100,
+     "own_ms": 4.906951,
+     "cumulative_ms": 15.46733
+    },
+    {
+     "file": "plan.py",
+     "line": 26,
+     "func": "<listcomp>",
+     "calls": 6000,
+     "own_ms": 4.723963,
+     "cumulative_ms": 17.959236
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method mujoco._functions.mj_forward>",
+     "calls": 50,
+     "own_ms": 4.713570000000001,
+     "cumulative_ms": 4.713570000000001
+    },
+    {
+     "file": "__init__.py",
+     "line": 183,
+     "func": "dumps",
+     "calls": 3000,
+     "own_ms": 4.0225740000000005,
+     "cumulative_ms": 70.67219700000001
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method numpy.zeros>",
+     "calls": 11100,
+     "own_ms": 3.9372550000000004,
+     "cumulative_ms": 3.9372550000000004
+    },
+    {
+     "file": "sweep.py",
+     "line": 9,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 3.8166970000000005,
+     "cumulative_ms": 621.497016
+    }
+   ],
+   "inclusive": [
+    {
+     "file": "idle_cost.py",
+     "line": 41,
+     "func": "batch",
+     "calls": 1,
+     "own_ms": 0.085833,
+     "cumulative_ms": 934.685336
+    },
+    {
+     "file": "settled_hold.py",
+     "line": 11,
+     "func": "step_idle",
+     "calls": 50,
+     "own_ms": 0.7036330000000001,
+     "cumulative_ms": 934.585957
+    },
+    {
+     "file": "backend.py",
+     "line": 122,
+     "func": "step",
+     "calls": 50,
+     "own_ms": 13.430054,
+     "cumulative_ms": 932.060328
+    },
+    {
+     "file": "idle_cost.py",
+     "line": 20,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 0.873074,
+     "cumulative_ms": 623.990705
+    },
+    {
+     "file": "simple_framework.py",
+     "line": 11,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 0.467534,
+     "cumulative_ms": 623.1176310000001
+    },
+    {
+     "file": "live.py",
+     "line": 98,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 1.153081,
+     "cumulative_ms": 622.6500970000001
+    },
+    {
+     "file": "sweep.py",
+     "line": 9,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 3.8166970000000005,
+     "cumulative_ms": 621.497016
+    },
+    {
+     "file": "sensor.py",
+     "line": 11,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 29.367837,
+     "cumulative_ms": 586.099808
+    },
+    {
+     "file": "loads.py",
+     "line": 7,
+     "func": "record",
+     "calls": 2000,
+     "own_ms": 247.789136,
+     "cumulative_ms": 273.58580200000006
+    },
+    {
+     "file": "release_contact.py",
+     "line": 193,
+     "func": "forbidden_collision",
+     "calls": 1000,
+     "own_ms": 1.641982,
+     "cumulative_ms": 103.91855500000001
+    },
+    {
+     "file": "backend.py",
+     "line": 112,
+     "func": "forbidden_collision",
+     "calls": 1000,
+     "own_ms": 0.750043,
+     "cumulative_ms": 102.27657300000001
+    },
+    {
+     "file": "plan.py",
+     "line": 23,
+     "func": "collisions",
+     "calls": 1000,
+     "own_ms": 81.98949100000002,
+     "cumulative_ms": 101.52653000000001
+    },
+    {
+     "file": "backend.py",
+     "line": 109,
+     "func": "_integrate",
+     "calls": 1000,
+     "own_ms": 0.666483,
+     "cumulative_ms": 96.561053
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method mujoco._functions.mj_step>",
+     "calls": 1000,
+     "own_ms": 95.89457000000002,
+     "cumulative_ms": 95.89457000000002
+    },
+    {
+     "file": "backend.py",
+     "line": 251,
+     "func": "contacts",
+     "calls": 1100,
+     "own_ms": 1.160641,
+     "cumulative_ms": 90.190166
+    },
+    {
+     "file": "backend.py",
+     "line": 252,
+     "func": "<listcomp>",
+     "calls": 1100,
+     "own_ms": 77.28565000000002,
+     "cumulative_ms": 89.029525
+    },
+    {
+     "file": "backend.py",
+     "line": 164,
+     "func": "touch",
+     "calls": 1000,
+     "own_ms": 0.7368490000000001,
+     "cumulative_ms": 84.21567300000001
+    },
+    {
+     "file": "loads.py",
+     "line": 36,
+     "func": "channels",
+     "calls": 2000,
+     "own_ms": 22.600663,
+     "cumulative_ms": 79.817436
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method builtins.any>",
+     "calls": 1000,
+     "own_ms": 0.9971300000000002,
+     "cumulative_ms": 78.850531
+    },
+    {
+     "file": "backend.py",
+     "line": 143,
+     "func": "<genexpr>",
+     "calls": 7000,
+     "own_ms": 71.436633,
+     "cumulative_ms": 77.853401
+    },
+    {
+     "file": "__init__.py",
+     "line": 183,
+     "func": "dumps",
+     "calls": 3000,
+     "own_ms": 4.0225740000000005,
+     "cumulative_ms": 70.67219700000001
+    },
+    {
+     "file": "encoder.py",
+     "line": 182,
+     "func": "encode",
+     "calls": 3000,
+     "own_ms": 3.5135030000000005,
+     "cumulative_ms": 64.84761700000001
+    },
+    {
+     "file": "encoder.py",
+     "line": 204,
+     "func": "iterencode",
+     "calls": 3000,
+     "own_ms": 60.547094,
+     "cumulative_ms": 60.547094
+    },
+    {
+     "file": "plan.py",
+     "line": 18,
+     "func": "contact_name",
+     "calls": 29200,
+     "own_ms": 25.271958,
+     "cumulative_ms": 29.141467000000002
+    },
+    {
+     "file": "~",
+     "line": 0,
+     "func": "<built-in method builtins.print>",
+     "calls": 3000,
+     "own_ms": 3.219108,
+     "cumulative_ms": 24.726534
+    },
+    {
+     "file": "plan.py",
+     "line": 10,
+     "func": "fk",
+     "calls": 3100,
+     "own_ms": 6.593712000000001,
+     "cumulative_ms": 23.213254000000003
+    },
+    {
+     "file": "numeric.py",
+     "line": 2337,
+     "func": "isclose",
+     "calls": 2000,
+     "own_ms": 12.748457000000002,
+     "cumulative_ms": 22.355317000000003
+    },
+    {
+     "file": "_index_tricks_impl.py",
+     "line": 346,
+     "func": "__getitem__",
+     "calls": 2000,
+     "own_ms": 15.480707,
+     "cumulative_ms": 21.484987
+    },
+    {
+     "file": "gzip.py",
+     "line": 272,
+     "func": "write",
+     "calls": 426,
+     "own_ms": 1.2107250000000003,
+     "cumulative_ms": 20.983351000000003
+    },
+    {
+     "file": "sweep.py",
+     "line": 19,
+     "func": "<listcomp>",
+     "calls": 1000,
+     "own_ms": 2.627135,
+     "cumulative_ms": 20.786979000000002
+    }
+   ]
+  }
+ }
+}
