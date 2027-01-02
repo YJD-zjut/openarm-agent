@@ -95,6 +95,12 @@ def measured(run,cid,receipt,upper,lower,wrist,*,inspect=None,proposal=None):
             or last['observed_end']['slider_mm']!=pub['slider_mm']
             or last['observed_end']['tcp_base_m']!=pub['tcp_base_m']):
         raise ValueError('unbound lift observation')
+    return mapped(folder,meta,upper,lower,wrist,inspect=inspect,proposal=proposal)
+
+
+def mapped(folder,meta,upper,lower,wrist,*,inspect=None,proposal=None):
+    pub=meta['public']
+    source=pub['evidence_id']
     maps=[]
     for name in ('d415','d435'):
         raw=(folder/(name+'.npz')).read_bytes()

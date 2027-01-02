@@ -75,6 +75,10 @@ def preview(run,cid,r,close,wrist,*,details=None,proposal=None):
         raise ValueError('missing corresponding close')
     high,low=ref['observed_height_m'],ref['estimated_offset_m']
     obs=measured(run,cid,r,high,low,wrist,proposal=proposal)
+    return sweep_view(run,cid,r,A,wrist,obs,high,low,details=details)
+
+
+def sweep_view(run,cid,r,A,wrist,obs,high,low,*,details=None):
     fixed,meta=pixels(run,obs['source'])
     end=np.array(meta['T_base_tcp'])
     if not (meta['call_id']==cid and meta['public']==r['feedback_end']):
