@@ -1,6 +1,7 @@
 """Environment only. No planner, agent, feedback, state setting or privileged observation.
 
-The schedule is independent of actions. A lateral force on a free body lasts a
+The original schedule uses absolute time. The separate carry fixture uses
+an onset relative to a named stage, independent of the requested XY. A lateral force on a free body lasts a
 fixed number of physics ticks. Contacts and subsequent flight or sliding are
 resolved by the original integrator.
 """
@@ -42,3 +43,19 @@ def scheduled(base,index,ticks):
                 return super()._integrate()
             return lateral(self,index,at,'environment.jsonl',super()._integrate)
     return Disturbed
+
+
+def during_transfer(base,ticks):
+    """Simulation disturbance only. No actuator command, state setting or callback to perception."""
+    class Crossing(base):
+        first_carry_ms=None
+
+        def _integrate(self):
+            at=round(self.d.time*1000)
+            if self.first_carry_ms is None and self.stages and self.stages[-1]['label']=='carry':
+                self.first_carry_ms=at
+            if self.first_carry_ms is None or at>=self.first_carry_ms+ticks:
+                return super()._integrate()
+            return lateral(self,1,at,'crossing.jsonl',super()._integrate)
+
+    return Crossing

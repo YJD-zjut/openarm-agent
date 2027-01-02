@@ -22,7 +22,7 @@ from rua_r08m.foundation.controls import checks
 from rua_r08m.foundation.retime import load
 from rua_r08m.foundation.upstream import library
 from .local_clip import predict
-from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS
+from .fixtures import RELOCATION,TRACKING,FOLLOWUP,USER_EVENTS,ROUTED,FLEX,PACKED,PACKED_FEEDBACK,CARRY_INPUTS,CROSSING
 
 
 def enc(v):
@@ -330,6 +330,9 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
         if inspection:
             from .inspection import bind as inspections
             build=inspections(build)
+        if fixture in CROSSING:
+            from .landing import bind as landing
+            build=landing(build,fixture)
         if fixture in CARRY_INPUTS:
             from .carry_change import bind as carry_change
             build=carry_change(build,fixture)

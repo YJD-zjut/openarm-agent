@@ -16,6 +16,7 @@ TEXT={
     'notice_carry': 'Just a note. I can see the arm moving. Continue the current task.',
 }
 STOP='carry_interrupted_for_new_instruction'
+SURFACE_STOP='new_visible_surface_at_placement_point'
 
 
 class AtCarryBoundary:
@@ -26,13 +27,13 @@ class AtCarryBoundary:
                 self.carry_controller.check_preempt()
             except TurnPreempted as exc:
                 event=exc.event
-                if (event.kind!='user_steer' or event is not self.steering.peek() or
+                if (event.kind not in ('user_steer','landing_changed') or event is not self.steering.peek() or
                         event.data.get('attempt')!=self.ops[-1]['attempt_id']):
                     raise  # never translate an unrelated reflex or a safety stop
                 self.interrupt_turn=event.data['turn']
                 self.control_event('carry_interrupted',**event.data,state=pose(self.d),
                                    slide_command_m=float(self.d.ctrl[15]))
-                raise ValueError(STOP) from None
+                raise ValueError(STOP if event.kind=='user_steer' else SURFACE_STOP) from None
         return result
 
 
@@ -51,7 +52,7 @@ class CarryCell(FollowingCell):
                 and prior!=s.d.time and x.get('last_s')==s.d.time and not s.locked):
             self.controller.notify_native_step(round(s.d.time/s.m.opt.timestep),x)
 
-    def input_on_step(self,tick,x):
+    def resume_on_step(self,tick,x):
         s=self.sim
         if s.interrupt_turn is not None and x['turn']>s.interrupt_turn:
             # A submitted request or a failed search alone is not motion.
@@ -59,6 +60,10 @@ class CarryCell(FollowingCell):
             self.controller.mark_action_started()
             self.emit('carry_resumed',tick=tick,cid=x['cid'],turn=x['turn'],attempt=x['attempt'],
                       state=pose(s.d),timing=self.controller.telemetry.reaction_latencies_s[-1])
+
+    def input_on_step(self,tick,x):
+        self.resume_on_step(tick,x)
+        s=self.sim
         if (self.issued_notice or x['tool']!='place_on_support' or not s.stages or
                 s.stages[-1]['label']!='carry' or self.channel.has_pending()):
             return

@@ -1,7 +1,8 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 LIVE_CARRY={'live_carry':'redirect_carry','live_notice':'notice_carry'}
 CARRY_INPUTS={'redirect_carry','notice_carry',*LIVE_CARRY}
-FRAMED={'framed_pair',*CARRY_INPUTS}
+CROSSING={'crossing_short':35,'crossing_long':135}
+FRAMED={'framed_pair',*CARRY_INPUTS,*CROSSING}
 TRACKING={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor',
           'reframe':'push65','fast_depart':'push100','moving_pair':'push65','still_pair':'quiet',
           'flex_north':'quiet','recover_pair':'push100','wide_pair':'push100',**dict.fromkeys(sorted(FRAMED),'push100')}

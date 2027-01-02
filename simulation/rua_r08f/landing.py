@@ -1,0 +1,84 @@
+"""Destination change during a real, checked carry. No synthetic user message."""
+from time import monotonic_ns
+from rua_r08m.foundation.signals import exposure
+from .carry_change import AtCarryBoundary,SURFACE_STOP
+from .idle_clock import LiveCell
+from .landing_view import LandingView
+from .follow import pixels
+from .fixtures import CROSSING
+from .impulse import during_transfer
+
+
+class LandingCell(LiveCell):
+    def superseded_reason(self):
+        p=self.channel.peek()
+        if p and p.kind=='landing_changed':return SURFACE_STOP
+        return super().superseded_reason()
+
+    def input_on_step(self,tick,x):
+        self.resume_on_step(tick,x)
+        s=self.sim
+        if (x['tool']!='place_on_support' or not s.stages or s.locked or self.channel.has_pending()
+                or s.stages[-1]['label']!='carry' or 'attempt' not in x):
+            return
+        stage=s.stages[-1]
+        t=float(s.d.time)
+        if t+1e-10<x.get('next_landing',stage['initial_time']+self.timeline.period):
+            return
+        x['next_landing']=t+self.timeline.period
+        at=monotonic_ns()
+        args=x['args']
+        sid=args['snapshot_id']
+        if (s.snap!=sid or s.ops[-1]['observation_before']!=sid or s.ops[-1]['attempt_id']!=x['attempt']
+                or s.ops[-1]['intent']!=args or x['start_s']!=stage['initial_time']):
+            raise RuntimeError('unbound landing command')
+        if self.landing_attempt!=x['attempt']:
+            self.landing_attempt=x['attempt']
+            self.watch=LandingView(s.frames['d415'],sid,x['start_s'],stage['initial_tcp'],
+                                   [args['x_m'],args['y_m']])
+        if self.samples and abs(self.samples[-1]['sim_s']-t)<1e-7:
+            key=self.samples[-1]['evidence_id']
+            shared=True
+        else:
+            meta,_=exposure(s,x['cid'],x['attempt'],'carry',cameras=('d415',))
+            key=meta['public']['evidence_id']
+            shared=False
+        frame,meta=pixels(s.run,key)
+        pub=meta['public']
+        if (pub['attempt_id']!=x['attempt'] or pub['operation']!=x['operation']
+                or meta['call_id']!=x['cid'] or abs(pub['sim_s']-t)>1e-7 or pub['phase']!='carry'):
+            raise RuntimeError('unbound landing exposure')
+        record=self.watch.observe(frame,key,pub['sim_s'],meta['T_base_tcp'])
+        self.emit('landing_sample',turn=x['turn'],cid=x['cid'],attempt=x['attempt'],
+                  shared=shared,read_ns=at,sampled_ns=meta['sampled_ns'],
+                  published_ns=meta['published_ns'],sample=record)
+        if record['status']=='new_surface_at_point':
+            self.channel.push_reflex('landing_changed',SURFACE_STOP,turn=x['turn'],cid=x['cid'],
+                attempt=x['attempt'],operation=x['operation'],evidence_id=key)
+            s.landing_event=dict(attempt=x['attempt'],record=record)
+
+    landing_attempt=None
+
+
+def bind(build,fixture):
+    class Body(AtCarryBoundary,build.sim_class):
+        landing_event=None
+
+    class Pilot(build):
+        runtime_class=LandingCell
+        sim_class=during_transfer(Body,CROSSING[fixture])
+
+        def call(self,s,name,args,events):
+            v=super().call(s,name,args,events)
+            if name=='get_robot_snapshot' and v.get('snapshot_id'):
+                return self.runtime.stream.idle_clock.observed(v)
+            if (name=='place_on_support' and v.get('reason')==SURFACE_STOP and s.landing_event
+                    and s.landing_event['attempt']==v.get('attempt_id')):
+                r=s.landing_event['record']
+                return dict(v,landing_observation=dict(camera='d415',historical=True,
+                    scope='A surface was observed over the requested point during carry. '
+                          'Identity, current location, grasp and support are unconfirmed.',
+                    **{k:r[k] for k in ('anchor','evidence_id','sim_s','base_xy_m','observed_top_m',
+                                        'observed_span_m','edge_mm')}))
+            return v
+    return Pilot
