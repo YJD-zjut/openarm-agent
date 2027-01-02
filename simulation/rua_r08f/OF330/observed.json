@@ -1,0 +1,189 @@
+{
+ "tag": "330",
+ "items": [
+  {
+   "operation": 11,
+   "cid": "4833da0c800142d4925c3d6b2c67611b",
+   "attempt": "20f517e2653d4198bea23d0ea150fc21",
+   "view": {
+    "source": "3b952ff5a2164201a5d58f714caae0b9",
+    "checked": 15,
+    "cell_mm": 3.125,
+    "band_mm": 3.0,
+    "window_cells": 961,
+    "window_side_mm": 96.88,
+    "rows": [
+     [
+      0.28,
+      -0.075,
+      150,
+      43.8,
+      866,
+      44,
+      51,
+      "nominal"
+     ],
+     [
+      0.38,
+      -0.225,
+      75,
+      50.0,
+      888,
+      30,
+      43,
+      "nominal"
+     ],
+     [
+      0.205,
+      -0.113,
+      75,
+      87.5,
+      956,
+      0,
+      5,
+      "withdraw_blocked"
+     ],
+     [
+      0.255,
+      -0.188,
+      112,
+      81.2,
+      943,
+      1,
+      17,
+      "nominal"
+     ],
+     [
+      0.355,
+      -0.037,
+      175,
+      50.0,
+      850,
+      111,
+      0,
+      "nominal"
+     ]
+    ],
+    "columns": "Base XY m, nearest edge mm, visible level square side mm, level/raised/unknown counts, box sweep",
+    "scope": "D415+D435 after lift. Sparse body IK. Assume the wrist top is a rigid box still held. Test carry, lower and open retreat against visible D415 top boxes. Window from top diagonal. Raised includes hand. Unseen geometry, grip and support unknown. Not permission. Other XY possible.",
+    "fixed_patches": 1,
+    "edge_patches_omitted": 0,
+    "moving_patch_match": true
+   },
+   "yaw_checks": [
+    [
+     {
+      "yaw_delta_deg": 0,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 10,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": -10,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 20,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": -20,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 30,
+      "lower_tcp_above_table_m": 0.04176975007549796,
+      "result": "nominal_clear"
+     }
+    ],
+    [
+     {
+      "yaw_delta_deg": 0,
+      "lower_tcp_above_table_m": 0.04176975007549796,
+      "result": "nominal_clear"
+     }
+    ],
+    [
+     {
+      "yaw_delta_deg": 0,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 10,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": -10,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 20,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": -20,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 30,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": -30,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 45,
+      "lower_tcp_above_table_m": 0.04176975007549796,
+      "first_predicted_pair": [
+       "scene_geometry",
+       "openarm_right_right_finger_collision",
+       -0.005661346993563796
+      ],
+      "result": "withdraw_blocked"
+     },
+     {
+      "yaw_delta_deg": -45,
+      "result": "transport_ik"
+     }
+    ],
+    [
+     {
+      "yaw_delta_deg": 0,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 10,
+      "lower_tcp_above_table_m": 0.04176975007549796,
+      "result": "nominal_clear"
+     }
+    ],
+    [
+     {
+      "yaw_delta_deg": 0,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 10,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": -10,
+      "result": "transport_ik"
+     },
+     {
+      "yaw_delta_deg": 20,
+      "lower_tcp_above_table_m": 0.04176975007549796,
+      "result": "nominal_clear"
+     }
+    ]
+   ],
+   "compute_s": 2.0862584470014554,
+   "prepared_ns": 1947430704,
+   "next_turn": 18,
+   "displayed": true
+  }
+ ]
+}
