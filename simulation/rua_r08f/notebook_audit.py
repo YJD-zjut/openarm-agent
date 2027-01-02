@@ -194,12 +194,19 @@ def bind(root,events,ops,clock,job,unknown):
         # Never treat that process as a normal completion or an intact task.
         interruption=json.loads((job/'researcher-stop.json').read_bytes())
         i=next(i for i,e in enumerate(events) if e['id']==interruption['last_event'])
-        check(code==130 and unknown and interruption['signal']=='SIGINT' and
+        reported=interruption['actor_report']
+        reports=[] if reported is None else [reported]
+        # The absence of a final answer must also be established independently.
+        idle=next(j for j in range(i-1,-1,-1) if events[j]['kind']=='isolated')
+        check(interruption['phase']=='context_layout' and
+              not any(e['kind'] in ('dispatch','program_open') for e in events[idle:i+1]) and
+              events[i]['id'].startswith(events[0]['id'].split('/')[0]+'/') and
+              code==130 and unknown and interruption['signal']=='SIGINT' and
               interruption['invocation']==(job/'invocation').read_text().strip() and
               interruption['unit']=='evorua-'+job.name and
               events[i]['kind']==interruption['phase'] and
               any(e['kind']=='isolated' for e in events[:i]) and
-              [e['turn'] for e in events if e['kind']=='answer']==[interruption['actor_report']] and
+              [e['turn'] for e in events if e['kind']=='answer']==reports and
               [e['turn'] for e in events if e['kind']=='charge'][-1]==interruption['charged'] and
               not any(e['kind'] in ('preflight','runtime_call','dispatch','charge','stream_send')
                       for e in events[i+1:]),'unexplained or unbounded interruption')
