@@ -14,6 +14,36 @@ from .drift_probe import frame
 from .follow import pixels
 
 
+def continuous_hold(get,step,landing):
+    """Independent accounting of every solved millisecond through replan."""
+    from plan import PADS
+    from model import make
+    resumed=step.get('resumed')
+    if not resumed or resumed['tool']!='place_on_support':return
+    follow=next((v for v in landing['carries'] if v['turn']==resumed['turn'] and
+                 'lower' in v['stages']),None)
+    if not follow:return
+    stages=json.loads(get('stages.json'))
+    lower=next(s['initial_time'] for s in stages if s['label']=='lower' and
+               s['initial_time']>follow['begin_s'])
+    m=make(json.loads(get('config.json')))
+    pads={m.geom(k).id for k in PADS}
+    bounds=[step['begin_s'],step['stopped_s'],follow['begin_s'],lower]
+    with gzip.GzipFile(fileobj=io.BytesIO(get('solve.jsonl.gz'))) as f:
+        rows=[a for line in f if (a:=json.loads(line))['target']=='block0' and
+              bounds[0]<=a['solve_s']<lower]
+    assert len(rows)==round((lower-bounds[0])*1000)
+    assert all(abs(a['solve_s']-bounds[0]-i*.001)<1.e-7 for i,a in enumerate(rows))
+    result=[]
+    for x,y in zip(bounds,bounds[1:]):
+        part=[r for r in rows if x<=r['solve_s']<y]
+        paired=sum({g for c in r['contacts'] if c['role']=='hand'
+                    for g in c['geom'] if g in pads}==pads for r in part)
+        other=sum(any(c['role']!='hand' for c in r['contacts']) for r in part)
+        result.append(dict(start_s=x,end_s=y,ticks=len(part),both_pads=paired,non_hand=other))
+    return result
+
+
 def review(tag):
     h,d,get=records(tag)
     assert h['landing']['carries']
@@ -61,6 +91,7 @@ def review(tag):
        final_center_to_requested_xy_mm=1000*math.dist(step['xy'],blue[-1]['xyz_m'][:2]))
     return dict(tag=tag,run=d.name,turn=turn,primary_receipt=step['cid'],camera='d415',
                 evidence_on_receipt=r.get('scene_changes'),frames=images,blue_first_task=phases,
+                through_replan=continuous_hold(get,step,h['landing']),
                 public_reports=text,scope='Positions from optical patches. Object names, distances and '
                 'contacts only in offline audit. A wire image does not establish model recognition.')
 
