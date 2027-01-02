@@ -94,7 +94,8 @@ def view(v,snap,cid,*,offsets=False):
     return data
 
 
-def _project(hist,messages,receipts,issued,run):
+def _project(hist,messages,receipts,issued,run,measured):
+    if len(hist)!=len(messages):return messages,[]
     seen=set()
     previous=None
     out=list(messages)
@@ -154,11 +155,14 @@ def _project(hist,messages,receipts,issued,run):
     if run:
         from .event_window import replace
         changed.extend(replace(run,bound,out))
+        if measured:
+            from .event_window import retire
+            retire(run,bound,out,changed)
     return out,changed
 
 
-def project(hist,messages,receipts,issued,*,run=None):
+def project(hist,messages,receipts,issued,*,run=None,measured=False):
     try:
-        return _project(hist,messages,receipts,issued,run)
+        return _project(hist,messages,receipts,issued,run,measured)
     except (ArithmeticError,ValueError,TypeError,KeyError,AttributeError,IndexError,cv2.error):
         return messages,[]

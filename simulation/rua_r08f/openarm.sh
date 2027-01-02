@@ -33,7 +33,7 @@ if [[ $clock == defer ]]; then
     extra+=(--defer-visual)
 fi
 [[ $geometry =~ ^(raw|bound|desk|area|batch|seeded|relative|departure|clearance|inspection|observed)$ ]]
-[[ $history_mode =~ ^(compact|archive|series|journal|receipts|vision_window|task_window|current_window|event_window|glance|watch|surface|cue|watch_cue)$ ]]
+[[ $history_mode =~ ^(compact|archive|series|journal|receipts|vision_window|task_window|current_window|event_window|measured_window|glance|watch|surface|cue|watch_cue)$ ]]
 [[ $id =~ ^R08OF[0-9]+$ && $feedback =~ ^(drift|optical|witness|samples|visual|serial|live|off|gpt)$ ]]
 network=()
 if [[ $feedback == gpt ]];then

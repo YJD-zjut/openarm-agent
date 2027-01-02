@@ -112,3 +112,37 @@ class TestEventWindow(TestCase):
         self.assertTrue(alt.event_window)
         self.assertEqual(base.setup(),alt.setup())
         self.assertEqual(base.system,alt.system)
+
+
+class TestMeasured(TestCase):
+    def test_requires_confirmed_partial(self):
+        from .event_window import measured_stop
+        stopped,_=pair()
+        self.assertEqual(measured_stop('r',stopped),2)
+        self.assertIsNone(measured_stop('other',stopped))
+        self.assertIsNone(measured_stop('r',pair(False)[0]))
+        for change in ({'execution_unknown':True},{'halted':True},{'partial':False},{'stages':[]},
+                       {'motion_readback':None},{'attempt_id':None},{'operation_number':True}):
+            bad=deepcopy(stopped)
+            bad['components'][0]['result'].update(change)
+            self.assertIsNone(measured_stop('r',bad))
+        broken=deepcopy(stopped)
+        broken['components'][0]['result']['execution_guard_state']['sim_s']+=.001
+        self.assertIsNone(measured_stop('r',broken))
+        broken=deepcopy(stopped)
+        broken['components'][0]['result']['execution_guard_state']['locked']=True
+        self.assertIsNone(measured_stop('r',broken))
+        stopped['components'].insert(0,dict(id='bad',result=dict(status='unknown')))
+        self.assertIsNone(measured_stop('r',stopped))
+
+    def test_preserves_interface(self):
+        from .desktop import local_actor
+        def build(mode):
+            return local_actor('samples',mode,'observed','live_carry',workspace='coder')
+        old,new=build('event_window'),build('measured_window')
+        self.assertFalse(old.measured_window)
+        self.assertTrue(new.measured_window)
+        self.assertTrue(new.event_window)
+        self.assertEqual(old.setup(),new.setup())
+        self.assertEqual(old.methods,new.methods)
+        self.assertEqual(old.system,new.system)

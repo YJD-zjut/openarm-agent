@@ -117,3 +117,77 @@ def replace(run,bound,out):
         if any(c['result'].get('attempt_id') for c in v.get('components',[])):
             later=v
     return changed
+
+
+def measured_stop(run,value):
+    """A stopped child can consume both time and an operation number.
+
+    This is evidence of a new epoch, never a claim that the intended action
+    succeeded. The partial parent itself remains in the original full view.
+    """
+    if (value.get('status')!='interrupted' or value.get('execution_unknown') is not False
+            or value.get('halted') is not False or not value.get('components')):
+        return
+    from .journal import known
+    if any(not known(x['result']) for x in value['components'][:-1]):
+        return
+    c=value['components'][-1]
+    end=value['output'].get('stop') or {}
+    r=c['result']
+    g=r.get('execution_guard_state') or {}
+    m=r.get('motion_readback') or {}
+    n=r.get('operation_number')
+    body=r.get('body_measurement') or {}
+    if (end.get('id')==c['id'] and end.get('status')==r.get('status')=='stopped'
+            and r.get('partial') is True and r.get('refresh_required') is True
+            and r.get('halted') is False and not r.get('execution_unknown')
+            and r.get('attempt_id') and r.get('stages') and g.get('locked') is False
+            and g.get('run_id')==run and type(n) is int
+            and exact(n,g.get('operation_number')) and exact(n,body.get('operation_number'))
+            and m and m['start_s']<m['end_s']==g['sim_s']==body['sim_time']):
+        return n
+
+
+def retire(run,bound,out,changed):
+    """Use ordinary older receipts for verified past observations at a partial stop.
+
+    clearance_view has bound each tool call, its arguments and all children.
+    Keep probe geometry, earlier requested targets, and negative search facts.
+    Do not fold an unanswered request, a recall, or an unresolved failure.
+    """
+    from .cell_view import archived
+    from .prior import concise
+    marker=None
+    for i,key,value in reversed(bound):
+        if marker is None:
+            marker=measured_stop(run,value)
+            continue
+        if not (eligible(value) or archived(value)):
+            continue
+        packet=json.loads(out[i]['content'])
+        ordinary=display(key,value,mode='receipts')
+        if key not in changed and not (exact(packet,value) or exact(packet,ordinary)):
+            continue
+        if len(packet.get('components',[]))!=len(value['components']):continue
+        modified=False
+        for old,view,shown in zip(value['components'],packet['components'],ordinary['components'],strict=True):
+            original=old['result']
+            n=original.get('operation_number')
+            if (type(n) is not int or n>=marker or old['id']!=view['id'] or old['tool']!=view['tool']
+                    or not (exact(old,view) or exact(shown,view))):
+                continue
+            if old['tool']!='get_robot_snapshot' and not original.get('attempt_id'):
+                continue
+            summary=concise(original,old['id'])
+            for k in ('stages','intent','observation_before','actual_base','support_map','body_only_samples',
+                      'surface_tracking','wrist_evidence'):
+                if k in original:summary[k]=original[k]
+            if len(compact(summary))<len(compact(view['result'])):
+                view['result']=summary
+                modified=True
+        if not modified:continue
+        packet['full_receipt']=key
+        text=compact(packet)
+        if len(text)<len(out[i]['content']):
+            out[i]=dict(out[i],content=text)
+            if key not in changed:changed.append(key)
