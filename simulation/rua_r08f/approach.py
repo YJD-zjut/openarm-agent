@@ -22,14 +22,25 @@ def describe(path,hits):
     return report
 
 
-def forecast(raw,data,target):
+def forecast(raw,data,target,*,pad_depth=False):
     """No object geometry, predicted trajectories from measurements only."""
     packet=visible(data)
     q=np.r_[packet['arm_q'],packet['jaw']]
     path=free(raw,q,packet['dq'],packet['eef'],packet['quat'],target)
     s=robot(raw,q)
-    hits=sweep(s,cloud_tree(s,packet),path['q'])
-    return describe(path,hits),dict(scratch_integrations=len(path['xyz'])-1,hits=hits)
+    views={} if pad_depth else None
+    hits=sweep(s,cloud_tree(s,packet,views_out=views),path['q'])
+    report=describe(path,hits)
+    detail=dict(scratch_integrations=len(path['xyz'])-1,hits=hits)
+    if pad_depth and path['converged']:
+        from .pad_projection import project,describe as summarize
+        try:
+            # sweep leaves the robot-only workspace at the final predicted FK.
+            detail['projection']=project(s,views)
+            report['pad_projection']=summarize(detail['projection'])
+        except (ValueError,ArithmeticError,KeyError):
+            detail['projection_missing']=True
+    return report,detail
 
 
 class OpenMotion:
@@ -64,7 +75,8 @@ class OpenMotion:
             stamp=dict(ref=ref,cid=cid,snapshot=result['snapshot'],state=result['state'])
             try:
                 view,details=forecast((self.arm.run/'source.xml').read_bytes(),
-                                      self.arm.data,result['prediction']['target'])
+                                      self.arm.data,result['prediction']['target'],
+                                      pad_depth=getattr(self,'pad_depth',False))
             except (ValueError, KeyError, RuntimeError, ImportError, OSError, ArithmeticError) as e:
                 self.event('osc_estimate_missing',**stamp,seconds=monotonic()-start,
                            reason=type(e).__name__,detail=str(e))

@@ -113,13 +113,14 @@ def robot(raw, q):
     return s
 
 
-def cloud_tree(s, packet, centered=True):
+def cloud_tree(s, packet, centered=True, *, views_out=None):
     from scipy.spatial import cKDTree
     from r03g2_sweep import pixel_clouds
     from r03_plan import visible_clouds
     views=(pixel_clouds if centered else visible_clouds)(s,packet)
     if not all(len(v) and np.isfinite(v).all() for v in views.values()):
         raise ValueError('incomplete visible geometry')
+    if views_out is not None:views_out.update(views)
     return cKDTree(np.vstack(list(views.values())))
 
 
