@@ -116,6 +116,10 @@ class ArmCell(Native):
             log=SimpleNamespace(inflight=False),deadline=float('inf'),readonly=False,
             unknown=False,output_alias=True,echo_value=True,pending_cell=None)
         self.envelopes={}
+        self.vision=None
+        if getattr(actor,'vision_window',False):
+            from .vision_window import VisionWindow
+            self.vision=VisionWindow()
         self.prefix=None
         self.meter=None
         if getattr(actor,'duplex',False):
@@ -137,7 +141,15 @@ class ArmCell(Native):
         self.tools=[t for t in data['tools'] if t['function']['name']!='workspace']
         if hasattr(self.actor,'methods'):
             self.tools=self.actor.methods
-            data=dict(data,messages=notebook_context(data['messages'],self.actor.tools_for(self.sim,self.tools)))
+            native=self.actor.tools_for(self.sim,self.tools)
+            if (self.vision is not None and self.window=='journal'
+                    and {'review_snapshot','review_feedback','full_receipt'}<=
+                    {t['function']['name'] for t in native}):
+                from .vision_window import public_reader
+                messages,record=self.vision.apply(data['messages'],self.receipts,public_reader(self.sim))
+                data=dict(data,messages=messages)
+                self.emit('vision_window',turn=i,**record)
+            data=dict(data,messages=notebook_context(data['messages'],native))
         return dict(data,stream=True)
 
     def infer(self,i,wire):
@@ -146,7 +158,10 @@ class ArmCell(Native):
         self.stream.unknown=self.owner.isolated or self.sim.locked or bool(self.terminal)
         self.model.stream_session=self.stream
         try:
-            return super().infer(i,wire)
+            r=super().infer(i,wire)
+            if self.vision is not None and r.get('usage') and not r.get('error'):
+                self.vision.prompt=r['usage']['prompt_tokens']
+            return r
         finally:
             self.model.stream_session=None
 

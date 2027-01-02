@@ -222,7 +222,10 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                        project_cells=workspace in ('indexed','duplex'),early=workspace=='duplex')
     if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in RELOCATION:
         raise ValueError('code request registered for relocation only')
-    receipts=history=='receipts'
+    window=history=='vision_window'
+    receipts=history=='receipts' or window
+    if window and workspace!='coder':
+        raise ValueError('vision_window requires recall tools in the streamed workspace')
     if receipts:
         if workspace not in ('coder','coder-sealed','duplex'):
             raise ValueError('receipt projection requires streamed program access')
@@ -318,6 +321,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     if light_visual and feedback!='visual':
         raise ValueError('alternate profile for visual reading only')
     actor.receipt_view=receipts
+    actor.vision_window=window
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual

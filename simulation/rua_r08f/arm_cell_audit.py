@@ -137,7 +137,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 if view!=receipt:
                     from .cell_view import eligible,display,exact
                     assert mode in ('indexed','duplex','coder','coder-sealed') and eligible(receipt)
-                    fmt='receipts' if binding['history']=='receipts' else 'index'
+                    fmt='receipts' if binding['history'] in ('receipts','vision_window') else 'index'
                     assert exact(view,display(parent,receipt,mode=fmt))
                     row['condensed_next']=True
                 row['next_actor']=next_turn
