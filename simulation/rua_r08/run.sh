@@ -2,13 +2,25 @@
 set -euo pipefail
 p=$1
 rev=$2
-case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005|SF093) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024|SF034|SF061|SF063|SF068|SF071|SF072|SF077|SF078|SF087|SF094) scene=R08Z;; *) exit 2;; esac
+cell_runtime=
+network=()
+case "$3" in
+ SF253) cell_runtime=live ;;
+ SF254) cell_runtime=sealed ;;
+esac
+if [[ -n "$cell_runtime" ]]; then
+  umask 077
+  network=(-p IPAddressDeny=any -p IPAddressAllow=localhost -p LimitCORE=0)
+  test ! -e "runs/r08-memory/$3.jsonl"
+  test ! -e "r03c_data/R08$3"
+fi
+case "$3" in S001|S002|S003|S006|S007|S008|S009|S010|SF008|SF009) scene=R07W;; S004) scene=R08X;; S005|SF093) scene=R08Y;; S011|S012|S013|S014|S015|S017|SF002|SF014|SF024|SF034|SF061|SF063|SF068|SF071|SF072|SF077|SF078|SF087|SF094|SF253|SF254) scene=R08Z;; *) exit 2;; esac
 id=R08$3
 if [[ $3 == SF* ]];then export EVORUA_R08F_LOADS=by-slot;fi
 test "$(git rev-parse HEAD)" = "$rev"
 if [ "${4-}" != worker ]; then
   for name in "g-attempt-$id" "r08-jobs/$id" "$id-launch.log";do test ! -e runs/"$name";done
-  systemd-run --user --unit="evorua-$id" --working-directory="$PWD" -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit /bin/bash -x rua_r08/run.sh "$p" "$rev" "$3" worker
+  systemd-run --user "${network[@]}" --unit="evorua-$id" --working-directory="$PWD" -p StandardOutput=file:"$PWD/runs/$id-launch.log" -p StandardError=inherit /bin/bash -x rua_r08/run.sh "$p" "$rev" "$3" worker
   exit
 fi
 id=$3
@@ -55,7 +67,20 @@ for f,h in r03e_boxes.PINS.items():
     if sha256((r03e_boxes.ROOT/f).read_bytes()).hexdigest()!=h:raise ValueError(f)
 PY
 mkdir -p runs/r08-memory runs/r08-jobs
-mkdir runs/r08-jobs/R08${id}
+job=runs/r08-jobs/R08${id}
+mkdir "$job"
+if [[ -n "$cell_runtime" ]]; then
+  printf '%s\n' "$rev" > "$job/code"
+  printf '%s\n' "$INVOCATION_ID" > "$job/invocation"
+  date -Ins > "$job/start"
+  finish() {
+    local rc=$?
+    if [[ -n "${gpu-}" ]];then kill "$gpu" 2>/dev/null || true;fi
+    echo "$rc" > "$job/exit"
+    date -Ins > "$job/end"
+  }
+  trap finish EXIT
+fi
 if [[ $id == S013 || $id == S014 || $id == S015 || $id == S017 ]];then extra+=(--plan-relations);fi
 if [[ $id == S015 || $id == S017 ]];then extra+=(--describe-descent);fi
 if [[ $id == S017 ]];then extra+=(--palm-sources);fi
@@ -64,6 +89,12 @@ if [[ $id == SF014 || $id == SF002 ]];then
   extra+=(--palm-sources --plan-relations --describe-descent)
 fi
 module=rua_r06
+if [[ -n "$cell_runtime" ]]; then
+  module=rua_r08f
+  extra+=(--followup-task-file "$PWD/rua_r08m/next.txt" --plan-relations --describe-descent
+          --stream-workspace --cell-value --reuse-spans --osc-sweep --measured-pads --past-action
+          --cell-runtime "$cell_runtime")
+fi
 if [[ $id == SF087 || $id == SF093 || $id == SF094 || $id == SF077 || $id == SF078 || $id == SF072 || $id == SF071 || $id == SF068 || $id == SF063 || $id == SF061 || $id == SF024 || $id == SF034 ]];then
   module=rua_r08f
   extra+=(--plan-relations --describe-descent --stream-workspace)
@@ -85,7 +116,7 @@ if [[ $id == SF078 || $id == SF087 || $id == SF093 || $id == SF094 ]];then extra
 if [[ $id == SF087 || $id == SF093 || $id == SF094 ]];then extra+=(--past-action);fi
 if [[ $id == SF061 ]];then extra+=(--program-mode --reuse-spans);fi
 if [[ $id == SF034 ]];then extra+=(--workspace-offer --reuse-spans);fi
-if [[ $id == SF087 || $id == SF093 || $id == SF094 || $id == SF077 || $id == SF078 || $id == SF072 || $id == SF071 || $id == SF068 || $id == SF063 || $id == SF061 || $id == SF024 || $id == SF034 || $id == SF014 || $id == SF002 || $id == S012 || $id == S013 || $id == S014 || $id == S015 || $id == S017 ]]; then
+if [[ $id == SF087 || $id == SF093 || $id == SF094 || $id == SF077 || $id == SF078 || $id == SF072 || $id == SF071 || $id == SF068 || $id == SF063 || $id == SF061 || $id == SF024 || $id == SF034 || $id == SF014 || $id == SF002 || $id == S012 || $id == S013 || $id == S014 || $id == S015 || $id == S017 || -n "$cell_runtime" ]]; then
   "$p" -m rua_r06.release_memory "runs/r08-memory/${id}.jsonl"
   extra+=(--memory-index)
 else
@@ -93,5 +124,5 @@ else
 fi
 nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu --format=csv -l 1 9>&- > runs/r08-jobs/R08${id}/gpu.csv &
 gpu=$!
-trap 'kill "$gpu" 2>/dev/null || true' EXIT
+if [[ -z "$cell_runtime" ]];then trap 'kill "$gpu" 2>/dev/null || true' EXIT;fi
 "$p" -u -m "$module" panda -- "${extra[@]}" --signal "$signal" --review-mode "$mode" --id "R08${id}" --scene "$scene"  --task-file "$PWD/rua_r08/$task.txt"  --plan-images --duplex --memory-file "$PWD/runs/r08-memory/${id}.jsonl"  --task-boundaries --point-sheet --world-delta --goal-header --asset-sources --rejected-geometry --prior-depth --dispatch-scope --directed-empty --pose-axes --compare-rolls --release-scope > runs/r08-jobs/R08${id}/log 2>&1
