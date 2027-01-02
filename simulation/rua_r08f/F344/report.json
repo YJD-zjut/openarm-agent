@@ -1,0 +1,282 @@
+{
+ "job": "R08OF344",
+ "run": "6032321fc1394e81b73010e0b8b753b8",
+ "code": "6f48ef8e80e9045ebdcaba73dce5ba6f31a81aca",
+ "source": "843ba078651549729dc6312cd67bbea2",
+ "model_calls": 0,
+ "components": 20,
+ "matched": {
+  "through_s": 27.832000000011032,
+  "solves_each": {
+   "block0": 27832,
+   "block1": 27832
+  },
+  "trace": {
+   "prefix": 2783,
+   "prefix_exact": {
+    "time": true,
+    "qpos": true,
+    "qvel": true,
+    "ctrl": true
+   },
+   "entire_trace_exact": {
+    "time": false,
+    "qpos": false,
+    "qvel": false,
+    "ctrl": false
+   },
+   "same_s": true,
+   "same_start": true,
+   "same_goal": true
+  }
+ },
+ "waited_ms": 7179,
+ "change": {
+  "turn": 15,
+  "name": "execute_grasp_attempt",
+  "current": {
+   "status": "stopped",
+   "reason": "collision_stop",
+   "error": null,
+   "halted": true,
+   "partial": true,
+   "operation_number": 5,
+   "stages": [
+    "approach",
+    "alignment",
+    "close"
+   ]
+  }
+ },
+ "locked": true,
+ "alignment": {
+  "label": "alignment",
+  "initial_time": 27.832000000011032,
+  "initial_tcp": [
+   [
+    0.9429265094634329,
+    0.33086641073243406,
+    0.03764327297329819,
+    0.33995952405988344
+   ],
+   [
+    0.331137245927971,
+    -0.9435820469262284,
+    -0.0010222904416173056,
+    -0.030587415295425156
+   ],
+   [
+    0.03518127499600349,
+    0.013429034497864829,
+    -0.999290717920521,
+    0.45073060963688055
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "q_goal": [
+   0.8094249159732013,
+   -0.004781380610710566,
+   -0.807949842804904,
+   0.8900495364208191,
+   0.5458881279180161,
+   -0.2631731716880748,
+   -1.4921781279301012
+  ],
+  "slide_goal": 0.044,
+  "duration_ms": 1248,
+  "retiming": {
+   "source": "matched",
+   "baseline_ms": 1188,
+   "reference_ms": 1248,
+   "approximate_lag_ms": [
+    17.10144927536232,
+    17.10144927536232,
+    17.017543859649127,
+    17.017543859649127,
+    76.66666666666667,
+    76.66666666666667,
+    76.66666666666667
+   ],
+   "offset_ms": [
+    60,
+    60,
+    60,
+    60,
+    0,
+    0,
+    0
+   ],
+   "additional_sweep_nodes": 1250,
+   "command_sha256": "c1a92bfa2b7af8cb4fbe3d455f5e0078b3840906fa59b71c2c62674404e75535"
+  },
+  "nominal_tcp": [
+   [
+    0.9426102690488313,
+    0.3315288689285535,
+    0.039679840607583367,
+    0.3438918176211108
+   ],
+   [
+    0.3318221405269679,
+    -0.9433415782478854,
+    -0.0008566241236308524,
+    -0.030604899625452733
+   ],
+   [
+    0.03714764783657799,
+    0.013974112341826614,
+    -0.999212077811546,
+    0.36982309782261763
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "peak_joint_tracking_rad": 0.05936173416543811,
+  "actual_tcp": [
+   [
+    0.9429193960827394,
+    0.33087352937099535,
+    0.03775870830077974,
+    0.34351993196995045
+   ],
+   [
+    0.3311598033055345,
+    -0.9435736216878742,
+    -0.0014160259421012282,
+    -0.030825031450989977
+   ],
+   [
+    0.035159595640478804,
+    0.013839364740120853,
+    -0.9992858824270402,
+    0.3695409573770765
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "finished_time": 29.530000000013107,
+  "slide_m": 0.04399996354343619,
+  "residual": {
+   "frame": "base",
+   "translation_m": [
+    -0.0003718856511603641,
+    -0.0002201318255372446,
+    -0.0002821404455411458
+   ],
+   "rotation_vector_rad": [
+    -0.0005318092384991608,
+    0.0019217533650850557,
+    -0.0007229414798228036
+   ]
+  }
+ },
+ "operations": [
+  {
+   "operation": 1,
+   "tool": "execute_grasp_attempt",
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ]
+  },
+  {
+   "operation": 2,
+   "tool": "execute_grasp_attempt",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  },
+  {
+   "operation": 3,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 4,
+   "tool": "place_on_support",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "carry",
+    "lower",
+    "release",
+    "withdraw_vertical",
+    "withdraw"
+   ]
+  },
+  {
+   "operation": 5,
+   "tool": "execute_grasp_attempt",
+   "status": "stopped",
+   "reason": "collision_stop",
+   "stages": [
+    "approach",
+    "alignment",
+    "close"
+   ]
+  }
+ ],
+ "physical": {
+  "block0": {
+   "peak_rise_mm": 0.0,
+   "peak_xyz_shift_mm": 3.135698810110756e-08,
+   "xyz_first": [
+    0.30039817757989407,
+    -0.10019614280286013,
+    0.3542125010575112
+   ],
+   "xyz_last": [
+    0.3003981775673451,
+    -0.10019614283159269,
+    0.3542125010570375
+   ],
+   "both_sides_off_support_s": 0,
+   "ticks": 1924,
+   "last_1200_both_only": 0,
+   "any_pad": 1,
+   "other": 0
+  },
+  "block1": {
+   "peak_rise_mm": 0.0,
+   "peak_xyz_shift_mm": 1.119373859961782e-07,
+   "xyz_first": [
+    0.3442883814315408,
+    -0.03063688710812597,
+    0.35489501249387856
+   ],
+   "xyz_last": [
+    0.3442883813761909,
+    -0.030636887010857462,
+    0.3548950124915971
+   ],
+   "both_sides_off_support_s": 0,
+   "ticks": 1924,
+   "last_1200_both_only": 0,
+   "any_pad": 0,
+   "other": 0
+  }
+ },
+ "scope": "Closed decisions. No new agent, placement or recovery after the changed attempt."
+}

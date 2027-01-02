@@ -1,0 +1,262 @@
+{
+ "job": "R08OF343",
+ "run": "ad9ef911cce64f8cb0f1314319fe3f47",
+ "code": "6f48ef8e80e9045ebdcaba73dce5ba6f31a81aca",
+ "source": "cadbe8f864604be1954bdcc382319902",
+ "model_calls": 0,
+ "components": 13,
+ "matched": {
+  "through_s": 7.7040000000009075,
+  "solves_each": {
+   "block0": 7704,
+   "block1": 7704
+  },
+  "trace": {
+   "prefix": 770,
+   "prefix_exact": {
+    "time": true,
+    "qpos": true,
+    "qvel": true,
+    "ctrl": true
+   },
+   "entire_trace_exact": {
+    "time": false,
+    "qpos": false,
+    "qvel": false,
+    "ctrl": false
+   },
+   "same_s": true,
+   "same_start": true,
+   "same_goal": true
+  }
+ },
+ "waited_ms": 0,
+ "change": {
+  "turn": 8,
+  "name": "execute_grasp_attempt",
+  "current": {
+   "status": "completed",
+   "reason": null,
+   "error": null,
+   "halted": false,
+   "partial": false,
+   "operation_number": 3,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  }
+ },
+ "locked": false,
+ "alignment": {
+  "label": "alignment",
+  "initial_time": 7.7040000000009075,
+  "initial_tcp": [
+   [
+    0.9807995722531143,
+    -0.19123310982714745,
+    0.038237374046135905,
+    0.38110042949720446
+   ],
+   [
+    -0.19132589470428588,
+    -0.9815257687685274,
+    -0.0012519021343198344,
+    -0.12566748258214308
+   ],
+   [
+    0.03777037309466855,
+    -0.006087934722675745,
+    -0.9992678999983439,
+    0.42846944489461386
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "q_goal": [
+   0.8364460017949555,
+   0.0008381180460424802,
+   -0.20166461470472458,
+   0.6973010804320386,
+   0.1725424937152242,
+   -0.3196096002224308,
+   -1.4801530842710258
+  ],
+  "slide_goal": 0.044,
+  "duration_ms": 1861,
+  "retiming": {
+   "source": "matched",
+   "baseline_ms": 1801,
+   "reference_ms": 1861,
+   "approximate_lag_ms": [
+    17.10144927536232,
+    17.10144927536232,
+    17.017543859649127,
+    17.017543859649127,
+    76.66666666666667,
+    76.66666666666667,
+    76.66666666666667
+   ],
+   "offset_ms": [
+    60,
+    60,
+    60,
+    60,
+    0,
+    0,
+    0
+   ],
+   "additional_sweep_nodes": 1863,
+   "command_sha256": "85fe8412339ebfe8e08ea967c810794bc8c9d353cc605f21f28f9bec8f4a3099"
+  },
+  "nominal_tcp": [
+   [
+    0.9808540980810411,
+    -0.19065872266332914,
+    0.03967984059967212,
+    0.3839144232390907
+   ],
+   [
+    -0.19077553262102112,
+    -0.9816333135893033,
+    -0.000856624101109163,
+    -0.1261831288412302
+   ],
+   [
+    0.0391143762674716,
+    -0.006729719464631755,
+    -0.9992120778118799,
+    0.3735054305325913
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "peak_joint_tracking_rad": 0.059955341771235404,
+  "actual_tcp": [
+   [
+    0.9807842851039914,
+    -0.19122467848177319,
+    0.038669218153382194,
+    0.38368286080274083
+   ],
+   [
+    -0.19134286910266887,
+    -0.9815230393292083,
+    -0.0006555223193917556,
+    -0.12622106081254503
+   ],
+   [
+    0.038080080575155224,
+    -0.006756153158030807,
+    -0.9992518510655328,
+    0.3732864158512576
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "finished_time": 10.014999999999889,
+  "slide_m": 0.04399996178668523,
+  "residual": {
+   "frame": "base",
+   "translation_m": [
+    -0.00023156243634986362,
+    -3.7931971314825175e-05,
+    -0.00021901468133367352
+   ],
+   "rotation_vector_rad": [
+    0.00022358856852544925,
+    0.0010109681042367606,
+    -0.0005696325289718118
+   ]
+  }
+ },
+ "operations": [
+  {
+   "operation": 1,
+   "tool": "execute_grasp_attempt",
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ]
+  },
+  {
+   "operation": 2,
+   "tool": "execute_robot_action",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "relative"
+   ]
+  },
+  {
+   "operation": 3,
+   "tool": "execute_grasp_attempt",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  }
+ ],
+ "physical": {
+  "block0": {
+   "peak_rise_mm": 81.73313269734739,
+   "peak_xyz_shift_mm": 82.91331528566495,
+   "xyz_first": [
+    0.384337723795116,
+    -0.1261968272421273,
+    0.35756812567305724
+   ],
+   "xyz_last": [
+    0.38090781608978436,
+    -0.125535306328697,
+    0.4387324183371734
+   ],
+   "both_sides_off_support_s": 3.541999999998037,
+   "ticks": 6854,
+   "last_1200_both_only": 1200,
+   "any_pad": 4148,
+   "other": 0
+  },
+  "block1": {
+   "peak_rise_mm": 0.0,
+   "peak_xyz_shift_mm": 2.175099618224698e-07,
+   "xyz_first": [
+    0.21404400892781097,
+    -0.03598130471555452,
+    0.34972744306712306
+   ],
+   "xyz_last": [
+    0.21404400878854754,
+    -0.035981304548569217,
+    0.34972744306144954
+   ],
+   "both_sides_off_support_s": 0,
+   "ticks": 6854,
+   "last_1200_both_only": 0,
+   "any_pad": 0,
+   "other": 0
+  }
+ },
+ "scope": "Closed decisions. No new agent, placement or recovery after the changed attempt."
+}
