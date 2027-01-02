@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False,ora_descent=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -39,6 +39,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         from r03re_window import bind
         if not isolated or not first:raise ValueError('isolated only')
         bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
+    if ora_descent and not (ora_level and ora_hold):
+        raise ValueError('isolated descent comparison only')
     if ora_level or ora_hold:
         if not (continuous and directed and d46 and boxes in ('R08Y','R08Z') and signal=='steady'
                 and load_audit and not joint_diagnostic and sensor):
@@ -97,7 +99,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}),**({'ora_descent':True} if ora_descent else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -365,6 +367,12 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                             transit=Transfer(env.robots[0].controller,state(),cmd,scope.width*scope.m.opt.timestep)
                             clock.record('ora_level',count,float(env.sim.data.time),execution=key[0],
                                          binding=transit.binding)
+                        elif (ora_descent and paced and scope.track.until_support and not pulse
+                              and set(cmd)=={'xyz','quat','until_support'}):
+                            transit=Transfer(env.robots[0].controller,state(),cmd,
+                                             scope.width*scope.m.opt.timestep,descent=True)
+                            clock.record('ora_descent',count,float(env.sim.data.time),execution=key[0],
+                                         binding=transit.binding)
                         for j in range(54):
                             s = state()
                             delta = target - s["eef"]
@@ -497,6 +505,7 @@ if __name__ == "__main__":
                signal=PROFILES[tuple(sys.argv[4:])],
                ora_level='--r08f-ora-level' in sys.argv[4:],
                ora_hold='--r08f-ora-hold' in sys.argv[4:],
+               ora_descent='--r08f-ora-descent' in sys.argv[4:],
                joint_diagnostic={('--r06-steady','--r08f-s005-joint'):'R08Y',
                                  ('--r06-steady','--r08f-f014-joint'):'R08Z'}.get(tuple(sys.argv[4:])))
         sys.exit(0)

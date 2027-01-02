@@ -38,6 +38,8 @@ def check_worker(arm):
         raise ValueError('level transfer profile mismatch')
     if meta.get('ora_hold',False) is not ('--r08f-ora-hold' in arm.worker_flags):
         raise ValueError('opening hold mismatch')
+    if meta.get('ora_descent',False) is not ('--r08f-ora-descent' in arm.worker_flags):
+        raise ValueError('descent profile mismatch')
     if meta.get('signal')!=PROFILES.get(arm.worker_flags):
         raise ValueError('signal profile mismatch')
     if meta.get('clock_step')!=(75 if arm.worker_flags not in ((FLAG,),(SENSOR,),(DIRECTED,),*PROFILES) else None):

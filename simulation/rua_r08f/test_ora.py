@@ -43,6 +43,22 @@ class Airborne(unittest.TestCase):
         self.assertTrue(np.allclose(plan.at(54,dict(eef=np.array(self.goal['xyz']),
             quat=self.goal['quat'])),0.))
 
+    def test_paced_descent(self):
+        from r03d_support import pace
+        goal=dict(self.goal,xyz=[.0,-.13,.02],until_support=True)
+        for invalid in (self.goal,dict(goal,until_support=False),dict(goal,xyz=[0.,0.,.2]),
+                        dict(goal,motion_criteria={})):
+            with self.assertRaises(ValueError):
+                Transfer(self.ctrl,self.s,invalid,.05,descent=True)
+        t=Transfer(self.ctrl,self.s,goal,.05,descent=True)
+        self.assertTrue(np.allclose(t.reference['aims'][-1],t.goal))
+        self.assertLessEqual(t.binding['linear_m_s']*t.binding['lead_s'],.05*.24)
+        for j in range(54):
+            u=t.at(j,dict(self.s,eef=np.array([.05,-.10,.15])))
+            self.assertLessEqual(abs(u[:3]).max(),.24+1e-8)
+            self.assertTrue(np.allclose(pace(u[:3]),u[:3]))
+            self.assertLessEqual(abs(u[3:]).max(),.35+1e-8)
+
     def test_real_controller_profile(self):
         from pathlib import Path
         import os,subprocess,sys

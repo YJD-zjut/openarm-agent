@@ -1,4 +1,4 @@
-"""Opt-in, measured level transfers in the isolated R08-F Panda worker.
+"""Opt-in, measured level transfers and guarded descent comparisons in the isolated R08-F Panda worker.
 
 Controller binding adapted from Fast-RUA/ORA's planned_motion._osc_line_reference
 and local_motion; see upstream/ora/README.md. No joint planner or collision
@@ -54,7 +54,16 @@ def jaw_hold(ctrl,state,step,updates,base,surface,upper):
 
 
 class Transfer:
-    def __init__(self,ctrl,start,cmd,tick):
+    def __init__(self,ctrl,start,cmd,tick,*,descent=False):
+        self.limit=.53
+        if descent:
+            # Inherit the native paced-lowering cap. Never substitute the
+            # airborne speed or relax the support monitor or end criteria.
+            from r03d_support import pace
+            if (set(cmd)!={'xyz','quat','until_support'} or cmd['until_support'] is not True
+                    or not cmd['xyz'][2]<start['eef'][2]):
+                raise ValueError('not a guarded descent')
+            self.limit=float(pace(np.ones(3))[0])
         # Bind the live RoboSuite contract rather than assuming delta units.
         cfg,self.contract=scale_contract(ctrl)
         p=section()
@@ -67,7 +76,7 @@ class Transfer:
         # planned rates when the lead would reach past those maxima.
         limit=np.minimum(-np.array(cfg['output_min']),cfg['output_max'])
         lead=osc_transit.lead_s(p)
-        v=min(p['follow_speed_m_s'],float(min(limit[:3]))*.53/lead)
+        v=min(p['follow_speed_m_s'],float(min(limit[:3]))*self.limit/lead)
         w=min(p['follow_angular_rad_s'],float(min(limit[3:]))*.35/lead)
         self.reference=osc_transit.straight_line_reference(
             [*start['eef'],*start['quat']],self.goal,linear_m_s=v,angular_rad_s=w,
@@ -77,13 +86,17 @@ class Transfer:
             kp=float(kp[0]),output_max=cfg['output_max'],total=self.reference['ticks'],
             target=self.goal,scope='level airborne OSC reference only; original guard and 54 step window')
 
+        if descent:
+            self.binding.update(translation_limit=self.limit,
+                                scope='paced support approach; original guard and 54 step window')
+
     def at(self,j,state):
         aims=self.reference['aims']
         aim=aims[j] if j<len(aims) else self.goal
         d=np.r_[np.asarray(aim[:3])-state['eef'],
                 (Rotation.from_quat(aim[3:])*Rotation.from_quat(state['quat']).inv()).as_rotvec()]
         u=libero_osc.inverse_controller_scale(d,self.contract).astype(float)
-        for v,cap in ((u[:3],.53),(u[3:],.35)):
+        for v,cap in ((u[:3],self.limit),(u[3:],.35)):
             # Common scaling keeps the direction at the local command bound.
             v*=cap/max(cap,float(np.max(np.abs(v))))
         return u
