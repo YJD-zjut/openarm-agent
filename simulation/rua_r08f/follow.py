@@ -215,10 +215,10 @@ def bind(build,fixture):
         shadow=fixture=='shadow'
         recenter=fixture in RECENTER
     base=Body
-    if fixture=='recover_pair':
+    if fixture in ('recover_pair','framed_pair'):
         from .recovery import WristRecovery
         class Recovered(WristRecovery,Body):
-            pass
+            fit_all=fixture=='framed_pair'
         base=Recovered
     if fixture in PAIRS:
         from .release_contact import ContactReview

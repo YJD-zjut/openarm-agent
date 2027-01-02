@@ -104,3 +104,43 @@ class Gate(TestCase):
         s.active=('fingers',None)
         with self.assertRaisesRegex(ValueError,'stale_wrist_review'):
             s.inspected_reference(None,s.focus,None,'new')
+
+
+class ViewControls(TestCase):
+    def test_respect_fit_wrist_and_exhaustion(self):
+        from unittest.mock import Mock,patch
+        class Preview:
+            def preview(self,*args,**kw):
+                return dict(options=[dict(preview_id='a'),dict(preview_id='b',
+                                  orientation_source='supplemental_projected_width')])
+        class System(WristRecovery,Preview):
+            pass
+        s=System()
+        s.interrupted=dict(attempt='old',source='before',index=0,at=3.,prior={},std=[1]*3)
+        s.ops=[dict(attempt_id='old',reason='visual_target_changed')]
+        s.d=NS(time=4.)
+        s.views=dict(d415=[{}])
+        s.frames=dict(d415=())
+        s.current=Mock()
+        s.previews={'a':('now','d415',0),'b':('now','d415',0)}
+        s.fit_all=True
+        s.snap='now'
+        s.fit_possible_views=Mock()
+        with patch('rua_r08f.recovery.empty',return_value=True),patch(
+                'rua_r08f.recovery.hypotheses',return_value=([{}],[])):
+            for args,kw,count in [((),dict(fit_wrist=False),0),(('now','d415',0,None,False),{},0),
+                                  ((),dict(fit_wrist=True),2),((),{},1)]:
+                s.fit_possible_views.reset_mock()
+                s.preview(*args,**kw)
+                self.assertEqual(s.fit_possible_views.call_count,count)
+            s.fit_possible_views.reset_mock()
+            s.ops.append(dict(attempt_id='other'))
+            s.preview(fit_wrist=True)
+            s.fit_possible_views.assert_not_called()
+
+    def test_no_solver_no_view(self):
+        from .field import fit
+        s=NS(planner=NS(ik=lambda *a:None),projection=lambda *a:np.full((5,2),100.))
+        winner,checks=fit(s,[{}],np.zeros(3),np.eye(3),None,None)
+        self.assertIsNone(winner)
+        self.assertEqual([row['reason'] for row in checks],['ik']*4)

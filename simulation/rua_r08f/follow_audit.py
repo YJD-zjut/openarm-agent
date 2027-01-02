@@ -87,6 +87,21 @@ def review_from_images(path,op,previous,rows):
     assert r['pair']==(list(pair) if pair is not None else None)
     result=dict(source=r['source'],selected_snapshot=r['partial'],wrist_snapshot=sid,
                 options=len(choices),unique_pair=r['pair'],regions=detail)
+    if 'fit' in r:
+        from general09 import Body
+        fit=r['fit']
+        selected=fit['selected']
+        assert (selected in fit['probes'] and selected['reason']=='clear' and
+                min(selected['fk_px'])>=9.-1e-5 and min(fit['previous_px'])<9)
+        leg=one([v for v in read(path/'stages.json') if v['label']=='inspect'
+                 and op['actual_before']['sim_time']<=v['initial_time']<info['sim_time']])
+        assert leg['q_goal']==fit['view_q'] and leg['finished_time']<=info['sim_time'] and leg['slide_goal']==.044
+        borders=[]
+        for item in [observed[r['selected']],*choices]:
+            px=Body.project_patch(item,np.asarray(info['T_base_optical']))
+            borders.append(float(min(px.min(),([640,480]-px).min())))
+        result['inspection']=dict(planned=selected,old_margins_px=fit['previous_px'],
+            captured_margins_px=borders,elapsed_ms=1000*(leg['finished_time']-leg['initial_time']))
     if pair is not None:
         v,w=choices[pair[0]],wrist[pair[1]]
         old=observed[r['selected']]
@@ -126,7 +141,7 @@ def audit(path,report,trace):
         assert old['samples']==len(calls)
         row=dict(attempt=a,status=op['status'],reason=op.get('reason'),profile=old)
         if op.get('wrist_review'):
-            assert k and fixture=='recover_pair' and not old['hypothesis']
+            assert k and fixture in ('recover_pair','framed_pair') and not old['hypothesis']
             row['recovery']=review_from_images(path,op,operations[k-1],rows)
         if calls:
             motion=one(rows('motion_interval',cid=calls[0]['cid']))

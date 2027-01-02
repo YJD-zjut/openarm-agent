@@ -1,10 +1,10 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 TRACKING={'shadow':'push65','drift':'push65','depart':'push100','bystander':'neighbor',
           'reframe':'push65','fast_depart':'push100','moving_pair':'push65','still_pair':'quiet',
-          'flex_north':'quiet','recover_pair':'push100','wide_pair':'push100'}
+          'flex_north':'quiet','recover_pair':'push100','wide_pair':'push100','framed_pair':'push100'}
 PAIRS={'moving_pair','still_pair'}
-RECENTER={'reframe','fast_depart','flex_north','recover_pair','wide_pair',*PAIRS}
-FLEX={'flex_pair','flex_north','recover_pair','wide_pair'}
+RECENTER={'reframe','fast_depart','flex_north','recover_pair','wide_pair','framed_pair',*PAIRS}
+FLEX={'flex_pair','flex_north','recover_pair','wide_pair','framed_pair'}
 PACKED={*FLEX}
 PACKED_FEEDBACK=PACKED-{'flex_pair'}
 RETREAT=PAIRS|FLEX

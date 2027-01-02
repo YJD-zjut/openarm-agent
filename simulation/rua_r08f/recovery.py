@@ -18,6 +18,7 @@ def unique_match(options,wrist):
 
 
 class WristRecovery:
+    fit_all=False
     interrupted=None
     review=None
     reviewing=None
@@ -52,7 +53,40 @@ class WristRecovery:
             for row in result['options']:
                 self.review['plans'][row['preview_id']]=dict(source=prior['source'],index=prior['index'],
                     stopped=prior['attempt'],partial=sid,selected=index,options=options,regions=details)
+                fit=kw.get('fit_wrist',args[4] if len(args)>4 else None)
+                if self.fit_all and (fit is True or fit is None and row.get('orientation_source')==
+                                      'supplemental_projected_width'):
+                    self.fit_possible_views(row,[self.views[cam][index],*options])
         return result
+
+    def fit_possible_views(self,row,items):
+        from plan import mj,fk
+        from .field import fit,margins
+        from rua_r08m.foundation.native import query_state
+        key=row['preview_id']
+        sid,u,q,center=self.plans[key][:4]
+        self.current(sid)
+        state=query_state(self)
+        old=self.view_plans.get(key,u)
+        d=self.planner.test
+        d.qpos[9:16]=old
+        mj.mj_kinematics(self.m,d)
+        before=margins(self,items,fk(d))
+        if min(before)>=9:
+            return
+        winner,checks=fit(self,items,center,self.goal_R(q),u,q)
+        if query_state(self)!=state or not empty(self):
+            raise RuntimeError('active view search mutated body')
+        self.current(sid)
+        if winner is None:
+            return
+        record,v=winner
+        self.view_plans[key]=v
+        self.review['plans'][key]['fit']=dict(previous_px=before,probes=checks,
+                                              selected=record,view_q=v.tolist())
+        row.update(extra_inspection_move=True,projected_border_px=round(record['fk_px'][0],2),
+                   inspection_offset_table_mm=[round(x,3) for x in record['shift_mm']],
+                   combined_border_px=round(min(record['fk_px']),2))
 
     def dispatch(self,tool,**args):
         key=args.get('preview_id')
