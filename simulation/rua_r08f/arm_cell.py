@@ -149,6 +149,12 @@ class ArmCell(Native):
                 messages,record=self.vision.apply(data['messages'],self.receipts,public_reader(self.sim))
                 data=dict(data,messages=messages)
                 self.emit('vision_window',turn=i,**record)
+                if getattr(self.actor,'task_window',False) and not (
+                        self.sim.locked or self.owner.isolated or self.terminal):
+                    from .task_window import project as task_view
+                    messages,keys=task_view(hist,messages,self.receipts,self.issued)
+                    data=dict(data,messages=messages)
+                    self.emit('task_window',turn=i,parents=keys)
             data=dict(data,messages=notebook_context(data['messages'],native))
         return dict(data,stream=True)
 
