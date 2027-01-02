@@ -80,8 +80,12 @@ def recompute(tag,*,rolling=False,linked=False,row_errors=False):
                         new_m=brief['motion_readback']
                         for k in ('start_s','end_s','delta_base_mm','start_slider_mm'):
                             assert exact(m[k],new_m[k])
-                        for k in ('tcp_base_m','slider_mm'):
-                            assert exact(m['observed_end'][k],new_m[k])
+                        if 'observed_end' in new_m:
+                            # event_window.summary preserves the complete path.
+                            assert exact(m,new_m)
+                        else:
+                            for k in ('tcp_base_m','slider_mm'):
+                                assert exact(m['observed_end'][k],new_m[k])
                     if src.get('execution_guard_state') is not None:
                         assert brief['locked_at_end'] is src['execution_guard_state']['locked'] is False
                 detail.append(dict(tool=old['tool'],id=c,operation=src.get('operation_number')))
@@ -102,8 +106,8 @@ def recompute(tag,*,rolling=False,linked=False,row_errors=False):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name in ('R08OF320','R08OF323','R08OF331','R08OF340')
-    row_errors=job.name=='R08OF340'
+    assert __debug__ and job.name in ('R08OF320','R08OF323','R08OF331','R08OF341')
+    row_errors=job.name=='R08OF341'
     linked=row_errors or job.name=='R08OF331'
     rolling=linked or job.name=='R08OF323'
     tags=('332','336','337') if row_errors else ('322','324','330') if linked else ('321',) if rolling else ('319','314','309')
