@@ -1,0 +1,215 @@
+{
+ "job": "R08OF326",
+ "run": "47c48ad689ad41bcae0c1ec11bbc38bc",
+ "code": "c955cf5aedd340de1c540cd74a328452d46c9c30",
+ "fixture": "crossing_short",
+ "source": "91e8f0d293bd4d3495f58266c1b00188",
+ "model_calls": 0,
+ "components": 20,
+ "matched": {
+  "through_s": 45.85499999998383,
+  "solves_each": {
+   "block0": 45855,
+   "block1": 45855
+  },
+  "trace": {
+   "prefix": 4585,
+   "prefix_exact": {
+    "time": true,
+    "qpos": true,
+    "qvel": true,
+    "ctrl": true
+   },
+   "entire_trace_exact": {
+    "time": false,
+    "qpos": false,
+    "qvel": false,
+    "ctrl": false
+   },
+   "same_s": true,
+   "same_start": true,
+   "same_goal": true
+  }
+ },
+ "waited_ms": 34061,
+ "change": null,
+ "locked": false,
+ "impulse_ticks": 35,
+ "observed": [
+  {
+   "anchor": "bb99ef44066c46f2a0a8be9c2e81a581",
+   "evidence_id": "6a659a5a74594e73aedff34760044672",
+   "sim_s": 46.105,
+   "base_xy_m": [
+    0.355,
+    -0.037
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [],
+   "visible_over_point": 0
+  },
+  {
+   "anchor": "bb99ef44066c46f2a0a8be9c2e81a581",
+   "evidence_id": "4c7446bc835b4a5791e0ebfd3af4e637",
+   "sim_s": 46.355,
+   "base_xy_m": [
+    0.355,
+    -0.037
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [
+    {
+     "index": 0,
+     "raw": "smooth_drift",
+     "matches": 1,
+     "rays": 4156,
+     "farther": 1845,
+     "rigid_gap_mm": 2.52702864549651
+    }
+   ],
+   "visible_over_point": 1
+  },
+  {
+   "anchor": "bb99ef44066c46f2a0a8be9c2e81a581",
+   "evidence_id": "d20dad34f25e4fab9ffff4f063d10a80",
+   "sim_s": 46.605,
+   "base_xy_m": [
+    0.355,
+    -0.037
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [
+    {
+     "index": 0,
+     "raw": "static",
+     "matches": 1,
+     "rays": 4156,
+     "farther": 2048,
+     "rigid_gap_mm": 3.0782032601678795
+    }
+   ],
+   "visible_over_point": 1
+  },
+  {
+   "anchor": "bb99ef44066c46f2a0a8be9c2e81a581",
+   "evidence_id": "475ab4aa62a440d5bf54c26dacecd470",
+   "sim_s": 46.855,
+   "base_xy_m": [
+    0.355,
+    -0.037
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [
+    {
+     "index": 0,
+     "raw": "static",
+     "matches": 1,
+     "rays": 4156,
+     "farther": 2040,
+     "rigid_gap_mm": 3.0811293689241572
+    }
+   ],
+   "visible_over_point": 1
+  }
+ ],
+ "stop": [],
+ "operations": [
+  {
+   "operation": 1,
+   "tool": "execute_grasp_attempt",
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ]
+  },
+  {
+   "operation": 2,
+   "tool": "execute_grasp_attempt",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  },
+  {
+   "operation": 3,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 4,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 5,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 6,
+   "tool": "place_on_support",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "carry",
+    "lower",
+    "release",
+    "withdraw_vertical",
+    "withdraw"
+   ]
+  }
+ ],
+ "physical": {
+  "block0": {
+   "samples": 6912,
+   "contact_sides_only": 1897,
+   "other_ticks": 0,
+   "initial": [
+    0.38098446780377365,
+    -0.1263624960091419,
+    0.43844582135934923
+   ],
+   "final": [
+    0.35573019637846165,
+    -0.037686077395614186,
+    0.3563562080616792
+   ],
+   "table_ticks": 5015,
+   "table_only_tail": 4.1579999999903094
+  },
+  "block1": {
+   "samples": 6912,
+   "contact_sides_only": 0,
+   "other_ticks": 0,
+   "initial": [
+    0.21404400887283176,
+    -0.0359813046498752,
+    0.3497274430648834
+   ],
+   "final": [
+    0.22379680692647838,
+    -0.035595161409246553,
+    0.3501144066547302
+   ],
+   "table_ticks": 6899,
+   "table_only_tail": 6.850999999984033
+  }
+ },
+ "scope": "Fixed public commands up to the first transport. No autonomous score."
+}

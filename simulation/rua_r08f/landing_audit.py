@@ -1,0 +1,110 @@
+"""Rebuild landing observations from source photographs, never from the force log."""
+import json
+import numpy as np
+from rua_r08m.effects import read
+from rua_r08m.foundation.balance import one
+from .fixtures import CROSSING
+from .drift_probe import frame
+from .follow import pixels
+from .landing_view import LandingView
+from .carry_change import SURFACE_STOP
+
+
+def observed(path,trace):
+    stages=read(path/'stages.json')
+    ops=read(path/'operations.json')
+    results=[]
+    for m in trace:
+        if m['event']!='motion_interval' or m['tool']!='place_on_support' or not m.get('attempt'):
+            continue
+        op=one([r for r in ops if r['attempt_id']==m['attempt']])
+        if 'carry' not in op['stages']:continue
+        rows=[r for r in trace if r['event']=='landing_sample' and r['cid']==m['cid']]
+        cmd=one([r for r in trace if r['event']=='program_component' and r['cid']==m['cid']])
+        args=m['args']
+        sid=args['snapshot_id']
+        assert op['intent']==cmd['args']==args and op['observation_before']==sid
+        start=m['start_s']
+        leg=one([s for s in stages if s['label']=='carry' and s['initial_time']==start])
+        f,at=frame(path,sid)
+        assert at==start and op['operation_number']==m['operation']
+        xy=[args['x_m'],args['y_m']]
+        watch=LandingView(f,sid,at,leg['initial_tcp'],xy)
+        samples=[]
+        for r in rows:
+            a=r['sample']
+            key=a['evidence_id']
+            image,z=pixels(path,key)
+            assert z['call_id']==m['cid'] and z['public']['attempt_id']==m['attempt']==r['attempt']
+            assert z['public']['operation']==m['operation'] and z['public']['phase']=='carry'
+            assert z['sampled_ns']==r['sampled_ns']<=z['published_ns']==r['published_ns']<=r['host_ns']
+            assert start<a['sim_s']==z['public']['sim_s']<=m['returned_s']+1.e-8
+            assert m['first_ns']<=r['host_ns']<=m['returned_ns']
+            assert a==watch.observe(image,key,a['sim_s'],z['T_base_tcp'])
+            samples.append(dict(**a,process_ms=(r['host_ns']-r['read_ns'])*1e-6,shared=r['shared']))
+        row=dict(turn=m['turn'],cid=m['cid'],operation=m['operation'],xy=xy,
+                 begin_s=start,status=op['status'],reason=op.get('reason'),stages=op['stages'],
+                 samples=samples,locked=op['halted'])
+        alerts=[x for x in rows if x['sample']['status']=='new_surface_at_point']
+        if alerts:
+            event=one(alerts)
+            assert event is rows[-1] and not any(s in op['stages'] for s in ('lower','release'))
+            closed=one([x for x in trace if x['event']=='suffix_invalidated' and x['component']==m['cid']])
+            assert closed['parent']==cmd['parent'] and closed['host_ns']>=m['returned_ns']
+            assert not any(x['event']=='program_component' and x['turn']==m['turn'] and
+                           x['host_ns']>event['host_ns'] for x in trace)
+            if not op['halted']:
+                assert op.get('reason')==SURFACE_STOP and op['partial'] and op['status']=='stopped'
+                stop=one([x for x in trace if x['event']=='carry_interrupted' and x['cid']==m['cid']])
+                assert (stop['evidence_id']==event['sample']['evidence_id'] and
+                        stop['state']['sim_s']==leg['finished_time']==m['returned_s'])
+                row.update(stopped_s=m['returned_s'],notice_s=event['sample']['sim_s'],
+                           read_to_stop_ms=1.e-6*(stop['host_ns']-event['host_ns']))
+        else:
+            assert op.get('reason')!=SURFACE_STOP
+        results.append(row)
+    assert sum(len(v['samples']) for v in results)==sum(r['event']=='landing_sample' for r in trace)
+    return results
+
+
+def audit(path,job,report,trace):
+    from .carry_audit import places
+    checks=observed(path,trace)
+    assert not any(x['event'] in ('carry_input','operator_delivered') for x in trace)
+    # Only after recomputation may we inspect the external fixture.
+    file=path/'crossing.jsonl'
+    force=list(map(json.loads,file.read_text().splitlines())) if file.exists() else []
+    if checks:
+        onset=round(checks[0]['begin_s']*1000)
+        ticks=CROSSING[report['binding']['fixture']]
+        assert [v['t_ms'] for v in force]==list(range(onset,onset+min(ticks,len(force))))
+        if not checks[0]['locked']:assert len(force)==ticks
+        assert all(v['run']==path.name and v['body']==1 and v['base_N_Nm']==[1.,0,0,0,0,0] for v in force)
+    else:
+        assert not force
+    for v in checks:
+        if not v.get('stopped_s'):continue
+        alert=v['samples'][-1]
+        prior=one([r for r in trace if r['event']=='program_component' and r['cid']==v['cid']])
+        next_turn=next((x['turn'] for x in trace if x['event']=='stream_send' and x['turn']>v['turn']),None)
+        if next_turn is not None:
+            msg=read(job/'requests'/f'{next_turn}.wire')['messages']
+            parent=one([m for m in msg if m.get('tool_call_id')==prior['parent']])
+            snap=one([x['result'] for x in json.loads(parent['content'])['components'] if x['id']==v['cid']])
+            visible=snap['landing_observation']
+            assert snap['partial'] and not snap['halted'] and snap['reason']==SURFACE_STOP
+            assert visible['historical'] and visible['camera']=='d415'
+            assert all(visible[k]==alert[k] for k in
+                   ('anchor','evidence_id','sim_s','base_xy_m','observed_top_m','observed_span_m','edge_mm'))
+            v['delivered']=next_turn
+        v['old_point']=places(report,v['xy'])
+        nxt=next((r for r in trace if r['event']=='motion_interval' and
+                  r['turn']>v['turn'] and r.get('first_ns')),None)
+        if nxt:
+            resume=one([r for r in trace if r['event']=='carry_resumed' and r['cid']==nxt['cid']])
+            assert nxt['first_ns']<=resume['host_ns']<=nxt['returned_ns']
+            assert resume['timing']['kind']=='landing_changed'
+            v['resumed']=dict(turn=nxt['turn'],tool=nxt['tool'],args=nxt['args'],
+                sim_gap_s=nxt['start_s']-v['stopped_s'],timing=resume['timing'])
+    return dict(carries=checks,environment_ticks=len(force),scope='A confirmed surface over the '
+             'point cancels the descent. Silence does not establish clearance. No full footprint test.')
