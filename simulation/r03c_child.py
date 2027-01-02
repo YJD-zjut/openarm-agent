@@ -46,6 +46,47 @@ def validate(code):
     return tree,funcs
 
 
+class SessionSaved(dict):
+    # Track an explicit overwrite even when the replacement is equal.
+    def __init__(self,seed):
+        super().__init__(seed)
+        self.written=set()
+
+    def __setitem__(self,k,v):
+        self.written.add(k)
+        super().__setitem__(k,v)
+
+
+def portable(value):
+    # No references to a worker, functions, tuples converted to lists,
+    # ambiguous object keys, NaNs, or cyclic data in a persistent variable.
+    if isinstance(value,dict):
+        return all(type(k) is str and portable(v) for k,v in value.items())
+    if type(value) is list:return all(portable(v) for v in value)
+    return type(value) in (str,int,bool,type(None)) or (type(value) is float and math.isfinite(value))
+
+
+def session_changes(env,funcs,saved,before):
+    if env['saved'] is not saved:raise ValueError('saved is the session mapping')
+    changes=dict(saved={},variables={},not_persisted=[])
+    # Object order and JSON type are observable. A nested list may have
+    # been edited via an alias without assigning to the top-level key.
+    for name,value in saved.items():
+        if type(name) is not str or not portable(value):
+            raise ValueError('saved entries require string keys and finite JSON values')
+        if name in saved.written or json.dumps(value,allow_nan=False)!=before['saved'][name]:
+            changes['saved'][name]=value
+    for name,value in env.items():
+        if name.startswith('_') or name in funcs or name in ('saved','result'):continue
+        try:usable=value is not saved and portable(value)
+        except RecursionError:usable=False
+        if not usable:
+            changes['not_persisted'].append(name)
+        elif json.dumps(value,allow_nan=False)!=before['variables'].get(name):
+            changes['variables'][name]=value
+    return changes
+
+
 def run():
     resource.setrlimit(resource.RLIMIT_CPU,(CPU,CPU))
     resource.setrlimit(resource.RLIMIT_AS,(MIB<<20,MIB<<20))
@@ -65,12 +106,24 @@ def run():
         return
     _,funcs=validate('')
     env={'__builtins__':{},**funcs,'saved':data['saved'],'result':None}
+    persistent='cell_variables' in data
+    if persistent:
+        variables=data['cell_variables']
+        if any(not k.isidentifier() or k.startswith('_') or k in env for k in variables):
+            raise ValueError('reserved session variable')
+        before={k:{n:json.dumps(v,allow_nan=False) for n,v in seed.items()}
+                for k,seed in (('saved',data['saved']),('variables',variables))}
+        saved=SessionSaved(data['saved'])
+        env.update(variables,saved=saved)
     assigned=False
     stream=data.get('stream') is True
     while True:
         part=json.loads(input()) if stream else data
         if stream and 'seal' in part:break
         tree,_=validate(part['code'])
+        if persistent and any(isinstance(n,ast.Name) and n.id=='saved' and
+                              isinstance(n.ctx,ast.Store) for n in ast.walk(tree)):
+            raise ValueError('assign saved[key], not the mapping')
         assigned |= any(isinstance(n,ast.Name) and n.id=='result' and isinstance(n.ctx,ast.Store)
                         for n in ast.walk(tree))
         if data.get('echo_value') and tree.body:
@@ -91,6 +144,11 @@ def run():
     if data.get('echo_value') and not assigned and key=='result' and '_echo' in env:
         key='_echo'
     send(result=env[key])
+    if persistent and stream:
+        # Independent bounded frame. Preserve a large valid return even if
+        # the additional state cannot fit the established message limit.
+        if json.loads(input())!={'session_changes':True}:raise ValueError('unsealed state')
+        send(**session_changes(env,funcs,saved,before))
 if __name__=='__main__':
     try:run()
     except Exception as e:send(error=type(e).__name__+': '+str(e)[:180])

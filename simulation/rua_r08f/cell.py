@@ -19,7 +19,7 @@ def _line(msg):
 
 
 class Cell:
-    def __init__(self, cid, saved, deadline, note, *, output_alias=False, limits=None, echo_value=False):
+    def __init__(self, cid, saved, deadline, note, *, output_alias=False, limits=None, echo_value=False, variables=None):
         cpu,mib,seconds,chars=limits or (2,96,5,65536)
         if any(type(k)!=int or k<=0 for k in (cpu,mib,seconds,chars)):
             raise ValueError('sandbox resources')
@@ -31,6 +31,8 @@ class Cell:
         self.arguments=''
         self.p=None
         self.init=dict(stream=True,saved=saved,output_alias=output_alias,echo_value=echo_value)
+        self.changes=None
+        if variables is not None:self.init['cell_variables']=variables
         self.pending=None
         self.chunks=[]
         self.started=0
@@ -130,7 +132,10 @@ class Cell:
             while True:
                 self._advance()
                 if self.pending is None:
-                    return self._exchange(dict(seal=True))
+                    result=self._exchange(dict(seal=True))
+                    if 'result' in result and 'cell_variables' in self.init:
+                        self.changes=self._exchange(dict(session_changes=True))
+                    return result
                 if 'call' not in self.pending:return self.pending
                 self.resume(dispatch,unwrap=unwrap)
         finally:

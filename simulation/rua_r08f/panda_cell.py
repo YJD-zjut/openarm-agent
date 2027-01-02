@@ -26,7 +26,7 @@ def catalogue(tools):
     return {k:v for k,v in table.items() if k!='workspace'}
 
 
-def interface(payload):
+def interface(payload,*,retain_cells=False):
     """Expose the actual method list, once. The old dual interface stays separate."""
     from r01_short import tool
     methods=catalogue(payload['tools'])
@@ -41,6 +41,11 @@ def interface(payload):
         'as history. No imports, attributes or print. Use literals, indexing, get/append, if, for, range, '
         'len, min, max, abs, sum, round, str(scalar), sqrt, sin, cos, atan2 and comprehensions.'+label+limits,
         dict(key=dict(type='string'),code=dict(type='string')),['key','code'])
+    if retain_cells:
+        cell['function']['description']+=(
+            ' Between successfully sealed programs, finite JSON variables and saved["name"] '
+            'persist as separate data copies. Explicit writes win over automatic saved[key]. '
+            'result is per program. No state from a failed program. History is unverified.')
     first,*rest=payload['messages']
     if first['role']!='system':
         raise ValueError('missing task contract')
@@ -54,6 +59,7 @@ def interface(payload):
 
 class Notebook:
     live_statements=False
+    retain_cells=False
     notebook_offered=False
     prefix=None
     pending_cell=None
@@ -61,6 +67,7 @@ class Notebook:
     def __init__(self,*args,**kw):
         super().__init__(*args,**kw)
         self.used=set()
+        if self.retain_cells:self.cell_variables={}
         if not hasattr(self,'program_frames'):
             self.program_frames=[]
         self.foundation=Owner(self.arm.run.name,self.event)
@@ -86,7 +93,7 @@ class Notebook:
         from r01_v2_count import count
         from harness01.context import compact
         from r04b_window import room
-        wire,self.methods=interface(wire)
+        wire,self.methods=interface(wire,retain_cells=self.retain_cells)
         self.event('notebook_menu',live=self.live_statements,methods=list(self.methods),
             digest=sha256(json.dumps(self.methods,sort_keys=True).encode()).hexdigest())
         return dict(wire,max_tokens=room(count(dict(compact(wire),max_tokens=4096))))
@@ -209,6 +216,34 @@ class Notebook:
                    host_ns=monotonic_ns())
         return True
 
+    def _commit_data(self,b,result):
+        """Commit data, never a child interpreter or a command, once after sealing."""
+        if not self.retain_cells:
+            self.saved[b.key]=result['result']
+            return [b.key]
+        changes=b.cell.changes
+        if (not isinstance(changes,dict) or set(changes)!={'saved','variables','not_persisted'}
+                or not all(isinstance(changes[k],dict) for k in ('saved','variables'))
+                or not isinstance(changes['not_persisted'],list)):
+            result['state_error']=(changes or {}).get('error','invalid session state')
+            self.event('cell_state_discarded',parent=b.cid,turn=b.turn,error=result['state_error'])
+            return []
+        writes={b.key:result['result'],**changes['saved']}
+        variables=changes['variables']
+        skipped=changes['not_persisted']
+        # The process has no other RPC. Keep assignment data in local evidence
+        # and only write names to the agent's ordinary receipt.
+        state=dict(saved=writes,variables=variables,not_persisted=skipped)
+        digest=sha256(json.dumps(state,allow_nan=False).encode()).hexdigest()
+        self.event('cell_state',parent=b.cid,turn=b.turn,changes=state,digest=digest,
+                   task=b.task,scope='unverified historical data only')
+        for name in skipped:self.cell_variables.pop(name,None)
+        self.cell_variables.update(variables)
+        self.saved.update(writes)
+        result['stored']=dict(saved=list(writes),variables=list(variables))
+        if skipped:result['not_persisted']=skipped
+        return list(writes)
+
     def accept_cell(self,cid,args):
         cell=self.pending_cell
         if (cell is None or cell.cid!=cid or cell.closed or cell.taken or not envelope(args)
@@ -219,8 +254,7 @@ class Notebook:
                 b.rid!=self.cell_response or b.early and b.sealed!=args):
             raise ValueError('unreconciled cell')
         result=cell.finish(cid,args,partial(self._rpc,b))
-        if 'result' in result and not self.unknown:
-            self.saved[b.key]=result['result']
+        written=[]
         last=result.get('stop',{})
         status=last.get('status','read')
         if self.unknown:
@@ -229,6 +263,10 @@ class Notebook:
             status='interrupted'
         elif 'error' in result and not last and not b.trail:
             status='not_started'
+        if ('result' in result and not self.unknown and (not self.retain_cells or
+                (status=='read' and not last and 'error' not in result and not self.log.inflight
+                 and not self.foundation.isolated and self.active_task_event==b.task))):
+            written=self._commit_data(b,result)
         self.event('program_closed',turn=b.turn,parent=cid,early=b.early,host_ns=monotonic_ns(),
                    children=[v['call_id'] for v in b.trail],error=result.get('error'))
         self.prefix=None
@@ -238,5 +276,7 @@ class Notebook:
             from rua_r05.asset_access import remember_write
             if not hasattr(self,'asset_writers'):
                 self.asset_writers={}
-            remember_write(self.asset_writers,self.saved,b.key,cid,b.entry,r)
+            for key in written:
+                record=dict(r,output=dict(result=self.saved[key])) if self.retain_cells else r
+                remember_write(self.asset_writers,self.saved,key,cid,b.entry,record)
         return r
