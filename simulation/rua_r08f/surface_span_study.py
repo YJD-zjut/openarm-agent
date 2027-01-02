@@ -8,7 +8,7 @@ from .surface_span import ends,measure
 from .gap_audit import records
 
 
-def optical(tag):
+def optical(tag,*,grid=False):
     h,d,get=records(tag)
     ops=json.loads(get('operations.json'))
     receipts={}
@@ -35,7 +35,7 @@ def optical(tag):
                     get('feedback/'+b['evidence_id']+'/'+file)
             trace=[]
             start=perf_counter()
-            report=measure(d,bound,details=trace)
+            report=measure(d,bound,details=trace,grid=grid)
             cost=perf_counter()-start
             check_sensor(report)
             rows.append(dict(lift=before['operation'],place=n,cid=key,turn=call['i'],
