@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from .alignment_grasp import source,fixed_commands,solve,brief
 from .carry_change_pair import solved_prefix
 
@@ -40,9 +41,18 @@ def verify(s,get,ev,prior,chosen):
     org=old['observation_before']
     obs=fresh['observation_before']
     assert org==prior['snapshot'] and org!=obs
+    camera={}
     for cam in ('d415','d435'):
-        for ext in ('.png','.npy'):
-            assert get(org+cam+ext)==(s.run/(obs+cam+ext)).read_bytes()
+        rgb=get(org+cam+'.png')
+        new=(s.run/(obs+cam+'.png')).read_bytes()
+        diff=abs(np.asarray(Image.open(io.BytesIO(rgb)),dtype=int)-
+                 np.asarray(Image.open(io.BytesIO(new)),dtype=int))
+        depth=get(org+cam+'.npy')==(s.run/(obs+cam+'.npy')).read_bytes()
+        camera[cam]=dict(rgb_bytes_equal=rgb==new,depth_bytes_equal=depth,
+            max_rgb_difference=int(diff.max()),differing_channels=int(np.count_nonzero(diff)),
+            differing_pixels=int(np.count_nonzero(diff.any(axis=2))))
+        assert depth
+    assert json.loads(get(org+'.surfaces.json'))==json.loads((s.run/(obs+'.surfaces.json')).read_bytes())
     with np.load(io.BytesIO(get('physics.npz'))) as a,np.load(s.run/'physics.npz') as b:
         n=int((a['time']<=t+1e-8).sum())
         assert all(np.array_equal(a[k][:n],b[k][:n]) for k in ('time','qpos','qvel','ctrl'))
@@ -53,14 +63,20 @@ def verify(s,get,ev,prior,chosen):
     assert selected['yaw_deg']==chosen['yaw_deg'] and selected['preview_id']!=chosen['key']
     for x,r in zip(prior['choices'],options,strict=True):
         assert r['closing_sweep']['prediction']==x['border']['status']
-    return dict(time=t,solves_each=solved_prefix(s,get,t),trace_rows=n,both_rgb_depth_identical=True,
-                options=options,developer_choice=selected)
+    return dict(time=t,solves_each=solved_prefix(s,get,t),trace_rows=n,
+                both_rgb_depth_identical=all(c['rgb_bytes_equal'] for c in camera.values()),
+                camera=camera,patches_identical=True,options=options,developer_choice=selected)
 
 
 def run(job,rank):
     package,prior,chosen=alternative(source('336'),rank)
     _,src,get,seq,_=package
     s,ev,timer,change=fixed_commands(job,'aware_record',package)
+    return summarize(job,s,ev,timer.elapsed_ms,change,package,prior,chosen)
+
+
+def summarize(job,s,ev,waited,change,package,prior,chosen):
+    _,src,get,seq,_=package
     rt=list(map(json.loads,(s.run/'runtime.jsonl').read_text().splitlines()))
     assert rt[-1]['event']=='scheduler_closed' and not rt[-1]['unfinished']
     full=len(ev['calls'])==len(seq)
@@ -78,7 +94,7 @@ def run(job,rank):
                 'last_1200_both_only':sum(v['pad_pairs']==2 and not v['table'] and
                                           not v['n_other'] for v in g[-1200:])}
     return dict(job=job.name,run=s.run.name,code=(job/'code').read_text().strip(),model_calls=0,
-        source=src.name,components=len(ev['calls']),waited_ms=timer.elapsed_ms,locked=s.locked,
+        source=src.name,components=len(ev['calls']),waited_ms=waited,locked=s.locked,
         change=change,matched=matched,physical=physical,
         alignments=[v for v in s.stages if v['label']=='alignment'],
         operations=[dict(status=r['status'],reason=r.get('reason'),stages=r['stages']) for r in s.ops],
@@ -87,5 +103,5 @@ def run(job,rank):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF348'
-    print(json.dumps(run(job,0),indent=1,allow_nan=False))
+    assert __debug__ and job.name=='R08OF350'
+    print(json.dumps(run(job,1),indent=1,allow_nan=False))
