@@ -96,6 +96,7 @@ class Notebook:
         wire,self.methods=interface(wire,retain_cells=self.retain_cells)
         self.event('notebook_menu',live=self.live_statements,methods=list(self.methods),
             digest=sha256(json.dumps(self.methods,sort_keys=True).encode()).hexdigest())
+        if getattr(self,'stable_directory',False):return self.place_index(wire)
         return dict(wire,max_tokens=room(count(dict(compact(wire),max_tokens=4096))))
 
     def parse_calls(self,choice,snapshot,*,spatial):

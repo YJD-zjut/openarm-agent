@@ -5,10 +5,26 @@ check. Here receipts and returned images replace world and step privileges.
 """
 from hashlib import sha256
 import json
+import re
 from rua_r05.archive_prompt import restricted,LIMITED
 
 
-def current_replies(wire):
+def sensor_capture(value):
+    """Normalize only delivery time on a bound Panda historical measurement."""
+    if (not isinstance(value,dict) or value.get('status')!='read'
+            or value.get('action_snapshot') is not False):return value
+    s=value.get('source')
+    if (not isinstance(s,dict) or s.get('body')!='Panda'
+            or not re.fullmatch(r'[0-9a-f]{32}',str(s.get('run','')))
+            or not re.fullmatch(r'sha256:[0-9a-f]{64}',str(s.get('evidence','')))
+            or not all(type(s.get(k)) is int and s[k]>=0 for k in ('step','capture_ns','received_ns'))
+            or s['capture_ns']>s['received_ns'] or type(s.get('sim_s')) not in (int,float)
+            or not isinstance(s.get('state'),dict) or not isinstance(s.get('views'),dict)):
+        return value
+    return dict(value,source={k:v for k,v in s.items() if k!='received_ns'})
+
+
+def current_replies(wire,*,capture_identity=False):
     """Only the current exchange, excluding the projected history index."""
     if not restricted(wire):return None
     msgs=wire['messages']
@@ -20,8 +36,10 @@ def current_replies(wire):
     replies=[m for m in msgs[start+1:] if m['role']=='tool']
     if [m.get('tool_call_id') for m in replies]!=ids:return None
     keys=set()
-    for r in replies:
+    for q,r in zip(queries,replies,strict=True):
         value=json.loads(r['content'])
+        if capture_identity and q.get('function',{}).get('name')=='sensor_history':
+            value=sensor_capture(value)
         # last_receipt wraps exactly the existing isolation result.
         if (isinstance(value,dict) and set(value)=={'status','historical','record'}
                 and value['status']=='read' and value['historical'] is True):
@@ -39,12 +57,13 @@ def current_replies(wire):
 
 
 class Reads:
-    def __init__(self):
+    def __init__(self,*,capture_identity=False):
+        self.capture_identity=capture_identity
         self.seen=set()
         self.streak=0
 
     def proposal(self,wire):
-        keys=current_replies(wire)
+        keys=current_replies(wire,capture_identity=self.capture_identity)
         if not keys:return None
         return dict(keys=keys,repeated=self.streak+1 if keys<=self.seen else 0,
                     fresh=len(keys-self.seen))
@@ -96,7 +115,8 @@ class ArchiveProgress:
         from r01_v2_count import count
         from harness01.context import compact
         from r04b_window import room,SLACK,WINDOW
-        if not hasattr(self,'archive_reads'):self.archive_reads=Reads()
+        if not hasattr(self,'archive_reads'):
+            self.archive_reads=Reads(capture_identity=getattr(self,'capture_identity',False))
         info=self.archive_reads.proposal(wire)
         if info is None:return wire
         copy=annotate(wire,info,self.diagnostic)
@@ -115,16 +135,16 @@ class ArchiveProgress:
                        signatures=sorted(info['keys']))
 
 
-def audit():
+def audit(tag='SF254',*,capture_identity=False):
     from .approach_review import sealed,check,lines,run_dir
     from pathlib import Path
-    d=run_dir('SF254')
-    fixed=sealed(d,Path('rua_r08f/F254'))
+    d=run_dir(tag)
+    fixed=sealed(d,Path('rua_r08f')/tag[1:])
     events=lines(fixed(next(d.glob('?'*32+'.jsonl')).name))
     i=next(i for i,e in enumerate(events) if e['kind']=='isolated')
     accepted=[e for e in events[i:] if e['kind']=='delivery' and e['accepted_response']]
     turns=[e['turn'] for e in events[i:] if e['kind']=='charge']
-    seen=Reads()
+    seen=Reads(capture_identity=capture_identity)
     rows=[]
     for t,delivery in zip(turns,accepted,strict=True):
         raw=fixed(f'{t}.wire').read_bytes()
