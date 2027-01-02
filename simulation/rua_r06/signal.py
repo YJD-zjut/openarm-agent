@@ -6,6 +6,7 @@ PROFILES={('--r06-'+key,):key for key in ('cue','other','late','transfer','aircu
 # Diagnostic CLI only. Normal '--signal steady' still uses the one-argument OSC worker.
 PROFILES[('--r06-steady','--r08f-s005-joint')]='steady'
 PROFILES[('--r06-steady','--r08f-f014-joint')]='steady'
+PROFILES[('--r06-steady','--r08f-ora-level')]='steady'
 
 
 class SignalClock(SensorClock):

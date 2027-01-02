@@ -34,6 +34,8 @@ def check_worker(arm):
     if arm.worker_flags not in ((FLAG,),(CLOCK,),(SENSOR,),(DIRECTED,),*CUES,*PROFILES) or not arm.isolated_r01 or not arm.window46:
         raise ValueError('continuous session binding')
     meta=json.loads((arm.run/'re_window.json').read_bytes())
+    if meta.get('ora_level',False) is not ('--r08f-ora-level' in arm.worker_flags):
+        raise ValueError('level transfer profile mismatch')
     if meta.get('signal')!=PROFILES.get(arm.worker_flags):
         raise ValueError('signal profile mismatch')
     if meta.get('clock_step')!=(75 if arm.worker_flags not in ((FLAG,),(SENSOR,),(DIRECTED,),*PROFILES) else None):
