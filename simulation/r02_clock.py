@@ -42,7 +42,8 @@ class Clock:
                 fields[name+'_T']=cu.get_camera_extrinsic_matrix(sim,name)
                 fields[name+'_K']=cu.get_camera_intrinsic_matrix(sim,name,384,384)
             tmp=self.out/'tap.tmp.npz'
-            np.savez(tmp,**fields)
+            save=np.savez_compressed if getattr(self,'compress_packets',False) else np.savez
+            save(tmp,**fields)
             tmp.rename(self.out/self.packet_name(count))
             self.record('publish',count,t)
         self.previous=pos,t

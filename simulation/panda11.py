@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False,ora_descent=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False,ora_descent=False,full_lower=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -39,6 +39,10 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         from r03re_window import bind
         if not isolated or not first:raise ValueError('isolated only')
         bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
+    if full_lower:
+        if not (ora_level and ora_hold and not ora_descent):
+            raise ValueError('isolated full-matrix descent only')
+        from rua_r08f import osc_mode
     if ora_descent and not (ora_level and ora_hold):
         raise ValueError('isolated descent comparison only')
     if ora_level or ora_hold:
@@ -78,6 +82,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
             from rua_r06.signal import SignalClock
             if not directed or boxes not in ('R05W','R07W','R08X','R08Y','R08Z'):raise ValueError('signal fixture binding')
             clock=SignalClock(out,signal)
+            clock.compress_packets=full_lower
         else:
             clock=SensorClock(out)
     if loaded_clock:
@@ -99,7 +104,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}),**({'ora_descent':True} if ora_descent else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}),**({'ora_descent':True} if ora_descent else {}),**({'full_lower':True,'packets':'deflate'} if full_lower else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -402,7 +407,13 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 from r03f_damping import corrected
                                 v=env.sim.data.get_site_xvelp('gripper0_grip_site')
                                 u=corrected(env.robots[0].controller,scope.width*scope.m.opt.timestep,v,u)
-                            step(np.r_[u, angular, 0. if pulse else g])
+                            command=np.r_[u, angular, 0. if pulse else g]
+                            if full_lower and osc_mode.applies(action,cmd,paced=paced,pulse=pulse):
+                                saturation=osc_mode.full_step(env.robots[0],step,command)
+                                clock.record('full_lower',count,float(env.sim.data.time),execution=key[0],
+                                             saturation=saturation)
+                            else:
+                                step(command)
                             servo.record(b, u, state()["eef"] - prior)
                             if 'watch_pixel' in cmd and brake is None:
                                 from r04b_watchdog import observe
@@ -506,6 +517,7 @@ if __name__ == "__main__":
                ora_level='--r08f-ora-level' in sys.argv[4:],
                ora_hold='--r08f-ora-hold' in sys.argv[4:],
                ora_descent='--r08f-ora-descent' in sys.argv[4:],
+               full_lower='--r08f-full-lower' in sys.argv[4:],
                joint_diagnostic={('--r06-steady','--r08f-s005-joint'):'R08Y',
                                  ('--r06-steady','--r08f-f014-joint'):'R08Z'}.get(tuple(sys.argv[4:])))
         sys.exit(0)

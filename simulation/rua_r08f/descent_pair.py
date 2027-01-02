@@ -17,7 +17,11 @@ class Descent(Profile):
     worker_flags=Profile.worker_flags+('--r08f-ora-descent',)
 
 
-CASES={'R08F274':Profile,'R08F275':Descent}
+class Full(Profile):
+    worker_flags=Profile.worker_flags+('--r08f-full-lower',)
+
+
+CASES={'R08F274':Profile,'R08F275':Descent,'R08F285':Full}
 
 
 def parent():
@@ -130,7 +134,16 @@ def score(p):
     check([v['execution'] for v in refs]==([b[7]['receipt']['execution']] if CASES[tag] is Descent else []),
           'adapter')
     cmd=a[-1]['cmd']
-    if CASES[tag] is Descent:
+    monitor=[v for v in lines(p/'clock.jsonl') if v['kind']=='full_lower']
+    if CASES[tag] is Full:
+        x=b[7]
+        check(all(v['execution']==x['receipt']['execution'] and v['saturation']['substeps']==25
+                  for v in monitor),'torque accounting')
+        if x['receipt']['status']=='segment_finished':
+            check([v['step'] for v in monitor]==list(range(122,x['end']+1)),'interval')
+    else:
+        check(not monitor,'unexpected full matrix')
+    if CASES[tag] is not Profile:
         check(cmd==b[7]['cmd'],'goal changed')
     else:
         start,=[r['eef'] for r in lines(p/'clock.jsonl') if r['kind']=='sample' and r['step']==121]
@@ -146,6 +159,7 @@ def score(p):
     measured=path(p,stop,cmd['xyz'])
     check(all(max(map(abs,r['translation']))<=.24000001 for r in measured['samples'][1:]),'pace')
     return dict(run=p.name,tag=tag,source=root.name,trace_through_121=sha256(b''.join(trace[:121])).hexdigest(),
+        **({'matrix_monitor':monitor} if monitor else {}),
         quarantine=q,reference=refs,original=path(root,175,cmd['xyz']),descent=measured,
         confirmed_steps=closed[-1]['end'],locked=ev[-1]['locked'],confirmed=placement(rows,19),
         yellow_end=rows[-1]['objects']['19']['xyz'],last_tcp=rows[-1]['tcp'],last_fingers=rows[-1]['fingers'],
