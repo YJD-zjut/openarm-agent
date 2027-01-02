@@ -1,0 +1,277 @@
+{
+ "job": "R08OF329",
+ "run": "86360e41a2c6421191c6374a7a1c22c3",
+ "code": "466752bbbe92542a53c9b1dd7d18aa219ccbbff4",
+ "fixture": "area_long",
+ "source": "91e8f0d293bd4d3495f58266c1b00188",
+ "model_calls": 0,
+ "components": 20,
+ "matched": {
+  "through_s": 45.85499999998383,
+  "solves_each": {
+   "block0": 45855,
+   "block1": 45855
+  },
+  "trace": {
+   "prefix": 4585,
+   "prefix_exact": {
+    "time": true,
+    "qpos": true,
+    "qvel": true,
+    "ctrl": true
+   },
+   "entire_trace_exact": {
+    "time": false,
+    "qpos": false,
+    "qvel": false,
+    "ctrl": false
+   },
+   "same_s": true,
+   "same_start": true,
+   "same_goal": true
+  }
+ },
+ "waited_ms": 34061,
+ "change": {
+  "turn": 16,
+  "name": "place_on_support",
+  "current": {
+   "status": "stopped",
+   "reason": "visible_surface_entered_landing_area",
+   "error": null,
+   "halted": false,
+   "partial": true,
+   "operation_number": 6,
+   "stages": [
+    "carry"
+   ]
+  }
+ },
+ "locked": false,
+ "impulse_ticks": 135,
+ "observed": [
+  {
+   "anchor": "db0d98f8ec0042ba973e4afa8f910932",
+   "evidence_id": "f595561ead624b2183c93f5378f2b090",
+   "sim_s": 46.105,
+   "base_xy_m": [
+    0.355,
+    -0.037
+   ],
+   "previous_table_observed": true,
+   "status": "unresolved",
+   "candidates": [
+    {
+     "index": 0,
+     "current": 0,
+     "rays": 4156,
+     "farther": 1008,
+     "rigid_gap_mm": 1.1524807864865942,
+     "expected_travel_mm": 27.539957320838788
+    }
+   ],
+   "co_moving": [
+    [
+     0,
+     0
+    ]
+   ],
+   "other_changes": []
+  },
+  {
+   "anchor": "db0d98f8ec0042ba973e4afa8f910932",
+   "evidence_id": "b289cc5f4ae6472d80f6ac29dbfea2df",
+   "sim_s": 46.355,
+   "base_xy_m": [
+    0.355,
+    -0.037
+   ],
+   "previous_table_observed": true,
+   "status": "new_surface_in_landing_area",
+   "candidates": [
+    {
+     "index": 0,
+     "current": 0,
+     "rays": 4156,
+     "farther": 1845,
+     "rigid_gap_mm": 2.527028645496515,
+     "expected_travel_mm": 78.28468930065848
+    },
+    {
+     "index": 1,
+     "current": 1,
+     "rays": 4098,
+     "farther": 4098,
+     "rigid_gap_mm": 168.46656511739448,
+     "expected_travel_mm": 58.51850365121863
+    }
+   ],
+   "co_moving": [
+    [
+     0,
+     0
+    ]
+   ],
+   "other_changes": [
+    [
+     1,
+     1
+    ]
+   ],
+   "source_index": 1,
+   "observed_top_m": [
+    0.3431324135098668,
+    -0.030549414054507597,
+    0.37996417622127254
+   ],
+   "observed_span_m": [
+    0.0481130473998476,
+    0.04833445954248414
+   ],
+   "edge_mm": -12.8,
+   "shared_cells": 139,
+   "interior_cells": 79,
+   "grid_mm": 3.125
+  }
+ ],
+ "stop": [
+  {
+   "event": "carry_interrupted",
+   "run": "86360e41a2c6421191c6374a7a1c22c3",
+   "turn": 16,
+   "cid": "a5a7eac865484fbf91b6396d88f39aea",
+   "attempt": "d442f73eac8840928c764a05b9ea3c36",
+   "operation": 6,
+   "evidence_id": "b289cc5f4ae6472d80f6ac29dbfea2df",
+   "state": {
+    "sim_s": 46.95499999998127,
+    "q": [
+     1.1741358095076766,
+     0.18499290356039216,
+     -1.2311887931868493,
+     1.0658142024186341,
+     1.08592103117057,
+     -0.7414572380013614,
+     -1.56751177862069
+    ],
+    "dq": [
+     -0.00015839192408386495,
+     0.0002376090542538926,
+     -0.00010859971991859661,
+     4.868178641615094e-05,
+     -0.00010293205174657382,
+     -0.00021628561111098563,
+     -0.0002343142565595837
+    ],
+    "ctrl": [
+     1.1746639419634228,
+     0.1849147347366848,
+     -1.2308496885516795,
+     1.065959497729801,
+     1.0851486185557657,
+     -0.7419202911628779,
+     -1.5673170509300278
+    ],
+    "slide_m": 0.024453836505301804,
+    "tcp": [
+     0.35473600491776996,
+     -0.03700248114471139,
+     0.45319796684446717
+    ]
+   },
+   "slide_command_m": 0.012,
+   "host_ns": 31828347863048
+  }
+ ],
+ "operations": [
+  {
+   "operation": 1,
+   "tool": "execute_grasp_attempt",
+   "status": "stopped",
+   "reason": "visual_target_changed",
+   "stages": [
+    "approach"
+   ]
+  },
+  {
+   "operation": 2,
+   "tool": "execute_grasp_attempt",
+   "status": "completed",
+   "reason": null,
+   "stages": [
+    "approach",
+    "inspect",
+    "alignment",
+    "close",
+    "lift"
+   ]
+  },
+  {
+   "operation": 3,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 4,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 5,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "bounded_transport_search_failed",
+   "stages": []
+  },
+  {
+   "operation": 6,
+   "tool": "place_on_support",
+   "status": "stopped",
+   "reason": "visible_surface_entered_landing_area",
+   "stages": [
+    "carry"
+   ]
+  }
+ ],
+ "physical": {
+  "block0": {
+   "samples": 1100,
+   "contact_sides_only": 1100,
+   "other_ticks": 0,
+   "initial": [
+    0.38098446780377365,
+    -0.1263624960091419,
+    0.43844582135934923
+   ],
+   "final": [
+    0.35542947302095446,
+    -0.03699268596142344,
+    0.43746000735107593
+   ],
+   "table_ticks": 0,
+   "table_only_tail": null
+  },
+  "block1": {
+   "samples": 1100,
+   "contact_sides_only": 0,
+   "other_ticks": 0,
+   "initial": [
+    0.21404400887283176,
+    -0.0359813046498752,
+    0.3497274430648834
+   ],
+   "final": [
+    0.3442883816409789,
+    -0.030636887312783332,
+    0.3548950125023595
+   ],
+   "table_ticks": 977,
+   "table_only_tail": 0.7279999999983033
+  }
+ },
+ "scope": "Fixed public commands up to the first transport. No autonomous score."
+}

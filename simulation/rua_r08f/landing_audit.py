@@ -6,6 +6,7 @@ from .fixtures import CROSSING,AREA_CROSSING
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
+from .cell_view import exact
 from .carry_change import SURFACE_STOP,AREA_STOP
 
 
@@ -43,7 +44,7 @@ def observed(path,trace,*,area=False):
             assert z['sampled_ns']==r['sampled_ns']<=z['published_ns']==r['published_ns']<=r['host_ns']
             assert start<a['sim_s']==z['public']['sim_s']<=m['returned_s']+1.e-8
             assert m['first_ns']<=r['host_ns']<=m['returned_ns']
-            assert a==watch.observe(image,key,a['sim_s'],z['T_base_tcp'])
+            assert exact(a,watch.observe(image,key,a['sim_s'],z['T_base_tcp']))
             samples.append(dict(**a,process_ms=(r['host_ns']-r['read_ns'])*1e-6,shared=r['shared']))
         row=dict(turn=m['turn'],cid=m['cid'],operation=m['operation'],xy=xy,
                  begin_s=start,status=op['status'],reason=op.get('reason'),stages=op['stages'],
