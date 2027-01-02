@@ -1,4 +1,4 @@
-"""F333. Re-evaluate sealed relative requests. No controller or simulator step."""
+"""F333/334. Re-evaluate sealed relative requests. No controller or simulator step."""
 import io
 import json
 import os
@@ -74,7 +74,7 @@ def review():
         hi=np.searchsorted(time,t)
         assert 0<=lo<=hi<len(time)
         results=[check(m,arm,qpos[k,18:],start,a) for k in (lo,hi)]
-        original=op['reason'] or op['status']
+        original=op.get('reason') or op['status']
         rows.append(dict(attempt=op['attempt_id'],op=n,translation_m=a['translation_m'],
               rotation_rad=a['rotation_vector_rad'],frame=a['frame'],start_s=t,
               neighbours_s=[time[lo],time[hi]],max_pose_component_span=float(
@@ -88,7 +88,7 @@ def review():
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF333'
+    assert __debug__ and job.name=='R08OF334'
     # Keep OMPL's native progress stream out of the JSON report.
     with os.fdopen(os.dup(1),'w') as out:
         os.dup2(2,1)
