@@ -31,16 +31,21 @@ def observation(packet):
             return
         if c['tool']!='get_robot_snapshot':
             continue
-        s=measured(r)
-        clock=r.get('clock') or {}
-        slider=r.get('measured_slider_m')
-        p=r.get('tcp_position_base_m') or {}
-        if (s and clock.get('source')=='simulation' and exact(s[1],clock.get('sample_s'))
-                and r.get('snapshot_id') and c.get('images')==2
-                and all(type(x) in (int,float) and math.isfinite(x)
-                        for x in (slider,p.get('x'),p.get('y'),p.get('z')))):
-            return s
-        return
+        return sample(c)
+
+
+def sample(c):
+    r=c['result']
+    s=measured(r)
+    clock=r.get('clock') or {}
+    slider=r.get('measured_slider_m')
+    p=r.get('tcp_position_base_m') or {}
+    if (s and clock.get('source')=='simulation' and exact(s[1],clock.get('sample_s'))
+            and r.get('snapshot_id') and c.get('images')==2
+            and all(type(x) in (int,float) and math.isfinite(x)
+                    for x in (slider,p.get('x'),p.get('y'),p.get('z')))):
+        return s
+    return
 
 
 def confirmed(run,parent):
@@ -76,23 +81,35 @@ def confirmed(run,parent):
         return old
 
 
-def roll(run,bound,out,changed):
+def roll(run,bound,out,changed,*,linked=False):
     """Called inside clearance_view after receipt, child and call binding.
 
     Keep the immediately delivered response, previous task indexes, images
     and all parent outputs. A later observation must advance physical time or
     operation count without reversing either. Never compress on turn count.
     """
-    later=None
+    if linked:
+        from .linked_window import before_write,follows,stationary
+    later=next_stop=newer=None
     for i,key,value in reversed(bound):
-        snap=observation(value)
-        if snap is not None:
-            later=snap
+        after=later
+        cut=observation(value)
+        stopped=None
+        if linked:
+            stopped=stationary(run,value)
+            if follows(stopped,next_stop,value,newer):
+                after=next_stop
+            next_stop,newer=stopped,value
+            if stopped:
+                cut=before_write(value,stopped)
+        if cut is not None:
+            later=cut
+        if after is None or key in changed or (cut and not stopped):
             continue
-        if later is None or key in changed:
+        if linked and archived(value) and not stopped:
             continue
-        old=confirmed(run,value)
-        if not old or old==later or old[0]>later[0] or old[1]>later[1]:
+        old=stopped or confirmed(run,value)
+        if not old or old==after or old[0]>after[0] or old[1]>after[1]:
             continue
         packet=json.loads(out[i]['content'])
         if not (exact(packet,value) or eligible(value) and exact(packet,display(key,value,mode='receipts'))):
@@ -103,6 +120,8 @@ def roll(run,bound,out,changed):
         for k in ('stages','intent','observation_before','actual_base','support_map','body_only_samples',
                   'surface_tracking','wrist_evidence','archived_frames','elapsed','placement_bound','landing_observation'):
             if k in r:brief[k]=r[k]
+        if stopped and not archived(value):
+            brief['tcp_position_base_m']={k:row[3] for k,row in zip('xyz',r['body']['end_tcp'])}
         brief['observed_end_s']=old[1]
         if r.get('execution_guard_state') is not None:brief['locked_at_end']=False
         c['result']=brief

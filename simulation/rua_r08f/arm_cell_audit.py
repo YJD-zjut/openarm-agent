@@ -29,7 +29,7 @@ def motion_evidence(path,begin,end,seal,x):
     return out
 
 
-def verify_views(hist,messages,run,tasks,changes,*,measured=False,rolling=False):
+def verify_views(hist,messages,run,tasks,changes,*,measured=False,rolling=False,linked=False):
     """Recreate every projected tool message, without accepting arbitrary summaries.
 
     Image retention and notebook text are handled separately. Neither can
@@ -45,7 +45,7 @@ def verify_views(hist,messages,run,tasks,changes,*,measured=False,rolling=False)
     base=cells(journal(source,s.receipts),s.receipts,mode='receipts')
     projected,ids=task_view(source,base,s.receipts,s.issued)
     assert ids==tasks
-    out,ids=probe_view(source,projected,s.receipts,s.issued,run=run,measured=measured,rolling=rolling)
+    out,ids=probe_view(source,projected,s.receipts,s.issued,run=run,measured=measured,rolling=rolling,linked=linked)
     assert ids==changes
     verified=[]
     for prior,a,b in zip(source,out,messages,strict=True):
@@ -70,7 +70,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     assert len(turns)==len(query('stream_send'))==len(query('stream_end'))
     projected={}
     if binding.get('geometry') in ('inspection','observed'):
-        run=path.name if binding['history'] in ('event_window','measured_window','rolling_window') else None
+        run=path.name if binding['history'] in ('event_window','measured_window','rolling_window','linked_window') else None
         hist=read(path/'history.json')
         originals={v['id']:v['result'] for v in ev['calls']}
         from .cell_view import exact
@@ -82,8 +82,9 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
             if not updates:continue
             projected[i]=verify_views(hist,read(path/f'{i}.request.json')['messages'],run,
                                       one(query('task_window',turn=i))['parents'],one(updates)['parents'],
-                                      measured=binding['history'] in ('measured_window','rolling_window'),
-                                      rolling=binding['history']=='rolling_window')
+                                      measured=binding['history'] in ('measured_window','rolling_window','linked_window'),
+                                      rolling=binding['history'] in ('rolling_window','linked_window'),
+                                      linked=binding['history']=='linked_window')
     seen=set()
     sealed=[]
     cells=[]
@@ -186,7 +187,7 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                         row['all_tool_views_verified']=len(projected[next_turn])
                     else:
                         fmt='receipts' if binding['history'] in ('receipts','vision_window','task_window',
-                                                                 'current_window','event_window','measured_window','rolling_window') else 'index'
+                                                                 'current_window','event_window','measured_window','rolling_window','linked_window') else 'index'
                         assert exact(view,display(parent,receipt,mode=fmt))
                     row['condensed_next']=True
                 row['next_actor']=next_turn

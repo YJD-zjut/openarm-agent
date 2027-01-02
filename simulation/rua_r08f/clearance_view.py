@@ -94,7 +94,7 @@ def view(v,snap,cid,*,offsets=False):
     return data
 
 
-def _project(hist,messages,receipts,issued,run,measured,rolling):
+def _project(hist,messages,receipts,issued,run,measured,rolling,linked):
     if len(hist)!=len(messages):return messages,[]
     seen=set()
     previous=None
@@ -160,12 +160,12 @@ def _project(hist,messages,receipts,issued,run,measured,rolling):
             retire(run,bound,out,changed)
         if rolling:
             from .rolling_window import roll
-            roll(run,bound,out,changed)
+            roll(run,bound,out,changed,linked=linked)
     return out,changed
 
 
-def project(hist,messages,receipts,issued,*,run=None,measured=False,rolling=False):
+def project(hist,messages,receipts,issued,*,run=None,measured=False,rolling=False,linked=False):
     try:
-        return _project(hist,messages,receipts,issued,run,measured,rolling)
+        return _project(hist,messages,receipts,issued,run,measured,rolling,linked)
     except (ArithmeticError,ValueError,TypeError,KeyError,AttributeError,IndexError,cv2.error):
         return messages,[]

@@ -13,10 +13,11 @@ from .clearance_view import project
 from .event_window import measured_stop
 
 
-def recompute(tag,*,rolling=False):
+def recompute(tag,*,rolling=False,linked=False):
+    assert not linked or rolling
     h,d,get=records(tag)
     hist=json.loads(get('history.json'))
-    assert h['binding']['history']==('measured_window' if rolling else 'event_window')
+    assert h['binding']['history']==('rolling_window' if linked else 'measured_window' if rolling else 'event_window')
     before_tokens=after_tokens=0
     total=len(list(d.glob('*.request.json')))
     rows=[]
@@ -30,9 +31,9 @@ def recompute(tag,*,rolling=False):
         s=session(source)
         base=cells(journal(source,s.receipts),s.receipts,mode='receipts')
         start,ids=tasks(source,base,s.receipts,s.issued)
-        original,indices=project(source,start,s.receipts,s.issued,run=d.name,measured=rolling)
-        verify_views(source,before,d.name,ids,indices,measured=rolling)
-        variant,updated=project(source,start,s.receipts,s.issued,run=d.name,measured=True,rolling=rolling)
+        original,indices=project(source,start,s.receipts,s.issued,run=d.name,measured=rolling,rolling=linked)
+        verify_views(source,before,d.name,ids,indices,measured=rolling,rolling=linked)
+        variant,updated=project(source,start,s.receipts,s.issued,run=d.name,measured=True,rolling=rolling,linked=linked)
         if variant==original:
             after_tokens+=rec['expected']
             continue
@@ -64,9 +65,11 @@ def recompute(tag,*,rolling=False):
                     assert exact(brief.get(k),src.get(k)),k
                 if rolling:
                     for k in ('observation_before','surface_tracking','wrist_evidence','elapsed',
-                              'placement_bound','archived_frames','refresh_required'):
+                              'placement_bound','archived_frames','refresh_required','landing_observation'):
                         assert exact(brief.get(k),src.get(k)),k
                     assert brief['observed_end_s']==src['body_measurement']['sim_time']
+                    if linked and 'tcp_position_base_m' in brief and not src.get('motion_readback'):
+                        assert [brief['tcp_position_base_m'][k] for k in 'xyz']==[row[3] for row in src['body']['end_tcp'][:3]]
                     if src.get('motion_readback'):
                         m=src['motion_readback']
                         new_m=brief['motion_readback']
@@ -79,7 +82,7 @@ def recompute(tag,*,rolling=False):
                 detail.append(dict(tool=old['tool'],id=c,operation=src.get('operation_number')))
             changes.append(dict(index=j,key=key,children=detail))
             after[j]=b
-        verify_views(source,after,d.name,ids,updated,measured=True,rolling=rolling)
+        verify_views(source,after,d.name,ids,updated,measured=True,rolling=rolling,linked=linked)
         assert hashes(before)==hashes(after)==rec['image_sha']
         wire,cost=adapt(dict(q,messages=after))
         assert sha256(enc(q)).hexdigest()==rec['input_sha']
@@ -94,10 +97,11 @@ def recompute(tag,*,rolling=False):
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name in ('R08OF320','R08OF323')
-    rolling=job.name=='R08OF323'
-    tags=('321',) if rolling else ('319','314','309')
+    assert __debug__ and job.name in ('R08OF320','R08OF323','R08OF331')
+    linked=job.name=='R08OF331'
+    rolling=linked or job.name=='R08OF323'
+    tags=('322','324','330') if linked else ('321',) if rolling else ('319','314','309')
     print(json.dumps(dict(code=(job/'code').read_text().strip(),job=job.name,
-              results=[recompute(k,rolling=rolling) for k in tags],
+              results=[recompute(k,rolling=rolling,linked=linked) for k in tags],
               scope='Reconstructed tool views on identical inputs. No new generation, dispatch or task score.'),
               indent=1,allow_nan=False))
