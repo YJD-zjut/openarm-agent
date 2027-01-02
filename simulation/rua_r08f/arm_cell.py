@@ -160,7 +160,8 @@ class ArmCell(Native):
                     self.emit('task_window',turn=i,parents=keys)
                     if getattr(self.actor,'clearance_view',False):
                         from .clearance_view import project as probe_view
-                        messages,keys=probe_view(hist,messages,self.receipts,self.issued)
+                        run=self.sim.run.name if getattr(self.actor,'event_window',False) else None
+                        messages,keys=probe_view(hist,messages,self.receipts,self.issued,run=run)
                         data=dict(data,messages=messages)
                         self.emit('clearance_view',turn=i,parents=keys)
             data=dict(data,messages=notebook_context(data['messages'],native))

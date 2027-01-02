@@ -31,7 +31,7 @@ def distance_mm(xy,contours):
     return [round(-1000*cv2.pointPolygonTest(c,local,True),1) for c in contours]
 
 
-def view(v,snap,cid):
+def view(v,snap,cid,*,offsets=False):
     if (not snap.get('snapshot_id') or v['executed'] is not False or v['dispatch_authorization'] is not None
             or not exact(v['snapshot_id'],snap['snapshot_id'])
             or not exact(v['operation_number'],snap['operation_number']) or not v['rows']):
@@ -60,7 +60,13 @@ def view(v,snap,cid):
             raise ValueError('inconsistent shoulder parameters')
         xy=row['base_xy_m']
         request=row['request']
-        if (request['frame']!='base_xy' or [request['x_m'],request['y_m']]!=xy):
+        point=[request['x_m'],request['y_m']]
+        extra={}
+        if request['frame']=='base_offset' and offsets:
+            if not exact((np.asarray(v['base_tcp_m'][:2])+point).tolist(),xy):
+                raise ValueError('inconsistent TCP-relative measurement')
+            extra['requested_base_offset_m']=point
+        elif request['frame']!='base_xy' or point!=xy:
             raise ValueError('retain full relative requests')
         # Deduplicate the original full failure (including named pair and
         # signed distance) across yaw trials. Preserve every yaw and its order.
@@ -78,7 +84,7 @@ def view(v,snap,cid):
             edge_xy_mm=[round(1000*x,1) for x in row['table_center_margins_m']],
             visible_mm=distance_mm(xy,polys),carry_lower_margin_mm=[a['margin_mm'] for a in bands],
             outside_with_tolerance=[a['outside_including_solver_tolerance'] for a in bands],
-            yaw_deg_check_index0=trials))
+            yaw_deg_check_index0=trials,**extra))
     data=dict(v,full_receipt=cid,probe_view='Summary only. Native saved values unchanged.',
               rows=rows,visible_source=src,checks=checks,reach=common)
     sample=v.get('body_only_samples',{})
@@ -88,11 +94,12 @@ def view(v,snap,cid):
     return data
 
 
-def _project(hist,messages,receipts,issued):
+def _project(hist,messages,receipts,issued,run):
     seen=set()
     previous=None
     out=list(messages)
     changed=[]
+    bound=[]
     for i,(m,wire) in enumerate(zip(hist,messages,strict=True)):
         if m['role']!=wire['role']:
             return messages,[]
@@ -113,6 +120,7 @@ def _project(hist,messages,receipts,issued):
             if c['id'] in seen or not exact(receipts[c['id']],c['result']):
                 return messages,[]
             seen.add(c['id'])
+        bound.append((i,key,v))
         if not eligible(v):
             previous=None
             continue
@@ -136,18 +144,21 @@ def _project(hist,messages,receipts,issued):
             c=packet['components'][j]
             if not exact(c['result'],receipts[c['id']]):
                 continue
-            replacement=view(c['result'],snap,c['id'])
+            replacement=view(c['result'],snap,c['id'],offsets=bool(run))
             if len(compact(replacement))<len(compact(c['result'])):
                 c['result']=replacement
         text=compact(packet)
         if len(text)<len(wire['content']) and not exact(packet,json.loads(wire['content'])):
             out[i]=dict(wire,content=text)
             changed.append(key)
+    if run:
+        from .event_window import replace
+        changed.extend(replace(run,bound,out))
     return out,changed
 
 
-def project(hist,messages,receipts,issued):
+def project(hist,messages,receipts,issued,*,run=None):
     try:
-        return _project(hist,messages,receipts,issued)
+        return _project(hist,messages,receipts,issued,run)
     except (ArithmeticError,ValueError,TypeError,KeyError,AttributeError,IndexError,cv2.error):
         return messages,[]

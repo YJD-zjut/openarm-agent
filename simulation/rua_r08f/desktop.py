@@ -212,7 +212,10 @@ class LocalPilot(Pilot):
 def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordinary',defer_visual=False,light_visual=False,workspace='off'):
     relative=geometry=='relative'
     clearance=geometry=='clearance'
-    if clearance and history!='current_window':
+    events=history=='event_window'
+    if events and not clearance:
+        raise ValueError('event window is a local paired comparison')
+    if clearance and not events and history!='current_window':
         raise ValueError('probe view requires the local receipt and current-window profile')
     departure=geometry=='departure' or clearance
     if departure and (fixture not in FLEX or workspace!='coder'):
@@ -247,7 +250,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
                        project_cells=workspace in ('indexed','duplex'),early=workspace=='duplex')
     if workspace in ('request','notebook','indexed','duplex','coder','coder-sealed') and fixture not in RELOCATION:
         raise ValueError('code request registered for relocation only')
-    current_window=history=='current_window'
+    current_window=history=='current_window' or events
     task_window=history=='task_window' or current_window
     window=history=='vision_window' or task_window
     receipts=history=='receipts' or window
@@ -357,6 +360,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.task_window=task_window
     actor.current_window=current_window
     actor.clearance_view=clearance
+    actor.event_window=events
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual
