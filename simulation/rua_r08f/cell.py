@@ -19,7 +19,7 @@ def _line(msg):
 
 
 class Cell:
-    def __init__(self, cid, saved, deadline, note, *, output_alias=False, limits=None, echo_value=False, variables=None):
+    def __init__(self, cid, saved, deadline, note, *, output_alias=False, limits=None, echo_value=False, variables=None, data_inspection=False):
         cpu,mib,seconds,chars=limits or (2,96,5,65536)
         if any(type(k)!=int or k<=0 for k in (cpu,mib,seconds,chars)):
             raise ValueError('sandbox resources')
@@ -33,6 +33,9 @@ class Cell:
         self.init=dict(stream=True,saved=saved,output_alias=output_alias,echo_value=echo_value)
         self.changes=None
         if variables is not None:self.init['cell_variables']=variables
+        if data_inspection:
+            if variables is None or not echo_value:raise ValueError('persistent display contract')
+            self.init['data_inspection']=True
         self.pending=None
         self.chunks=[]
         self.started=0
@@ -116,6 +119,7 @@ class Cell:
                 raise ValueError('incomplete or changed code')
             # Full whitelist/compile on isolated process, independent of prefix worker.
             check=dict(validate_cell=args['code'],chunks=self.chunks)
+            if self.init.get('data_inspection'):check['data_inspection']=True
             try:
                 reply=subprocess.run(self.cmd,**self.kw,input=_line(check),capture_output=True,
                                      timeout=self._wait())

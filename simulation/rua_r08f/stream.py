@@ -157,7 +157,8 @@ def receive(session,turn,source,save):
             session.pending_cell=Cell(cid,session.saved,session.deadline,session.event,
                    output_alias=getattr(session,'output_alias',False),limits=getattr(session,'sandbox_limits',None),
                    echo_value=getattr(session,'echo_value',False),
-                   variables=getattr(session,'cell_variables',None))
+                   variables=getattr(session,'cell_variables',None),
+                   data_inspection=getattr(session,'data_inspection',False))
         cell=session.pending_cell
         if cell.cid!=cid:
             raise ValueError('unstable workspace identity')

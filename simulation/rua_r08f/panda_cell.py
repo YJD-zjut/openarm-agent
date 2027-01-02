@@ -26,7 +26,7 @@ def catalogue(tools):
     return {k:v for k,v in table.items() if k!='workspace'}
 
 
-def interface(payload,*,retain_cells=False):
+def interface(payload,*,retain_cells=False,data_inspection=False):
     """Expose the actual method list, once. The old dual interface stays separate."""
     from r01_short import tool
     methods=catalogue(payload['tools'])
@@ -46,6 +46,14 @@ def interface(payload,*,retain_cells=False):
             ' Between successfully sealed programs, finite JSON variables and saved["name"] '
             'persist as separate data copies. Explicit writes win over automatic saved[key]. '
             'result is per program. No state from a failed program. History is unverified.')
+    if data_inspection:
+        if not retain_cells:raise ValueError('persistent notebook required')
+        f=cell['function']
+        f['description']=f['description'].replace('str(scalar)','str(JSON data)')+(
+            ' Use list(), dict keys()/items()/values(), dict comprehensions, and isinstance(x, dict) '
+            'or other simple data types. A final simple assignment or saved["name"] assignment '
+            'is displayed separately if you omit a result. A bare expression, result or out '
+            'returns that value. Completed child receipts survive later code errors.')
     first,*rest=payload['messages']
     if first['role']!='system':
         raise ValueError('missing task contract')
@@ -60,6 +68,7 @@ def interface(payload,*,retain_cells=False):
 class Notebook:
     live_statements=False
     retain_cells=False
+    data_inspection=False
     notebook_offered=False
     prefix=None
     pending_cell=None
@@ -93,7 +102,7 @@ class Notebook:
         from r01_v2_count import count
         from harness01.context import compact
         from r04b_window import room
-        wire,self.methods=interface(wire,retain_cells=self.retain_cells)
+        wire,self.methods=interface(wire,retain_cells=self.retain_cells,data_inspection=self.data_inspection)
         self.event('notebook_menu',live=self.live_statements,methods=list(self.methods),
             digest=sha256(json.dumps(self.methods,sort_keys=True).encode()).hexdigest())
         if getattr(self,'stable_directory',False):return self.place_index(wire)
@@ -137,7 +146,7 @@ class Notebook:
         self.event('program_open',turn=turn,parent=cid,decision=ref,early=early,entry=entry,
                    task=self.active_task_event,host_ns=monotonic_ns())
         self.prefix=Item(turn=turn,cell=cell,rid=rid,ref=ref,entry=entry,key=args['key'],
-                         cid=cid,trail=[],task=self.active_task_event,early=early,sealed=None)
+                         cid=cid,trail=[],replies=[],task=self.active_task_event,early=early,sealed=None)
         return self.prefix
 
     def _allowed(self,k):
@@ -168,6 +177,8 @@ class Notebook:
             self.active_id=before
         b.trail.append(dict(call_id=child,tool=k,status=reply['status'],
               execution=reply.get('execution'),reason=reply.get('reason')))
+        if self.data_inspection:
+            b.replies.append((child,reply))
         if reply.get('transport')=='staged':
             b.trail[-1]['transport']=reply['components']
         if k=='observe' and reply['status']=='read':
@@ -273,6 +284,9 @@ class Notebook:
                 (status=='read' and not last and 'error' not in result and not self.log.inflight
                  and not self.foundation.isolated and self.active_task_event==b.task))):
             written=self._commit_data(b,result)
+        if self.data_inspection:
+            from .notebook_display import display
+            display(b,result,self.saved,self.cell_variables,written)
         self.event('program_closed',turn=b.turn,parent=cid,early=b.early,host_ns=monotonic_ns(),
                    children=[v['call_id'] for v in b.trail],error=result.get('error'))
         self.prefix=None
