@@ -1,0 +1,116 @@
+"""Compare existing D415 returns after a lift and after a later placement.
+
+A gap stays a gap. No motion authorizations, interpolation through occlusion,
+identity claims, task labels, simulator objects or contact channels.
+"""
+import numpy as np
+from general09 import patches
+from .cell_view import exact
+from .follow import pixels
+from .scene_history import SceneTableManager,consistent,detection,mm
+from .target_track import ASSOCIATION_M,PatchTrack,compatible
+
+
+def ends(receipts,cid):
+    """Walk actual returned operations; don't join across a new grasp or release."""
+    current=receipts[cid]
+    if (current.get('status')!='completed' or 'release' not in current.get('stages',())
+            or current.get('partial') is not False or not current.get('feedback_end')):
+        return
+    ops={}
+    for key,r in receipts.items():
+        if r.get('attempt_id') and type(r.get('operation_number')) is int:
+            i=r['operation_number']
+            if i in ops:return
+            ops[i]=(key,r)
+    n=current['operation_number']
+    if n not in ops or ops[n][0]!=cid:return
+    for i in range(n,0,-1):
+        if i not in ops:return
+        key,r=ops[i]
+        if (r.get('execution_unknown') or r.get('halted') is not False or
+                r.get('status') not in ('completed','stopped') or r.get('dispatched') is False):
+            return
+        if i==n:continue
+        stages=r.get('stages',())
+        if 'release' in stages:return
+        if 'close' in stages or 'lift' in stages:
+            if (r['status']=='completed' and r.get('partial') is False
+                    and 'lift' in stages and r.get('feedback_end')):
+                return ops[i],ops[n]
+            return
+
+
+def visible(path,key,r):
+    p=r['feedback_end']
+    frame,meta=pixels(path,p['evidence_id'])
+    if (meta['call_id']!=key or not exact(p,meta['public']) or p['phase']!='after_return'
+            or p['operation']!=r['operation_number'] or p['attempt_id']!=r['attempt_id']
+            or not np.isfinite(p['sim_s'])):
+        raise ValueError('unbound camera return')
+    return frame,p
+
+
+def exclusive(first,second):
+    """Require reciprocal uniqueness with the original RGB-D metric."""
+    pairs={(i,j) for i,(a,s,_) in enumerate(first) for j,(b,t,_) in enumerate(second)
+           if compatible(a,b,s.anchor) and compatible(b,a,t.anchor)}
+    return {i:j for i,j in sorted(pairs) if sum(i==k or j==l for k,l in pairs)==1}
+
+
+def seen(f,sid):
+    items=patches(f,'d415',members=(masks:=[]))
+    return [(p,PatchTrack(f,sid,i,p,k),k) for i,(p,k) in
+            enumerate(zip(items,masks,strict=True)) if not p['edge']]
+
+
+def clear_rays(before,after,k):
+    a,b=before[k],after[k]
+    valid=np.isfinite(a)&np.isfinite(b)&(a>0)&(b>0)
+    return [int((valid&(b-a>ASSOCIATION_M)).sum()),int(valid.sum()),int(a.size)]
+
+
+def compare(left,right,*,details=None):
+    f,p=left
+    g,q=right
+    if (p['sim_s']>=q['sim_s'] or p['evidence_id']==q['evidence_id']
+            or f[1].shape!=g[1].shape or not np.allclose(f[2],g[2],atol=1.e-10,rtol=0)):
+        raise ValueError('inconsistent endpoints')
+    a,b=seen(f,p['evidence_id']),seen(g,q['evidence_id'])
+    pairs=exclusive(a,b)
+    table=SceneTableManager()
+    first=[detection(i,item,k) for i,(item,_,k) in enumerate(a)]
+    second=[detection(i,b[j][0],b[j][2]) for i,j in pairs.items()]
+    initial,_=table.update_detections(first,frame_seq=1,t=p['sim_s'])
+    final,shifts=table.update_detections(second,frame_seq=2,t=q['sim_s'])
+    old={v.label:v for v in initial.elements.values()}
+    now={v.label:v for v in final.elements.values() if v.snapshot_seq==2}
+    rows=[]
+    for i,j in pairs.items():
+        k=str(i)
+        src,tgt=a[i],b[j]
+        delta=np.subtract(tgt[0]['top'],src[0]['top'])
+        dist=float(np.linalg.norm(delta[:2]))
+        prev=clear_rays(f[1],g[1],src[2])
+        new=clear_rays(g[1],f[1],tgt[2])
+        same=consistent(k,old,now,second)
+        hit=same and now[k].ref in dict(shifts) and dist>ASSOCIATION_M
+        if details is not None:
+            details.append(dict(source=i,index=j,distance_mm=1000*dist,
+                first_mm=mm(src[0]['top']),second_mm=mm(tgt[0]['top']),
+                farther=prev,nearer=new,consistent=same,detected=hit))
+        if not hit:continue
+        rows.append(dict(rgb=[src[0]['rgb'],tgt[0]['rgb']],before_mm=mm(src[0]['top']),
+                         after_mm=mm(tgt[0]['top']),xy_shift_mm=round(1000*dist,1),
+                         farther_at_old=prev,nearer_at_new=new))
+    if rows:
+        return dict(camera='d415',historical=True,
+            endpoints=[{k:r[k] for k in ('operation','sim_s','evidence_id')} for r in (p,q)],
+            scope='Measured top centers, Base mm, after lift and after placement. '
+                  'RGB/shape matches only. Rays: changed/valid/total. '
+                  'Identity, intervening path, contact and cause unknown.',
+            comparisons=rows)
+
+
+def measure(path,bound,*,details=None):
+    return compare(*(visible(path,*item) for item in bound),details=details)
