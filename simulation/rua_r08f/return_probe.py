@@ -1,6 +1,10 @@
 """Reconstruct the affected SF266 read cells, with no simulator or model."""
 from hashlib import sha256
 import json
+import base64
+from io import BytesIO
+import numpy as np
+from PIL import Image
 from pathlib import Path
 from .approach_review import check,lines,sealed,run_dir
 from .session_probe import Stateful
@@ -39,11 +43,28 @@ def run():
         def read(cid,tool,args):
             q=pending.pop(0)
             check(q['turn']==t and q['tool']==tool and q['args']==args,'unbound read')
-            return replies[q['child']]
+            reply=replies[q['child']]
+            if tool=='observe':
+                # Rehydrate only the two PNGs actually delivered with this
+                # sample. The offline fixture owns no renderer or camera.
+                view,=[m for m in messages if m['role']=='user' and isinstance(m['content'],list)
+                       and reply['snapshot_id'] in m['content'][0].get('text','')]
+                metadata,left,limg,right,rimg=view['content']
+                trial.snapshot=json.loads(metadata['text'])['snapshot']
+                check(trial.snapshot['snapshot_id']==reply['snapshot_id'],'wrong stored view')
+                def rgb(item):
+                    url=item['image_url']['url']
+                    check(url.startswith('data:image/png;base64,'),'camera input')
+                    return np.array(Image.open(BytesIO(base64.b64decode(url.split(',')[1],validate=True))))
+                trial.arm.data={left['text']:rgb(limg),right['text']:rgb(rimg)}
+            return reply
         trial.actor=read
         items=[]
         previous=trial.cell_variables['out']
         for t in turns:
+            wire=fixed(f'{t+1}.wire').read_bytes()
+            check(sha256(wire).hexdigest() in accepted,'delivery')
+            messages=json.loads(wire)['messages']
             packet=fixed(f'{t}.sse').read_bytes()
             message=json.loads(fixed(f'{t}.response').read_bytes())
             result,raw,mirror=trial.submit(t,packet.splitlines(keepends=True))
@@ -52,9 +73,7 @@ def run():
             parent=call['id']
             check(writes[t]['parent']==parent,'parent')
             old=replies[parent]['output']['result']
-            wire=fixed(f'{t+1}.wire').read_bytes()
-            check(sha256(wire).hexdigest() in accepted,'delivery')
-            shown,=[m for m in json.loads(wire)['messages'] if m.get('tool_call_id')==parent]
+            shown,=[m for m in messages if m.get('tool_call_id')==parent]
             check(json.loads(shown['content'])['output']['result']==old,'projected return')
             new=result['output']['result']
             key=json.loads(call['function']['arguments'])['key']

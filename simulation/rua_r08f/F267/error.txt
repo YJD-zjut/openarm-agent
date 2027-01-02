@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/return_probe.py", line 79, in <module>
+    print(json.dumps(run(),indent=2))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/return_probe.py", line 49, in run
+    result,raw,mirror=trial.submit(t,packet.splitlines(keepends=True))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/panda_probe.py", line 59, in submit
+    result=invoke(self,*call)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/runtime.py", line 56, in invoke
+    return s.accept_cell(cid,args)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/panda_cell.py", line 259, in accept_cell
+    result=cell.finish(cid,args,partial(self._rpc,b))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/cell.py", line 140, in finish
+    self.resume(dispatch,unwrap=unwrap)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/cell.py", line 99, in resume
+    answer=dispatch(query['call'],query['args'])
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/panda_cell.py", line 175, in _rpc
+    self.program_frames.append(view(self))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/r01_short.py", line 24, in view
+    b=io.BytesIO();Image.fromarray(s.arm.data[c]).save(b,format='PNG')
+AttributeError: 'types.SimpleNamespace' object has no attribute 'data'
