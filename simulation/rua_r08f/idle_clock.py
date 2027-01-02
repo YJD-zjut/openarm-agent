@@ -102,7 +102,11 @@ class IdleClock:
 class LiveCell(CarryCell):
     def __init__(self,*args):
         super().__init__(*args)
-        self.stream.idle_clock=IdleClock(self)
+        if getattr(self.actor,'snapshot_wait',False):
+            from .snapshot_wait import WaitingClock
+            self.stream.idle_clock=WaitingClock(self)
+        else:
+            self.stream.idle_clock=IdleClock(self)
 
     def rpc(self,i,cid,trail,images,name,params,*,live=None):
         if self.channel.has_pending():
@@ -114,6 +118,8 @@ class LiveCell(CarryCell):
         return result
 
     def infer(self,i,wire):
+        if hasattr(self.stream.idle_clock,'before_request'):
+            self.stream.idle_clock.before_request(i)
         result=super().infer(i,wire)
         # Continue across a sealed envelope when its RPC has yet to run.
         clock=self.stream.idle_clock

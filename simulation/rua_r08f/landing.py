@@ -5,7 +5,7 @@ from .carry_change import AtCarryBoundary,SURFACE_STOP,AREA_STOP
 from .idle_clock import LiveCell
 from .landing_view import LandingView
 from .follow import pixels
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,COORDINATED,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT,WAIT
 from .impulse import during_transfer
 
 
@@ -98,13 +98,23 @@ def bind(build,fixture):
         landing_options=fixture in OPTIONS
         surface_span=fixture in SPAN
         height_view=fixture in HEIGHT
+        snapshot_wait=fixture in WAIT
         scene_history=fixture in JOURNAL_CROSSING
         level_sampling=fixture in LEVEL
         report_tracks=fixture in LEVEL
         sim_class=during_transfer(base,CROSSING[fixture])
 
+        def validate_arguments(self,s,name,args,tools):
+            result=super().validate_arguments(s,name,args,tools)
+            if self.snapshot_wait and name!='workspace':
+                self.runtime.stream.idle_clock.check(name,args)
+            return result
+
         def call(self,s,name,args,events):
-            v=super().call(s,name,args,events)
+            if self.snapshot_wait:
+                v=self.runtime.stream.idle_clock.dispatch(s,name,args,events,super().call)
+            else:
+                v=super().call(s,name,args,events)
             if name=='get_robot_snapshot' and v.get('snapshot_id'):
                 return self.runtime.stream.idle_clock.observed(v)
             if (name=='place_on_support' and v.get('reason') in (SURFACE_STOP,AREA_STOP) and s.landing_event

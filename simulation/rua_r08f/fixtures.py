@@ -1,7 +1,8 @@
 """Explicit local simulation variants, separate from any transport credentials."""
 LIVE_CARRY={'live_carry':'redirect_carry','live_notice':'notice_carry'}
 CARRY_INPUTS={'redirect_carry','notice_carry',*LIVE_CARRY}
-HEIGHT={'height_long':135,'height_short':35}
+WAIT={'wait_long':135,'wait_short':35}
+HEIGHT={'height_long':135,'height_short':35,**WAIT}
 SPAN={'span_long':135,'span_short':35,**HEIGHT}
 OPTIONS={'options_long':135,'options_short':35,**SPAN}
 OFFSET={'offset_long':135,'offset_short':35,**OPTIONS}
