@@ -27,12 +27,36 @@ def applies(cmd,action,facts,state,pulse):
             osc_transit.rotation_angle(state['quat'],cmd['quat'])<=section()['max_rotation_rad'])
 
 
+def scale_contract(ctrl):
+    cfg={k:np.asarray(getattr(ctrl,k),dtype=float).tolist() for k in
+         ('input_min','input_max','output_min','output_max')}
+    return cfg,libero_osc.libero_osc_action_contract(dict(cfg,control_delta=ctrl.use_delta))
+
+
+def jaw_hold(ctrl,state,step,updates,base,surface,upper):
+    """Adapt LIBERO local_motion._step_local_command for a stationary set_gripper.
+
+    Keep the real arm updates, finger drive and original independent guard.
+    No force, hidden object state, or inference that a command has completed.
+    """
+    from limits13 import check
+    _,contract=scale_contract(ctrl)
+    first=state()
+    target=np.array(first['eef'],copy=True)
+    check(target,base,surface,upper=upper)
+    goal=Rotation.from_quat(first['quat'])
+    for _ in range(updates):
+        x=state()
+        d=np.clip(target-x['eef'],-.025,.025)
+        w=np.clip((goal*Rotation.from_quat(x['quat']).inv()).as_rotvec(),-.10,.10)
+        u=libero_osc.inverse_controller_scale(np.r_[d,w],contract)
+        step(np.r_[np.clip(u[:3],-.53,.53),np.clip(u[3:],-.35,.35),-1.])
+
+
 class Transfer:
     def __init__(self,ctrl,start,cmd,tick):
         # Bind the live RoboSuite contract rather than assuming delta units.
-        cfg={k:np.asarray(getattr(ctrl,k),dtype=float).tolist() for k in
-             ('input_min','input_max','output_min','output_max')}
-        self.contract=libero_osc.libero_osc_action_contract(dict(cfg,control_delta=ctrl.use_delta))
+        cfg,self.contract=scale_contract(ctrl)
         p=section()
         kp=np.asarray(ctrl.kp)
         if (not np.allclose(kp,p['osc_kp']) or not np.allclose(ctrl.kd,2*np.sqrt(kp))

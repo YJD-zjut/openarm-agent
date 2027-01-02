@@ -34,7 +34,7 @@ def parent():
     return root,{x['id']:x for x in e},a
 
 
-def replay_prefix(s,root,by,a):
+def replay_prefix(s,root,by,a,*,expected=HELD,allowed=('move','gripper')):
     trace=(root/TRACE).read_bytes().splitlines()
     check((s.arm.run/'actual.xml').read_bytes()==(root/'actual.xml').read_bytes(),'xml')
     s.source='replay'
@@ -42,13 +42,13 @@ def replay_prefix(s,root,by,a):
         k=o['receipt']['execution']
         intent=by[by[k]['decision']]['intent']
         check(o['receipt']['status']=='segment_finished' and not o['error'] and not o['errors'],'receipt')
-        check(intent['name'] in ('move','gripper'),'prefix type')
+        check(intent['name'] in allowed,'prefix type')
         result=s.actor('prefix-'+str(i),intent['name'],intent['args'])
         check(result['status']=='motion_completed' and not s.unknown and not s.current()['locked'],'prefix')
         check(lines(s.arm.run/'control/audit.jsonl')[-1]['cmd']==o['cmd'],'command')
         check((s.arm.run/TRACE).read_bytes().splitlines()==trace[:o['end']],'physics')
     s.source='deterministic'
-    check(s.current()['contact_checks']==HELD,'not airborne')
+    check(s.current()['contact_checks']==expected,'unmatched final contact state')
 
 
 def relocate(s,xy):

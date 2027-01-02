@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -39,11 +39,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         from r03re_window import bind
         if not isolated or not first:raise ValueError('isolated only')
         bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
-    if ora_level:
+    if ora_level or ora_hold:
         if not (continuous and directed and d46 and boxes in ('R08Y','R08Z') and signal=='steady'
                 and load_audit and not joint_diagnostic and sensor):
             raise ValueError('isolated level transfer required')
-        from rua_r08f.ora_transit import applies,Transfer
+        from rua_r08f.ora_transit import applies,Transfer,jaw_hold
     if joint_diagnostic:
         if not (continuous and directed and d46 and boxes==joint_diagnostic and signal=='steady' and load_audit):
             raise ValueError('mismatched isolated joint diagnostic')
@@ -97,7 +97,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -292,6 +292,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                                 raise ValueError('supported release only')
                             for _ in range(updates):
                                 step(np.r_[np.zeros(6),g])
+                        elif (ora_hold and jaw_anchor and g==-1 and open_anchor and
+                              scope.track.facts['supported'] and damping is None):
+                            clock.record('ora_hold',count,float(env.sim.data.time),execution=key[0],
+                                         duration=updates,reference=state()['eef'].tolist())
+                            jaw_hold(env.robots[0].controller,state,step,updates,base,surface,workspace_upper)
                         elif jaw_anchor and (g==1 or (open_anchor and scope.track.facts['supported'])):
                             from r03d_anchor import close
                             close(state,step,servo,base,surface,jaw=g,updates=updates,damping=damping,upper=workspace_upper)
@@ -490,7 +495,8 @@ if __name__ == "__main__":
         worker(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),isolated=True,first=True,
                a11=375,d46=True,load_audit=True,continuous=True,sensor=True,directed=True,
                signal=PROFILES[tuple(sys.argv[4:])],
-               ora_level=tuple(sys.argv[4:])==('--r06-steady','--r08f-ora-level'),
+               ora_level='--r08f-ora-level' in sys.argv[4:],
+               ora_hold='--r08f-ora-hold' in sys.argv[4:],
                joint_diagnostic={('--r06-steady','--r08f-s005-joint'):'R08Y',
                                  ('--r06-steady','--r08f-f014-joint'):'R08Z'}.get(tuple(sys.argv[4:])))
         sys.exit(0)
