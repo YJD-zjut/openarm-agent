@@ -24,10 +24,10 @@ class TestInspection(TestCase):
         class Base:
             sim_class=Body
         s=bind(Base).sim_class()
-        with patch('rua_r08f.inspection.offer',return_value='optional') as optional:
+        with patch('rua_r08f.inspection.offer',return_value=self.output) as optional:
             for flag in (False,True):
                 self.assertEqual(s.preview(*self.source,fit_wrist=flag),dict(fit_wrist=flag))
-            self.assertEqual(s.preview(*self.source),'optional')
+            self.assertEqual(s.preview(*self.source),self.output)
             optional.assert_called_once()
 
     def test_no_plan_for_unneeded_or_occupied_or_changed_state(self):
