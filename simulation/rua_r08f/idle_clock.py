@@ -19,6 +19,7 @@ class IdleClock:
         self.cell=cell
         self.now=now
         self.thread=get_ident()
+        self.elapsed_ms=0
         self.possible=False
         self.active=None
 
@@ -64,11 +65,21 @@ class IdleClock:
                 c.terminal='safety_stop'
                 a['guard']=str(exc)
             a['batches']+=1
+            previous=a['ticks']
             a['ticks']=round((c.sim.d.time-a['start_s'])*1000)
+            self.elapsed_ms+=a['ticks']-previous
             a['max_lag_ns']=max(a['max_lag_ns'],self.now()-a['start_ns']-a['ticks']*1_000_000)
         if final or c.sim.locked:
             self.active=None
             c.emit('idle_finished',**a,target_ns=stamp,end_ns=self.now(),end_s=float(c.sim.d.time))
+
+    def observed(self,value):
+        # No privileged payload information. Count only executed servo ticks
+        # and keep the sensor's own timestamp, never substitute wall time.
+        clock=dict(value['clock'],idle_integrated_ms=self.elapsed_ms,
+                   note='待命时推理期间也可能推进仿真，累计待命积分见 idle_integrated_ms。'
+                        '按采样时间判断，同刻重复取图不能补回过去的运动帧。')
+        return dict(value,clock=clock)
 
     def wait_ready(self,source):
         # Do not touch or parse the HTTP/GPT response here.

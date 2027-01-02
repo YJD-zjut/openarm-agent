@@ -214,7 +214,8 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     mapped=geometry=='observed'
     inspection=geometry=='inspection' or mapped
     clearance=geometry=='clearance' or inspection
-    measured=history=='measured_window'
+    rolling=history=='rolling_window'
+    measured=history=='measured_window' or rolling
     events=history=='event_window' or measured
     if events and not clearance:
         raise ValueError('event window is a local paired comparison')
@@ -374,6 +375,7 @@ def local_actor(feedback='visual',history='compact',geometry='raw',fixture='ordi
     actor.clearance_view=clearance and not external_view
     actor.event_window=events
     actor.measured_window=measured
+    actor.rolling_window=rolling
     actor.watch_visual=watch
     actor.light_visual=light_visual
     actor.defer_visual=defer_visual

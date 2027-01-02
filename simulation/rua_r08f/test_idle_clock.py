@@ -37,6 +37,12 @@ class TestIdle(TestCase):
         self.cl.tick(final=True)
         self.assertEqual(self.log[-1][1]['ticks'],134)
         self.assertAlmostEqual(self.s.d.time,4.134)
+        v=dict(clock=dict(sample_s=self.s.d.time,note='frozen'))
+        q=self.cl.observed(v)
+        self.assertEqual(q['clock']['idle_integrated_ms'],134)
+        self.assertEqual(q['clock']['sample_s'],self.s.d.time)
+        self.assertNotIn('idle_integrated_ms',v['clock'])
+        self.assertNotEqual(q['clock']['note'],v['clock']['note'])
         self.assertFalse(self.cl.active)
 
     def test_new_snapshot_ends_window_and_release_disarms(self):
@@ -67,6 +73,7 @@ class TestIdle(TestCase):
             self.assertEqual(next_piece(self.c.stream,q),'final')
         self.assertEqual(self.log[-1][1]['guard'],'load_guard_stop')
         self.assertEqual(self.log[-1][1]['ticks'],3)
+        self.assertEqual(self.cl.elapsed_ms,3)
         self.assertTrue(self.c.stream.unknown and self.s.locked)
         self.assertEqual(self.c.terminal,'safety_stop')
         self.assertFalse(self.cl.active)

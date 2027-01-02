@@ -3,6 +3,28 @@ from rua_r08m.effects import solve,read
 from .hold_pair import inspect_hold
 
 
+def clock_check(events,trace,*,required):
+    seen={}
+    elapsed=0
+    for r in trace:
+        if r['event']=='idle_interval':
+            elapsed+=round(1000*(r['finished_time']-r['initial_time']))
+        if r['event']=='program_component' and r['tool']=='get_robot_snapshot':
+            assert r['cid'] not in seen
+            seen[r['cid']]=elapsed
+    checked=[]
+    for c in events['calls']:
+        for v in c['result'].get('components',[]):
+            if v['tool']!='get_robot_snapshot' or not v['result'].get('snapshot_id'):continue
+            value=v['result']
+            clock=value['clock']
+            if not required and 'idle_integrated_ms' not in clock:continue
+            assert clock['sample_s']==value['body_measurement']['sim_time']
+            assert type(clock.get('idle_integrated_ms')) is int and clock['idle_integrated_ms']==seen[v['id']]
+            checked.append(dict(cid=v['id'],time_s=clock['sample_s'],idle_ms=seen[v['id']]))
+    return checked
+
+
 def audit(path,trace):
     stages=[s for s in read(path/'stages.json') if s['label']=='idle_hold']
     intervals=[{k:v for k,v in x.items() if k not in ('host_ns','run','event')}

@@ -238,8 +238,10 @@ def audit(tag):
         from .carry_audit import audit as carry_audit
         out['carry_redirect']=carry_audit(path,job,out,trace)
     if bind.get('fixture') in LIVE_CARRY:
-        from .timed_audit import audit as timed_audit
+        from .timed_audit import audit as timed_audit,clock_check
         out['loaded_wait']=timed_audit(path,trace)
+        observed_clock=clock_check(ev,trace,required=bind['history']=='rolling_window')
+        if observed_clock:out['loaded_wait']['observed_clock']=observed_clock
     if bind.get('fixture') in RETREAT:
         from .contact_audit import consequences
         out['withdrawals']=consequences(path)

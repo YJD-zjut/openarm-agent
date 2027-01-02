@@ -91,4 +91,10 @@ def bind(build,fixture):
         runtime_class=runtime
         sim_class=Body
         carry_input=kind
+
+        def call(self,s,name,args,events):
+            value=super().call(s,name,args,events)
+            if fixture in LIVE_CARRY and name=='get_robot_snapshot' and value.get('snapshot_id'):
+                return self.runtime.stream.idle_clock.observed(value)
+            return value
     return Pilot

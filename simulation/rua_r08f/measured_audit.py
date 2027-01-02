@@ -13,10 +13,11 @@ from .clearance_view import project
 from .event_window import measured_stop
 
 
-def recompute(tag):
+def recompute(tag,*,rolling=False):
     h,d,get=records(tag)
     hist=json.loads(get('history.json'))
-    assert h['binding']['history']=='event_window'
+    assert h['binding']['history']==('measured_window' if rolling else 'event_window')
+    before_tokens=after_tokens=0
     total=len(list(d.glob('*.request.json')))
     rows=[]
     for i in range(total):
@@ -24,14 +25,19 @@ def recompute(tag):
         rec=fact(tag,str(i)+'.log')
         assert rec['input_sha']==sha256(enc(q)).hexdigest()
         before=q['messages']
+        before_tokens+=rec['expected']
         source=hist[:len(before)]
         s=session(source)
         base=cells(journal(source,s.receipts),s.receipts,mode='receipts')
         start,ids=tasks(source,base,s.receipts,s.issued)
-        original,indices=project(source,start,s.receipts,s.issued,run=d.name)
-        verify_views(source,before,d.name,ids,indices)
-        variant,updated=project(source,start,s.receipts,s.issued,run=d.name,measured=True)
-        if variant==original:continue
+        original,indices=project(source,start,s.receipts,s.issued,run=d.name,measured=rolling)
+        verify_views(source,before,d.name,ids,indices,measured=rolling)
+        variant,updated=project(source,start,s.receipts,s.issued,run=d.name,measured=True,rolling=rolling)
+        if variant==original:
+            after_tokens+=rec['expected']
+            continue
+        last=max(j for j,m in enumerate(source) if m['role']=='tool')
+        assert original[last]==variant[last]
         after=list(before)
         changes=[]
         for j,(a,b) in enumerate(zip(original,variant,strict=True)):
@@ -40,7 +46,7 @@ def recompute(tag):
             key=b['tool_call_id']
             assert key==a['tool_call_id'] and key in updated
             r=recover(s,key)
-            assert not measured_stop(d.name,r)
+            if not rolling:assert not measured_stop(d.name,r)
             o,v=json.loads(a['content']),json.loads(b['content'])
             assert v['full_receipt']==key and v['status']==r['status']
             assert exact(o['output'],v['output'])
@@ -56,23 +62,42 @@ def recompute(tag):
                 for k in ('snapshot_id','intent','stages','operation_number','attempt_id','status',
                           'actual_base','partial','reason','halted','support_map','body_only_samples'):
                     assert exact(brief.get(k),src.get(k)),k
+                if rolling:
+                    for k in ('observation_before','surface_tracking','wrist_evidence','elapsed',
+                              'placement_bound','archived_frames','refresh_required'):
+                        assert exact(brief.get(k),src.get(k)),k
+                    assert brief['observed_end_s']==src['body_measurement']['sim_time']
+                    if src.get('motion_readback'):
+                        m=src['motion_readback']
+                        new_m=brief['motion_readback']
+                        for k in ('start_s','end_s','delta_base_mm','start_slider_mm'):
+                            assert exact(m[k],new_m[k])
+                        for k in ('tcp_base_m','slider_mm'):
+                            assert exact(m['observed_end'][k],new_m[k])
+                    if src.get('execution_guard_state') is not None:
+                        assert brief['locked_at_end'] is src['execution_guard_state']['locked'] is False
                 detail.append(dict(tool=old['tool'],id=c,operation=src.get('operation_number')))
             changes.append(dict(index=j,key=key,children=detail))
             after[j]=b
-        verify_views(source,after,d.name,ids,updated,measured=True)
+        verify_views(source,after,d.name,ids,updated,measured=True,rolling=rolling)
         assert hashes(before)==hashes(after)==rec['image_sha']
         wire,cost=adapt(dict(q,messages=after))
         assert sha256(enc(q)).hexdigest()==rec['input_sha']
+        after_tokens+=cost["expected"]
         rows.append(dict(turn=i,original=rec['expected'],submitted=rec['submitted'],
                          revised=cost['expected'],available=32760-cost['expected'],
                          fits=bool(wire),changes=changes,images=cost['images']))
-    return dict(tag=tag,run=d.name,inputs=total,changed=rows)
+    data=dict(tag=tag,run=d.name,inputs=total,changed=rows)
+    if rolling:data.update(draft_total_before=before_tokens,draft_total_after=after_tokens)
+    return data
 
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF320'
+    assert __debug__ and job.name in ('R08OF320','R08OF323')
+    rolling=job.name=='R08OF323'
+    tags=('321',) if rolling else ('319','314','309')
     print(json.dumps(dict(code=(job/'code').read_text().strip(),job=job.name,
-              results=[recompute(k) for k in ('319','314','309')],
+              results=[recompute(k,rolling=rolling) for k in tags],
               scope='Reconstructed tool views on identical inputs. No new generation, dispatch or task score.'),
               indent=1,allow_nan=False))
