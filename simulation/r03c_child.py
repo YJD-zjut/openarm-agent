@@ -115,6 +115,10 @@ def run():
                 for k,seed in (('saved',data['saved']),('variables',variables))}
         saved=SessionSaved(data['saved'])
         env.update(variables,saved=saved)
+        # Persistent variables remain readable. Only this cell's executed
+        # module-level bindings can claim the result or legacy out alias.
+        # A stale value, an untaken branch or a comprehension target cannot.
+        env=SessionSaved(env)
     assigned=False
     stream=data.get('stream') is True
     while True:
@@ -140,7 +144,9 @@ def run():
         exec(compile(tree,'workspace','exec'),env)
         if not stream:break
         send(ready=True)
-    key='out' if data.get('output_alias') and 'out' in env and not assigned else 'result'
+    if persistent:assigned='result' in env.written
+    output_bound='out' in (env.written if persistent else env)
+    key='out' if data.get('output_alias') and output_bound and not assigned else 'result'
     if data.get('echo_value') and not assigned and key=='result' and '_echo' in env:
         key='_echo'
     send(result=env[key])

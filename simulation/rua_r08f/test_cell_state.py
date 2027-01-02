@@ -29,6 +29,32 @@ class State(unittest.TestCase):
         self.assertEqual(self.s.asset_writers['echo'][1]['call_id'],'2')
         self.assertEqual(len(self.s.select('cell_state')),2)
 
+    def test_alias_persists_as_data_not_as_current_output(self):
+        self.s.output_alias=True
+        self.assertEqual(self.send("out={'step':1}\nout")['output']['result'],{'step':1})
+        self.assertEqual(self.send("a=out['step']+1\na")['output']['result'],2)
+        self.assertIsNone(self.send("a=4")['output']['result'])
+        self.assertEqual(self.send('out')['output']['result'],{'step':1})
+        self.assertEqual(self.send('out=out\n3')['output']['result'],{'step':1})
+        self.assertEqual(self.send('if False:\n    out=3\n4')['output']['result'],4)
+        self.assertEqual(self.send('if False:\n    result=3\n4')['output']['result'],4)
+        self.assertIsNone(self.send('out=3\nresult=None\n4')['output']['result'])
+        self.assertEqual(self.send('[out for out in [1,2]]')['output']['result'],[1,2])
+
+    def test_alias_does_not_bury_current_read_even_after_side_effect(self):
+        self.s.output_alias=True
+        self.send('out=100')
+        calls=[]
+        def actor(*args):
+            calls.append(args)
+            return dict(status='read',value=len(calls))
+        self.s.actor=actor
+        out=self.send('r=call("step")\nsaved["fresh"]=r\nr')
+        self.assertEqual(len(calls),1)
+        self.assertEqual(out['output']['result'],dict(status='read',value=1))
+        self.assertEqual(self.s.saved['fresh'],self.s.saved['echo'])
+        self.assertEqual(self.s.cell_variables['out'],100)
+
     def test_equal_overwrite_wins_and_updates_writer(self):
         self.send("saved['echo']=7\n8")
         r=self.send("saved['echo']=7\n9")
