@@ -58,7 +58,7 @@ def validate(code,inspect=False):
                sqrt=math.sqrt,sin=math.sin,cos=math.cos,atan2=math.atan2)
     if inspect:
         allowed+=(ast.DictComp,)
-        funcs.update(str=data_text,list=list,_keys=dict.keys,_values=dict.values,_items=dict.items,
+        funcs.update(str=data_text,list=list,enumerate=enumerate,_keys=dict.keys,_values=dict.values,_items=dict.items,
                      _data_type=lambda v,t:isinstance(v,INSPECT_TYPES[t]))
     for node in ast.walk(tree):
         if type(node) not in allowed:raise ValueError(type(node).__name__)

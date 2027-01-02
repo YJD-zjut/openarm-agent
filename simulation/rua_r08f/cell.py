@@ -34,7 +34,9 @@ class Cell:
         self.changes=None
         if variables is not None:self.init['cell_variables']=variables
         if data_inspection:
-            if variables is None or not echo_value:raise ValueError('persistent display contract')
+            # Stateless OpenArm cells use the same data functions. Only
+            # persistent Panda cells can emit a last-binding display.
+            if not echo_value:raise ValueError('inspection requires value echo')
             self.init['data_inspection']=True
         self.pending=None
         self.chunks=[]

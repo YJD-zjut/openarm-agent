@@ -99,13 +99,45 @@ def offer(s,result,source):
     return dict(result,options=result['options']+[a[0] for a in additions])
 
 
+def order(result):
+    """Put a predicted complete view beside its own cropped counterpart.
+
+    Preserve the source ranking across different grasps and the full set
+    of IDs. No automatic substitution at execution or camera side effect.
+    """
+    rows=result['options']
+    paired={}
+    sources={r['preview_id']:r for r in rows if 'inspection_for' not in r}
+    for item in rows:
+        match=item.get('inspection_for')
+        if not match:continue
+        prior=sources.get(match)
+        if (not prior or match in paired or prior.get('extra_inspection_move') is not False
+                or item.get('extra_inspection_move') is not True
+                or item.get('nominal_transport')!=prior.get('nominal_transport')
+                or item.get('yaw_deg')!=prior.get('yaw_deg')
+                or not prior['projected_border_px']<0<=item['projected_border_px']
+                or item.get('combined_border_px',0)<0):
+            return result
+        paired[match]=item
+    if not paired:return result
+    ordered=[]
+    for x in rows:
+        if 'inspection_for' in x:continue
+        if x['preview_id'] in paired:
+            ordered.append(paired[x['preview_id']])
+        ordered.append(x)
+    if len(ordered)!=len(rows):return result
+    return dict(result,options=ordered)
+
+
 def bind(build):
     class Inspection(build.sim_class):
         def preview(self,snapshot_id,view,index,destination=None,fit_wrist=_OMITTED):
             if fit_wrist is not _OMITTED:
                 return super().preview(snapshot_id,view,index,destination,fit_wrist=fit_wrist)
             result=super().preview(snapshot_id,view,index,destination)
-            return offer(self,result,(snapshot_id,view,index))
+            return order(offer(self,result,(snapshot_id,view,index)))
     class Pilot(build):
         sim_class=Inspection
         def setup(self):

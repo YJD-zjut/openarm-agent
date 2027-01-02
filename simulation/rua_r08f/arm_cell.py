@@ -29,7 +29,7 @@ def program_tool(early=False):
     return spec('workspace',
         '可选，写受限 Python。call("工具名", 参数=值) 返回对应原生工具结果字典；只可调当前其他工具，'
         '相同参数、真实回执、运动与安全权限。图像按子调用顺序在程序返回后展示。'
-        '可用 if/for/range、列表、字典、索引、get/append、算术、abs/min/max/sum/round/len；'
+        '可用 if/for/range/enumerate、列表、字典、索引、get/append、keys/items/values、list/isinstance、算术、abs/min/max/sum/round/len；'
         '无 import/print。写入被拒、部分执行或保护会停下后续语句，已执行的动作保留。'
         'result 或末行表达式为输出；可选 key 保存该值，用 saved[key] 取历史值，不代表当前状态。'+(EARLY if early else ''),
         dict(code=dict(type='string'),key=dict(type='string')),['code'])
@@ -114,7 +114,7 @@ class ArmCell(Native):
         super().__init__(sim,actor,model,events)
         self.stream=SimpleNamespace(arm=SimpleNamespace(run=sim.run),saved={},event=self.emit,
             log=SimpleNamespace(inflight=False),deadline=float('inf'),readonly=False,
-            unknown=False,output_alias=True,echo_value=True,pending_cell=None)
+            unknown=False,output_alias=True,echo_value=True,data_inspection=True,pending_cell=None)
         self.envelopes={}
         self.vision=None
         if getattr(actor,'vision_window',False):
@@ -276,7 +276,8 @@ class ArmCell(Native):
             if cell is None:
                 # Multiple legitimate calls in one response have no live
                 # speculative prefix. Use the same validated runner on seal.
-                cell=Cell(cid,state.saved,state.deadline,self.emit,output_alias=True,echo_value=True)
+                cell=Cell(cid,state.saved,state.deadline,self.emit,output_alias=True,echo_value=True,
+                          data_inspection=state.data_inspection)
                 cell.feed(raw)
             if cell.cid!=cid or json.loads(cell.arguments,object_pairs_hook=unique)!=args:
                 raise ValueError('changed stream identity')
