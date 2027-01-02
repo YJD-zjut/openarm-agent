@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/finger_pair.py", line 91, in <module>
+    print(json.dumps(run(job,0),indent=1,allow_nan=False))
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/finger_pair.py", line 67, in run
+    matched=verify(s,get,ev,prior,chosen) if full else None
+  File "/home/yjd/openarm_agent/sim_ws/hc/r08f-staging/simulation/rua_r08f/finger_pair.py", line 45, in verify
+    assert get(org+cam+ext)==(s.run/(obs+cam+ext)).read_bytes()
+AssertionError
