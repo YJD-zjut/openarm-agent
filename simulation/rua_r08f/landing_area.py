@@ -34,6 +34,8 @@ def overlap(source,visible):
 
 
 class LandingArea(LandingView):
+    history=None
+
     def __init__(self,frame,source,at,tcp,point,goal):
         super().__init__(frame,source,at,tcp,point)
         T=np.asarray(goal)@self.inv
@@ -79,6 +81,8 @@ class LandingArea(LandingView):
             elif far>len(depth)/2:
                 changed.append((tr.index,j))
         out.update(co_moving=moving,other_changes=changed)
+        if self.history is not None:
+            self.history.observe(frame,out,now,members)
         if len(moving)!=1 or not changed:return out
         ref,cargo=moving[0]
         xyz=project(frame[1],frame[2],K['d415'])

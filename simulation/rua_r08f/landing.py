@@ -5,7 +5,7 @@ from .carry_change import AtCarryBoundary,SURFACE_STOP,AREA_STOP
 from .idle_clock import LiveCell
 from .landing_view import LandingView
 from .follow import pixels
-from .fixtures import CROSSING,AREA_CROSSING
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING
 from .impulse import during_transfer
 
 
@@ -38,6 +38,9 @@ class LandingCell(LiveCell):
             if self.actor.landing_area:
                 from .landing_area import LandingArea
                 self.watch=LandingArea(*args0,stage['nominal_tcp'])
+                if self.actor.scene_history:
+                    from .scene_history import History
+                    self.watch.history=History(self.watch,args0[0],x['start_s'])
             else:
                 self.watch=LandingView(*args0)
         if self.samples and abs(self.samples[-1]['sim_s']-t)<1e-7:
@@ -72,6 +75,7 @@ def bind(build,fixture):
     class Pilot(build):
         runtime_class=LandingCell
         landing_area=fixture in AREA_CROSSING
+        scene_history=fixture in JOURNAL_CROSSING
         sim_class=during_transfer(Body,CROSSING[fixture])
 
         def call(self,s,name,args,events):

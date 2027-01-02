@@ -24,7 +24,7 @@ def inputs(tag):
     return obj,d,get
 
 
-def inspect(tag,watcher=LandingArea):
+def inspect(tag,watcher=LandingArea,*,history=False):
     h,p,get=inputs(tag)
     stages=json.loads(get('stages.json'))
     ops=json.loads(get('operations.json'))
@@ -45,6 +45,10 @@ def inspect(tag,watcher=LandingArea):
         f,at=frame(p,sid)
         assert at==v['start_s']
         observer=watcher(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
+        if history:
+            from .scene_history import History
+            observer.history=History(observer,f,at)
+            reference=watcher(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
         views=[]
         for a in rt:
             if a['event'] not in ('early_exposure','stream_exposure'):continue
@@ -55,16 +59,33 @@ def inspect(tag,watcher=LandingArea):
             image,meta=pixels(p,key)
             assert meta['public']==pub and a['call_id']==meta['call_id']==v['cid']
             view=observer.observe(image,key,pub['sim_s'],meta['T_base_tcp'])
+            if history:
+                assert view==reference.observe(image,key,pub['sim_s'],meta['T_base_tcp'])
             views.append(view)
         out.append(dict(operation=op['operation_number'],attempt=op['attempt_id'],xy=xy,
                         time_s=v['start_s'],views=views))
+        if history:
+            from .scene_history import read_png
+            from rua_r08m.foundation.signals import recall
+            notice,info=observer.history.summarize(lambda key:read_png(p,sid,key))
+            for c in (notice or {}).get('changes',[]):
+                k=c['evidence_id']
+                old=recall(p,k,'d415')
+                assert old['attempt_id']==op['attempt_id'] and old['sim_s']==c['at_s']
+                assert not old['executed'] and not old['action_snapshot']
+                assert any(z['evidence_id']==k and (c['source_index'] in [q[0] for q in z['other_changes']])
+                           for z in views)
+            out[-1].update(history=notice,info=info)
     return dict(tag=tag,run=p.name,rows=out)
 
 
 if __name__=='__main__':
     job=Path(os.environ['R04_OUTPUT'])
-    assert __debug__ and job.name=='R08OF328'
-    data=[inspect(t) for t in ('F326','F327','322','324','321','319','314','309')]
+    assert __debug__ and job.name in ('R08OF328','R08OF335')
+    memory=job.name=='R08OF335'
+    tags=('F326','F327','322','324','321','319','314','309')
+    if memory:tags+=('F329','332')
+    data=[inspect(t,history=memory) for t in tags]
     print(json.dumps(dict(job=job.name,code=(job/'code').read_text().strip(),sources=data,
                      scope='Fixed raw D415 and FK histories. No action or outcome change.'),
                      allow_nan=False,indent=1))

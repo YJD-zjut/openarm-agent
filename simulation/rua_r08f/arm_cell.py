@@ -324,6 +324,9 @@ class ArmCell(Native):
         if name=='execute_grasp_attempt' and getattr(actor,'observed_sweep',False):
             from .observed_sweep import attach
             value=attach(self,key,value)
+        if name=='place_on_support' and getattr(actor,'scene_history',False):
+            from .scene_history import attach
+            value=attach(self,key,value)
         views=actor.images_for(s,name,params,value)
         if name=='get_robot_snapshot':
             views.extend(snapshot_images(s,value,getattr(actor,'cameras',('d415','d435'))))

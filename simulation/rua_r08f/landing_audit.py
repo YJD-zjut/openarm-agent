@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -10,7 +10,7 @@ from .cell_view import exact
 from .carry_change import SURFACE_STOP,AREA_STOP
 
 
-def observed(path,trace,*,area=False):
+def observed(path,trace,*,area=False,history=False):
     stages=read(path/'stages.json')
     ops=read(path/'operations.json')
     results=[]
@@ -32,6 +32,9 @@ def observed(path,trace,*,area=False):
         if area:
             from .landing_area import LandingArea
             watch=LandingArea(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
+            if history:
+                from .scene_history import History,read_png
+                watch.history=History(watch,f,at)
         else:
             watch=LandingView(f,sid,at,leg['initial_tcp'],xy)
         samples=[]
@@ -49,6 +52,13 @@ def observed(path,trace,*,area=False):
         row=dict(turn=m['turn'],cid=m['cid'],operation=m['operation'],xy=xy,
                  begin_s=start,status=op['status'],reason=op.get('reason'),stages=op['stages'],
                  samples=samples,locked=op['halted'])
+        if history and rows and not op['halted']:
+            notice,info=watch.history.summarize(lambda key:read_png(path,sid,key))
+            logged=one([z for z in trace if z['event']=='scene_history' and z['cid']==m['cid']])
+            assert all(logged[k]==v for k,v in info.items())
+            assert logged['attempt']==m['attempt'] and logged['source']==sid
+            assert logged['host_ns']>=m['returned_ns']
+            row.update(scene_changes=notice,history_info=info,history_ns=logged['elapsed_ns'])
         expected='new_surface_in_landing_area' if area else 'new_surface_at_point'
         alerts=[x for x in rows if x['sample']['status']==expected]
         if alerts:
@@ -75,7 +85,29 @@ def observed(path,trace,*,area=False):
 def audit(path,job,report,trace):
     from .carry_audit import places
     area=report['binding']['fixture'] in AREA_CROSSING
-    checks=observed(path,trace,area=area)
+    history=report['binding']['fixture'] in JOURNAL_CROSSING
+    checks=observed(path,trace,area=area,history=history)
+    if history:
+        from rua_r08m.foundation.signals import recall
+        for v in checks:
+            cmd=one([r for r in trace if r['event']=='program_component' and r['cid']==v['cid']])
+            receipt=one([json.loads(m['content']) for m in read(path/'history.json')
+                         if m.get('tool_call_id')==cmd['parent']])
+            src=one([c['result'] for c in receipt['components'] if c['id']==v['cid']])
+            assert exact(src.get('scene_changes'),v.get('scene_changes'))
+            if not v.get('scene_changes'):continue
+            for row in v['scene_changes']['changes']:
+                sample=recall(path,row['evidence_id'],'d415')
+                assert sample['sim_s']==row['at_s'] and sample['attempt_id']==src['attempt_id']
+                assert not sample['executed'] and not sample['action_snapshot']
+            later=[x['turn'] for x in trace if x['event']=='stream_send' and x['turn']>v['turn']]
+            for turn in later:
+                msg=read(job/'requests'/f'{turn}.wire')['messages']
+                item=one([json.loads(m['content']) for m in msg if m.get('tool_call_id')==cmd['parent']])
+                presented=([x['result'] for x in item['components'] if x['id']==v['cid']]
+                           if 'components' in item else item['calls'])
+                assert any(exact(y.get('scene_changes'),v['scene_changes']) for y in presented)
+            v['history_on_wire']=later
     assert not any(x['event'] in ('carry_input','operator_delivered') for x in trace)
     # Only after recomputation may we inspect the external fixture.
     file=path/'crossing.jsonl'

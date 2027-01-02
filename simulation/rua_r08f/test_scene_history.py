@@ -1,0 +1,98 @@
+import io
+from copy import deepcopy
+from types import SimpleNamespace
+from unittest import TestCase
+import numpy as np
+from PIL import Image
+from .scene_history import History,detection,attach
+from .upstream.streamrua.perception import TargetROIChangeGate
+from .task_window import summary
+from .desktop import local_actor
+
+
+MASK=(np.array([0,1]),np.array([2,3]))
+
+
+def patch(x):
+    return dict(top=[x,0.,.35],rgb=[3.,6.,200.])
+
+
+def rgb(x):
+    return np.full((14,16,3),x,np.uint8)
+
+
+def png(x):
+    b=io.BytesIO()
+    Image.fromarray(rgb(x)).save(b,format='PNG')
+    return b.getvalue()
+
+
+def fixture():
+    w=SimpleNamespace(source='anchor',
+        anchors=[(patch(x),SimpleNamespace(index=i),MASK,None) for i,x in enumerate([.44,.20])])
+    h=History(w,(rgb(0),),1.)
+    row=dict(evidence_id='b',sim_s=2.,co_moving=[(0,0)],other_changes=[(1,1)],
+             candidates=[dict(index=i,current=i)for i in (0,1)])
+    return h,row
+
+
+def compare(change=None,values=(.38,.30)):
+    h,row=fixture()
+    if change:row.update(change)
+    h.observe((rgb(110),),row,[patch(x) for x in values],[MASK,MASK])
+    return h.summarize(lambda k:png(0 if k=='anchor' else 110))
+
+
+class TestSceneHistory(TestCase):
+    def test_evidence_is_temporal_and_survives_task_projection(self):
+        v,info=compare()
+        self.assertEqual(info['tracks'],1)
+        a=v['changes'][0]
+        self.assertEqual(a['before_mm'],[200.,0.,350.])
+        self.assertEqual(a['after_mm'],[300.,0.,350.])
+        self.assertEqual(a['evidence_id'],'b')
+        self.assertEqual(v['anchor_s'],1.)
+        self.assertEqual(a['at_s'],2.)
+        self.assertTrue(v['historical'])
+        c=dict(tool='place_on_support',id='x',result=dict(scene_changes=deepcopy(v)))
+        self.assertEqual(summary('p',dict(status='program_returned',components=[c]))['calls'][0]['scene_changes'],v)
+
+    def test_no_motion_or_missing_anchors_is_unknown(self):
+        for args in (dict(co_moving=[]),dict(co_moving=[(0,0),(1,1)]),
+                     dict(other_changes=[]),dict(other_changes=[(0,0)]),
+                     dict(candidates=[dict(index=0,current=0)])):
+            self.assertIsNone(compare(args)[0])
+        self.assertIsNone(compare(values=(.38,.2))[0])
+        # Beyond the library's association range is a new track.
+        self.assertIsNone(compare(values=(.38,.55))[0])
+
+    def test_broken_chronology_or_images(self):
+        for row in (dict(sim_s=1.),dict(evidence_id='anchor')):
+            with self.assertRaises(ValueError):compare(row)
+        h,_=fixture()
+        with self.assertRaises(ValueError):h.summarize(lambda _:png(77))
+
+    def test_no_reuse_on_another_action_or_lock(self):
+        runtime=SimpleNamespace(landing_attempt='stale')
+        for v in (dict(attempt_id='stale',halted=True),dict(attempt_id='other'),{},
+                  dict(attempt_id='stale',execution_unknown=True)):
+            self.assertIs(attach(runtime,'id',v),v)
+
+    def test_change_is_not_a_robot_command(self):
+        h,row=fixture()
+        h.add((rgb(5),),'b',1.2,[],[],[])
+        h.add((rgb(5),),'c',2.1,[],[],[])
+        v,info=h.summarize(lambda k:png(0 if k=='anchor' else 5))
+        self.assertEqual(info['changed_frames'],3)
+        self.assertIsNone(v)
+        self.assertEqual(detection(0,patch(.3),MASK)['mask_bbox_px'],(2,0,3,1))
+        self.assertEqual(TargetROIChangeGate().heartbeat_s,.5)
+
+    def test_only_new_fixture_is_enabled(self):
+        def make(task):
+            return local_actor('samples','linked_window','observed',task,workspace='coder')
+        a,b=make('area_long'),make('record_long')
+        self.assertFalse(a.scene_history)
+        self.assertTrue(b.scene_history and b.landing_area)
+        self.assertEqual(a.system,b.system)
+        self.assertEqual(a.setup()[2],b.setup()[2])
