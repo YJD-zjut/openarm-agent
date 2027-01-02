@@ -1,0 +1,62 @@
+{
+ "PyRUA-Lean": {
+  "revision": "7dcd98567ca59ef8e5d5cb9528ac8f8fb71f5bc8",
+  "files": {
+   "test_skydive_duplex.py": "6bf1cc6fe8432edf35e9191ef25a39c1ce7bd205e98029d61f24b9d90dff8bf7"
+  },
+  "selectors": [
+   "test_skydive_duplex.py",
+   "-k",
+   "splitter or streaming_xml_parser or partial_closed or truncated_cell or think_block or committed_text or duplex_runtime_"
+  ],
+  "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+  "numpy_pillow_yaml_pytest_httpx": "['2.2.6', '12.3.0', '6.0.4', '9.2.0', '0.29.0']",
+  "exit": 0,
+  "summary": "====================== 11 passed, 22 deselected in 1.21s =======================",
+  "outcomes": [
+   "test_skydive_duplex.py::test_splitter_flat_statements_with_rcr_comments_and_prefetch PASSED [  9%]",
+   "test_skydive_duplex.py::test_splitter_compound_blocks_and_multiline_constructs PASSED [ 18%]",
+   "test_skydive_duplex.py::test_streaming_xml_parser_split_tags_and_finish PASSED [ 27%]",
+   "test_skydive_duplex.py::test_streaming_xml_parser_unclosed_think_blocks_execution PASSED [ 36%]",
+   "test_skydive_duplex.py::test_partial_closed_raw_text_truncates_unexecuted_lines PASSED [ 45%]",
+   "test_skydive_duplex.py::test_truncated_cell_never_runs_its_unfinished_tail PASSED [ 54%]",
+   "test_skydive_duplex.py::test_a_think_block_after_the_reasoning_never_runs PASSED [ 63%]",
+   "test_skydive_duplex.py::test_committed_text_closes_the_call_that_ran_not_the_one_being_decoded PASSED [ 72%]",
+   "test_skydive_duplex.py::test_duplex_runtime_overlaps_decode_and_execution PASSED [ 81%]",
+   "test_skydive_duplex.py::test_duplex_runtime_preempts_mid_stream_and_delivers_steering PASSED [ 90%]",
+   "test_skydive_duplex.py::test_duplex_runtime_preempts_mid_decode_before_first_stmt PASSED [100%]"
+  ]
+ },
+ "StreamRUA": {
+  "revision": "0517c9a4a098bd87284d864e812e0c0776baad15",
+  "files": {
+   "test_commands.py": "9573394b3033362d9a5a72d2518cab3430aec4a70afdee213f9f3f3dd5766b30",
+   "test_brain_streaming.py": "67b08bb6791c4247b3289c0b5dc2c9eac6a9ff870ee508ab3c2a78d1cd905bfe",
+   "test_evidence_and_gate.py": "3c70e202818fecb3a78b0feb375b571d2f46e4e2674b963d72590ff58fe45342",
+   "test_dual_lane_and_override.py": "19b664cbfb4cbceb77393312e33fe04bcdb2f3c93be66104534100ff5a48d7a9"
+  },
+  "selectors": [
+   "test_commands.py",
+   "test_brain_streaming.py",
+   "test_evidence_and_gate.py",
+   "test_dual_lane_and_override.py"
+  ],
+  "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+  "numpy_pillow_yaml_pytest_httpx": "['2.2.6', '12.3.0', '6.0.4', '9.2.0', '0.29.0']",
+  "exit": 0,
+  "summary": "============================== 11 passed in 1.09s ==============================",
+  "outcomes": [
+   "test_commands.py::test_incremental_chunk_splitting PASSED [  9%]",
+   "test_commands.py::test_rejects_bad_lines_and_nonfinite PASSED [ 18%]",
+   "test_brain_streaming.py::test_streaming_beats_complete_on_ttfm PASSED [ 27%]",
+   "test_brain_streaming.py::test_safety_gate_blocks_midair_drop_and_recovers_next_turn PASSED [ 36%]",
+   "test_brain_streaming.py::test_single_arm_preserves_held_ref_on_stall_and_rejects_bimanual_verbs PASSED [ 45%]",
+   "test_brain_streaming.py::test_general_thinking_interface_and_prompt_layering PASSED [ 54%]",
+   "test_evidence_and_gate.py::test_jit_rebind_small_drift_vs_large_shift_invalidation PASSED [ 63%]",
+   "test_evidence_and_gate.py::test_irreversible_open_safety_gate_denies_midair_drop PASSED [ 72%]",
+   "test_dual_lane_and_override.py::test_parse_skill_variants PASSED [ 81%]",
+   "test_dual_lane_and_override.py::test_skill_evidence_contract_and_safety PASSED [ 90%]",
+   "test_dual_lane_and_override.py::test_midflight_instruction_override_preemption PASSED [100%]"
+  ]
+ }
+}
