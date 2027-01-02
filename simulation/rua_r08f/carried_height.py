@@ -4,6 +4,8 @@ Use ORA's unthickened surface index in table coordinates and the existing
 D435/FK transfer. There is no grip predicate, release gate, or body mutation.
 """
 from dataclasses import replace
+from time import monotonic_ns
+from hashlib import sha256
 import numpy as np
 from model import axes
 from rua_r08m.foundation.plane import offset
@@ -49,6 +51,10 @@ def readback(snapshot,frame,src,region):
     if src is None or region is None:return
     op,close=src
     origin,points,item=region
+    if (points.ndim!=2 or points.shape!=(item['pixels'],3) or item['edge'] or
+            sha256(points.tobytes()).hexdigest()!=origin['xyz_sha256'] or
+            not np.isfinite(item['height']) or item['height']<=0):
+        raise ValueError('invalid wrist extent')
     a=op['alignment']
     t=snapshot['clock']['sample_s']
     if (not op['actual_before']['sim_time']<=origin['at']<=close['initial_time']
@@ -58,6 +64,9 @@ def readback(snapshot,frame,src,region):
             or origin['attempt']!=op['attempt_id'] or origin['snapshot']!=a['snapshot_id']
             or not exact(a['estimate']['d435'],item)):
         raise ValueError('wrong wrist anchor')
+    if (not np.isfinite(snapshot['slide_m']) or not np.isfinite(close['plane_reference']['slide_m'])
+            or not np.isfinite(t) or frame[1].ndim!=2 or frame[0].shape!=(*frame[1].shape,3)):
+        raise ValueError('invalid readback')
     T=validate(snapshot['tcp_pose']['T_base_tcp'])
     A=validate(close['actual_tcp'])
     ref=close['plane_reference']
@@ -87,3 +96,41 @@ def current(s,snapshot):
             or s.d.time!=snapshot['clock']['sample_s'] or len(s.ops)!=snapshot['operation_number']):
         raise ValueError('unbound snapshot')
     return readback(snapshot,s.frames['d415'],prior(s.ops,s.stages,s.d.time),s.region)
+
+
+def present(measurement):
+    """Keep the measured rise even when there is no usable depth match."""
+    if measurement is None:return
+    item=measurement.copy()
+    if item['measured_top_depth_fit'] in ('follows_tcp','only_tcp_visible'):
+        item['if_no_slip_bottom_above_desk_mm']=item.pop('estimated_bottom_above_desk_mm')
+    else:
+        item.pop('estimated_bottom_above_desk_mm')
+        item['scope']='Inconclusive or contrary depth. TCP motion alone cannot establish object height or support.'
+    return item
+
+
+def attach(runtime,cid,value):
+    from rua_r08m.foundation.native import query_state
+    s=runtime.sim
+    if (not value.get('snapshot_id') or value.get('execution_unknown') or runtime.terminal
+            or runtime.owner.busy or runtime.owner.isolated or s.locked):
+        return value
+    original=runtime.receipts[cid]
+    if not exact(original,{k:v for k,v in value.items() if not k.startswith('_')}):
+        raise RuntimeError('unbound snapshot receipt')
+    before=query_state(s)
+    start=monotonic_ns()
+    error=None
+    try:
+        view=present(current(s,original))
+    except (ArithmeticError,RuntimeError,KeyError,AttributeError,TypeError,ValueError,
+            IndexError,np.linalg.LinAlgError) as exc:
+        view=None
+        error=type(exc).__name__
+    if query_state(s)!=before:raise RuntimeError('height read changed the body')
+    runtime.emit('height_read',cid=cid,snapshot=original['snapshot_id'],started_ns=start,
+                 elapsed_ns=monotonic_ns()-start,error=error,attached=view is not None)
+    if view is None:return value
+    runtime.receipts[cid]=dict(original,height_readback=view)
+    return dict(value,height_readback=view)

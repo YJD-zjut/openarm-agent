@@ -31,7 +31,7 @@ def source():
     return h,p,get,seq,ticks
 
 
-def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry=False):
+def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry=False,after_read=None):
     """Known component decisions, new handles. Never continue after a discrepancy."""
     h,p,get,seq,ticks=source_data
     b=h['binding']
@@ -88,6 +88,9 @@ def fixed_commands(job,fixture,source_data,last_alignment=None,*,end_after_carry
                 assert s.snap is None and not s.plans
                 ns+=wait*1_000_000
                 timer.tick(final=True)
+            if after_read and name=='get_robot_snapshot' and v.get('snapshot_id'):
+                change=after_read(cell,i,was,v,ev,seen)
+                if change:break
     finally:
         cell.close()
         put(s.run/'events.json',ev)

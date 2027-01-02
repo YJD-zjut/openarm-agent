@@ -327,6 +327,9 @@ class ArmCell(Native):
                 meter,self.meter=self.meter,None
                 with (s.run/f'{key}.encoders.json').open('x') as f:
                     json.dump(meter,f,allow_nan=False)
+        if name=='get_robot_snapshot' and getattr(actor,'height_view',False):
+            from .carried_height import attach
+            value=attach(self,key,value)
         if name=='execute_grasp_attempt' and getattr(actor,'observed_sweep',False):
             from .observed_sweep import attach
             value=attach(self,key,value)

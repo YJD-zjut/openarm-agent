@@ -2,7 +2,7 @@
 import json
 from rua_r08m.effects import read
 from rua_r08m.foundation.balance import one
-from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN
+from .fixtures import CROSSING,AREA_CROSSING,JOURNAL_CROSSING,LEVEL,DEPTH,OPTIONS,SPAN,HEIGHT
 from .drift_probe import frame
 from .follow import pixels
 from .landing_view import LandingView
@@ -95,6 +95,10 @@ def audit(path,job,report,trace):
     tracks=report['binding']['fixture'] in LEVEL
     depth=report['binding']['fixture'] in DEPTH
     checks=observed(path,trace,area=area,history=history,report_tracks=tracks,depth=depth)
+    extra={}
+    if report['binding']['fixture'] in HEIGHT:
+        from .height_audit import verify as heights
+        extra['readouts']=heights(path,job,trace)
     if history:
         from rua_r08m.foundation.signals import recall
         if report['binding']['fixture'] in SPAN:
@@ -188,4 +192,4 @@ def audit(path,job,report,trace):
             assert resume['timing']['kind']=='landing_changed'
             v['resumed']=dict(turn=nxt['turn'],tool=nxt['tool'],args=nxt['args'],
                 sim_gap_s=nxt['start_s']-v['stopped_s'],timing=resume['timing'])
-    return dict(carries=checks,environment_ticks=len(force),scope='Only positive measured changes can cancel descent. Silence does not establish clearance.')
+    return dict(carries=checks,environment_ticks=len(force),**extra,scope='Only positive measured changes can cancel descent. Silence does not establish clearance.')
