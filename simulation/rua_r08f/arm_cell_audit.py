@@ -29,6 +29,34 @@ def motion_evidence(path,begin,end,seal,x):
     return out
 
 
+def verify_views(hist,messages,run,tasks,changes):
+    """Recreate every projected tool message, without accepting arbitrary summaries.
+
+    Image retention and notebook text are handled separately. Neither can
+    change a tool entry, the source code or the user instruction.
+    """
+    from .task_window_probe import session
+    from .journal import project as journal
+    from .cell_view import project as cells
+    from .task_window import project as task_view
+    from .clearance_view import project as probe_view
+    source=hist[:len(messages)]
+    s=session(source)
+    base=cells(journal(source,s.receipts),s.receipts,mode='receipts')
+    projected,ids=task_view(source,base,s.receipts,s.issued)
+    assert ids==tasks
+    out,ids=probe_view(source,projected,s.receipts,s.issued,run=run)
+    assert ids==changes
+    verified=[]
+    for prior,a,b in zip(source,out,messages,strict=True):
+        assert prior['role']==a['role']==b['role']
+        if a['role'] in ('tool','assistant') or a['role']=='user' and isinstance(prior['content'],str):
+            assert a==b
+        if a['role']=='tool':
+            verified.append(a['tool_call_id'])
+    return verified
+
+
 def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     def query(event,**kw):
         return [v for v in trace if v['event']==event and all(v.get(k)==x for k,x in kw.items())]
@@ -40,6 +68,20 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
     turns=[i for i in roles if roles[i]=='actor']
     assert set(turns)=={int(p.stem) for p in path.glob('*.sse')}
     assert len(turns)==len(query('stream_send'))==len(query('stream_end'))
+    projected={}
+    if binding.get('geometry')=='inspection':
+        assert binding['history']=='event_window'
+        hist=read(path/'history.json')
+        originals={v['id']:v['result'] for v in ev['calls']}
+        from .cell_view import exact
+        for m in hist:
+            if m['role']=='tool':
+                assert exact(originals[m['tool_call_id']],json.loads(m['content']))
+        for i in turns:
+            updates=query('clearance_view',turn=i)
+            if not updates:continue
+            projected[i]=verify_views(hist,read(path/f'{i}.request.json')['messages'],path.name,
+                                      one(query('task_window',turn=i))['parents'],one(updates)['parents'])
     seen=set()
     sealed=[]
     cells=[]
@@ -137,8 +179,13 @@ def audit_program(path,job,ev,trace,rows,roles,shown,windows):
                 if view!=receipt:
                     from .cell_view import eligible,display,exact
                     assert mode in ('indexed','duplex','coder','coder-sealed') and eligible(receipt)
-                    fmt='receipts' if binding['history'] in ('receipts','vision_window','task_window','current_window') else 'index'
-                    assert exact(view,display(parent,receipt,mode=fmt))
+                    if next_turn in projected:
+                        assert parent in projected[next_turn]
+                        row['all_tool_views_verified']=len(projected[next_turn])
+                    else:
+                        fmt='receipts' if binding['history'] in ('receipts','vision_window','task_window',
+                                                                 'current_window','event_window') else 'index'
+                        assert exact(view,display(parent,receipt,mode=fmt))
                     row['condensed_next']=True
                 row['next_actor']=next_turn
     assert seen=={v['cid'] for v in query('runtime_call',stage='committed',origin='program')}
