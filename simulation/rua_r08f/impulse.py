@@ -12,26 +12,33 @@ START_MS=1100
 SCHEDULE={'quiet':(0,0),'push35':(0,35),'push65':(0,65),'push100':(0,100),'neighbor':(1,35)}
 
 
+def lateral(s,index,at,record,integrate):
+    if s.m.opt.timestep!=.001 or abs(s.d.time*1000-at)>1e-6:
+        raise RuntimeError('unexpected environment clock')
+    bid=s.m.body('object'+str(index)).id
+    force=s.d.xfrc_applied[bid]
+    if np.any(force):
+        raise RuntimeError('external force conflict')
+    force[0]=1.
+    try:
+        with (s.run/record).open('a') as f:
+            print(json.dumps(dict(host_ns=monotonic_ns(),run=s.run.name,
+                body=index,t_ms=at,base_N_Nm=force.tolist())),file=f)
+        return integrate()
+    finally:
+        force[0]=0.
+
+
 def body(base,condition):
-    index,ticks=SCHEDULE[condition]
+    return scheduled(base,*SCHEDULE[condition])
+
+
+def scheduled(base,index,ticks):
     class Disturbed(base):
         def _integrate(self):
             at=round(self.d.time*1000)
             active=START_MS<=at<START_MS+ticks
             if not active:
                 return super()._integrate()
-            if self.m.opt.timestep!=.001 or abs(self.d.time*1000-at)>1e-6:
-                raise RuntimeError('unexpected environment clock')
-            bid=self.m.body('object'+str(index)).id
-            force=self.d.xfrc_applied[bid]
-            if np.any(force):
-                raise RuntimeError('external force conflict')
-            force[0]=1.
-            try:
-                with (self.run/'environment.jsonl').open('a') as f:
-                    print(json.dumps(dict(host_ns=monotonic_ns(),run=self.run.name,
-                        body=index,t_ms=at,base_N_Nm=force.tolist())),file=f)
-                return super()._integrate()
-            finally:
-                force[0]=0.
+            return lateral(self,index,at,'environment.jsonl',super()._integrate)
     return Disturbed
