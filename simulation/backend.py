@@ -376,6 +376,13 @@ class Sim:
                     or progress[0] <= 0 or progress[-1] != 1 or not np.all(np.diff(progress) > 0)):
                 raise ValueError("invalid_segment_progress")
             n = len(progress)
+        alignment = label == "alignment" and getattr(self, "alignment_profile", None)
+        if alignment:
+            if profile is not None:
+                raise ValueError("conflicting_alignment_profile")
+            from rua_r08f.alignment_path import swept_alignment
+            axis_commands, metadata = swept_alignment(self, a, b, n, alignment)
+            n = len(axis_commands)
         stage = dict(
             label=label,
             initial_time=d.time,
@@ -384,7 +391,7 @@ class Sim:
             slide_goal=f,
             duration_ms=n,
         )
-        if profile is not None:
+        if profile is not None or alignment:
             stage["retiming"] = metadata
         self.goal_R(q)
         stage["nominal_tcp"] = fk(self.planner.test).tolist()

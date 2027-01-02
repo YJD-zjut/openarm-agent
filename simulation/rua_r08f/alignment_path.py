@@ -1,9 +1,10 @@
-"""Isolated open-hand descent diagnostics. No object or robot state access.
+"""Isolated open-hand descent. Geometric refinement uses only robot commands.
 
 Midpoint refinement adapted from MoveIt 2 CartesianInterpolator,
 validateAndImproveInterval, see upstream/moveit-cartesian-LICENSE.
 Use the local full-pose IK, scipy Slerp and a continuous joint spline.
 """
+from hashlib import sha256
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation,Slerp
@@ -89,3 +90,34 @@ def path(start,goal,n):
     return out,dict(source='cartesian_midpoint',baseline_ms=n,reference_ms=count,
         knots=len(t),root_distance_mm=1000*errors[0][1],root_rotation_rad=errors[0][2],
         joint_peak_rad_s=dq*1000,joint_accel_rad_s2=ddq*1e6)
+
+
+def swept_alignment(s,a,b,n,mode):
+    """Second sweep, in addition to Sim.move's original, before any command.
+
+    No physical geometry is used to choose or refine a path. Only the separate
+    final veto sees the scene. The hand stays open through every sample.
+    """
+    if (s.locked or s.planner.allowed is not None or s.planner.payload is not None
+            or a.shape!=(8,) or b.shape!=(8,) or a[7]!=b[7] or a[7]!=s.m.actuator_ctrlrange[15,1]
+            or s.m.opt.timestep!=.001 or not np.array_equal(s.d.ctrl[8:],a)
+            or n!=int(max(.65,1.9*float(max(abs(a[:7]-b[:7]))))*1000)):
+        raise ValueError('alignment_state')
+    if mode=='cartesian':
+        q,meta=path(a[:7],b[:7],n)
+    elif mode in ('matched','balanced'):
+        from .axis_timing import profile,references
+        coeff,meta=profile(default_body(),n,mode)
+        q=references(a[:7],b[:7],coeff)
+    else:
+        raise ValueError('alignment_mode')
+    cmd=np.column_stack((q,np.full(len(q),a[7])))
+    lo,hi=s.m.actuator_ctrlrange[8:].T
+    if not (len(q)>=n and np.isfinite(cmd).all() and np.array_equal(cmd[-1],b)
+            and (cmd>=lo).all() and (cmd<=hi).all()):
+        raise ValueError('alignment_limit')
+    sweep=np.vstack((s.d.qpos[9:16],a[:7],q))
+    if s.planner.check(s.d,sweep):
+        raise ValueError('alignment_command_collision')
+    return cmd,dict(meta,additional_sweep_nodes=len(sweep),
+        command_sha256=sha256(cmd.astype('<f8').tobytes()).hexdigest())
