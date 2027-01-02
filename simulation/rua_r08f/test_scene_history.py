@@ -66,6 +66,28 @@ class TestSceneHistory(TestCase):
         # Beyond the library's association range is a new track.
         self.assertIsNone(compare(values=(.38,.55))[0])
 
+    def test_continuous_small_shift_is_opt_in_and_requires_fresh_samples(self):
+        def evidence(last,*,enabled=True,missing=False,other=(),second=.210):
+            h,r=fixture()
+            h.report_tracks=enabled
+            r['other_changes']=list(other)
+            h.observe((rgb(110),),r,[patch(.39),patch(.210)],[MASK,MASK])
+            if missing:h.add((rgb(110),),'gap',2.5,[],[],[])
+            if last:
+                h.observe((rgb(110),),dict(r,evidence_id='c',sim_s=3.),
+                          [patch(.36),patch(second)],[MASK,MASK])
+            return h.summarize(lambda key:png(0 if key=='anchor' else 110))[0]
+        self.assertIsNone(evidence(False))
+        self.assertIsNone(evidence(True,enabled=False))
+        self.assertIsNone(evidence(True,missing=True))
+        self.assertIsNone(evidence(True,second=.20))
+        self.assertIsNone(evidence(True,second=.235))
+        v=evidence(True)['changes'][0]
+        self.assertEqual(v['first_sample']['evidence_id'],'b')
+        self.assertEqual(v['evidence_id'],'c')
+        self.assertEqual(v['source_index'],1)
+        self.assertNotIn('first_sample',evidence(True,other=[(1,1)])['changes'][0])
+
     def test_broken_chronology_or_images(self):
         for row in (dict(sim_s=1.),dict(evidence_id='anchor')):
             with self.assertRaises(ValueError):compare(row)

@@ -21,7 +21,8 @@ def detection(i,p,mask):
 
 
 class History:
-    def __init__(self,watch,frame,at):
+    def __init__(self,watch,frame,at,*,report_tracks=False):
+        self.report_tracks=report_tracks
         self.source=watch.source
         self.start=at
         self.rows=[]
@@ -43,6 +44,7 @@ class History:
         table=SceneTableManager()
         origins={}
         changes={}
+        pending={}
         seen=set()
         for k,r in enumerate(self.rows):
             key=r['key']
@@ -65,9 +67,32 @@ class History:
                 continue
             # The scene table retains missing entries. Never treat those as
             # measurements. Do not infer identity from its spatial merge alone.
+            previous,pending=pending,{}
             if len(r['moving'])!=1:continue
             carrier=str(r['moving'][0][0])
             if not consistent(carrier,origins,fresh,r['items']):continue
+            # Keep the original high-evidence (vacated depth) path intact.
+            # The second route is only for post-action history. A smaller
+            # displacement may not uncover half of the original surface.
+            if self.report_tracks:
+                for label,now in fresh.items():
+                    if label==carrier or not consistent(label,origins,fresh,r['items']):continue
+                    old=origins[label]
+                    a=np.array(old.center_xyz)
+                    b=np.array(now.center_xyz)
+                    ref=now.ref
+                    if (old.ref!=ref or ref in changes or
+                            np.linalg.norm(b[:2]-a[:2])<=ASSOCIATION_M):
+                        continue
+                    prior=previous.get((carrier,ref))
+                    if prior and np.linalg.norm(b-prior[0])<=ASSOCIATION_M:
+                        changes[ref]=dict(source_index=int(label),
+                            rgb_before=next(x['rgb'] for x in self.rows[0]['items'] if x['label']==label),
+                            before_mm=mm(a),after_mm=mm(b),at_s=f.t,evidence_id=key,
+                            basis='two consecutive measured top centers, not a confirmed object motion',
+                            first_sample=dict(evidence_id=prior[1],at_s=prior[2],center_mm=mm(prior[0])))
+                    elif ref in dict(shifts):
+                        pending[(carrier,ref)]=(b,key,f.t)
             for i,_ in r['other']:
                 label=str(i)
                 if label==carrier or not consistent(label,origins,fresh,r['items']):continue
@@ -82,6 +107,8 @@ class History:
                     if ref not in dict(shifts) and old.ref==ref:continue
                     changes[ref]=dict(source_index=i,rgb_before=next(x['rgb'] for x in self.rows[0]['items']
                                       if x['label']==label),before_mm=mm(a))
+                changes[ref].pop('basis',None)
+                changes[ref].pop('first_sample',None)
                 changes[ref].update(after_mm=mm(b),at_s=f.t,evidence_id=f.meta['evidence_id'])
         out=None
         if changes:

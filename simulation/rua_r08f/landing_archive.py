@@ -24,7 +24,21 @@ def inputs(tag):
     return obj,d,get
 
 
-def inspect(tag,watcher=LandingArea,*,history=False):
+def confirm_pair(views,c):
+    from .target_track import ASSOCIATION_M
+    import math
+    w=c['first_sample']
+    a,=[i for i,v in enumerate(views) if v['evidence_id']==w['evidence_id']]
+    b,=[i for i,v in enumerate(views) if v['evidence_id']==c['evidence_id']]
+    assert b==a+1 and views[a]['sim_s']==w['at_s']<c['at_s']==views[b]['sim_s']
+    assert math.dist(c['after_mm'],w['center_mm'])<=1000*ASSOCIATION_M+.2 # 0.1 mm optical export
+    for v in (views[a],views[b]):
+        assert len(v['co_moving'])==1 and v['co_moving'][0][0]!=c['source_index']
+        assert sum(z['index']==c['source_index'] for z in v['candidates'])==1
+    assert views[a]['co_moving'][0][0]==views[b]['co_moving'][0][0]
+
+
+def inspect(tag,watcher=LandingArea,*,history=False,report_tracks=False):
     h,p,get=inputs(tag)
     stages=json.loads(get('stages.json'))
     ops=json.loads(get('operations.json'))
@@ -47,7 +61,7 @@ def inspect(tag,watcher=LandingArea,*,history=False):
         observer=watcher(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
         if history:
             from .scene_history import History
-            observer.history=History(observer,f,at)
+            observer.history=History(observer,f,at,report_tracks=report_tracks)
             reference=watcher(f,sid,at,leg['initial_tcp'],xy,leg['nominal_tcp'])
         views=[]
         for a in rt:
@@ -73,8 +87,12 @@ def inspect(tag,watcher=LandingArea,*,history=False):
                 old=recall(p,k,'d415')
                 assert old['attempt_id']==op['attempt_id'] and old['sim_s']==c['at_s']
                 assert not old['executed'] and not old['action_snapshot']
-                assert any(z['evidence_id']==k and (c['source_index'] in [q[0] for q in z['other_changes']])
-                           for z in views)
+                if c.get('first_sample'):
+                    assert report_tracks
+                    confirm_pair(views,c)
+                else:
+                    assert any(z['evidence_id']==k and (c['source_index'] in [q[0] for q in z['other_changes']])
+                               for z in views)
             out[-1].update(history=notice,info=info)
     return dict(tag=tag,run=p.name,rows=out)
 
