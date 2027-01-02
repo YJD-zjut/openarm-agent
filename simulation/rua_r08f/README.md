@@ -1268,3 +1268,7 @@ F296 只读验证收到的预览、闭合和夹指接手目标与真实行程，
 [原件](F298/report.json) f75b7b63，PID176519 InvocationID02a9562142414fd9b96d62504ef37401。[上游测试](F298/upstream.log)，187个Python文件逐一与 ccd1801e Git 树相同。原 test_robodojo_trajectory.py 筛选 close/gripper/release/squeeze/ramp 9项通过，另15项未选。包括假被夹物、持续闭合、保持的驱动目标、限速卸载与复原。Python3.10 只用 tomli 兼容 tomllib，原 fake plant，非 RoboDojo 实机或 Panda 验证。
 
 F299 适配原 GripperRampSource、physical_gripper、held_gripper_targets。原机器人以4 ms、每10次为一周期，改为本地真实2 ms、25次。保持本体原生0.2 mm/步及驱动范围，沿用上游10.8 mm目标超前作隔离对照，不直接重置位置，不放松失持、不动其他物理参数、不用碰撞真值、不过早结束。对称两指继续主从命令，复核从指实际响应。先对齐新实例到 SF295 第40步首次闭合前，核原夹持、运输和下放意图，新开爪用 F297 的定姿15步和连续支撑约束。测试整个闭合和交接，不用成功样本覆盖原失效。
+
+### [Scientist][H] F299 接入 · 2027-01-02 15:13 北京
+
+以 [F298](F298/report.json) 固定原件编入 GripperRampSource 及三个适配函数，保留 LICENSE、NOTICE 与具体行号。仅显式隔离 R08Z。原 Manipulator.grip_action 保持唯一写入，各物理步只替代 PandaGripper.format_action，原生惯性、摩擦、限幅和独立保护保留。夹手从上一指令逐步移动，真实读数均来自关节。沿用主从目标，双指各记录相对目标差。原开指复位与首次空手接近不动。271项测试。

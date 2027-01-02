@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation as R
 from r02_motion_criteria import criteria, reached
 
 
-def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False,ora_descent=False,full_lower=False):
+def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,load_audit=False,loaded_clock=False,damped_hold=False,continuous=False,cue=None,sensor=False,directed=False,signal=None,joint_diagnostic=False,ora_level=False,ora_hold=False,ora_descent=False,full_lower=False,ora_ramp=False):
     from libero.libero import get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
     from robosuite.utils import camera_utils as cu
@@ -39,6 +39,8 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
         from r03re_window import bind
         if not isolated or not first:raise ValueError('isolated only')
         bind(cfg0,boxes,first,fixture,index,d46,a11,load_audit,loaded_clock,damped_hold)
+    if ora_ramp and not (full_lower and boxes=='R08Z'):
+        raise ValueError('isolated jaw comparison only')
     if full_lower:
         if not (ora_level and ora_hold and not ora_descent):
             raise ValueError('isolated full-matrix descent only')
@@ -104,7 +106,7 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
     try:
         if load_audit:
             from r03re_window import receipt as profile_receipt
-            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}),**({'ora_descent':True} if ora_descent else {}),**({'full_lower':True,'packets':'deflate'} if full_lower else {}))))
+            (out/'re_window.json').write_text(json.dumps(dict(profile_receipt(env,continuous),**({'clock_step':75} if loaded_clock else {}),**({'sensor_period_steps':5} if sensor else {}),**({'signal':signal} if signal else {}),**({'directed_empty':True} if directed else {}),**({'ora_level':True} if ora_level else {}),**({'ora_hold':True} if ora_hold else {}),**({'ora_descent':True} if ora_descent else {}),**({'full_lower':True,'packets':'deflate'} if full_lower else {}),**({'ora_ramp':True} if ora_ramp else {}))))
         env.seed(101)
         env.reset()
         initial=np.load(states,allow_pickle=False)[index]
@@ -175,6 +177,11 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                 loads=attach(env,scope,priv/'loads.jsonl.gz')
             scope.begin(('init',REV),'reset',None,0)
 
+        jaw_drive=None
+        if ora_ramp:
+            from rua_r08f.panda_ramp import JawDrive
+            jaw_drive=JawDrive(env.robots[0])
+
         def step(a):
             nonlocal obs, count
             if not continuous and count >= (a11 or 230):
@@ -184,7 +191,13 @@ def worker(out, states, index, isolated=False, first=False,a11=None,d46=False,lo
                 scope.sub=0
             if d46:scope.input46=a.tolist()
             if clock and count>=10: clock.before(count,float(env.sim.data.time),a)
-            obs, _, done, _ = env.step(a)
+            if jaw_drive is None or count<10:
+                obs, _, done, _ = env.step(a)
+            else:
+                (obs, _, done, _),jaw_log=jaw_drive.advance(a,env.step)
+                if jaw_log:
+                    clock.record('ora_ramp',count+1,float(env.sim.data.time),execution=key[0],
+                                 jaw=jaw_log)
             count += 1
             with (priv / "trace.jsonl").open("a") as f:
                 f.write(
@@ -517,6 +530,7 @@ if __name__ == "__main__":
                ora_level='--r08f-ora-level' in sys.argv[4:],
                ora_hold='--r08f-ora-hold' in sys.argv[4:],
                ora_descent='--r08f-ora-descent' in sys.argv[4:],
+               ora_ramp='--r08f-ora-ramp' in sys.argv[4:],
                full_lower='--r08f-full-lower' in sys.argv[4:],
                joint_diagnostic={('--r06-steady','--r08f-s005-joint'):'R08Y',
                                  ('--r06-steady','--r08f-f014-joint'):'R08Z'}.get(tuple(sys.argv[4:])))
